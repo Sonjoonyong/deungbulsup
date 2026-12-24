@@ -22,7 +22,9 @@ function goRoom(k,end=0){ // 길잡이만 불러요
   const start=camp(),d=k==='camp'?0:R.d+1;enterRoom([R.ep+1,start&&k!=='camp'?1+Math.random()*1e6|0:R.seed,d,k,Math.max(2,partyN()),end,start&&k!=='camp'?tierPick():R.t],true)}
 function enterRoom(q,own){
   R.t0=R.t;const was=R.d,sameRun=R.seed===q[1]&&was>0;
-  Object.assign(R,{ep:q[0],seed:q[1],d:q[2],k:q[3],n:q[4],end:q[5],t:q[6]|0,own:!!own,at:now(),clear:0,wave:0,left:0,lamp:0,lampMax:0,hold:0,holdAt:0,next:0,wipe:0,quiet:0});
+  /* 연결이 끊긴 사이에 방이 깨졌으면 못 받은 보상을 지금 받아요 */
+  if(sameRun&&!R.paid&&(q[2]>was||q[5]===2)){tally.rooms+=q[2]>was?q[2]-was:1;if(R.k==='boss'&&R.clear!==2)bossFeats();if(q[2]>was)me.picks+=(calmRoom()||R.clear===2?0:R.k==='elite'||R.k==='boss'?2:1)+q[2]-was-1}
+  Object.assign(R,{ep:q[0],seed:q[1],d:q[2],k:q[3],n:q[4],end:q[5],t:q[6]|0,own:!!own,at:now(),clear:0,wave:0,left:0,lamp:0,lampMax:0,hold:0,holdAt:0,next:0,wipe:0,quiet:0,paid:0});
   const small=R.k==='boss'||R.k==='wave'||R.k==='guard';
   if(camp())shapeCamp();else shapePath(R.seed+R.d*37,calmRoom()?1800:small?2100:2700+(R.seed+R.d*53)%5*120,zoneOf(R.d),small||calmRoom());
   paintLand();plantFlowers();fillRoom();setTerrain();setSurprise();
@@ -30,7 +32,7 @@ function enterRoom(q,own){
   R.gates=camp()?[{x:TX,k:'hunt'}]:gatesFor(R.seed,R.d);
   if(camp()&&was>0)finish(R.end,was);
   if(!camp()&&!sameRun){tally={...run0,t0:now(),seed:R.seed};clearBless();me.picks=Math.max(0,R.d-1)+gift('first')+(omen('seed')?1:0);news=[];me.ult=0;me.cut=me.fury=me.debt=0;me.deals=null}
-  if(camp()||!calmRoom())me.deals=null;
+  if(camp()||!calmRoom())me.deals=null;if(!camp())$('end').hidden=true;
   for(const e of mineL()){const h=maxHp(e);if(e.down||camp()){e.down=0;e.hp=camp()?h:h*.5}if(!camp()&&R.d%4===1&&R.d>1)e.hp=Math.min(h,e.hp+h*.5);
     e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
@@ -47,10 +49,15 @@ let titleT=0;function title(a,b){const e=$('zone');e.replaceChildren(Object.assi
 
 /* 방의 목표를 살피고, 깨지면 문을 열어요 */
 const alive=()=>mobs.filter(q=>!q.dead);
+/* 친구들과 연결이 막 끊겨 혼자 남았으면, 혼자 쓰러져도 바로 끝내지 않고 다시 이어지기를 기다려요 */
+let palAt=-99;
+const cutOff=()=>{const T=performance.now();if([...S.others.values()].some(o=>o.r&&T-o.at<3000))palAt=now();else if(now()-palAt<15)return true;return false};
+/* 다른 방으로 들어갈 때는 처음부터. 하던 판의 번호가 남아 있으면 친구들이 끌려와요 */
+function freshRoom(){if(!R.ep)return;for(const id of['end','bless'])$(id).hidden=true;clearBless();me.picks=0;R.d=0;R.seed=0;enterRoom([0,0,0,'camp',2,0,0],true)}
 function runTick(dt){
-  const t=now(),lead=leads(),F=fighters();
+  const t=now(),lead=leads(),F=fighters(),cut=cutOff();
   if(!camp()){
-    if(lead&&!R.clear){goal(dt,t);if(F.length&&F.every(e=>e.down&&!e.spare)){R.wipe+=dt;if(R.wipe>1.6){goRoom('camp',1);return}}else R.wipe=0}
+    if(lead&&!R.clear){goal(dt,t);if(F.length&&F.every(e=>e.down&&!e.spare)){R.wipe+=dt;if(R.wipe>1.6&&!cut){goRoom('camp',1);return}}else R.wipe=0}
     if(R.clear&&!R.paid){R.paid=1;cleared()}else if(!R.clear)R.paid=0;
     if(lead&&R.clear&&R.d>=LAST&&t>R.clearAt+7){goRoom('camp',2);return}}
   /* 갈림길: 모두 모이면 잠깐 뒤, 절반 넘게 모이면 조금 더 기다렸다가 떠나요 */

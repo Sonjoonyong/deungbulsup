@@ -17,7 +17,7 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
   const opt=window.PEER_OPTS||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},hostId='deungbulsup3-'+code;let over=false;
   const again=()=>{if(over)return;over=true;NET.put=()=>{};NET.drop=null;for(const id of[...S.others.keys()])gone(id,'p2p');NET.peer?.destroy();
     NET.msg=tries>=3?'친구와 연결이 안 돼요. 한 명이 와이파이와 데이터를 바꿔서 다시 열어 보세요':`방 코드 ${code} · 다시 연결하는 중이에요`;setTimeout(()=>viaCode(code),tries>=3?45000:900+Math.random()*1600)};
-  const host=NET.peer=new Peer(hostId,opt);
+  NET.again=again;const host=NET.peer=new Peer(hostId,opt);
   host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map();tries=0;NET.role='host';
     NET.msg=`방 코드 ${code} · 친구를 기다리는 중이에요`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     host.on('connection',c=>{if(conns.size>=5){c.on('open',()=>c.close());return}
@@ -62,7 +62,7 @@ function viaRelay(t){if(!me.in||!NET.relay)return;const T=performance.now();let 
 /* 다른 앱을 보고 돌아오면 연결을 되살려요 */
 const wakeNet=()=>{if(document.hidden||NET.kind!=='code'||!NET.peer)return;for(const o of S.others.values())o.at=performance.now();if(NET.peer.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}};
 document.addEventListener('visibilitychange',wakeNet);setInterval(wakeNet2,5000);
-function wakeNet2(){if(!document.hidden&&NET.kind==='code'&&NET.peer?.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}}
+function wakeNet2(){if(!document.hidden&&NET.kind==='code'&&NET.peer?.destroyed)NET.again?.();else if(!document.hidden&&NET.kind==='code'&&NET.peer?.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}}
 addEventListener('pagehide',()=>NET.kind==='code'&&NET.peer?.destroy());
 addEventListener('pageshow',e=>{if(e.persisted&&NET.kind==='code'){viaCode(NET.code);relay(NET.code)}});
 let lastPut=0,lastStr='';

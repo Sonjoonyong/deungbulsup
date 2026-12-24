@@ -17,7 +17,7 @@ function enter(){glade=null;const j=JOBS[me.r];me.in=true;me.mh=extraHp();me.hp=
 $('card').addEventListener('submit',e=>{e.preventDefault();me.name=$('name').value.trim().slice(0,10)||'나그네';enableAudio();
   const code=$('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');document.activeElement?.blur();
   if(NET.kind==='code'&&code!==NET.code){try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c});history.replaceState(null,'',code?'#'+code:location.pathname+location.search)}catch{}location.reload();return}
-  enter();wide();if(!inClaude&&code&&NET.kind!=='code'){viaCode(code);relay(code);try{history.replaceState(null,'','#'+code)}catch{}}});
+  const fresh=!inClaude&&code&&NET.kind!=='code';if(fresh)freshRoom();enter();wide();if(fresh){viaCode(code);relay(code);try{history.replaceState(null,'','#'+code)}catch{}}});
 
 function boot(d){
   let s={};try{s=JSON.parse(localStorage.dbs_me||'{}')}catch{}s={...s,...(d?.me||{})};
