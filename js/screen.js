@@ -15,7 +15,7 @@ function draw(t,dt){
   g.setTransform(K,0,0,K,0,0);
   shine(g,'#f4ffe0',vw*.5-(cam.x-TX)*.06,-T-250,430+bright*160,.75);
   for(let i=0;i<4;i++){const[im,f]=backs[i],ox=-(((L*f)%LW)+LW)%LW,oy=-BASE-T*lerp(.55,1,f)+(1-f)*24;
-    for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy);
+    for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy,LW,LH);
     if(i<3){g.globalAlpha=[.34,.24,.13][i];g.fillStyle='#c9f7de';const m=g.createLinearGradient(0,-T-260,0,-T+40);m.addColorStop(0,'#c9f7de00');m.addColorStop(1,'#c9f7de');g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
     if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(230,255,214,${a*1.5})`);d.addColorStop(1,'rgba(230,255,214,0)');g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
   g.setTransform(K,0,0,K,-L*K,-T*K);
@@ -35,21 +35,30 @@ function draw(t,dt){
   if(vis(G.x,220)){drawGolem(n);if(!G.dead)lights.push([G.x,ground(G.x)-140,G.act?230:130,G.act?'#ff9477':'#7fdcff',G.act?.9:.5])}
   drawFx(n,0);
   const caps=[];
+  for(const e of folk)if(vis(e.x,70)&&!e.down){
+    const floor=e.g?e.y:ground(e.x),k=clamp(1-(floor-e.y)/265,0,1);
+    if(k>0)oval(g,e.x,floor+1,12+15*k,2+3*k,'#042d38a6');
+    if(e.an?.id===4) sigil(e.x,e.y,88,n*.9,.68*Math.sin(clamp((n-e.an.t0)/e.an.d,0,1)*Math.PI))
+  }
   for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);if((e.inv||0)>n&&e.r==='shade')g.globalAlpha=e.an?.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n)}
     let close=0;for(const o of folk)if(o!==e)close=Math.max(close,1-clamp(Math.hypot(o.x-e.x,o.y-e.y)/260,0,1)); // 가까울수록 밝아져요
-    e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,190+e.lum*170,COLORS[e.c],.85+e.lum*.15]);caps.push([e,s])}
+    e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,180+e.lum*130,COLORS[e.c],.74+e.lum*.12]);caps.push([e,s])}
   for(const q of fields)if(q.dome&&vis(q.x,q.dome)){drawDome(q,n);lights.push([q.x,q.y-90,330,'#ffe2a0',.6])}
   drawShots(n);for(const s of shots)lights.push([s.x,s.y,s.k==='beam'?200:s.k==='star'?130:85,s.foe?'#ff9477':s.k==='seed'?'#b9f29a':'#ffe2a0',.7]);
-  lamps.forEach((q,i)=>{q.on=i%2?0:1;if(!vis(TX+q.x,60))return;const y=q.y+Math.sin(t*1.1+i)*3;g.fillStyle=q.on>.02?mix('#2c8f82','#fff0bf',q.on):'#1c6f6b';g.beginPath();g.ellipse(TX+q.x,y,7.5,10,0,0,TAU);g.fill();g.fillStyle='#0f4a50';g.fillRect(TX+q.x-3,y-13,6,4);if(q.on>.05)lights.push([TX+q.x,y,85*q.on+25,'#ffe2a0',.8*q.on])});
-  lights.push([TX,-125,210,'#ffe2a0',.75]);
+  lamps.forEach((q,i)=>{if(!vis(TX+q.x,60))return;
+    const x=TX+q.x,y=q.y+(calm?0:Math.sin(t*1.1+i)*2),lit=i%2===0;
+    g.globalAlpha=lit?1:.5;g.drawImage(lanternArt,x-11,y-16,22,32);g.globalAlpha=1;
+    if(lit)lights.push([x,y,91,'#ffd376',.65])});
+  lights.push([TX,-130,235,'#ffc270',.84]);
   /* 빛 지도: 어두운 숲 위에 빛이 닿은 곳만 밝혀요 */
   const a=[lerp(104,238,bright),lerp(150,250,bright),lerp(168,236,bright)].map(Math.round);
   lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle=`rgb(${a})`;lg.fillRect(0,0,lm.width,lm.height);
   const k2=sc/5;lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights)shine(lg,c,x,y,r*1.9,al*.8);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.imageSmoothingQuality='medium';g.drawImage(lm,0,0,cv.width,cv.height);
   g.setTransform(K,0,0,K,-L*K,-T*K);g.globalCompositeOperation='lighter';
-  for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.62);
+  for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
   for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
+  if(vis(G.x,210))impactSpark(n);
   drawFx(n,1);
   g.setTransform(K,0,0,K,0,0);
   for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?'#fff2c4':'#a9ecd9',x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
