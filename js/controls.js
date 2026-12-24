@@ -25,7 +25,7 @@ $('inv').onclick=async()=>{const url=location.href.split('#')[0]+'#'+NET.code;$(
   if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text:'숲에서 만나자! 누르면 바로 들어와져',url});return}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);toast('초대 링크를 복사했어요. 친구에게 보내 주세요')}catch{toast(url)}};
 $('mute').textContent=muted?'소리 켜기':'소리 끄기';
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'소리 켜기':'소리 끄기';try{localStorage.dbs_mute=muted?'1':'0'}catch{}$('mute').blur()};
+$('mute').onclick=()=>{setMute(!muted);$('mute').blur()};
 /* 메뉴: 조작법, 스킬 설명, 초대, 소리, 직업·방 바꾸기. 열려 있어도 게임은 계속돼요 */
 const dl=L=>L.map(([a,b,c,d])=>`<dt>${a}</dt><dd>${b?`<b>${b}</b> `:''}${c}${d?`<u>${d}</u>`:''}</dd>`).join('');
 const sheetOf=j=>[['기본 공격',j.a.n,j.a.d],['패시브',j.p.n,j.p.d],...j.s.map((s,i)=>['액티브 '+(i+1),s.n,s.d,`쿨타임 ${s.cd}초`]),['궁극기',j.u.n,j.u.d,'게이지 100%']];

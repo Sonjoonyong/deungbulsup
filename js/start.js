@@ -1,0 +1,32 @@
+/* ===== 시작 화면 ===== */
+const inClaude=!!window.claude?.use;
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+function pick(){const j=JOBS[me.r];for(const b of $('roles').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.r===me.r);[...$('cols').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===me.c));
+  for(const b of $('roles').querySelectorAll('button')){const c=b.firstChild,q=c.getContext('2d');c.width=220;c.height=168;q.translate(105,160);q.scale(1.42,1.42);hero(q,{r:b.dataset.r,c:me.c,vx:0,vy:0,f:1,g:true,seed:1},.5)}
+  $('roleName').textContent=j.n;
+  $('info').innerHTML=dl([['역할','',`${TYPES[j.t]} · 체력 ${j.hp}`],...sheetOf(j)])}
+{const col={tank:[],dealer:[],healer:[]};for(const[k,v]of Object.entries(JOBS))col[v.t].push(k);
+  $('roles').innerHTML=Object.keys(col).map(k=>`<h2>${TYPES[k]}</h2>`).join('')+[0,1].flatMap(i=>Object.values(col).map(c=>`<button type="button" data-r="${c[i]}"><canvas></canvas>${JOBS[c[i]].n}</button>`)).join('');
+  for(const b of $('roles').querySelectorAll('button'))b.onclick=()=>{me.r=b.dataset.r;pick()}}
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',['달빛','금빛','산호빛','새싹빛','하늘빛','보랏빛'][i]);b.onclick=()=>{me.c=i;pick()};$('cols').append(b)});
+const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
+$('mk').onclick=()=>{$('code').value=newCode()};
+function enter(){glade=null;const j=JOBS[me.r];me.in=true;me.hp=j.hp;me.cd=[0,0,0];me.ult=0;me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=`패시브 · ${j.p.n}`;
+  [j.a,...j.s,j.u].forEach((s,i)=>{const b=$(['a0','a1','a2','a4'][i]);b.innerHTML=`<kbd>${'ZXCV'[i]}</kbd>${svg(s.i)}<span>${s.k}</span><em></em>`;b.setAttribute('aria-label',s.n);b.title=`${s.n}: ${s.d}`});
+  try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;size();toast('조작법과 스킬 설명은 오른쪽 위 메뉴에 있어요')}
+$('card').addEventListener('submit',e=>{e.preventDefault();me.name=$('name').value.trim().slice(0,10)||'나그네';enableAudio();
+  const code=$('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');document.activeElement?.blur();
+  if(NET.kind==='code'&&code!==NET.code){try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c});history.replaceState(null,'',code?'#'+code:location.pathname+location.search)}catch{}location.reload();return}
+  enter();wide();if(!inClaude&&code&&NET.kind!=='code'){viaCode(code);relay(code);try{history.replaceState(null,'','#'+code)}catch{}}});
+
+function boot(d){
+  let s={};try{s=JSON.parse(localStorage.dbs_me||'{}')}catch{}s={...s,...(d?.me||{})};
+  me.name=String(s.name||'').slice(0,10);if(Object.hasOwn(JOBS,s.r||''))me.r=s.r;me.c=Number.isInteger(s.c)?clamp(s.c,0,5):Math.random()*6|0;$('name').value=me.name;
+  if(d?.in){opening.hidden=true;me.x=num(d.x,70,W-70,me.x);me.y=ground(me.x);enter()}
+  if(!inClaude){$('roomBox').hidden=false;const h=location.hash.slice(1);if(/^[a-z0-9]{3,5}$/.test(h))$('code').value=h}
+  if(!d?.in)intro();
+  pick();requestAnimationFrame(tick);if(inClaude)viaClaude();
+}
+window.claude?.hot?.snapshot?.(()=>({in:me.in,me:{name:me.name,r:me.r,c:me.c},x:me.x}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+if(window.PEER_OPTS)window.__t={me,S,K,NET,G,cast,hurt,heal,JOBS,now,golemHp,shots,fx,fields,dolls,get bot(){return bot},set bot(v){bot=v},get turned(){return turned}};

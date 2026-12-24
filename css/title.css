@@ -1,0 +1,71 @@
+/* ===== 제작사 로고와 타이틀 ===== */
+#opening{position:fixed;inset:0;--edge:clamp(12px,3vmin,36px);color:#fff7e8;background:#0e0d12;isolation:isolate}
+#opening button{display:flex;justify-content:center;align-items:center;gap:8px;position:absolute;background:none;padding:0 10px;min-height:44px;border:none;border-radius:8px;touch-action:manipulation;white-space:nowrap}
+#opening button:not(#play) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#studio,#cover{position:absolute;inset:0;overflow:hidden}
+#studio{z-index:1;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 43%,#201512 0%,#100e12 38%,#0e0d12 70%)}
+#signature{display:grid;justify-items:center;gap:clamp(4px,1.8vh,22px);transform:translateY(-2vh);pointer-events:none}
+#dragon{display:block;width:min(41vh,82vw,490px);overflow:visible}
+#mascot{transform-origin:620px 1138px}
+#dragonHead{transform-origin:622px 632px}
+#face{transform-origin:680px 425px}
+#tail{transform-origin:420px 922px}
+#openEye{transform-origin:589px 420px}
+#winkEye,#closedEye{transform-origin:742px 376px}
+#brow{transform-origin:730px 312px}
+#smile{transform-origin:760px 483px}
+#closedEye,#winkStars{opacity:0}
+#winkStars{transform-origin:960px 250px}
+#byline{display:grid;justify-items:center;gap:clamp(6px,1.6vh,18px);font:600 clamp(10px,1.45vh,16px)/1.2 Arial,sans-serif;letter-spacing:.34em;text-indent:.34em}
+#byline span{display:flex;align-items:center;gap:1em}
+#byline span:before,#byline span:after{content:"";width:2.6em;height:1px;background:#b58b70}
+#byline svg{width:min(34vh,65vw,398px);display:block}
+#byline small{letter-spacing:.29em;margin-top:.36em;font-size:.88em;color:#ff855d}
+#skip,#replay,#testBuild,#hear{bottom:var(--edge);font-size:14px}
+#skip,#testBuild{right:var(--edge)}
+#skip,#hear{color:#cbc4bd}
+#hear{left:var(--edge)}
+#opening #openingSound{z-index:2;right:var(--edge);top:var(--edge);width:44px;border:1px solid #fbe7c047;border-radius:50%;background:#0b151939;color:#ffefd1}
+#openingSound[aria-pressed=true] .off,#openingSound[aria-pressed=false] .on{display:none}
+#opening button:not(#play):hover{color:#fff;background:#fff2d31c}
+#opening.overForest{background:transparent}
+#opening.overForest #signature,#opening.overForest #studio button{visibility:hidden}
+#cover{background:radial-gradient(ellipse 43% 40% at 50% 26%,#061622b8,#071c2899 50%,transparent 100%),linear-gradient(#00132177,transparent 58%,#01131d09 71%,#010e1be0 100%)}
+#forestName{position:absolute;width:min(70vh,96vw,880px);left:50%;top:26%;transform:translate(-50%,-50%);text-align:center;filter:drop-shadow(0 3px 0 #603d1f) drop-shadow(0 4px 14px #00121d)}
+#forestName svg{display:block;width:100%}
+#forestName span{display:flex;align-items:center;justify-content:center;gap:1.1em;text-indent:.4em;letter-spacing:.4em;font:600 clamp(10px,min(1.92vh,3.05vw),22px)/1.3 Georgia,serif;color:#ffe7a6}
+#forestName span:before,#forestName span:after{content:"";width:4.2em;height:5px;background:linear-gradient(90deg,transparent,#ffdd86);clip-path:polygon(0 42%,88% 36%,95% 0,100% 50%,95% 100%,88% 64%,0 58%)}
+#forestName span:after{transform:rotate(180deg)}
+#opening #play{top:84%;left:50%;transform:translate(-50%,-50%);width:min(83vw,clamp(210px,39vh,376px));height:clamp(48px,8.4vh,82px);font:700 clamp(18px,3.2vh,31px)/1 "Gowun Batang","Malgun Gothic",serif;color:#392209;text-shadow:0 1px #fff7bf;letter-spacing:.14em;text-indent:.14em;filter:drop-shadow(0 4px 4px #011923) drop-shadow(0 0 13px #ffac4144);transition:filter .24s,scale .24s;transform-origin:0 0}
+#play svg{position:absolute;width:100%;height:100%;inset:0}
+#play span{position:relative}
+#opening #play:is(:hover,:focus-visible){filter:drop-shadow(0 4px 8px #011923) drop-shadow(0 0 20px #ffc55b99) brightness(1.09);scale:1.045}
+#opening #play:active{scale:.97}
+#replay{left:var(--edge);color:#e1e8df}
+#testBuild{position:absolute;display:flex;gap:10px;align-items:center;height:44px;padding:0 8px;color:#eacb8e;font:600 11px/1 Arial,sans-serif;letter-spacing:.24em}
+#testBuild:before{content:"";display:block;width:6px;height:6px;background:#ffd281;transform:rotate(45deg);box-shadow:0 0 9px #ffbc53}
+#backTitle{background:none;border:none;min-height:44px;padding:0 4px;color:var(--mist);float:right;font-size:14px}
+#backTitle:hover{color:var(--gold)}
+#start:not([hidden]) #card{animation:cardIn .38s ease-out}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.988)}}
+@media(max-aspect-ratio:3/4){
+  #forestName{top:28%}
+  #cover{background:radial-gradient(ellipse 75% 33% at 50% 28%,#011324bb,transparent),linear-gradient(#00132188,transparent 60%,#010e1bf5)}
+  #opening #play{height:clamp(52px,15vw,70px);font-size:clamp(20px,5.7vw,28px)}
+  #testBuild{font-size:10px}
+}
+@media(max-height:500px){
+  #opening{--edge:6px}
+  #opening #play{top:84%;width:208px;height:44px}
+  #forestName{width:66vh;top:24%}
+  #forestName span{font-size:9px}
+  #testBuild{font-size:9px}
+  #skip,#replay,#hear{font-size:12px;gap:4px}
+  #signature{gap:5px}
+  #byline{gap:5px}
+  #testBuild{bottom:var(--edge)}
+}
+@media(prefers-reduced-motion:reduce){
+  #start:not([hidden]) #card{animation:none}
+  #opening #play{transition:none}
+}
