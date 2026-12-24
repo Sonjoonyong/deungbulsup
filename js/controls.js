@@ -4,7 +4,7 @@ const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d'
 /* 아래로 민 채(또는 ↓를 누른 채) 점프: 발판이면 아래로 떨어지고, 땅이면 그냥 뛰어요 */
 let dropAt=-9;const dropping=()=>K.d||now()<dropAt+.2||(me.slam||0)>now()?1:0,hop=()=>{if((K.s||K.d)&&me.on)dropAt=now();else K.jp=true};
 addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k=MAP[e.code];if(k){if(e.target.tagName==='BUTTON')e.target.blur();e.preventDefault();if(k==='j'&&!K.j&&!e.repeat)hop();K[k]=1}
-  else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-4]$/.test(e.code)&&!e.repeat)if(me.offer){if(+e.code[5]<4)takeBless(+e.code[5]-1)}else speak(+e.code[5]-1)});
+  else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-4]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){if(+e.code[5]<4)takeBless(+e.code[5]-1)}else speak(+e.code[5]-1)});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
 const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
 const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,up);b.addEventListener('contextmenu',e=>e.preventDefault())};

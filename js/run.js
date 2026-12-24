@@ -13,7 +13,7 @@ function leader(){const T=performance.now(),L=[...S.others.values()].filter(o=>o
   L.sort((a,b)=>b[0]-a[0]||(a[1]<b[1]?-1:1));return L[0]?.[1]}
 const leads=()=>me.in&&leader()===uid;
 const partyN=()=>{const T=performance.now();return 1+[...S.others.values()].filter(o=>o.r&&T-o.at<4000).length+(bot?1:0)};
-function gatesFor(seed,d){const x=W-150,n=d+1;if(d>=LAST)return[];if(n%4===0)return[{x,k:'boss'}];
+function gatesFor(seed,d){const x=W-215,n=d+1;if(d>=LAST)return[];if(n%4===0)return[{x,k:'boss'}];
   const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>2?['elite']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
   return[{x:x-250,k:pick()},{x,k:n%4===3?'rest':pick()}]}
 function goRoom(k,end=0){ // 길잡이만 불러요
@@ -27,7 +27,7 @@ function enterRoom(q,own){
   tasks.length=shots.length=fx.length=fields.length=nums.length=bits.length=0;G.act=null;G.next=now()+3;
   R.gates=camp()?[{x:TX,k:'hunt'}]:gatesFor(R.seed,R.d);
   if(camp()&&was>0)finish(R.end,was);
-  if(!camp()&&!sameRun){tally={...run0,t0:now(),seed:R.seed};clearBless();me.picks=Math.max(0,R.d-1);me.ult=0}
+  if(!camp()&&!sameRun){tally={...run0,t0:now(),seed:R.seed};clearBless();me.picks=Math.max(0,R.d-1)+gift('first');me.ult=0}
   for(const e of mineL()){const h=maxHp(e);if(e.down||camp()){e.down=0;e.hp=camp()?h:h*.5}if(R.k==='rest')e.hp=Math.min(h,e.hp+h*.6);else if(!camp()&&R.d%4===1&&R.d>1)e.hp=Math.min(h,e.hp+h*.5);
     e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+1.5;e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
@@ -71,7 +71,7 @@ function reward(end,d){const got=tally.rooms*10+Math.floor((end===2?LAST:d-1)/4)
 
 /* 화면 위쪽 안내 */
 function runHud(){
-  const a=alive(),el=$('goal');let s='';
+  $('giftB').hidden=!camp();const a=alive(),el=$('goal');let s='';
   if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`큰 나무 앞에 ${R.sum}/${R.of}명 모였어요`:'큰 나무 앞에 모두 서면 숲으로 출발해요'}
   else{const h=`${R.d}/${LAST}`;s=R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=LAST?`${h} · 숲이 깨어나요`:`${h} · 오른쪽 갈림길로 가요`)
     :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}

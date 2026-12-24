@@ -1,6 +1,6 @@
 /* ===== 움직이는 적, 갈림길, 예고 그림 =====
    몸은 한 번만 그려 두고, 눈과 움직이는 곳만 매번 그려요. 공격을 준비하면 눈이 붉어져요. */
-const MOOD=[[1,1,1],[1,1,1],[1.02,.76,1.12],[1.1,.74,.66]]; // 지역마다 숲의 빛깔
+const MOOD=[[1,1,1],[1,1,1],[1.08,.92,1.1],[1.16,.88,.84]]; // 지역마다 숲의 빛깔
 const COOL={1:'#97fadf',2:'#e0b8ff',3:'#ffb27a'};
 const art2=(w,h,ax,ay,paint)=>({c:tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7),w,h,ax,ay});
 const put2=a=>g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h);
@@ -71,10 +71,11 @@ function drawMob(q,n){
   if(q.burn)for(let i=0;i<3;i++){const u=(n*1.5+i/3)%1;shine(g,'#ff8a3c',q.x+Math.sin(i*2.6)*q.w*.6,q.y-q.h*.3-u*q.h*.7,13*(1-u)+4,.8*(1-u))}
 }
 /* 예고: 어디가 위험한지 붉게 보여 줘요. p=0~1 */
-const band=(x0,x1,p,h=16)=>{const a=clamp(Math.min(x0,x1),0,W),b=clamp(Math.max(x0,x1),0,W);if(b-a<4)return;g.save();for(const[dy,w,c]of[[-6,h,'#ff5a3c'],[-2,2.500,'#ffe3b1']]){g.globalAlpha=w>4?.2+.34*p:.6+.4*p;g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let x=a;x<=b;x+=12)g.lineTo(x,ground(x)+dy);g.lineTo(b,ground(b)+dy);g.stroke()}g.restore()};
-const circ=(x,y,r,p)=>{g.save();g.globalAlpha=.14+.16*p;oval(g,x,y,r,r,'#ff5a3c');g.globalAlpha=.6+.4*p;g.strokeStyle='#ffd0a8';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();g.globalAlpha=.8;g.strokeStyle='#ff7046';g.lineWidth=3;g.beginPath();g.arc(x,y,r*p,0,TAU);g.stroke();g.restore()};
-const spot=(x,y,p)=>{g.save();g.translate(x,y);g.lineWidth=3;g.strokeStyle='#ff8555';g.beginPath();g.ellipse(0,0,36,9,0,0,TAU);g.stroke();g.strokeStyle='#ffe6b2';g.beginPath();g.ellipse(0,0,36-28*p,9-6*p,0,0,TAU);g.stroke();g.restore()};
-const beamV=(x,w,p,c='#ff7046')=>{const y=ground(x);g.save();g.globalAlpha=.1+.22*p;g.fillStyle=c;g.fillRect(x-w,y-900,w*2,900);g.globalAlpha=.7;g.fillStyle='#ffe3b1';g.fillRect(x-w,y-900,1.500,900);g.fillRect(x+w-1.500,y-900,1.500,900);g.restore();spot(x,y,p)};
+const hot1=()=>land.zone===3?'#ffc21f':'#ff5a3c'; // 붉은 숲에서는 노란 예고가 더 잘 보여요
+const band=(x0,x1,p,h=16)=>{const a=clamp(Math.min(x0,x1),0,W),b=clamp(Math.max(x0,x1),0,W);if(b-a<4)return;g.save();for(const[dy,w,c]of[[-6,h,hot1()],[-2,2.500,'#ffe3b1']]){g.globalAlpha=w>4?.2+.34*p:.6+.4*p;g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let x=a;x<=b;x+=12)g.lineTo(x,ground(x)+dy);g.lineTo(b,ground(b)+dy);g.stroke()}g.restore()};
+const circ=(x,y,r,p)=>{g.save();g.globalAlpha=.14+.16*p;oval(g,x,y,r,r,hot1());g.globalAlpha=.6+.4*p;g.strokeStyle='#ffd0a8';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();g.globalAlpha=.8;g.strokeStyle=hot1();g.lineWidth=3;g.beginPath();g.arc(x,y,r*p,0,TAU);g.stroke();g.restore()};
+const spot=(x,y,p)=>{g.save();g.translate(x,y);g.lineWidth=3;g.strokeStyle=hot1();g.beginPath();g.ellipse(0,0,36,9,0,0,TAU);g.stroke();g.strokeStyle='#ffe6b2';g.beginPath();g.ellipse(0,0,36-28*p,9-6*p,0,0,TAU);g.stroke();g.restore()};
+const beamV=(x,w,p,c=hot1())=>{const y=ground(x);g.save();g.globalAlpha=.1+.22*p;g.fillStyle=c;g.fillRect(x-w,y-900,w*2,900);g.globalAlpha=.7;g.fillStyle='#ffe3b1';g.fillRect(x-w,y-900,1.500,900);g.fillRect(x+w-1.500,y-900,1.500,900);g.restore();spot(x,y,p)};
 const spike=(x,h,c1='#91ab8a',c2='#29464a')=>{const y=ground(x);for(const[d,k]of[[-13,.62],[11,.74],[0,1]]){ink(g,`M${x+d-9} ${y+6}Q${x+d-4} ${y-h*k*.6} ${x+d+4} ${y-h*k}Q${x+d+7} ${y-h*k*.5} ${x+d+10} ${y+6}Z`,c2,c1,2)}};
 const TELL={
   hop:(q,a,p)=>spot(clamp(q.x+clamp((a.tx-q.x),-140,140),60,W-60),ground(a.tx),p),dash:(q,a,p)=>band(q.x,q.x+q.f*(360*p+40),p),puff:(q,a,p)=>circ(q.x,q.y-26,128*q.s,p),dive:(q,a,p)=>spot(a.tx,a.ty,p),

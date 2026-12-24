@@ -23,7 +23,7 @@ const paintChunk=i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r=rngOf(5
   g.strokeStyle='#8fe6bd';g.lineWidth=3;g.beginPath();for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x)+1);g.stroke();
   for(let x=x0;x<x0+CH;x+=5){const h=5+r()*15,l=(r()-.5)*12;g.strokeStyle=r()<.35?'#9cf0c4':r()<.5?'#3aa889':'#1f7f74';g.lineWidth=1.8;g.beginPath();g.moveTo(x,ground(x)+3);g.quadraticCurveTo(x+l*.3,ground(x)-h*.6,x+l,ground(x)-h);g.stroke()}
   for(let k=0;k<13;k++){const x=x0+r()*CH,y=ground(x)+3,s=16+r()*24;if(land.camp&&Math.abs(x-TX)<230)continue;g.strokeStyle='#2c9583';g.lineWidth=2;for(let j=-3;j<=3;j++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+j*s*.24,y-s,x+j*s*.52,y-s*(.8-Math.abs(j)*.14));g.stroke()}}
-  return c};
+  return dye(c,land.zone)};
 const paintPlat=(p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rngOf(90+i),w=p.w;g.scale(PX,PX);g.translate(40+w/2,40);
   if(p.k==='m'){g.fillStyle='#8fcbb9';g.beginPath();g.moveTo(-13,6);g.quadraticCurveTo(-9,60,-20,108);g.lineTo(20,108);g.quadraticCurveTo(9,60,13,6);g.fill();
     const d=g.createLinearGradient(0,-16,0,34);d.addColorStop(0,'#ffc0a4');d.addColorStop(1,'#d4596a');g.fillStyle=d;g.beginPath();g.moveTo(-w/2,26);g.bezierCurveTo(-w/2,-12,w/2,-12,w/2,26);g.quadraticCurveTo(0,40,-w/2,26);g.fill();
@@ -48,10 +48,11 @@ const paintPlat=(p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rn
     ink(g,'M0 8L5 16 0 24-5 16Z','#ffe1a0','#285558',1);
     shine(g,'#ffe2a0',0,16,23,.6)
   }
-  return c};
+  return dye(c,land.zone)};
 /* 맵이 바뀔 때 땅과 발판을 다시 그려요. 큰 나무 숲은 늘 같으니 그려 둔 것을 다시 써요 */
 let campArt=null;
 function paintLand(){
+  dyeForest(land.zone);
   if(land.camp&&campArt){chunks.splice(0,9,...campArt[0]);platArt.splice(0,99,...campArt[1]);return}
   chunks.splice(0,9,...Array.from({length:Math.ceil(W/CH)},(_,i)=>paintChunk(i)));platArt.splice(0,99,...plats.map(paintPlat));
   if(land.camp)campArt=[[...chunks],[...platArt]];

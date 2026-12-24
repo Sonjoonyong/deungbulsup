@@ -28,8 +28,9 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
   while(out.length<3&&pool.length){let s=pool.reduce((a,k)=>a+(me.bl[k]?1.6:1),0)*Math.random(),i=0;for(;i<pool.length-1;i++){s-=me.bl[pool[i]]?1.6:1;if(s<=0)break}
     const k=pool.splice(i,1)[0];if(out.filter(q=>BLESS[q].g===BLESS[k].g).length<2||pool.length<2)out.push(k)}
   return out}
-function askBless(){
-  const box=$('bless');if(me.picks<=0||!me.in){box.hidden=true;me.offer=null;return}
+function askBless(force){
+  const box=$('bless');$('blessB').hidden=!me.in||me.picks<=0;$('blessB').textContent=`축복 ${me.picks}`;
+  if(me.picks<=0||!me.in||!(R.clear||camp()||R.d===1||force)){box.hidden=true;return}
   if(!me.offer)me.offer=offer();if(!me.offer.length){me.picks=0;box.hidden=true;return}
   $('blessN').textContent=me.picks>1?`축복을 고르세요 · ${me.picks}번 남음`:'축복을 고르세요';
   $('cards').replaceChildren(...me.offer.map((k,i)=>{const q=BLESS[k],l=(me.bl[k]||0)+1,b=document.createElement('button');b.type='button';b.style.setProperty('--h',HUES[q.g]);
@@ -38,3 +39,4 @@ function askBless(){
 function takeBless(i){const k=me.offer?.[i];if(!k)return;const h0=maxHp(me);me.bl[k]=(me.bl[k]||0)+1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot){bot.mh=me.mh}
   me.picks--;me.offer=null;me.acted=1;toast(`${BLESS[k].n} 축복을 받았어요`);chime(4);chime(5,.7);burst(me.x,me.y-40,HUES[BLESS[k].g],22);askBless()}
 function clearBless(){me.bl={};me.picks=0;me.offer=null;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));if(bot)bot.mh=me.mh;askBless()}
+$('blessB').onclick=()=>{$('blessB').blur();askBless($('bless').hidden)};
