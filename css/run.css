@@ -42,3 +42,4 @@
 #tip{left:50%;top:11%;transform:translateX(-50%);width:max-content;max-width:78%;padding:8px 18px;border-radius:22px;background:#ffe2a0;color:#17323a;font-size:16px;text-shadow:none;text-align:center;word-break:keep-all;opacity:0;transition:opacity .25s}#tip.on{opacity:1}#tip.on~#toast{top:25%}
 #top0,#zone,#toast,#tip{pointer-events:none}
 @media(max-height:480px){#tip{top:15%;font-size:13.5px;padding:5px 14px;max-width:60%}#tip.on~#toast{top:32%}#hud:has(#bless:not([hidden])) #tip{top:auto;bottom:3%;z-index:3}}
+#ouch{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,#ff3a1a00 58%,#e2361aa8)}#ouch.low{opacity:.42}#ouch.on{opacity:.85;transition:none}

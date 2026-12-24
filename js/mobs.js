@@ -30,9 +30,9 @@ const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q
 const TRAITS=[null,{n:'재빠른',c:'#7fdcff'},{n:'단단한',c:'#c3dcd6'},{n:'불타는',c:'#ff9477'},{n:'되살아나는',c:'#b9f29a'}];
 const traitOf=q=>q.el?TRAITS[1+(q.id+R.seed)%4]:null,isT=(q,n)=>q.el&&1+(q.id+R.seed)%4===n;
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
-  mobs.length=0;if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'){if(R.k==='guard')R.lamp=R.lampMax=100+30*(R.n-2);return}
+  mobs.length=0;R.fire=0;R.flies=R.k==='glow'?fliesFor():[];if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'){if(R.k==='guard')R.lamp=R.lampMax=100+30*(R.n-2);return}
   if(R.k==='boss'){addMob(1,bossOf(R.d),W*.64);return}
-  const r=rngOf(R.seed+R.d*71),L=POOL[zoneOf(R.d)],n=Math.round(8+R.d*.45+(R.n-2)*1.7),groups=Math.ceil(n/3);let id=1;
+  const r=rngOf(R.seed+R.d*71),L=POOL[zoneOf(R.d)],n=Math.round((8+R.d*.45+(R.n-2)*1.7)*(R.k==='glow'?.5:1)),groups=Math.ceil(n/3);let id=1;
   for(let i=0;i<n;i++){const g=i%groups,x=640+(W-1060)*(g+.35)/groups+(r()-.5)*150;addMob(id++,dice(r,R.d===1&&i<3?[['moss',1]]:L),x)}
   const gold=R.k==='elite'?R.d>6?2:1:R.t>=3&&R.d>2?1:0;if(gold){const L2=L.slice(0,3);for(let i=0;i<gold;i++)addMob(id++,L2[(R.seed+i)%L2.length][0],W-620-i*420,1)}}
 
@@ -47,7 +47,13 @@ function goal(dt,t){
     if(t>R.next&&R.left>5&&n<6+big*2){R.next=t+Math.max(2.1,4.2-R.d*.1-big*.45);spawn(dice(Math.random,L.filter(q=>q[0]!=='bloom')),side(R.wave++))}
     for(const q of alive())if(Math.abs(q.x-W/2)<95&&!(q.stun>t))R.lamp-=dt*2.2*q.pow;
     if(R.lamp<=0){R.lamp=0;win(t,2)}else if(R.left<=0)win(t);return}
+  if(R.k==='glow'){if(fliesLeft()<1)return win(t);if(!R.next)R.next=t+7;if(t>R.next&&n<5+big*2){R.next=t+Math.max(2.6,5.2-R.d*.12-big*.5);const e=F1();if(e)spawn(dice(Math.random,L.filter(q=>q[0]!=='bloom')),e.x+(Math.random()<.5?-1:1)*(330+Math.random()*160))}return}
   if(!n&&age>.6)win(t)}
+/* 반딧불 찾기: 발판과 땅 위에 흩어진 불빛을 모두 모아요. 누가 모았는지는 상관없고, 모은 표시는 늘어나기만 해요 */
+function fliesFor(){const r=rngOf(R.seed+R.d*13),A=plats.filter(p=>p.k==='b'&&p.x>380&&p.x<W-330).map(p=>[p.x,p.y-46]),L=[];while(A.length&&L.length<9)L.push(A.splice(r()*A.length|0,1)[0]);const k=11+Math.min(3,R.n-2)-L.length;for(let i=0;i<k;i++){const x=480+(W-900)*(i+.5)/k;L.push([x,ground(x)-(i%2?128:52)])}return L}
+const fliesLeft=()=>R.flies.reduce((a,q,i)=>a+(R.fire>>i&1?0:1),0),F1=()=>{const L=fighters().filter(e=>!e.down);return L[Math.random()*L.length|0]};
+function takeFlies(){if(R.k!=='glow'||R.clear)return;R.flies.forEach((q,i)=>{if(!(R.fire>>i&1)&&mineL().some(e=>!e.down&&Math.hypot(e.x-q[0],e.y-34-q[1])<54)){gotFly(i);me.acted=1}})}
+function gotFly(i){R.fire|=1<<i;const[x,y]=R.flies[i],k=R.flies.length-fliesLeft();ring(x,y,70,'#ffe98a',.5,5);burst(x,y,'#ffe98a',14);pop(x,y-20,`${k}/${R.flies.length}`,'#ffe98a',1);chime(k%6,.8)}
 function win(t,how=1){R.clear=how;R.clearAt=t;for(const q of mobs)if(!q.dead){q.dead=t;burst(q.x,q.y-q.h/2,'#a9ecd9',12)}me.acted=1}
 
 /* ===== 공격: w=예고 시간, d=모두 걸리는 시간, go=예고가 끝난 순간, run=그 뒤 계속 ===== */
@@ -90,8 +96,10 @@ const ACT={
 function land1(q,a,r,n,id=0){a.land=id===0||id===3;q.vx=0;a.seen.clear();fx.push({k:'crack',x:q.x,y:q.y,r,d:.7,t0:now()});ring(q.x,q.y-8,r,'#ff9477',.4,8);shake(q.x,.4);zap(q,a,e=>Math.abs(e.x-q.x)<r&&low(e,70),n)}
 const ACTS=Object.keys(ACT);
 function mobDo(q,k,tx,ty,n,age=0){const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(Math.abs(me.x-q.x)<800&&me.in)sfx(k==='call'||k==='nova'||k==='charge'||k==='roll'||k==='eclipse'?'roar':'warn',MOBS[q.k].boss?1.2:.5);if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐요. 달빛 안으로 들어가요!');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
+/* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
+function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
 function fall(q,quiet){ // 쓰러짐
-  if(q.dead)return;q.dead=now();q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][zoneOf(R.d)];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
+  if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][zoneOf(R.d)];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(quiet)return;if(q.mine>0)tally.kills++;sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${m.n}, 쓰러졌어요!`)}
   for(const e of mineL())if(bl(e,'dew'))heal(e,4*bl(e,'dew'),1);
   if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
@@ -118,6 +126,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
 function mobTick(dt){
+  takeFlies();
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2,'#ff9477')}}
@@ -166,7 +175,8 @@ function hearRoom(o,p){
       if(r[8]>q.an){q.an=r[8];if(ACTS[r[9]]&&Number.isFinite(r[10])&&now()>q.stun){const age=num(r[12],0,900)/100+lag;if(age<ACT[ACTS[r[9]]].w+.3)mobDo(q,ACTS[r[9]],num(r[10],0,W),num(r[11],-1500,300),r[8],Math.min(age,ACT[ACTS[r[9]]].w*.6))}}}
     for(const q of mobs)if(!q.dead&&!see.has(q.id))fall(q,!(mobHp(q)<q.max*.25));
     const z=p.en[3];if(Array.isArray(z)){if(z[0]&&!R.clear){R.clear=z[0]===2?2:1;R.clearAt=now()}R.wave=num(z[1],0,999);R.left=num(z[2],0,999)/10;R.lamp=num(z[3],0,999)}}
-  if(Array.isArray(p.dm)&&p.dm[0]===R.ep){const put=(u,L)=>{if(L&&typeof L==='object')for(const q of mobs){const v=L[q.id];if(Number.isFinite(v))q.by.set(u,Math.max(q.by.get(u)||0,num(v,0,1e6)))}};put(o.u,p.dm[1]);
+  if(R.k==='glow'&&Array.isArray(p.ff)&&p.ff[0]===R.ep){const v=num(p.ff[1],0,65535)|0;R.flies.forEach((q,i)=>{if(v>>i&1&&!(R.fire>>i&1))gotFly(i)})}
+  if(Array.isArray(p.dm)&&p.dm[0]===R.ep){const put=(u,L)=>{if(L&&typeof L==='object')for(const q of mobs){const v=L[q.id];if(Number.isFinite(v)){const was=q.by.get(u)||0,is=Math.max(was,num(v,0,1e6));q.by.set(u,is);if(is>was&&!q.dead){q.hit=now();jolt(q,o.x,is-was)}}}};put(o.u,p.dm[1]);
     if(p.dm[2]&&typeof p.dm[2]==='object')for(const u of Object.keys(p.dm[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(u)&&u!==uid&&!S.others.has(u))put(u,p.dm[2][u])}
   if(Array.isArray(p.st)){let top=o.stN??-1;for(const s of p.st.slice(-5))if(Array.isArray(s)&&s[0]>top){top=s[0];const q=alive().find(z=>z.id===s[1]);if(q&&o.heard)bindMob(q,num(s[2],0,30)/10)}o.stN=top}
 }

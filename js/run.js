@@ -1,11 +1,12 @@
 /* ===== 한 판: 큰 나무 → 방 → 갈림길 → 다음 방 =====
    방 번호 ep는 커지기만 해요. 더 큰 번호를 들으면 그 방으로 따라가요. */
-const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 쓰러뜨려요',w:5},wave:{n:'파도',d:'몰려오는 적을 세 번 막아요',w:3},guard:{n:'등불 지키기',d:'등불이 꺼지지 않게 지켜요',w:3},
+const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 쓰러뜨려요',w:5},wave:{n:'파도',d:'몰려오는 적을 세 번 막아요',w:3},guard:{n:'등불 지키기',d:'등불이 꺼지지 않게 지켜요',w:3},glow:{n:'반딧불 찾기',d:'흩어진 불빛을 모두 모아요',w:3},
   elite:{n:'정예',d:'금빛 적이 있어요. 축복 두 번',w:2.4},rest:{n:'쉼터',d:'회복이나 축복 중 하나를 골라요',w:0},spring:{n:'속삭이는 샘',d:'무언가를 바치고 힘을 얻어요',w:1.5},trade:{n:'떠돌이 상인',d:'빛조각을 내고 물건을 사요',w:1.5},boss:{n:'보스',d:'깊은 숲의 주인',w:0}};
 const ZONES=[null,{n:'이끼 숲'},{n:'버섯 골짜기'},{n:'꺼진 숲'}],LAST=12,TIERS=6;
 const calmRoom=()=>R.k==='rest'||R.k==='spring'||R.k==='trade';
-const R={t:0,ep:0,seed:0,d:0,k:'camp',n:2,end:0,at:0,own:true,clear:0,wave:0,left:0,lamp:0,gates:[{x:TX,k:'hunt'}],hold:0,holdAt:0,next:0,wipe:0};
+const R={fire:0,flies:[],t:0,ep:0,seed:0,d:0,k:'camp',n:2,end:0,at:0,own:true,clear:0,wave:0,left:0,lamp:0,gates:[{x:TX,k:'hunt'}],hold:0,holdAt:0,next:0,wipe:0};
 const run0={t0:0,dmg:0,kills:0,heal:0,rooms:0,downs:0,seed:0,spare:0};let tally={...run0};
+const ROOM=R; // net-state의 core 안에서는 R이 반올림이라 다른 이름이 필요해요
 const camp=()=>R.k==='camp',zoneOf=d=>Math.min(3,Math.ceil(d/4)||1);
 const tellRoom=()=>[R.ep,R.seed,R.d,R.k,R.n,R.end,R.t];
 /* 길잡이: 적을 움직이고 다음 방을 정하는 한 사람. 막 들어온 사람은 상황을 다 들은 뒤에만 맡아요 */
@@ -15,7 +16,7 @@ function leader(){const T=performance.now(),L=[...S.others.values()].filter(o=>o
 const leads=()=>me.in&&leader()===uid;
 const partyN=()=>{const T=performance.now();return 1+[...S.others.values()].filter(o=>o.r&&T-o.at<4000).length+(bot?1:0)};
 function gatesFor(seed,d){const x=W-215,n=d+1;if(d>=LAST)return[];if(n%4===0)return[{x,k:'boss'}];
-  const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>2?['elite']:[]),...(n>1?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
+  const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>1?['glow']:[]),...(n>2?['elite']:[]),...(n>1?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
   return[{x:x-250,k:pick()},{x,k:n%4===3?'rest':pick()}]}
 function goRoom(k,end=0){ // 길잡이만 불러요
   const start=camp(),d=k==='camp'?0:R.d+1;enterRoom([R.ep+1,start&&k!=='camp'?1+Math.random()*1e6|0:R.seed,d,k,Math.max(2,partyN()),end,start&&k!=='camp'?tierPick():R.t],true)}
@@ -81,7 +82,7 @@ function runHud(){
   $('giftB').hidden=!camp();const a=alive(),el=$('goal');let s='';
   if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`큰 나무 앞에 ${R.sum}/${R.of}명 모였어요`:'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t)s+=` · 숲의 깊이 ${t}`}
   else{const h=`${R.d}/${LAST}`+(R.t?` · 깊이 ${R.t}`:'');s=R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=LAST?`${h} · 숲이 깨어나요`:`${h} · 오른쪽 갈림길로 가요`)
-    :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
+    :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
   if(el.textContent!==s)el.textContent=s;
   const b=a.find(q=>MOBS[q.k].boss),lamp=R.k==='guard'&&!R.clear;$('boss').hidden=!b&&!lamp;
   if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?MOBS[b.k].n:'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b)}}
