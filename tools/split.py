@@ -23,36 +23,44 @@ PARTS = [
     ("/* ===== 빛가루와 꽃", "js/bits.js"),
     ("/* ===== 소리:", "js/sound.js"),
     ("/* ===== 골렘, 허수아비", "js/art-fight.js"),
+    ("/* 타이틀에서는 중앙 등불이", "js/art-title.js"),
     ("/* ===== 화면 =====", "js/screen.js"),
     ("/* ===== 조작 =====", "js/controls.js"),
     ("/* ===== 매 순간", "js/main.js"),
+    ("/* ===== 인트로 → 타이틀", "js/opening.js"),
+    ("/* ===== 시작 화면", "js/start.js"),
 ]
-CSS = ["css/base.css", "css/hud.css", "css/start.css"]
+OPTIONAL = {"js/art-title.js", "js/opening.js"}  # 인트로가 없던 옛 파일에는 없는 부분
+CSS = ["css/base.css", "css/hud.css", "css/start.css", "css/title.css"]
 
 
 def split(src):
     out = {}
     styles = re.findall(r"<style>\n(.*?)</style>\n", src, re.S)
-    if len(styles) != len(CSS):
-        sys.exit(f"<style>이 {len(styles)}개예요. {len(CSS)}개여야 해요.")
-    out.update(zip(CSS, styles))
+    if len(styles) not in (3, 4):
+        sys.exit(f"<style>이 {len(styles)}개예요. 3개나 4개여야 해요.")
+    css = CSS[:len(styles)]
+    out.update(zip(css, styles))
     head, rest = src.split("<script>\n{\n", 1)
     js, tail = rest.rsplit("}\n</script>\n", 1)
-    at = []
+    at, parts = [], []
     for mark, name in PARTS:
         hits = [m.start() for m in re.finditer("^" + re.escape(mark), js, re.M)]
+        if not hits and name in OPTIONAL:
+            continue
+        parts.append((mark, name))
         if len(hits) != 1:
             sys.exit(f"'{mark}' 줄이 {len(hits)}개예요. 한 개여야 자를 수 있어요.")
         at.append(hits[0])
     if at != sorted(at) or at[0] != 0:
         sys.exit("자를 줄의 순서가 옛 파일과 달라요.")
-    for (mark, name), a, b in zip(PARTS, at, at[1:] + [len(js)]):
+    for (mark, name), a, b in zip(parts, at, at[1:] + [len(js)]):
         out[name] = js[a:b]
-    if "".join(out[n] for _, n in PARTS) != js:
+    if "".join(out[n] for _, n in parts) != js:
         sys.exit("자른 것을 다시 붙였더니 원본과 달라요.")
-    links = "".join(f'<link rel="stylesheet" href="{c}">\n' for c in CSS)
-    head = re.sub(r"<style>\n.*?</style>\n", lambda m, n=iter([links, "", ""]): next(n), head, flags=re.S)
-    tags = "".join(f'<script src="{n}"></script>\n' for _, n in PARTS)
+    links = "".join(f'<link rel="stylesheet" href="{c}">\n' for c in css)
+    head = re.sub(r"<style>\n.*?</style>\n", lambda m, n=iter([links] + [""] * 3): next(n), head, flags=re.S)
+    tags = "".join(f'<script src="{n}"></script>\n' for _, n in parts)
     out["index.html"] = head + tags + tail
     return out
 
