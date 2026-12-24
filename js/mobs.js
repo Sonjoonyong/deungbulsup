@@ -48,7 +48,7 @@ function win(t,how=1){R.clear=how;R.clearAt=t;for(const q of mobs)if(!q.dead){q.
 const body2=(q,a,n,px=14,py=0)=>{for(const e of mineL())if(!e.down&&!a.seen.has(e)&&Math.abs(e.x-q.x)<q.w+px&&e.y>q.y-q.h-py&&e.y-58<q.y+4){a.seen.add(e);hurt(e,n*q.pow,q)}};
 const zap=(q,a,test,n)=>{for(const e of mineL())if(!e.down&&!a.seen.has(e)&&test(e)){a.seen.add(e);hurt(e,n*q.pow,q)}};
 const foeShot=(q,o)=>shots.push({foe:1,f:1,vx:0,vy:0,g:0,r:12,life:3,n:11*q.pow,by:q,seen:new Set(),...o});
-const low=(e,h=64)=>e.y>ground(e.x)-h,shake=(x,p)=>{if(Math.abs(me.x-x)<620)quake=Math.max(quake,p)};
+const low=(e,h=64)=>e.y>ground(e.x)-h,shake=(x,p)=>{if(Math.abs(me.x-x)<620){quake=Math.max(quake,p);sfx('boom',Math.min(1,p*2))}};
 const rainX=(a,i)=>clamp(a.tx+((i*389+a.n*157)%1100)-550,90,W-90),pillarX=(q,a,i)=>a.tx+(i-2)*(mobHp(q)<q.max*.5?150:185);
 const ACT={
   hop:{w:.4,d:1.15,go(q,a){q.vy=-470;q.g=false;q.vx=clamp((a.tx-q.x)/.5,-250,250)},run(q,a){if(!q.g)body2(q,a,10,8);else if(!a.land){a.land=1;q.vx=0;burst(q.x,q.y,'#8fe6bd',5)}}},
@@ -72,10 +72,10 @@ const ACT={
   rain:{w:.7,d:2.8,run(q,a,p){for(let i=0;i<13;i++){const T=.7+i*.14;if(p>T&&!a.seen.has(i)){a.seen.add(i);const x=rainX(a,i);foeShot(q,{k:'ash',x,y:ground(x)-640,vy:820,r:18,life:1,n:15*q.pow})}}}},
   nova:{w:1.5,d:2.3,go(q,a){fx.push({k:'nova',x:q.x,y:q.y,d:.8,t0:now()});shake(me.x,.6);zap(q,a,e=>low(e,76),32)}}};
 const ACTS=Object.keys(ACT);
-function mobDo(q,k,tx,ty,n,age=0){const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
+function mobDo(q,k,tx,ty,n,age=0){const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(Math.abs(me.x-q.x)<800&&me.in)sfx(k==='call'||k==='nova'||k==='charge'?'roar':'warn',MOBS[q.k].boss?1.2:.5);if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
 function fall(q,quiet){ // 쓰러짐
   if(q.dead)return;q.dead=now();q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][zoneOf(R.d)];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
-  if(quiet)return;if(q.mine>0)tally.kills++;chime(m.boss?5:2,.5);if(m.boss){quake=.8;toast(`${m.n}, 쓰러졌어요!`)}
+  if(quiet)return;if(q.mine>0)tally.kills++;sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${m.n}, 쓰러졌어요!`)}
   for(const e of mineL())if(bl(e,'dew'))heal(e,4*bl(e,'dew'),1);
   if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
   const b=me.bl.blast;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,120,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<130)harm(z,16*b,'#ffd569')})}}

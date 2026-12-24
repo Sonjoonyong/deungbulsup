@@ -32,7 +32,7 @@ function enterRoom(q,own){
     e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+1.5;e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
   cam.x=clamp(me.x,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2));cam.y=me.y-70;me.acted=1;lastStr='';
-  if(me.in){veil();const z=zoneOf(R.d);if(!camp())title(R.k==='boss'?MOBS[bossOf(R.d)].n:`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?`${ZONES[z].n}의 주인`:ROOMS[R.k].d);askBless()}
+  if(me.in){veil();if(R.k==='boss')soon(.6,()=>sfx('roar',1.3));const z=zoneOf(R.d);if(!camp())title(R.k==='boss'?MOBS[bossOf(R.d)].n:`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?`${ZONES[z].n}의 주인`:ROOMS[R.k].d);askBless()}
 }
 /* 화면을 잠깐 덮고 방 이름을 보여 줘요 */
 function veil(){const v=$('veil');v.style.transition='none';v.style.opacity=1;void v.offsetWidth;v.style.transition='opacity .7s .12s';v.style.opacity=0}
@@ -56,7 +56,7 @@ function runTick(dt){
 function cleared(){
   tally.rooms++;const n=R.clear===2?0:R.k==='elite'||R.k==='boss'?2:1;if(R.d<LAST)me.picks+=n;
   toast(R.clear===2?'등불이 꺼졌어요. 이번 방의 축복은 없어요':R.k==='rest'?'쉼터예요. 체력을 회복했어요':R.d>=LAST?'마지막 등불을 되찾았어요!':'길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요');
-  [0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.8)));for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*.12)}
+  sfx('gate');[0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.6)));for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*.12)}
   soon(R.k==='rest'?.6:1.1,()=>{$('toast').classList.remove('on');askBless()})}
 function finish(end,d){ // 결과 화면
   const m=Math.max(0,now()-tally.t0),got=reward(end,d);$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';
