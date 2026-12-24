@@ -4,7 +4,7 @@ let quality=1,slow=0,seenF=0;
 let sc=1,vw=0,vh=0,dpr=1,turned=false,cam={x:TX,y:-200};
 function size(){ // 휴대폰을 세로로 들고 있으면 화면을 돌려서 항상 가로로 그려요
   dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight;turned=touch&&me.in&&ih>iw;const w=turned?ih:iw,h=turned?iw:ih,st=$('stage').style;
-  st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);
+  st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);document.body.classList.toggle('flat',h<=480);document.body.classList.toggle('slim',w<640);
   glade=null;cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:640),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
 addEventListener('resize',size);size();
 const bright=.3;
@@ -16,6 +16,7 @@ function draw(t,dt){
   shine(g,['#f4ffe0','#f4ffe0','#e9c8ff','#ff9a5a'][land.zone],vw*.5-(cam.x-TX)*.06,-T-250,430+bright*160,.75);
   for(let i=0;i<4;i++){const im=backNow(i),f=backs[i][1],ox=-(((L*f)%LW)+LW)%LW,oy=-BASE-T*lerp(.55,1,f)+(1-f)*24;
     for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy,LW,LH);
+    if(quality<.6)continue; // 느린 기기: 안개와 빛줄기를 빼요
     if(i<3){g.globalAlpha=[.34,.24,.13][i];const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=['#c9f7de','#c9f7de','#c9a6f0','#d9704a'][land.zone];m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
     if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(230,255,214,${a*1.5})`);d.addColorStop(1,'rgba(230,255,214,0)');g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
   g.setTransform(K,0,0,K,-L*K,-T*K);

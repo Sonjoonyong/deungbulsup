@@ -23,7 +23,7 @@ const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math
 const flyY=q=>ground(q.x)-(MOBS[q.k].fly||0);
 function addMob(id,k,x,el){
   const m=MOBS[k],d=Math.max(1,R.d),n=R.n-2,q={id,k,el:el?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:el?1.32:1,
-    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)*(1+.14*R.t)),pow:1.5*(1+(m.boss?.045:.058)*(d-1))*(1+.1*R.t)*(el?1.25:1)};
+    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)*(1+.14*R.t)),pow:1.5*(1+(m.boss?.045:.058)*(d-1))*(1+.08*R.t)*(el?1.25:1)};
   q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
@@ -72,10 +72,10 @@ const ACT={
   dash:{w:.62,d:1.3,go(q,a){a.vx=q.f*590},run(q,a,p){q.vx=p<1.15?a.vx:a.vx*.3;body2(q,a,16,6)}},
   orb:{w:.6,d:.85,go(q,a){const x=q.x+q.f*16,y=q.y-24,A=Math.atan2(a.ty-36-y,a.tx-x);for(const k of q.el?[-.22,0,.22]:[0])foeShot(q,{k:'orb',x,y,vx:Math.cos(A+k)*330,vy:Math.sin(A+k)*330})}},
   puff:{w:.8,d:1.5,go(q){fx.push({k:'spore',x:q.x,y:q.y-26,r:128*q.s,d:.8,t0:now()})},run(q,a,p){if(p<1.25)zap(q,a,e=>Math.hypot(e.x-q.x,e.y-30-(q.y-26))<128*q.s,14)}},
-  dive:{w:.55,d:2.1,go(q,a){const T=.42;a.vx=clamp((a.tx-q.x)/T,-900,900);a.vy=(a.ty-14-q.y)/T},run(q,a,p){if(p<.97){q.vx=a.vx;q.vy=a.vy;if(q.y>ground(q.x)-10)q.vy=0;body2(q,a,14,10,6)}else{q.vx*=.9;q.vy=p<1.7?0:-260}},free:1},
+  dive:{w:.55,d:2.1,go(q,a){const T=.42;a.vx=clamp((a.tx-q.x)/T,-900,900);a.vy=(a.ty-14-q.y)/T},run(q,a,p){if(p<.97){q.vx=a.vx;q.vy=a.vy;if(q.y>ground(q.x)-10)q.vy=0;body2(q,a,12,10,6)}else{q.vx*=.9;q.vy=p<1.7?0:-260}},free:1},
   lob:{w:.7,d:1,go(q,a){const y=q.y-q.h;for(const[i,T]of[[-1,.85],[0,1],[1,1.15]]){const g=1000;foeShot(q,{k:'pod',x:q.x,y,vx:(a.tx+i*95-q.x)/T,vy:(ground(a.tx)-y)/T-.5*g*T,g,r:13,life:2.5})}}},
   bite:{w:.36,d:1.25,run(q,a,p){const k=p<.62?0:p<.84?-1:p<1.1?1:-1;if(k>=0){if(a.leg!==k){a.leg=k;a.seen.clear();if(k)q.f=a.tx2>q.x?1:-1}q.vx=q.f*640;body2(q,a,11,4)}else q.vx*=.7},go(q,a){a.tx2=a.tx}},
-  cleave:{w:.6,d:1.05,go(q,a){slash({x:q.x,y:q.y},q.f,'#ff9477',118*q.s);zap(q,a,e=>(e.x-q.x)*q.f>-26&&(e.x-q.x)*q.f<128*q.s&&e.y>q.y-86*q.s,18)}},
+  cleave:{w:.7,d:1.15,go(q,a){slash({x:q.x,y:q.y},q.f,'#ff9477',118*q.s);zap(q,a,e=>(e.x-q.x)*q.f>-26&&(e.x-q.x)*q.f<128*q.s&&e.y>q.y-86*q.s,15)}},
   boom:{w:.75,d:.8,go(q,a){fx.push({k:'spore',x:q.x,y:q.y-20,r:135,d:.5,t0:now(),c:1});ring(q.x,q.y-20,140,'#ff9477',.4,8);shake(q.x,.25);zap(q,a,e=>Math.hypot(e.x-q.x,e.y-q.y)<135,24);fall(q,1)}},
   slam:{w:.95,d:1.6,go(q,a){fx.push({k:'crack',x:q.x,y:q.y,r:250,d:.8,t0:now()});ring(q.x,q.y-8,250,'#ff9477',.45,9);shake(q.x,.45);zap(q,a,e=>Math.abs(e.x-q.x)<245&&low(e,78),24)}},
   roots:{w:.8,d:2.9,run(q,a,p){const twice=mobHp(q)<q.max*.3,go=(t0,id)=>{const r=(p-t0)*430;if(r<0||r>760)return;for(const e of mineL())if(!e.down&&!a.seen.has(e.u+id)&&Math.abs(Math.abs(e.x-q.x)-r-60)<32&&low(e,58)){a.seen.add(e.u+id);hurt(e,18*q.pow,q)}};go(.8,1);if(twice)go(1.5,2)}},

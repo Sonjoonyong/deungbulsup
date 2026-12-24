@@ -1,0 +1,25 @@
+// 드문 상황: 하나씩 해 보고 맞으면 OK
+require('./party')().then(async({b,P,join,all,w,snap})=>{
+  let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,x)},same=L=>new Set(L.map(q=>q.ep+q.k)).size===1,lead=async()=>{const L=await snap();return P.findIndex((p,i)=>p&&L[P.slice(0,i).filter(Boolean).length].lead)};
+  const go=(k,d)=>all(new Function(`if(leads()){R.d=${d-1};goRoom('${k}')}`)),brief=L=>L.map(q=>`${q.ep}${q.k}${q.lead?'*':''}`).join(' ');
+  for(let i=0;i<4;i++){await join(i);await w(300)}await w(3500);let L=await snap();ok('넷이 한 숲에 모임',L.every(q=>q.oth===3)&&L.filter(q=>q.lead).length===1);
+  // 1. 모두 한꺼번에 쓰러지기
+  await go('hunt',3);await w(4000);await all(()=>{tally.dmg=100;me.inv=0;me.sh=0;me.hp=1;hurt(me,999)});await w(4000);L=await snap();const ends=await all(()=>[document.querySelector('#end').hidden,document.querySelector('#crew').children.length,me.down]);
+  ok('모두 쓰러지면 다 같이 큰 나무로',same(L)&&L[0].k==='camp',brief(L));ok('결과 화면이 모두에게 나옴',ends.every(q=>!q[0]&&q[1]===4&&!q[2]),JSON.stringify(ends));await all(()=>{document.querySelector('#end').hidden=true});
+  // 2. 동시에 둘이 나감 (길잡이 포함)
+  await go('wave',2);await w(5000);let i=await lead(),j=P.findIndex((p,k)=>p&&k!==i);await Promise.all([P[i].close(),P[j].close()]);P[i]=P[j]=null;await w(6000);L=await snap();ok('길잡이와 한 명이 함께 나가도 이어짐',L.filter(q=>q.lead).length===1&&same(L)&&L.every(q=>q.k==='wave'),brief(L));
+  // 3. 싸우는 중에 다시 들어오기
+  await join(i);await w(7000);L=await snap();ok('싸우는 중에 들어와도 같은 방',L.length===3&&same(L)&&L.filter(q=>q.lead).length===1,brief(L));
+  // 4. 축복을 고르지 않은 사람이 나감
+  await all(()=>{if(leads()){for(const q of mobs)q.mine=1e6;R.wave=3;R.quiet=1}});await w(9000);let W=await all(()=>[R.clear,me.picks]);ok('방이 깨지고 모두 축복을 받음',W.every(q=>q[0]===1&&q[1]>0),JSON.stringify(W));
+  await P[i].close();P[i]=null;await all(()=>{while(me.picks>0){me.offer=offer();takeBless(0)}const g=R.gates.at(-1);me.x=g.x;me.y=ground(g.x)});await w(9000);L=await snap();ok('축복을 안 고른 사람이 나가도 다음 방으로',L[0].k!=='wave'&&same(L),brief(L));
+  // 5. 한 명이 딴짓: 셋 중 둘이 문 앞에 서면 9초 뒤 떠남
+  await join(i);await w(5000);await all(()=>{R.clear||(leads()&&win(now()))});await w(2500);const e0=(await snap())[0].ep;const live=P.filter(Boolean);await Promise.all(live.slice(0,2).map(p=>p.evaluate(()=>{setInterval(()=>{me.deals=null;while(me.picks>0){me.offer=offer();takeBless(0)}const g=R.gates.at(-1);if(g&&R.clear&&!window.__stop){me.x=g.x;me.y=ground(g.x)}},200)})));await w(13500);L=await snap();ok('한 명이 안 와도 절반이 넘으면 떠남',L[0].ep>e0&&same(L),brief(L));await all(()=>{window.__stop=1});
+  // 6. 길잡이가 다른 앱으로 (화면 숨김)
+  await go('hunt',5);await w(4000);i=await lead();await P[i].evaluate(()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await w(4500);const n=await lead();L=await snap();ok('길잡이가 화면을 숨기면 다른 사람이 이어받음',n!==i&&L.filter(q=>q.lead).length===1,brief(L));
+  await P[i].evaluate(()=>{Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await w(3000);L=await snap();ok('돌아와도 길잡이는 하나',L.filter(q=>q.lead).length===1&&same(L),brief(L));
+  // 7. 마지막 보스를 깨면 모두 이김
+  await go('boss',12);await w(4500);await all(()=>{const q=mobs.find(q=>MOBS[q.k].boss);if(leads())q.mine=1e6;me.acted=1});await w(3000);W=await all(()=>R.clear);await w(9000);L=await snap();const f=await all(()=>[document.querySelector('#endT').textContent,save.wins]);ok('마지막 보스를 깨면 모두 이김',W.every(Boolean)&&same(L)&&L[0].k==='camp'&&f.every(q=>q[0].includes('돌아왔')&&q[1]===1),JSON.stringify(f));
+  // 8. 혼자 남기
+  for(let k=0,left=P.filter(Boolean).length;k<4&&left>1;k++)if(P[k]){await P[k].close();P[k]=null;left--}await w(10000);const s=await all(()=>[S.others.size,!!bot,leads()]);ok('혼자 남으면 연습 친구가 옴',s[0][0]===0&&s[0][1]&&s[0][2],JSON.stringify(s));
+  console.log(bad?`실패 ${bad}개`:'모두 OK');await b.close();process.exit(bad?1:0)});

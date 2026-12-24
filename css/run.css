@@ -41,11 +41,16 @@
 #crew{display:grid;gap:4px;margin:8px 0}#crew div{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1fr 1fr;gap:8px;font-size:14.5px;background:#0d3f4a;border-radius:10px;padding:6px 12px}#crew span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tip{left:50%;top:11%;transform:translateX(-50%);width:max-content;max-width:78%;padding:8px 18px;border-radius:22px;background:#ffe2a0;color:#17323a;font-size:16px;text-shadow:none;text-align:center;word-break:keep-all;opacity:0;transition:opacity .25s}#tip.on{opacity:1}#tip.on~#toast{top:25%}
 #top0,#zone,#toast,#tip{pointer-events:none}
-@media(max-height:480px){#tip{top:15%;font-size:13.5px;padding:5px 14px;max-width:60%}#tip.on~#toast{top:32%}#hud:has(#bless:not([hidden])) #tip{top:auto;bottom:3%;z-index:3}}
+.flat #tip{top:104px;font-size:13.5px;padding:5px 14px;max-width:60%}.flat #tip.on~#toast{top:140px}.flat #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:3%;z-index:3}
 #ouch{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,#ff3a1a00 58%,#e2361aa8)}#ouch.low{opacity:.42}#ouch.on{opacity:.85;transition:none}
 #boss{position:relative}#bossH{background:#062630e0;padding:2px 14px;border-radius:14px;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font-size:15px;color:#ffe2a0;opacity:0;transition:opacity .2s;text-shadow:0 0 5px #04222b,0 1px 4px #04222b}#bossH.on{opacity:1}
-@media(max-height:480px){#allies b{display:none}#allies div{grid-template-columns:minmax(0,72px) 62px;font-size:12.5px}#allies{gap:2px;margin-top:3px}#net{font-size:12px}#bossH{font-size:13.5px;margin-top:3px}}
+.flat #allies b{display:none}.flat #allies div{grid-template-columns:minmax(0,72px) 62px;font-size:12.5px}.flat #allies{gap:2px;margin-top:3px}.flat #net{font-size:12px}.flat #bossH{font-size:13.5px;margin-top:3px}
 #bars{position:absolute;inset:0;pointer-events:none;overflow:hidden}#bars i{position:absolute;left:0;right:0;height:11%;background:#02131a;transition:transform .45s}#bars i:first-child{top:0;transform:translateY(-101%)}#bars i:last-child{bottom:0;transform:translateY(101%)}#bars.on i{transform:none}
 #blessL{margin:0 0 8px;font-size:14.5px;color:var(--gold)}#blessL:empty{display:none}#cards em{font-style:normal;font-size:13.5px;line-height:1.35;color:#17323a;background:#ffe2a0;border-radius:10px;padding:3px 9px;margin-top:2px}
 #crew .top{color:var(--gold)}#crew .top::before{content:'★ '}
 #hud #endGo{float:right;margin:0}#endL{clear:both}
+#toast{word-break:keep-all}
+/* 작은 화면: 위쪽 세 덩어리(아군, 목표, 버튼)가 서로 닿지 않게 */
+.flat #party{width:154px}.flat #who{gap:5px}.flat #who button{padding:0 9px;font-size:13.5px}
+.flat #top0{width:min(420px,calc(100% - 384px))}.flat #goal{font-size:13.5px}.flat #boss b{font-size:16px;margin-top:0;white-space:nowrap}
+.flat #boss div{height:11px}.flat #hud:has(#bless:not([hidden])) #boss{visibility:hidden}.slim #pas{display:none}
