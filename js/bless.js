@@ -67,9 +67,12 @@ const DEALS={
   grow:{n:'축복 돌보기',c:'#b9f29a',d:'받은 축복 하나가 한 단계 자라요.',i:BLESS.thorn.i,ok:()=>owned().length,go(){const L=owned(),k=L[Math.random()*L.length|0];me.bl[k]++;me.mh=extraHp();soon(.1,()=>toast(`${BLESS[k].n}: ${me.bl[k]}단계가 됐어요`))}},
   blood:{n:'생명을 바치기',c:'#ff9477',d:'이번 판 동안 최대 체력이 20 줄어요. 대신 축복을 두 개 골라요.',i:BLESS.ring.i,go(){me.cut=(me.cut||0)+20;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));me.picks+=2}},
   fury:{n:'검은 물 마시기',c:'#d0acff',d:'이번 판 동안 주는 피해가 25%, 받는 피해가 15% 증가해요.',i:BLESS.dew.i,go(){me.fury=(me.fury||0)+.25}},
+  sack:{n:'축복 꾸러미',c:'#ffd569',d:'축복을 두 개 골라요. 이번 판에서 받을 빛조각이 50 줄어요.',i:BLESS.wick.i,go(){me.debt=(me.debt||0)+50;me.picks+=2}},
+  brew:{n:'뿌리 물약',c:'#ffb7c5',d:'이번 판 동안 최대 체력이 30 늘어요. 받을 빛조각이 25 줄어요.',i:BLESS.ring.i,go(){me.debt=(me.debt||0)+25;me.cut=(me.cut||0)-30;me.mh=extraHp();me.hp=Math.min(maxHp(me),me.hp+30)}},
+  chat:{n:'이야기 듣기',c:'#97fadf',d:'그냥 쉬어 가요. 체력을 25% 회복하고 빛조각을 10개 받아요.',i:BLESS.clear.i,go(){me.debt=(me.debt||0)-10;HEAL(.25)}},
   sip:{n:'맑은 물 마시기',c:'#7fdcff',d:'체력을 40% 회복해요.',i:BLESS.clear.i,go(){HEAL(.4)}}};
-const dealsFor=()=>(R.k==='rest'?['rest','gift','grow']:['blood','fury','sip']).filter(k=>!DEALS[k].ok||DEALS[k].ok());
-function showDeals(){$('blessN').textContent=R.k==='rest'?'쉼터에서 무엇을 할까요?':'샘에 무엇을 할까요?';$('cards').replaceChildren(...me.deals.map((k,i)=>{const q=DEALS[k],b=document.createElement('button');b.type='button';b.style.setProperty('--h',q.c);b.innerHTML=`${svg(q.i)}<b>${q.n}</b><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}));$('bless').hidden=false}
+const dealsFor=()=>(R.k==='rest'?['rest','gift','grow']:R.k==='trade'?['sack','brew','chat']:['blood','fury','sip']).filter(k=>!DEALS[k].ok||DEALS[k].ok());
+function showDeals(){$('blessN').textContent=R.k==='rest'?'쉼터에서 무엇을 할까요?':R.k==='trade'?'상인에게 무엇을 살까요?':'샘에 무엇을 할까요?';$('cards').replaceChildren(...me.deals.map((k,i)=>{const q=DEALS[k],b=document.createElement('button');b.type='button';b.style.setProperty('--h',q.c);b.innerHTML=`${svg(q.i)}<b>${q.n}</b><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}));$('bless').hidden=false}
 function takeBless(i){if(me.deals&&me.picks<=0){const k=me.deals[i];if(!k)return;me.deals=null;$('bless').hidden=true;DEALS[k].go();if(bot)bot.mh=me.mh;me.acted=1;chime(4);askBless();return}
   const k=me.offer?.[i];if(!k)return;const h0=maxHp(me);me.bl[k]=(me.bl[k]||0)+1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot){bot.mh=me.mh}
   me.picks--;me.offer=null;me.acted=1;toast(`${BLESS[k].n} 축복을 받았어요`);chime(4);chime(5,.7);burst(me.x,me.y-40,hueOf(BLESS[k]),22);askBless()}
