@@ -80,7 +80,7 @@ const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now
 /* 화면 위쪽 안내 */
 function runHud(){
   $('giftB').hidden=!camp();const a=alive(),el=$('goal');let s='';
-  if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`큰 나무 앞에 ${R.sum}/${R.of}명 모였어요`:'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t)s+=` · 숲의 깊이 ${t}`}
+  if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`큰 나무 앞에 ${R.sum}/${R.of}명 모였어요`:touch?'큰 나무 앞에 모이면 출발':'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t)s+=` · 숲의 깊이 ${t}`}
   else{const h=`${R.d}/${LAST}`+(R.t?` · 깊이 ${R.t}`:'');s=R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=LAST?`${h} · 숲이 깨어나요`:`${h} · 오른쪽 갈림길로 가요`)
     :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
   if(el.textContent!==s)el.textContent=s;
