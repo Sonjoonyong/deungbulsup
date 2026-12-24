@@ -50,9 +50,13 @@ function goal(dt,t){
   if(R.k==='glow'){if(fliesLeft()<1)return win(t);if(!R.next)R.next=t+7;if(t>R.next&&n<5+big*2){R.next=t+Math.max(2.6,5.2-R.d*.12-big*.5);const e=F1();if(e)spawn(dice(Math.random,L.filter(q=>q[0]!=='bloom')),e.x+(Math.random()<.5?-1:1)*(330+Math.random()*160))}return}
   if(!n&&age>.6)win(t)}
 /* 반딧불 찾기: 발판과 땅 위에 흩어진 불빛을 모두 모아요. 누가 모았는지는 상관없고, 모은 표시는 늘어나기만 해요 */
-function fliesFor(){const r=rngOf(R.seed+R.d*13),A=plats.filter(p=>p.k==='b'&&p.x>380&&p.x<W-330).map(p=>[p.x,p.y-46]),L=[];while(A.length&&L.length<9)L.push(A.splice(r()*A.length|0,1)[0]);const k=11+Math.min(3,R.n-2)-L.length;for(let i=0;i<k;i++){const x=480+(W-900)*(i+.5)/k;L.push([x,ground(x)-(i%2?128:52)])}return L}
+function fliesFor(){const r=rngOf(R.seed+R.d*13),A=upable().filter(p=>p.k==='b'&&p.x>380&&p.x<W-330).map(p=>[p.x,p.y-46]),L=[];while(A.length&&L.length<9)L.push(A.splice(r()*A.length|0,1)[0]);const k=11+Math.min(3,R.n-2)-L.length;for(let i=0;i<k;i++){const x=480+(W-900)*(i+.5)/k;L.push([x,ground(x)-(i%2?128:52)])}return L}
+/* 뛰어서 갈 수 있는 발판만 골라요 */
+function upable(){const ok=new Set(plats.filter(p=>ground(p.x)-p.y<=134));for(let i=0;i<3;i++)for(const p of plats)if(!ok.has(p)&&[...ok].some(o=>Math.abs(o.x-p.x)<(o.w+p.w)/2+110&&o.y-p.y<=(o.k==='m'?230:130)))ok.add(p);return[...ok]}
+/* 1분이 지나면 남은 불빛이 땅 가까이 내려와서, 막히는 일이 없어요 */
+const flyLow=q=>lerp(q[1],Math.max(q[1],ground(q[0])-50),clamp((now()-R.at-60)/8,0,1));
 const fliesLeft=()=>R.flies.reduce((a,q,i)=>a+(R.fire>>i&1?0:1),0),F1=()=>{const L=fighters().filter(e=>!e.down);return L[Math.random()*L.length|0]};
-function takeFlies(){if(R.k!=='glow'||R.clear)return;R.flies.forEach((q,i)=>{if(!(R.fire>>i&1)&&mineL().some(e=>!e.down&&Math.hypot(e.x-q[0],e.y-34-q[1])<54)){gotFly(i);me.acted=1}})}
+function takeFlies(){if(R.k!=='glow'||R.clear)return;R.flies.forEach((q,i)=>{if(!(R.fire>>i&1)&&mineL().some(e=>!e.down&&Math.hypot(e.x-q[0],e.y-34-flyLow(q))<54)){gotFly(i);me.acted=1}})}
 function gotFly(i){R.fire|=1<<i;const[x,y]=R.flies[i],k=R.flies.length-fliesLeft();ring(x,y,70,'#ffe98a',.5,5);burst(x,y,'#ffe98a',14);pop(x,y-20,`${k}/${R.flies.length}`,'#ffe98a',1);chime(k%6,.8)}
 function win(t,how=1){R.clear=how;R.clearAt=t;for(const q of mobs)if(!q.dead){q.dead=t;burst(q.x,q.y-q.h/2,'#a9ecd9',12)}me.acted=1}
 
@@ -126,7 +130,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);const k=L[Math.random()*L.length|0];q.last=k;
     const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
-  const want=lamp?40:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100?-Math.sign(dx):0;
+  const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
   let sp=m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
   if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
