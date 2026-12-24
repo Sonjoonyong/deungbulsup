@@ -11,8 +11,12 @@ module.exports=skill=>{window.__log=[];let ep=-1,hp0=0,react=new Map();const nea
    for(const q of L){const a=q.act;if(!a)continue;const key=q.id+'/'+a.t0;if(!react.has(key))react.set(key,Math.random()<skill?.2+Math.random()*.25:99);const p=t-a.t0;if(p<react.get(key))continue;const A=__t.ACT[a.k],dx=me.x-q.x,D=Math.abs(dx),away=dx>0?1:-1;
      if(a.k==='slam'&&D<270||a.k==='puff'&&D<150||a.k==='boom'&&D<160||a.k==='cleave'&&D<150){if(p<A.w+.15)go=me.x+away*200}
      if(a.k==='roots'||a.k==='spikes'){const w=a.k==='roots'?430:620,front=(p-A.w)*w+55;if(D-front<w*.28&&D-front>-20)jump=1}
-     if((a.k==='dash'||a.k==='bite'||a.k==='charge'||a.k==='swoop')&&p>A.w-.1&&(q.x-me.x)*q.f<0&&D<230)jump=1;
+     if((a.k==='dash'||a.k==='bite'||a.k==='charge'||a.k==='swoop'||a.k==='roll')&&p>A.w-.1&&(q.x-me.x)*q.f<0&&D<230)jump=1;
      if(a.k==='hop'&&p>A.w&&D<110)go=me.x+away*150;
+     if((a.k==='leap'||a.k==='bounce')&&Math.abs(me.x-a.tx)<(a.k==='leap'?250:330)&&p<A.d-.6)go=a.tx+(me.x>a.tx?1:-1)*(a.k==='leap'?290:360);
+     if(a.k==='eclipse'){const[u,v]=[moonX(a,0),moonX(a,1)];go=Math.abs(u-me.x)<Math.abs(v-me.x)?u:v}
+     if(a.k==='clouds')for(let i=0;i<4;i++)if(Math.abs(cloudX(a,i)-me.x)<100)go=cloudX(a,i)+(me.x<cloudX(a,i)?-104:104);
+     if(a.k==='sweep'||a.k==='burst')for(let i=0;i<11;i++){const x=a.k==='sweep'?sweepX(a,i):q.x+(i-4)*132+a.n%2*66;if(Math.abs(me.x-x)<40&&p<A.w+(a.k==='sweep'?i*.16:1.1))go=me.x+(me.x>x?1:-1)*50}
      if(a.k==='nova'){const pl=[...plats].sort((u,v)=>Math.abs(u.x-me.x)-Math.abs(v.x-me.x))[0];go=pl.x;if(Math.abs(pl.x-me.x)<pl.w/2)jump=1}
      if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}

@@ -11,7 +11,8 @@ function runBot(dt){
     if(q&&!bk.l&&!bk.r){b.f=q.x>b.x?1:-1;cast(b,0);if(tank&&g){cast(b,1);if(T.act)cast(b,2)}}
     if(!tank){const low=Math.min(me.down?1:me.hp/maxHp(me),b.hp/maxHp(b));if(low<.72)cast(b,b.r==='herb'?2:1);if(b.r==='herb'&&low<.55)cast(b,1);if(b.r==='bard'&&g)cast(b,2)}
     if((b.ult||0)>=100&&g&&(tank?Math.abs(b.x-T.x)<200:b.r==='herb'?me.down||me.hp/maxHp(me)<.6:true))cast(b,4);
-    if(b.g&&T?.act&&/roots|spikes|nova|dash|charge|swoop/.test(T.act.k)&&Math.random()<dt*2.2){bk.jp=true;bk.j=1}
+    const A=T?.act;if(A&&!b.root&&(A.k==='eclipse'||A.k==='clouds')){let go=null;if(A.k==='eclipse'){const[u,v]=[moonX(A,0),moonX(A,1)];go=Math.abs(u-b.x)<Math.abs(v-b.x)?u:v}else for(let i=0;i<4;i++)if(Math.abs(cloudX(A,i)-b.x)<100)go=cloudX(A,i)+(b.x<cloudX(A,i)?-104:104);if(go!==null){bk.l=go<b.x-20?1:0;bk.r=go>b.x+20?1:0}}
+    if(b.g&&T?.act&&/roots|spikes|nova|dash|charge|swoop|roll/.test(T.act.k)&&Math.random()<dt*2.2){bk.jp=true;bk.j=1}
     if(b.g&&!q&&(bk.l||bk.r)&&Math.random()<dt*.35){bk.jp=true;bk.j=1}}
   step(b,bk,dt);
 }
