@@ -24,7 +24,7 @@ const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math
 const flyY=q=>ground(q.x)-(MOBS[q.k].fly||0);
 function addMob(id,k,x,el){
   const m=MOBS[k],d=Math.max(1,R.d),n=R.n-2,q={id,k,el:el?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:el?1.32:1,
-    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.8:.52)*n)*(el?2.7:1)*(1+.14*R.t)),pow:(1.5+.13*n)*(omen('gold')?1.1:1)*(1+(m.boss?.045:.058)*(d-1))*(1+.08*R.t)*(el?1.25:1)};
+    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.8:.52)*n)*(el?2.7:1)*(1+.14*R.t)),pow:(1.5+.24*n)*(omen('gold')?1.1:1)*(1+(m.boss?.045:.058)*(d-1))*(1+(.08+.03*n)*R.t)*(el?1.25:1)};
   if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=LAST&&R.t>=6)q.max=Math.round(q.max*.6)}q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
@@ -94,7 +94,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);const k=L[Math.random()*L.length|0];q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush*(R.t?.8:1)*(1-.05*Math.max(0,R.n-2))*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush*(R.t?.8:1)*(1-.08*Math.max(0,R.n-2))*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
   let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
   if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
