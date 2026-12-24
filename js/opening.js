@@ -1,6 +1,6 @@
 /* ===== 인트로 → 타이틀 → 캐릭터 선택 ===== */
 const opening=$('opening'),studio=$('studio'),cover=$('cover');
-let cues=[];
+let cues=[],invited=/^#[a-z0-9]{3,5}$/.test(location.hash); // 초대 링크로 왔으면 인트로 뒤에 바로 모험 준비로 가요
 function clearIntro(){
   cues.forEach(clearTimeout);cues=[];
   opening.getAnimations({subtree:true}).forEach(a=>a.cancel());
@@ -50,6 +50,7 @@ function intro(){
   cues.push(setTimeout(()=>logoPop(false),805),setTimeout(()=>logoPop(true),1045),setTimeout(()=>showTitle(true),3450))
 }
 function showTitle(fade){
+  if(invited){invited=false;chooseHero();return}
   clearIntro();opening.hidden=false;opening.classList.add('overForest');
   $('start').hidden=true;cover.hidden=false;studio.inert=true;
   if(document.activeElement===$('openingSound'))$('play').focus({preventScroll:true});
