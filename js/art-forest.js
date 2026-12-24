@@ -1,10 +1,24 @@
 /* 땅과 발판: 한 번만 그려 두고 옮겨 써요 */
-const CH=1200,GT=60,GD=420,PX=1.5;
+const CH=1200,GT=60,GD=420,PX=touch?1:1.5;
 const chunks=[0,1,2].map(i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r=rngOf(50+i),x0=i*CH;g.scale(PX,PX);g.translate(-x0,GT);
   g.beginPath();g.moveTo(x0-10,GD);for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x));g.lineTo(x0+CH+10,GD);g.closePath();
   const d=g.createLinearGradient(0,-40,0,300);d.addColorStop(0,'#1c6a62');d.addColorStop(.16,'#0d4148');d.addColorStop(1,'#052028');g.fillStyle=d;g.fill();
   g.save();g.clip();for(let k=0;k<60;k++){const x=x0+r()*CH,y=ground(x)+30+r()*240;g.fillStyle=r()<.5?'#0a343d':'#11505266';g.beginPath();g.ellipse(x,y,14+r()*46,6+r()*15,(r()-.5)*.5,0,TAU);g.fill()}
   for(let k=0;k<9;k++){const x=x0+r()*CH;g.strokeStyle='#07282f';g.lineWidth=5+r()*8;g.beginPath();g.moveTo(x,ground(x)+8);g.bezierCurveTo(x+30,ground(x)+60,x-40,120,x+(r()-.5)*160,240);g.stroke()}g.restore();
+  // 불규칙한 암반과 뿌리 사이로 비치는 작은 광맥
+  const stoneR=rngOf(501+i);
+  for(let k=0;k<50;k++){
+    const x=x0+29+stoneR()*(CH-58),s=8+stoneR()*18,y=ground(x)+24+stoneR()*115;
+    g.save();g.translate(x,y);g.scale(s,s*.48);
+    ink(g,'M-1 0L-.64 -.67 .2 -.85 1 -.2 .73 .55-.1 .8-.9 .38Z','#06263283');
+    ink(g,'M-1 0L-.64 -.67 .2 -.85 1 -.2 .05 -.34Z','#44837b4a');g.restore()
+  }
+  for(let k=0;k<48;k++){
+    const x=x0+16+stoneR()*(CH-32),y=ground(x);
+    moss(g,x,y+5,26,stoneR);
+    if(k%4===0)sprig(g,x,y+2,Math.min(32,Math.max(8,GT+y-8)),stoneR()*1.8-.9,'#187767','#4ebf91');
+    if(k%3===0){const Y=y+16+stoneR()*21;shine(g,'#56decb',x,Y,17,.38);oval(g,x,Y,1.6,2.8,'#95dbbb',.42)}
+  }
   g.strokeStyle='#8fe6bd';g.lineWidth=3;g.beginPath();for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x)+1);g.stroke();
   for(let x=x0;x<x0+CH;x+=5){const h=5+r()*15,l=(r()-.5)*12;g.strokeStyle=r()<.35?'#9cf0c4':r()<.5?'#3aa889':'#1f7f74';g.lineWidth=1.8;g.beginPath();g.moveTo(x,ground(x)+3);g.quadraticCurveTo(x+l*.3,ground(x)-h*.6,x+l,ground(x)-h);g.stroke()}
   for(let k=0;k<13;k++){const x=x0+r()*CH,y=ground(x)+3,s=16+r()*24;if(Math.abs(x-TX)<230)continue;g.strokeStyle='#2c9583';g.lineWidth=2;for(let j=-3;j<=3;j++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+j*s*.24,y-s,x+j*s*.52,y-s*(.8-Math.abs(j)*.14));g.stroke()}}
@@ -17,6 +31,22 @@ const platArt=plats.map((p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2
     g.strokeStyle='#8fe6bd';g.lineWidth=3;g.beginPath();g.moveTo(-w/2-7,2);g.quadraticCurveTo(0,-4,w/2+7,2);g.stroke();
     for(let x=-w/2;x<w/2;x+=5){const h=4+r()*10;g.strokeStyle=r()<.4?'#9cf0c4':'#2f9c83';g.lineWidth=1.7;g.beginPath();g.moveTo(x,1);g.lineTo(x+(r()-.5)*8,-h);g.stroke()}
     for(let k=0;k<6;k++){const x=(r()-.5)*w*.9,L=20+r()*62;g.strokeStyle='#1f7b72';g.lineWidth=2;g.beginPath();g.moveTo(x,20);g.quadraticCurveTo(x+6,20+L*.5,x-2,20+L);g.stroke();g.fillStyle='#2f9c83';for(let q=.35;q<=1;q+=.22){g.beginPath();g.ellipse(x+3,20+L*q,5,2.4,.7,0,TAU);g.fill()}}}
+  if(p.k==='m'){
+    const base=g.createLinearGradient(-13,0,14,0);
+    base.addColorStop(0,'#53807e');base.addColorStop(.52,'#f6e5b6');base.addColorStop(1,'#6a9086');
+    ink(g,'M-12 32Q-7 59 -19 105H19Q7 59 12 32Z',base);
+    ink(g,'M-26 42Q-16 28 -14 26H14Q16 28 26 42Q0 36 -26 42','#f5bd9a');
+    g.beginPath();g.ellipse(0,26,w*.48,7.6,0,0,Math.PI);g.strokeStyle='#ffd294';g.lineWidth=2.2;g.stroke();
+    for(let k=-4;k<=4;k++){g.beginPath();g.moveTo(k*w*.104,27);g.lineTo(k*3,32);g.lineWidth=1;g.stroke()}
+    oval(g,-w*.19,6,w*.12,2.3,'#fff0cead',-.16);
+    shine(g,'#ffd094',0,11,34,.44)
+  }else{
+    for(const s of [-1,1])sprig(g,s*(w*.5-13),1,24,s*.68,'#368874','#92e2b1');
+    moss(g,0,3,w,r);
+    ink(g,'M-20 18Q0 32 20 18M-27 15L-24 16M24 16L27 15',null,'#80d7bc',1.4);
+    ink(g,'M0 8L5 16 0 24-5 16Z','#ffe1a0','#285558',1);
+    shine(g,'#ffe2a0',0,16,23,.6)
+  }
   return c});
 
 /* 등불 나무 */
@@ -32,5 +62,25 @@ const treeArt=(()=>{const c=mk(960*PX,900*PX),g=c.getContext('2d'),r=rngOf(12);g
   g.fillStyle=wood;g.beginPath();g.moveTo(-210,26);g.bezierCurveTo(-110,0,-86,-70,-72,-190);g.bezierCurveTo(-64,-270,-62,-330,-40,-400);g.lineTo(52,-400);g.bezierCurveTo(66,-320,64,-250,78,-180);g.bezierCurveTo(92,-70,120,-4,230,26);g.closePath();g.fill();
   g.strokeStyle='#0b3a4488';g.lineWidth=4;for(let i=0;i<9;i++){const x=-60+i*15;g.beginPath();g.moveTo(x*1.7,16);g.bezierCurveTo(x,-80,x*1.1,-200,x*.6,-380);g.stroke()}
   g.fillStyle='#06262f';g.beginPath();g.moveTo(-34,-70);g.bezierCurveTo(-46,-150,-20,-196,4,-200);g.bezierCurveTo(34,-190,48,-140,36,-70);g.quadraticCurveTo(0,-52,-34,-70);g.fill();
-  tuft(230,0);return c})();
+  // 나무 속 등불과 뿌리. 좌우 반전으로 문양을 한 번만 그린다.
+  const bark=rngOf(747);
+  for(const s of [-1,1]){
+    g.save();g.scale(s,1);
+    ink(g,'M8 -8Q82 -45 68 -177Q98 -59 208 8Q100 -18 8 -8','#18464a','#53877a',2);
+    ink(g,'M57 -46Q110 -65 156 -9Q133 -20 42 -10Z','#165550','#75bb91',2.5);
+    ink(g,'M0 -220C70 -182 74 -36 0 -40M0 -233Q74 -177 50 -95',null,'#163c40',8);
+    ink(g,'M0 -215C62 -168 62 -43 0 -43M0 -231Q69 -185 53 -124',null,'#d8c47a',2);
+    ink(g,'M5 -57Q72 -103 4 -201',null,'#87be90',2);
+    for(let j=0;j<6;j++)sprig(g,77+j*16,-24+j*4,19+bark()*28,.36+bark()*.9,'#317b63','#86cc91');
+    for(let j=0;j<5;j++)oval(g,52-j*2,-97-j*15,8,3,'#dbd69a',-.76);
+    g.restore()
+  }
+  ink(g,'M0 -215V-169M-11 -162L0 -184 11 -162',null,'#f8d484',2);
+  shine(g,'#ffb34c',0,-131,112,.75);
+  g.drawImage(lanternArt,-24,-166,48,70);
+  ink(g,'M0 -255L7 -239 0 -224-7 -239Z M0 -63L6 -52 0 -39-6 -52Z','#ffdb8d','#875c38');
+  for(const q of lamps){
+    g.strokeStyle='#0a3736b0';g.lineWidth=1.6;g.beginPath();g.moveTo(q.x,q.y-76);g.lineTo(q.x,q.y-8);g.stroke()
+  }
+  tuft(305,0);return c})();
 
