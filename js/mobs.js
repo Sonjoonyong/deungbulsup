@@ -3,7 +3,7 @@
 const MOBS={
   moss:{n:'이끼통통',hp:44,w:24,h:40,sp:0,acts:['hop'],far:0,see:430,gap:[.9,1.7]},
   thorn:{n:'가시멧돌',hp:78,w:34,h:48,sp:80,acts:['dash'],far:190,see:330,gap:[1.7,2.7]},
-  wisp:{n:'도깨비불',hp:36,w:20,h:44,sp:115,fly:84,acts:['orb'],far:240,see:400,gap:[1.8,2.8]},
+  wisp:{n:'도깨비불',hp:36,w:20,h:44,sp:115,fly:46,acts:['orb'],far:240,see:400,gap:[1.8,2.8]},
   shroom:{n:'포자버섯',hp:92,w:29,h:64,sp:48,acts:['puff'],far:60,see:120,gap:[1.4,2.2]},
   bat:{n:'밤나방',hp:46,w:26,h:34,sp:150,fly:200,acts:['dive'],far:90,see:260,gap:[1.7,2.8]},
   bloom:{n:'꽃사수',hp:70,w:26,h:70,sp:0,acts:['lob'],far:0,see:560,gap:[2,3]},
@@ -11,7 +11,7 @@ const MOBS={
   guardian:{n:'그림자 등지기',hp:120,w:30,h:74,sp:66,acts:['cleave'],far:60,see:105,gap:[1.2,1.9],shield:1},
   ember:{n:'불씨꾼',hp:48,w:22,h:42,sp:185,acts:['boom'],far:0,see:74,gap:[.2,.3]},
   oldroot:{n:'오래뿌리',hp:1750,w:72,h:206,sp:46,boss:1,acts:['slam','roots','acorn'],far:120,see:900,gap:[1.1,1.8]},
-  queen:{n:'달나방 여왕',hp:1650,w:58,h:120,sp:130,fly:82,boss:1,acts:['dust','swoop','pillar'],far:230,see:900,gap:[1,1.7]},
+  queen:{n:'달나방 여왕',hp:1650,w:58,h:120,sp:130,fly:54,boss:1,acts:['dust','swoop','pillar'],far:230,see:900,gap:[1,1.7]},
   stag:{n:'등불을 삼킨 자',hp:2500,w:80,h:190,sp:88,boss:1,acts:['charge','spikes','rain','nova'],far:170,see:1200,gap:[.9,1.5]}};
 const KIND=Object.keys(MOBS),bossOf=d=>d>=12?'stag':d>=8?'queen':'oldroot';
 const POOL=[null,[['moss',5],['thorn',3],['wisp',3]],[['shroom',4],['bat',4],['bloom',2.5],['moss',2],['wisp',1]],[['wolf',4],['guardian',3],['ember',3],['bloom',1],['bat',1.5]]];
