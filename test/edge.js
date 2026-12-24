@@ -26,5 +26,7 @@ require('./party')().then(async({b,P,join,all,w,snap})=>{
   await all(()=>{if(leads())for(const q of mobs)q.mine=1e6});await w(5000);A=await all(()=>[R.clear,me.picks,save.n.altar]);ok('제단 방을 이기면 축복 둘',A.every(q=>q[0]===1&&q[1]===2&&q[2]===1),JSON.stringify(A));
   await surprise('runner');await all(()=>{me.hat=3});await w(1500);await all(()=>{tally.bonus=0});await w(8000);A=await all(()=>{const q=mobs.find(q=>q.k==='goldy');me.acted=1;if(q&&leads())q.mine=1e6;return[!!q,[...S.others.values()].map(o=>o.hat).join('')]});await w(2500);const got=await all(()=>tally.bonus);ok('금빛 통통이와 장식이 모두에게 보임',A.every(q=>q[0]&&q[1]==='33')&&got.every(v=>v===20),JSON.stringify([A,got]));
   // 9. 혼자 남기
+  // 끊겨서 혼자 쓰러진 사람이 돌아와도 모두의 판은 이어져요
+  await go('hunt',4);await w(3000);i=await lead();j=P.findIndex((p,k)=>p&&k!==i);await P[j].evaluate(()=>{NET.peer.destroy();for(const id of[...S.others.keys()])gone(id);goRoom('camp',1)});await w(14000);L=await snap();ok('끊긴 사람이 혼자 져도 판이 이어짐',same(L)&&L[0].k==='hunt'&&L[0].d===4&&L.filter(q=>q.lead).length===1,brief(L));
   for(let k=0,left=P.filter(Boolean).length;k<4&&left>1;k++)if(P[k]){await P[k].close();P[k]=null;left--}await w(10000);const s=await all(()=>[S.others.size,!!bot,leads()]);ok('혼자 남으면 연습 친구가 옴',s[0][0]===0&&s[0][1]&&s[0][2],JSON.stringify(s));
   console.log(bad?`실패 ${bad}개`:'모두 OK');await b.close();process.exit(bad?1:0)});

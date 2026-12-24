@@ -83,7 +83,9 @@ function finish(end,d){ // 결과 화면
   $('end').hidden=!me.in;clearBless()}
 /* 판 사이에 남는 것 */
 let save={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}
-for(const k of['up','n','job','feats'])if(!save[k]||typeof save[k]!=='object')save[k]={};
+for(const k of['up','n','job','feats'])if(!save[k]||typeof save[k]!=='object'||Array.isArray(save[k]))save[k]={};
+for(const k of['lamps','deep','tier','light','best','wins','hat']){const v=Math.floor(+save[k]);save[k]=Number.isFinite(v)?Math.max(0,v):0} // 깨진 기록이 있어도 열려요
+save.deep=Math.min(save.deep,TIERS);save.tier=Math.min(save.tier,save.deep);
 const keep=()=>{try{localStorage.dbs_save=JSON.stringify(save)}catch{}};
 function reward(end,d){let got=Math.round((tally.rooms*10+Math.min(40,tally.kills)+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard'))*(1+.2*R.t0)*(omenOf(tally.seed).k==='gold'?1.4:1))+tally.bonus-(me.debt||0);got=Math.max(0,got);save.light+=got;save.lamps=Math.max(save.lamps|0,end===2?3:Math.floor((d-1)/4));save.best=Math.max(save.best,end===2?LAST:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep}이 열렸어요. ${DEPTH[save.deep]}`))}}keep();return got}
 

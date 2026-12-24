@@ -12,16 +12,17 @@ function step(e,k,dt){ // 걷기, 점프, 발판
   const acc=e.g?2600:1900,want=(k.r?1:0)-(k.l?1:0);
   e.vx+=clamp(want*RULE.speed*pace(e)-e.vx,-acc*dt,acc*dt);if(want&&!(e.dash>0))e.f=want;
   e.coy=e.g?.1:e.coy-dt;e.buf=k.jp?.12:e.buf-dt;k.jp=false;
-  if(e.buf>0){if(e.coy>0){e.vy=-RULE.jump*(omen('wind')?1.14:1);e.g=false;e.coy=0;e.buf=0;e.dj=0;e.hop=1;e.acted=1}
+  if(e.buf>0){if(e.coy>0){e.vy=-RULE.jump*(omen('wind')?1.14:1);e.g=false;e.coy=0;e.buf=0;e.dj=0;e.hop=1;e.acted=1;if(e===me)hopSound(1)}
     else if((e.dj|0)<(e.r==='hunter'?1:0)+bl(e,'plume')){e.vy=-RULE.jump*.92;e.hop=1;e.dj=(e.dj|0)+1;e.buf=0;e.acted=1;if(!e.ghost)burst(e.x,e.y,COLORS[e.c],9)}}
   if(!k.j&&e.vy<-260&&e.hop)e.vy+=2600*dt;
   e.vy=Math.min(e.vy+RULE.gravity*dt,1150);
   if(e.dash>0){e.dash-=dt;e.vx=e.f*(e.dash>0?1150:RULE.speed);e.vy=0}
-  const oy=e.y;e.x=clamp(e.x+e.vx*dt,70,W-70);e.y+=e.vy*dt;const wasG=e.g;e.g=false;
+  const oy=e.y,fell=e.vy;e.x=clamp(e.x+e.vx*dt,70,W-70);e.y+=e.vy*dt;const wasG=e.g;e.g=false;
   const gy=ground(e.x);if(e.y>=gy||(wasG&&e.vy>=0&&gy-e.y<14&&!e.on)){e.y=gy;e.vy=0;e.g=true;e.on=null}
   if(e.vy>=0&&!k.d)for(const p of plats)if(Math.abs(e.x-p.x)<p.w/2+6&&oy<=p.y+2&&e.y>=p.y){
     if(p.k==='m'){e.y=p.y;e.vy=-1010;e.hop=0;e.dj=0;if(!e.ghost)p.sq=1;if(e===me)chime(0)}else{e.y=p.y;e.vy=0;e.g=true;e.on=p}break}
   if(!e.g)e.on=null;
+  if(e===me&&e.g&&!wasG&&fell>380)hopSound(0);
   e.walk+=Math.abs(e.vx)*dt*.052;
 }
 
