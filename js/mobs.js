@@ -23,6 +23,9 @@ function addMob(id,k,x,el){
     max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)*(1+.14*R.t)),pow:1.5*(1+.07*(d-1))*(1+.1*R.t)*(el?1.25:1)};
   q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
+/* 정예는 저마다 성질이 하나 있어요 */
+const TRAITS=[null,{n:'재빠른',c:'#7fdcff'},{n:'단단한',c:'#c3dcd6'},{n:'불타는',c:'#ff9477'},{n:'되살아나는',c:'#b9f29a'}];
+const traitOf=q=>q.el?TRAITS[1+(q.id+R.seed)%4]:null,isT=(q,n)=>q.el&&1+(q.id+R.seed)%4===n;
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
   mobs.length=0;if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'){if(R.k==='guard')R.lamp=R.lampMax=100+30*(R.n-2);return}
   if(R.k==='boss'){addMob(1,bossOf(R.d),W*.64);return}
@@ -94,9 +97,9 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
     let L=[...m.acts];const p=mobHp(q)/q.max;if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');
     if(q.k==='stag'&&p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);const k=L[Math.random()*L.length|0];q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?.75:1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   const want=lamp?40:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100?-Math.sign(dx):0;
-  let sp=m.sp*(q.el?1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
+  let sp=m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
   if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
@@ -104,7 +107,8 @@ function mobTick(dt){
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2,'#ff9477')}}
-    if(mobHp(q)<=0){fall(q);continue}
+    if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow)}
+    if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}
     const stun=t<q.stun,root=t<q.root;
     if(stun){if(q.act&&!m.boss||q.act)q.act=null;q.vx=0}
     const a=q.act;let free=0;

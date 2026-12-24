@@ -48,7 +48,7 @@ function draw(t,dt){
   for(const q of fields)if(q.dome&&vis(q.x,q.dome)){drawDome(q,n);lights.push([q.x,q.y-90,330,'#ffe2a0',.6])}
   drawShots(n);for(const s of shots)lights.push([s.x,s.y,s.k==='beam'?200:s.k==='star'?130:85,s.foe?'#ff9477':s.k==='seed'?'#b9f29a':'#ffe2a0',.7]);
   if(land.camp)lamps.forEach((q,i)=>{if(!vis(TX+q.x,60))return;
-    const x=TX+q.x,y=q.y+(calm?0:Math.sin(t*1.1+i)*2),lit=i%2===0;
+    const x=TX+q.x,y=q.y+(calm?0:Math.sin(t*1.1+i)*2),lit=i<13*(1+(save.lamps|0));
     g.globalAlpha=lit?1:.5;g.drawImage(lanternArt,x-11,y-16,22,32);g.globalAlpha=1;
     if(lit)lights.push([x,y,91,'#ffd376',.65])});
   if(land.camp)lights.push([TX,-130,235,'#ffc270',.84]);
@@ -74,6 +74,7 @@ function draw(t,dt){
   labelMobs(n,vis,F);
   if(camp()&&vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
       const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);const ws=L.map(q=>g.measureText(q[0]).width+18),h=fz(14)+9,Y=y-14-fz(15)-h;let X=G.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*6)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(14)*.35);X+=ws[i]+6})}}
+  drawGuides(n,L,F);
   drawFx(n,2);
   for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Dodum",sans-serif`;g.lineWidth=5;g.strokeStyle='#04222be0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
 }

@@ -57,19 +57,22 @@ function runTick(dt){
 }
 function cleared(){
   tally.rooms++;const n=R.clear===2||calmRoom()?0:R.k==='elite'||R.k==='boss'?2:1;if(R.d<LAST)me.picks+=n;if(calmRoom())me.deals=dealsFor();
-  toast(R.clear===2?'등불이 꺼졌어요. 이번 방의 축복은 없어요':R.k==='rest'?'쉼터예요. 잠시 쉬어 가요':R.k==='spring'?'샘이 무언가를 속삭여요':R.d>=LAST?'마지막 등불을 되찾았어요!':'길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요');
+  if(R.k!=='boss')toast(R.clear===2?'등불이 꺼졌어요. 이번 방의 축복은 없어요':R.k==='rest'?'쉼터예요. 잠시 쉬어 가요':R.k==='spring'?'샘이 무언가를 속삭여요':'길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요');
   sfx('gate');[0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.6)));for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*.12)}
-  soon(calmRoom()?.6:1.1,()=>{$('toast').classList.remove('on');askBless()})}
+  if(R.k==='boss'){const n=Math.ceil(R.d/4),b=mobs.find(q=>MOBS[q.k].boss),x=b?b.x:W/2;title(R.d>=LAST?'숲이 깨어나요':`${['첫','두','세'][n-1]} 번째 큰 등불을 되찾았어요`,R.d>=LAST?'마지막 큰 등불을 되찾았어요':'어둠이 한 겹 걷혔어요');fx.push({k:'dawn',x,y:ground(x),d:4.5,t0:now()})}
+  soon(calmRoom()?.6:R.k==='boss'?3:1.1,()=>{$('toast').classList.remove('on');askBless()})}
 function finish(end,d){ // 결과 화면
   const m=Math.max(0,now()-tally.t0),got=reward(end,d);$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';
   $('endS').textContent=end===2?'큰 등불 셋을 모두 되찾았어요.':`${ZONES[zoneOf(d)].n} ${d}번째 방까지 갔어요.`;
   $('endL').innerHTML=[['걸린 시간',`${m/60|0}분 ${m%60|0}초`],['깬 방',tally.rooms],['쓰러뜨린 적',tally.kills],['준 피해',Math.round(tally.dmg)],['쓰러진 횟수',tally.downs],['받은 빛조각',got]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const crew=[...S.others.values()].filter(o=>o.r&&o.ty),row=(n,r,c,t)=>{const e=document.createElement('div');for(const s of[n,JOBS[r].n,...t.map((v,i)=>`${['피해','처치','회복'][i]} ${Math.round(v)}`)])e.append(Object.assign(document.createElement('span'),{textContent:s}));e.firstChild.style.color=mix(COLORS[c],'#ffffff',.35);return e};
+  $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[tally.dmg,tally.kills,tally.heal]),...crew.map(o=>row(o.name,o.r,o.c,o.ty.slice(0,3))));for(const o of crew)o.ty=null;
   $('endB').textContent=Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:'')).join(' · ')||'받은 축복이 없어요';
   $('end').hidden=!me.in;clearBless()}
 /* 판 사이에 남는 것 */
-let save={deep:0,tier:0,light:0,best:0,wins:0,up:{}};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}
+let save={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{}};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}
 const keep=()=>{try{localStorage.dbs_save=JSON.stringify(save)}catch{}};
-function reward(end,d){const got=Math.round((tally.rooms*10+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard'))*(1+.2*R.t0));save.light+=got;save.best=Math.max(save.best,end===2?LAST:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep}이 열렸어요. 나무의 선물에서 바꿀 수 있어요`))}}keep();return got}
+function reward(end,d){const got=Math.round((tally.rooms*10+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard'))*(1+.2*R.t0));save.light+=got;save.lamps=Math.max(save.lamps|0,end===2?3:Math.floor((d-1)/4));save.best=Math.max(save.best,end===2?LAST:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep}이 열렸어요. 나무의 선물에서 바꿀 수 있어요`))}}keep();return got}
 
 const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now();for(const o of S.others.values())if(o.r&&T-o.at<4000)t=Math.max(t,o.tr|0);return t};
 

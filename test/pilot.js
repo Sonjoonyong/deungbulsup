@@ -1,0 +1,20 @@
+module.exports=skill=>{window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
+ window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
+  if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
+  if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);
+  const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive();let go=null,jump=0,drop=0;
+  if(R.clear||R.k==='camp'){const q=R.gates[R.gates.length-1-((R.seed+R.d)%R.gates.length)];if(q)go=q.x}
+  else{const lampX=__t.W/2,T=L.sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];
+   if(T){const s=me.x<T.x?-1:1,want=T.x+s*(range+T.w*.6);go=Math.abs(want-me.x)>24?want:null;if(want<100||want>__t.W-100)go=T.x-s*(range+T.w*.6);if(go===null)me.f=T.x>me.x?1:-1;if(Math.abs(T.x-me.x)<range+T.w+70){K.a=1;if(go!==null&&Math.sign(go-me.x)!==Math.sign(T.x-me.x)&&Math.random()<.5){go=null;me.f=T.x>me.x?1:-1}
+     if(Math.random()<.1){const hurtA=me.hp/__t.maxHp(me)<.75;if(JOBS[me.r].t!=='healer'||hurtA||me.r==='bard')cast(me,1+(Math.random()*2|0));if((me.ult||0)>=100)cast(me,4)}}}
+   if(T&&T.y<me.y-90&&T.k==='bat'&&range<100){}
+   for(const q of L){const a=q.act;if(!a)continue;const key=q.id+'/'+a.t0;if(!react.has(key))react.set(key,Math.random()<skill?.2+Math.random()*.25:99);const p=t-a.t0;if(p<react.get(key))continue;const A=__t.ACT[a.k],dx=me.x-q.x,D=Math.abs(dx),away=dx>0?1:-1;
+     if(a.k==='slam'&&D<270||a.k==='puff'&&D<150||a.k==='boom'&&D<160||a.k==='cleave'&&D<150){if(p<A.w+.15)go=me.x+away*200}
+     if(a.k==='roots'||a.k==='spikes'){const w=a.k==='roots'?430:620,front=(p-A.w)*w+55;if(D-front<w*.28&&D-front>-20)jump=1}
+     if((a.k==='dash'||a.k==='bite'||a.k==='charge'||a.k==='swoop')&&p>A.w-.1&&(q.x-me.x)*q.f<0&&D<230)jump=1;
+     if(a.k==='hop'&&p>A.w&&D<110)go=me.x+away*150;
+     if(a.k==='nova'){const pl=[...plats].sort((u,v)=>Math.abs(u.x-me.x)-Math.abs(v.x-me.x))[0];go=pl.x;if(Math.abs(pl.x-me.x)<pl.w/2)jump=1}
+     if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
+   for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
+  if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
+  if(jump&&me.g){K.jp=true;K.j=1}if(!me.g&&me.vy<0)K.j=1;if(me.on&&!jump&&Math.random()<.02)K.d=1}}
