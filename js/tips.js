@@ -6,7 +6,7 @@ const TIPS=[
   {k:'skill',at:()=>camp(),s:touch?'그 옆의 버튼 둘은 액티브예요. 하나 써 봐요':'X와 C는 액티브예요. 하나 써 봐요',ok:()=>me.cd[1]>now()||me.cd[2]>now()},
   {k:'go',at:()=>camp(),s:'준비됐으면 큰 나무 앞에 서요. 모두 모이면 출발해요',ok:()=>!camp()},
   {k:'red',at:()=>!camp()&&!R.clear&&alive().length>0,s:'붉은 표시가 보이면 뛰거나 비켜서 피해요',d:7},
-  {k:'pick',at:()=>!camp()&&!!R.clear&&me.picks>0,s:'축복은 이번 판 동안 이어지고 3단계까지 세져요',ok:()=>me.picks<=0},
+  {k:'pick',at:()=>!camp()&&!!R.clear&&me.picks>0&&!formDue(),s:'축복은 이번 판 동안 이어지고 3단계까지 세져요',ok:()=>me.picks<=0},
   {k:'gate',at:()=>!camp()&&!!R.clear&&me.picks<=0&&!me.deals&&R.gates.length>1,s:'문의 그림이 다음 방이에요. 고른 문 앞에 모두 서면 떠나요',d:7},
   {k:'ult',at:()=>me.ult>=100&&!R.clear,s:touch?'궁극기가 찼어요. 둥근 큰 버튼을 눌러요':'궁극기가 찼어요. V를 눌러요',ok:()=>me.ult<100}];
 let tip=null,tipped=[];try{tipped=JSON.parse(localStorage.dbs_tip||'[]')}catch{}

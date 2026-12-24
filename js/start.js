@@ -11,8 +11,8 @@ function pick(){const j=JOBS[me.r];for(const b of $('roles').querySelectorAll('b
 COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',['달빛','금빛','산호빛','새싹빛','하늘빛','보랏빛'][i]);b.onclick=()=>{me.c=i;pick()};$('cols').append(b)});
 const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 $('mk').onclick=()=>{$('code').value=newCode()};
-function enter(){glade=null;const j=JOBS[me.r];me.in=true;me.mh=extraHp();me.hp=maxHp(me);if(!camp()){me.x=170;me.y=ground(170)}me.cd=[0,0,0];me.ult=0;me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=`패시브 · ${j.p.n}`;
-  [j.a,...j.s,j.u].forEach((s,i)=>{const b=$(['a0','a1','a2','a4'][i]);b.innerHTML=`<kbd>${'ZXCV'[i]}</kbd>${svg(s.i)}<span>${s.k}</span><em></em>`;b.setAttribute('aria-label',s.n);b.title=`${s.n}: ${s.d}`});
+function enter(){glade=null;const j=JOBS[me.r];me.in=true;if(me.vrOf!==me.r){me.vr={};me.vrOf=me.r}me.mh=extraHp();me.hp=maxHp(me);if(!camp()){me.x=170;me.y=ground(170)}me.cd=[0,0,0];me.ult=0;me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=`패시브 · ${j.p.n}`;
+  skillButtons();
   try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;R.at=now();R.own=true;size();title('큰 나무','모두 나무 앞에 서면 출발해요')}
 $('card').addEventListener('submit',e=>{e.preventDefault();me.name=$('name').value.trim().slice(0,10)||'나그네';enableAudio();
   const code=$('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');document.activeElement?.blur();

@@ -83,7 +83,7 @@ function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(
 /* ===== 매 순간 ===== */
 function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇을 할지
   if(q.k==='goldy'){flee(q,t,dt);return}
-  const m=MOBS[q.k],F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(!F.length){q.vx=0;return}
+  const m=MOBS[q.k];let F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(F.length>1||!m.boss)F=F.filter(e=>!((e.hide||0)>t));if(!F.length){q.vx=0;return}
   let z=q.taunt&&q.taunt[1]>t&&F.find(e=>e.u===q.taunt[0]);if(!z)z=F.reduce((a,b)=>Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a);
   let tx=z.x,ty=z.y;const D=Math.abs(tx-q.x);
   if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'){q.awake=true;q.next=Math.max(q.next,t+.35+Math.random()*.5)}else{q.vx=0;return}}
@@ -113,7 +113,8 @@ function mobTick(dt){
     if(a){const A=ACT[a.k],p=t-a.t0;free=A.free;if(p<A.w){if(A.prep)A.prep(q,a,p);else q.vx*=.8}else{if(!a.on){a.on=1;A.go?.(q,a)}if(q.dead)continue;A.run?.(q,a,p)}if(p>=A.d){q.act=null;if(q.g)q.vx=0}}
     else if(!stun){if(lead)think(q,t,dt);else if(!m.sp&&q.g)q.vx=0}
     if(root&&!free){q.vx=0;if(q.vy<0&&!m.fly)q.vy=0}
-    q.x=clamp(q.x+q.vx*dt,80,W-80);
+    const x0=q.x;q.x=clamp(q.x+q.vx*dt*((q.slow||0)>t&&!m.boss?.5:1),80,W-80);
+    if(!m.boss&&!m.fly)for(const z of fields)if(z.form==='wall'&&q.y>z.y-175&&Math.abs(q.x-z.x)<q.w+12){q.x=z.x+(x0<z.x?-1:1)*(q.w+13);q.vx=0}
     if(m.fly&&!stun){if(free&&q.act)q.y+=q.vy*dt;else q.y+=(flyY(q)+Math.sin(t*1.8+q.id)*12-q.y)*Math.min(1,dt*3.5)}
     else{q.vy+=(m.fly?900:1700)*dt;q.y+=q.vy*dt;const gy=ground(q.x);if(q.y>=gy||(q.g&&q.vy>=0)){q.y=gy;q.vy=0;q.g=true}else q.g=false}
     if(!lead&&(q.ex||q.ey)){const k=1-Math.exp(-9*dt);q.x+=q.ex*k;q.ex*=1-k;if(m.fly){q.y+=q.ey*k;q.ey*=1-k}}}

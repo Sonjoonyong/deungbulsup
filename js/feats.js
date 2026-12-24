@@ -1,7 +1,7 @@
 /* ===== 도전 과제와 꾸미기: 판이 끝나도 남아서 다음 판의 목표가 되는 것 =====
    셈은 save.n에 쌓이고, 다 채우면 빛조각과 함께 머리 장식(hat)이나 새 축복이 열려요. 모두 내 브라우저에만 남아요. */
 const HATS=[{n:'새싹 등'},{n:'들꽃'},{n:'별 조각'},{n:'초승달'},{n:'잎사귀 뿔'},{n:'나비'},{n:'부엉이 깃'},{n:'여섯 빛 고리'},{n:'숲의 왕관'},{n:'검은 불꽃'}];
-const cnt=k=>+save.n[k]||0,jobCount=k=>Object.keys(JOBS).filter(r=>save.job[r]?.[k]).length,bossCount=()=>BOSSES.flat().filter(k=>cnt('b_'+k)).length;
+const cnt=k=>+save.n[k]||0,formCount=()=>Object.keys(save.n).filter(k=>k.startsWith('v_')).length,jobCount=k=>Object.keys(JOBS).filter(r=>save.job[r]?.[k]).length,bossCount=()=>BOSSES.flat().filter(k=>cnt('b_'+k)).length;
 /* c=채울 수, at=지금까지 채운 수, l=받는 빛조각, hat=열리는 장식. 축복은 bless.js의 lock에 적혀 있어요 */
 const FEATS={
   first:{n:'첫 번째 등불',d:'보스를 하나 쓰러뜨려요',c:1,at:bossCount,l:20,hat:1},
@@ -17,6 +17,8 @@ const FEATS={
   party:{n:'함께라면',d:'친구와 함께 끝까지 깨요',c:1,at:()=>cnt('party'),l:60},
   safe:{n:'꺼지지 않는 불',d:'한 번도 쓰러지지 않고 끝까지 깨요',c:1,at:()=>cnt('safe'),l:60,hat:2},
   fast:{n:'달리는 등불',d:'10분 안에 끝까지 깨요',c:1,at:()=>cnt('fast'),l:60},
+  forms1:{n:'다른 길로',d:'기술 변형 6가지를 써 봐요',c:6,at:formCount,l:40},
+  forms2:{n:'모든 길로',d:'기술 변형 24가지를 모두 써 봐요',c:24,at:formCount,l:150},
   kill2:{n:'숲의 전설',d:'적을 1500마리 쓰러뜨려요',c:1500,at:()=>cnt('kill'),l:100},
   jobwin:{n:'모두의 등불',d:'여섯 직업으로 한 번씩 끝까지 깨요',c:6,at:()=>jobCount('win'),l:150},
   deep3:{n:'더 깊은 곳',d:'숲의 깊이 3을 깨요',c:3,at:()=>cnt('deep'),l:100,hat:9},

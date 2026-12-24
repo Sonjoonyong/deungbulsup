@@ -2,9 +2,9 @@
    put(상태)만 부르면 되고, 어떤 길로 가는지는 게임이 몰라도 돼요. */
 const NET={kind:'solo',put(){},msg:''};
 const keysOf=()=>me.down?0:K.l|K.r<<1|K.j<<2|dropping()<<3;let seqN=0;
-const core=()=>{const t=now(),R=Math.round;return{u:uid,name:me.name,r:me.r,c:me.c,x:R(me.x),y:R(me.y),vx:R(me.vx),vy:R(me.vy),f:me.f,g:me.g?1:0,k:keysOf(),hq:me.hop?1:0,dj:me.dj|0,ds:me.dash>0?R(me.dash*1000):0,
-  say:S.say,lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
-  rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,st:S.st.length?S.st:undefined,ld:me.in?readyLead()?2:1:0,pk:me.picks>0||me.deals?1:0,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0),ht:me.hat|0}};
+const core=()=>{const t=now(),R=Math.round;return{u:uid,name:me.name,r:me.r,c:me.c,x:R(me.x),y:R(me.y),vx:R(me.vx),vy:R(me.vy),f:me.f,g:me.g?1:0,k:keysOf(),hq:me.hop?1:0,dj:me.dj|0,ds:me.dash>0&&!me.df?R(me.dash*1000):0,
+  say:S.say,lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0)|((me.hide||0)>t?128:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
+  rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,st:S.st.length?S.st:undefined,ld:me.in?readyLead()?2:1:0,pk:me.picks>0||me.deals||formDue()?1:0,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0),ht:me.hat|0}};
 /* q: 순번(늦게 온 옛 소식은 버려요), t와 e: 내 시각과 되돌려 준 상대 시각(오가는 데 걸린 시간을 재요) */
 let lastE=0;
 const mine=light=>{const T=performance.now(),m={...core(),q:++seqN,t:Math.round(T)};if(light&&T-lastE<250)return m;if(light)lastE=T;
@@ -28,7 +28,7 @@ function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해�
   const ec=p.e?.[uid];if(Array.isArray(ec)){const rt=T-num(ec[0],0,1e12)-num(ec[1],0,5000);if(rt>=0&&rt<3000)o.rtt=o.rtt==null||Math.abs(rt-o.rtt)>250?rt:lerp(o.rtt,rt,.12)}
   /* 체력과 상태 */
   if(o.down&&!p.ko&&o.heard&&me.in&&!me.down&&!camp()&&Math.hypot(me.x-o.x,me.y-o.y)<130)gain('help');
-  const bf=num(p.bf,0,127)|0;o.mh=num(p.mh,0,400);o.sp=num(p.sp,0,60);o.ld=num(p.ld,0,2)|0;o.pk=p.pk?1:0;o.tr=num(p.tr,0,TIERS)|0;if(Array.isArray(p.ty))o.ty=[0,1,2,3].map(i=>num(p.ty[i],0,1e7));o.hp=num(p.lf,0,maxHp(o),maxHp(o));o.sh=num(p.sh,0,200);o.shT=t+2;o.down=p.ko?1:0;o.spare=p.ko===2;o.cheer=bf&1?t+1.6:0;o.armor=bf&2?t+1.6:0;o.inv=bf&4?t+.5:0;o.mark=bf&8?t+1.6:0;o.chorus=bf&16?t+1.6:0;o.ult=bf&32?100:0;o.orb=bf&64?t+1.6:0;o.hat=num(p.ht,0,HATS.length-1)|0;
+  const bf=num(p.bf,0,255)|0;o.mh=num(p.mh,0,400);o.sp=num(p.sp,0,60);o.ld=num(p.ld,0,2)|0;o.pk=p.pk?1:0;o.tr=num(p.tr,0,TIERS)|0;if(Array.isArray(p.ty))o.ty=[0,1,2,3].map(i=>num(p.ty[i],0,1e7));o.hp=num(p.lf,0,maxHp(o),maxHp(o));o.sh=num(p.sh,0,200);o.shT=t+2;o.down=p.ko?1:0;o.spare=p.ko===2;o.cheer=bf&1?t+1.6:0;o.armor=bf&2?t+1.6:0;o.inv=bf&4?t+.5:0;o.mark=bf&8?t+1.6:0;o.chorus=bf&16?t+1.6:0;o.ult=bf&32?100:0;o.orb=bf&64?t+1.6:0;o.hide=bf&128?t+.6:0;o.hat=num(p.ht,0,HATS.length-1)|0;
   /* 상대가 보낸 순간부터 지금까지 흐른 만큼 앞당겨 계산해 두고, 화면 속 위치와의 차이는 조금씩 메워요 */
   const h=o.sd??={ghost:true},sp0=(h.sp=o.sp),kb=num(p.k,0,15)|0;Object.assign(h,{x,y,vx:num(p.vx,-1300,1300),vy:num(p.vy,-1300,1300),f:p.f<0?-1:1,g:!!p.g,r:o.r,c:o.c,cheer:o.cheer,hop:p.hq?1:0,dj:num(p.dj,0,5),dash:num(p.ds,0,300)/1000,coy:0,buf:0,walk:0,on:p.g&&y<ground(x)-3?plats.find(q=>Math.abs(q.y-y)<3&&Math.abs(q.x-x)<q.w/2+8)||null:null});
   o.keys={l:kb&1,r:kb>>1&1,j:kb>>2&1,d:kb>>3&1};
@@ -37,7 +37,7 @@ function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해�
   hearRoom(o,p);
   /* 상대가 쓴 공격과 스킬: 번호가 새로운 것만 한 번씩 */
   if(Array.isArray(p.cs)){let top=o.csN??-1;for(const q of p.cs.slice(-6)){if(!Array.isArray(q)||!(q[0]>top))continue;top=num(q[0],0,1e9);
-    if(o.heard)perform(o,num(q[1],0,4)|0,num(q[2],0,W,o.x),num(q[3],-3000,200,o.y),q[4]<0?-1:1,false,typeof q[5]==='string'?q[5].slice(0,10):num(q[5],0,W))}o.csN=Math.max(o.csN??-1,top)}
+    if(o.heard)perform(o,num(q[1],0,22)|0,num(q[2],0,W,o.x),num(q[3],-3000,200,o.y),q[4]<0?-1:1,false,typeof q[5]==='string'?q[5].slice(0,14):num(q[5],0,W))}o.csN=Math.max(o.csN??-1,top)}
   /* 골렘: 각자 준 피해를 더해서 체력을 셈하니 모두 같은 숫자가 나와요 */
   if(Array.isArray(p.gd)){const L=num(p.gd[0],1,99999,1)|0;if(L>G.life)rise(L);if(L===G.life){const put=(k,v)=>G.by.set(k,Math.max(G.by.get(k)||0,num(v,0,5000)));put(id,p.gd[1]);if(p.gd[2]&&typeof p.gd[2]==='object')for(const[k,v]of Object.entries(p.gd[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(k)&&k!==uid&&!S.others.has(k))put(k,v)}} // 나간 사람이 준 피해도 이어서 셈해요
   if(Array.isArray(p.ga)&&p.ga[0]>G.n){G.n=num(p.ga[0],0,1e9);if(o.heard&&!G.dead&&camp())golemDo(p.ga[1]?1:0,num(p.ga[2],0,W,G.x),num(p.ga[3],-3000,200,0))}

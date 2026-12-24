@@ -16,7 +16,7 @@ function step(e,k,dt){ // 걷기, 점프, 발판
     else if((e.dj|0)<(e.r==='hunter'?1:0)+bl(e,'plume')){e.vy=-RULE.jump*.92;e.hop=1;e.dj=(e.dj|0)+1;e.buf=0;e.acted=1;if(!e.ghost)burst(e.x,e.y,COLORS[e.c],9)}}
   if(!k.j&&e.vy<-260&&e.hop)e.vy+=2600*dt;
   e.vy=Math.min(e.vy+RULE.gravity*dt,1150);
-  if(e.dash>0){e.dash-=dt;e.vx=e.f*(e.dash>0?1150:RULE.speed);e.vy=0}
+  if(e.dash>0){e.dash-=dt;e.vx=(e.df||e.f)*(e.dash>0?1150:RULE.speed);if(e.dash<=0)e.df=0;e.vy=0}
   const oy=e.y,fell=e.vy;e.x=clamp(e.x+e.vx*dt,70,W-70);e.y+=e.vy*dt;const wasG=e.g;e.g=false;
   const gy=ground(e.x);if(e.y>=gy||(wasG&&e.vy>=0&&gy-e.y<14&&!e.on)){e.y=gy;e.vy=0;e.g=true;e.on=null}
   if(e.vy>=0&&!k.d)for(const p of plats)if(Math.abs(e.x-p.x)<p.w/2+6&&oy<=p.y+2&&e.y>=p.y){

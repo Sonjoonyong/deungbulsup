@@ -19,7 +19,8 @@ function hurt(e,n,q){ // q=때린 적
   if(inDome(e)){pop(e.x,e.y-158,'무적','#ffe2a0');return}
   charge(e,n*ULT.hurt);
   if(e.r==='guard'&&e.g&&Math.abs(e.vx)<20)n*=.6;
-  if((e.armor||0)>now())n*=.3;
+  if((e.armor||0)>now()){e.kept=(e.kept||0)+n*.7;n*=.3}
+  if((e.ripo||0)>now()&&!(now()-(e.ripoT||0)<.3)){e.ripoT=now();ring(e.x,e.y-36,175,'#ffd569',.35,8);strike(true,e,e.x,e.y-36,175,e.ripoN,1)}
   n*=1-.1*bl(e,'bark');if(reso(e,'덩굴')&&e.hp<maxHp(e)*.5)n*=.7;if(e===me&&me.fury)n*=1+me.fury*.6;
   if(bl(e,'thorn')&&q&&!q.dead)for(const z of alive())if(z===q||Math.hypot(z.x-e.x,z.y-e.y)<120)harm(z,18*bl(e,'thorn'),'#b9f29a');
   if(e.r==='stone')e.rage=true;
@@ -27,13 +28,14 @@ function hurt(e,n,q){ // q=때린 적
   n=Math.round(Math.min(n,maxHp(e)*.6));e.hurtT=now(); // 한 방에 6할 넘게는 닳지 않아요
   if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
   if(e.hp<=0&&bl(e,'last')&&e.saved!==R.ep+1){e.saved=R.ep+1;e.hp=1;e.inv=now()+2;pop(e.x,e.y-176,'마지막 불씨','#ffd569',1);ring(e.x,e.y-34,120,'#ffd569',.6,7)}
-  if(e.hp<=0){if(e===me){tally.downs++;sfx('down')}e.hp=0;e.down=camp()?RULE.getUp:12;e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;if(e===me)toast('쓰러졌어요. 아군이 곁에 오면 빨리 일어나요')}
+  if(e.hp<=0){if(e===me){tally.downs++;sfx('down')}e.hp=0;e.down=camp()?RULE.getUp:12;e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(e===me)toast('쓰러졌어요. 아군이 곁에 오면 빨리 일어나요')}
 }
 /* 함께 때리기: 1.5초 안에 다른 아군도 때린 적은 피해를 15% 더 받아요 */
 function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w).some(u=>u!==e.u&&t-w[u]<1.5);if(duo&&!(t-m.duoAt<6)){m.duoAt=t;if(e===me)pop(m.x,m.y-m.h-34,'함께 공격','#97fadf')}return duo}
 function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;if(!ult)charge(e,n*ULT.hit);
   const m=q.d,mob='by'in m&&m!==G,dizzy=m.stun>now(),duo=mob&&joined(m,e),fifth=reso(e,'공격')&&(e.hits=(e.hits|0)+1)%5===0,block=mob&&MOBS[m.k].shield&&!ult&&now()>m.stun&&!(m.act?.on)&&(from-m.x)*m.f>0,lucky=Math.random()<.1*bl(e,'crit');
-  n=Math.round(n*(cheerOn(e)?1.3:1)*(1+.15*bl(e,'edge')+giftDmg(e)+(e===me?me.fury||0:0))*(lucky?2:1)*(fifth?2:1)*(dizzy?1.3:1)*(duo?1.15:1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
+  const sneak=!ult&&((e.hide||0)>now()||now()-(e.hideHit||-9)<.03);if(sneak){if(e.hide)e.hideHit=now();e.hide=0;n*=e.hideN;big=1}
+  n=Math.round(n*(cheerOn(e)?1.3:1)*((m.prey||0)>now()?1.25:1)*(1+.15*bl(e,'edge')+giftDmg(e)+(e===me?me.fury||0:0))*(lucky?2:1)*(fifth?2:1)*(dizzy?1.3:1)*(duo?1.15:1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
   if(mob){m.awake=true;if(bl(e,'burn'))m.burn={till:now()+3,tick:m.burn?.tick||now()+.5,n:5*bl(e,'burn')};
     if(big&&bl(e,'bind')&&now()-m.bindAt>5){m.bindAt=now();bindMob(m,bl(e,'bind')>1?1.6:1,true)}
     if(bl(e,'spark')&&Math.random()<.25){const L=alive().filter(z=>z!==m&&Math.hypot(z.x-m.x,z.y-m.y)<300).slice(0,bl(e,'spark')+1);for(const z of L){fx.push({k:'bolt',x:q.x,y:q.y-q.h/2,X:z.x,Y:z.y-z.h/2,d:.3,t0:now()});harm(z,20,'#7fdcff')}}}
@@ -73,19 +75,22 @@ const DO={
     (e,o,x,y,f,l)=>{ring(x,y-36,300,'#ffd569',.6,7);fx.push({k:'notes',x,y,c:'#ffd569',d:1.1,t0:now()});near(x,y,300,a=>{a.cheer=now()+6+3*num(l,0,3);pop(a.x,a.y-158,'공격력 증가','#ffd569')})},
     (e,o,x,y)=>{fx.push({k:'notes',x,y,c:'#ffb09a',d:.7,t0:now(),few:1});near(x,y,260,a=>heal(a,3))}]};
 for(const k in ULTS)DO[k][4]=ULTS[k];
-const infoOf=(r,id)=>id===4?JOBS[r].u:id?JOBS[r].s[id-1]:JOBS[r].a;
-function perform(e,id,x,y,f,own,arg){const w=DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id).an};if(id===4)fx.push({k:'title',e,s:JOBS[e.r].u.n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id)}
+const infoOf=(r,id,v)=>id===4?JOBS[r].u:id?formOf(r,id,v)||JOBS[r].s[id-1]:JOBS[r].a;
+function perform(e,id,x,y,f,own,arg){ // 번호의 십의 자리는 변형
+  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:JOBS[e.r].u.n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id)}
 function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·2 액티브, 3 패시브, 4 궁극기
-  if(e.down)return false;const t=now();if(id<3){if(t<e.cd[id])return false;e.cd[id]=t+infoOf(e.r,id).cd*(id?1-.1*bl(e,'clear'):1/(1+.15*bl(e,'haste')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal)}
+  if(e.down)return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);if(id<3){if(t<e.cd[id])return false;e.cd[id]=t+infoOf(e.r,id,v).cd*(e===me&&me.vr[id]===0?.8:1)*(id?1-.1*bl(e,'clear'):1/(1+.15*bl(e,'haste')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal)}
   if(id===4){if((e.ult||0)<100)return false;e.ult=0}
   let arg=0;if(id===0&&e.r==='shade')arg=e.combo=(e.combo||0)%3+1;
   if(id===2&&e.r==='herb')arg=fighters().filter(q=>!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<460).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0]?.u||e.u;
   if(e===me||e===bot){if(id===1&&e.r==='guard')arg=bl(e,'gWall');if(id===1&&e.r==='herb')arg=bl(e,'bBloom');if(id===2&&e.r==='bard')arg=bl(e,'cBeat');if(id===2&&e.r==='herb'&&bl(e,'bCare'))arg+='*'+bl(e,'bCare')}
+  if(F)arg=`${F.aim?.(e)||0}*${bl(e,F.link)}`;
+  if(F?.k==='두 번'){if(e.twice>t)e.twice=0;else{const back=e.cd[1];e.twice=t+1.6;e.cd[1]=t+.24;soon(1.6,()=>{if(e.twice){e.twice=0;e.cd[1]=back}})}}
   if((id===1||id===2)&&reso(e,'바람')&&Math.random()<.2){e.cd[id]=now()+.3;pop(e.x,e.y-176,'한 번 더!','#7fdcff',1)}
   if(id===4&&reso(e,'직업'))e.ult=25;
   const x=Math.round(e.x),y=Math.round(e.y);
   if(id===4&&e.r==='hunter'){const q=foes().filter(q=>(q.x-e.x)*e.f>-40&&Math.abs(q.x-e.x)<640).sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];arg=Math.round(q?q.x:clamp(e.x+e.f*300,90,W-90))}
-  if(e===me){S.cs=[...S.cs,[++S.csN,id,x,y,e.f,arg]].slice(-6);me.acted=1;if(id===4)[0,2,3,5].forEach((n,i)=>soon(i*.09,()=>chime(n,.9)))}
+  if(e===me){S.cs=[...S.cs,[++S.csN,id+v*10,x,y,e.f,arg]].slice(-6);me.acted=1;if(id===4)[0,2,3,5].forEach((n,i)=>soon(i*.09,()=>chime(n,.9)))}
   if((id===1||id===2)&&bl(e,'echo')&&!e.echo&&(e.casts=(e.casts|0)+1)%2===0)soon(.7,()=>{if(e.down)return;const c=e.cd[id];e.cd[id]=0;e.echo=1;cast(e,id);e.echo=0;e.cd[id]=c;pop(e.x,e.y-176,'메아리','#ffe98a',1)});
-  perform(e,id,x,y,e.f,true,arg);return true}
+  perform(e,id+v*10,x,y,e.f,true,arg);return true}
 
