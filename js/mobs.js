@@ -11,7 +11,7 @@ const MOBS={
   guardian:{n:'그림자 등지기',hp:120,w:30,h:74,sp:66,acts:['cleave'],far:60,see:105,gap:[1.2,1.9],shield:1},
   ember:{n:'불씨꾼',hp:48,w:22,h:42,sp:185,acts:['boom'],far:0,see:74,gap:[.2,.3]},
   oldroot:{n:'오래뿌리',hp:1750,w:72,h:206,sp:46,boss:1,acts:['slam','roots','acorn'],far:120,see:900,gap:[1.1,1.8]},
-  queen:{n:'달나방 여왕',hp:1900,w:58,h:120,sp:130,fly:150,boss:1,acts:['dust','swoop','pillar'],far:230,see:900,gap:[1,1.7]},
+  queen:{n:'달나방 여왕',hp:1650,w:58,h:120,sp:130,fly:82,boss:1,acts:['dust','swoop','pillar'],far:230,see:900,gap:[1,1.7]},
   stag:{n:'등불을 삼킨 자',hp:2500,w:80,h:190,sp:88,boss:1,acts:['charge','spikes','rain','nova'],far:170,see:1200,gap:[.9,1.5]}};
 const KIND=Object.keys(MOBS),bossOf=d=>d>=12?'stag':d>=8?'queen':'oldroot';
 const POOL=[null,[['moss',5],['thorn',3],['wisp',3]],[['shroom',4],['bat',4],['bloom',2.5],['moss',2],['wisp',1]],[['wolf',4],['guardian',3],['ember',3],['bloom',1],['bat',1.5]]];
@@ -20,13 +20,13 @@ const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math
 const flyY=q=>ground(q.x)-(MOBS[q.k].fly||0);
 function addMob(id,k,x,el){
   const m=MOBS[k],d=Math.max(1,R.d),n=R.n-2,q={id,k,el:el?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:el?1.32:1,
-    max:Math.round(m.hp*(1+(m.boss?.075:.12)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)),pow:(1+.06*(d-1))*(el?1.25:1)};
+    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.13)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)),pow:1.5*(1+.07*(d-1))*(el?1.25:1)};
   q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
   mobs.length=0;if(camp()||R.k==='rest'||R.k==='wave'||R.k==='guard'){if(R.k==='guard')R.lamp=R.lampMax=100+30*(R.n-2);return}
   if(R.k==='boss'){addMob(1,bossOf(R.d),W*.64);return}
-  const r=rngOf(R.seed+R.d*71),L=POOL[zoneOf(R.d)],n=Math.round(6+R.d*.35+(R.n-2)*1.4),groups=Math.ceil(n/2.6);let id=1;
+  const r=rngOf(R.seed+R.d*71),L=POOL[zoneOf(R.d)],n=Math.round(8+R.d*.45+(R.n-2)*1.7),groups=Math.ceil(n/3);let id=1;
   for(let i=0;i<n;i++){const g=i%groups,x=640+(W-1060)*(g+.35)/groups+(r()-.5)*150;addMob(id++,dice(r,R.d===1&&i<3?[['moss',1]]:L),x)}
   if(R.k==='elite'){const L2=L.slice(0,3);for(let i=0;i<(R.d>6?2:1);i++)addMob(id++,L2[(R.seed+i)%L2.length][0],W-620-i*420,1)}}
 
@@ -36,7 +36,7 @@ function spawn(k,x){const q=addMob(freeId(),k,clamp(x,120,W-120));q.next=now()+.
 const arrive=q=>{for(let i=0;i<2;i++)burst(q.x,q.y-20,'#ff9477',8);ring(q.x,q.y-q.h*.4,60,'#ff9477',.45,4)};
 function goal(dt,t){
   const L=POOL[zoneOf(R.d)],n=alive().length,big=R.n-2,age=t-R.at,side=i=>i%2?W-140-Math.random()*170:140+Math.random()*170;
-  if(R.k==='wave'){if(!n&&age>1.2){if(!R.quiet)R.quiet=t;if(t-R.quiet>(R.wave?1.3:.3)){R.quiet=0;if(R.wave>=3)return win(t);R.wave++;const c=Math.round(3+R.wave*.8+R.d*.22+big*1.1);for(let i=0;i<c;i++)spawn(dice(Math.random,L),side(i))}}return}
+  if(R.k==='wave'){if(!n&&age>1.2){if(!R.quiet)R.quiet=t;if(t-R.quiet>(R.wave?1.3:.3)){R.quiet=0;if(R.wave>=3)return win(t);R.wave++;const c=Math.round(4+R.wave+R.d*.25+big*1.1);for(let i=0;i<c;i++)spawn(dice(Math.random,L),side(i))}}return}
   if(R.k==='guard'){if(!R.wave){R.wave=1;R.left=38;R.next=t+.8}R.left=Math.max(0,R.left-dt);
     if(t>R.next&&R.left>5&&n<6+big*2){R.next=t+Math.max(2.1,4.2-R.d*.1-big*.45);spawn(dice(Math.random,L.filter(q=>q[0]!=='bloom')),side(R.wave++))}
     for(const q of alive())if(Math.abs(q.x-W/2)<95&&!(q.stun>t))R.lamp-=dt*2.2*q.pow;
@@ -55,7 +55,7 @@ const ACT={
   dash:{w:.62,d:1.3,go(q,a){a.vx=q.f*590},run(q,a,p){q.vx=p<1.15?a.vx:a.vx*.3;body2(q,a,16,6)}},
   orb:{w:.6,d:.85,go(q,a){const x=q.x+q.f*16,y=q.y-24,A=Math.atan2(a.ty-36-y,a.tx-x);for(const k of q.el?[-.22,0,.22]:[0])foeShot(q,{k:'orb',x,y,vx:Math.cos(A+k)*330,vy:Math.sin(A+k)*330})}},
   puff:{w:.8,d:1.5,go(q){fx.push({k:'spore',x:q.x,y:q.y-26,r:128*q.s,d:.8,t0:now()})},run(q,a,p){if(p<1.25)zap(q,a,e=>Math.hypot(e.x-q.x,e.y-30-(q.y-26))<128*q.s,14)}},
-  dive:{w:.55,d:1.55,go(q,a){const T=.42;a.vx=clamp((a.tx-q.x)/T,-900,900);a.vy=(a.ty-14-q.y)/T},run(q,a,p){if(p<.97){q.vx=a.vx;q.vy=a.vy;if(q.y>ground(q.x)-10)q.vy=0;body2(q,a,14,10,6)}else{q.vx*=.92;q.vy=-240}},free:1},
+  dive:{w:.55,d:2.1,go(q,a){const T=.42;a.vx=clamp((a.tx-q.x)/T,-900,900);a.vy=(a.ty-14-q.y)/T},run(q,a,p){if(p<.97){q.vx=a.vx;q.vy=a.vy;if(q.y>ground(q.x)-10)q.vy=0;body2(q,a,14,10,6)}else{q.vx*=.9;q.vy=p<1.7?0:-260}},free:1},
   lob:{w:.7,d:1,go(q,a){const y=q.y-q.h;for(const[i,T]of[[-1,.85],[0,1],[1,1.15]]){const g=1000;foeShot(q,{k:'pod',x:q.x,y,vx:(a.tx+i*95-q.x)/T,vy:(ground(a.tx)-y)/T-.5*g*T,g,r:13,life:2.5})}}},
   bite:{w:.36,d:1.25,run(q,a,p){const k=p<.62?0:p<.84?-1:p<1.1?1:-1;if(k>=0){if(a.leg!==k){a.leg=k;a.seen.clear();if(k)q.f=a.tx2>q.x?1:-1}q.vx=q.f*640;body2(q,a,11,4)}else q.vx*=.7},go(q,a){a.tx2=a.tx}},
   cleave:{w:.6,d:1.05,go(q,a){slash({x:q.x,y:q.y},q.f,'#ff9477',118*q.s);zap(q,a,e=>(e.x-q.x)*q.f>-26&&(e.x-q.x)*q.f<128*q.s&&e.y>q.y-86*q.s,18)}},

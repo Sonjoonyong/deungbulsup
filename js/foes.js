@@ -20,7 +20,7 @@ function fight(dt){
   for(const e of mineL()){
     if(e.down){const by=F.some(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);e.down-=dt*(by?camp()?3:5:camp()||R.clear?1:.6);if(e.down<=0){e.down=0;e.hp=maxHp(e)*.5;e.inv=t+1.2;burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
     if(F.some(q=>q.r==='herb'&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<240))heal(e,2*dt,1);
-    if(t-e.hurtT>5)heal(e,8*dt,1);
+    if(camp()&&t-e.hurtT>5)heal(e,8*dt,1);
     if((e.bloom||0)>t)heal(e,8*dt,1);
     if((e.chorus||0)>t){heal(e,5*dt,1);for(let i=1;i<3;i++)e.cd[i]-=dt}
     if(t-e.hurtT<12||e.an)charge(e,ULT.sec*dt);

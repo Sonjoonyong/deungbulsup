@@ -56,7 +56,7 @@ function runTick(dt){
 function cleared(){
   tally.rooms++;const n=R.clear===2?0:R.k==='elite'||R.k==='boss'?2:1;if(R.d<LAST)me.picks+=n;
   toast(R.clear===2?'등불이 꺼졌어요. 이번 방의 축복은 없어요':R.k==='rest'?'쉼터예요. 체력을 회복했어요':R.d>=LAST?'마지막 등불을 되찾았어요!':'길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요');
-  [0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.8)));for(const e of mineL())if(e.down){e.down=0;e.hp=maxHp(e)*.4;e.inv=now()+1}
+  [0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.8)));for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*.12)}
   soon(R.k==='rest'?.6:1.1,askBless)}
 function finish(end,d){ // 결과 화면
   const m=Math.max(0,now()-tally.t0),got=reward(end,d);$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';
