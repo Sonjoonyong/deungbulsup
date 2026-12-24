@@ -47,6 +47,7 @@
 | 축복, 쉼터와 샘의 선택 / 나무의 선물 | `js/bless.js` / `js/gifts.js` |
 | 적과 보스의 능력치와 공격 / 그림 | `js/mobs.js` / `js/art-mobs.js` |
 | 처음 하는 사람에게 나오는 안내 | `js/tips.js` |
+| 이슬꽃과 불구멍 | `js/terrain.js` |
 | 지형과 발판, 이동과 점프 | `js/world.js`, `js/players.js` |
 | 배경, 땅, 캐릭터, 골렘과 이펙트 그림 | `js/art-*.js`, 화면에 그리는 순서는 `js/screen.js` |
 | 멀티: 주고받는 내용 / 연결 방법 | `js/net-state.js` / `js/net-link.js` |

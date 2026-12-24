@@ -25,20 +25,24 @@ function enterRoom(q,own){
   Object.assign(R,{ep:q[0],seed:q[1],d:q[2],k:q[3],n:q[4],end:q[5],t:q[6]|0,own:!!own,at:now(),clear:0,wave:0,left:0,lamp:0,lampMax:0,hold:0,holdAt:0,next:0,wipe:0,quiet:0});
   const small=R.k==='boss'||R.k==='wave'||R.k==='guard';
   if(camp())shapeCamp();else shapePath(R.seed+R.d*37,calmRoom()?1800:small?2100:2700+(R.seed+R.d*53)%5*120,zoneOf(R.d),small||calmRoom());
-  paintLand();plantFlowers();fillRoom();
+  paintLand();plantFlowers();fillRoom();setTerrain();
   tasks.length=shots.length=fx.length=fields.length=nums.length=bits.length=0;G.act=null;G.next=now()+3;
   R.gates=camp()?[{x:TX,k:'hunt'}]:gatesFor(R.seed,R.d);
   if(camp()&&was>0)finish(R.end,was);
   if(!camp()&&!sameRun){tally={...run0,t0:now(),seed:R.seed};clearBless();me.picks=Math.max(0,R.d-1)+gift('first');me.ult=0;me.cut=me.fury=me.debt=0;me.deals=null}
   if(camp()||!calmRoom())me.deals=null;
   for(const e of mineL()){const h=maxHp(e);if(e.down||camp()){e.down=0;e.hp=camp()?h:h*.5}if(!camp()&&R.d%4===1&&R.d>1)e.hp=Math.min(h,e.hp+h*.5);
-    e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+1.5;e.saved=0;
+    e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
   cam.x=clamp(me.x,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2));cam.y=me.y-70;me.acted=1;lastStr='';
   if(me.in){veil();if(R.k==='boss')soon(.6,()=>sfx('roar',1.3));const z=zoneOf(R.d);if(!camp())title(R.k==='boss'?MOBS[bossOf(R.d)].n:`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?`${ZONES[z].n}의 주인`:ROOMS[R.k].d);askBless()}
 }
 /* 화면을 잠깐 덮고 방 이름을 보여 줘요 */
 function veil(){const v=$('veil');v.style.transition='none';v.style.opacity=1;void v.offsetWidth;v.style.transition='opacity .7s .12s';v.style.opacity=0}
+/* 보스가 쓰러지면 화면이 하얗게 번쩍여요 */
+function flash(){if(calm)return;const v=$('veil');v.style.transition='none';v.style.background='#fff6dc';v.style.opacity=.85;void v.offsetWidth;v.style.transition='opacity 1.1s';v.style.opacity=0;setTimeout(()=>{v.style.background=''},1200)}
+/* 보스 방에 들어가면 잠깐 보스를 비춰요 */
+const introBoss=()=>R.k==='boss'&&!R.clear&&now()-R.at<2.4?mobs.find(q=>MOBS[q.k].boss):null;
 let titleT=0;function title(a,b){const e=$('zone');e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b||''}));e.classList.add('on');clearTimeout(titleT);titleT=setTimeout(()=>e.classList.remove('on'),2600)}
 
 /* 방의 목표를 살피고, 깨지면 문을 열어요 */
@@ -60,7 +64,7 @@ function cleared(){
   tally.rooms++;const n=R.clear===2||calmRoom()?0:R.k==='elite'||R.k==='boss'?2:1;if(R.d<LAST)me.picks+=n;if(calmRoom())me.deals=dealsFor();
   if(R.k!=='boss')toast(R.clear===2?'등불이 꺼졌어요. 이번 방의 축복은 없어요':R.k==='rest'?'쉼터예요. 잠시 쉬어 가요':R.k==='spring'?'샘이 무언가를 속삭여요':R.k==='trade'?'상인이 짐을 풀었어요':'길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요');
   sfx('gate');[0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.6)));for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*.12)}
-  if(R.k==='boss'){const n=Math.ceil(R.d/4),b=mobs.find(q=>MOBS[q.k].boss),x=b?b.x:W/2;title(R.d>=LAST?'숲이 깨어나요':`${['첫','두','세'][n-1]} 번째 큰 등불을 되찾았어요`,R.d>=LAST?'마지막 큰 등불을 되찾았어요':'어둠이 한 겹 걷혔어요');fx.push({k:'dawn',x,y:ground(x),d:4.5,t0:now()})}
+  if(R.k==='boss'){flash();const n=Math.ceil(R.d/4),b=mobs.find(q=>MOBS[q.k].boss),x=b?b.x:W/2;title(R.d>=LAST?'숲이 깨어나요':`${['첫','두','세'][n-1]} 번째 큰 등불을 되찾았어요`,R.d>=LAST?'마지막 큰 등불을 되찾았어요':'어둠이 한 겹 걷혔어요');fx.push({k:'dawn',x,y:ground(x),d:4.5,t0:now()})}
   soon(calmRoom()?.6:R.k==='boss'?3:1.1,()=>{$('toast').classList.remove('on');askBless()})}
 function finish(end,d){ // 결과 화면
   const m=Math.max(0,now()-tally.t0),got=reward(end,d);$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';

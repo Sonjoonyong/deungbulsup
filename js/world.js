@@ -26,7 +26,7 @@ function shapePath(seed,w,zone,arena){
   const P=[],H=[],M=[];
   if(arena){const m=w/2;P.push([m-430,-126,190,'b'],[m+430,-126,190,'b'],[m-170,-232,150,'b'],[m+170,-232,150,'b'])}
   else for(let x=span(430,560);x<w-560;x+=span(330,470)){const wd=span(150,205);
-      if(r()<.2){P.push([x,-94,122,'m']);P.push([x+span(120,170),-span(255,290),wd,'b'])}
+      if(r()<(zone===2?.42:.2)){P.push([x,-94,122,'m']);P.push([x+span(120,170),-span(255,290),wd,'b'])}
       else{const y=-span(104,126);P.push([x,y,wd,'b']);if(r()<.62){const s=r()<.5?-1:1;P.push([x+s*span(150,190),y-span(100,118),span(140,185),'b'])}}}
   for(const p of P)p[1]=Math.round(p[1]+ground(p[0])*.6);
   for(let x=140;x<w-100;x+=span(120,250))H.push([x]);
