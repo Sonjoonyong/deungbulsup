@@ -4,7 +4,7 @@ const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d'
 /* 아래로 민 채(또는 ↓를 누른 채) 점프: 발판이면 아래로 떨어지고, 땅이면 그냥 뛰어요 */
 let dropAt=-9;const dropping=()=>K.d||now()<dropAt+.2||(me.slam||0)>now()?1:0,hop=()=>{if((K.s||K.d)&&me.on)dropAt=now();else K.jp=true};
 addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k=MAP[e.code];if(k){if(e.target.tagName==='BUTTON')e.target.blur();e.preventDefault();if(k==='j'&&!K.j&&!e.repeat)hop();K[k]=1}
-  else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-4]$/.test(e.code)&&!e.repeat)speak(+e.code[5]-1)});
+  else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-4]$/.test(e.code)&&!e.repeat)if(me.offer){if(+e.code[5]<4)takeBless(+e.code[5]-1)}else speak(+e.code[5]-1)});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
 const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
 const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,up);b.addEventListener('contextmenu',e=>e.preventDefault())};
@@ -29,11 +29,11 @@ $('mute').onclick=()=>{setMute(!muted);$('mute').blur()};
 /* 메뉴: 조작법, 스킬 설명, 초대, 소리, 직업·방 바꾸기. 열려 있어도 게임은 계속돼요 */
 const dl=L=>L.map(([a,b,c,d])=>`<dt>${a}</dt><dd>${b?`<b>${b}</b> `:''}${c}${d?`<u>${d}</u>`:''}</dd>`).join('');
 const sheetOf=j=>[['기본 공격',j.a.n,j.a.d],['패시브',j.p.n,j.p.d],...j.s.map((s,i)=>['액티브 '+(i+1),s.n,s.d,`쿨타임 ${s.cd}초`]),['궁극기',j.u.n,j.u.d,'게이지 100%']];
-const menu=on=>{$('menu').hidden=!on;$('more').setAttribute('aria-expanded',on);$('says').hidden=true;letGo();if(on){$('inv').hidden=!(NET.code&&/^http/.test(location.protocol));$('full').hidden=!document.fullscreenEnabled;$('full').textContent=document.fullscreenElement?'전체 화면 끄기':'전체 화면';const j=JOBS[me.r];$('myjob').textContent=`내 직업 · ${j.n} (${TYPES[j.t]}, 체력 ${j.hp})`;$('mine').innerHTML=dl(sheetOf(j));$('states').innerHTML=dl(STATES.map(q=>[q[0],'',q[1]]));
+const menu=on=>{$('menu').hidden=!on;$('more').setAttribute('aria-expanded',on);$('says').hidden=true;letGo();if(on){$('inv').hidden=!(NET.code&&/^http/.test(location.protocol));$('full').hidden=!document.fullscreenEnabled;$('full').textContent=document.fullscreenElement?'전체 화면 끄기':'전체 화면';const j=JOBS[me.r];$('myjob').textContent=`내 직업 · ${j.n} (${TYPES[j.t]}, 체력 ${j.hp})`;$('mine').innerHTML=dl(sheetOf(j));$('blessed').innerHTML=dl(Object.entries(me.bl).map(([k,l])=>[BLESS[k].g,BLESS[k].n+(l>1?` ${l}단계`:''),BLESS[k].d(l)]))||'<dd>숲길에서 방을 깨면 하나씩 받아요.</dd>';$('states').innerHTML=dl(STATES.map(q=>[q[0],'',q[1]]));
   $('how').innerHTML=dl(touch?[['이동','','왼쪽을 누른 채 밀기'],['점프','','점프 버튼'],['내려가기','','아래로 민 채 점프 버튼'],['공격','','공격 버튼을 누르고 있기'],['스킬','','오른쪽 동그란 버튼']]:[['이동','','← →'],['점프','','스페이스'],['내려가기','','↓'],['공격','','Z (누르고 있기)'],['액티브','','X, C'],['궁극기','','V'],['말하기','','1, 2, 3, 4'],['메뉴','','Esc']]);$('sheet').scrollTop=0}};
 $('more').onclick=()=>{menu($('menu').hidden);$('more').blur()};$('shut').onclick=()=>menu(false);$('menu').onclick=e=>{if(e.target===$('menu'))menu(false)};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else wide(true);menu(false)};
-$('swap').onclick=()=>{menu(false);me.in=false;letGo();tasks.length=shots.length=fx.length=fields.length=0;me.an=null;bot=null;$('hud').hidden=true;$('start').hidden=false;if(NET.code)$('code').value=NET.code;size();pick()};
+$('swap').onclick=()=>{menu(false);me.in=false;letGo();tasks.length=shots.length=fx.length=fields.length=0;me.an=null;bot=null;$('hud').hidden=true;$('bless').hidden=true;$('start').hidden=false;if(NET.code)$('code').value=NET.code;size();pick()};
 {let y0=null,s0=0;const sh=$('sheet');sh.addEventListener('pointerdown',e=>{if(turned){y0=innerWidth-e.clientX;s0=sh.scrollTop}});sh.addEventListener('pointermove',e=>{if(turned&&y0!==null)sh.scrollTop=s0-(innerWidth-e.clientX-y0)});for(const w of['pointerup','pointercancel'])sh.addEventListener(w,()=>{y0=null})} // 화면을 돌려 그릴 때는 브라우저가 못 밀어서 직접 밀어요
 addEventListener('keydown',e=>{if(e.code==='Escape'&&me.in)menu($('menu').hidden)});
 let tt=0;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}

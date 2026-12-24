@@ -1,12 +1,13 @@
 /* 땅과 발판: 한 번만 그려 두고 옮겨 써요 */
 const CH=1200,GT=60,GD=420,PX=touch?1:1.5;
-const chunks=[0,1,2].map(i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r=rngOf(50+i),x0=i*CH;g.scale(PX,PX);g.translate(-x0,GT);
+const chunks=[],platArt=[];
+const paintChunk=i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r=rngOf(50+i+land.seed%9973),x0=i*CH;g.scale(PX,PX);g.translate(-x0,GT);
   g.beginPath();g.moveTo(x0-10,GD);for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x));g.lineTo(x0+CH+10,GD);g.closePath();
   const d=g.createLinearGradient(0,-40,0,300);d.addColorStop(0,'#1c6a62');d.addColorStop(.16,'#0d4148');d.addColorStop(1,'#052028');g.fillStyle=d;g.fill();
   g.save();g.clip();for(let k=0;k<60;k++){const x=x0+r()*CH,y=ground(x)+30+r()*240;g.fillStyle=r()<.5?'#0a343d':'#11505266';g.beginPath();g.ellipse(x,y,14+r()*46,6+r()*15,(r()-.5)*.5,0,TAU);g.fill()}
   for(let k=0;k<9;k++){const x=x0+r()*CH;g.strokeStyle='#07282f';g.lineWidth=5+r()*8;g.beginPath();g.moveTo(x,ground(x)+8);g.bezierCurveTo(x+30,ground(x)+60,x-40,120,x+(r()-.5)*160,240);g.stroke()}g.restore();
   // 불규칙한 암반과 뿌리 사이로 비치는 작은 광맥
-  const stoneR=rngOf(501+i);
+  const stoneR=rngOf(501+i+land.seed%9973);
   for(let k=0;k<50;k++){
     const x=x0+29+stoneR()*(CH-58),s=8+stoneR()*18,y=ground(x)+24+stoneR()*115;
     g.save();g.translate(x,y);g.scale(s,s*.48);
@@ -21,9 +22,9 @@ const chunks=[0,1,2].map(i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r
   }
   g.strokeStyle='#8fe6bd';g.lineWidth=3;g.beginPath();for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x)+1);g.stroke();
   for(let x=x0;x<x0+CH;x+=5){const h=5+r()*15,l=(r()-.5)*12;g.strokeStyle=r()<.35?'#9cf0c4':r()<.5?'#3aa889':'#1f7f74';g.lineWidth=1.8;g.beginPath();g.moveTo(x,ground(x)+3);g.quadraticCurveTo(x+l*.3,ground(x)-h*.6,x+l,ground(x)-h);g.stroke()}
-  for(let k=0;k<13;k++){const x=x0+r()*CH,y=ground(x)+3,s=16+r()*24;if(Math.abs(x-TX)<230)continue;g.strokeStyle='#2c9583';g.lineWidth=2;for(let j=-3;j<=3;j++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+j*s*.24,y-s,x+j*s*.52,y-s*(.8-Math.abs(j)*.14));g.stroke()}}
-  return c});
-const platArt=plats.map((p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rngOf(90+i),w=p.w;g.scale(PX,PX);g.translate(40+w/2,40);
+  for(let k=0;k<13;k++){const x=x0+r()*CH,y=ground(x)+3,s=16+r()*24;if(land.camp&&Math.abs(x-TX)<230)continue;g.strokeStyle='#2c9583';g.lineWidth=2;for(let j=-3;j<=3;j++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+j*s*.24,y-s,x+j*s*.52,y-s*(.8-Math.abs(j)*.14));g.stroke()}}
+  return c};
+const paintPlat=(p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rngOf(90+i),w=p.w;g.scale(PX,PX);g.translate(40+w/2,40);
   if(p.k==='m'){g.fillStyle='#8fcbb9';g.beginPath();g.moveTo(-13,6);g.quadraticCurveTo(-9,60,-20,108);g.lineTo(20,108);g.quadraticCurveTo(9,60,13,6);g.fill();
     const d=g.createLinearGradient(0,-16,0,34);d.addColorStop(0,'#ffc0a4');d.addColorStop(1,'#d4596a');g.fillStyle=d;g.beginPath();g.moveTo(-w/2,26);g.bezierCurveTo(-w/2,-12,w/2,-12,w/2,26);g.quadraticCurveTo(0,40,-w/2,26);g.fill();
     g.fillStyle='#ffe9d2';for(let k=0;k<8;k++){g.beginPath();g.ellipse((k-3.5)*w*.11,10+Math.abs(k-3.5)*2.6+(k%2)*6,5,3.2,0,0,TAU);g.fill()}}
@@ -47,7 +48,15 @@ const platArt=plats.map((p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2
     ink(g,'M0 8L5 16 0 24-5 16Z','#ffe1a0','#285558',1);
     shine(g,'#ffe2a0',0,16,23,.6)
   }
-  return c});
+  return c};
+/* 맵이 바뀔 때 땅과 발판을 다시 그려요. 큰 나무 숲은 늘 같으니 그려 둔 것을 다시 써요 */
+let campArt=null;
+function paintLand(){
+  if(land.camp&&campArt){chunks.splice(0,9,...campArt[0]);platArt.splice(0,99,...campArt[1]);return}
+  chunks.splice(0,9,...Array.from({length:Math.ceil(W/CH)},(_,i)=>paintChunk(i)));platArt.splice(0,99,...plats.map(paintPlat));
+  if(land.camp)campArt=[[...chunks],[...platArt]];
+}
+paintLand();
 
 /* 등불 나무 */
 const lamps=(()=>{const r=rngOf(77),o=[];while(o.length<40){const a=r()*TAU,d=Math.sqrt(r()),x=Math.cos(a)*d*330,y=-560+Math.sin(a)*d*190;if(o.every(q=>Math.hypot(q.x-x,q.y-y)>46)&&!(Math.abs(x)<40&&y>-470))o.push({x,y,on:0})}

@@ -1,0 +1,16 @@
+/* ===== 나무의 선물: 빛조각으로 받는, 판이 끝나도 남는 힘 ===== */
+const GIFT={
+  life:{n:'깊은 뿌리',m:5,c:30,d:l=>`최대 체력이 ${8*l} 늘어요.`},
+  fang:{n:'벼린 무기',m:5,c:35,d:l=>`모든 피해가 ${4*l}% 증가해요.`},
+  first:{n:'첫 축복',m:2,c:80,d:l=>`숲길을 시작할 때 축복을 ${l}개 받아요.`},
+  spare:{n:'여분의 불씨',m:2,c:90,d:l=>`한 판에 ${l}번, 쓰러져도 3초 뒤 스스로 일어나요.`},
+  hoard:{n:'밝은 눈',m:3,c:45,d:l=>`받는 빛조각이 ${20*l}% 늘어요.`}};
+const gift=k=>clamp(save.up[k]|0,0,GIFT[k].m),giftHp=()=>8*gift('life'),giftDmg=e=>e===me||e===bot?.04*gift('fang'):0,priceOf=k=>Math.round(GIFT[k].c*(1+gift(k)*.8));
+function showGifts(){
+  $('giftN').textContent=save.light;
+  $('gifts').replaceChildren(...Object.entries(GIFT).map(([k,q])=>{const l=gift(k),full=l>=q.m,b=document.createElement('button');b.type='button';b.disabled=full||save.light<priceOf(k);
+    b.innerHTML=`<b>${q.n}</b><i>${l}/${q.m}</i><span>${q.d(Math.min(q.m,l+1))}</span><u>${full?'다 받았어요':`빛조각 ${priceOf(k)}`}</u>`;
+    b.onclick=()=>{if(full||save.light<priceOf(k))return;save.light-=priceOf(k);save.up[k]=l+1;keep();me.mh=extraHp();me.hp=maxHp(me);if(bot)bot.mh=me.mh;me.acted=1;chime(4);chime(5,.7);showGifts()};return b}))}
+$('giftB').onclick=()=>{letGo();showGifts();$('gift').hidden=false;$('giftB').blur()};
+$('giftX').onclick=()=>{$('gift').hidden=true};
+$('endGo').onclick=()=>{$('end').hidden=true};

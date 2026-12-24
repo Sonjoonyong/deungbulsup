@@ -10,18 +10,25 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/run.css">
 <link rel="stylesheet" href="css/start.css">
 <link rel="stylesheet" href="css/title.css">
 </head>
 <body>
 <div id="stage">
 <canvas id="view" aria-label="빛나는 숲 게임 화면"></canvas>
+<div id="veil"></div>
 
 <div id="hud" hidden>
   <div id="party"><div id="net"></div><div id="allies"></div></div>
-  <div id="who"><button id="talk" type="button">말하기</button><button id="more" type="button" aria-expanded="false">메뉴</button></div>
+  <div id="who"><button id="talk" type="button">말하기</button><button id="giftB" type="button">나무의 선물</button><button id="more" type="button" aria-expanded="false">메뉴</button></div>
   <div id="says" hidden></div>
+  <div id="top0"><div id="goal"></div><div id="boss" hidden><b id="bossN"></b><div><i id="bossF"></i></div></div></div>
+  <div id="zone"></div>
   <div id="toast" role="status"></div>
+  <div id="bless" hidden><h2 id="blessN"></h2><div id="cards"></div></div>
+  <div id="end" class="panel" hidden><div class="box"><h2 id="endT"></h2><p id="endS"></p><dl id="endL"></dl><h3>이번 판의 축복</h3><p id="endB"></p><button id="endGo" type="button">큰 나무로</button></div></div>
+  <div id="gift" class="panel" hidden><div class="box"><h2>나무의 선물</h2><p>숲에서 모은 빛조각으로 계속 남는 힘을 받아요. 지금 <b id="giftN"></b>개 있어요.</p><div id="gifts"></div><button id="giftX" type="button">닫기</button></div></div>
   <div id="joy" aria-label="밀어서 이동"></div><div id="ring"><div id="knob"></div></div>
   <button id="pJ" type="button">점프</button>
   <div id="me"><div id="line"><b id="jobn"></b><span id="pas"></span></div><div id="bar"><div id="fill"></div><div id="guard"></div><span id="hpn"></span></div></div>
@@ -29,7 +36,7 @@
   <div id="menu" hidden><div id="sheet">
     <div id="mtop"><h2>메뉴</h2><button id="shut" type="button">닫기</button></div>
     <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button></div>
-    <div id="mcol"><section><h3>조작법</h3><dl id="how"></dl><h3>상태 효과</h3><dl id="states"></dl></section><section><h3 id="myjob"></h3><dl id="mine"></dl></section></div>
+    <div id="mcol"><section><h3>조작법</h3><dl id="how"></dl><h3>받은 축복</h3><dl id="blessed"></dl><h3>상태 효과</h3><dl id="states"></dl></section><section><h3 id="myjob"></h3><dl id="mine"></dl></section></div>
   </div></div>
 </div>
 </div>
@@ -172,9 +179,14 @@
 <script src="js/skills.js"></script>
 <script src="js/foes.js"></script>
 <script src="js/bot.js"></script>
+<script src="js/bless.js"></script>
+<script src="js/run.js"></script>
+<script src="js/gifts.js"></script>
+<script src="js/mobs.js"></script>
 <script src="js/bits.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/art-fight.js"></script>
+<script src="js/art-mobs.js"></script>
 <script src="js/art-title.js"></script>
 <script src="js/screen.js"></script>
 <script src="js/controls.js"></script>

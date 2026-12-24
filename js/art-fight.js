@@ -228,7 +228,8 @@ function drawShots(t){for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save
   g.drawImage(streak(tint),-len,-h*.5,len,h);
   if(s.k==='star'||s.k==='beam'){glint(g,0,0,20);glint(g,-len*.52,6,9)}
   g.restore();
-  if(s.k==='rock'){g.rotate(t*7);g.drawImage(fistArt,-21,-23,42,46);ink(g,'M-10 0L-2 4 10 1',null,'#ffb17a',1.8)}
+  if(s.k==='orb'||s.k==='pod'||s.k==='ash')drawFoeShot(s,t,a);
+  else if(s.k==='rock'){g.rotate(t*7);g.drawImage(fistArt,-21,-23,42,46);ink(g,'M-10 0L-2 4 10 1',null,'#ffb17a',1.8)}
   else if(s.k==='star'){g.rotate(a);path(g,'M-107 -2Q-67 -17 -17 0Q-48 15 -90 3',null,'#ffe39aa1',1.45);path(g,'M-74 0L4 -5V5Z','rgba(255,226,160,.38)');path(g,'M-6 -9L4 -4L18 0L4 4L-6 9L-1 0Z','#fffdf2','#ffd569',2)}
   else if(s.k==='seed'){g.rotate(t*12);oval(g,5,-7,6,2.6,'#fff9c7',-.6);path(g,'M0 10Q-10 2 0 -11Q10 2 0 10Z','#b9f29a','#f1fff0',1.4)}
   else if(s.k==='note'){g.scale(s.f,1);oval(g,-8,0,6,4,'#ffdb99',-.3);path(g,'M-3 0v-15l6 3',null,'#fff0cd',2);g.lineCap='round';for(let i=0;i<3;i++){g.strokeStyle=`rgba(255,226,160,${.95-i*.28})`;g.lineWidth=5-i;g.beginPath();g.arc(-i*13-14,0,20+(.6-s.life)*26-i*3,-1,1);g.stroke()}}
@@ -260,7 +261,7 @@ function drawFx(t,layer){g.lineCap='round';for(let i=fx.length;i--;){const s=fx[
     // 피해 수치, 도발 표시와 겹치지 않도록 시전자 위에서 살짝 떠오른다.
     const rise=calm?1:ease(Math.min(1,p*6)),side=s.e.x<G.x?-1:1;
     const gap=Math.max(172,fz(15)*5.1+fz(24)*(s.s.length*.52+.9));
-    const dx=side*Math.max(0,gap-Math.abs(G.x-s.e.x));
+    const dx=side*(camp()?Math.max(0,gap-Math.abs(G.x-s.e.x)):0);
     const scale=fz(24)/24*(.91+.09*rise);
     g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a*3.6);
     g.translate(s.e.x+dx,s.e.y-227-16*rise);g.scale(scale,scale);
@@ -326,6 +327,7 @@ function drawFx(t,layer){g.lineCap='round';for(let i=fx.length;i--;){const s=fx[
     sigil(s.x,s.y,184,t*.7,a*.8)
   }
   if(s.k==='notes')for(let k=0;k<(s.few?3:9);k++){const x=s.x+Math.sin(k*2.4)*(40+k*13)*(.5+o*.6),y=s.y-50-o*(50+k*9)+Math.sin(t*6+k)*5;rock(g,x,y,5.5,4.2,-.3,s.c);path(g,`M${x+5} ${y-1}V${y-18}q6 2 6 8`,null,s.c,2)}
+  if(MOBFX[s.k])MOBFX[s.k](s,p,o,a,t);
   g.restore()}}
 function drawAura(e,t){ // 보호막, 돌갑옷, 응원, 도발 표시
   const y=e.y-38;if(e.sh>0&&e.shT>t){g.fillStyle='rgba(127,220,255,.17)';g.strokeStyle='rgba(197,246,255,.85)';g.lineWidth=2.4;g.beginPath();g.ellipse(e.x,y-4,40,50,0,0,TAU);g.fill();g.stroke();g.save();g.translate(e.x,y-4);g.strokeStyle='#ceffff';g.lineWidth=1;g.beginPath();g.ellipse(0,0,35,45,0,3.58,4.84);g.stroke();glint(g,-21,-37,14);g.restore()}

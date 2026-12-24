@@ -3,14 +3,15 @@ const bk={l:0,r:0,j:0,jp:0,d:0};
 function runBot(dt){
   const real=[...S.others.values()].some(o=>o.r);
   if(real||!me.in||window.__solo){if(bot&&real)toast('진짜 친구가 와서 연습 친구는 쉬러 갔어요');bot=null;return}
-  if(!bot)bot=body(clamp(me.x+120,80,W-80),{u:'ub'+uid.slice(2),name:'연습 친구',r:{tank:'herb',dealer:'bard',healer:'stone'}[JOBS[me.r].t],c:(me.c+3)%6});
-  const b=bot,t=now(),tank=b.r==='stone',g=!G.dead&&Math.abs(me.x-G.x)<640,d=!g&&dolls.find(q=>Math.abs(me.x-q.x)<260),q=g?G:d,reach=tank?70:210;
+  if(!bot)bot=body(clamp(me.x+120,80,W-80),{u:'ub'+uid.slice(2),name:'연습 친구',r:{tank:'herb',dealer:'bard',healer:'stone'}[JOBS[me.r].t],c:(me.c+3)%6}),bot.mh=me.mh,bot.hp=maxHp(bot);
+  const b=bot,t=now(),tank=b.r==='stone',T=targets().filter(q=>Math.abs(me.x-q.x)<640).sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0],g=!!T,d=!g&&camp()&&dolls.find(q=>Math.abs(me.x-q.x)<260),fallen=me.down>0,q=fallen?null:g?T:d,reach=tank?70:210;
   bk.l=bk.r=0;bk.d=(b.slam||0)>t?1:0;bk.jp=false;bk.j=b.vy<0?1:0;
   if(!b.down){
-    const gx=q?q.x+(b.x<q.x?-1:1)*(reach+(g?46:20)):me.x-me.f*112,m=gx-b.x,gap=q?16:34;bk.l=m<-gap?1:0;bk.r=m>gap?1:0;
-    if(q&&!bk.l&&!bk.r){b.f=q.x>b.x?1:-1;cast(b,0);if(tank&&g){cast(b,1);if(G.act)cast(b,2)}}
-    if(!tank){const low=Math.min(me.down?1:me.hp/JOBS[me.r].hp,b.hp/JOBS[b.r].hp);if(low<.72)cast(b,b.r==='herb'?2:1);if(b.r==='herb'&&low<.55)cast(b,1);if(b.r==='bard'&&g)cast(b,2)}
-    if((b.ult||0)>=100&&g&&(tank?Math.abs(b.x-G.x)<200:b.r==='herb'?me.down||me.hp/JOBS[me.r].hp<.6:true))cast(b,4);
+    const gx=q?q.x+(b.x<q.x?-1:1)*(reach+(g?46:20)):me.x-(fallen?0:me.f*112),m=gx-b.x,gap=q?16:34;bk.l=m<-gap?1:0;bk.r=m>gap?1:0;
+    if(q&&!bk.l&&!bk.r){b.f=q.x>b.x?1:-1;cast(b,0);if(tank&&g){cast(b,1);if(T.act)cast(b,2)}}
+    if(!tank){const low=Math.min(me.down?1:me.hp/maxHp(me),b.hp/maxHp(b));if(low<.72)cast(b,b.r==='herb'?2:1);if(b.r==='herb'&&low<.55)cast(b,1);if(b.r==='bard'&&g)cast(b,2)}
+    if((b.ult||0)>=100&&g&&(tank?Math.abs(b.x-T.x)<200:b.r==='herb'?me.down||me.hp/maxHp(me)<.6:true))cast(b,4);
+    if(b.g&&T?.act&&/roots|spikes|nova|dash|charge|swoop/.test(T.act.k)&&Math.random()<dt*2.2){bk.jp=true;bk.j=1}
     if(b.g&&!q&&(bk.l||bk.r)&&Math.random()<dt*.35){bk.jp=true;bk.j=1}}
   step(b,bk,dt);
 }

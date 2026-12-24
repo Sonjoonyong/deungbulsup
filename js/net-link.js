@@ -14,14 +14,14 @@ let tries=0;
 async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장이고, 방장이 나가면 남은 사람이 방장을 이어받아요
   NET.kind='code';NET.code=code;NET.put=()=>{};NET.drop=null;if(!NET.msg)NET.msg=`방 코드 ${code} · 연결하는 중이에요`;
   try{await lib()}catch{NET.msg='인터넷에 연결되지 않아 혼자 하는 중이에요';return}
-  const opt=window.PEER_OPTS||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},hostId='deungbulsup2-'+code;let over=false;
+  const opt=window.PEER_OPTS||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},hostId='deungbulsup3-'+code;let over=false;
   const again=()=>{if(over)return;over=true;NET.put=()=>{};NET.drop=null;for(const id of[...S.others.keys()])gone(id,'p2p');NET.peer?.destroy();
     NET.msg=tries>=3?'친구와 연결이 안 돼요. 한 명이 와이파이와 데이터를 바꿔서 다시 열어 보세요':`방 코드 ${code} · 다시 연결하는 중이에요`;setTimeout(()=>viaCode(code),tries>=3?45000:900+Math.random()*1600)};
   const host=NET.peer=new Peer(hostId,opt);
   host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map();tries=0;NET.role='host';
     NET.msg=`방 코드 ${code} · 친구를 기다리는 중이에요`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     host.on('connection',c=>{if(conns.size>=5){c.on('open',()=>c.close());return}
-      c.on('open',()=>{conns.set(c.peer,c);packed.clear()});c.on('data',d=>{if(d?.p){if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
+      c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear())});c.on('data',d=>{if(d?.p){if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
       const bye=()=>{const u=last.get(c.peer)?.u;conns.delete(c.peer);last.delete(c.peer);if(u)gone(u,'p2p')};c.on('close',bye);c.on('error',bye)});
     const sent=new Map();let lastWho=0;
     NET.put=()=>{if(!conns.size)return;const T=performance.now(),out=[[null,pack(mine(true))]],who=T-lastWho>700?[uid,...[...last.values()].map(q=>q.u)]:undefined;if(who)lastWho=T;
@@ -32,7 +32,7 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
   function guest(){const p=NET.peer=new Peer(opt);NET.role='guest';let up=false;
     p.on('open',()=>{const c=p.connect(hostId,{serialization:'json'});
       setTimeout(()=>{if(!up){tries++;again()}},15000);
-      c.on('open',()=>{up=true;tries=0;NET.msg=`방 코드 ${code}`;packed.clear();NET.put=()=>c.open&&c.send({p:pack(mine(true))});NET.put()});
+      c.on('open',()=>{up=true;tries=0;NET.msg=`방 코드 ${code}`;(packed.clear(),sentEn.clear());NET.put=()=>c.open&&c.send({p:pack(mine(true))});NET.put()});
       c.on('data',d=>{if(!Array.isArray(d?.all))return;for(const q of d.all.slice(0,8))hear(q);if(Array.isArray(d.who))for(const[id,o]of[...S.others])if(o.p2p&&!d.who.includes(id))gone(id,'p2p')});
       c.on('close',again)});
     p.on('error',e2=>{if(e2.type==='network'&&up)return;if(e2.type!=='peer-unavailable')tries++;again()})}
@@ -41,14 +41,14 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
 async function relay(code){
   if(!window.crypto?.subtle)return;
   try{if(!window.mqtt)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}catch{return}
-  const sha=x=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)),room='deungbulsup2/'+[...new Uint8Array(await sha('room:'+code))].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const sha=x=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)),room='deungbulsup3/'+[...new Uint8Array(await sha('room:'+code))].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('');
   const key=await crypto.subtle.importKey('raw',await sha('key:'+code),'AES-GCM',false,['encrypt','decrypt']);
   const seal=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),b=new Uint8Array(12+d.length);b.set(iv);b.set(d,12);return b};
   const unseal=async b=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));
   const me2=room+'/'+uid,c=mqtt.connect(window.RELAY_URL||'wss://broker.emqx.io:8084/mqtt',{clientId:'db'+uid+Math.random().toString(36).slice(2,7),clean:true,keepalive:25,reconnectPeriod:4000,will:{topic:me2,payload:await seal({bye:uid}),qos:0}});
   let since=performance.now(),busy=false;
   c.on('error',()=>{});c.on('connect',()=>{since=performance.now();c.subscribe(room+'/+')});
-  c.on('message',async(t,b)=>{if(b.length>5000||t===me2)return;try{const o=await unseal(new Uint8Array(b));if(o.bye){if(t===room+'/'+o.bye)gone(o.bye)}else{const u=hear(o,'relay');if(u&&Array.isArray(o.h))S.others.get(u).sees=o.h.includes(uid)}}catch{}});
+  c.on('message',async(t,b)=>{if(b.length>9000||t===me2)return;try{const o=await unseal(new Uint8Array(b));if(o.bye){if(t===room+'/'+o.bye)gone(o.bye)}else{const u=hear(o,'relay');if(u&&Array.isArray(o.h))S.others.get(u).sees=o.h.includes(uid)}}catch{}});
   const viaR=()=>[...S.others.values()].filter(o=>performance.now()-(o.relay??-1e9)<6000);
   NET.relay=async()=>{if(c.connected)c.publish(me2,await seal({...mine(),h:viaR().map(o=>o.u)}))};
   /* 나는 상대가 보이는데 상대는 나를 못 보면(공용 서버끼리 소식이 늦을 때) 다시 접속해서 다른 서버로 옮겨 가요 */

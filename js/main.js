@@ -19,10 +19,10 @@ function tick(ms){
   if(me.in){const n=now(),show=(id,cd,txt)=>{const b=$(id),em=b.querySelector('em');b.style.setProperty('--cd',cd);if(em&&em.textContent!==txt){em.textContent=txt;b.classList.toggle('cool',!!txt)}};
     for(const i of[1,2]){const left=Math.max(0,me.cd[i]-n);show('a'+i,left/infoOf(me.r,i).cd,left?String(Math.ceil(left)):'')}
     const u=me.ult||0;show('a4',1-u/100,u<100?Math.floor(u)+'%':'');if($('a4').classList.contains('ready')!==u>=100){$('a4').classList.toggle('ready',u>=100);if(u>=100){toast(`궁극기 ${JOBS[me.r].u.n} 준비됐어요`);chime(5,.7)}}}
-  if(t-hudT>.1){hudT=t;const m=JOBS[me.r].hp,L=allies();$('fill').style.transform=`scaleX(${me.hp/m})`;$('me').classList.toggle('low',me.hp/m<.35);$('guard').style.transform=`scaleX(${me.shT>now()?Math.min(1,me.sh/m):0})`;$('hpn').textContent=me.down?`부활까지 ${Math.ceil(me.down)}`:`${Math.ceil(me.hp)} / ${m}${me.sh>=1&&me.shT>now()?` +${Math.round(me.sh)}`:''}`;
+  if(t-hudT>.1){hudT=t;if(me.in)runHud();const m=maxHp(me),L=allies();$('fill').style.transform=`scaleX(${me.hp/m})`;$('me').classList.toggle('low',me.hp/m<.35);$('guard').style.transform=`scaleX(${me.shT>now()?Math.min(1,me.sh/m):0})`;$('hpn').textContent=me.down?`부활까지 ${Math.ceil(me.down)}`:`${Math.ceil(me.hp)} / ${m}${me.sh>=1&&me.shT>now()?` +${Math.round(me.sh)}`:''}`;
     const n=[...S.others.values()].filter(o=>o.r).length;$('net').textContent=n?`${n+1}명${NET.code?` · 방 코드 ${NET.code}`:''}${pingText()}`:NET.msg||(NET.kind==='claude'?'친구를 기다리는 중이에요':'혼자 하는 중이에요');
     const box=$('allies');while(box.children.length>L.length)box.lastChild.remove();while(box.children.length<L.length){const d=document.createElement('div');d.append(document.createElement('span'),document.createElement('i'),document.createElement('b'));box.append(d)}
-    L.forEach((e,i)=>{const[a,b,c]=box.children[i].children,p=e.hp/JOBS[e.r].hp;a.textContent=e.name;a.style.color=mix(COLORS[e.c],'#ffffff',.35);b.style.setProperty('--p',e.down?0:p.toFixed(3));b.style.setProperty('--c',p<.35?'#ff9477':'#8fe6bd');c.textContent=e.down?'쓰러짐':e.ult>=100?'궁극기 준비':JOBS[e.r].n})}
+    L.forEach((e,i)=>{const[a,b,c]=box.children[i].children,p=e.hp/maxHp(e);a.textContent=e.name;a.style.color=mix(COLORS[e.c],'#ffffff',.35);b.style.setProperty('--p',e.down?0:p.toFixed(3));b.style.setProperty('--c',p<.35?'#ff9477':'#8fe6bd');c.textContent=e.down?'쓰러짐':e.ult>=100?'궁극기 준비':JOBS[e.r].n})}
   requestAnimationFrame(tick);
 }
 

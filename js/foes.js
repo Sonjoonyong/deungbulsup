@@ -1,9 +1,9 @@
 /* 수련용 골렘: 언제 누구를 칠지는 한 사람 화면에서만 정하고 모두에게 알려요 */
-const leads=()=>{const T=performance.now();for(const o of S.others.values())if(o.r&&T-o.at<3000&&o.u<uid)return false;return me.in};
-function golemDo(kind,tx,ty){G.act={kind,tx,ty,t0:now()};const a=G.act;soon(.75,()=>{if(G.act!==a)return;G.act=null;if(G.dead||now()<G.stun)return;const gy=ground(G.x);
+function golemDo(kind,tx,ty){G.act={kind,tx,ty,t0:now()};const a=G.act;soon(.75,()=>{if(G.act!==a||!camp())return;G.act=null;if(G.dead||now()<G.stun)return;const gy=ground(G.x);
   if(kind){fx.push({k:'crack',x:G.x,y:gy,r:190,d:.6,t0:now()});ring(G.x,gy-8,190,'#ff9477',.4,8);if(Math.abs(me.x-G.x)<520)quake=.3;for(const e of mineL())if(Math.abs(e.x-G.x)<185&&e.y>gy-75)hurt(e,28)}
   else{const T=.7,x=G.x,y=gy-128,g=1100;shots.push({k:'rock',foe:1,x,y,vx:(tx-x)/T,vy:(ty-34-y)/T-.5*g*T,g,r:18,life:2,seen:new Set()})}})}
 function golemTick(t){
+  if(!camp())return;
   if(!G.dead&&golemHp()<=0){G.dead=t;G.act=null;for(let i=0;i<6;i++)burst(G.x+(Math.random()-.5)*110,ground(G.x)-20-Math.random()*120,'#a9ecd9',10);toast('골렘을 쓰러뜨렸어요!');chime(5)}
   if(G.dead&&t>G.dead+RULE.golemBack)rise(G.life+1);
   if(G.dead||t<G.next||t<G.stun||!leads())return;
@@ -18,7 +18,7 @@ function fight(dt){
   const F=fighters();
   for(const e of F)if(e.an&&(e.down||t>e.an.t0+e.an.d))e.an=null; // 끝난 동작은 지워야 원래 자세로 돌아와요
   for(const e of mineL()){
-    if(e.down){const by=F.some(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);e.down-=dt*(by?3:1);if(e.down<=0){e.down=0;e.hp=JOBS[e.r].hp*.5;e.inv=t+1.2;burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
+    if(e.down){const by=F.some(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);e.down-=dt*(by?camp()?3:5:camp()||R.clear?1:.6);if(e.down<=0){e.down=0;e.hp=maxHp(e)*.5;e.inv=t+1.2;burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
     if(F.some(q=>q.r==='herb'&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<240))heal(e,2*dt,1);
     if(t-e.hurtT>5)heal(e,8*dt,1);
     if((e.bloom||0)>t)heal(e,8*dt,1);
@@ -27,10 +27,10 @@ function fight(dt){
     if(e.sh>0&&t>e.shT)e.sh=0}
   for(let i=fields.length;i--;){const q=fields[i];if(t>q.till){fields.splice(i,1);continue}if(!q.dome&&t>q.tick+.5){q.tick=t;for(const e of mineL())if(Math.abs(e.x-q.x)<135&&Math.abs(e.y-q.y)<90)heal(e,5)}}
   for(let i=shots.length;i--;){const s=shots[i];s.life-=dt;s.vy+=s.g*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;let end=s.life<=0;
-    if(s.foe){for(const e of F)if(!e.down&&Math.abs(e.x-s.x)<18+s.r&&s.y>e.y-66-s.r&&s.y<e.y+s.r){if(mineL().includes(e))hurt(e,22);end=true;break}if(end)burst(s.x,s.y,'#ffb09a',9)}
-    else for(const q of foes())if(!s.seen.has(q.d)&&Math.abs(q.x-s.x)<q.w+s.r&&s.y>q.y-q.h-s.r&&s.y<q.y+s.r){s.seen.add(q.d);if(s.own){wound(q,s.n,s.e,s.big,s.k==='star');s.then?.()}else{q.d.hit=t;burst(s.x,s.y,'#eafff4',5)}if(!s.pierce)end=true}
+    if(s.foe){for(const e of F)if(!e.down&&Math.abs(e.x-s.x)<18+s.r&&s.y>e.y-66-s.r&&s.y<e.y+s.r){if(mineL().includes(e))hurt(e,s.n||22,s.by);end=true;break}if(end)burst(s.x,s.y,'#ffb09a',9);if(!end&&s.k!=='rock'&&fields.some(q=>q.dome&&Math.hypot(s.x-q.x,s.y-q.y)<q.dome))end=true}
+    else for(const q of foes())if(!s.seen.has(q.d)&&Math.abs(q.x-s.x)<q.w+s.r&&s.y>q.y-q.h-s.r&&s.y<q.y+s.r){s.seen.add(q.d);if(s.own){wound(q,s.n,s.e,s.big,s.k==='star',s.x-s.vx*.05);s.then?.()}else{q.d.hit=t;burst(s.x,s.y,'#eafff4',5)}if(!s.pierce)end=true}
     if(s.k!=='beam'&&s.y>ground(s.x)+2){end=true;burst(s.x,s.y,s.foe?'#ffb09a':'#a9ecd9',s.foe?10:3)}
     if(end)shots.splice(i,1)}
-  golemTick(t);
+  golemTick(t);mobTick(dt);runTick(dt);
 }
 
