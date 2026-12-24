@@ -36,3 +36,4 @@
 .touch #cards button{min-height:140px;padding:10px 10px 10px}.touch #cards svg{width:28px;height:28px}.touch #cards span{font-size:13.5px;line-height:1.35}.touch #cards b{font-size:16px}
 .thin #gifts button{grid-template-columns:auto 1fr auto}.thin #gifts span{grid-column:1/-1;grid-row:2}
 #hud #blessB{background:var(--gold);color:#3a2503}
+#hud #giftX{float:right;margin:0}

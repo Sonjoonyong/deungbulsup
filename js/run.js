@@ -4,7 +4,7 @@ const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 
   elite:{n:'정예',d:'금빛 적이 있어요. 축복 두 번',w:2.4},rest:{n:'쉼터',d:'쉬면서 체력을 회복해요',w:0},boss:{n:'보스',d:'깊은 숲의 주인',w:0}};
 const ZONES=[null,{n:'이끼 숲'},{n:'버섯 골짜기'},{n:'꺼진 숲'}],LAST=12;
 const R={ep:0,seed:0,d:0,k:'camp',n:2,end:0,at:0,own:true,clear:0,wave:0,left:0,lamp:0,gates:[{x:TX,k:'hunt'}],hold:0,holdAt:0,next:0,wipe:0};
-const run0={t0:0,dmg:0,kills:0,heal:0,rooms:0,downs:0,seed:0};let tally={...run0};
+const run0={t0:0,dmg:0,kills:0,heal:0,rooms:0,downs:0,seed:0,spare:0};let tally={...run0};
 const camp=()=>R.k==='camp',zoneOf=d=>Math.min(3,Math.ceil(d/4)||1);
 const tellRoom=()=>[R.ep,R.seed,R.d,R.k,R.n,R.end];
 /* 길잡이: 적을 움직이고 다음 방을 정하는 한 사람. 막 들어온 사람은 상황을 다 들은 뒤에만 맡아요 */
@@ -43,7 +43,7 @@ const alive=()=>mobs.filter(q=>!q.dead);
 function runTick(dt){
   const t=now(),lead=leads(),F=fighters();
   if(!camp()){
-    if(lead&&!R.clear){goal(dt,t);if(F.length&&F.every(e=>e.down)){R.wipe+=dt;if(R.wipe>1.6){goRoom('camp',1);return}}else R.wipe=0}
+    if(lead&&!R.clear){goal(dt,t);if(F.length&&F.every(e=>e.down&&!e.spare)){R.wipe+=dt;if(R.wipe>1.6){goRoom('camp',1);return}}else R.wipe=0}
     if(R.clear&&!R.paid){R.paid=1;cleared()}else if(!R.clear)R.paid=0;
     if(lead&&R.clear&&R.d>=LAST&&t>R.clearAt+7){goRoom('camp',2);return}}
   /* 갈림길: 모두 모이면 잠깐 뒤, 절반 넘게 모이면 조금 더 기다렸다가 떠나요 */
@@ -57,7 +57,7 @@ function cleared(){
   tally.rooms++;const n=R.clear===2?0:R.k==='elite'||R.k==='boss'?2:1;if(R.d<LAST)me.picks+=n;
   toast(R.clear===2?'등불이 꺼졌어요. 이번 방의 축복은 없어요':R.k==='rest'?'쉼터예요. 체력을 회복했어요':R.d>=LAST?'마지막 등불을 되찾았어요!':'길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요');
   [0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.8)));for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*.12)}
-  soon(R.k==='rest'?.6:1.1,askBless)}
+  soon(R.k==='rest'?.6:1.1,()=>{$('toast').classList.remove('on');askBless()})}
 function finish(end,d){ // 결과 화면
   const m=Math.max(0,now()-tally.t0),got=reward(end,d);$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';
   $('endS').textContent=end===2?'큰 등불 셋을 모두 되찾았어요.':`${ZONES[zoneOf(d)].n} ${d}번째 방까지 갔어요.`;
@@ -67,7 +67,7 @@ function finish(end,d){ // 결과 화면
 /* 판 사이에 남는 것 */
 let save={light:0,best:0,wins:0,up:{}};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}
 const keep=()=>{try{localStorage.dbs_save=JSON.stringify(save)}catch{}};
-function reward(end,d){const got=tally.rooms*10+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0);save.light+=got;save.best=Math.max(save.best,end===2?LAST:d);if(end===2)save.wins++;keep();return got}
+function reward(end,d){const got=Math.round((tally.rooms*10+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard')));save.light+=got;save.best=Math.max(save.best,end===2?LAST:d);if(end===2)save.wins++;keep();return got}
 
 /* 화면 위쪽 안내 */
 function runHud(){

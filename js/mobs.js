@@ -77,6 +77,7 @@ function fall(q,quiet){ // 쓰러짐
   if(q.dead)return;q.dead=now();q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][zoneOf(R.d)];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(quiet)return;if(q.mine>0)tally.kills++;chime(m.boss?5:2,.5);if(m.boss){quake=.8;toast(`${m.n}, 쓰러졌어요!`)}
   for(const e of mineL())if(bl(e,'dew'))heal(e,4*bl(e,'dew'),1);
+  if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
   const b=me.bl.blast;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,120,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<130)harm(z,16*b,'#ffd569')})}}
 /* 축복처럼 덤으로 주는 피해 */
 function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}

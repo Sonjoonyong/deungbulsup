@@ -18,14 +18,14 @@ function fight(dt){
   const F=fighters();
   for(const e of F)if(e.an&&(e.down||t>e.an.t0+e.an.d))e.an=null; // 끝난 동작은 지워야 원래 자세로 돌아와요
   for(const e of mineL()){
-    if(e.down){const by=F.some(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);e.down-=dt*(by?camp()?3:5:camp()||R.clear?1:.6);if(e.down<=0){e.down=0;e.hp=maxHp(e)*.5;e.inv=t+1.2;burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
+    if(e.down){const by=F.some(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);e.down-=dt*(e.spare?1:by?camp()?3:5:camp()||R.clear?1:.6);if(e.down<=0){e.down=0;e.hp=maxHp(e)*.5;e.inv=t+1.2;burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
     if(F.some(q=>q.r==='herb'&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<240))heal(e,2*dt,1);
     if(camp()&&t-e.hurtT>5)heal(e,8*dt,1);
     if((e.bloom||0)>t)heal(e,8*dt,1);
     if((e.chorus||0)>t){heal(e,5*dt,1);for(let i=1;i<3;i++)e.cd[i]-=dt}
     if(t-e.hurtT<12||e.an)charge(e,ULT.sec*dt);
     if(e.sh>0&&t>e.shT)e.sh=0}
-  for(let i=fields.length;i--;){const q=fields[i];if(t>q.till){fields.splice(i,1);continue}if(!q.dome&&t>q.tick+.5){q.tick=t;for(const e of mineL())if(Math.abs(e.x-q.x)<135&&Math.abs(e.y-q.y)<90)heal(e,5)}}
+  for(let i=fields.length;i--;){const q=fields[i];if(t>q.till){fields.splice(i,1);continue}if(!q.dome&&t>q.tick+.5){q.tick=t;if(q.sting)for(const z of alive())if(Math.abs(z.x-q.x)<135+z.w&&z.y>q.y-90)harm(z,6*q.sting,'#ffb09a');for(const e of mineL())if(Math.abs(e.x-q.x)<135&&Math.abs(e.y-q.y)<90)heal(e,5)}}
   for(let i=shots.length;i--;){const s=shots[i];s.life-=dt;s.vy+=s.g*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;let end=s.life<=0;
     if(s.foe){for(const e of F)if(!e.down&&Math.abs(e.x-s.x)<18+s.r&&s.y>e.y-66-s.r&&s.y<e.y+s.r){if(mineL().includes(e))hurt(e,s.n||22,s.by);end=true;break}if(end)burst(s.x,s.y,'#ffb09a',9);if(!end&&s.k!=='rock'&&fields.some(q=>q.dome&&Math.hypot(s.x-q.x,s.y-q.y)<q.dome))end=true}
     else for(const q of foes())if(!s.seen.has(q.d)&&Math.abs(q.x-s.x)<q.w+s.r&&s.y>q.y-q.h-s.r&&s.y<q.y+s.r){s.seen.add(q.d);if(s.own){wound(q,s.n,s.e,s.big,s.k==='star',s.x-s.vx*.05);s.then?.()}else{q.d.hit=t;burst(s.x,s.y,'#eafff4',5)}if(!s.pierce)end=true}
