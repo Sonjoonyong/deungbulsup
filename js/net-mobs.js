@@ -15,7 +15,7 @@ function hearRoom(o,p){
       const X=num(r[3],0,W)+num(r[5],-1200,1200)*lag,Y=num(r[4],-1500,300);q.ex=X-q.x;q.ey=Y-q.y;if(Math.abs(q.ex)>260){q.x=X;q.y=Y;q.ex=q.ey=0}
       if(!q.act){q.vx=num(r[5],-1200,1200);q.f=r[7]<0?-1:1}
       if(r[8]>q.an){q.an=r[8];if(ACTS[r[9]]&&Number.isFinite(r[10])&&now()>q.stun){const age=num(r[12],0,900)/100+lag;if(age<ACT[ACTS[r[9]]].w+.3)mobDo(q,ACTS[r[9]],num(r[10],0,W),num(r[11],-1500,300),r[8],Math.min(age,ACT[ACTS[r[9]]].w*.6))}}}
-    for(const q of mobs)if(!q.dead&&!see.has(q.id))fall(q,!(mobHp(q)<q.max*.25));
+    for(const q of mobs)if(!q.dead){if(see.has(q.id)){q.miss=0;continue}q.miss||=now();if(mobHp(q)<=0||now()-q.miss>.6)fall(q,!(mobHp(q)<q.max*.25))} // 피해 소식이 조금 늦게 올 수 있어서 잠깐 기다려요
     const z=p.en[3];if(Array.isArray(z)){if(z[4]&&R.ev==='altar')R.altar=1;if(z[0]&&!R.clear){R.clear=z[0]===2?2:1;R.clearAt=now()}R.wave=num(z[1],0,999);R.left=num(z[2],0,999)/10;R.lamp=num(z[3],0,999)}}
   if(R.k==='glow'&&Array.isArray(p.ff)&&p.ff[0]===R.ep){const v=num(p.ff[1],0,65535)|0;R.flies.forEach((q,i)=>{if(v>>i&1&&!(R.fire>>i&1))gotFly(i)})}
   if(Array.isArray(p.dm)&&p.dm[0]===R.ep){const put=(u,L)=>{if(L&&typeof L==='object')for(const q of mobs){const v=L[q.id];if(Number.isFinite(v)){const was=q.by.get(u)||0,is=Math.max(was,num(v,0,1e6));q.by.set(u,is);if(is>was&&!q.dead){(q.who??={})[u]=now();q.hit=now();jolt(q,o.x,is-was)}}}};put(o.u,p.dm[1]);
