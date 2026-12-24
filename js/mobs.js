@@ -12,7 +12,7 @@ const MOBS={
   ember:{n:'불씨꾼',hp:48,w:22,h:42,sp:185,acts:['boom'],far:0,see:74,gap:[.2,.3]},
   oldroot:{n:'오래뿌리',hp:1750,w:72,h:206,sp:46,boss:1,acts:['slam','roots','acorn'],far:120,see:900,gap:[1.1,1.8]},
   queen:{n:'달나방 여왕',hp:1650,w:58,h:120,sp:130,fly:54,boss:1,acts:['dust','swoop','pillar'],far:230,see:900,gap:[1,1.7]},
-  stag:{n:'등불을 삼킨 자',hp:2500,w:80,h:190,sp:88,boss:1,acts:['charge','spikes','rain','nova'],far:170,see:1200,gap:[.9,1.5]}};
+  stag:{n:'등불을 삼킨 자',hp:3100,w:80,h:190,sp:88,boss:1,acts:['charge','spikes','rain','nova'],far:170,see:1200,gap:[.9,1.5]}};
 const KIND=Object.keys(MOBS),bossOf=d=>d>=12?'stag':d>=8?'queen':'oldroot';
 const POOL=[null,[['moss',5],['thorn',3],['wisp',3]],[['shroom',4],['bat',4],['bloom',2.5],['moss',2],['wisp',1]],[['wolf',4],['guardian',3],['ember',3],['bloom',1],['bat',1.5]]];
 const mobs=[];
@@ -20,15 +20,15 @@ const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math
 const flyY=q=>ground(q.x)-(MOBS[q.k].fly||0);
 function addMob(id,k,x,el){
   const m=MOBS[k],d=Math.max(1,R.d),n=R.n-2,q={id,k,el:el?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:el?1.32:1,
-    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.13)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)),pow:1.5*(1+.07*(d-1))*(el?1.25:1)};
+    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)*(1+.14*R.t)),pow:1.5*(1+.07*(d-1))*(1+.1*R.t)*(el?1.25:1)};
   q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
-  mobs.length=0;if(camp()||R.k==='rest'||R.k==='wave'||R.k==='guard'){if(R.k==='guard')R.lamp=R.lampMax=100+30*(R.n-2);return}
+  mobs.length=0;if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'){if(R.k==='guard')R.lamp=R.lampMax=100+30*(R.n-2);return}
   if(R.k==='boss'){addMob(1,bossOf(R.d),W*.64);return}
   const r=rngOf(R.seed+R.d*71),L=POOL[zoneOf(R.d)],n=Math.round(8+R.d*.45+(R.n-2)*1.7),groups=Math.ceil(n/3);let id=1;
   for(let i=0;i<n;i++){const g=i%groups,x=640+(W-1060)*(g+.35)/groups+(r()-.5)*150;addMob(id++,dice(r,R.d===1&&i<3?[['moss',1]]:L),x)}
-  if(R.k==='elite'){const L2=L.slice(0,3);for(let i=0;i<(R.d>6?2:1);i++)addMob(id++,L2[(R.seed+i)%L2.length][0],W-620-i*420,1)}}
+  const gold=R.k==='elite'?R.d>6?2:1:R.t>=3&&R.d>2?1:0;if(gold){const L2=L.slice(0,3);for(let i=0;i<gold;i++)addMob(id++,L2[(R.seed+i)%L2.length][0],W-620-i*420,1)}}
 
 /* 길잡이만: 파도, 등불 지키기, 끝났는지 */
 const freeId=()=>mobs.reduce((a,q)=>Math.max(a,q.id),0)+1;
@@ -80,7 +80,7 @@ function fall(q,quiet){ // 쓰러짐
   if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
   const b=me.bl.blast;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,120,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<130)harm(z,16*b,'#ffd569')})}}
 /* 축복처럼 덤으로 주는 피해 */
-function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
+function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
 
 /* ===== 매 순간 ===== */
 function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇을 할지
@@ -97,7 +97,8 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
     const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?.75:1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   const want=lamp?40:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100?-Math.sign(dx):0;
   let sp=m.sp*(q.el?1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
-  if(!m.sp&&lamp&&dist>60&&q.g){sp=70}q.vx+=(go*sp-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
+  if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
+  q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
 function mobTick(dt){
   const t=now(),lead=leads();
@@ -136,7 +137,7 @@ function mobNews(){ // 길잡이가 1초에 약 10번 만들어요
 function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
 function hearRoom(o,p){
   if(Array.isArray(p.rn)){const q=p.rn,ok=[0,1,2,4,5].every(i=>Number.isFinite(q[i]))&&Object.hasOwn(ROOMS,q[3]);
-    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,LAST)|0,q[3],num(q[4],2,8)|0,num(q[5],0,2)|0];o.ep=v[0];o.own=1;
+    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,LAST)|0,q[3],num(q[4],2,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0];o.ep=v[0];o.own=1;
       if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom())))enterRoom(v,false)}}
   if(o.ep!==R.ep||camp())return;
   if(Array.isArray(p.en)&&p.en[0]===R.ep&&leader()===o.u&&!(o.enN>=p.en[1]&&o.enE===R.ep)){o.enN=num(p.en[1],0,1e9);o.enE=R.ep;const see=new Set(),lag=clamp((o.rtt??60)/2000,0,.25);

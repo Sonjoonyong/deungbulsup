@@ -22,6 +22,7 @@ function draw(t,dt){
   const vis=(x,m)=>x>L-m&&x<L+vw+m;
   if(land.camp&&vis(TX,560))g.drawImage(treeArt,TX-480,-860,960,900);
   for(let i=0;i<plats.length;i++){const p=plats[i];if(!vis(p.x,p.w))continue;p.sq=Math.max(0,p.sq-dt*3);const s=Math.sin(p.sq*Math.PI)*.22*(p.k==='m');g.save();g.translate(p.x,p.y+(p.k==='m'?-2:0));g.scale(1+s*.5,1-s);g.drawImage(platArt[i],-p.w/2-40,-40,p.w+80,150);g.restore()}
+  drawScenery(n,vis);
   chunks.forEach((c,i)=>{if(vis(i*CH+CH/2,CH/2+10))g.drawImage(c,i*CH,-GT,CH+.6,GT+GD)});
   const folk=[...allies(),...(me.in?[me]:[])];
   for(const f of flowers){if(!vis(f.x,30))continue;let near=bright*.9;for(const e of folk)if(Math.abs(e.x-f.x)<95&&e.y>f.y-120)near=1;f.b+=clamp(near-f.b,-dt*.05,dt*1.6);const b=f.b;if(b<.03)continue;
@@ -62,7 +63,7 @@ function draw(t,dt){
   if(camp()&&vis(G.x,210))impactSpark(n);
   drawFx(n,1);
   g.setTransform(K,0,0,K,0,0);
-  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?'#fff2c4':'#a9ecd9',x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
+  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?['#fff2c4','#fff2c4','#ffc4f0','#ffb45a'][land.zone]:['#a9ecd9','#a9ecd9','#c4b0ff','#ff6a3a'][land.zone],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
   g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
   g.textAlign='center';
   const put=[],F=s=>`${fz(s)}px "Gowun Dodum",sans-serif`;g.lineJoin='round';
@@ -74,7 +75,7 @@ function draw(t,dt){
   if(camp()&&vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
       const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);const ws=L.map(q=>g.measureText(q[0]).width+18),h=fz(14)+9,Y=y-14-fz(15)-h;let X=G.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*6)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(14)*.35);X+=ws[i]+6})}}
   drawFx(n,2);
-  for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big?25:18)}px "Gowun Dodum",sans-serif`;g.lineWidth=5;g.strokeStyle='#04222be0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
+  for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Dodum",sans-serif`;g.lineWidth=5;g.strokeStyle='#04222be0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
 }
 
 

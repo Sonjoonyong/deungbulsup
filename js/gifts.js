@@ -7,6 +7,7 @@ const GIFT={
   hoard:{n:'밝은 눈',m:3,c:45,d:l=>`받는 빛조각이 ${20*l}% 늘어요.`}};
 const gift=k=>clamp(save.up[k]|0,0,GIFT[k].m),giftHp=()=>8*gift('life'),giftDmg=e=>e===me||e===bot?.04*gift('fang'):0,priceOf=k=>Math.round(GIFT[k].c*(1+gift(k)*.8));
 function showGifts(){
+  const T=$('tiers');T.hidden=!save.deep;$('tierD').hidden=!save.deep;$('tierD').textContent=`숲의 깊이: 깊을수록 적이 강해지고 빛조각을 20%씩 더 받아요.${save.tier>=3?' 깊이 3부터는 섬멸 길에도 정예가 나와요.':''}`;T.replaceChildren(...Array.from({length:save.deep+1},(_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i;b.setAttribute('aria-pressed',i===save.tier);b.onclick=()=>{save.tier=i;keep();me.acted=1;showGifts()};return b}));
   $('giftN').textContent=save.light;
   $('gifts').replaceChildren(...Object.entries(GIFT).map(([k,q])=>{const l=gift(k),full=l>=q.m,b=document.createElement('button');b.type='button';b.disabled=full||save.light<priceOf(k);
     b.innerHTML=`<b>${q.n}</b><i>${l}/${q.m}</i><span>${q.d(Math.min(q.m,l+1))}</span><u>${full?'다 받았어요':`빛조각 ${priceOf(k)}`}</u>`;

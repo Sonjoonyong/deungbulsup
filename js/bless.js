@@ -43,7 +43,7 @@ const hueOf=q=>q.j?'#ffd569':HUES[q.g];
 const HUES={공격:'#d0acff',불꽃:'#ff9477',덩굴:'#b9f29a',생명:'#ffb7c5',바람:'#7fdcff'};
 me.bl={};me.picks=0;me.offer=null;
 const bl=(e,k)=>(e===me||e===bot)&&(!BLESS[k]?.j||BLESS[k].j===e.r)&&me.bl[k]||0; // 연습 친구도 내 축복을 같이 써요
-const extraHp=()=>25*(me.bl.ring||0)+(typeof GIFT==='undefined'?0:giftHp());
+const extraHp=()=>25*(me.bl.ring||0)-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp());
 const wt=k=>(me.bl[k]?1.6:1)*(BLESS[k].j?2.2:1);
 function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 것은 조금 더 자주 나와요
   const pool=Object.keys(BLESS).filter(k=>(!BLESS[k].j||BLESS[k].j===me.r)&&(me.bl[k]||0)<BLESS[k].m&&!(k==='plume'&&me.r==='hunter'&&me.bl.plume)),out=[];
@@ -52,13 +52,26 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
   return out}
 function askBless(force){
   const box=$('bless');$('blessB').hidden=!me.in||me.picks<=0;$('blessB').textContent=`축복 ${me.picks}`;
+  if(me.deals&&me.in&&me.picks<=0){showDeals();return}
   if(me.picks<=0||!me.in||!(R.clear||camp()||R.d===1||force)){box.hidden=true;return}
   if(!me.offer)me.offer=offer();if(!me.offer.length){me.picks=0;box.hidden=true;return}
   $('blessN').textContent=me.picks>1?`축복을 고르세요 · ${me.picks}번 남음`:'축복을 고르세요';
   $('cards').replaceChildren(...me.offer.map((k,i)=>{const q=BLESS[k],l=(me.bl[k]||0)+1,b=document.createElement('button');b.type='button';b.style.setProperty('--h',hueOf(q));
     b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.g}${q.m>1?` · ${l}단계`:''}</i><span>${q.d(l)}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}));
   box.hidden=false}
-function takeBless(i){const k=me.offer?.[i];if(!k)return;const h0=maxHp(me);me.bl[k]=(me.bl[k]||0)+1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot){bot.mh=me.mh}
+/* 쉼터와 샘: 셋 중 하나를 골라요 */
+const HEAL=p=>{me.hp=Math.min(maxHp(me),me.hp+maxHp(me)*p);pop(me.x,me.y-158,'회복','#b9f29a',1)},owned=()=>Object.keys(me.bl).filter(k=>me.bl[k]<BLESS[k].m);
+const DEALS={
+  rest:{n:'푹 쉬기',c:'#ffb7c5',d:'체력을 모두 회복해요.',i:BLESS.root.i,go(){HEAL(1)}},
+  gift:{n:'등불에 빌기',c:'#ffe2a0',d:'축복 하나를 골라요.',i:BLESS.wick.i,go(){me.picks++}},
+  grow:{n:'축복 돌보기',c:'#b9f29a',d:'받은 축복 하나가 한 단계 자라요.',i:BLESS.thorn.i,ok:()=>owned().length,go(){const L=owned(),k=L[Math.random()*L.length|0];me.bl[k]++;me.mh=extraHp();soon(.1,()=>toast(`${BLESS[k].n}: ${me.bl[k]}단계가 됐어요`))}},
+  blood:{n:'생명을 바치기',c:'#ff9477',d:'이번 판 동안 최대 체력이 20 줄어요. 대신 축복을 두 개 골라요.',i:BLESS.ring.i,go(){me.cut=(me.cut||0)+20;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));me.picks+=2}},
+  fury:{n:'검은 물 마시기',c:'#d0acff',d:'이번 판 동안 주는 피해가 25%, 받는 피해가 15% 증가해요.',i:BLESS.dew.i,go(){me.fury=(me.fury||0)+.25}},
+  sip:{n:'맑은 물 마시기',c:'#7fdcff',d:'체력을 40% 회복해요.',i:BLESS.clear.i,go(){HEAL(.4)}}};
+const dealsFor=()=>(R.k==='rest'?['rest','gift','grow']:['blood','fury','sip']).filter(k=>!DEALS[k].ok||DEALS[k].ok());
+function showDeals(){$('blessN').textContent=R.k==='rest'?'쉼터에서 무엇을 할까요?':'샘에 무엇을 할까요?';$('cards').replaceChildren(...me.deals.map((k,i)=>{const q=DEALS[k],b=document.createElement('button');b.type='button';b.style.setProperty('--h',q.c);b.innerHTML=`${svg(q.i)}<b>${q.n}</b><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}));$('bless').hidden=false}
+function takeBless(i){if(me.deals&&me.picks<=0){const k=me.deals[i];if(!k)return;me.deals=null;$('bless').hidden=true;DEALS[k].go();if(bot)bot.mh=me.mh;me.acted=1;chime(4);askBless();return}
+  const k=me.offer?.[i];if(!k)return;const h0=maxHp(me);me.bl[k]=(me.bl[k]||0)+1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot){bot.mh=me.mh}
   me.picks--;me.offer=null;me.acted=1;toast(`${BLESS[k].n} 축복을 받았어요`);chime(4);chime(5,.7);burst(me.x,me.y-40,hueOf(BLESS[k]),22);askBless()}
 function clearBless(){me.bl={};me.picks=0;me.offer=null;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));if(bot)bot.mh=me.mh;askBless()}
 $('blessB').onclick=()=>{$('blessB').blur();askBless($('bless').hidden)};

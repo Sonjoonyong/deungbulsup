@@ -37,3 +37,4 @@
 .thin #gifts button{grid-template-columns:auto 1fr auto}.thin #gifts span{grid-column:1/-1;grid-row:2}
 #hud #blessB{background:var(--gold);color:#3a2503}
 #hud #giftX{float:right;margin:0}
+#tiers{display:flex;gap:8px;flex-wrap:wrap}#hud #tiers button{min-width:46px;padding:0;margin:0;background:#0d3f4a;color:var(--ink)}#hud #tiers button[aria-pressed=true]{background:var(--gold);color:#3a2503}

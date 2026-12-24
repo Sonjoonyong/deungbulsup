@@ -43,11 +43,11 @@ class Band{
       this.at+=beat*4;this.bar++}}
 }
 let tune=null,songOn=true;try{songOn=localStorage.dbs_song!=='0'}catch{}
-const songNow=()=>camp()?'camp':R.k==='rest'?'camp':R.k==='boss'&&!R.clear?(R.d>=LAST?'last':'boss'):'z'+zoneOf(R.d);
+const songNow=()=>camp()?'camp':calmRoom()?'camp':R.k==='boss'&&!R.clear?(R.d>=LAST?'last':'boss'):'z'+zoneOf(R.d);
 setInterval(()=>{
   if(!ac||ac.state!=='running')return;const on=me.in&&songOn&&!muted&&!document.hidden;if(!tune){if(!on)return;tune=new Band(ac,ac.destination)}
   const t=ac.currentTime;tune.out.gain.setTargetAtTime(on?1:0,t,on?.8:.12);if(!on)return;
-  const hot=!camp()&&!R.clear&&R.k!=='rest'&&(R.k!=='hunt'&&R.k!=='elite'||alive().some(q=>q.awake||q.act));tune.fight.gain.setTargetAtTime(hot?1:0,t,hot?.5:1.4);
+  const hot=!camp()&&!R.clear&&!calmRoom()&&(R.k!=='hunt'&&R.k!=='elite'||alive().some(q=>q.awake||q.act));tune.fight.gain.setTargetAtTime(hot?1:0,t,hot?.5:1.4);
   const next=songNow();if(tune.name&&tune.name!==next&&!tune.swap){tune.swap=t+.7;tune.out.gain.cancelScheduledValues(t);tune.out.gain.setTargetAtTime(0,t,.2)}
   if(tune.swap){if(t<tune.swap){tune.out.gain.setTargetAtTime(0,t,.2);return}tune.swap=0;tune.at=0}
   tune.play(next,t+.6)},120);
