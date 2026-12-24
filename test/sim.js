@@ -5,7 +5,7 @@ const roles=(process.argv[2]||'guard,stone,hunter,shade,herb,bard').split(','),N
 const one=async(r,n)=>{const p=await b.newPage({viewport:{width:900,height:500}});p.on('pageerror',e=>console.log('ERR',r,e.message,(e.stack||'').split('\n').slice(1,3).join('|')));
 await p.addInitScript(()=>{window.PEER_OPTS={};let T=5000;performance.now=()=>T;window.__adv=d=>{T+=d};let q=[];window.requestAnimationFrame=f=>{q.push(f);return 1};window.__frame=()=>{const L=q;q=[];for(const f of L)f(T)}});
 await p.route(/^https:/,r=>r.abort());await p.goto('file://'+require('path').join(__dirname,'../index.html'));
-await p.evaluate(({r,skill,TIER})=>{document.querySelector('#opening').hidden=true;document.querySelector('#start').hidden=false;document.querySelector(`[data-r=${r}]`).click();document.querySelector('#name').value='시험';document.querySelector('#card').requestSubmit();draw=()=>{};save.deep=save.tier=+(TIER);drawTitle=()=>{};
+await p.evaluate(({r,skill,TIER,GIFTS})=>{document.querySelector('#opening').hidden=true;document.querySelector('#start').hidden=false;document.querySelector(`[data-r=${r}]`).click();document.querySelector('#name').value='시험';document.querySelector('#card').requestSubmit();draw=()=>{};save.deep=save.tier=+(TIER);if(GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();drawTitle=()=>{};
  window.__log=[];window.__die=[];{const h=hurt;hurt=(e,n,q)=>{const d=e.down;h(e,n,q);if(e===me&&!d&&e.down)__die.push(R.d+(q?q.k+'/'+(q.act?.k||'-'):'땅/shot')+Math.round(n))}}let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,b:R.k==='boss'?'b-'+bossOf(R.d)+'-':'',t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
@@ -30,7 +30,7 @@ await p.evaluate(({r,skill,TIER})=>{document.querySelector('#opening').hidden=tr
      if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
-  if(jump&&me.g){K.jp=true;K.j=1}if(!me.g&&me.vy<0)K.j=1;if(me.on&&!jump&&Math.random()<.02)K.d=1}},{r,skill,TIER:process.env.TIER||0});
+  if(jump&&me.g){K.jp=true;K.j=1}if(!me.g&&me.vy<0)K.j=1;if(me.on&&!jump&&Math.random()<.02)K.d=1}},{r,skill,TIER:process.env.TIER||0,GIFTS:process.env.GIFTS});
  if(solo)await p.evaluate(()=>{window.__nobot=1});
  let out=null;for(let i=0;i<120&&!out;i++){out=await p.evaluate(()=>{for(let i=0;i<600;i++){__pilot();if(window.__nobot&&__t.bot){}__adv(1000/60);__frame()}const L=__log;return L.length>1&&L.at(-1).k==='camp'?L:null})}
  const L=out||await p.evaluate(()=>__log);const s=L.slice(1).map((q,i)=>`${q.d}${q.b||(q.k==='camp'?q.end===2?'W':'L':q.k[0])}${i+2<L.length?Math.round(L[i+2].t-q.t):''}(${q.hp}${L[i+2]?.downs?'x'+L[i+2].downs:''})`).join(' ');console.log('DIE',r,(await p.evaluate(()=>__die)).join(' '));console.log(r,out?(L.at(-1).end===2?'WIN':'LOSE'):'TIMEOUT',Math.round((L.at(-1).t-L[1]?.t)/6)/10+'m',s);await p.close()};

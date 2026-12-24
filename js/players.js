@@ -6,7 +6,7 @@ let bot=null;
 const S={say:null,cs:[],csN:0,others:new Map()};
 const allies=()=>{const a=[...S.others.values()].filter(o=>o.r&&(o.ep??R.ep)===R.ep);if(bot)a.push(bot);return a};
 const maxHp=e=>JOBS[e.r].hp+(e.mh||0);
-const cheerOn=e=>(e.cheer||0)>now(),pace=e=>(JOBS[e.r]?.spd??1)*(cheerOn(e)?1.2:1)*(omen('rush')?1.1:1)*(e===me||e===bot?1+.08*(me.bl.fox||0):1+(e.sp||0)/100);
+const cheerOn=e=>(e.cheer||0)>now(),pace=e=>(JOBS[e.r]?.spd??1)*(cheerOn(e)?1.2:1)*(omen('rush')?1.1:1)*(e===me||e===bot?1+.1*(me.bl.fox||0):1+(e.sp||0)/100);
 
 function step(e,k,dt){ // 걷기, 점프, 발판
   const acc=e.g?2600:1900,want=(k.r?1:0)-(k.l?1:0);

@@ -78,7 +78,7 @@ function finish(end,d){ // 결과 화면
 let save={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}
 for(const k of['up','n','job','feats'])if(!save[k]||typeof save[k]!=='object')save[k]={};
 const keep=()=>{try{localStorage.dbs_save=JSON.stringify(save)}catch{}};
-function reward(end,d){let got=Math.round((tally.rooms*10+Math.min(40,tally.kills)+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard'))*(1+.2*R.t0)*(omenOf(tally.seed).k==='gold'?1.4:1))+tally.bonus-(me.debt||0);got=Math.max(0,got);save.light+=got;save.lamps=Math.max(save.lamps|0,end===2?3:Math.floor((d-1)/4));save.best=Math.max(save.best,end===2?LAST:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep}이 열렸어요. 나무의 선물에서 바꿀 수 있어요`))}}keep();return got}
+function reward(end,d){let got=Math.round((tally.rooms*10+Math.min(40,tally.kills)+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard'))*(1+.2*R.t0)*(omenOf(tally.seed).k==='gold'?1.4:1))+tally.bonus-(me.debt||0);got=Math.max(0,got);save.light+=got;save.lamps=Math.max(save.lamps|0,end===2?3:Math.floor((d-1)/4));save.best=Math.max(save.best,end===2?LAST:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep}이 열렸어요. ${DEPTH[save.deep]}`))}}keep();return got}
 
 const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now();for(const o of S.others.values())if(o.r&&T-o.at<4000)t=Math.max(t,o.tr|0);return t};
 
@@ -89,5 +89,5 @@ function runHud(){
   else{const h=`${R.d}/${LAST}`+(R.t?` · 깊이 ${R.t}`:'');s=R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=LAST?`${h} · 숲이 깨어나요`:`${h} · 오른쪽 갈림길로 가요`)
     :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
   if(el.textContent!==s)el.textContent=s;
-  const b=a.find(q=>MOBS[q.k].boss),lamp=R.k==='guard'&&!R.clear;$('boss').hidden=!b&&!lamp;
+  const B=a.filter(q=>MOBS[q.k].boss),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=R.k==='guard'&&!R.clear;$('boss').hidden=!b&&!lamp;
   if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?bossName(b):'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b)}}

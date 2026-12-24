@@ -3,7 +3,7 @@
 let dews=[],vents=[];
 const VENT={every:4.6,warn:1,burn:.8};
 function setTerrain(){
-  dews=[];vents=[];if(camp()||calmRoom())return;const r=rngOf(R.seed*3+R.d*29),z=zoneOf(R.d),n=R.k==='boss'?2:(z===1?3:2)*(omen('dewy')?2:1);
+  dews=[];vents=[];if(camp()||calmRoom())return;const dry=R.t>=5;const r=rngOf(R.seed*3+R.d*29),z=zoneOf(R.d),n=R.k==='boss'?2:(z===1?3:2)*(omen('dewy')?2:1)*(dry?0:1);
   for(let i=0;i<n;i++){const x=R.k==='boss'?W*(i?.86:.14):520+(W-900)*(i+.2+r()*.6)/n;dews.push({x,y:ground(x),got:0})}
   if(z===3&&['hunt','elite','glow'].includes(R.k))for(let x=640+r()*160;x<W-420;x+=430+r()*220)if(!dews.some(q=>Math.abs(q.x-x)<90))vents.push({x,o:r()*VENT.every,on:0})}
 const ventAt=q=>((now()-R.at+q.o)%VENT.every)-(VENT.every-VENT.warn-VENT.burn); // 0~warn 예고, 그 뒤 burn 동안 불기둥

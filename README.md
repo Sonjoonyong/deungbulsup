@@ -45,7 +45,10 @@
 | 골렘과 전투 진행, 연습 친구 | `js/foes.js`, `js/bot.js` |
 | 한 판의 진행, 방 종류, 빛조각과 저장 | `js/run.js` |
 | 축복, 쉼터와 샘의 선택 / 나무의 선물 | `js/bless.js` / `js/gifts.js` |
-| 적과 보스의 능력치와 공격 / 그림 | `js/mobs.js` / `js/art-mobs.js` |
+| 적과 보스의 능력치와 움직임 / 공격 / 멀티 소식 | `js/mobs.js` / `js/acts.js` / `js/net-mobs.js` |
+| 적과 보스 그림 / 다리와 팔이 움직이는 큰 적 | `js/art-mobs.js` / `js/art-beasts.js` |
+| 도전 과제, 머리 장식, 기록 | `js/feats.js` |
+| 밤의 기운, 뜻밖의 일, 숲의 깊이 규칙 | `js/surprise.js` |
 | 처음 하는 사람에게 나오는 안내 | `js/tips.js` |
 | 이슬꽃과 불구멍 | `js/terrain.js` |
 | 지형과 발판, 이동과 점프 | `js/world.js`, `js/players.js` |

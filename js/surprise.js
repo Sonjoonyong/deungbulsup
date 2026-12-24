@@ -12,7 +12,7 @@ function setSurprise(){R.ev=eventFor();R.altar=0;R.pray=0;R.gone=0;R.volley=-1;
 const STAR={every:3.8,warn:1.25,r:56},starry=()=>!R.clear&&!calmRoom()&&(R.ev==='stars'||omen('storm')&&R.k!=='boss');
 const starX=(k,i)=>{const r=rngOf(R.seed+R.d*911+k*31+i*7)();return clamp(i*420+40+r*340,90,W-90)};
 function surpriseTick(dt){
-  if(camp())return;const t=now(),age=t-R.at;
+  coalTick(now());if(camp())return;const t=now(),age=t-R.at;
   if(starry()&&age>3){const k=Math.floor((age-3)/STAR.every),p=(age-3)%STAR.every;if(p>=STAR.warn&&R.volley!==k){R.volley=k;for(let i=0;i*420<W-90;i++){const x=starX(k,i),y=ground(x);if(Math.abs(x-me.x)<900){fx.push({k:'comet',x,y,d:.45,t0:t});burst(x,y-10,'#ffe98a',10);if(Math.abs(x-me.x)<420)sfx('boom',.3)}
       for(const e of mineL())if(!e.down&&Math.hypot(e.x-x,e.y-20-y)<STAR.r+14)hurt(e,15);
       if(leads())for(const z of alive())if(!MOBS[z.k].boss&&Math.abs(z.x-x)<STAR.r+z.w&&z.y>y-130)harm(z,42,'#ffe98a')}}}
@@ -31,11 +31,17 @@ function flee(q,t,dt){
   const go=D<560?q.run*(D<130?300:235):0;q.vx+=(go-q.vx)*Math.min(1,dt*6);if(go)q.f=q.run}
 /* 보스마다 그 판에만 쓰는 공격 하나를 더 가져요 */
 const EXTRA={acorn:'도토리 품은',clouds:'독기 품은',dust:'가루 날리는',ringshot:'불씨 두른',spikes:'가시 돋은',sweep:'달빛 두른',pillar:'빛 부르는',rain:'재 뿌리는'};
-const extraOf=k=>{const L=Object.keys(EXTRA).filter(a=>!MOBS[k].acts.includes(a)).slice(0,R.d<5?4:R.d<9?6:8);return L[(R.seed>>2)%L.length]};
+const extraOf=(k,n=0)=>{const L=Object.keys(EXTRA).filter(a=>!MOBS[k].acts.includes(a)).slice(0,R.d<5?4:R.d<9?6:8);return L[((R.seed>>2)+n)%L.length]};
 const bossName=q=>`${EXTRA[q.extra]?EXTRA[q.extra]+' ':''}${MOBS[q.k].n}`;
+/* 숲의 깊이: 단계마다 새 규칙이 하나씩 쌓여요 */
+const DEPTH=[null,'적이 더 자주 공격해요','보스가 처음부터 덤 공격을 둘 써요','섬멸 길에도 정예가 나와요','쓰러진 적이 불씨를 남기고 잠시 뒤 터져요','이슬꽃이 피지 않고, 쉼터에서도 반만 회복해요','마지막 방에 보스가 둘이에요'],deep=n=>!camp()&&R.t>=n;
+let coals=[]; // 깊이 4: 적이 남긴 불씨. 각자 자기 화면에서 피해요
+const COAL=1.5,leaveCoal=q=>{if(deep(4)&&!MOBS[q.k].boss&&q.k!=='goldy'&&q.k!=='ember'&&coals.length<12)coals.push({x:q.x,y:ground(q.x),t:now(),ep:R.ep})};
+function coalTick(t){for(let i=coals.length;i--;){const q=coals[i];if(q.ep!==R.ep||R.clear){coals.splice(i,1);continue}if(t-q.t<COAL)continue;coals.splice(i,1);fx.push({k:'spore',x:q.x,y:q.y-20,r:92,d:.5,t0:t,c:1});if(Math.abs(q.x-me.x)<500)sfx('boom',.3);for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-24-q.y)<92)hurt(e,20)}}
 /* 그림 */
 const altarArt=art2(150,150,75,138,q=>{ink(q,'M-52 6L-44 -14H44L52 6Q0 14 -52 6Z',grad(q,-14,8,'#6d6a92','#2b2a4a'),'#15142c',2.5);ink(q,'M-34 -14L-28 -56H28L34 -14Z',grad(q,-56,-14,'#8d86b8','#3b3862'),'#15142c',2.5);ink(q,'M-40 -56H40L34 -68H-34Z',grad(q,-68,-56,'#b3abde','#5a5488'),'#15142c',2.2);ink(q,'M-14 -46H14L10 -24H-10ZM0 -46V-24',null,'#c98bff',2);for(const s of[-1,1])ink(q,`M${s*42} 4Q${s*62} -30 ${s*46} -62Q${s*58} -40 ${s*52} -20`,null,'#4a3b78',5)});
 function drawSurprise(n,vis,lights){
+  for(const q of coals)if(vis(q.x,110)){const p=clamp((n-q.t)/COAL,0,1);circ(q.x,q.y-20,92,p);shine(g,'#ff7a3c',q.x,q.y-10,24+26*p,.95);oval(g,q.x,q.y-8,9,9,'#fff0c8');lights.push([q.x,q.y-20,130,'#ff8a3c',.8])}
   if(R.ev==='altar'&&vis(altarX(),120)){const x=altarX(),y=ground(x),on=R.altar||R.clear,u=clamp(R.pray/1.8,0,1);put2At(altarArt,x,y+3);const f=on?.35:1;for(const[c,h]of[['#6a2bd0',1],['#c98bff',.66],['#f4e6ff',.34]]){const w=calm?0:Math.sin(n*8)*3*h;ink(g,`M${-15*h*f} ${-68}Q${-19*h*f+w} ${-68-26*h*f} ${w} ${-68-(48+u*34)*h*f}Q${19*h*f+w} ${-68-26*h*f} ${15*h*f} ${-68}Z`.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,a,b)=>`${+a+x} ${+b+y}`),c)}lights.push([x,y-90,on?90:190,'#b07bff',.9])}
   if(starry()){const age=now()-R.at-3;if(age>0){const k=Math.floor(age/STAR.every),p=(age%STAR.every)/STAR.warn;if(p<1)for(let i=0;i*420<W-90;i++){const x=starX(k,i);if(!vis(x,120))continue;const y=ground(x);spot(x,y,p);const v=1-p,X=x-v*420,Y=y-v*900-10;shine(g,'#ffe98a',X,Y,34,.95);g.save();g.globalAlpha=.8;ink(g,`M${X} ${Y-7}L${X-60} ${Y-128}L${X+7} ${Y}Z`,'#ffe98a99');g.restore();oval(g,X,Y,7,7,'#fffbe0');lights.push([X,Y,120,'#ffe98a',.8])}}}
 }
