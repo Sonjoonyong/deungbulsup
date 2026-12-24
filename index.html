@@ -43,7 +43,7 @@ button{cursor:pointer}
 #pad{inset:auto 0 0 0;height:190px;display:none}
 #pad button{position:absolute;pointer-events:auto;border:0;border-radius:50%;background:#0b3b47cc;width:68px;height:68px;font-size:15px;touch-action:none}
 #pL{left:16px;bottom:24px}#pR{left:96px;bottom:24px}#pJ{right:16px;bottom:24px;width:80px!important;height:80px!important}#pE{right:106px;bottom:20px}
-@media(max-width:960px){#keys{bottom:68px}}
+@media(max-width:960px){#keys{bottom:68px}#says{max-width:calc(100vw - 28px)}}
 .touch #pad{display:block}.touch #keys{display:none}.touch #says{bottom:120px;max-width:200px}
 .touch #says button{font-size:14px;padding:0 11px}
 </style>
@@ -318,9 +318,14 @@ async function relay(code){
   const seal=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)))),b=new Uint8Array(12+d.length);b.set(iv);b.set(d,12);return b};
   const unseal=async b=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));
   const me2=room+'/'+uid,c=mqtt.connect(window.RELAY_URL||'wss://broker.emqx.io:8084/mqtt',{clientId:'db'+uid+Math.random().toString(36).slice(2,7),clean:true,keepalive:25,reconnectPeriod:4000,will:{topic:me2,payload:await seal({bye:uid}),qos:0}});
-  c.on('error',()=>{});c.on('connect',()=>c.subscribe(room+'/+'));
-  c.on('message',async(t,b)=>{if(b.length>5000||t===me2)return;try{const o=await unseal(new Uint8Array(b));if(o.bye){if(t===room+'/'+o.bye)gone(o.bye)}else hear(o,'relay')}catch{}});
-  NET.relay=async()=>{if(c.connected)c.publish(me2,await seal(mine()))};
+  let since=performance.now(),busy=false;
+  c.on('error',()=>{});c.on('connect',()=>{since=performance.now();c.subscribe(room+'/+')});
+  c.on('message',async(t,b)=>{if(b.length>5000||t===me2)return;try{const o=await unseal(new Uint8Array(b));if(o.bye){if(t===room+'/'+o.bye)gone(o.bye)}else{const u=hear(o,'relay');if(u&&Array.isArray(o.h))S.others.get(u).sees=o.h.includes(uid)}}catch{}});
+  const viaR=()=>[...S.others.values()].filter(o=>performance.now()-(o.relay??-1e9)<6000);
+  NET.relay=async()=>{if(c.connected)c.publish(me2,await seal({...mine(),h:viaR().map(o=>o.u)}))};
+  /* 나는 상대가 보이는데 상대는 나를 못 보면(공용 서버끼리 소식이 늦을 때) 다시 접속해서 다른 서버로 옮겨 가요 */
+  setInterval(()=>{if(!c.connected||busy||performance.now()-since<4500)return;const T=performance.now(),deaf=viaR().some(o=>T-(o.p2p??-1e9)>3000&&!o.sees),lost=NET.role==='guest'&&!S.others.size;
+    if(deaf||lost){busy=true;c.end(false,{},()=>{busy=false;c.reconnect()})}},1000);
   addEventListener('pagehide',()=>c.end(true));
 }
 let lastRelay=0;
@@ -468,7 +473,7 @@ function tick(ms){
   const tx=me.in?me.x+me.f*50:TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
   draw(t,dt);share(t);viaRelay(t);
   if(t-hudT>.15){hudT=t;$('lit').textContent=Math.min(S.total,RULE.goal);$('bag').textContent=`들고 있는 빛 ${me.bag}`;$('wake').hidden=!S.woke;
-    const n=[...S.others.values()].filter(o=>o.r).length;$('net').textContent=n?`${n+1}명이 같이 있어요${NET.kind==='code'&&NET.msg?` · ${NET.msg.split(' · ')[0]}`:''}`:NET.msg||(NET.kind==='claude'?'친구를 기다리는 중이에요. 그동안 연습 친구가 함께해요.':'혼자 하는 중이에요. 연습 친구가 함께해요.');
+    const n=[...S.others.values()].filter(o=>o.r).length;$('net').textContent=n?`${n+1}명이 같이 있어요${NET.code?` · 방 코드 ${NET.code}`:''}`:NET.msg||(NET.kind==='claude'?'친구를 기다리는 중이에요. 그동안 연습 친구가 함께해요.':'혼자 하는 중이에요. 연습 친구가 함께해요.');
     $('pE').textContent=nearTree(me)?'등불':'건네기'}
   requestAnimationFrame(tick);
 }
