@@ -39,4 +39,6 @@
 #hud #giftX{float:right;margin:0}
 #tiers{display:flex;gap:8px;flex-wrap:wrap}#hud #tiers button{min-width:46px;padding:0;margin:0;background:#0d3f4a;color:var(--ink)}#hud #tiers button[aria-pressed=true]{background:var(--gold);color:#3a2503}
 #crew{display:grid;gap:4px;margin:8px 0}#crew div{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1fr 1fr;gap:8px;font-size:14.5px;background:#0d3f4a;border-radius:10px;padding:6px 12px}#crew span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#top0,#zone,#toast{pointer-events:none}
+#tip{left:50%;top:11%;transform:translateX(-50%);width:max-content;max-width:78%;padding:8px 18px;border-radius:22px;background:#ffe2a0;color:#17323a;font-size:16px;text-shadow:none;text-align:center;word-break:keep-all;opacity:0;transition:opacity .25s}#tip.on{opacity:1}#tip.on~#toast{top:25%}
+#top0,#zone,#toast,#tip{pointer-events:none}
+@media(max-height:480px){#tip{top:15%;font-size:13.5px;padding:5px 14px;max-width:60%}#tip.on~#toast{top:32%}#hud:has(#bless:not([hidden])) #tip{top:auto;bottom:3%;z-index:3}}
