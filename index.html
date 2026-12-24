@@ -242,14 +242,14 @@ function step(e,k,dt){ // 걷기, 점프, 발판
   const acc=e.g?2600:1900,want=(k.r?1:0)-(k.l?1:0);
   e.vx+=clamp(want*RULE.speed-e.vx,-acc*dt,acc*dt);if(want)e.f=want;
   e.coy=e.g?.1:e.coy-dt;e.buf=k.jp?.12:e.buf-dt;k.jp=false;
-  if(e.buf>0){if(e.coy>0){e.vy=-RULE.jump;e.g=false;e.coy=0;e.buf=0;e.dj=false;e.hop=1}
-    else if(e.r==='hunter'&&!e.dj){e.vy=-RULE.jump*.92;e.hop=1;e.dj=true;e.buf=0;burst(e.x,e.y,COLORS[e.c],9)}}
+  if(e.buf>0){if(e.coy>0){e.vy=-RULE.jump;e.g=false;e.coy=0;e.buf=0;e.dj=false;e.hop=1;e.acted=1}
+    else if(e.r==='hunter'&&!e.dj){e.vy=-RULE.jump*.92;e.hop=1;e.dj=true;e.buf=0;e.acted=1;if(!e.ghost)burst(e.x,e.y,COLORS[e.c],9)}}
   if(!k.j&&e.vy<-260&&e.hop)e.vy+=2600*dt;
   e.vy=Math.min(e.vy+RULE.gravity*dt,1150);
   const oy=e.y;e.x=clamp(e.x+e.vx*dt,70,W-70);e.y+=e.vy*dt;const wasG=e.g;e.g=false;
   const gy=ground(e.x);if(e.y>=gy||(wasG&&e.vy>=0&&gy-e.y<14&&!e.on)){e.y=gy;e.vy=0;e.g=true;e.on=null}
   if(e.vy>=0&&!k.d)for(const p of plats)if(Math.abs(e.x-p.x)<p.w/2+6&&oy<=p.y+2&&e.y>=p.y){
-    if(p.k==='m'){e.y=p.y;e.vy=-1010;e.hop=0;e.dj=false;p.sq=1;if(e===me)chime(0)}else{e.y=p.y;e.vy=0;e.g=true;e.on=p}break}
+    if(p.k==='m'){e.y=p.y;e.vy=-1010;e.hop=0;e.dj=false;if(!e.ghost)p.sq=1;if(e===me)chime(0)}else{e.y=p.y;e.vy=0;e.g=true;e.on=p}break}
   if(!e.g)e.on=null;
   e.walk+=Math.abs(e.vx)*dt*.052;
 }
@@ -257,13 +257,31 @@ function step(e,k,dt){ // 걷기, 점프, 발판
 /* ===== 멀티: 내 상태를 알리고, 남의 상태를 받아요 =====
    put(상태)만 부르면 되고, 어떤 길로 가는지는 게임이 몰라도 돼요. */
 const NET={kind:'solo',put(){},msg:''};
-const mine=()=>({u:uid,name:me.name,r:me.r,c:me.c,x:Math.round(me.x),y:Math.round(me.y),vx:Math.round(me.vx),vy:Math.round(me.vy),f:me.f,g:me.g?1:0,bag:me.bag,ep:S.ep,led:S.led,gave:S.gave,tk:S.tk,say:S.say});
+const keysOf=()=>K.l|K.r<<1|K.j<<2|K.d<<3;let seqN=0;
+const core=()=>({u:uid,name:me.name,r:me.r,c:me.c,x:Math.round(me.x),y:Math.round(me.y),vx:Math.round(me.vx),vy:Math.round(me.vy),f:me.f,g:me.g?1:0,bag:me.bag,ep:S.ep,led:S.led,gave:S.gave,tk:S.tk,say:S.say,k:keysOf(),hp:me.hop?1:0,dj:me.dj?1:0});
+/* q: 순번(늦게 온 옛 소식은 버려요), t와 e: 내 시각과 되돌려 준 상대 시각(오가는 데 걸린 시간을 재요) */
+let lastE=0;
+const mine=light=>{const T=performance.now(),m={...core(),q:++seqN,t:Math.round(T)};if(light&&T-lastE<250)return m;if(light)lastE=T;
+  m.e={};for(const o of S.others.values())if(o.pt!=null&&T-o.at<3000)m.e[o.u]=[o.pt,Math.round(T-o.ptAt)];return m};
+/* 이름, 가방처럼 가끔 바뀌는 것은 바뀔 때와 1초마다만 보내요. 6명이 뛰어도 양이 적어요 */
+const SLOW=['name','r','c','bag','ep','led','gave','tk','say'],packed=new Map();
+function pack(p){const T=performance.now(),a={},f={};for(const k in p)(SLOW.includes(k)?a:f)[k]=p[k];const j=JSON.stringify(a),m=packed.get(p.u);if(!m||m.j!==j||T-m.t>1000){packed.set(p.u,{j,t:T});return p}return f}
 function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해요. via: p2p=직접, relay=우회로
-  if(!p||typeof p.u!=='string'||!/^u[a-z0-9]{1,9}$/.test(p.u)||p.u===uid||!Object.hasOwn(ROLES,p.r))return null;
+  if(!p||typeof p.u!=='string'||!/^u[a-z0-9]{1,9}$/.test(p.u)||p.u===uid)return null;
+  if(p.r===undefined){const w=S.others.get(p.u)?.raw;if(!w)return null;p={...w,...p}}
+  if(!Object.hasOwn(ROLES,p.r))return null;
   const id=p.u,T=performance.now();let o=S.others.get(id);
-  if(o&&via==='relay'){o.relay=T;if(T-(o.p2p??-1e9)<1500)return id}const x=num(p.x,0,W,TX),y=num(p.y,-3000,200,0);
+  if(o&&via==='relay'){o.relay=T;if(T-(o.p2p??-1e9)<1500)return id}
+  if(o&&Number.isFinite(p.q)&&p.q<=o.q&&o.q-p.q<500){o[via]=T;return id}const x=num(p.x,0,W,TX),y=num(p.y,-3000,200,0);
   if(!o){if(S.others.size>=24)return null;o=body(x,{y,u:p.u});S.others.set(id,o);toast(`${String(p.name||'누군가').slice(0,10)}님이 숲에 왔어요`);chime(4)}
-  o[via]=T;Object.assign(o,{name:String(p.name||'누군가').slice(0,10),r:p.r,c:num(p.c,0,5)|0,tx:x,ty:y,vx:num(p.vx,-900,900),vy:num(p.vy,-1300,1300),f:p.f<0?-1:1,g:!!p.g,bag:num(p.bag,0,999)|0,at:performance.now()});
+  o.raw=Object.fromEntries(SLOW.map(k=>[k,p[k]]));o[via]=T;Object.assign(o,{name:String(p.name||'누군가').slice(0,10),r:p.r,c:num(p.c,0,5)|0,q:num(p.q,0,1e9),bag:num(p.bag,0,999)|0,at:T});
+  if(Number.isFinite(p.t)){o.pt=p.t;o.ptAt=T}
+  const ec=p.e?.[uid];if(Array.isArray(ec)){const rt=T-num(ec[0],0,1e12)-num(ec[1],0,5000);if(rt>=0&&rt<3000)o.rtt=o.rtt==null||Math.abs(rt-o.rtt)>250?rt:lerp(o.rtt,rt,.12)}
+  /* 상대가 보낸 순간부터 지금까지 흐른 만큼 앞당겨 계산해 두고, 화면 속 위치와의 차이는 조금씩 메워요 */
+  const h=o.sh??={ghost:true},kb=num(p.k,0,15)|0;Object.assign(h,{x,y,vx:num(p.vx,-900,900),vy:num(p.vy,-1300,1300),f:p.f<0?-1:1,g:!!p.g,r:o.r,c:o.c,hop:p.hp?1:0,dj:!!p.dj,coy:0,buf:0,walk:0,on:p.g&&y<ground(x)-3?plats.find(q=>Math.abs(q.y-y)<3&&Math.abs(q.x-x)<q.w/2+8)||null:null});
+  o.keys={l:kb&1,r:kb>>1&1,j:kb>>2&1,d:kb>>3&1};
+  let ahead=clamp((o.rtt??60)/2000,0,.22);while(ahead>0){const d=Math.min(ahead,.016);step(h,o.keys,d);ahead-=d}
+  o.ex=o.x-h.x;o.ey=o.y-h.y;if(Math.hypot(o.ex,o.ey)>420)o.ex=o.ey=0;
   const ep=num(p.ep,1,9999,1)|0;if(ep>S.ep){S.ep=ep;S.led={};S.woke=false}
   if(ep===S.ep&&p.led&&typeof p.led==='object')for(const[k,v]of Object.entries(p.led).slice(0,40))if(/^u[a-z0-9]{1,9}$/.test(k))S.led[k]=Math.max(S.led[k]||0,num(v,0,999)|0);
   const got=num(p.gave?.[uid],0,99999)|0,had=S.recv[p.u]||0;
@@ -289,23 +307,26 @@ let tries=0;
 async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장이고, 방장이 나가면 남은 사람이 방장을 이어받아요
   NET.kind='code';NET.code=code;NET.put=()=>{};NET.drop=null;if(!NET.msg)NET.msg=`방 코드 ${code} · 연결하는 중이에요`;
   try{await lib()}catch{NET.msg='인터넷에 연결되지 않아 혼자 하는 중이에요';return}
-  const opt=window.PEER_OPTS||{},hostId='deungbulsup-'+code;let over=false;
+  const opt=window.PEER_OPTS||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},hostId='deungbulsup-'+code;let over=false;
   const again=()=>{if(over)return;over=true;NET.put=()=>{};NET.drop=null;for(const id of[...S.others.keys()])gone(id,'p2p');NET.peer?.destroy();
     NET.msg=tries>=3?'친구와 연결이 안 돼요. 한 명이 와이파이와 데이터를 바꿔서 다시 열어 보세요':`방 코드 ${code} · 다시 연결하는 중이에요`;setTimeout(()=>viaCode(code),tries>=3?45000:900+Math.random()*1600)};
   const host=NET.peer=new Peer(hostId,opt);
   host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map();tries=0;NET.role='host';
     NET.msg=`방 코드 ${code} · 친구를 기다리는 중이에요`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     host.on('connection',c=>{if(conns.size>=5){c.on('open',()=>c.close());return}
-      c.on('open',()=>conns.set(c.peer,c));c.on('data',d=>{if(d?.p){if(hear(d.p))last.set(c.peer,d.p);lastStr='';if(document.hidden)NET.put()}});
+      c.on('open',()=>{conns.set(c.peer,c);packed.clear()});c.on('data',d=>{if(d?.p){if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
       const bye=()=>{const u=last.get(c.peer)?.u;conns.delete(c.peer);last.delete(c.peer);if(u)gone(u,'p2p')};c.on('close',bye);c.on('error',bye)});
-    NET.put=()=>{const m=mine();for(const[id,c]of conns)if(c.open)c.send({all:[m,...[...last].filter(q=>q[0]!==id).map(q=>q[1])]})};NET.put.on=1});
+    const sent=new Map();let lastWho=0;
+    NET.put=()=>{if(!conns.size)return;const T=performance.now(),out=[[null,pack(mine(true))]],who=T-lastWho>700?[uid,...[...last.values()].map(q=>q.u)]:undefined;if(who)lastWho=T;
+      for(const[id,q]of last)if(sent.get(id)!==q.q||who){sent.set(id,q.q);out.push([id,pack(q)])}
+      for(const[id,c]of conns)if(c.open)c.send({all:out.filter(q=>q[0]!==id).map(q=>q[1]),who})};NET.put.on=1});
   host.on('error',er=>{if(over)return;if(er.type==='unavailable-id'){NET.put=()=>{};for(const id of[...S.others.keys()])gone(id,'p2p');host.destroy();guest()}
     else if(er.type!=='network'&&er.type!=='disconnected'&&er.type!=='webrtc'){tries++;again()}});
   function guest(){const p=NET.peer=new Peer(opt);NET.role='guest';let up=false;
     p.on('open',()=>{const c=p.connect(hostId,{serialization:'json'});
       setTimeout(()=>{if(!up){tries++;again()}},15000);
-      c.on('open',()=>{up=true;tries=0;NET.msg=`방 코드 ${code}`;NET.put=()=>c.open&&c.send({p:mine()});NET.put()});
-      c.on('data',d=>{if(!Array.isArray(d?.all))return;const here=new Set(d.all.slice(0,8).map(q=>hear(q)));for(const[id,o]of[...S.others])if(o.p2p&&!here.has(id))gone(id,'p2p')});
+      c.on('open',()=>{up=true;tries=0;NET.msg=`방 코드 ${code}`;packed.clear();NET.put=()=>c.open&&c.send({p:pack(mine(true))});NET.put()});
+      c.on('data',d=>{if(!Array.isArray(d?.all))return;for(const q of d.all.slice(0,8))hear(q);if(Array.isArray(d.who))for(const[id,o]of[...S.others])if(o.p2p&&!d.who.includes(id))gone(id,'p2p')});
       c.on('close',again)});
     p.on('error',e2=>{if(e2.type==='network'&&up)return;if(e2.type!=='peer-unavailable')tries++;again()})}
 }
@@ -330,7 +351,7 @@ async function relay(code){
 }
 let lastRelay=0;
 function viaRelay(t){if(!me.in||!NET.relay)return;const T=performance.now();let need=false;for(const o of S.others.values())if(T-(o.relay??-1e9)<6000&&T-(o.p2p??-1e9)>1500)need=true;
-  if(t-lastRelay>(need?.11:2)){lastRelay=t;NET.relay().catch(()=>{})}}
+  if(t-lastRelay>(need?(NET.hurry?.03:.1):2)){lastRelay=t;NET.hurry=0;NET.relay().catch(()=>{})}}
 /* 다른 앱을 보고 돌아오면 연결을 되살려요 */
 const wakeNet=()=>{if(document.hidden||NET.kind!=='code'||!NET.peer)return;for(const o of S.others.values())o.at=performance.now();if(NET.peer.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}};
 document.addEventListener('visibilitychange',wakeNet);setInterval(wakeNet2,5000);
@@ -338,7 +359,9 @@ function wakeNet2(){if(!document.hidden&&NET.kind==='code'&&NET.peer?.disconnect
 addEventListener('pagehide',()=>NET.kind==='code'&&NET.peer?.destroy());
 addEventListener('pageshow',e=>{if(e.persisted&&NET.kind==='code'){viaCode(NET.code);relay(NET.code)}});
 let lastPut=0,lastStr='';
-function share(t){if(!me.in||t-lastPut<.05)return;const s=JSON.stringify(mine());if(s===lastStr&&t-lastPut<1)return;lastPut=t;lastStr=s;NET.put()}
+let lastKeys=0;
+function share(t){if(!me.in)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
+  const s=JSON.stringify(core());if(!now2&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;NET.put()}
 
 /* ===== 하는 일 ===== */
 const now=()=>performance.now()/1000;
@@ -464,12 +487,17 @@ $('again').onclick=()=>{S.ep++;S.led={};S.woke=false;$('wake').hidden=true};
 let tt=0;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 
 /* ===== 매 순간 ===== */
+const pingText=()=>{const T=performance.now(),L=[...S.others.values()].filter(o=>o.rtt!=null);if(!L.length)return'';const w=L.reduce((a,b)=>a.rtt>b.rtt?a:b),far=NET.kind==='code'&&T-(w.p2p??-1e9)>1500;
+  return` · ${far?'우회 연결':NET.kind==='code'?'직접 연결':'연결'} ${Math.round(w.rtt)}ms`};
 let prev=0,hudT=0;
 function tick(ms){
   const raw=ms/1000-prev;if(prev&&raw<.12&&!document.hidden){slow+=raw;if(++seenF>=50){if(slow/seenF>.027&&quality>.5){quality*=.82;size()}slow=seenF=0}}
   const t=ms/1000,dt=Math.min(.033,Math.max(.001,t-prev));prev=t;
   if(me.in){step(me,K,dt);gather(me);runBot(dt)}
-  for(const o of S.others.values()){const age=Math.min((performance.now()-o.at)/1000,.14),gx=o.tx+o.vx*age,gy=o.ty+(o.g?0:o.vy*age);if(Math.hypot(gx-o.x,gy-o.y)>420){o.x=gx;o.y=gy}else{const q=1-Math.exp(-14*dt);o.x+=(gx-o.x)*q;o.y+=(gy-o.y)*q}o.walk+=Math.abs(o.vx)*dt*.052}
+  for(const o of S.others.values()){const h=o.sh;if(!h)continue;const late=performance.now()-o.at>450;
+    if(!late)step(h,o.keys,dt);else if(!h.g||Math.abs(h.vx)>5)step(h,{l:0,r:0,j:0,d:0},dt);
+    const q=Math.exp(-13*dt);o.ex*=q;o.ey*=q;if(h.g&&Math.abs(o.ey)<2)o.ey=0;
+    o.x=h.x+o.ex;o.y=h.y+o.ey;o.vx=h.vx;o.vy=h.vy;o.f=h.f;o.g=h.g&&Math.abs(o.ey)<9;o.walk+=Math.abs(o.vx)*dt*.052}
   if(NET.kind==='code')for(const[id,o]of S.others)if(performance.now()-o.at>8000){gone(id);NET.drop?.(id)} // 8초 동안 소식이 없으면 나간 것으로 봐요
   S.total=Object.values(S.led).reduce((a,b)=>a+b,0);
   bright+=clamp(Math.min(1,S.total/RULE.goal)*.85+(S.total>=RULE.goal?.15:0)-bright,-dt*.5,dt*.22);
@@ -477,7 +505,7 @@ function tick(ms){
   const tx=me.in?me.x+me.f*50:TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
   draw(t,dt);share(t);viaRelay(t);
   if(t-hudT>.15){hudT=t;$('lit').textContent=Math.min(S.total,RULE.goal);$('bag').textContent=`들고 있는 빛 ${me.bag}`;$('wake').hidden=!S.woke;
-    const n=[...S.others.values()].filter(o=>o.r).length;$('net').textContent=n?`${n+1}명이 같이 있어요${NET.code?` · 방 코드 ${NET.code}`:''}`:NET.msg||(NET.kind==='claude'?'친구를 기다리는 중이에요. 그동안 연습 친구가 함께해요.':'혼자 하는 중이에요. 연습 친구가 함께해요.');
+    const n=[...S.others.values()].filter(o=>o.r).length;$('net').textContent=n?`${n+1}명이 같이 있어요${NET.code?` · 방 코드 ${NET.code}`:''}${pingText()}`:NET.msg||(NET.kind==='claude'?'친구를 기다리는 중이에요. 그동안 연습 친구가 함께해요.':'혼자 하는 중이에요. 연습 친구가 함께해요.');
     $('pE').textContent=nearTree(me)?'등불':'건네기'}
   requestAnimationFrame(tick);
 }
