@@ -35,6 +35,7 @@ function draw(t,dt){
   for(const q of fields){if(q.dome||!vis(q.x,170))continue;const a=clamp(Math.min((n-q.t0)*4,(q.till-n)*2),0,1);for(let i=0;i<17;i++){const x=q.x-128+i*16,s=(1.7+Math.sin(i*2.7)*.6)*a*(1+.08*Math.sin(t*5+i)),y=(q.y<ground(q.x)-3?q.y:ground(x))-6-(i%3)*5*a;g.drawImage(petal[['#ffb09a','#fff2c4','#e3c8ff'][i%3]],x-6.7*s,y-6.7*s,13.4*s,13.4*s)}lights.push([q.x,q.y-12,190,'#ffb09a',.8*a])}
   if(camp())for(const q of dolls)if(vis(q.x,80))drawDoll(q,n);
   drawTerrain(n,vis,lights);
+  drawSurprise(n,vis,lights);
   drawMobs(n,vis,lights);
   if(camp()&&vis(G.x,220)){drawGolem(n);if(!G.dead)lights.push([G.x,ground(G.x)-140,G.act?230:130,G.act?'#ff9477':'#7fdcff',G.act?.9:.5])}
   drawFx(n,0);
@@ -44,7 +45,7 @@ function draw(t,dt){
     if(k>0)oval(g,e.x,floor+1,12+15*k,2+3*k,'#042d38a6');
     if(e.an?.id===4) sigil(e.x,e.y,88,n*.9,.68*Math.sin(clamp((n-e.an.t0)/e.an.d,0,1)*Math.PI))
   }
-  for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);if((e.inv||0)>n&&e.r==='shade')g.globalAlpha=e.an?.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n)}
+  for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);if((e.inv||0)>n&&e.r==='shade')g.globalAlpha=e.an?.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n);drawOrbs(e,n,lights)}
     let close=0;for(const o of folk)if(o!==e)close=Math.max(close,1-clamp(Math.hypot(o.x-e.x,o.y-e.y)/260,0,1)); // 가까울수록 밝아져요
     e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,180+e.lum*130,COLORS[e.c],.74+e.lum*.12]);caps.push([e,s])}
   for(const q of fields)if(q.dome&&vis(q.x,q.dome)){drawDome(q,n);lights.push([q.x,q.y-90,330,'#ffe2a0',.6])}
@@ -73,7 +74,7 @@ function draw(t,dt){
     g.font=F(15);g.strokeStyle='#04222bcc';g.lineWidth=4;const s=e===me?`${e.name} (나)`:e.name;g.strokeText(s,e.x,y-9);g.fillStyle=mix(COLORS[e.c],'#ffffff',.45);g.fillText(s,e.x,y-9);
     if(!e.down)bar(e.x,y-3,64,e.hp/maxHp(e),e.shT>n?e.sh/60:0,e.hp/maxHp(e)<.35?'#ff9477':JOBS[e.r].t==='healer'?'#b9f29a':'#8fe6bd');
     if(e.saying&&e.saying[1]>n){g.font=F(17);const w=g.measureText(e.saying[0]).width+26,h=fz(17)+15,Y=y-fz(15)-22-h;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(e.x-w/2,Y,w,h,16);g.moveTo(e.x-6,Y+h-1);g.lineTo(e.x+6,Y+h-1);g.lineTo(e.x,Y+h+8);g.fill();g.fillStyle='#062630';g.fillText(e.saying[0],e.x,Y+h/2+fz(17)*.36)}}
-  labelMobs(n,vis,F);
+  labelMobs(n,vis,F);labelSurprise(vis,F);
   if(camp()&&vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
       const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);const ws=L.map(q=>g.measureText(q[0]).width+18),h=fz(14)+9,Y=y-14-fz(15)-h;let X=G.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*6)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(14)*.35);X+=ws[i]+6})}}
   drawGuides(n,L,F);

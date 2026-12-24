@@ -15,7 +15,8 @@ const MOBS={
   stag:{n:'등불을 삼킨 자',hp:3100,w:80,h:190,sp:88,boss:1,acts:['charge','spikes','rain','nova'],far:170,see:1200,gap:[.9,1.5]},
   turtle:{n:'돌등거북',hp:1800,w:84,h:122,sp:52,boss:1,acts:['roll','leap','burst'],far:150,see:900,gap:[1.1,1.8]},
   king:{n:'포자 임금',hp:1950,w:60,h:176,sp:60,boss:1,acts:['clouds','bounce','ringshot'],far:170,see:900,gap:[1,1.7]},
-  owl:{n:'그믐 부엉이',hp:2350,w:62,h:132,sp:140,fly:58,boss:1,acts:['swoop','sweep','dust','eclipse'],far:220,see:1200,gap:[.9,1.5]}};
+  owl:{n:'그믐 부엉이',hp:2350,w:62,h:132,sp:140,fly:58,boss:1,acts:['swoop','sweep','dust','eclipse'],far:220,see:1200,gap:[.9,1.5]},
+  goldy:{n:'금빛 통통이',hp:52,w:24,h:40,sp:0,acts:[],far:0,see:0,gap:[9,9]}};
 const KIND=Object.keys(MOBS),BOSSES=[['oldroot','turtle'],['queen','king'],['stag','owl']],bossOf=d=>BOSSES[d>=12?2:d>=8?1:0][(R.seed>>(d/4|0))&1]; // 판마다 둘 중 하나
 const POOL=[null,[['moss',5],['thorn',3],['wisp',3]],[['shroom',4],['bat',4],['bloom',2.5],['moss',2],['wisp',1]],[['wolf',4],['guardian',3],['ember',3],['bloom',1],['bat',1.5]]];
 const mobs=[];
@@ -23,8 +24,8 @@ const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math
 const flyY=q=>ground(q.x)-(MOBS[q.k].fly||0);
 function addMob(id,k,x,el){
   const m=MOBS[k],d=Math.max(1,R.d),n=R.n-2,q={id,k,el:el?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:el?1.32:1,
-    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)*(1+.14*R.t)),pow:1.5*(1+(m.boss?.045:.058)*(d-1))*(1+.08*R.t)*(el?1.25:1)};
-  q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
+    max:Math.round(m.hp*(m.boss?1:1.12)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.62:.42)*n)*(el?2.7:1)*(1+.14*R.t)),pow:1.5*(omen('gold')?1.1:1)*(1+(m.boss?.045:.058)*(d-1))*(1+.08*R.t)*(el?1.25:1)};
+  if(m.boss)q.extra=extraOf(k);q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
 const TRAITS=[null,{n:'재빠른',c:'#7fdcff'},{n:'단단한',c:'#c3dcd6'},{n:'불타는',c:'#ff9477'},{n:'되살아나는',c:'#b9f29a'}];
@@ -110,7 +111,7 @@ function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,
 function fall(q,quiet){ // 쓰러짐
   if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][zoneOf(R.d)];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
-  if(quiet)return;if(q.mine>0)tally.kills++;sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${m.n}, 쓰러졌어요!`)}
+  if(quiet)return;if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${bossName(q)}, 쓰러졌어요!`)}
   for(const e of mineL())if(bl(e,'dew'))heal(e,4*bl(e,'dew'),1);
   if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
   const b=me.bl.blast;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,120,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<130)harm(z,16*b,'#ffd569')})}}
@@ -119,6 +120,7 @@ function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(
 
 /* ===== 매 순간 ===== */
 function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇을 할지
+  if(q.k==='goldy'){flee(q,t,dt);return}
   const m=MOBS[q.k],F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(!F.length){q.vx=0;return}
   let z=q.taunt&&q.taunt[1]>t&&F.find(e=>e.u===q.taunt[0]);if(!z)z=F.reduce((a,b)=>Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a);
   let tx=z.x,ty=z.y;const D=Math.abs(tx-q.x);
@@ -126,12 +128,12 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   if(R.k==='guard'&&D>190&&!(q.taunt?.[1]>t)){tx=W/2;ty=ground(tx)} // 가까이에 막는 사람이 없으면 등불로 가요
   const dx=tx-q.x,dist=Math.abs(dx),lamp=tx===W/2&&R.k==='guard';
   if(t>q.next&&dist<m.see&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
-    let L=[...m.acts];const p=mobHp(q)/q.max;if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');
+    let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&p<.85)L.push(q.extra);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);const k=L[Math.random()*L.length|0];q.last=k;
     const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
-  let sp=m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
+  let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
   if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
@@ -170,7 +172,7 @@ function bindMob(q,s,own){q.root=now()+(MOBS[q.k].boss?s*.5:s);fx.push({k:'bind'
 let mobSeq=0,mobAt=0,mobMsg=null;
 function mobNews(){ // 길잡이가 1초에 약 10번 만들어요
   if(!leads()||camp())return undefined;const T=performance.now();if(mobMsg&&mobMsg[0]===R.ep&&T-mobAt<90)return mobMsg;mobAt=T;const I=Math.round,t=now();
-  return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp)]]}
+  return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar]]}
 function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
 function hearRoom(o,p){
   if(Array.isArray(p.rn)){const q=p.rn,ok=[0,1,2,4,5].every(i=>Number.isFinite(q[i]))&&Object.hasOwn(ROOMS,q[3]);
@@ -184,7 +186,7 @@ function hearRoom(o,p){
       if(!q.act){q.vx=num(r[5],-1200,1200);q.f=r[7]<0?-1:1}
       if(r[8]>q.an){q.an=r[8];if(ACTS[r[9]]&&Number.isFinite(r[10])&&now()>q.stun){const age=num(r[12],0,900)/100+lag;if(age<ACT[ACTS[r[9]]].w+.3)mobDo(q,ACTS[r[9]],num(r[10],0,W),num(r[11],-1500,300),r[8],Math.min(age,ACT[ACTS[r[9]]].w*.6))}}}
     for(const q of mobs)if(!q.dead&&!see.has(q.id))fall(q,!(mobHp(q)<q.max*.25));
-    const z=p.en[3];if(Array.isArray(z)){if(z[0]&&!R.clear){R.clear=z[0]===2?2:1;R.clearAt=now()}R.wave=num(z[1],0,999);R.left=num(z[2],0,999)/10;R.lamp=num(z[3],0,999)}}
+    const z=p.en[3];if(Array.isArray(z)){if(z[4]&&R.ev==='altar')R.altar=1;if(z[0]&&!R.clear){R.clear=z[0]===2?2:1;R.clearAt=now()}R.wave=num(z[1],0,999);R.left=num(z[2],0,999)/10;R.lamp=num(z[3],0,999)}}
   if(R.k==='glow'&&Array.isArray(p.ff)&&p.ff[0]===R.ep){const v=num(p.ff[1],0,65535)|0;R.flies.forEach((q,i)=>{if(v>>i&1&&!(R.fire>>i&1))gotFly(i)})}
   if(Array.isArray(p.dm)&&p.dm[0]===R.ep){const put=(u,L)=>{if(L&&typeof L==='object')for(const q of mobs){const v=L[q.id];if(Number.isFinite(v)){const was=q.by.get(u)||0,is=Math.max(was,num(v,0,1e6));q.by.set(u,is);if(is>was&&!q.dead){(q.who??={})[u]=now();q.hit=now();jolt(q,o.x,is-was)}}}};put(o.u,p.dm[1]);
     if(p.dm[2]&&typeof p.dm[2]==='object')for(const u of Object.keys(p.dm[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(u)&&u!==uid&&!S.others.has(u))put(u,p.dm[2][u])}

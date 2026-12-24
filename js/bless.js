@@ -19,6 +19,11 @@ const BLESS={
   plume:{n:'깃털 발',g:'바람',m:1,d:()=>'공중에서 한 번 더 점프할 수 있어요.',i:'M5 20C5 10 12 4 20 4c0 8-6 14-14 14M5 20l8-9'},
   clear:{n:'맑은 샘',g:'바람',m:3,d:l=>`액티브 스킬의 쿨타임이 ${10*l}% 감소해요.`,i:'M12 4a8 8 0 1 0 8 8M12 8v4l3 2M16 3l4 1-1 4'},
   wick:{n:'타오르는 심지',g:'바람',m:3,d:l=>`궁극기 게이지가 ${20*l}% 더 빨리 차요.`,i:'M8 21h8M9 21v-8h6v8M12 13v-3M12 10c-2-1-2-4 0-7 2 3 2 6 0 7'},
+  /* 전설: 도전 과제(lock)를 이루면 그때부터 가끔 나와요 */
+  orbit:{n:'맴도는 등불',g:'전설',m:1,lock:'kill1',d:()=>'등불 세 개가 내 둘레를 돌며 닿은 적에게 11의 피해를 줘요.',i:'M12 8v8M9 9h6v6H9zM3 12a9 4 0 1 0 18 0 9 4 0 1 0-18 0'},
+  meteor:{n:'소원 별',g:'전설',m:1,lock:'gold',d:()=>'싸우는 동안 6초마다 별이 떨어져 가장 튼튼한 적과 그 둘레에 46의 피해를 줘요.',i:'M15 9l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1zM3 3l7 7M3 9l4 4M9 3l4 4'},
+  echo:{n:'메아리 숲',g:'전설',m:1,lock:'altar',d:()=>'액티브를 세 번 쓸 때마다 같은 스킬이 한 번 더 나가요.',i:'M4 12a8 8 0 0 1 8-8M8 12a4 4 0 0 1 4-4M12 12h.1M20 12a8 8 0 0 1-8 8M16 12a4 4 0 0 1-4 4'},
+  feast:{n:'빛을 마시는 뿌리',g:'전설',m:1,lock:'reso',d:()=>'공격과 스킬로 준 피해의 5%만큼 체력을 회복해요.',i:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11M12 10v8M8 14h8'},
   /* 직업마다 셋: 그 직업일 때만 나와요 */
   gWall:{j:'guard',n:'두꺼운 방벽',m:2,d:l=>`빛의 방벽이 막아 주는 피해가 ${20*l} 늘어요.`},
   gBash:{j:'guard',n:'넓은 방패',m:2,d:l=>`방패 치기가 더 멀리 닿고 피해가 ${40*l}% 증가해요.`},
@@ -40,17 +45,17 @@ const BLESS={
   cRing:{j:'bard',n:'부서지는 화음',m:2,d:l=>`위로의 노래가 주변 적에게 ${24*l}의 피해를 줘요.`}};
 for(const k in BLESS)if(BLESS[k].j){BLESS[k].g=JOBS[BLESS[k].j].n;const s=JOBS[BLESS[k].j];BLESS[k].i={gWall:s.s[0].i,gBash:s.a.i,gRoar:s.s[1].i,sAfter:s.s[0].i,sBoil:s.s[1].i,sRage:s.a.i,hTwin:s.a.i,hPierce:s.s[1].i,hRhythm:s.s[0].i,aChain:s.s[0].i,aMoon:s.s[1].i,aDrain:s.a.i,bBloom:s.s[0].i,bSeed:s.a.i,bCare:s.s[1].i,cEcho:s.a.i,cBeat:s.s[1].i,cRing:s.s[0].i}[k]}
 const hueOf=q=>q.j?'#ffd569':HUES[q.g];
-const HUES={공격:'#d0acff',불꽃:'#ff9477',덩굴:'#b9f29a',생명:'#ffb7c5',바람:'#7fdcff'};
+const HUES={공격:'#d0acff',불꽃:'#ff9477',덩굴:'#b9f29a',생명:'#ffb7c5',바람:'#7fdcff',전설:'#ffe98a'};
 me.bl={};me.picks=0;me.offer=null;
 const bl=(e,k)=>(e===me||e===bot)&&(!BLESS[k]?.j||BLESS[k].j===e.r)&&me.bl[k]||0; // 연습 친구도 내 축복을 같이 써요
 /* 공명: 같은 갈래를 합쳐 3단계 모으면 켜져요 */
 const RESO={공격:'다섯 번째 공격마다 피해가 2배가 돼요.',불꽃:'불타는 적에게 주는 피해가 20% 늘고, 쓰러지면 불이 옮겨붙어요.',덩굴:'체력이 절반 아래면 받는 피해가 30% 감소해요.',생명:'싸우는 동안 체력이 조금씩 회복돼요.',바람:'액티브를 쓰면 20% 확률로 쿨타임이 바로 끝나요.',직업:'궁극기를 써도 게이지가 25% 남아요.'};
-const kin=k=>BLESS[k].j?'직업':BLESS[k].g,kinSum=c=>Object.entries(me.bl).reduce((a,[k,l])=>a+(kin(k)===c?l:0),0);
+const kin=k=>BLESS[k].j?'직업':BLESS[k].lock?null:BLESS[k].g,kinSum=c=>Object.entries(me.bl).reduce((a,[k,l])=>a+(c&&kin(k)===c?l:0),0);
 const resoAny=c=>kinSum(c)>=3,reso=(e,c)=>(e===me||e===bot&&c!=='직업')&&resoAny(c);
 const extraHp=()=>25*(me.bl.ring||0)-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp());
 const wt=k=>(me.bl[k]?1.6:1)*(BLESS[k].j?2.2:1);
 function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 것은 조금 더 자주 나와요
-  const pool=Object.keys(BLESS).filter(k=>(!BLESS[k].j||BLESS[k].j===me.r)&&(me.bl[k]||0)<BLESS[k].m&&!(k==='plume'&&me.r==='hunter'&&me.bl.plume)),out=[];
+  const pool=Object.keys(BLESS).filter(k=>(!BLESS[k].lock||save.feats[BLESS[k].lock])&&(!BLESS[k].j||BLESS[k].j===me.r)&&(me.bl[k]||0)<BLESS[k].m&&!(k==='plume'&&me.r==='hunter'&&me.bl.plume)),out=[];
   while(out.length<3&&pool.length){let s=pool.reduce((a,k)=>a+wt(k),0)*Math.random(),i=0;for(;i<pool.length-1;i++){s-=wt(pool[i]);if(s<=0)break}
     const k=pool.splice(i,1)[0];if(out.filter(q=>BLESS[q].g===BLESS[k].g).length<2||pool.length<2)out.push(k)}
   return out}
@@ -80,6 +85,6 @@ const dealsFor=()=>(R.k==='rest'?['rest','gift','grow']:R.k==='trade'?['sack','b
 function showDeals(){$('blessL').textContent='';$('blessN').textContent=R.k==='rest'?'쉼터에서 무엇을 할까요?':R.k==='trade'?'상인에게 무엇을 살까요?':'샘에 무엇을 할까요?';$('cards').replaceChildren(...me.deals.map((k,i)=>{const q=DEALS[k],b=document.createElement('button');b.type='button';b.style.setProperty('--h',q.c);b.innerHTML=`${svg(q.i)}<b>${q.n}</b><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}));$('bless').hidden=false}
 function takeBless(i){if(me.deals&&me.picks<=0){const k=me.deals[i];if(!k)return;me.deals=null;$('bless').hidden=true;DEALS[k].go();if(bot)bot.mh=me.mh;me.acted=1;chime(4);askBless();return}
   const k=me.offer?.[i];if(!k)return;const h0=maxHp(me);const had=resoAny(kin(k));me.bl[k]=(me.bl[k]||0)+1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot){bot.mh=me.mh}
-  me.picks--;me.offer=null;me.acted=1;if(!had&&resoAny(kin(k))){toast(`${kin(k)} 공명이 켜졌어요. ${RESO[kin(k)]}`);ring(me.x,me.y-36,200,hueOf(BLESS[k]),.8,8);[0,2,4,5].forEach((n,i)=>soon(i*.08,()=>chime(n,.8)))}else toast(`${BLESS[k].n} 축복을 받았어요`);chime(4);chime(5,.7);burst(me.x,me.y-40,hueOf(BLESS[k]),22);askBless()}
+  me.picks--;me.offer=null;me.acted=1;if(!had&&resoAny(kin(k))){gainMax('reso',Object.keys(RESO).filter(resoAny).length);toast(`${kin(k)} 공명이 켜졌어요. ${RESO[kin(k)]}`);ring(me.x,me.y-36,200,hueOf(BLESS[k]),.8,8);[0,2,4,5].forEach((n,i)=>soon(i*.08,()=>chime(n,.8)))}else toast(`${BLESS[k].n} 축복을 받았어요`);chime(4);chime(5,.7);burst(me.x,me.y-40,hueOf(BLESS[k]),22);askBless()}
 function clearBless(){me.bl={};me.picks=0;me.offer=null;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));if(bot)bot.mh=me.mh;askBless()}
 $('blessB').onclick=()=>{$('blessB').blur();askBless($('bless').hidden)};

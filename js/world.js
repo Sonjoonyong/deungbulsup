@@ -21,13 +21,13 @@ function shapeCamp(){
 }
 /* 숲길: w=너비, zone=지역(1~3), arena=보스 방처럼 가운데가 트인 곳 */
 function shapePath(seed,w,zone,arena){
-  const r=rngOf(seed*7919+13),span=(a,b)=>a+r()*(b-a),k=arena?.45:1;
+  const r=rngOf(seed*7919+13),span=(a,b)=>a+r()*(b-a),style=arena?0:(seed*40503>>>4)%4,k=arena?.45:style===1?1.75:1; // 1=언덕길 2=높은 나무길 3=버섯밭
   W=w;land={camp:false,seed,w,zone,arena,q:[span(16,30)*k,span(230,330),r()*TAU,span(8,17)*k,span(95,140),r()*TAU]};
   const P=[],H=[],M=[];
   if(arena){const m=w/2;P.push([m-430,-126,190,'b'],[m+430,-126,190,'b'],[m-170,-232,150,'b'],[m+170,-232,150,'b'])}
   else for(let x=span(430,560);x<w-560;x+=span(330,470)){const wd=span(150,205);
-      if(r()<(zone===2?.42:.2)){P.push([x,-94,122,'m']);P.push([x+span(120,170),-span(255,290),wd,'b'])}
-      else{const y=-span(104,126);P.push([x,y,wd,'b']);if(r()<.62){const s=r()<.5?-1:1;P.push([x+s*span(150,190),y-span(100,118),span(140,185),'b'])}}}
+      if(r()<(style===3?.62:zone===2?.42:.2)){P.push([x,-94,122,'m']);P.push([x+span(120,170),-span(255,290),wd,'b'])}
+      else{const y=-span(104,126);P.push([x,y,wd,'b']);if(r()<(style===2?.95:.62)){const s=r()<.5?-1:1,X=x+s*span(150,190),Y=y-span(100,118);P.push([X,Y,span(140,185),'b']);if(style===2&&r()<.7)P.push([X-s*span(130,170),Y-span(98,114),span(130,170),'b'])}}}
   for(const p of P)p[1]=Math.round(p[1]+ground(p[0])*.6);
   for(let x=140;x<w-100;x+=span(120,250))H.push([x]);
   for(const p of P)if(p[3]==='b'&&r()<.4)H.push([p[0]+p[2]*.2,p[1]]);

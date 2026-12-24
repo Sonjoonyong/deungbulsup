@@ -112,8 +112,8 @@ function hero(g,e,t){
   const sx=-6-run*9-sw*4+(calm?0:Math.sin(t*2.1+(e.seed||0))*1.8)-clamp(e.vy/120,-6,6)*.4,sy=-86+clamp(e.vy/90,-7,9)*-.6; // 머리 위 새싹 등
   g.strokeStyle=mix(c,'#1d6c77',.35);g.lineWidth=2.6;g.beginPath();g.moveTo(1,-65);g.quadraticCurveTo(3,-78,sx,sy);g.stroke();
   g.fillStyle=mix(c,'#3aa889',.55);g.beginPath();g.ellipse(6,-74,7,3,-.6,0,TAU);g.fill();
-  oval(g,sx,sy,7.5,7.5,'#fff6bf4d');oval(g,sx,sy+5,3.2,1.4,'#e5ad60');
-  g.fillStyle='#fffdf2';g.beginPath();g.arc(sx,sy,4.8,0,TAU);g.fill();
+  const hat=e.hat|0;oval(g,sx,sy,7.5,7.5,'#fff6bf4d');oval(g,sx,sy+5,3.2,1.4,'#e5ad60');
+  g.fillStyle='#fffdf2';g.beginPath();g.arc(sx,sy,4.8,0,TAU);g.fill();if(hat)drawHat(g,hat,sx,sy,c,t);
   gear(g,e,sw,false);
   g.restore();
   return{lx:f*sx,ly:(sy-bob)*(tank?1.12:1)}

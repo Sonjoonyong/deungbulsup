@@ -12,6 +12,6 @@ function showGifts(){
   $('gifts').replaceChildren(...Object.entries(GIFT).map(([k,q])=>{const l=gift(k),full=l>=q.m,b=document.createElement('button');b.type='button';b.disabled=full||save.light<priceOf(k);
     b.innerHTML=`<b>${q.n}</b><i>${l}/${q.m}</i><span>${q.d(Math.min(q.m,l+1))}</span><u>${full?'다 받았어요':`빛조각 ${priceOf(k)}`}</u>`;
     b.onclick=()=>{if(full||save.light<priceOf(k))return;save.light-=priceOf(k);save.up[k]=l+1;keep();me.mh=extraHp();me.hp=maxHp(me);if(bot)bot.mh=me.mh;me.acted=1;chime(4);chime(5,.7);showGifts()};return b}))}
-$('giftB').onclick=()=>{letGo();showGifts();$('gift').hidden=false;$('giftB').blur()};
+$('giftB').onclick=()=>{letGo();showPage('gift');$('gift').hidden=false;$('giftB').blur()};
 $('giftX').onclick=()=>{$('gift').hidden=true};
 $('endGo').onclick=()=>{$('end').hidden=true};

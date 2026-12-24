@@ -54,3 +54,10 @@
 .flat #party{width:154px}.flat #who{gap:5px}.flat #who button{padding:0 9px;font-size:13.5px}
 .flat #top0{width:min(420px,calc(100% - 384px))}.flat #goal{font-size:13.5px}.flat #boss b{font-size:16px;margin-top:0;white-space:nowrap}
 .flat #boss div{height:11px}.flat #hud:has(#bless:not([hidden])) #boss{visibility:hidden}.slim #pas{display:none}
+/* 수첩: 도전 과제, 꾸미기, 기록 */
+#tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;clear:both}#hud #tabs button{margin:0;padding:0 18px;background:#0d3f4a;color:var(--ink)}#hud #tabs button[aria-pressed=true]{background:var(--gold);color:#3a2503}
+.feats{display:grid;gap:7px;margin:6px 0}.feats div{display:grid;grid-template-columns:1fr auto;gap:1px 12px;background:#0d3f4a;border-radius:12px;padding:8px 14px}.feats b{font-size:16px;font-weight:400;color:#fff2c4}.feats u{text-decoration:none;font-size:14px;color:var(--gold)}.feats span,.feats i{grid-column:1/-1;font-size:14px;line-height:1.4;font-style:normal}.feats i{color:var(--mist);font-size:13px}
+.feats s{grid-column:1/-1;height:6px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,var(--gold) calc(var(--p)*100%),#062630 0)}.feats .ok{opacity:.72}
+.hats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#hud .hats button{display:grid;justify-items:center;align-content:start;gap:2px;margin:0;padding:6px 8px 10px;border-radius:14px;background:#0d3f4a;color:var(--ink)}#hud .hats button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold)}.hats canvas{width:81px;height:90px}.hats b{font-weight:400;font-size:15px}.hats span{font-size:12.5px;line-height:1.3;color:var(--mist)}.hats button:disabled canvas{filter:brightness(.25)}
+.logs{display:grid;gap:4px}.logs div{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:8px;background:#0d3f4a;border-radius:10px;padding:6px 12px;font-size:14px}.logs b{font-weight:400}.logs i{font-style:normal;color:var(--mist);font-size:13px}
+#endF .ok{opacity:1;box-shadow:inset 0 0 0 1.5px var(--gold)}
