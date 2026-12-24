@@ -1,0 +1,62 @@
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0}
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 6px #04222b}
+#hud>*{position:absolute}
+#hud button{pointer-events:auto;border:0;background:#0b3b47;touch-action:none}
+#party{left:16px;top:12px;width:min(270px,40%)}
+#net{font-size:13.5px;line-height:1.35;color:var(--mist)}
+#allies{display:grid;gap:5px;margin-top:6px}
+#allies div{display:grid;grid-template-columns:minmax(0,92px) 96px auto;gap:8px;align-items:center;font-size:14px;line-height:1.2}
+#allies span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#allies i{height:9px;border-radius:5px;background:#04222bd8;overflow:hidden}#allies i::before{content:"";display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(var(--p,1));background:var(--c,#8fe6bd)}
+#allies b{font-weight:400;font-size:13px;color:var(--gold)}
+#who{right:14px;top:12px;display:flex;gap:8px;align-items:center;pointer-events:auto;--claude-background:#0b3b47;--claude-color:#f1fbf5}
+#who button{height:44px;min-width:44px;padding:0 14px;border-radius:22px;font-size:14.5px}
+#says{right:14px;top:62px;display:flex;gap:6px}
+#says button{min-height:44px;padding:0 14px;border-radius:22px;font-size:15px}
+#toast{left:50%;top:17%;transform:translateX(-50%);background:#062630e0;padding:8px 18px;border-radius:22px;opacity:0;transition:opacity .25s;text-align:center;max-width:80%}
+#toast.on{opacity:1}
+#me{left:50%;bottom:104px;transform:translateX(-50%);width:404px}
+#line{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#fff2c4;margin:0 6px 3px;white-space:nowrap}
+#line b{font:700 17px/1.2 "Gowun Batang",serif;color:var(--ink)}
+#bar{height:26px;border-radius:13px;background:#04222be0;overflow:hidden;position:relative;box-shadow:0 0 0 2px #d9fff24d}
+#fill,#guard{position:absolute;inset:0;transform-origin:0 0}
+#fill{background:linear-gradient(#a6f0c6,#49b98f)}#guard{background:#7fdcff;top:18px}
+.low #fill{background:linear-gradient(#ffb09a,#e2604c)}
+#hpn{position:absolute;inset:0;text-align:center;font-size:16px;line-height:26px;color:#fff;text-shadow:0 0 4px #04222b,0 0 4px #04222b}
+#acts{left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
+#acts button{width:76px;height:76px;border-radius:50%;position:relative;overflow:hidden;font-size:13px;line-height:1.1;display:grid;place-content:center;justify-items:center;gap:2px;color:var(--ink);box-shadow:inset 0 0 0 2px #d9fff233}
+#acts svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#acts kbd{position:absolute;left:50%;top:3px;transform:translateX(-50%);font:12px/1 inherit;color:var(--gold);display:none}
+#acts button::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#04222bd9 calc(var(--cd,0)*360deg),transparent 0)}
+#acts .cool svg,#acts .cool span,#acts .cool kbd{opacity:0}
+#acts em{position:absolute;inset:0;display:grid;place-items:center;font:700 24px/1 "Gowun Dodum",sans-serif;z-index:1}
+#hud #a0{background:#a8503f}#hud #a4{background:#7a5a1c;width:84px;height:84px}#a4 em{font-size:20px!important}
+#hud #a4.ready{background:var(--gold);color:#3a2503;box-shadow:0 0 0 4px #fff2c4,0 0 26px 6px #ffd569aa}#a4.ready kbd{color:#3a2503!important}
+#joy,#ring,#pJ{display:none}
+#joy{left:0;bottom:0;width:46%;height:80%;pointer-events:auto;touch-action:none}
+#ring{width:124px;height:124px;border-radius:50%;background:#0b3b4780;box-shadow:inset 0 0 0 2px #d9fff24d;transform:translate(-50%,-50%)}
+#ring::after{content:"";position:absolute;left:50%;bottom:9px;border:7px solid transparent;border-top:9px solid #d9fff299;border-bottom:0;transform:translateX(-50%)}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#d9fff2cc;box-shadow:0 2px 10px #04222b}
+.touch #joy,.touch #ring{display:block}
+.touch #me{bottom:10px;width:min(320px,calc(100% - 420px))}.touch #line{font-size:13px}.touch #line b{font-size:15px}
+.touch #acts{inset:0;transform:none;display:block}
+.touch #acts button,.touch #pJ{position:absolute;width:62px;height:62px;border-radius:50%;background:#0b3b47d0}
+.touch #acts svg{width:23px;height:23px}
+.touch #acts #a0{right:14px;bottom:12px;width:90px;height:90px;background:#a8503fe6}.touch #a0 svg{width:34px!important;height:34px!important}
+.touch #hud #pJ,.touch #pJ{display:block;right:122px;bottom:12px;width:72px;height:72px;font-size:15px}
+.touch #acts #a1{right:116px;bottom:98px}.touch #acts #a2{right:38px;bottom:118px}.touch #acts #a4{right:192px;bottom:78px;width:68px;height:68px}
+claude-people:not(:defined),claude-share:not(:defined){display:none}
+#hud #menu{z-index:5;inset:0;display:grid;place-items:center;pointer-events:auto;background:#04222b99;text-shadow:none;padding:10px;touch-action:pan-y}
+#sheet{width:min(860px,100%);max-height:100%;overflow-y:auto;background:#062630f7;border-radius:20px;padding:14px 20px 18px;touch-action:pan-y;overscroll-behavior:contain}
+.turned #menu,.turned #sheet{touch-action:none!important}
+#mtop{display:flex;justify-content:space-between;align-items:center}#mtop h2{font:700 24px/1 "Gowun Batang",serif;margin:0}
+#sheet button{min-height:44px;padding:0 18px;border-radius:22px;font-size:15px;background:#12525c}
+#mbtn{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;align-items:center;--claude-background:#12525c;--claude-color:#f1fbf5}
+#sheet #inv{background:var(--gold);color:#3a2503}
+#mcol{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 28px}
+.thin #mcol{grid-template-columns:minmax(0,1fr)}
+#sheet h3{font-size:16px;font-weight:400;color:var(--gold);margin:12px 0 6px}
+#sheet dl,#info{margin:0;font-size:14.5px;line-height:1.45;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;word-break:keep-all}
+#sheet dt,#info dt{color:var(--mist);white-space:nowrap}#sheet dd,#info dd{margin:0}dd b{font-weight:400;color:#fff;border-bottom:1px solid #3b8a8c}
+dd u{text-decoration:none;font-size:13px;color:#3a2503;background:var(--gold);border-radius:9px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+body:not(.touch) #acts kbd{display:block}body:not(.touch) #acts button{padding-top:10px}

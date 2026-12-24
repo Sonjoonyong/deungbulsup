@@ -1,0 +1,69 @@
+/* ===== 화면 ===== */
+const cv=$('view'),g=cv.getContext('2d'),lm=mk(8,8),lg=lm.getContext('2d');
+let quality=1,slow=0,seenF=0;
+let sc=1,vw=0,vh=0,dpr=1,turned=false,cam={x:TX,y:-200};
+function size(){ // 휴대폰을 세로로 들고 있으면 화면을 돌려서 항상 가로로 그려요
+  dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight;turned=touch&&me.in&&ih>iw;const w=turned?ih:iw,h=turned?iw:ih,st=$('stage').style;
+  st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);
+  cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:640),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
+addEventListener('resize',size);size();
+const bright=.3;
+function draw(t,dt){
+  const n=now();
+  const K=sc*dpr;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(SKY,0,0,cv.width,cv.height);
+  const qk=calm?0:quake,bot0=Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(150,204/sc):150)+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
+  g.setTransform(K,0,0,K,0,0);
+  shine(g,'#f4ffe0',vw*.5-(cam.x-TX)*.06,-T-250,430+bright*160,.75);
+  for(let i=0;i<4;i++){const[im,f]=backs[i],ox=-(((L*f)%LW)+LW)%LW,oy=-BASE-T*lerp(.55,1,f)+(1-f)*24;
+    for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy);
+    if(i<3){g.globalAlpha=[.34,.24,.13][i];g.fillStyle='#c9f7de';const m=g.createLinearGradient(0,-T-260,0,-T+40);m.addColorStop(0,'#c9f7de00');m.addColorStop(1,'#c9f7de');g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
+    if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(230,255,214,${a*1.5})`);d.addColorStop(1,'rgba(230,255,214,0)');g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
+  g.setTransform(K,0,0,K,-L*K,-T*K);
+  const vis=(x,m)=>x>L-m&&x<L+vw+m;
+  if(vis(TX,560))g.drawImage(treeArt,TX-480,-860,960,900);
+  for(let i=0;i<plats.length;i++){const p=plats[i];if(!vis(p.x,p.w))continue;p.sq=Math.max(0,p.sq-dt*3);const s=Math.sin(p.sq*Math.PI)*.22*(p.k==='m');g.save();g.translate(p.x,p.y+(p.k==='m'?-2:0));g.scale(1+s*.5,1-s);g.drawImage(platArt[i],-p.w/2-40,-40,p.w+80,150);g.restore()}
+  chunks.forEach((c,i)=>{if(vis(i*CH+CH/2,CH/2+10))g.drawImage(c,i*CH,-GT,CH+.6,GT+GD)});
+  const folk=[...allies(),...(me.in?[me]:[])];
+  for(const f of flowers){if(!vis(f.x,30))continue;let near=bright*.9;for(const e of folk)if(Math.abs(e.x-f.x)<95&&e.y>f.y-120)near=1;f.b+=clamp(near-f.b,-dt*.05,dt*1.6);const b=f.b;if(b<.03)continue;
+    g.strokeStyle='#4fc09a';g.lineWidth=1.8;const sx=f.x+Math.sin(t*1.6+f.x)*2*b;g.beginPath();g.moveTo(f.x,f.y);g.quadraticCurveTo(f.x,f.y-f.h*b*.6,sx,f.y-f.h*b);g.stroke();g.drawImage(petal[f.c],sx-6.67*b,f.y-f.h*b-6.67*b,13.33*b,13.33*b)}
+  const lights=[];
+  for(const h of herbs){if(!vis(h.x,60))continue;const s=h.s;g.drawImage(herbArt,h.x-24*s,h.y+2-38*s,48*s,40*s);lights.push([h.x,h.y-18,95,'#7fdcff',.7])}
+  const mt=Date.now()/1000%100000;
+  for(const m of moths){if(!vis(m.x,120))continue;const q=mothAt(m,mt),w=.35+Math.abs(Math.sin(t*9+m.id))*.65;g.fillStyle='#ffeab0';for(const s of[-1,1]){g.beginPath();g.moveTo(q.x,q.y);g.bezierCurveTo(q.x+s*20*w,q.y-24,q.x+s*28*w,q.y-3,q.x+s*3,q.y+4);g.bezierCurveTo(q.x+s*18*w,q.y+8,q.x+s*12*w,q.y+19,q.x,q.y+5);g.fill()}g.fillStyle='#7a5325';g.beginPath();g.ellipse(q.x,q.y+1,2.2,7,0,0,TAU);g.fill();lights.push([q.x,q.y,110,'#ffd569',.75])}
+  for(const q of fields){if(q.dome||!vis(q.x,170))continue;const a=clamp(Math.min((n-q.t0)*4,(q.till-n)*2),0,1);for(let i=0;i<17;i++){const x=q.x-128+i*16,s=(1.7+Math.sin(i*2.7)*.6)*a*(1+.08*Math.sin(t*5+i)),y=(q.y<ground(q.x)-3?q.y:ground(x))-6-(i%3)*5*a;g.drawImage(petal[['#ffb09a','#fff2c4','#e3c8ff'][i%3]],x-6.7*s,y-6.7*s,13.4*s,13.4*s)}lights.push([q.x,q.y-12,190,'#ffb09a',.8*a])}
+  for(const q of dolls)if(vis(q.x,80))drawDoll(q,n);
+  if(vis(G.x,220)){drawGolem(n);if(!G.dead)lights.push([G.x,ground(G.x)-140,G.act?230:130,G.act?'#ff9477':'#7fdcff',G.act?.9:.5])}
+  drawFx(n,0);
+  const caps=[];
+  for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);if((e.inv||0)>n&&e.r==='shade')g.globalAlpha=e.an?.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n)}
+    let close=0;for(const o of folk)if(o!==e)close=Math.max(close,1-clamp(Math.hypot(o.x-e.x,o.y-e.y)/260,0,1)); // 가까울수록 밝아져요
+    e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,190+e.lum*170,COLORS[e.c],.85+e.lum*.15]);caps.push([e,s])}
+  for(const q of fields)if(q.dome&&vis(q.x,q.dome)){drawDome(q,n);lights.push([q.x,q.y-90,330,'#ffe2a0',.6])}
+  drawShots(n);for(const s of shots)lights.push([s.x,s.y,s.k==='beam'?200:s.k==='star'?130:85,s.foe?'#ff9477':s.k==='seed'?'#b9f29a':'#ffe2a0',.7]);
+  lamps.forEach((q,i)=>{q.on=i%2?0:1;if(!vis(TX+q.x,60))return;const y=q.y+Math.sin(t*1.1+i)*3;g.fillStyle=q.on>.02?mix('#2c8f82','#fff0bf',q.on):'#1c6f6b';g.beginPath();g.ellipse(TX+q.x,y,7.5,10,0,0,TAU);g.fill();g.fillStyle='#0f4a50';g.fillRect(TX+q.x-3,y-13,6,4);if(q.on>.05)lights.push([TX+q.x,y,85*q.on+25,'#ffe2a0',.8*q.on])});
+  lights.push([TX,-125,210,'#ffe2a0',.75]);
+  /* 빛 지도: 어두운 숲 위에 빛이 닿은 곳만 밝혀요 */
+  const a=[lerp(104,238,bright),lerp(150,250,bright),lerp(168,236,bright)].map(Math.round);
+  lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle=`rgb(${a})`;lg.fillRect(0,0,lm.width,lm.height);
+  const k2=sc/5;lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights)shine(lg,c,x,y,r*1.9,al*.8);
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.imageSmoothingQuality='medium';g.drawImage(lm,0,0,cv.width,cv.height);
+  g.setTransform(K,0,0,K,-L*K,-T*K);g.globalCompositeOperation='lighter';
+  for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.62);
+  for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
+  drawFx(n,1);
+  g.setTransform(K,0,0,K,0,0);
+  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?'#fff2c4':'#a9ecd9',x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
+  g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
+  g.textAlign='center';
+  const put=[],F=s=>`${fz(s)}px "Gowun Dodum",sans-serif`;g.lineJoin='round';
+  for(const[e]of caps.sort((a,b)=>(b[0]===me)-(a[0]===me))){let y=e.y-(e.down?62:JOBS[e.r].t==='tank'?126:114);while(put.some(q=>Math.abs(q[0]-e.x)<120&&Math.abs(q[1]-y)<fz(15)+14))y-=fz(15)+15;put.push([e.x,y]);
+    g.font=F(15);g.strokeStyle='#04222bcc';g.lineWidth=4;const s=e===me?`${e.name} (나)`:e.name;g.strokeText(s,e.x,y-9);g.fillStyle=mix(COLORS[e.c],'#ffffff',.45);g.fillText(s,e.x,y-9);
+    if(!e.down)bar(e.x,y-3,64,e.hp/JOBS[e.r].hp,e.shT>n?e.sh/60:0,e.hp/JOBS[e.r].hp<.35?'#ff9477':JOBS[e.r].t==='healer'?'#b9f29a':'#8fe6bd');
+    if(e.saying&&e.saying[1]>n){g.font=F(17);const w=g.measureText(e.saying[0]).width+26,h=fz(17)+15,Y=y-fz(15)-22-h;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(e.x-w/2,Y,w,h,16);g.moveTo(e.x-6,Y+h-1);g.lineTo(e.x+6,Y+h-1);g.lineTo(e.x,Y+h+8);g.fill();g.fillStyle='#062630';g.fillText(e.saying[0],e.x,Y+h/2+fz(17)*.36)}}
+  if(vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
+      const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);const ws=L.map(q=>g.measureText(q[0]).width+18),h=fz(14)+9,Y=y-14-fz(15)-h;let X=G.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*6)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(14)*.35);X+=ws[i]+6})}}
+  drawFx(n,2);
+  for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big?25:18)}px "Gowun Dodum",sans-serif`;g.lineWidth=5;g.strokeStyle='#04222be0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
+}
+
+

@@ -1,0 +1,20 @@
+#start{position:fixed;inset:0;display:grid;place-items:center;overflow-y:auto;padding:16px;touch-action:auto}
+#card{width:min(600px,100%);background:#062630f0;border-radius:22px;padding:20px clamp(14px,4vw,28px) 0}
+#card h1{font:700 36px/1.05 "Gowun Batang",serif;margin:0 0 4px}
+#card p{margin:0;color:#cfeee4}
+#card label,#card .lab{display:block;font-size:15px;margin:12px 0 6px}
+#name,#code{width:100%;height:46px;border-radius:12px;border:1.5px solid #3b8a8c;background:#0b3b47;padding:0 14px;font-size:16px;-webkit-user-select:text;user-select:text}
+#roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#roles h2{font:700 17px/1 "Gowun Batang",serif;margin:0;text-align:center;color:var(--gold)}
+#roles button{border:2px solid transparent;border-radius:14px;background:#0b3b47;padding:2px 4px 8px;font-size:16px;line-height:1.2}
+#roles canvas{width:100%;height:78px;display:block;object-fit:contain}
+#roles [aria-pressed=true]{border-color:var(--gold);background:#12525c}
+#card #info{margin-top:10px}
+#cols{display:flex;gap:6px;flex-wrap:wrap}
+#cols button{width:44px;height:44px;border-radius:50%;border:4px solid #062630;box-shadow:0 0 0 2px transparent}
+#cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 14px}
+#rooms{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#rooms button{border:0;border-radius:12px;background:#12525c;padding:0 16px;min-height:46px}
+#goBox{position:sticky;bottom:-16px;background:#062630;margin:14px calc(-1*clamp(14px,4vw,28px)) 0;padding:12px clamp(14px,4vw,28px) 18px;border-radius:0 0 22px 22px}
+#go{width:100%;min-height:52px;border:0;border-radius:26px;background:var(--gold);color:#3a2503;font-size:18px}
