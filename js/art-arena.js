@@ -37,11 +37,12 @@ const AW=960,AH=600,ARENA={
 const arena={k:'',next:'',at:null,c:null};
 const FIRE={oldroot:['#2f8f6a','#7bd38a','#e6ffd0'],turtle:['#2f8fa8','#7fdcff','#eaffff'],king:['#a83fae','#ff9fe0','#fff0ff'],queen:['#5a5ae0','#b8a8ff','#ffffff'],stag:['#d2452e','#ff9a4a','#ffe0a0'],owl:['#d2452e','#ffb45e','#fff0c0']};
 const bowlArt=art2(80,110,40,100,q=>{ink(q,'M-16 6L-9 -50H9L16 6Z',grad(q,-50,6,'#8fa6a8','#3a4a5a'),'#141a28',2.2);ink(q,'M-28 -72Q-24 -44 0 -44Q24 -44 28 -72Z',grad(q,-72,-44,'#b8c8c4','#4a5a68'),'#141a28',2.4);ink(q,'M-32 -72H32V-80H-32Z','#c8d6d0','#141a28',2);ink(q,'M0 -40l6 9-6 9-6-9Z','#ffd98a')});
+const setArena=k=>{if(arena.k===k)return;arena.k=k;arena.c&&(arena.c.width=0);arena.c=tile(AW,AH,q=>{q.translate(AW/2,AH-14);ARENA[k](q)},touch?.8:1)};
 /* 무대 양쪽의 불은 보스의 체력이 줄수록 커져요 */
-function drawArena(n,vis){const x=W/2;if(arena.at!==land){arena.at=land;arena.next=mobs.find(q=>MOBS[q.k].boss)?.k||bossOf(R.d)}const k=arena.next;if(arena.k!==k){arena.k=k;const z=touch?.8:1;arena.c&&(arena.c.width=0);arena.c=tile(AW,AH,q=>{q.translate(AW/2,AH-14);ARENA[k](q)},z)}
+function drawArena(n,vis){const x=W/2;if(arena.at!==land){arena.at=land;arena.next=mobs.find(q=>MOBS[q.k].boss)?.k||bossOf(R.d)}const k=arena.next;setArena(k);
   if(vis(x,AW/2)){let y=-1e9;for(const d of[-200,0,200])y=Math.max(y,ground(x+d));const z=.76;g.globalAlpha=.88;g.drawImage(arena.c,x-AW/2*z,y+6-(AH-14)*z,AW*z,AH*z);g.globalAlpha=1;
     /* 발판은 늘 무대 앞에: 가려진 것만 한 번 더 그려요 */
-    plats.forEach((p,i)=>{if(Math.abs(p.x-x)>AW/2*z+p.w/2+40||!vis(p.x,p.w))return;const s=Math.sin(p.sq*Math.PI)*.22*(p.k==='m');g.save();g.translate(p.x,p.y+(p.k==='m'?-2:0));g.scale(1+s*.5,1-s);g.drawImage(platArt[i],-p.w/2-40,-40,p.w+80,150);g.restore()})}
+    plats.forEach((p,i)=>{if(Math.abs(p.x-x)>AW/2*z+p.w/2+40||!vis(p.x,p.w))return;const s=Math.sin(p.sq*Math.PI)*.22*(p.k==='m');g.save();g.translate(p.x,p.y+(p.k==='m'?-2:0));g.scale(1+s*.5,1-s);g.drawImage(platAt(i),-p.w/2-40,-40,p.w+80,150);g.restore()})}
   const B=mobs.filter(q=>MOBS[q.k].boss&&!q.dead),p=B.length?1-Math.min(...B.map(q=>clamp(mobHp(q)/q.max,0,1))):0;
   for(const s of[-1,1])for(const d of[270,560]){const X=x+s*d;if(!vis(X,120))continue;const Y=ground(X)+4,on=!R.clear;g.save();g.translate(X,Y);put2(bowlArt);if(on){shine(g,FIRE[k][1],0,-100,70+60*p,.75);flames([[-13,-80],[13,-80],[0,-79]],n+d,20+34*p,0,FIRE[k])}g.restore()}}
 /* 같은 지역이라도 방마다 빛이 조금씩 달라요: 둘째 방은 따뜻한 햇무리, 셋째 방은 낮게 깔린 안개 */

@@ -51,12 +51,14 @@ const paintPlat=(p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rn
   return dye(c,land.zone)};
 /* 맵이 바뀔 때 땅과 발판을 다시 그려요. 큰 나무 숲은 늘 같으니 그려 둔 것을 다시 써요 */
 let campArt=null;
+const chunkAt=i=>chunks[i]??=paintChunk(i),platAt=i=>platArt[i]??=paintPlat(plats[i],i);
 function paintLand(){
   zoneForest(land.zone);
-  if(campArt&&chunks[0]!==campArt[0][0])for(const c of[...chunks,...platArt])c.width=0; // 지난 방의 그림은 메모리를 바로 비워요. 휴대폰 브라우저는 늦게 치워요
+  if(campArt&&chunks[0]!==campArt[0][0])for(const c of[...chunks,...platArt])if(c)c.width=0; // 지난 방의 그림은 메모리를 바로 비워요. 휴대폰 브라우저는 늦게 치워요
   if(land.camp&&campArt){chunks.splice(0,9,...campArt[0]);platArt.splice(0,99,...campArt[1]);return}
-  chunks.splice(0,9,...Array.from({length:Math.ceil(W/CH)},(_,i)=>paintChunk(i)));platArt.splice(0,99,...plats.map(paintPlat));
-  if(land.camp)campArt=[[...chunks],[...platArt]];
+  /* 싸우는 방은 자리만 비워 두고, 화면에 보이는 것부터 그려요. 나머지는 js/warm.js가 한 장에 하나씩 채워요 */
+  chunks.splice(0,9,...Array(Math.ceil(W/CH)).fill(null));platArt.splice(0,99,...plats.map(()=>null));if(!land.camp)return;
+  chunks.forEach((_,i)=>chunkAt(i));plats.forEach((_,i)=>platAt(i));campArt=[[...chunks],[...platArt]];
 }
 paintLand();
 

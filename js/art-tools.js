@@ -124,6 +124,8 @@ const SKY=(()=>{const c=mk(8,512),g=c.getContext('2d'),d=g.createLinearGradient(
   [[0,'#0c3454'],[.35,'#167483'],[.68,'#80d7be'],[.82,'#d3f7dc'],[1,'#7accbd']].forEach(([s,k])=>d.addColorStop(s,k));g.fillStyle=d;g.fillRect(0,0,8,512);return c})();
 /* 기준점이 있는 그림(art2)과 그리기(put2), 위아래로 번지는 색(grad) */
 /* art2의 그림(.c)은 처음 쓸 때 그려요. 만나지 않은 보스와 적의 그림은 메모리를 쓰지 않아요 */
-const art2=(w,h,ax,ay,paint)=>({w,h,ax,ay,get c(){const v=tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7);Object.defineProperty(this,'c',{value:v,writable:true,enumerable:true});return v}});
+/* artWait가 배열이면 그리지 않고 무엇이 필요한지만 적어 둬요 (js/warm.js) */
+let artWait=null;const BLANK=mk(1,1);
+const art2=(w,h,ax,ay,paint)=>({w,h,ax,ay,get c(){if(artWait){artWait.push(()=>this.c);return BLANK}const v=tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7);Object.defineProperty(this,'c',{value:v,writable:true,enumerable:true});return v}});
 const put2=a=>g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h);
 const grad=(q,y0,y1,...L)=>{const d=q.createLinearGradient(0,y0,0,y1);L.forEach((c,i)=>d.addColorStop(i/(L.length-1),c));return d};
