@@ -75,7 +75,9 @@ function turnTick(dt){
     else R.spots.forEach((q,i)=>{if(me.load<0&&!(R.tb>>i&1)&&!carried(i)&&Math.hypot(me.x-q[0],me.y-34-q[1])<LOAD_R){me.load=i;me.acted=1;chime(2,.8);burst(q[0],q[1],'#ffc270',12);pop(me.x,me.y-176,'가운데 등불로!','#ffe2a0',1)}})}}
 function putIn(i){if(R.tb>>i&1)return;R.tb|=1<<i;const x=W/2,y=ground(x)-112,k=R.spots.length-spotsLeft();ring(x,y,120,'#ffc270',.6,7);burst(x,y,'#ffd98a',18);pop(x,y-60,`${k}/${R.spots.length}`,'#ffe98a',1);chime(k%6,.9)}
 const turnNews=()=>R.turn?[R.turn,Math.round(R.tp*1000),Math.round(R.tx),R.tf,R.tb]:undefined;
-function hearTurn(z){if(!Array.isArray(z)||!z.every(Number.isFinite))return;const n=num(z[0],0,9)|0;if(n<R.turn||n>turnsOf().length)return;if(n>R.turn){R.turn=n;setTurn()}
+/* 끊긴 사이 우리만 다음 막으로 갔는데 길잡이는 아직 앞 막이면, 1.5초 지켜본 뒤 길잡이의 막으로 돌아가요. 안 그러면 없는 어둠에 쫓겨요 */
+let turnLow=0;
+function hearTurn(z){const n=Array.isArray(z)&&z.every(Number.isFinite)?num(z[0],0,9)|0:0;if(n<R.turn&&!R.clear){turnLow||=now();if(now()-turnLow<1.5)return;turnLow=0;if(!n){turnOff();return}R.turn=n;setTurn()}else turnLow=0;if(!n||n<R.turn||n>turnsOf().length)return;if(n>R.turn){R.turn=n;setTurn()}
   R.tp=num(z[1],0,1000)/1000;const x=num(z[2],-400,W+400);R.tf=z[3]<0?-1:1;R.tx=Math.abs(x-R.tx)>90?x:lerp(R.tx,x,.25);const b=num(z[4],0,65535)|0;
   if(R.tk==='carry'){for(let i=0;i<R.spots.length;i++)if(b>>i&1)putIn(i)}else{if(R.tk==='bells'&&b>R.tb){R.tl=now();bellRing()}R.tb=b}}
 /* 내가 든 불씨와 내가 넣은 것. 친구 것과 합쳐요 */
