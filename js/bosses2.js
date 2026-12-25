@@ -42,7 +42,7 @@ const sceneWard=m=>B2[m.k]&&!(m.stun>now())&&(m.sig||isScene(m.act?.k))?SCENE_WA
 function ward2(m,e,from){
   if(!B2[m.k])return 1;const k=m.act?.k,w=sceneWard(m);if(w<1)return w;if(m.stun>now())return SOFT;
   if(k==='guardup'&&guarding(m)){if((from-m.x)*m.f>0){if(e&&!((e.pricked||0)>now())){e.pricked=now()+.45;hurt(e,5*m.pow,null,1);pop(m.x+m.f*46,m.y-m.h-10,'가시 방패','#c3dcd6',1)}return 0}wedge(m,3.5);return 1}
-  return HARD}
+  return B2[m.k].hard??HARD}
 /* 체력이 내려가는 동안 한 번씩 일어나는 일. 모두의 화면에서 */
 function boss2Tick(q,t){const B=B2[q.k];if(!B)return;const p=mobHp(q)/q.max,s=SCENE_AT.filter(v=>p<=v).length;
   if(s>(q.stage|0)){q.stage=s;q.sig=B.scene;ring(q.x,q.y-q.h*.5,240,'#ff9477',.8,10);quake=Math.max(quake,.4);if(me.in&&Math.abs(me.x-q.x)<1600){sfx('roar',1.3);title(B.say[0],B.say[1],2600)}}
