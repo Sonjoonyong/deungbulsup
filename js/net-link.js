@@ -1,25 +1,25 @@
 async function viaClaude(){ // 길 1: Claude 링크. 서버 없음
-  NET.kind='claude';NET.msg='연결하는 중이에요';
+  NET.kind='claude';NET.msg='연결 중';
   const room=await claude.use('room');
-  if(!room){NET.msg='이 화면에서는 혼자만 할 수 있어요. 초대받은 계정으로 열면 같이 할 수 있어요.';return}
+  if(!room){NET.msg='이 화면에서는 혼자만 플레이할 수 있습니다. 초대받은 계정으로 열면 함께할 수 있습니다.';return}
   NET.put=()=>room.presence({s:ghost(),v:VER,m:mine()}).catch(()=>{}); // 옛 버전은 s만 읽어서 안내를 봐요
   const who=new Map();
-  const off=()=>{NET.msg='연결할 수 없어서 혼자 하는 중이에요';NET.dead=true;for(const id of[...S.others.keys()])gone(id)};
+  const off=()=>{NET.msg='연결할 수 없어 혼자 플레이 중';NET.dead=true;for(const id of[...S.others.keys()])gone(id)};
   room.onPeers(ch=>{for(const p of ch.left)gone(who.get(p.peer));for(const p of[...ch.joined,...ch.updated])if(!p.sameTab&&p.kind==='viewer'&&p.presence){const q=p.presence;if(q.v!==VER){q.v>VER?newer(q.v):q.s&&oldPal(9000);continue}const u=hear(q.m);if(u)who.set(p.peer,u)}},off);
-  room.onConnection(c=>{NET.msg=c?'':'다시 연결하는 중이에요'},off);
+  room.onConnection(c=>{NET.msg=c?'':'다시 연결 중'},off);
   if(me.in)NET.put();
 }
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
 let tries=0;
 async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장이고, 방장이 나가면 남은 사람이 방장을 이어받아요
-  NET.kind='code';NET.code=code;NET.put=()=>{};NET.drop=null;if(!NET.msg)NET.msg=`방 코드 ${code} · 연결하는 중이에요`;
-  try{await lib()}catch{NET.msg='인터넷에 연결되지 않아 혼자 하는 중이에요';return}
+  NET.kind='code';NET.code=code;NET.put=()=>{};NET.drop=null;if(!NET.msg)NET.msg=`방 코드 ${code} · 연결 중`;
+  try{await lib()}catch{NET.msg='인터넷 연결이 없어 혼자 플레이 중';return}
   const opt=window.PEER_OPTS||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},hostId=roomOf(VER)+'-'+code;let over=false;
   const again=()=>{if(over)return;over=true;NET.put=()=>{};NET.drop=null;NET.peer?.destroy(); // 다시 잇는 동안 친구는 그대로 두고, 8초 넘게 소식이 없을 때만 나간 것으로 봐요
-    NET.msg=tries>=3?'친구와 연결이 안 돼요. 한 명이 와이파이와 데이터를 바꿔서 다시 열어 보세요':`방 코드 ${code} · 다시 연결하는 중이에요`;setTimeout(()=>viaCode(code),tries>=3?45000:tries?900+Math.random()*1600:250+Math.random()*700)};
+    NET.msg=tries>=3?'친구와 연결할 수 없습니다. 한 명이 와이파이와 데이터를 바꿔 다시 접속해 보세요':`방 코드 ${code} · 다시 연결 중`;setTimeout(()=>viaCode(code),tries>=3?45000:tries?900+Math.random()*1600:250+Math.random()*700)};
   NET.again=again;const host=NET.peer=new Peer(hostId,opt);
   host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map(),seen=new Map();tries=0;NET.role='host';knock(code,host);
-    NET.msg=`방 코드 ${code} · 친구를 기다리는 중이에요`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
+    NET.msg=`방 코드 ${code} · 친구를 기다리는 중`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     host.on('connection',c=>{if(c.metadata?.nv){newer(c.metadata.nv);return} // 새 버전이 알려 주러 왔어요. 자리는 안 차지해요
       if(conns.size>=5){c.on('open',()=>c.close());return}
       c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(d?.p){seen.set(c.peer,performance.now());const u=d.p.u;if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요

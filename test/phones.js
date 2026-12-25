@@ -20,7 +20,7 @@ const SCREENS=[
  ['room-title',async p=>{await p.evaluate(room(3,'hunt'));await p.waitForTimeout(900)}],
  ['fight',async p=>{await p.waitForTimeout(4000);await p.evaluate(()=>{me.ult=100;me.cd=[0,now()+7,0];me.x=700})}],
  ['big',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');document.body.classList.add('big')})},async p=>p.evaluate(()=>document.body.classList.remove('big'))],
- ['toast',async p=>{await p.evaluate(()=>toast('길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요'));await p.waitForTimeout(300)}],
+ ['toast',async p=>{await p.evaluate(()=>toast('길이 열렸습니다! 오른쪽에서 다음 방을 선택하세요'));await p.waitForTimeout(300)}],
  ['twin',async p=>{await p.evaluate(room(7,'twin'));await p.waitForTimeout(3200)}],
  ['walk',async p=>{await p.evaluate(room(6,'walk'));await p.waitForTimeout(3300);await p.evaluate(()=>{me.x=R.wx+60;me.y=ground(me.x)});await p.waitForTimeout(500)}],
  ['walk-far',async p=>{await p.evaluate(()=>{me.x=2300;me.y=ground(me.x)});await p.waitForTimeout(700)}],
@@ -30,10 +30,11 @@ const SCREENS=[
  ['spring',async p=>{await p.evaluate(room(6,'spring',"me.vr={1:0,2:0};me.picks=0;me.offer=null;$('bless').hidden=true;"));await p.waitForTimeout(3300);await p.evaluate(()=>{me.x=W/2-150;me.y=ground(me.x)});await p.waitForTimeout(700)}],
  ['gates',async p=>{await p.evaluate(()=>{R.d=5;goRoom('hunt');me.inv=1e9;me.vr={1:0,2:0}});await p.waitForTimeout(2600);await p.evaluate(()=>{me.picks=0;win(now(),1)});await p.waitForTimeout(400);await p.evaluate(()=>{R.paid=1;me.picks=0;me.offer=null;$('bless').hidden=true;me.x=(R.gates[0]?.x||W-300)-90;me.y=ground(me.x)});await p.waitForTimeout(900)}],
  ['enter-boss',async p=>{await p.evaluate(room(8,'boss'));await p.waitForTimeout(1200)}],
- ['boss',async p=>{await p.evaluate(room(64,'boss'));await p.waitForTimeout(3600);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on');toast('서늘한 정예: 곁에 가면 걸음이 느려져요. 멀리서 싸우거나 기절시켜요')});await p.waitForTimeout(250)}],
+ ['boss',async p=>{await p.evaluate(room(64,'boss'));await p.waitForTimeout(3600);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on');toast('지키는 정예: 주변 적이 받는 피해 50% 감소')});await p.waitForTimeout(250)}],
  ['grit',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');for(const q of mobs)if(MOBS[q.k].boss){q.grit=gritMax(q)*.6;q.gritAt=now()+9}});await p.waitForTimeout(300)}],
  ['broken',async p=>{await p.evaluate(()=>{for(const q of mobs)if(MOBS[q.k].boss)crumble(q,GRIT.down)});await p.waitForTimeout(400)}],
  ['bless',async p=>{await p.evaluate(()=>{R.d=2;goRoom('hunt');me.inv=1e9;me.hp=maxHp(me);me.r='hunter';me.bl={burn:2,ember:0};delete me.bl.ember;save.n.run=3;R.clear=1;R.paid=1;me.vr={1:0,2:0};me.picks=2;const L=Object.keys(BLESS).filter(k=>!BLESS[k].j||BLESS[k].j===me.r).sort((a,b)=>linkText(b,1).length-linkText(a,1).length);me.offer=['burn',L[0],L[1]];R.k='hunt';askBless(true)});await p.waitForTimeout(200)}],
+ ['bless5',async p=>{await p.evaluate(()=>{me.bet=null;const B=betNow;for(let i=0;i<200&&!(me.bet&&betOk(me.bet));i++){me.bet=betFor()}for(let i=0;i<400&&!oathNow();i++){me.oath=OATHS[i%OATHS.length]}askBless(true)});await p.waitForTimeout(900)}],
  ['forms',async p=>p.evaluate(()=>showForms(1)),async p=>p.evaluate(()=>{$('bless').hidden=true;me.picks=0;me.offer=null})],
  ['deals',async p=>p.evaluate(()=>{R.k='trade';me.deals=['sack','brew','chat'];showDeals()}),async p=>p.evaluate(()=>{me.deals=null;$('bless').hidden=true;R.k='hunt'})],
  ['down',async p=>{await p.evaluate(()=>{me.inv=0;me.down=12;me.hp=0});await p.waitForTimeout(300)}],
@@ -54,7 +55,7 @@ const audit=ins=>{
  /* 서로 닿으면 안 되는 덩어리들 */
  if(!cover){const G=['#party','#who','#says','#goal','#boss','#bossH','#tip','#toast','#zone b','#zone span','#me','#a0','#a1','#a2','#a4','#pJ','#cards','#blessN','#ring'].map(s=>document.querySelector(s)).filter(e=>e&&vis(e)&&e.getBoundingClientRect().width).map(e=>{let r=e.getBoundingClientRect();if(e.textContent.trim()&&!e.matches('button,#cards,#me,#boss,#party,#who,#says')){const q=document.createRange();q.selectNodeContents(e);r=q.getBoundingClientRect()}return[e,r]});
   const okPair=(a,b)=>a.contains(b)||b.contains(a);for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const[a,p]=G[i],[b,q]=G[j],w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>2&&h>2&&!okPair(a,b)){const both=[a.id||a.tagName,b.id||b.tagName];if(both.includes('cards')&&both.some(k=>/^(a\d|pJ|ring|me)$/.test(k)))continue;bad.push(['겹침',both.join(' + '),`${w|0}x${h|0}`])}}
-  for(const[e,r]of G)if(r.left<ins[3]-.5||r.right>W-ins[1]+.5||r.top<ins[0]-.5||r.bottom>H+.5)bad.push(['가장자리에 가림',name(e),[r.left,r.top,W-r.right,H-r.bottom].map(v=>v|0).join()])}
+  for(const[e,r]of G)if(!scr(e)&&(r.left<ins[3]-.5||r.right>W-ins[1]+.5||r.top<ins[0]-.5||r.bottom>H+.5))bad.push(['가장자리에 가림',name(e),[r.left,r.top,W-r.right,H-r.bottom].map(v=>v|0).join()])}
  else{const box=cover.querySelector('.box,#sheet,#card');if(box&&box.scrollHeight>box.clientHeight+2)bad.push(['밀어서 봐야 함',name(box).slice(0,12),`${box.clientHeight}/${box.scrollHeight}`])}
  return bad};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});let total=0;

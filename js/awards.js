@@ -16,34 +16,34 @@ function awardAdd(k,n=1){crumbs[k]=(crumbs[k]||0)+n;const v=Math.floor(crumbs[k]
    s=무엇으로 정하는지, min=이만큼은 해야 받아요, per=방 하나에 보통 이만큼(혼자일 때 견줄 값), w=얼마나 주고 싶은지
    head=꼭 1등에게 주고 맨 뒤에 발표하는 상, joke=놀리는 상이라 1등만 받아요, act=받는 사람이 하는 몸짓 */
 const AWARDS={
-  help:{n:'구조대장',s:'aHelp',min:1,per:.1,head:3,act:'help',d:v=>`쓰러진 친구를 ${v}번 일으켰어요`,c:'곁에 있으면 마음 놓고 쓰러져도 돼요'},
-  quiz:{n:'퀴즈왕',s:'aQuiz',min:1,per:.05,head:2,act:'think',d:v=>`퀴즈를 ${v}개 맞혔어요`,c:'모르는 게 없는 숲의 척척박사예요'},
-  downs:{n:'땅바닥 단골',s:'downs',min:2,per:.15,head:1,joke:1,act:'lie',d:v=>`이번 판에 ${v}번 누웠어요`,c:'숲 바닥이 제일 편했나 봐요'},
-  dmg:{n:'어둠 청소부',s:'dmg',min:500,per:12000,w:1,act:'hit',d:v=>`적에게 피해를 ${v}만큼 줬어요`,c:'지나간 자리가 제일 깨끗했어요'},
-  boss:{n:'보스가 기억할 얼굴',s:'aBoss',min:500,per:3300,w:1,act:'ult',d:v=>`보스에게만 피해를 ${v}만큼 줬어요`,c:'다음에 만나면 먼저 인사할 거예요'},
-  kills:{n:'숲의 해결사',s:'kills',min:20,per:37,w:.5,act:'hit',d:v=>`적 ${v}마리를 상대했어요`,c:'적들이 이름을 다 외웠어요'},
-  heal:{n:'밥 잘 먹는 상',s:'heal',min:200,per:210,w:1.2,joke:1,act:'eat',d:v=>`체력을 ${v}만큼 받아먹었어요`,c:'주는 대로 잘 먹어서 예뻐요'},
-  just:{n:'종이 한 장 차이',s:'just',min:3,per:2,w:1.2,act:'roll',d:v=>`공격을 ${v}번 딱 맞게 피했어요`,c:'스친 건 옷깃뿐이에요'},
-  rolls:{n:'데굴데굴상',s:'rolls',min:15,per:5,w:1.2,act:'roll',d:v=>`이번 판에 ${v}번 굴렀어요`,c:'걷는 것보다 구르는 게 빨라요'},
-  links:{n:'찰떡궁합상',s:'links',min:5,per:8,w:.8,act:'cheer',d:v=>`친구의 기술을 ${v}번 이어 터뜨렸어요`,c:'눈빛만 봐도 통하는 사이예요'},
-  walk:{n:'숲 한 바퀴상',s:'aWalk',min:1000,per:320,w:.6,act:'walk',d:v=>`이번 판에 ${v}걸음을 걸었어요`,c:'내일 다리가 조금 아플 거예요'},
-  jump:{n:'메뚜기상',s:'aJump',min:60,per:5,w:1.1,act:'hop',d:v=>`이번 판에 ${v}번 뛰었어요`,c:'발바닥이 땅을 그리워해요'},
-  last:{n:'최후의 한 사람',s:'aLast',min:5,per:.1,w:2,act:'last',d:v=>`모두 쓰러진 사이 혼자 ${v}초를 버텼어요`,c:'그 몇 초가 제일 길었을 거예요'},
-  hurt:{n:'맷집왕',s:'aHurt',min:300,per:200,w:1,act:'hurt',d:v=>`피해를 ${v}만큼 받아 냈어요`,c:'때리던 쪽이 먼저 지쳤어요'},
-  lead:{n:'앞장서기상',s:'aLead',min:60,per:6,w:1,act:'walk',d:(v,n)=>`${lasted(n)} 동안 맨 앞에 있었어요`,c:'뒤는 친구들을 믿었어요'},
-  far:{n:'혼자만의 산책상',s:'aFar',min:20,per:.6,w:1.4,joke:1,act:'stroll',d:(v,n)=>`친구들과 떨어져 ${lasted(n)} 동안 다녔어요`,c:'길을 잃은 게 아니라 구경한 거예요'},
-  talk:{n:'수다왕',s:'aTalk',min:5,per:.15,w:1.5,act:'talk',d:v=>`이번 판에 ${v}번 말을 걸었어요`,c:'덕분에 심심할 틈이 없었어요'},
-  ult:{n:'비장의 한 방',s:'aUlt',min:4,per:3,w:.7,act:'ult',d:v=>`궁극기를 ${v}번 터뜨렸어요`,c:'아끼면 뭐 해요, 쓰라고 있는 건데'},
-  care:{n:'숲의 보약',s:'aCare',min:20,per:12,w:1.3,act:'cheer',d:v=>`친구를 돌보는 기술을 ${v}번 썼어요`,c:'모두의 체력이 고마워해요'},
-  wall:{n:'든든한 벽',s:'aWall',min:20,per:16,w:1.3,act:'wall',d:v=>`친구를 지키는 기술을 ${v}번 썼어요`,c:'뒤에 서면 바람도 안 불어요'},
-  close:{n:'구사일생상',s:'aClose',min:2,per:.05,w:1.4,act:'hurt',d:v=>`쓰러지기 직전에 ${v}번 살아났어요`,c:'본인보다 친구들이 더 놀랐어요'},
-  idle:{n:'숲멍상',s:'aIdle',min:40,per:4,w:1.4,joke:1,act:'idle',d:(v,n)=>`싸움 한가운데서 ${lasted(n)} 동안 가만히 있었어요`,c:'나무인 줄 알았어요'},
-  fast:{n:'성격 급한 상',s:'aFast',min:4,per:.13,w:1.1,act:'dash',d:v=>`갈림길에 ${v}번이나 1등으로 왔어요`,c:'다음 방이 많이 궁금했나 봐요'},
-  slow:{n:'느긋한 상',s:'aSlow',min:4,per:.16,w:1.3,joke:1,act:'stroll',d:v=>`갈림길에 ${v}번이나 마지막으로 왔어요`,c:'주인공은 원래 늦게 와요'},
-  miss:{n:'당당한 오답상',s:'aMiss',min:2,per:.05,w:1.5,joke:1,act:'think',d:v=>`퀴즈를 ${v}개 틀렸어요`,c:'틀려도 고개는 숙이지 않았어요'},
-  safe:{n:'오뚝이상',at:v=>v.downs||v.late||v.rooms<8?0:1,w:3,act:'hop',d:()=>'한 번도 쓰러지지 않았어요',c:'넘어지는 법을 아직 못 배웠어요'},
-  late:{n:'깜짝 손님',at:v=>v.late?1:0,w:3,act:'dash',d:()=>'하던 판에 달려와 힘을 보탰어요',c:'늦게 와도 반가운 사람이에요'},
-  pal:{n:'함께 걸은 상',s:'rooms',min:0,act:'cheer',d:v=>`방 ${v}개를 함께 지나왔어요`,c:'끝까지 같이 있어 준 게 제일 커요'}};
+  help:{n:'구조대장',s:'aHelp',min:1,per:.1,head:3,act:'help',d:v=>`친구 부활 ${v}번`,c:'곁에 있으면 마음 놓고 쓰러져도 돼요'},
+  quiz:{n:'퀴즈왕',s:'aQuiz',min:1,per:.05,head:2,act:'think',d:v=>`퀴즈 ${v}개 정답`,c:'모르는 게 없는 숲의 척척박사예요'},
+  downs:{n:'땅바닥 단골',s:'downs',min:2,per:.15,head:1,joke:1,act:'lie',d:v=>`이번 모험에서 ${v}번 쓰러짐`,c:'숲 바닥이 제일 편했나 봐요'},
+  dmg:{n:'어둠 청소부',s:'dmg',min:500,per:12000,w:1,act:'hit',d:v=>`적에게 준 피해 ${v}`,c:'지나간 자리가 제일 깨끗했어요'},
+  boss:{n:'보스가 기억할 얼굴',s:'aBoss',min:500,per:3300,w:1,act:'ult',d:v=>`보스에게 준 피해 ${v}`,c:'다음에 만나면 먼저 인사할 거예요'},
+  kills:{n:'숲의 해결사',s:'kills',min:20,per:37,w:.5,act:'hit',d:v=>`적 ${v}마리 상대`,c:'적들이 이름을 다 외웠어요'},
+  heal:{n:'밥 잘 먹는 상',s:'heal',min:200,per:210,w:1.2,joke:1,act:'eat',d:v=>`받은 회복량 ${v}`,c:'주는 대로 잘 먹어서 예뻐요'},
+  just:{n:'종이 한 장 차이',s:'just',min:3,per:2,w:1.2,act:'roll',d:v=>`저스트 회피 ${v}번 성공`,c:'스친 건 옷깃뿐이에요'},
+  rolls:{n:'데굴데굴상',s:'rolls',min:15,per:5,w:1.2,act:'roll',d:v=>`이번 모험에서 ${v}번 구르기`,c:'걷는 것보다 구르는 게 빨라요'},
+  links:{n:'찰떡궁합상',s:'links',min:5,per:8,w:.8,act:'cheer',d:v=>`친구의 스킬에 ${v}번 연계`,c:'눈빛만 봐도 통하는 사이예요'},
+  walk:{n:'숲 한 바퀴상',s:'aWalk',min:1000,per:320,w:.6,act:'walk',d:v=>`이번 모험에서 ${v}걸음 이동`,c:'내일 다리가 조금 아플 거예요'},
+  jump:{n:'메뚜기상',s:'aJump',min:60,per:5,w:1.1,act:'hop',d:v=>`이번 모험에서 ${v}번 점프`,c:'발바닥이 땅을 그리워해요'},
+  last:{n:'최후의 한 사람',s:'aLast',min:5,per:.1,w:2,act:'last',d:v=>`모두 쓰러진 사이 혼자 ${v}초 생존`,c:'그 몇 초가 제일 길었을 거예요'},
+  hurt:{n:'맷집왕',s:'aHurt',min:300,per:200,w:1,act:'hurt',d:v=>`받아 낸 피해 ${v}`,c:'때리던 쪽이 먼저 지쳤어요'},
+  lead:{n:'앞장서기상',s:'aLead',min:60,per:6,w:1,act:'walk',d:(v,n)=>`${lasted(n)} 동안 맨 앞에서 이동`,c:'뒤는 친구들을 믿었어요'},
+  far:{n:'혼자만의 산책상',s:'aFar',min:20,per:.6,w:1.4,joke:1,act:'stroll',d:(v,n)=>`친구들과 떨어져 ${lasted(n)} 동안 탐험`,c:'길을 잃은 게 아니라 구경한 거예요'},
+  talk:{n:'수다왕',s:'aTalk',min:5,per:.15,w:1.5,act:'talk',d:v=>`이번 모험에서 ${v}번 말 걸기`,c:'덕분에 심심할 틈이 없었어요'},
+  ult:{n:'비장의 한 방',s:'aUlt',min:4,per:3,w:.7,act:'ult',d:v=>`궁극기 ${v}번 사용`,c:'아끼면 뭐 해요, 쓰라고 있는 건데'},
+  care:{n:'숲의 보약',s:'aCare',min:20,per:12,w:1.3,act:'cheer',d:v=>`친구를 돌보는 스킬 ${v}번 사용`,c:'모두의 체력이 고마워해요'},
+  wall:{n:'든든한 벽',s:'aWall',min:20,per:16,w:1.3,act:'wall',d:v=>`친구를 지키는 스킬 ${v}번 사용`,c:'뒤에 서면 바람도 안 불어요'},
+  close:{n:'구사일생상',s:'aClose',min:2,per:.05,w:1.4,act:'hurt',d:v=>`쓰러지기 직전에 ${v}번 생존`,c:'본인보다 친구들이 더 놀랐어요'},
+  idle:{n:'숲멍상',s:'aIdle',min:40,per:4,w:1.4,joke:1,act:'idle',d:(v,n)=>`전투 한가운데서 ${lasted(n)} 동안 가만히 있기`,c:'나무인 줄 알았어요'},
+  fast:{n:'성격 급한 상',s:'aFast',min:4,per:.13,w:1.1,act:'dash',d:v=>`갈림길에 ${v}번 1등으로 도착`,c:'다음 방이 많이 궁금했나 봐요'},
+  slow:{n:'느긋한 상',s:'aSlow',min:4,per:.16,w:1.3,joke:1,act:'stroll',d:v=>`갈림길에 ${v}번 마지막으로 도착`,c:'주인공은 원래 늦게 와요'},
+  miss:{n:'당당한 오답상',s:'aMiss',min:2,per:.05,w:1.5,joke:1,act:'think',d:v=>`퀴즈 ${v}개 오답`,c:'틀려도 고개는 숙이지 않았어요'},
+  safe:{n:'오뚝이상',at:v=>v.downs||v.late||v.rooms<8?0:1,w:3,act:'hop',d:()=>'한 번도 쓰러지지 않음',c:'넘어지는 법을 아직 못 배웠어요'},
+  late:{n:'깜짝 손님',at:v=>v.late?1:0,w:3,act:'dash',d:()=>'진행 중인 모험에 달려와 합류',c:'늦게 와도 반가운 사람이에요'},
+  pal:{n:'함께 걸은 상',s:'rooms',min:0,act:'cheer',d:v=>`방 ${v}개를 함께 통과`,c:'끝까지 같이 있어 준 게 제일 커요'}};
 const saidOf=([,k,v])=>AWARDS[k].d(v.toLocaleString('ko-KR'),v);
 function lasted(s){return s>=90?`${Math.round(s/60)}분`:`${s}초`}
 
@@ -156,12 +156,12 @@ function galaWords(){
   const last=q.res&&q.step===galaLast(),A=q.res&&q.step>0&&!last?q.res.L[q.step-1]:null,open=!!A&&t>GALA_OPEN+.25,key=[q.step,open,!!q.res].join();if(q.said===key)return;q.said=key;
   const[a,b]=$('galaT').children,[c,d,e]=$('galaW').children,box=$('galaL'),put=(s,s2)=>{a.textContent=s;b.textContent=s2},low=(s1,s2,s3,col)=>{c.textContent=s1;c.style.color=col||'';d.textContent=s2;e.textContent=s3};
   $('gala').classList.toggle('all',!!last);box.replaceChildren();
-  if(!q.res){put('큰 나무 앞에서','시상식을 준비하고 있어요');low('','','');return}
+  if(!q.res){put('큰 나무 앞에서','시상식을 준비하고 있습니다');low('','','');return}
   if(A){const w=q.res.who[A[0]],z=AWARDS[A[1]];put(`시상식 ${q.step}/${q.res.L.length}`,z.n);if(open)low(w.name,saidOf(A),[TAG[A[3]],z.c].filter(Boolean).join(' · '),tint(w.c));else low('누구일까요?','','')}
-  else if(last){put(q.end===2?'오늘의 등불지기들':'이번엔 여기까지',q.end===2?'다 함께 숲을 밝혔어요':'그래도 상은 받고 가요');low('','','');
+  else if(last){put(q.end===2?'오늘의 등불지기들':'이번엔 여기까지',q.end===2?'다 함께 숲을 밝혔습니다':'그래도 상은 받고 가세요');low('','','');
     box.style.setProperty('--n',q.res.who.length);box.append(...q.res.who.map((w,i)=>{const e=el('div'),L=q.res.L.filter(z=>z[0]===i);const m=el('b',w.name);m.style.color=tint(w.c);e.append(m,...L.map(z=>el('span',AWARDS[z[1]].n)));return e}))}
-  else{put('큰 나무 앞에서','이번 판의 시상식');low('','저마다 하나씩은 꼭 받아요','')}
+  else{put('큰 나무 앞에서','이번 모험의 시상식');low('','저마다 하나씩은 꼭 받습니다','')}
   if(!calm&&(A?open:1))(A?$('galaW'):$('galaT')).animate({opacity:[0,1]},{duration:380,fill:'both'})}
 /* 결과 화면의 상 목록 */
-function galaList(){const q=gala.res,box=$('endA');box.replaceChildren(el('h3','이번 판의 상'),...q.L.slice().reverse().map(([i,k,v,r])=>{const e=el('div'),w=el('b',q.who[i].name),z=AWARDS[k];w.style.color=tint(q.who[i].c);e.append(w,el('strong',z.n),el('span',saidOf([i,k,v])+(r?` · ${TAG[r]}`:'')));return e}));box.hidden=false}
+function galaList(){const q=gala.res,box=$('endA');box.replaceChildren(el('h3','이번 모험의 상'),...q.L.slice().reverse().map(([i,k,v,r])=>{const e=el('div'),w=el('b',q.who[i].name),z=AWARDS[k];w.style.color=tint(q.who[i].c);e.append(w,el('strong',z.n),el('span',saidOf([i,k,v])+(r?` · ${TAG[r]}`:'')));return e}));box.hidden=false}
 function awardTick(dt){if(!camp()&&R.k!=='halt'&&!waking)countTick(dt);galaTick()}

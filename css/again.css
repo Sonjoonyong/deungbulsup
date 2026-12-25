@@ -1,0 +1,13 @@
+/* 다 함께 처음부터(js/again.js): 싸우면서 답할 수 있는 작은 띠. 목표 바로 아래에 떠요 */
+#hud #anew{position:absolute;z-index:7;left:50%;top:9.5%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:min(620px,94%);padding:4px 6px 4px 16px;background:#07090de6;border:1px solid var(--line,#c3c79965);color:#ece4cf;font-size:15px;line-height:1.3;pointer-events:none}#hud #anew[hidden]{display:none}
+#anew b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#anew span{flex:none;color:#e2c98e;font-size:14px;padding-right:8px}
+#hud #anew button{flex:none;min-height:44px;min-width:56px;padding:0 12px;background:#241c0ee6;color:#f3dca6;border:1px solid #c9a96a88;border-radius:2px}#hud #anew button[hidden]{display:none}
+#hud:has(#anew:not([hidden])) #toast{top:18.5%}#hud:has(#anew:not([hidden])) #tip{opacity:0}
+/* 휴대폰: 보스가 있으면 붉은 경고 아래로 */
+.flat #hud #anew{top:calc(51px + var(--st));max-width:calc(100% - 350px);padding-left:12px;font-size:14px}.flat #anew span{font-size:13px;padding-right:4px}
+.flat #hud:has(#boss:not([hidden])) #anew{top:calc(114px + var(--st))}
+.flat #hud:has(#anew:not([hidden])):not(:has(#boss:not([hidden]))) #toast{top:calc(108px + var(--st))}
+.slim #hud #anew{max-width:calc(100% - 330px);font-size:13px;gap:5px}.slim #hud #anew button{min-width:46px;padding:0 8px}.slim #anew b{white-space:normal}
+/* 방 이름과 지역 띠가 지나가는 동안은 쉬고, 축복을 고르는 동안은 맨 위로 */
+#hud:has(#trek.on) #anew,.flat #hud:has(#zone.on) #anew{visibility:hidden}
+.flat #hud:has(#bless:not([hidden])) #anew{top:calc(4px + var(--st))}
