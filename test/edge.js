@@ -4,7 +4,7 @@ require('./party')().then(async({b,P,join,all,w,snap})=>{
   const go=(k,d)=>all(new Function(`if(leads()){R.d=${d-1};goRoom('${k}')}`)),brief=L=>L.map(q=>`${q.ep}${q.k}${q.lead?'*':''}`).join(' ');
   for(let i=0;i<4;i++){await join(i);await w(300)}await w(3500);let L=await snap();ok('넷이 한 숲에 모임',L.every(q=>q.oth===3)&&L.filter(q=>q.lead).length===1);
   // 1. 모두 한꺼번에 쓰러지기
-  await go('hunt',3);await w(4000);await all(()=>{tally.dmg=100;me.inv=0;me.sh=0;me.hp=1;hurt(me,999)});await w(4000);L=await snap();const ends=await all(()=>[document.querySelector('#end').hidden,document.querySelector('#crew').children.length,me.down]);
+  await go('hunt',3);await w(4000);await all(()=>{R.fl=0;tally.dmg=100;me.inv=0;me.sh=0;me.hp=1;hurt(me,999)});await w(4000);L=await snap();const ends=await all(()=>[document.querySelector('#end').hidden,document.querySelector('#crew').children.length,me.down]);
   ok('모두 쓰러지면 다 같이 큰 나무로',same(L)&&L[0].k==='camp',brief(L));ok('결과 화면이 모두에게 나옴',ends.every(q=>!q[0]&&q[1]===4&&!q[2]),JSON.stringify(ends));await all(()=>{document.querySelector('#end').hidden=true});
   // 2. 동시에 둘이 나감 (길잡이 포함)
   await go('wave',2);await w(1500);const safe=()=>all(()=>{me.inv=now()+99});await safe();await w(3500);let i=await lead(),j=P.findIndex((p,k)=>p&&k!==i);await Promise.all([P[i].close(),P[j].close()]);P[i]=P[j]=null;await w(6000);L=await snap();ok('길잡이와 한 명이 함께 나가도 이어짐',L.filter(q=>q.lead).length===1&&same(L)&&L.every(q=>q.k==='wave'),brief(L));

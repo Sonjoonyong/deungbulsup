@@ -63,9 +63,10 @@ function showTitle(fade){
     move('forestName',{opacity:[0,1],translate:['0 12px','0 0']},fade?820:260,lag);
     move('play',{opacity:[0,1],translate:['0 10px','0 0']},fade?550:260,lag*2)
   }
-  soundLabels()
+  soundLabels();contButtons()
 }
 function chooseHero(){
+  contButtons();
   clearIntro();opening.hidden=true;$('start').hidden=false;
   $('start').scrollTop=0;
   if(!muted)enableAudio();
