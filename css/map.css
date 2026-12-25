@@ -15,7 +15,5 @@
 #trek.on{opacity:1}
 #trek canvas{display:block}
 .flat #trek{top:calc(4px + var(--st))}
-#hud:has(#trek.on) :is(#goal,#tip){opacity:0}
-.flat #hud:has(#trek.on) #zone{top:calc(60px + var(--st))}
-.flat #hud:has(#trek.on) #toast{top:calc(60px + var(--st))}.flat #hud:has(#trek.on):has(#zone.on) #toast{top:calc(130px + var(--st))}
+#hud:has(#trek.on) #tip{opacity:0}
 #hud:has(#bless:not([hidden])) #trek,#hud.cine #trek{opacity:0}

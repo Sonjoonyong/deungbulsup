@@ -5,14 +5,14 @@
    가진 것은 me.pw={이름:1}, 고른 차례 그대로예요. 몇 개를 더 고를지는 이긴 우두머리 수로 셈해서(pwDue) 늦게 온 사람도 빠지지 않아요.
    길의 피해는 pwN, 회복과 보호막은 pwS로 셈해요. 숫자는 PW에서 바꿔요.
    멀티: 가진 것은 pl(번호 목록), 일어난 일은 px([순번, 종류, ...])로 알려요. 피해는 저마다 자기 화면에서만 줘요. 연습 친구에게는 길이 없어요. */
-const PW={more:.25,soft:.1,hp:12,max:7,
+const PW={more:.25,soft:.1,hp:16,max:7,
   fire:{hold:5,max:5,big:8,n:20,near:120,full:1.5,cool:.3,pool:15,poolS:3},
   ice:{need:6,boss:10,hold:4,s:1.4,rest:7,crack:95,sh:18,spread:3,wind:3,winter:8},
   bolt:{per:9.5,n:40,hops:4,far:330,pal:.25,cool:.5,air:1.4,roll:45,fourth:130},
   rock:{max:80,least:15,k:1.9,r:235,calm:6,sh:24,firm:.75,full:1.5,face:.35,faceCd:4,hold:40,holdCd:30},
   leaf:{s:8,max:3,r:130,heal:4,n:12,link:12,gap:520,dmg:1.18,burst:105,cure:26},
   dark:{s:3,n:18,r:270,pull:340,both:1.3,pop:65,cut:75}};
-/* 큰 축복 하나마다 길의 피해는 25%, 회복과 보호막은 10%씩 세지고(적의 체력도 그만큼 늘어요), 최대 체력이 12 늘어요 */
+/* 큰 축복 하나마다 길의 피해는 25%, 회복과 보호막은 10%씩 세지고(적의 체력도 그만큼 늘어요), 최대 체력이 16 늘어요 */
 const pwGot=()=>Object.keys(me.pw).length,pwK=()=>1+PW.more*Math.max(0,pwGot()-1),pwN=n=>Math.round(n*pwK()),pwS=n=>Math.round(n*(1+PW.soft*Math.max(0,pwGot()-1))),pwHp=()=>me.pw?PW.hp*pwGot():0;
 const PATHS={
   fire:{n:'불의 길',c:'#ffb45e',near:'불꽃',far:'덩굴',say:'심고 터뜨리기',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M12 21c-2-1-2-4 0-6 2 2 2 5 0 6',
@@ -39,7 +39,7 @@ const PATHS={
   rock:{n:'산의 길',c:'#d9c9a0',near:'덩굴',far:'바람',say:'받아서 되갚기',i:'M2 20L9 7l4 6 3-4 6 11zM9 7l1 5 3 1M16 9l-1 4',
     0:['산의 길',()=>`맞거나 막은 피해가 힘으로 쌓여요. 액티브를 쓰면 힘이 터져 주변 적에게 최대 ${pwN(PW.rock.max*PW.rock.k)}의 피해를 줘요. 6초 동안 맞지 않으면 보호막 ${pwS(PW.rock.sh)}을 받아요.`],
     '1a':['버티는 산','힘이 가득 차 있는 동안 받는 피해가 25% 감소해요. 아껴 두고 버텨 보세요.'],
-    '1b':['무너지는 산','힘을 가득 채워서 터뜨리면 피해가 1.5배가 되고, 주변 적을 1초 기절시켜요.'],
+    '1b':['쏟아지는 산','힘을 가득 채워서 터뜨리면 피해가 1.5배가 되고, 주변 적을 1초 기절시켜요.'],
     '2a':['맞서기','적의 공격이 닿기 바로 전에 액티브를 쓰면 피해를 받지 않고 힘이 가득 차요. 4초에 한 번이에요.'],
     '2b':['나누는 산','힘을 터뜨리면 주변 아군이 그 절반만큼 피해를 막는 보호막을 받아요.'],
     z:['꺼지지 않는 산','쓰러질 피해를 받을 때 힘이 40을 넘으면, 힘을 모두 터뜨리고 버텨요. 30초에 한 번이에요.']},
@@ -149,7 +149,7 @@ function strikeBolt(m){const Q=PW.bolt,t=now();me.volt=0;me.voltN=(me.voltN|0)+1
   n=pwN(n);let a=m,x=me.x,y=me.y-40;const hit=new Set,line=z=>{fx.push({k:'bolt',x,y,X:z.x,Y:z.y-z.h/2,d:.3,t0:t});x=z.x;y=z.y-z.h/2;harm(z,n,PWC[2]);hit.add(z)};
   for(let i=0;i<Q.hops;i++){if(a)line(a);else if(pw('bolt1a'))harm(m,n,PWC[2]);const p=[...hit].at(-1);a=alive().filter(z=>!hit.has(z)&&Math.hypot(z.x-p.x,z.y-p.y)<Q.far).sort((u,v)=>Math.abs(u.x-p.x)-Math.abs(v.x-p.x))[0]}
   sfx('link4',.4);tellPath('pop',Math.round(m.x),Math.round(m.y-m.h/2),70,2);
-  if(pw('boltz')&&me.voltN%4===0){const X=m.x;soon(.25,()=>{fx.push({k:'pillar',x:X,d:.5,t0:now()});pwShout('pop',X,ground(X)-40,200,2);pwShout('stun',X,190,8);for(const z of alive())if(Math.abs(z.x-X)<190+z.w)harm(z,pwN(Q.fourth),PWC[2]);sfx('boom',.5)})}}
+  if(pw('boltz')&&me.voltN%4===0){const X=m.x;soon(.25,()=>{fx.push({own:1,k:'pillar',x:X,d:.5,t0:now()});pwShout('pop',X,ground(X)-40,200,2);pwShout('stun',X,190,8);for(const z of alive())if(Math.abs(z.x-X)<190+z.w)harm(z,pwN(Q.fourth),PWC[2]);sfx('boom',.5)})}}
 /* perform: 누가 액티브나 궁극기를 쓸 때, 모두의 화면에서 */
 function pwUse(e,id,own){if(camp()||R.clear||!me.in||!id||id===3)return;const mine=e===me,t=now();
   if(id===4){if(!mine)return;if(pw('icez')){me.winter=t+PW.ice.winter;pwShout('icy',me.x)}
