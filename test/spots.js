@@ -18,7 +18,7 @@ require('./page')(async p=>{let bad=0;const w=ms=>p.waitForTimeout(ms);
   await see('오늘의 숲 문 가까이',['daynear'],()=>{me.x=DAYX+150;me.y=ground(me.x)},1500);
   await see('큰 나무 곁에서는 조용함',[],()=>{me.x=TX;me.y=ground(TX);R.hold=0},900,L=>!L.some(q=>q[0].startsWith('day')));
   await see('오늘의 숲으로 떠남',['daytick','dayleave'],()=>{me.x=DAYX;me.y=ground(DAYX)},4200,L=>!L.some(q=>q[0]==='leave'));
-  await see('오늘 가장 좋은 기록',['dayfresh'],()=>{save.day.d=0;R.d=5;goRoom('camp',1)},4000);
+  await see('오늘 가장 좋은 기록',['dayfresh'],()=>{awardNight=(e,d,then)=>then();save.day.d=0;R.d=5;goRoom('camp',1)},4000);
   await see('기록을 못 넘으면 조용함',[],()=>{$('end').hidden=true;goRoom('day');save.day.s=1e6;R.d=3;setTimeout(()=>goRoom('camp',1),500)},4500,L=>!L.some(q=>q[0]==='dayfresh'));
   await see('큰 나무로 떠남',['leave'],()=>{$('end').hidden=true;me.x=TX;me.y=ground(TX)},4000,L=>!L.some(q=>/^day/.test(q[0])));
   /* 마지막 보스: 예고는 모두 위험한 순간에 끝나야 해요 */
