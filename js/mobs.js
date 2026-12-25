@@ -67,7 +67,7 @@ const DODGE={slam:'옆으로 멀리 비켜요',roots:'뿌리가 다가오면 뛰
   roll:'굴러오면 뛰어넘어요',leap:'떨어질 곳에서 멀어져요',bounce:'쿵쿵 세 번, 멀리 비켜요',burst:'동그라미 사이에 서요',clouds:'안개 밖으로 나가요',ringshot:'불씨 사이로 피해요',sweep:'기둥이 지나간 자리로 가요',call:'작은 적을 불러요'};
 let dodged={},dodgeT=0;try{dodged=JSON.parse(localStorage.dbs_dodge||'{}')||{}}catch{}
 function teach(k){const e=$('bossH');clearTimeout(dodgeT);if(!DODGE[k]||(dodged[k]|0)>=3){e.classList.remove('on');return}dodged[k]=(dodged[k]|0)+1;try{localStorage.dbs_dodge=JSON.stringify(dodged)}catch{}e.textContent=DODGE[k];e.classList.add('on');dodgeT=setTimeout(()=>e.classList.remove('on'),2300)}
-function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(Math.abs(me.x-q.x)<800&&me.in)sfx(k==='call'||k==='nova'||k==='charge'||k==='roll'||k==='eclipse'?'roar':'warn',MOBS[q.k].boss?1.2:.5);if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐요. 달빛 안으로 들어가요!');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
+function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐요. 달빛 안으로 들어가요!');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
 /* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
 function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
 function fall(q,quiet){ // 쓰러짐

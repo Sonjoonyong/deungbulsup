@@ -59,7 +59,7 @@
 | 멀티: 주고받는 내용 / 연결 방법 | `js/net-state.js` / `js/net-link.js` |
 | 조작, 조이스틱, 메뉴 | `js/controls.js` |
 | 인트로와 타이틀, 모험 준비 화면 | `js/opening.js`, `js/start.js` |
-| 소리 / 음악과 효과음 | `js/sound.js` / `js/music.js` |
+| 소리 켜고 끄기와 믹서 / 효과음 / 음악 | `js/sound.js` / `js/sfx.js` / `js/music.js` |
 | 화면 꾸밈 | `css/` |
 
 고친 뒤 확인하는 방법은 [test/README.md](test/README.md)에 있습니다.
