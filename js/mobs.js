@@ -28,8 +28,10 @@ function addMob(id,k,x,el){
   if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=LAST&&R.t>=6)q.max=Math.round(q.max*.6)}q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
-const TRAITS=[null,{n:'재빠른',c:'#7fdcff'},{n:'단단한',c:'#c3dcd6'},{n:'불타는',c:'#ff9477'},{n:'되살아나는',c:'#b9f29a'}];
-const traitOf=q=>q.el?TRAITS[1+(q.id+R.seed)%4]:null,isT=(q,n)=>q.el&&1+(q.id+R.seed)%4===n;
+const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'걸음도 공격도 빨라요'},{n:'단단한',c:'#c3dcd6',d:'피해를 35% 덜 받아요'},{n:'불타는',c:'#ff9477',d:'가까이 있으면 뜨거워요'},{n:'되살아나는',c:'#b9f29a',d:'한 번 다시 일어나요'},
+  {n:'지키는',c:'#9fc2ff',d:'곁의 적은 피해를 절반만 받아요'},{n:'갈라지는',c:'#ffb7c5',d:'쓰러지면 작은 둘로 나뉘어요'},{n:'터지는',c:'#ffa04a',d:'쓰러진 자리에서 물러나요'},{n:'서늘한',c:'#bfeaff',d:'가까이 가면 걸음이 느려져요'}];
+const traitNo=q=>1+(q.id+R.seed)%(R.t>0||R.d>4?8:4); // 처음에는 쉬운 넷만 나와요
+const traitOf=q=>q.el?TRAITS[traitNo(q)]:null,isT=(q,n)=>q.el&&traitNo(q)===n;
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
   mobs.length=0;R.fire=0;R.flies=R.k==='glow'?fliesFor():[];if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'||R.k==='twin'){if(R.k==='twin')R.lit=twinX().map(()=>0);if(R.k==='guard')R.lamp=R.lampMax=100+30*more();return}
   if(R.k==='boss'){addMob(1,bossOf(R.d),W*.64);if(R.d>=LAST&&R.t>=6)addMob(2,BOSSES[2].find(k=>k!==bossOf(R.d)),W*.82);return}
@@ -73,7 +75,7 @@ function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,
 function fall(q,quiet){ // 쓰러짐
   if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][zoneOf(R.d)];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
-  if(quiet)return;leaveCoal(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
+  if(quiet)return;leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
   if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
@@ -82,6 +84,8 @@ function fall(q,quiet){ // 쓰러짐
 function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
 
 /* ===== 매 순간 ===== */
+/* 체력이 절반 아래인 보스는 두 공격을 이어서 쓰고, 그 뒤에는 오래 숨을 골라요 */
+const COMBO={oldroot:['slam','roots'],queen:['swoop','pillar'],stag:['charge','spikes'],turtle:['leap','burst'],king:['bounce','clouds'],owl:['swoop','sweep']};
 function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇을 할지
   if(q.k==='goldy'){flee(q,t,dt);return}
   const m=MOBS[q.k];let F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(F.length>1||!m.boss)F=F.filter(e=>!((e.hide||0)>t));if(!F.length){q.vx=0;return}
@@ -94,8 +98,8 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   if(t>q.next&&dist<m.see&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
-    L=L.filter(k=>L.length<2||k!==q.last);const k=L[Math.random()*L.length|0];q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    L=L.filter(k=>L.length<2||k!==q.last);let k=L[Math.random()*L.length|0];const tail=q.then;if(tail){k=tail;q.then=null}q.last=k;
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(tail)q.next+=1.3;else if(m.boss&&p<.5&&COMBO[q.k][0]===k&&Math.random()<.75){q.then=COMBO[q.k][1];q.next=t+ACT[k].d+.2}q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
   let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
   if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
@@ -105,11 +109,12 @@ function mobTick(dt){
   takeFlies();terrainTick();
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
+    if(m.boss&&lead)gritTick(q,t,dt);
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2,'#ff9477')}}
     if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow)}
     if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}
     const stun=t<q.stun,root=t<q.root;
-    if(stun){if(q.act&&!m.boss||q.act)q.act=null;q.vx=0}
+    if(stun){q.act=null;q.vx=0}
     const a=q.act;let free=0;
     if(a){const A=ACT[a.k],p=t-a.t0;free=A.free;if(p<A.w){if(A.prep)A.prep(q,a,p);else q.vx*=.8}else{if(!a.on){a.on=1;A.go?.(q,a)}if(q.dead)continue;A.run?.(q,a,p)}if(p>=A.d){q.act=null;if(q.g)q.vx=0}}
     else if(!stun){if(lead)think(q,t,dt);else if(!m.sp&&q.g)q.vx=0}
@@ -125,10 +130,10 @@ function mobTick(dt){
 const targets=()=>[...(camp()&&!G.dead?[G]:[]),...alive()];
 const topOf=q=>q===G?ground(G.x)-292:q.y-q.h-52;
 const mark=(q,s,c,up)=>pop(q.x+up*46,topOf(q),s,c,1);
-function stun(q,s){if(MOBS[q.k]?.boss)s*=.4;q.stun=Math.max(q.stun,now()+s);q.act=null;if(MOBS[q.k]?.boss)mark(q,'기절','#ffe2a0',-1)}
+function stun(q,s){if(MOBS[q.k]?.boss){wedge(q,s*GRIT.sec,1);return}q.stun=Math.max(q.stun,now()+s);q.act=null}
 const lureOne=(q,e,say=1)=>{q.taunt=[e.u,now()+5];if(say&&MOBS[q.k]?.boss)mark(q,'도발','#ff9477',1)};
 function lure(e,x,r){let n=0;for(const q of targets())if(Math.abs(q.x-x)<r+(q.w||0)){lureOne(q,e,n<2);n++}e.mark=now()+(n?5:1)}
 function stunAll(x,r,s){for(const q of targets())if(Math.abs(q.x-x)<r+(q.w||0)&&(q===G||q.y>ground(q.x)-160))stun(q,s)}
 /* 내 축복이 건 속박은 따로 알려서 모두의 화면에서 멈추게 해요 */
 S.st=[];S.stN=0;
-function bindMob(q,s,own){q.root=now()+(MOBS[q.k].boss?s*.5:s);fx.push({k:'bind',q,d:Math.max(.4,s),t0:now()});if(own){S.st=[...S.st,[++S.stN,q.id,Math.round(s*10)]].slice(-5);me.acted=1}}
+function bindMob(q,s,own){wedge(q,GRIT.bind);q.root=now()+(MOBS[q.k].boss?s*.5:s);fx.push({k:'bind',q,d:Math.max(.4,s),t0:now()});if(own){S.st=[...S.st,[++S.stN,q.id,Math.round(s*10)]].slice(-5);me.acted=1}}

@@ -124,11 +124,11 @@ function drawTells(n){
   for(const q of mobs)if(!q.dead&&q.act&&n-q.act.t0<ACT[q.act.k].w)TELL[q.act.k]?.(q,q.act,clamp((n-q.act.t0)/ACT[q.act.k].w,0,1));
 }
 function labelMobs(n,vis,F){
-  for(const q of mobs){if(q.dead||!vis(q.x,150))continue;const m=MOBS[q.k],y=q.y-q.h-(m.boss?({oldroot:92,stag:150,king:104}[q.k]||60):q.k==='guardian'?46:20),hp=mobHp(q),L=[];
+  for(const q of mobs){if(q.dead||!vis(q.x,150))continue;const m=MOBS[q.k],y=q.y-q.h-(m.boss?(q.stun>n?-q.h*.45:{oldroot:92,stag:150,king:104}[q.k]||60):q.k==='guardian'?46:20),hp=mobHp(q),L=[];
     if(!m.boss&&(hp<q.max||q.el||q.act))bar(q.x,y,q.el?92:50,hp/q.max,0,q.el?'#ffd569':'#ff9477');
     if(q.el){g.font=F(14);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=`${traitOf(q).n} ${m.n}`;g.strokeText(s,q.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,q.x,y-8)}
     if(q.act&&n-q.act.t0<ACT[q.act.k].w&&!m.boss){const u=clamp((n-q.act.t0)/.14,0,1),z=26*(1.5-.5*u);g.font=`900 ${fz(z)}px sans-serif`;g.lineWidth=6;g.strokeStyle='#2a0d08';const Y=y-(q.el?fz(14)+16:10);g.strokeText('!',q.x,Y);g.fillStyle='#ffcf5a';g.fillText('!',q.x,Y)}
-    if(q.stun>n)L.push(['기절','#ffe2a0']);else if(q.root>n)L.push(['속박','#b9f29a']);else if(q.taunt?.[1]>n&&q.taunt[0]===uid)L.push(['도발','#ff9477']); // 가장 센 것 하나만
+    if(q.stun>n)L.push([m.boss?'무너짐':'기절','#ffe2a0']);else if(q.root>n)L.push(['속박','#b9f29a']);else if(q.taunt?.[1]>n&&q.taunt[0]===uid)L.push(['도발','#ff9477']); // 가장 센 것 하나만
     if(L.length){g.font=F(12.5);const h=fz(12.5)+7,Y=y-(q.el?fz(14)+14:6)-h,ws=L.map(z=>g.measureText(z[0]).width+14);let X=q.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*4)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(12.5)*.35);X+=ws[i]+4})}}
   if(!camp()&&R.clear||camp())for(const q of R.gates){if(!vis(q.x,170))continue;const y=ground(q.x)-(camp()?226:196),r=ROOMS[q.k],here=me.gate>=0&&R.gates[me.gate]===q;g.lineWidth=5;g.strokeStyle='#04222bdd';g.font=`700 ${fz(20)}px "Gowun Batang",serif`;const s=camp()?'숲으로 출발':r.n;g.strokeText(s,q.x,y);g.fillStyle=here?'#ffd569':'#fff2c4';g.fillText(s,q.x,y);
     if(!camp()){g.font=F(13);g.strokeText(r.d,q.x,y+fz(13)+7);g.fillStyle='#d9fff2';g.fillText(r.d,q.x,y+fz(13)+7)}if(here&&R.hold>0)bar(q.x,y-fz(20)-12,90,R.hold/R.want,0,'#ffd569')}

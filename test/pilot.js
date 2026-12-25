@@ -1,6 +1,6 @@
 module.exports=skill=>{
  /* crew.js용: 어디까지 갔는지 적어 두기 */
- let lastD='',t0=0,over=0,endK=0,keepT={},line='',at=0;window.__note=()=>{if(over)return;const k=R.d+(R.k==='boss'?bossOf(R.d):R.k[0]);if(!camp()){if(k!==lastD){if(!lastD)t0=now();else line+=Math.round(now()-at)+' ';line+=k;at=now();lastD=k}keepT={downs:tally.downs|0,dmg:tally.dmg|0,links:tally.links|0}}else if(lastD&&!over){over=1;endK=R.end;keepT.min=(now()-t0)/60}};
+ let lastD='',t0=0,over=0,endK=0,keepT={},line='',at=0;window.__note=()=>{if(over)return;const k=R.d+(R.k==='boss'?bossOf(R.d):R.k[0]);if(!camp()){if(k!==lastD){if(!lastD)t0=now();else line+=Math.round(now()-at)+' ';line+=k;at=now();lastD=k}keepT={downs:tally.downs|0,dmg:tally.dmg|0,links:tally.links|0,broke:save.n.broke|0}}else if(lastD&&!over){over=1;endK=R.end;keepT.min=(now()-t0)/60}};
  window.__sum=()=>({over,end:endK,last:lastD,line,...keepT});
 window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
