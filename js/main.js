@@ -21,11 +21,11 @@ function tick(ms){
     const q=Math.exp(-13*dt);o.ex*=q;o.ey*=q;if(h.g&&Math.abs(o.ey)<2)o.ey=0;
     o.x=h.x+o.ex;o.y=h.y+o.ey;o.vx=h.vx;o.vy=h.vy;o.f=h.f;o.g=h.g&&Math.abs(o.ey)<9;o.walk+=Math.abs(o.vx)*dt*.052}
   if(NET.kind==='code')for(const[id,o]of S.others)if(performance.now()-o.at>8000){gone(id);NET.drop?.(id)} // 8초 동안 소식이 없으면 나간 것으로 봐요
-  if(me.in){fight(dt);buzzTick()}
+  if(me.in){fight(dt);buzzTick();awardTick(dt)}
   quake=Math.max(0,quake-dt);
   const star=me.in?introBoss():null;if($('bars').classList.contains('on')!==!!star){$('bars').classList.toggle('on',!!star);$('hud').classList.toggle('cine',!!star)}
   const tx=star?star.x:me.in?me.x+leadX(dt):TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
-  if(tale)drawTale(t);else if(me.in){draw(t,dt);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t);
+  if(tale)drawTale(t);else if(gala?.on)drawGala(t);else if(me.in){draw(t,dt);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t);
   share(t);viaRelay(t);
   if(me.in){const n=now(),show=(id,cd,txt)=>{const b=$(id),em=b.querySelector('em');b.style.setProperty('--cd',cd);if(em&&em.textContent!==txt){em.textContent=txt;b.classList.toggle('cool',!!txt)}};
     for(const i of[1,2]){const left=Math.max(0,me.cd[i]-n);show('a'+i,left/infoOf(me.r,i,me.vr[i]).cd,left?String(Math.ceil(left)):'')}
