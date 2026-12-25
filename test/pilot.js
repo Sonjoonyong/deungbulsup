@@ -10,7 +10,8 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
   if(R.clear||R.k==='camp'){const q=R.gates[R.gates.length-1-((R.seed+R.d)%R.gates.length)];if(q)go=q.x}
   else if(R.k==='twin'&&R.lit.some(v=>v<1)&&(()=>{const L=twinX().map((x,i)=>[x,fighters().filter(e=>e!==me&&atLamp(e,x)).length*900+Math.abs(x-me.x),i]).filter(q=>R.lit[q[2]]<1).sort((a,b)=>a[1]-b[1]);window.__lx=L[0][0];return Math.abs(__lx-me.x)>100||!L.length})()){go=__lx;if(alive().some(q=>Math.abs(q.x-me.x)<range+q.w))K.a=1}
   else if(R.k==='glow'&&R.flies.some((q,i)=>!(R.fire>>i&1))&&!alive().some(q=>Math.abs(q.x-me.x)<range*.8)){const q=R.flies.filter((q,i)=>!(R.fire>>i&1)).map(q=>[q[0],flyLow(q)]).sort((a,b)=>Math.abs(a[0]-me.x)-Math.abs(b[0]-me.x)||b[1]-a[1])[0];let X=q[0];if(q[1]<me.y-190){const p=plats.filter(p=>p.y<me.y-20&&p.y>me.y-135&&p.y>q[1]+60).sort((a,b)=>Math.abs(a.x-q[0])-Math.abs(b.x-q[0]))[0];if(p)X=p.x}go=X;if(q[1]<me.y-70&&Math.abs(X-me.x)<120)jump=1;if(q[1]>me.y+10&&Math.random()<.1)K.d=1}
-  else{const lampX=__t.W/2,T=L.sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];
+  else if(R.k==='walk'&&!L.some(q=>Math.abs(q.x-me.x)<range+q.w+90&&Math.abs(q.x-R.wx)<520)){if(Math.abs(R.wx-me.x)>110)go=R.wx+(me.x<R.wx?-60:60)}
+  else{const N=R.k==='nest'&&!L.some(q=>q.k!=='nest'&&Math.abs(q.x-me.x)<150)?L.filter(q=>q.k==='nest'):[],T=(N.length?N:L).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];
    if(T){const s=me.x<T.x?-1:1,want=T.x+s*(range+T.w*.6);go=Math.abs(want-me.x)>24?want:null;if(want<100||want>__t.W-100)go=T.x-s*(range+T.w*.6);if(go===null)me.f=T.x>me.x?1:-1;if(Math.abs(T.x-me.x)<range+T.w+70){K.a=1;if(go!==null&&Math.sign(go-me.x)!==Math.sign(T.x-me.x)&&Math.random()<.5){go=null;me.f=T.x>me.x?1:-1}
      if(Math.random()<.1){const hurtA=me.hp/__t.maxHp(me)<.75;if(JOBS[me.r].t!=='healer'||hurtA||me.r==='bard')cast(me,1+(Math.random()*2|0));if((me.ult||0)>=100)cast(me,4)}}}
    if(T&&T.y<me.y-90&&T.k==='bat'&&range<100){}
