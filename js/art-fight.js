@@ -252,7 +252,7 @@ function drawCrack(s,p,a,t){
   if(heavy&&!calm)for(let i=0;i<8;i++){const u=i/7*2-1,q=p*s.d*1.5,x=s.x+u*s.r*(.3+q*1.05),Y=s.y-(210+i*37%90)*q+430*q*q;if(Y<y(x)){g.save();g.translate(x,Y);g.rotate(q*9+i);ink(g,'M-6 3L-3 -5 5 -4 7 3 0 6Z',C[1],C[2],1.4);g.restore()}}}
 /* 층: 0=인물 뒤(달, 세계수), 1=빛 효과, 2=글자 */
 const LAYER={moon:0,tree:0,crack:0,title:2};
-function drawFx(t,layer){g.lineCap='round';if(layer===1)drawBlows(t);for(let i=fx.length;i--;){const s=fx[i],p=(t-s.t0)/s.d;if(p>=1){fx.splice(i,1);continue}if((LAYER[s.k]??1)!==layer)continue;const o=1-(1-p)**3,a=1-p;g.save();g.globalAlpha=a;
+function drawFx(t,layer){g.lineCap='round';for(let i=fx.length;i--;){const s=fx[i],p=(t-s.t0)/s.d;if(p>=1){fx.splice(i,1);continue}if((LAYER[s.k]??1)!==layer)continue;const o=1-(1-p)**3,a=1-p;g.save();g.globalAlpha=a;
   if(s.k==='ring'){
     // 땅을 친 것은 땅에 붙어 퍼지고, 몸에서 나온 것은 둥글게 퍼진다.
     const R=s.r*o,low=s.r>110&&Math.abs(ground(s.x)-s.y)<26,ky=low?.13:.62,Y=low?ground(s.x)+1:s.y,W0=s.w*a*.61+1;
@@ -303,24 +303,8 @@ function drawFx(t,layer){g.lineCap='round';if(layer===1)drawBlows(t);for(let i=f
     }
   }
   if(s.k==='crack'){g.globalAlpha=1;drawCrack(s,p,a,t)}
-  if(s.k==='trail'){
-    if(t-s.t0<.24)s.X=s.e.x;
-    const L=s.X-s.x;
-    g.globalCompositeOperation='source-over';g.translate(s.x,s.y-36);g.scale(L<0?-1:1,1);
-    g.drawImage(streak('#b89bff'),0,-19,Math.abs(L)+5,38);
-    if(!calm)for(let k=1;k<=3;k++){
-      const x=Math.abs(L)*k/4;
-      g.globalAlpha=a*.32;oval(g,x,-12,17,18,'#b5a4ff');
-      ink(g,'M'+(x-14)+' -12l-22 39 55 -2 -4 -31Z','#a386ee');
-      g.globalAlpha=a;glint(g,x+8,-11,9)
-    }
-  }
-  if(s.k==='charge'){
-    g.translate(s.e.x+s.f*26,s.e.y-38);g.globalAlpha=.36+.62*p;
-    g.rotate(calm?0:p*2);const R=42*(1-p)+6;
-    g.drawImage(sigilArt,-R,-R,R*2,R*2);glint(g,0,0,8+23*p);
-    for(let i=0;i<6;i++){g.rotate(TAU/6);g.drawImage(streak('#ffe19e'),R,-2,28*a+2,4)}
-  }
+  if(s.k==='trail')drawDash(s,p,a,t);
+  if(s.k==='charge')drawCharge(s,p,t);
   if(s.k==='vine'){const x=s.e.x,y=s.e.y-46,X=s.z.x,Y=s.z.y-40,mx=(x+X)/2,my=Math.min(y,Y)-60;g.strokeStyle='#9cf0c4';g.lineWidth=5*a+1;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(mx,my,X,Y);g.stroke();for(let k=0;k<7;k++){const u=clamp(o*1.1-k*.03,0,1),z=1-u,q=k*.9+t*4;rock(g,z*z*x+2*z*u*mx+u*u*X+Math.cos(q)*24*p,z*z*y+2*z*u*my+u*u*Y+Math.sin(q)*24*p,7,3.4,q,'#b9f29a')}}
   if(s.k==='notes'&&s.d>1.5&&s.c==='#ffd569'){
     g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,p*5,a*2)*.79;
@@ -342,10 +326,7 @@ function drawBed(q,n,a,on){const t=calm?0:n;g.save();g.globalAlpha=.5*a;g.global
   if(!calm)for(let i=0;i<7;i++){const u=(n*.32+i/7)%1;g.globalAlpha=Math.sin(u*Math.PI)*.9*a;const r=7;g.drawImage(petal[['#ffb09a','#fff2c4','#e3c8ff'][i%3]],q.x+Math.sin(i*2.6+u*3)*120-r,q.y-14-u*92-r,r*2,r*2)}g.restore()}
 function drawAura(e,t){sawHeal(e,t); // 보호막, 돌갑옷, 응원, 도발 표시
   const y=e.y-38;if(e.sh>0&&e.shT>t){g.fillStyle='rgba(127,220,255,.17)';g.strokeStyle='rgba(197,246,255,.85)';g.lineWidth=2.4;g.beginPath();g.ellipse(e.x,y-4,40,50,0,0,TAU);g.fill();g.stroke();g.save();g.translate(e.x,y-4);g.strokeStyle='#ceffff';g.lineWidth=1;g.beginPath();g.ellipse(0,0,35,45,0,3.58,4.84);g.stroke();glint(g,-21,-37,14);g.restore()}
-  if((e.armor||0)>t)for(let i=0;i<6;i++){
-    const a=(calm?0:t*1.9)+i*TAU/6;
-    g.drawImage(jointArt,e.x+Math.cos(a)*39-11,y+Math.sin(a)*38-11,22,23)
-  }
+  if((e.armor||0)>t)drawArmor(e,t);
   if(cheerOn(e))for(let i=0;i<3;i++){const u=(t*.9+i/3)%1;g.globalAlpha=1-u;path(g,`M${e.x-20+i*20} ${e.y-14-u*70}l-6 8h12Z`,'#ffd569');g.globalAlpha=1}
   if((e.chorus||0)>t)for(let i=0;i<4;i++){const a=t*2.2+i*1.57,x=e.x+Math.cos(a)*42,Y=y-6+Math.sin(a)*14;rock(g,x,Y,5,3.8,-.3,['#ffb09a','#ffe2a0','#b9f29a','#d0acff'][i]);path(g,`M${x+4.5} ${Y-1}V${Y-16}`,null,'#fff2c4',2)}
   if((e.mark||0)>t)path(g,`M${e.x-5} ${e.y-148}h10l-2 17h-6ZM${e.x-3.5} ${e.y-127}h7v6h-7Z`,'#ff9477','#4a1a10',1.5)}

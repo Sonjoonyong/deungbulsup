@@ -37,3 +37,18 @@ function drawBlows(t){
     else{for(let i=0;i<3;i++){const v=clamp(u*1.25-i*.16,0,1);g.strokeStyle=['#ffb27a','#ffe0b8','#ff8f7a'][i];g.globalAlpha=(1-p)*(v>0);g.lineWidth=6-i*1.4;g.beginPath();g.arc(-12,4,14+v*54,-.85,.85);g.stroke()}glint(g,-6,4,24*(1-p))}
     g.restore()}
   g.restore()}
+/* 달그림자의 돌진: 지나온 길에 두건 쓴 그림자가 남고 달빛 칼금이 그어져요 */
+const shadeGhost=art2(110,110,55,100,q=>{ink(q,'M-34 0Q-44 -30 -16 -52Q-22 -78 -10 -92L-2 -78Q8 -82 16 -78L26 -92Q32 -72 26 -54Q34 -30 26 0Q10 6 -4 0Q-20 8 -34 0Z','#7a58d8','#e2d4ff',2.6);ink(q,'M-34 0Q-44 -30 -16 -52Q-46 -44 -52 -22Q-46 -20 -34 0Z','#5a3cb0');oval(q,12,-58,12,11,'#2a1660');for(const x of[8,17])oval(q,x,-58,2.4,3.8,'#ffffff')});
+function drawDash(s,p,a,t){if(t-s.t0<.24)s.X=s.e.x;const L=Math.abs(s.X-s.x),A=1-p*p;g.translate(s.x,s.y);g.scale(s.X<s.x?-1:1,1);g.globalAlpha=A*.85;g.drawImage(streak('#a07cff'),-20,-68,L+36,62);
+  if(!calm)for(let k=0;k<4;k++){g.globalAlpha=clamp(1.15-p*1.5+k*.14,0,1)*(.34+k*.14);g.save();g.translate(L*k/4,2);g.scale(1+p*.12,1);put2(shadeGhost);g.restore()}
+  g.globalAlpha=A;const h=9*(1-p);path(g,`M-16 -34Q${L*.5} ${-38-h} ${L+30} -36Q${L*.5} ${-34+h} -16 -34Z`,'#ffffff');glint(g,L+18,-36,34*(1-p)+6)}
+/* 사냥꾼이 힘을 모으는 순간: 빛이 활로 빨려 들어가며 화살촉이 자라요 */
+function drawCharge(s,p,t){g.translate(s.e.x+s.f*28,s.e.y-38);g.scale(s.f,1);const u=p*p;g.globalAlpha=1;shine(g,'#ffd569',0,0,60+60*p,1);shine(g,'#fff2c4',0,0,26+26*p,1);
+  for(let i=0;i<9;i++){const v=(p*1.7+i*.137)%1,A=i*2.4;g.save();g.rotate(A);g.globalAlpha=Math.sin(v*Math.PI)*.95;g.scale(-1,1);g.drawImage(streak(i%3?'#ffd98a':'#a9ecff'),-(16+112*(1-v)),-5,60*(1-v)+18,14);g.restore()}
+  g.globalAlpha=.35+.65*p;g.strokeStyle='#fff2c4';g.lineWidth=1.5+3*p;const R=58*(1-p)+17;for(let i=0;i<3;i++){const b=(calm?0:t*7)+i*TAU/3;g.beginPath();g.arc(0,0,R,b,b+1.35);g.stroke()}
+  g.save();g.scale(.7+.7*p,.7+.7*p);path(g,'M-34 -5H22V5H-34ZM18 -17L52 0L18 17L28 0Z','#fffbe6','#d79a3c',2.4);g.restore();glint(g,46*p,0,22+30*p)}
+/* 돌갑옷: 돌판이 날아와 붙어서 몸을 감싸고 돌아요 */
+function drawArmor(e,t){const left=e.armor-t,on=calm?1:ease(clamp((4-left)/.32,0,1)),out=clamp(left/.35,0,1),y=e.y-38;g.save();g.translate(e.x,y);
+  g.globalAlpha=.9*on*out;shine(g,'#ffcf8a',0,2,74,.38);g.strokeStyle='#f1dcae';g.lineWidth=2.6;g.beginPath();for(let i=0;i<=6;i++){const a=i*TAU/6+.52;g.lineTo(Math.cos(a)*44,Math.sin(a)*50)}g.fillStyle='#d9b98a24';g.fill();g.stroke();
+  const R=1+(1-on)*1.7;for(let i=0;i<6;i++){const a=(calm?.5:t*1.7)+i*TAU/6,d=Math.sin(a),z=(d>0?1:.66)*(1+.12*d);g.save();g.translate(Math.cos(a)*50*R,d*17*R+(i%2?15:-9));g.rotate((i%2?.2:-.25)+(1-on)*3);g.scale(z,z);g.globalAlpha=(d>0?1:.6)*Math.min(1,on*2)*out;g.drawImage(jointArt,-19,-23,38,46);g.restore()}
+  g.restore()}
