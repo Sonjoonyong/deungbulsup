@@ -2,8 +2,8 @@
    짧게 누르면 크게 두 번 휘두르고 내려찍어요. 누르고 있으면 힘을 모으고, 놓으면 넓게 베어요(모아 베기).
    모으는 동안에는 맞아도 끊기지 않지만 피해는 그대로 받고, 느리게 걷고, 구르지 못해요.
    숫자는 jobs.js의 JOBS.sword(기본 공격 a.c, 모아 베기 a.g)와 여기 HEAVE. 여는 조건은 sword-open.js, 모습은 art-sword.js, 이펙트는 fx-sword.js. */
-/* tap=이보다 짧게 누르면 보통 공격, half·full=모으는 초, keep=가득 찬 뒤 닿는 적이 있을 때 저절로 놓기까지, most=가득 찬 채 버티는 초, slow=모으는 동안의 걸음 */
-const HEAVE={tap:.15,half:.55,full:1.15,keep:.3,most:2.6,slow:.5,queue:.45};
+/* tap=이보다 짧게 누르면 보통 공격, half·full=모으는 초, keep=가득 찬 뒤 닿는 적이 있을 때 저절로 놓기까지, most=가득 찬 채 버티는 초, slow=모으는 동안의 걸음, share=한 번에 여럿을 벨 때 둘째부터의 몫, step=앞의 적에게 내딛는 빠르기 */
+const HEAVE={tap:.15,half:.55,full:1.15,keep:.3,most:2.6,slow:.5,queue:.45,share:.6,step:190};
 const heaveRate=e=>(1+.08*bl(e,'haste')+.15*bl(e,'oBlood'))*((e.brace||0)>now()?2:1);
 /* 모으기 시작과 끝을 알려요. 친구 화면에서도 칼을 들어 올린 채로 보여요 */
 const setHeave=(e,v)=>{e.chg=v?now():0;e.chgFull=0;if(e.sd)e.sd.chg=e.chg};
@@ -11,6 +11,7 @@ function heaveOff(e){if(!e.hv)return;const on=e.hv.on;e.hv=null;if(on)tellEvo(e,
 /* 싸움의 매 순간, K.a를 보고 불려요(foes.js) */
 function swordPress(dt){
   const e=me,t=now(),H=e.hv,free=t>=e.cd[0]&&!(e.dash>0);
+  if((e.lunge||0)>t&&e.g&&!e.on&&!e.down&&!(e.dash>0))e.x=clamp(e.x+e.lungeF*HEAVE.step*dt,30,W-30);
   if(e.down){heaveOff(e);e.tapQ=0;return}
   if(e.tapQ&&free){const ok=t-e.tapQ<HEAVE.queue+.1;e.tapQ=0;if(ok&&!H){cast(e,0);return}}
   if(K.a){
@@ -27,6 +28,12 @@ function heaveGo(e){const u=e.hv.u,k=u>=HEAVE.full?5:u>=HEAVE.half?4:0;e.hv=null
 const swordAim=e=>{const q=foes().filter(q=>(q.x-e.x)*e.f>-90&&Math.abs(q.x-e.x)<520).sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];return Math.round(q?q.x:clamp(e.x+e.f*210,90,W-90))};
 /* 적의 투사체를 지워요. 저마다 자기 화면에서 셈해요 */
 const sweepShots=(x,y,r)=>{for(const s of shots)if(s.foe&&s.k!=='rock'&&s.life>0&&Math.hypot(s.x-x,s.y-y)<r){s.life=0;burst(s.x,s.y,'#ffe2a0',6)}};
+/* 대검은 피해가 커도 적을 멀리 밀지 않아요. 밀려나면 이어지는 다음 칼이 빗나가요 */
+const shove=(e,n)=>e.r==='sword'?Math.min(n,8):n;
+/* 여럿을 한 번에 벨 때: 가장 큰 적(같으면 가까운 적)은 온전히, 나머지는 HEAVE.share만큼만. 한 방이 커서 몰린 적에게 너무 세지지 않게 해요 */
+const hewAll=(e,L,n,big,x)=>L.sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x)).forEach((q,i)=>wound(q,i?n*HEAVE.share:n,e,big,0,x)),
+  hewSwing=(e,n,reach,back,big)=>{const a=e.x-(e.f>0?back:reach),b=e.x+(e.f>0?reach:back),L=foes().filter(q=>q.x+q.w>a&&q.x-q.w<b&&q.y>e.y-110&&q.y-q.h<e.y+12);hewAll(e,L,n,big);return L.length},
+  hewRound=(e,x,y,r,n,big)=>hewAll(e,foes().filter(q=>Math.hypot(q.x-x,(q.y-Math.min(q.h/2,60))-y)<r+q.w*.7),n,big,x);
 const blade=(e,f,kind,o={})=>fx.push({k:'blade',e,f,kind,d:kind>3?.42:kind===3?.36:.3,t0:now(),...o});
 const pose=(e,k)=>{if(e.an)e.an.pose=k};
 /* 파고들며 가르기: 지나온 길의 적을 한 번씩 */
@@ -45,7 +52,7 @@ Object.assign(SAID,{
   heave(e,o,x,y,f,v){if(v===2){e.chgFull=now();fx.push({k:'brim',e,d:.5,t0:now()});if(e===me){chime(4,.6);buzz(10)}}else setHeave(e,v)},
   /* 받아 낸 순간의 되받아 베기 */
   parry(e,o,x,y,f,v){for(const s of fx)if(s.k==='stance'&&s.e===e)s.d=.01;e.an={id:0,s:5,t0:now()-.1,d:.85};blade(e,e.f,7);fx.push({k:'shards',x:x+e.f*30,y:y-44,c:'#ffe2a0',d:.5,t0:now()});shakeAt(x,.28,500);sfx('parry');
-    if(o)strike(true,e,x,y-38,178,e.parryN||84,1);if(v===3){ring(x,y-40,300,'#ffd98a',.6,9);near(x,y,320,a=>{a.cheer=Math.max(a.cheer||0,now()+4);if(a!==e)pop(a.x,a.y-158,'공격력 증가','#ffd569')})}}});
+    if(o)hewRound(e,x,y-38,178,e.parryN||84,1);if(v===3){ring(x,y-40,300,'#ffd98a',.6,9);near(x,y,320,a=>{a.cheer=Math.max(a.cheer||0,now()+4);if(a!==e)pop(a.x,a.y-158,'공격력 증가','#ffd569')})}}});
 SAID_KEYS.push('heave','parry');
 
 /* 하늘에서 내려오는 빛의 검. at초 뒤에 (X, 땅)에 꽂혀요 */
@@ -54,9 +61,10 @@ const swordLand=(e,o,X,r,n,z=1)=>{const Y=ground(clamp(X,0,W));crackAt(X,Y,r*.8,
 const swordBurst=(e,o,X,r,n)=>{const Y=ground(clamp(X,0,W));fx.push({k:'nova2',x:X,y:Y-70,r,c:'#ffd98a',d:.8,t0:now()});shakeAt(X,.45,900);if(Math.abs(me.x-X)<700)sfx('boom',.5);ultHit(o,e,X,Y-60,r,n)};
 ULTS.sword=(e,o,x,y,f,a)=>{const X=clamp(+a||x+f*210,60,W-60);skySword(e,X,.8,1,2.2);after(e,.8,()=>swordLand(e,o,X,225,150));after(e,1.75,()=>swordBurst(e,o,X,260,90))};
 DO.sword=[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('sword',a),end=chainEnd('sword',a),big=a>3,full=a===5;setHeave(e,0);
-    const k=big?(1+.25*bl(e,'tHeavy'))*(1+.25*(o&&e.temper||0)):1;if(big&&o)e.temper=0;
+    const k=(big||end?1+.2*bl(e,'tHeavy'):1)*(big?1+.25*(o&&e.temper||0):1);if(big&&o)e.temper=0;
+    if(o&&e===me&&foes().some(q=>{const d=(q.x-e.x)*f-q.w;return d>46&&d<215&&Math.abs(q.y-e.y)<120})){e.lunge=now()+at;e.lungeF=f} // 멀면 한 걸음 내디디며 베어요
     after(e,at,()=>{blade(e,f,a);if(end||full)bodyCrack(e.x+f*(full?112:92),e.y-4,full?104:64,.45);if(!o)return;
-      const hit=swing(e,n*k,full?176:big?146:end?128:122,full?64:big?44:24,big);landed(e,a,hit);if(e===me&&(end||big))quake=Math.max(quake,full?.26:end?.15:.12)})},
+      const hit=hewSwing(e,n*k,full?184:big?156:end?138:130,full?64:big?44:24,big);landed(e,a,hit);if(e===me&&(end||big))quake=Math.max(quake,full?.26:end?.15:.12)})},
   (e,o,x,y,f,l)=>cleave(e,o,x,y,f,52*(1+.35*num(l,0,3)),num(l,0,3)),
   (e,o)=>parryUp(e,o,84*(1+.3*bl(e,'tParry')),0,JOBS.sword.s[1].cd),
   ()=>{},ULTS.sword];
@@ -64,7 +72,7 @@ DO.sword=[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('sword',a),end=chainEnd('sword',
 /* ----- 기술 변형 ----- */
 const edgeWave=(e,f,o)=>shoot(e,f,{k:'edge',vx:f*760,r:40,life:.72,pierce:1,big:1,t0:now(),x0:e.x,...o});
 const leapSlam=(e,o,x,y,r,n,then,hop=560)=>{pose(e,'slam');plunge(e,o,x,y,{hop,hit:.36,z:.95},(X,Y)=>{const f=e.f;crackAt(X+f*30,Y,r,.7);ring(X+f*30,Y-10,r,'#ffe2a0',.42,8);blade(e,f,3);shakeAt(X,.32,600);const c=slamHit(o,e,X+f*30,Y,r,n,1);slamStun(X+f*30,Y,r,.8);then?.(X,Y,c)})};
-const whirl=(e,o,r,n,times,gap,pullTo,last)=>{pose(e,'spin');if(e.an)e.an.d=times*gap+.3;for(let i=0;i<times;i++)after(e,.1+i*gap,()=>{const L=last&&i===times-1;fx.push({k:'whirl',e,r,i,big:L,d:.4,t0:now()});sweepShots(e.x,e.y-40,r+20);if(pullTo)for(const q of alive())if(Math.abs(q.x-e.x)<r+130+q.w&&Math.abs(q.y-e.y)<170)pull(q,e.x+(q.x<e.x?-1:1)*(q.w+34),.34);if(o)strike(o,e,e.x,e.y-36,r,L?last:n,L);if(L)shakeAt(e.x,.25,500)})};
+const whirl=(e,o,r,n,times,gap,pullTo,last)=>{pose(e,'spin');if(e.an)e.an.d=times*gap+.3;for(let i=0;i<times;i++)after(e,.1+i*gap,()=>{const L=last&&i===times-1;fx.push({k:'whirl',e,r,i,big:L,d:.4,t0:now()});sweepShots(e.x,e.y-40,r+20);if(pullTo)for(const q of alive())if(Math.abs(q.x-e.x)<r+130+q.w&&Math.abs(q.y-e.y)<170)pull(q,e.x+(q.x<e.x?-1:1)*(q.w+34),.34);if(o)hewRound(e,e.x,e.y-36,r,L?last:n,L);if(L)shakeAt(e.x,.25,500)})};
 FORMS.sword=[[
     {n:'날아가는 검기',k:'검기',cd:6,an:.6,link:'tCleave',d:'칼을 크게 휘둘러 앞으로 날아가는 검기를 보냅니다. 지나는 적마다 46의 피해를 줍니다.',i:'M8 3c9 3 11 15 0 18 5-5 5-13 0-18M3 8h4M2 12h6M3 16h4',
       go(e,o,x,y,f,p){pose(e,'wave');after(e,.2,()=>{blade(e,f,1);edgeWave(e,f,{own:o,n:46*p})})}},

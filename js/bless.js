@@ -54,7 +54,7 @@ const BLESS={
   cEcho:{j:'bard',n:'메아리',m:2,d:l=>`음파가 적을 관통하고 사거리가 ${40*l}% 증가합니다.`},
   cBeat:{j:'bard',n:'긴 후렴',m:2,d:l=>`응원가의 지속 시간이 ${3*l}초 증가합니다.`},
   cRing:{j:'bard',n:'부서지는 화음',m:2,d:l=>`위로의 노래가 주변 적에게 ${24*l}의 피해를 줍니다.`},
-  tHeavy:{j:'sword',n:'무거운 칼날',m:2,d:l=>`모아 베기의 피해가 ${25*l}% 증가합니다.`},
+  tHeavy:{j:'sword',n:'무거운 칼날',m:2,d:l=>`내려찍기와 모아 베기의 피해가 ${20*l}% 증가합니다.`},
   tCleave:{j:'sword',n:'길게 가르기',m:2,d:l=>`파고들어 가르기의 거리가 늘어나고 피해가 ${35*l}% 증가합니다.`},
   tParry:{j:'sword',n:'되받는 힘',m:2,d:l=>`되받아 베기의 피해가 ${30*l}% 증가하고, 막아 내면 체력을 ${8*l} 회복합니다.`}};
 for(const k in BLESS)if(BLESS[k].j){BLESS[k].g=JOBS[BLESS[k].j].n;const s=JOBS[BLESS[k].j];BLESS[k].i={gWall:s.s[0].i,gBash:s.a.i,gRoar:s.s[1].i,sAfter:s.s[0].i,sBoil:s.s[1].i,sRage:s.a.i,hTwin:s.a.i,hPierce:s.s[1].i,hRhythm:s.s[0].i,aChain:s.s[0].i,aMoon:s.s[1].i,aDrain:s.a.i,bBloom:s.s[0].i,bSeed:s.a.i,bCare:s.s[1].i,cEcho:s.a.i,cBeat:s.s[1].i,cRing:s.s[0].i,tHeavy:s.a.i,tCleave:s.s[0].i,tParry:s.s[1].i}[k]}
