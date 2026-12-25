@@ -39,7 +39,7 @@ const SETUP=`(({o,skill,pilot})=>{draw=drawTitle=()=>{};warmTick=()=>{};save.n.r
   Object.assign(F,eval(pilot)(skill,window));return F})`;
 async function play({team,n,skill}){
   const stage=require('./stage'),pilot=PILOT(),seed=(+E.SEED||(Math.random()*1e9|0))+n*977,rnd=rngOf(seed),dice=rngOf(seed^0x5bd1e995),net=wires(rngOf(seed+1),+E.LAG||50);
-  const code='function Peer(a,b){return new window.Peer(a,b)}\n;'+gameCode();let now=0,day=0;const found=[],seen=new Set(),log=[],say=(k,x='')=>{if(seen.has(k))return;seen.add(k);found.push(`${k} @${(now/60000).toFixed(1)}분 ${x}`)};
+  const code='function Peer(a,b){return new window.Peer(a,b)}\n;'+gameCode();let now=0,day=0;const found=[],seen=new Set(),log=[],say=(k,x='')=>{if(seen.has(k))return;seen.add(k);const q=`${k} @${(now/60000).toFixed(1)}분 ${x}`;found.push(q);process.send?.({note:`· SEED=${seed} ${q}`})};
   const store=team.map(()=>({})),C=team.map(()=>null),back=team.map(()=>0);let calmAt=0;
   /* 화면 열기. how: new=방 코드로 들어오기, cont=이어하기 버튼 */
   const open=(i,how)=>{const c=C[i]={i,errs:[],cut:0,frozen:0,at:now};net.inside(c,()=>{const w=c.w=stage({code,random:rnd,store:store[i],hash:'#abcde',date:1798200000000+day-now,t0:5000+now+rnd()*4000});w.win.Peer=net.peerFor(c);
@@ -48,10 +48,10 @@ async function play({team,n,skill}){
   /* 화면 닫기. soft=0이면 갑자기 꺼짐 */
   const close=(i,soft)=>{const c=C[i];if(!c)return;if(soft)net.inside(c,()=>c.w.key('','pagehide'));for(const e of c.w.errs)say('오류',(e.stack||String(e)).split('\n').slice(0,3).join(' | '));net.kill(c);C[i]=null};
   for(let i=0;i<team.length;i++){open(i,'new')}
-  const STEP=25,HOURS=+E.HOURS||6,STALL=+E.STALL||400,TO=+E.TO||999;let from=+E.FROM||0,nextC=60000,over=null,cur={ep:-1},rooms=[],off={},wipes=0,maxS={},ends=0,sizes=[],lastSize=0,bless=null;
+  const STEP=+E.STEP||32,HOURS=+E.HOURS||6,STALL=+E.STALL||400,TO=+E.TO||999;let from=+E.FROM||0,nextC=60000,over=null,cur={ep:-1},rooms=[],off={},wipes=0,maxS={},ends=0,sizes=[],lastSize=0,bless=null;
   for(let k=1;now<HOURS*36e5;k++){now+=STEP;net.run(now);
     for(const c of C)if(c&&!c.frozen){const i=c.i;net.inside(c,()=>{if(k%2===i%2)c.F.pilot();c.w.step(STEP)});if(c.w.errs.length)for(const e of c.w.errs.splice(0))say('오류 '+String(e.message||e).slice(0,60),(e.stack||String(e)).split('\n').slice(0,4).join(' | '));if(c.errs.length)for(const e of c.errs.splice(0))say('오류 '+String(e).slice(0,60),e);if(c.w.win.reloaded){close(i,0);open(i,'new');calmAt=now}}
-    if(k%4===0)await null;if(k%40===0)await new Promise(r=>setImmediate(r));
+    if(k%4===0)await null;
     for(let i=0;i<C.length;i++)if(!C[i]&&back[i]&&now>=back[i]){back[i]=0;open(i,dice()<.6?'cont':'new');calmAt=now;log.push(`${(now/60000).toFixed(1)}분 P${i} 돌아옴`)}
     if(k%20)continue;
     const L=C.filter(c=>c&&!c.frozen).map(c=>({c,...c.F.look()}));if(!L.length)continue;for(const c of C)c&&!c.frozen&&c.F.note();
@@ -67,7 +67,7 @@ async function play({team,n,skill}){
       if(L.filter(q=>q.ld).length!==1){off.ld||=now;if(now-off.ld>3500)say('길잡이 수',JSON.stringify(L.map(q=>q.ld)))}else off.ld=0;
       same('보이는 사람 수',q=>q.oth===team.length-1?'다 보임':q.oth);same('방',q=>[q.ep,q.k,q.d,q.seed]);same('깼는지',q=>q.clr);same('막',q=>[q.tn,q.tk]);same('남은 다시 켜기',q=>q.fl);same('적',q=>q.mobs);if(!lead.clr)same('깬 방 수',q=>q.rooms);same('받은 축복 수(고른 것+남은 것)',q=>q.d>0?q.bl+q.picks:0)}
     if(now-lastSize>60000){lastSize=now;const z=L.map(q=>q.c.F.size()).reduce((a,b)=>{for(const k in b)a[k]=Math.max(a[k]||0,b[k]);return a},{});for(const k in z)maxS[k]=Math.max(maxS[k]||0,z[k]);sizes.push({...z,heap:Math.round(process.memoryUsage().heapUsed/1048576)})}
-    if(lead.d>TO){over='TO';break}
+    if(E.LOG&&now%120000===0)process.send?.({note:`  … SEED=${seed} ${now/60000}분 ${lead.d}${lead.k}`});if(lead.d>TO){over='TO';break}
     if(lead.k==='camp'&&lead.end){ends||=now;if(now-ends>4000&&L.every(q=>q.k==='camp')){over=lead.end===2?'이김':'짐';break}}
     /* 들락날락 */
     if(E.CHAOS&&now>nextC&&lead.k!=='camp'){const S=+E.CHAOS;nextC=now+S*(8000+dice()*50000);const live=C.filter(c=>c&&!c.frozen&&!c.cut);if(live.length<2)continue;const v=E.LEAD?lead.c:live[dice()*live.length|0],i=v.i,r=dice(),ms=2000+dice()*(dice()<.3?60000:9000),tell=s=>log.push(`${(now/60000).toFixed(1)}분 ${lead.d}${lead.k} P${i}${v===lead.c?'*':''} ${s} ${(ms/1000).toFixed(0)}초`);calmAt=now+ms;
@@ -85,5 +85,5 @@ else{
   const teams=(process.argv[2]||'guard,stone,hunter,shade,herb,bard').split(/\s+/).map(s=>s.split(',')),N=+(process.argv[3]||4),skill=+(process.argv[4]||.7),jobs=[];for(let n=0;n<N;n++)for(const team of teams)jobs.push({team,n,skill});
   let live=Math.max(1,Math.min(+E.CPU||require('os').cpus().length,jobs.length)),bad=0;
   for(let i=live;i--;){const next=()=>{if(!jobs.length){if(!--live){console.log(bad?`문제 ${bad}가지`:'모두 OK');process.exit(bad?1:0)}return}
-    const c=fork(__filename,[],{env:E,execArgv:['--max-old-space-size=3000']});c.on('message',r=>{c.kill();if(r.bad){bad++;console.log('ERR',r.team.join(),r.bad.split('\n').slice(0,5).join(' | '));return next()}bad+=r.found.length;
-      console.log(`${r.team.join('+')} SEED=${r.seed} ${r.over} ${r.far}번째까지 ${r.min}분 다시 켜기 ${r.relit} 쓰러짐 ${r.downs.join(' ')} 모두 합쳐 초당 ${r.KBs}KB${r.found.length?'\n  '+r.found.map(s=>s.slice(0,1400)).join('\n  '):'  OK'}`);if(E.LOG){console.log('  '+r.rooms.map(q=>q.d+q.k.slice(0,2)+q.t).join(' '));if(r.log.length)console.log('  '+r.log.join('\n  '));const s=r.sizes;if(s.length)console.log('  처음',JSON.stringify(s[0]),'\n  끝  ',JSON.stringify(s.at(-1)),'\n  가장 큼',JSON.stringify(r.maxS))}next()});c.send(jobs.shift())};next()}}
+    const c=fork(__filename,[],{env:E,execArgv:['--max-old-space-size=3000']});c.on('message',r=>{if(r.note){console.log(r.note.slice(0,1400));return}c.kill();if(r.bad){bad++;console.log('ERR',r.team.join(),r.bad.split('\n').slice(0,5).join(' | '));return next()}bad+=r.found.length;
+      console.log(`${r.team.join('+')} SEED=${r.seed} ${r.over} ${r.far}번째까지 ${r.min}분 다시 켜기 ${r.relit} 쓰러짐 ${r.downs.join(' ')} 모두 합쳐 초당 ${r.KBs}KB${r.found.length?`  문제 ${r.found.length}가지`:'  OK'}`);if(E.LOG){console.log('  '+r.rooms.map(q=>q.d+q.k.slice(0,2)+q.t).join(' '));if(r.log.length)console.log('  '+r.log.join('\n  '));const s=r.sizes;if(s.length)console.log('  처음',JSON.stringify(s[0]),'\n  끝  ',JSON.stringify(s.at(-1)),'\n  가장 큼',JSON.stringify(r.maxS))}next()});c.send(jobs.shift())};next()}}
