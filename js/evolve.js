@@ -223,8 +223,8 @@ const evoPicks=()=>{const L=[1,2].filter(id=>!(me.vr[id]>2)).map(id=>[id,3+(me.v
 function showEvos(k){const L=evoPicks();$('blessN').textContent=k===11?'어느 기술을 키울까요?':'한 번 더 키울 기술을 골라요';$('blessL').textContent=k===11?'앞에서 고른 기술에서 자라나요. 여섯 번째 큰 등불을 되찾으면 한 번 더 키워요':'이번 판의 마지막 진화예요';
   $('cards').replaceChildren(...L.map(([id,v],i)=>{const q=evoOf(me.r,id,v),b=document.createElement('button');b.type='button';b.className='evo';b.style.setProperty('--h',id===4?'#ffd569':'#ffc6f0');b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${id===4?'궁극기':`액티브 ${id} · 쿨타임 ${q.cd}초`} · ${q.from}에서</i><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeForm(i);return b}));$('bless').hidden=false}
 function takeEvo(i){const z=evoPicks()[i];if(!z)return;const[id,v]=z;me.vr[id]=v;if(me.re)me.re[id]=null;if(id<4)me.cd[id]=0;const q=evoOf(me.r,id,v);skillButtons();tellEvo(me,'grow',id+v*10);title(q.n,`${q.from}에서 자라났어요`,2600);[0,2,4,5].forEach((n,i)=>soon(i*.1,()=>chime(n,.9)));sfx('relit',.7);askBless()}
-/* 진화가 한 번 지날 때마다 보스와 우두머리의 체력이 6%씩 늘어요. 진화가 싸움을 줄여 주는 몫의 절반이 안 돼요 */
-{const h=relicHeft;relicHeft=q=>h(q)*(MOBS[q.k].boss||q.chief?1+.06*EVO_AT().filter(d=>d&&R.d>d).length:1)}
+/* 진화가 한 번 지날 때마다 보스와 우두머리의 체력이 7%씩 늘어요. 그래도 진화하면 보스전은 짧아져요 */
+{const h=relicHeft;relicHeft=q=>h(q)*(MOBS[q.k].boss||q.chief?1+.07*EVO_AT().filter(d=>d&&R.d>d).length:1)}
 /* 연습 친구도 내가 키운 수만큼 함께 자라요 */
 const botV=id=>!camp()&&id<3&&grown()>=id?3:0;
 
