@@ -49,6 +49,7 @@ body{background:#05070a;letter-spacing:-.005em}
 #hud #a0{color:#f0d9b4}
 #acts svg{stroke-width:1.5}
 #acts em{font-family:var(--serif)}
+#acts button::after{background:conic-gradient(#04060ae0 calc(var(--cd,0)*360deg),transparent 0)}
 #hud #a4.ready{background:radial-gradient(circle at 50% 35%,#6a4d1c,#1c1408);color:#ffe9b4;box-shadow:inset 0 0 0 1px #f0d08a,0 0 22px #e2b35a80}#a4.ready kbd{color:#ffe9b4!important}
 #acts button.link{box-shadow:inset 0 0 0 1px #ffe9b4,0 0 18px #e2b35ab0!important}
 .touch #acts button,.touch #hud #pJ{background:radial-gradient(circle at 50% 30%,#1b2028b8,#080a0ecc);box-shadow:inset 0 0 0 1px var(--line2);color:#e6dfcc}
