@@ -170,7 +170,7 @@ function moments(t){const s=heard,ult=me.ult>=100,room=R.ep===s.ep;
   if(lampRoom()&&!R.clear&&R.lampMax&&R.lamp<R.lampMax*.35&&t>(s.alarm||0)){s.alarm=t+4;sound('alarm')}
   if(!me.down&&!camp()&&me.hp<maxHp(me)*.28&&t>(s.beat||0)){s.beat=t+1.1;sound('heart')}
   if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&playSting(R.k==='boss'?'boss':'win',t+(R.k==='boss'?.92:.05));if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)playSting('lose',t+.05);
-  if(!room&&R.k==='boss')bakeBoss();
+  if(!room&&(R.k==='boss'||R.k==='chief'))bakeBoss();
   Object.assign(s,{ult,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
 /* 지금 곡과 다음 곡의 악기 음만 들고 있어요. 나머지는 비워서 휴대폰 메모리를 아껴요 */
 function readySongs(now1,next){const L=songParts(now1),N=songParts(next),all=new Set([...L,...N]),song=k=>!k.includes('/');for(const k of mixer.bufs.keys())if(song(k)&&!all.has(k))mixer.bufs.delete(k);
