@@ -53,8 +53,8 @@ const flyY=q=>ground(q.x)-(q.lift??MOBS[q.k].fly??0);
 /* el: 1=정예, 2=갈라진 조각, 3=우두머리(성질 둘과 큰 공격 둘을 가진 큰 정예) */
 const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['ringshot','dust','pillar']};
 /* 깊이의 셈: 처음 방은 0, 64번째 방은 1. 축복이 쌓이는 만큼 적도 자라요. 오늘의 숲은 짧아서 덜 자라고, 둘과 혼자는 덜 세져요
-   hp=[보통, 우두머리, 보스, 마지막 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
-const CURVE={hp:[[1.15,1.7],[3.8,5.5],[2.7,4],[4.8,7]],pow:[[1.2,3.4],[1.4,4],[1.4,4],[1.6,4.4]],up:14,few:[.35,.6],haste:.6,gold:.4,rain:[13,4.5]};
+   hp=[보통, 우두머리, 옛 보스, 마지막 보스, 새 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
+const CURVE={hp:[[1.2,2.3],[4,8],[2.4,4.5],[6,8],[1.25,.4]],pow:[[1,5],[1.2,6.5],[1.2,4.5],[1.6,5],[1.1,2.2]],up:24,few:[.35,.6],haste:.6,gold:.4,rain:[13,4.5]};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=()=>R.n>2?1:CURVE.few[R.n-1]??1;
 const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*deepOf()-1)*crewK()},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
 /* 깊을수록 적이 덜 쉬고, 무리에 정예가 섞이고, 어둠비가 자주 와요 */
@@ -66,9 +66,10 @@ function addMob(id,k,x,el){
   const chief=el===3;if(chief)el=1;
   const m=MOBS[k],d=rank(),n=heft(),q={id,k,el:el===1?1:0,half:el===2?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:chief?CHIEF.s:el===1?1.32:1,chief:chief?1:0,
     max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(chief?CHIEF.hp:el===1?2.7:el===2?.7:1)*(1+.14*R.t)),pow:(1.75+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.09:.1)*(d-1))*(1+(.02+.013*R.t+.05*n)*R.t)*(chief?CHIEF.pow:el===1?1.25:1)};
-  if(!B2[k]){const i=kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)}
+  if(k!=='moth'){const i=B2[k]?4:kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)} // 나방은 moth.js에서 따로 맞췄어요
+  q.max=Math.round(q.max*relicHeft(q));
   if(chief){const L=m.fly?CHIEF.air:CHIEF.ground,i=R.seed+R.d;q.extra=L[i%L.length];q.extra2=L[(i+1)%L.length]}
-  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k])q.pow*=B2[k].pow;q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
+  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k]){q.pow*=B2[k].pow;if(dayOf(R.seed))q.max=Math.round(q.max*(B2[k].day||1))}q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
 const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'걸음도 공격도 빨라요'},{n:'단단한',c:'#c3dcd6',d:'피해를 35% 덜 받아요'},{n:'불타는',c:'#ff9477',d:'가까이 있으면 뜨거워요'},{n:'되살아나는',c:'#b9f29a',d:'한 번 다시 일어나요'},
@@ -124,11 +125,11 @@ function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,
 function fall(q,quiet){ // 쓰러짐
   if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))]||COOL[likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
-  if(quiet)return;leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
-  relFall(q);
+  if(quiet)return;dropBlue(q);teamPop(q);leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
+  relFall(q);pwFall(q);
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
-  if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0)me.cd[1]=me.twice=0;
+  luckKill();if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0){me.cd[1]=me.twice=0;if(me.re)me.re[1]=null}
   const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
 /* 축복처럼 덤으로 주는 피해 */
 function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n*tough(d)*sceneWard(d));if(n<1)return;d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
@@ -145,6 +146,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   let z=q.taunt&&q.taunt[1]>t&&F.find(e=>e.u===q.taunt[0]);if(!z)z=F.reduce((a,b)=>Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a);
   let tx=z.x,ty=z.y;const D=Math.abs(tx-q.x);
   if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'||R.k==='twin'||R.k==='walk'||R.turn){q.awake=true;q.next=Math.max(q.next,t+.35+Math.random()*.5)}else{q.vx=0;return}}
+  {const s=pwDecoy(q);if(s){tx=s.x;ty=s.y}}
   if(lampRoom()&&D>190&&!(q.taunt?.[1]>t)){tx=lampX();ty=ground(tx)} // 가까이에 막는 사람이 없으면 등불로 가요
   if(m.boss&&t>q.next&&F.length>1&&!(q.taunt?.[1]>t)&&Math.random()<.45){const L=F.filter(e=>Math.abs(e.x-q.x)<760),v=L[Math.random()*L.length|0];if(v){tx=v.x;ty=v.y}} // 보스는 가끔 뒤에 있는 사람도 노려요
   const dx=tx-q.x,dist=Math.abs(dx),lamp=lampRoom()&&tx===lampX();

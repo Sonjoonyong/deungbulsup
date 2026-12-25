@@ -13,7 +13,7 @@ function dueCine(t){
   if(window.__notale)return'';const P=crewHere(),want=k=>!cine.past.includes(k)&&!!TALES[k]&&P.some(q=>q.sk!==undefined&&!sawIt(q.sk,k)),age=t-R.at;
   if(P.some(q=>q.sk===undefined)&&age<4)return''; // 친구가 무엇을 봤는지 들을 때까지
   if(camp())return endThen&&!cine.past.length&&age>.8?want('end')?'end':R.t0>=TIERS&&want('night')?'night':'':'';
-  if(dayOf(R.seed))return'';const z=zoneOf(R.d);
+  if(dayOf(R.seed)||R.k==='halt')return'';const z=zoneOf(R.d);
   if(!R.clear){const late=partyN()-(bot?1:0)>P.length&&age<2.5;return stepOf(R.d)===1&&age>.5&&!late&&want('in'+z)?'in'+z:''}
   if(!cine.live)return'';const k=R.k==='chief'?'note'+z:R.k==='boss'&&R.d<lastOf()?'free'+z:'';return k&&t-R.clearAt>(R.k==='boss'?3.4:1)&&want(k)?k:''}
 const sayScene=()=>{cine.seq++;me.acted=1};
