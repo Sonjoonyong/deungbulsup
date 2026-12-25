@@ -21,6 +21,8 @@ function wires(rnd,lag){
   class Peer extends Bus{constructor(id,o){super();if(typeof id!=='string')id='g'+ ++n;this.id=id;this.destroyed=this.disconnected=false;this.conns=[];at(lag*2+20,()=>this.sign())}
     sign(){const c=this.c,h=ids.get(this.id);if(this.destroyed||c.dead)return;if(c.cut){this.disconnected=true;return this.emit('error',{type:'network'})}if(h&&h!==this)return this.emit('error',{type:'unavailable-id'});ids.set(this.id,this);this.disconnected=false;this.emit('open',this.id)}
     connect(id){const a=new Conn(id);this.conns.push(a);at(lag*4+60,()=>{const h=ids.get(id);if(this.destroyed||this.c.dead)return;if(!h)return this.emit('error',{type:'peer-unavailable'});if(off(h.c)||this.c.cut)return;
+      if(api.bad?.(this.c,h.c)){const p=cur;cur=h.c;const b=new Conn(this.id);cur=p;h.emit('connection',b);return} // 직접 연결이 막힌 사이: 방장은 누가 왔다는 것만 알고, 끝내 안 열려요
+      
       const p=cur;cur=h.c;const b=new Conn(this.id);cur=p;a.mate=b;b.mate=a;h.conns.push(b);all.add(a);all.add(b);h.emit('connection',b);a.open=b.open=true;b.emit('open');a.emit('open')});return a}
     reconnect(){if(!this.disconnected||this.destroyed)return;at(lag*2+20,()=>this.sign())}
     destroy(){if(this.destroyed)return;this.destroyed=true;if(ids.get(this.id)===this)ids.delete(this.id);for(const c of this.conns)c.shut();this.emit('close')}}
@@ -33,12 +35,12 @@ function wires(rnd,lag){
     end(f,o,cb){this.connected=false;subs.delete(this);this.subs=[];cb&&at(20,()=>inside(this.c,cb))}
     reconnect(){this.up()}}
   const drop=c=>{for(const[k,p]of[...ids])if(p.c===c){ids.delete(k);p.disconnected=true}for(const q of[...all])if(q.c===c||q.mate?.c===c){if(q.c===c)q.shut(0);else if(!off(q.c))q.shut(0)}for(const r of[...subs])if(r.c===c){r.lost();r.up()}};
-  return{peerFor:c=>function(a,b){return inside(c,()=>new Peer(a,b))},mqttFor:c=>({connect:(u,o)=>inside(c,()=>new Relay(o))}),inside,run(t){now=t;while(Q.length&&Q[0][0]<=now)Q.shift()[1]()},
+  const api={peerFor:c=>function(a,b){return inside(c,()=>new Peer(a,b))},mqttFor:c=>({connect:(u,o)=>inside(c,()=>new Relay(o))}),inside,run(t){now=t;while(Q.length&&Q[0][0]<=now)Q.shift()[1]()},
     /* 화면이 갑자기 사라짐: 직접 연결의 상대는 9초쯤 뒤에, 서버들은 바로 알아요 */
     kill(c){c.dead=true;for(const[k,p]of[...ids])if(p.c===c)ids.delete(k);for(const r of[...subs])if(r.c===c)r.lost();for(const q of[...all])if(q.c===c){const m=q.mate;q.open=false;all.delete(q);at(9000,()=>m?.shut(0))}},
     cut(c,ms){c.cut=1;if(ms>8000)at(8000,()=>drop(c));at(ms,()=>{c.cut=0;for(const q of[...all])if(q.c===c||q.mate?.c===c)q.flush()})},
     freeze(c,ms){c.frozen=1;if(ms>25000)at(25000,()=>drop(c))},
-    thaw(c){c.frozen=0;const L=c.later||[];c.later=null;for(const f of L)f()}}}
+    thaw(c){c.frozen=0;const L=c.later||[];c.later=null;for(const f of L)f()}};return api}
 /* 게임 안에서 쓰는 Peer, mqtt, 암호를 흉내로 바꿔 끼워요 */
 const FAKE=`function Peer(a,b){return new window.Peer(a,b)}
 const mqtt={connect:(...a)=>window.mqtt.connect(...a)},crypto=window.crypto={getRandomValues:a=>a,subtle:{digest:async(n,b)=>Uint8Array.from({length:32},(_,i)=>b.reduce((a,v,k)=>(a*31+v+i*k)&255,i)),importKey:async()=>1,encrypt:async(a,k,d)=>d,decrypt:async(a,k,d)=>d}};

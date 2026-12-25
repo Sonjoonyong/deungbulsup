@@ -47,8 +47,8 @@ function drawMeTop(n,L,T,F){
 /* ----- 같은 빛, 두 명으로 보이는 나 ----- */
 /* 들어온 때를 함께 알려서, 빛 색이 겹치면 나중에 온 사람의 색만 바꿔요. 모두의 화면에서 같은 색으로 보여요 */
 const cameAt=o=>o.jt||0,later2=o=>cameAt(o)<me.jt||cameAt(o)===me.jt&&o.u<uid;
-const meNews=()=>({jt:me.jt||=Date.now(),id:me.pid||undefined});
-function hearWho(o,p){o.jt=num(p.jt,0,9e15);o.id=typeof p.id==='string'?p.id.slice(0,13):''}
+const meNews=()=>({jt:me.jt||=Date.now(),id:me.pid||undefined,pv:PATCH});
+function hearWho(o,p){o.pv=seePatch(p.pv);o.jt=num(p.jt,0,9e15);o.id=typeof p.id==='string'?p.id.slice(0,13):''}
 function whoTick(){
   if(!me.in)return;const T=performance.now(),L=[...S.others.values()];
   /* 새로고침해서 돌아온 사람의 옛 모습은 소식이 끊긴 채 몇 초 동안 서 있어요. 같은 사람의 새 모습이 있으면 바로 치워요 */
