@@ -13,14 +13,14 @@ const STAR={every:3.8,warn:1.25,r:56},starry=()=>!R.clear&&!calmRoom()&&(R.ev===
 const starX=(k,i)=>{const r=rngOf(R.seed+R.d*911+k*31+i*7)();return clamp(i*420+40+r*340,90,W-90)};
 function surpriseTick(dt){
   coalTick(now());if(camp())return;const t=now(),age=t-R.at;
-  if(starry()&&age>3){const k=Math.floor((age-3)/STAR.every),p=(age-3)%STAR.every;if(p>=STAR.warn&&R.volley!==k){R.volley=k;for(let i=0;i*420<W-90;i++){const x=starX(k,i),y=ground(x);if(Math.abs(x-me.x)<900){fx.push({k:'comet',x,y,d:.45,t0:t});burst(x,y-10,'#ffe98a',10);if(Math.abs(x-me.x)<420)sfx('boom',.3)}
+  if(starry()&&age>3){const k=Math.floor((age-3)/STAR.every),p=(age-3)%STAR.every;if(p>=STAR.warn&&R.volley!==k){R.volley=k;for(let i=0;i*420<W-90;i++){const x=starX(k,i),y=ground(x);if(Math.abs(x-me.x)<900){fx.push({k:'comet',x,y,d:.45,t0:t});burst(x,y-10,'#ffe98a',10);}
       for(const e of mineL())if(!e.down&&Math.hypot(e.x-x,e.y-20-y)<STAR.r+14)hurt(e,15);
       if(leads())for(const z of alive())if(!MOBS[z.k].boss&&Math.abs(z.x-x)<STAR.r+z.w&&z.y>y-130)harm(z,42,'#ffe98a')}}}
   if(!leads()||R.clear)return;
   if(R.ev==='runner'&&!R.gone&&age>4){R.gone=1;const F=F1();if(F)spawn('goldy',F.x<W/2?Math.min(W-200,F.x+520):Math.max(200,F.x-520))}
   if(R.ev==='altar'&&!R.altar){const x=altarX(),on=fighters().some(e=>!e.down&&Math.abs(e.x-x)<58&&e.y>ground(x)-70);R.pray=on?R.pray+dt:Math.max(0,R.pray-dt);if(R.pray>1.8){R.altar=1;me.acted=1;const L=POOL[zoneOf(R.d)],q=addMob(freeId(),L[(R.seed+R.d)%3][0],x+(R.seed%2?150:-150),1);q.next=t+1.2;q.awake=true;arrive(q)}}}
 /* 제단이 깨어나는 순간은 각자 화면에서 한 번씩 알려요 */
-let altarSeen='';function altarNews(){const k=R.seed+'/'+R.d;if(R.altar&&!R.clear&&altarSeen!==k){altarSeen=k;toast('제단이 깨어났어요. 이기면 축복을 하나 더 받아요');sfx('roar',.8);ring(altarX(),ground(altarX())-50,170,'#c98bff',.8,8)}}
+let altarSeen='';function altarNews(){const k=R.seed+'/'+R.d;if(R.altar&&!R.clear&&altarSeen!==k){altarSeen=k;toast('제단이 깨어났어요. 이기면 축복을 하나 더 받아요');ring(altarX(),ground(altarX())-50,170,'#c98bff',.8,8)}}
 /* 금빛 통통이: 사람을 피해 도망 다니다가 25초 뒤에 사라져요 */
 function flee(q,t,dt){
   if(t-q.at>25){q.dead=t;q.gone=true;me.acted=1;burst(q.x,q.y-20,'#ffe98a',16);return}
@@ -55,4 +55,4 @@ function legendTick(t){
   if(camp()||R.clear)return;
   for(const e of mineL()){if(e.down)continue;
     if(bl(e,'orbit'))for(let i=0;i<3;i++){const[x,y]=orbAt(e,i,t);for(const z of alive())if(!(t<(z.orbT||0))&&Math.abs(z.x-x)<z.w+14&&y>z.y-z.h-14&&y<z.y+14){z.orbT=t+.5;z.awake=true;harm(z,11,'#ffc270')}}
-    if(e===me&&bl(e,'meteor')&&t>(me.fallAt||0)){const z=alive().filter(z=>Math.abs(z.x-me.x)<620).sort((a,b)=>mobHp(b)-mobHp(a))[0];if(z){me.fallAt=t+6;const x=z.x,y=ground(x);fx.push({k:'comet',x,y:z.y,d:.5,t0:t});sfx('boom',.4);for(const q of alive())if(Math.abs(q.x-x)<100+q.w)harm(q,46,'#ffe98a')}}}}
+    if(e===me&&bl(e,'meteor')&&t>(me.fallAt||0)){const z=alive().filter(z=>Math.abs(z.x-me.x)<620).sort((a,b)=>mobHp(b)-mobHp(a))[0];if(z){me.fallAt=t+6;const x=z.x,y=ground(x);fx.push({k:'comet',x,y:z.y,d:.5,t0:t});sound('starhit',{x,v:.7});for(const q of alive())if(Math.abs(q.x-x)<100+q.w)harm(q,46,'#ffe98a')}}}}

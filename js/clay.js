@@ -118,6 +118,25 @@ const SFX={
   dim:{len:1.6,lv:-17,pri:3,gap:1,max:1,wet:.5,key:1,duck:.4,dl:.9,f(c){for(const[t,n]of[[0,69],[.28,67],[.56,62]])c.tone(t,midi(n),.9,.4,'triangle',.02,midi(n)*.97);c.puff(.2,2200,.9,1.1,.3,'bandpass',260,.1)}},
   hatch:{len:.5,lv:-22,pri:1,gap:.3,max:2,wet:.1,f(c){for(let i=0;i<4;i++)c.tone(i*.055,150+i*60,.11,.6,'sine',.012,310+i*70);c.puff(0,700,1.8,.35,.5,'bandpass',1500,.12)}},
   nestfall:{len:1.1,lv:-16,pri:2,gap:.3,max:2,wet:.2,duck:.25,f(c){thud(c,0,.8,120,44,.5);for(let i=0;i<8;i++)c.puff(.02+i*.065+c.r()*.02,900+c.r()*1500,2.4,.06,.7-.06*i,'bandpass',400)}},
+  /* 피해야 하는 것: 별똥별(1.25초 뒤 떨어짐)과 불구멍(1초 뒤 솟음). 예고가 먼저 들리고, 끝나는 순간이 위험한 순간이에요 */
+  starfall:{len:1.3,sr:32000,lv:-25,pri:2,gap:.5,max:1,wet:.2,f(c){c.tone(0,2350,1.27,.5,'sine',.3,640,{glide:.97,hold:.8,vib:.012,rate:9});c.tone(0,3530,1.1,.14,'sine',.3,960,{glide:.97,hold:.7});c.puff(.2,5200,2,1.05,.3,'bandpass',1500,.9)}},
+  starhit:{len:.75,sr:24000,lv:-17,pri:2,gap:.12,max:2,wet:.35,f(c){thud(c,0,.8,130,46,.35);c.puff(0,4600,.9,.12,.5,'bandpass',900);[1760,2217,2960,3520].forEach((f,i)=>c.tone(.02+i*.035,f,.6-i*.07,.16,'sine',.002))}},
+  ventup:{len:1.02,sr:24000,lv:-23,pri:2,gap:.25,max:2,f(c){c.puff(0,700,1.5,1,.8,'bandpass',3400,.92);for(let i=0,t=.05;t<.95;i++){c.tone(t,190+i*34,.06,.4,'sine',.004,280+i*40);t+=Math.max(.05,.17*.86**i)}}},
+  ventfire:{len:.8,sr:24000,lv:-18,pri:2,gap:.15,max:2,f(c){c.puff(0,420,.8,.75,.9,'lowpass',1500,.03);c.puff(0,2600,.9,.4,.5,'bandpass',900,.01);c.tone(0,95,.4,.6,'sine',.006,48);c.tone(0,310,.16,.3,'triangle',.004,170)}},
+  /* 금빛 통통이: 있는 쪽에서 방울이 짤랑거려요. 잡으면 빛이 쏟아져요 */
+  jingle:{len:.34,sr:32000,lv:-24,pri:1,gap:.3,max:1,n:3,wet:.2,f(c,w,i){[0,.07,.15].forEach((t,j)=>{const f=[2637,3136,3520][(i+j)%3];c.tone(t,f,.17,.4,'sine',.001);c.tone(t,f*1.51,.07,.14,'sine',.001)})}},
+  goldcatch:{len:1.2,sr:24000,lv:-18,pri:2,gap:.5,max:1,wet:.35,key:1,f(c){for(let i=0;i<9;i++)c.tone(.05+i*.055,midi([74,79,81,86,91,86,93,91,98][i]),.35,.3-.015*i,'triangle',.002);bells(c,[74,81,86],0,1,.25,'sine',.55)}},
+  goldaway:{len:.6,sr:32000,lv:-25,pri:1,gap:.5,max:1,wet:.35,key:1,f(c){[86,81,79,74].forEach((n,i)=>c.tone(i*.09,midi(n),.24,.35-.07*i,'sine',.003))}},
+  /* 그림자 제단: 곁에 서 있는 동안 차오르고(0.36초마다 한 칸), 깨어나면 돌이 갈라져요 */
+  pray:{len:.6,sr:24000,lv:-22,pri:1,gap:.2,max:3,wet:.45,key:1,f(c){c.tone(0,midi(62),.55,.5,'triangle',.05,0,{vib:.008});c.tone(0,midi(62)*1.498,.45,.24,'sine',.06);c.tone(0,midi(50),.4,.3,'sine',.03)}},
+  altar:{len:1.8,sr:24000,lv:-16,pri:2,gap:1,max:1,wet:.45,duck:.3,dl:.7,f(c){c.puff(0,2600,1.8,.06,.7,'bandpass',900);c.puff(.09,2100,1.8,.08,.6,'bandpass',600);thud(c,.1,.8,110,40,.5);brass(c,.15,147,1.4,.3,.12,139);brass(c,.15,208,1.3,.2,.16,196);c.puff(.1,500,1.2,1.3,.4,'bandpass',2400,.5)}},
+  /* 땅과 거래 */
+  boing:{len:.36,sr:24000,lv:-22,pri:1,gap:.1,max:2,f(c){c.tone(0,170,.33,.7,'triangle',.003,560,{glide:.6,vib:.05,rate:19});c.tone(0,340,.16,.25,'sine',.003,900);c.puff(0,700,1,.06,.35)}},
+  dew:{len:.7,sr:24000,lv:-21,pri:1,gap:.1,max:2,wet:.4,key:1,f(c){c.tone(0,midi(62),.1,.5,'sine',.002,midi(74));c.tone(.08,midi(74),.09,.4,'sine',.002,midi(86));bells(c,[81,86],.09,.45,.28,'sine',.15)}},
+  coin:{len:.7,sr:32000,lv:-21,pri:2,gap:.2,max:1,wet:.15,f(c){for(const[t,f]of[[0,2489],[.09,3322],[.13,2793],[.24,3729]]){c.tone(t,f,.3,.35,'sine',.001);c.tone(t,f*1.48,.12,.16,'sine',.001);c.puff(t,5000,2,.012,.25)}}},
+  sip:{len:1.2,sr:24000,lv:-20,pri:2,gap:.2,max:1,wet:.55,f(c){for(let i=0;i<5;i++)c.tone(i*.1,420+i*130,.13,.4-.03*i,'sine',.006,700+i*190);c.puff(0,1400,1.4,.6,.2,'bandpass',3400,.15);c.tone(.5,1568,.65,.2,'sine',.01)}},
+  lit:{len:1.3,sr:24000,lv:-18,pri:2,gap:.3,max:2,wet:.4,key:1,f(c){c.puff(0,900,.9,.3,.6,'bandpass',3000,.02);c.tone(0,130,.2,.4,'sine',.004,70);bells(c,[62,69,74,81],.06,.95,.32,'sine',.08)}},
+  leave:{len:.4,sr:24000,lv:-24,pri:1,gap:.2,max:1,wet:.25,key:1,f(c){c.tone(0,midi(74),.36,.5,'triangle',.003);c.tone(0,midi(62),.24,.3,'sine',.004)}},
   fuse:{len:1.45,lv:-22,pri:2,gap:.25,max:2,f(c){c.puff(0,5200,1.2,1.4,.5,'bandpass',7800,1.2);for(let i=0,t=.1;t<1.4;i++){c.puff(t,3200,3,.03,.9,'bandpass',2400);t+=.2*Math.pow(.87,i)+.025}}},
   chill:{len:1,lv:-23,pri:1,gap:3,max:1,wet:.5,f(c){[2093,2489,3136,3729].forEach((f,i)=>c.tone(i*.07,f,.7,.22,'sine',.02,f*.985));c.puff(0,6500,1,.8,.25,'bandpass',3000,.2)}},
   ward:{len:.4,lv:-22,pri:1,gap:.3,max:1,wet:.25,f(c){c.tone(0,620,.36,.5,'sine',.003,600);c.tone(0,927,.3,.35,'sine',.003,900);c.puff(0,1200,2,.05,.4)}},

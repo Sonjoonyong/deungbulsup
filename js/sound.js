@@ -92,7 +92,8 @@ class Mixer{
   when(keys,fn){const L=keys.filter(k=>this.lacks(k));if(!L.length)return fn();let n=L.length;for(const k of L)this.kiln.call(k,()=>{if(!--n)fn()});this.kiln.want(L,1)}
   /* 하나 틀기. 돌려받은 g로 크기를 바꿀 수 있어요 */
   start(b,t,{v=1,rate=1,pan=0,to=this.sfx,send=null,wet=0,loop=false,off=0}={}){
-    const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;s.loop=loop;g.gain.setValueAtTime(v,t);s.connect(g);let o=g;
+    const c=this.c,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;s.loop=loop;if(off<.03)off=0; // 조금 늦은 것은 처음부터 틀고, 많이 늦은 것은 중간부터 살짝 키우며 틀어요. 바로 틀면 딱 소리가 나요
+    if(off){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006)}else g.gain.setValueAtTime(v,t);s.connect(g);let o=g;
     if(pan&&c.createStereoPanner){o=c.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(to);if(wet&&send){const w=c.createGain();w.gain.value=wet;o.connect(w).connect(send)}
     s.start(t,off);return{s,g}}
   /* 효과음 하나. 같은 소리가 겹치면 작게, 자리가 모자라면 덜 중요한 것부터 비켜요 */
