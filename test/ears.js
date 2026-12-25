@@ -1,6 +1,6 @@
 // 새 방, 보스의 틈, 정예, 연계처럼 가끔만 일어나는 일에 소리가 나는지 하나씩 일으켜 봐요: node ears.js. 30초쯤
 process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const w=ms=>p.waitForTimeout(ms),room=(k,d)=>p.evaluate(([k,d])=>{R.d=d-1;R.seed=77;goRoom(k)},[k,d]);
-  await p.evaluate(()=>{setMute(false);draw=()=>{};window.__s=[];const o=Mixer.prototype.play;Mixer.prototype.play=function(k,S,q){const r=o.call(this,k,S,q);if(r)__s.push(S.id);return r};setInterval(()=>{me.inv=now()+1;me.hp=maxHp(me)},50)});await w(1200);
+  await p.evaluate(()=>{window.__notale=1;setMute(false);draw=()=>{};window.__s=[];const o=Mixer.prototype.play;Mixer.prototype.play=function(k,S,q){const r=o.call(this,k,S,q);if(r)__s.push(S.id);return r};setInterval(()=>{me.inv=now()+1;me.hp=maxHp(me)},50)});await w(1200);
   const see=async(n,want,fn,ms=350,none)=>{await p.evaluate(()=>{__s.length=0});await p.evaluate(fn);await w(ms);const s=await p.evaluate(()=>[...new Set(__s)]),v=want.every(k=>s.includes(k))&&!(none||[]).some(k=>s.includes(k));if(!v)bad++;console.log(v?'OK  ':'FAIL',n,v?'':want.join()+' 기다림, 들린 것 '+s.join())};
   await room('walk',6);await w(1500);
   await p.evaluate(()=>{window.__f=setInterval(()=>{me.x=R.wx+700;if(bot)bot.x=me.x},30)});await w(1500);

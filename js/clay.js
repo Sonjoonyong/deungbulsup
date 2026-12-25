@@ -267,7 +267,9 @@ const FOE_BOSS={
   floaty:[1.2,-18,c=>{c.puff(0,1600,.8,1,.7,'bandpass',420,.02);c.puff(0,5000,1.2,.3,.35);thud(c,0,.8,105,38,.6)},.2],
   stare:[.9,-20,c=>{c.tone(0,233,.8,.4,'sine',.2,220);c.tone(0,247,.8,.4,'sine',.2,262);c.puff(0,900,2,.8,.3,'bandpass',2200,.6)},.4],
   gale:[2.8,-18,c=>{for(const t of[0,.55,1.1,1.65,2.2]){c.puff(t,480,1,.5,.9,'bandpass',1300,.2);c.puff(t+.05,1900,1.6,.4,.25,'bandpass',900,.15)}c.puff(0,2600,2.6,2.7,.2,'bandpass',3800,1.2)}],
-  feast:[2,-18,(c,w,i)=>{[86,81,79,74,69,67,62].forEach((n,k)=>c.tone(k*.16,midi(n),.9,.24,'sine',.02,midi(n)*.98));c.puff(0,3600,1.6,1.8,.3,'bandpass',700,.3)},.5]};
+  feast:[2,-18,(c,w,i)=>{[86,81,79,74,69,67,62].forEach((n,k)=>c.tone(k*.16,midi(n),.9,.24,'sine',.02,midi(n)*.98));c.puff(0,3600,1.6,1.8,.3,'bandpass',700,.3)},.5],
+  plumb:[.8,-17,c=>{c.puff(0,1500,1.2,.1,.5,'bandpass',500);thud(c,0,.9,118,42,.45);c.puff(.03,520,.9,.45,.5,'bandpass',220,.03);[1568,2093,2637].forEach((f,i)=>c.tone(.03+i*.03,f,.35,.13,'sine',.002,f*.96))},.2],
+  dusk:[1.5,-17,c=>{thud(c,0,.9,92,34,.7);c.tone(0,220,1.3,.35,'triangle',.03,82);c.tone(0,233,1.2,.2,'triangle',.05,87);c.puff(0,2400,.8,1.2,.5,'lowpass',160,.02)},.4]};
 for(const k in FOE_BOSS){const[len,lv,f,wet=.12]=FOE_BOSS[k];SFX['a_'+k]={id:'a_'+k,len,lv,pri:2,gap:.15,max:2,wet,sr:24000,late:1,f}}
 /* 장면에서 나오는 작은 것: 초롱의 이빨, 별을 삼키는 나방의 땅울림 */
 Object.assign(FOE_NEW,{gnaw:[[.95,c=>{for(let i=0;i<6;i++){const t=.9*(1-(1-i/6)**1.3);c.puff(t,1700+i*180,2.6,.04,.6);c.tone(t,300+i*45,.05,.4,'triangle',.002,220)}}],[.35,-20,c=>{for(const t of[0,.05])c.puff(t,2400,1.7,.05,.8,'bandpass',900);c.tone(0,260,.12,.5,'triangle',.002,110)}]],

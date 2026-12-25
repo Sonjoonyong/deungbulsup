@@ -1,6 +1,6 @@
 // 새 지역의 소리: 지역마다 제 노래와 배경 소리, 우두머리 방, 새 보스의 노래와 등장, 소리 메모리: node lands.js. 1분쯤
 process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,x)},w=ms=>p.waitForTimeout(ms),at=()=>p.evaluate(()=>({song:tune?.name,heat:tune?.heat,air:air?.name,late:tune?.late|0,mem:+[...mixer.bufs.values()].reduce((a,b)=>a+b.length*4/1e6,0).toFixed(1)}));
-  await p.evaluate(()=>{setMute(false);stopTale();draw=()=>{};window.__s=[];const o=Mixer.prototype.play;Mixer.prototype.play=function(k,S,q){const r=o.call(this,k,S,q);if(r)__s.push(S.id);return r};setInterval(()=>{me.inv=now()+1;me.hp=maxHp(me)},50)});await w(1500);
+  await p.evaluate(()=>{window.__notale=1;setMute(false);stopTale();draw=()=>{};window.__s=[];const o=Mixer.prototype.play;Mixer.prototype.play=function(k,S,q){const r=o.call(this,k,S,q);if(r)__s.push(S.id);return r};setInterval(()=>{me.inv=now()+1;me.hp=maxHp(me)},50)});await w(1500);
   const room=(k,z,n)=>p.evaluate(([k,z,n])=>{R.seed=77;R.d=LONG.indexOf(z)*PER+n-1;goRoom(k)},[k,z,n]);let q,most=0;
   for(const z of[4,5,6,7,8]){
     await room('hunt',z,2);await w(3200);q=await at();most=Math.max(most,q.mem);ok(`${z}지역의 노래와 배경`,q.song===`z${z}b`&&q.air==='z'+z,JSON.stringify(q));
