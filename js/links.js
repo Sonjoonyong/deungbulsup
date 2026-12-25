@@ -6,8 +6,8 @@ const LINKS={
   healertank:{n:'지키는 빛',c:'#7fdcff',d:'주변 아군 모두가 22의 피해를 막는 보호막을 받아요.'},
   dealerhealer:{n:'번지는 빛',c:'#b9f29a',d:'빛이 적 넷에게 번져 24씩 피해를 주고, 아군은 10 회복해요.'},
   tanktank:{n:'겹친 바위',c:'#c3dcd6',d:'적을 1.2초 기절시키고 22의 피해를 줘요.'},
-  dealerdealer:{n:'엇갈린 빛',c:'#ff9477',d:'자국이 있던 적에게 42의 피해를 줘요.'},
-  healerhealer:{n:'겹친 노래',c:'#ffb7c5',d:'주변 아군이 모두 18 회복해요.'}},LINK_KEYS=Object.keys(LINKS),LHUE={tank:'#7fdcff',dealer:'#ff9477',healer:'#b9f29a'};
+  dealerdealer:{n:'엇갈린 빛',c:'#ffc46b',d:'자국이 있던 적에게 42의 피해를 줘요.'},
+  healerhealer:{n:'겹친 노래',c:'#d9c2ff',d:'주변 아군이 모두 18 회복해요.'}},LINK_KEYS=Object.keys(LINKS),LHUE={tank:'#7fdcff',dealer:'#ffc46b',healer:'#b9f29a'};
 S.lk=[];S.lkN=0;
 const tellLink=(...a)=>{S.lk=[...S.lk,[++S.lkN,...a]].slice(-6);me.acted=1};
 /* 액티브가 닿는 곳: 사냥꾼은 앞으로 길게, 나머지는 둘레 */
@@ -34,7 +34,7 @@ function burstLink(k,L,e,own=true){const q0=L[0],w=LINKS[LINK_KEYS[k]];if(!q0||!
 /* 합동 궁극기: 5초 안에 다른 사람이 궁극기를 이어 쓰면 모두에게 큰 힘이 돼요 */
 let lastUlt=null,duetAt=-99; // 모두의 합동 궁극기는 40초에 한 번
 function linkUlt(e,own){const p=lastUlt,t=now();if(!camp()&&!R.clear&&own&&now()-duetAt>duetGap()&&p&&p.u!==e.u&&p.ep===R.ep&&t-p.t<duetSpan()){lastUlt=null;const x=Math.round(e.x);tellLink(3,0,[x]);soon(.7,()=>duet(x,e,true))}else lastUlt={u:e.u,t,ep:R.ep}}
-function duet(x,e,own){if(R.clear||camp())return;duetAt=now();if($('toast').textContent.startsWith('궁극기'))$('toast').classList.remove('on');const y=ground(x);for(let i=0;i<4;i++)soon(i*.11,()=>ring(x,y-60,260+i*210,['#ffe2a0','#97fadf','#ffb09a','#d0acff'][i],.8,10));
+function duet(x,e,own){if(R.clear||camp())return;duetAt=now();if($('toast').textContent.startsWith('궁극기'))$('toast').classList.remove('on');const y=ground(x);for(let i=0;i<4;i++)soon(i*.11,()=>ring(x,y-60,260+i*210,['#ffe2a0','#97fadf','#9fe8ff','#d0acff'][i],.8,10));
   fx.push({k:'dawn',x,y,d:2.2,t0:now()});title('합동 궁극기','두 사람의 빛이 하나가 됐어요');quake=Math.max(quake,.55);sfx('duet');
   if(own)for(const z of foes())if('by'in z.d&&z.d!==G&&Math.abs(z.x-x)<900)wound(z,85,e,1,1,x);
   cared(x,1200,a=>{heal(a,25);a.sh=Math.max(a.shT>now()?a.sh:0,30);a.shT=now()+6});for(const q of alive())if(Math.abs(q.x-x)<900)wedge(q,GRIT.duet);gain('duet');lastUlt=null;teamDuet(x)}

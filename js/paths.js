@@ -148,7 +148,7 @@ function strikeBolt(m){const Q=PW.bolt,t=now();me.volt=0;me.voltN=(me.voltN|0)+1
   n=pwN(n);let a=m,x=me.x,y=me.y-40;const hit=new Set,line=z=>{fx.push({k:'bolt',x,y,X:z.x,Y:z.y-z.h/2,d:.3,t0:t});x=z.x;y=z.y-z.h/2;harm(z,n,PWC[2]);hit.add(z)};
   for(let i=0;i<Q.hops;i++){if(a)line(a);else if(pw('bolt1a'))harm(m,n,PWC[2]);const p=[...hit].at(-1);a=alive().filter(z=>!hit.has(z)&&Math.hypot(z.x-p.x,z.y-p.y)<Q.far).sort((u,v)=>Math.abs(u.x-p.x)-Math.abs(v.x-p.x))[0]}
   sfx('link4',.4);tellPath('pop',Math.round(m.x),Math.round(m.y-m.h/2),70,2);
-  if(pw('boltz')&&me.voltN%4===0){const X=m.x;soon(.25,()=>{fx.push({k:'pillar',x:X,d:.5,t0:now()});pwShout('pop',X,ground(X)-40,200,2);pwShout('stun',X,190,8);for(const z of alive())if(Math.abs(z.x-X)<190+z.w)harm(z,pwN(Q.fourth),PWC[2]);sfx('boom',.5)})}}
+  if(pw('boltz')&&me.voltN%4===0){const X=m.x;soon(.25,()=>{fx.push({own:1,k:'pillar',x:X,d:.5,t0:now()});pwShout('pop',X,ground(X)-40,200,2);pwShout('stun',X,190,8);for(const z of alive())if(Math.abs(z.x-X)<190+z.w)harm(z,pwN(Q.fourth),PWC[2]);sfx('boom',.5)})}}
 /* perform: 누가 액티브나 궁극기를 쓸 때, 모두의 화면에서 */
 function pwUse(e,id,own){if(camp()||R.clear||!me.in||!id||id===3)return;const mine=e===me,t=now();
   if(id===4){if(!mine)return;if(pw('icez')){me.winter=t+PW.ice.winter;pwShout('icy',me.x)}

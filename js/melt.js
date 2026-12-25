@@ -69,7 +69,7 @@ const mixTake=(e,n)=>e===me&&!camp()&&mx('22')&&bushy()?n*MIX.bush:n,bushy=()=>m
 function mixHurt(e,n){const t=now();if(e!==me||camp()||n<4||!mx('12')||t<(me.spikeT||0))return;me.spikeT=t+MIX.spikeCd;for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<MIX.spikeR+z.w)harm(z,pwN(MIX.spikeN),'#ffb45e');pwShout('pop',me.x,me.y-36,MIX.spikeR,0)}
 /* heal: v=회복한 만큼, over=넘친 만큼 */
 function mixHeal(e,v,over){if(e!==me||camp()||R.clear)return;if(mx('23'))me.shareN=(me.shareN||0)+v*MIX.root;
-  if(mx('33')&&over>0){me.beatN=(me.beatN||0)+over;if(me.beatN>=MIX.heart){me.beatN=0;soon(.05,()=>{if(me.down)return;for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<230+z.w)harm(z,pwN(MIX.heartN),'#ffb7c5');heal(me,pwN(MIX.heartHeal),1);pwShout('cure',me.x,me.y,pwN(MIX.heartHeal),300)})}}}
+  if(mx('33')&&over>0){me.beatN=(me.beatN||0)+over;if(me.beatN>=MIX.heart){me.beatN=0;soon(.05,()=>{if(me.down)return;for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<230+z.w)harm(z,pwN(MIX.heartN),'#d9c2ff');heal(me,pwN(MIX.heartHeal),1);pwShout('cure',me.x,me.y,pwN(MIX.heartHeal),300)})}}}
 /* perform: 액티브를 쓸 때 */
 function mixUse(e,id){if(e!==me||camp()||id!==1&&id!==2||me.echo)return;if(mx('04'))me.rush=now()+MIX.rush;if(mx('44'))pwShout('gust',me.x+me.f*40,me.y,me.f)}
 function mixRoll(){if(!mx('24')||camp())return;const a=me.x;soon(ROLL.d+.03,()=>{const[l,r]=[Math.min(a,me.x)-10,Math.max(a,me.x)+10];let n=0;for(const q of alive())if(n<5&&q.x+q.w>l&&q.x-q.w<r&&Math.abs(q.y-me.y)<150&&now()-q.bindAt>5){q.bindAt=now();bindMob(q,MIX.vineS,true);n++}})}
