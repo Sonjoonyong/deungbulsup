@@ -14,11 +14,11 @@ srv.listen(0,'127.0.0.1',async()=>{
     await p.evaluate(n=>Promise.all(Array.from({length:n},()=>new Promise(ok=>{const f=document.createElement('iframe');f.width=900;f.height=500;f.src='/';f.onload=ok;document.body.append(f)}))),team.length);
     const F=p.frames().filter(f=>f!==p.mainFrame());
     for(const[i,f]of F.entries()){await f.evaluate(({r,i,o})=>{const $=s=>document.querySelector(s);$('#opening').hidden=true;$('#start').hidden=false;$(`[data-r=${r}]`).click();$('#name').value='P'+i;$('#card').requestSubmit();
-        draw=drawTitle=()=>{};runHud=tipTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
+        draw=drawTitle=()=>{};if(o.RELIT)RELIT.start=RELIT.max=+o.RELIT;runHud=tipTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
         if(o.ONLY){const g=gatesFor;gatesFor=(s,d)=>g(s,d).map(q=>q.k==='boss'||q.k==='rest'?q:{...q,k:o.ONLY})}
         if(o.DAY){window.__day=1;Date.now=()=>o.DAY*864e5}
         if(o.VR){Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1]},set(){}})}
-        NET.kind='test';NET.put=()=>top.__send(i,JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s))},{r:team[i],i,o:{NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,DAY}});await f.evaluate(pilot,skill)}
+        NET.kind='test';NET.put=()=>top.__send(i,JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s))},{r:team[i],i,o:{RELIT:E.RELIT,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,DAY}});await f.evaluate(pilot,skill)}
     let out;for(let k=0;k<400&&!out;k++)out=await p.evaluate(lag=>{const W=Array.from(frames),Q=window.__Q??=[];window.__send??=(i,s)=>Q.push([__T+lag,i,s]);
       for(let i=0;i<300;i++){__T+=1000/40;while(Q.length&&Q[0][0]<=__T){const[,i,s]=Q.shift();W.forEach((w,j)=>j!==i&&w.__hear(s))}for(const w of W){if(i%2===0)w.__pilot();w.__frame()}if(i%6===0)for(const w of W)w.__note()}
       const L=W.map(w=>w.__sum());return L.every(q=>q.over)?L:null},+(E.LAG||50));

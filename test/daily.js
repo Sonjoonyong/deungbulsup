@@ -16,7 +16,7 @@ require('./party')().then(async({P,join,all,w})=>{
   const go=(i,x)=>P[i].evaluate(x=>{clearInterval(window.__h);window.__h=setInterval(()=>{if(camp()){me.x=x==='day'?DAYX:TX;me.y=ground(me.x);me.vx=0}},30)},x);
   await go(0,'day');await go(1,'day');await go(2,'tree');await w(4500);r=await all(()=>R.k);ok('서로 다른 문에 서면 바로 떠나지 않음',r.every(k=>k==='camp'),r);
   await go(2,'day');await w(5500);r=await all(()=>[R.k,R.seed,R.d,today()+DAY0]);ok('모두 오늘의 숲으로',r.every(q=>q[0]==='hunt'&&q[1]===q[3]&&q[2]===1),r);
-  await all(()=>{clearInterval(window.__h);me.hp=0;me.down=60;me.spare=false});await w(4500);
+  await all(()=>{clearInterval(window.__h);R.fl=0;me.hp=0;me.down=60;me.spare=false});await w(4500);
   r=await all(()=>[R.k,$('end').hidden,$('endD').hidden,$('endD').textContent.slice(0,40)]);ok('결과 화면에 오늘의 숲 점수',r.every(q=>q[0]==='camp'&&!q[1]&&!q[2]),r);
   await go(0,'tree');await go(1,'tree');await go(2,'tree');await w(7000);r=await all(()=>[R.k,R.seed<DAY0]);ok('큰 나무로 가면 보통 숲',r.every(q=>q[0]==='hunt'&&q[1]),r);
   console.log(bad?bad+'개 실패':'모두 OK');process.exit(bad?1:0)});

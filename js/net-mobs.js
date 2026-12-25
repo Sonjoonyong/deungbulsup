@@ -2,14 +2,15 @@
 let mobSeq=0,mobAt=0,mobMsg=null;
 function mobNews(){ // 길잡이가 1초에 약 10번 만들어요
   if(!leads()||camp())return undefined;const T=performance.now();if(mobMsg&&mobMsg[0]===R.ep&&T-mobAt<90)return mobMsg;mobAt=T;const I=Math.round,t=now();
-  return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar,R.k==='twin'?R.lit.map(v=>I(v*100)):undefined,gritNews(),wayNews()]]}
+  return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.half?2:q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar,R.k==='twin'?R.lit.map(v=>I(v*100)):undefined,gritNews(),wayNews()]]}
 function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
 /* 연결이 끊긴 사이 혼자 쓰러진 친구의 "졌어요"는 따르지 않아요. 우리는 아직 싸우고 있으니 이 방을 다시 열어 친구를 데려와요 */
-function lostAlone(v){if(v[0]<=R.ep||v[3]!=='camp'||v[5]!==1||v[1]!==R.seed||camp()||!fighters().some(e=>!e.down))return false;
+function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[2]===R.d&&v[7]<R.fl; // 혼자 다시 켠 것도 마찬가지예요. 내가 혼자 이어하기로 막 연 방이면(woke) 친구들 쪽이 맞아요
+  if(v[0]<=R.ep||R.woke||!end&&!relit||v[1]!==R.seed||camp()||now()-(R.downAt??-9)<4||!fighters().some(e=>!e.down))return false;
   const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000);return 1+L.filter(o=>o.ep===R.ep).length>=L.filter(o=>o.ep===v[0]).length}
 function hearRoom(o,p){
   if(Array.isArray(p.rn)){const q=p.rn,ok=[0,1,2,4,5].every(i=>Number.isFinite(q[i]))&&Object.hasOwn(ROOMS,q[3]);
-    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,LAST)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0];o.ep=v[0];o.own=1;
+    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,LAST)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0];o.ep=v[0];o.own=1;
       if(lostAlone(v)){if(leads())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
       else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom())))enterRoom(v,false)}}
   if(o.ep!==R.ep||camp())return;

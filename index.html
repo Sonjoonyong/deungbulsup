@@ -41,7 +41,8 @@
   <div id="acts"><button id="a0" type="button"></button><button id="a1" type="button"></button><button id="a2" type="button"></button><button id="a3" type="button" aria-label="구르기" title="구르기: 짧게 미끄러지며 0.28초 동안 무적이에요. 공격이 닿는 순간에 구르면 궁극기가 차고 그 적이 약해져요"><kbd>Shift</kbd><svg viewBox="0 0 24 24"><path d="M3 15a8 8 0 1 1 9 5M3 15l-1.500-4M3 15l4-1.500M14 20h7M17 16h4"/></svg><span>구르기</span><em></em></button><button id="a4" type="button"></button></div>
   <div id="menu" hidden><div id="sheet">
     <div id="mtop"><h2>메뉴</h2><button id="shut" type="button">닫기</button></div>
-    <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="song" type="button">음악 끄기</button><button id="bigB" type="button" hidden>버튼 크게</button><button id="buzzB" type="button" hidden>진동 끄기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button></div>
+    <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="song" type="button">음악 끄기</button><button id="bigB" type="button" hidden>버튼 크게</button><button id="buzzB" type="button" hidden>진동 끄기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button><button id="quit" type="button" hidden>저장하고 나가기</button></div>
+    <p id="autoSave" hidden>저절로 저장돼요. 싸우는 중에 나가면 그 방의 처음부터 이어서 해요.</p>
     <div id="mcol"><section><h3>조작법</h3><dl id="how"></dl><h3>받은 축복</h3><dl id="blessed"></dl><h3>상태 효과</h3><dl id="states"></dl></section><section><h3 id="myjob"></h3><dl id="mine"></dl></section></div>
   </div></div>
 </div>
@@ -137,6 +138,7 @@
       </svg>
       <span lang="en" aria-hidden="true">LANTERN FOREST</span>
     </div>
+    <button id="cont" type="button" hidden></button>
     <button id="play" type="button">
       <svg viewBox="0 0 340 74" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -173,7 +175,7 @@
     <section id="detail"><h2 id="roleName"></h2><dl id="info"></dl></section>
   </div>
   </div>
-  <div id="goBox"><button id="go" type="submit">숲으로 들어가기</button></div>
+  <div id="goBox"><button id="cont2" type="button" hidden></button><button id="go" type="submit">숲으로 들어가기</button></div>
 </form></div>
 
 <script src="js/base.js?v=6"></script>
@@ -219,6 +221,7 @@
 <script src="js/ways.js?v=6"></script>
 <script src="js/art-ways.js?v=6"></script>
 <script src="js/daily.js?v=6"></script><script src="js/art-day.js?v=6"></script>
+<script src="js/keep.js?v=6"></script>
 <script src="js/art-title.js?v=6"></script>
 <script src="js/art-front.js?v=6"></script><script src="js/screen.js?v=6"></script>
 <script src="js/controls.js?v=6"></script>
