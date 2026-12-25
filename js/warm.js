@@ -14,7 +14,7 @@ const warmMob=(J,k)=>{if(!warm.seen.has(k))J.push(()=>{warm.seen.add(k);J.push(.
 function warmPlan(){
   const J=[],d=camp()?1:R.d+1,Z=zoneOf(d),z=likeOf(Z);if(d>lastOf())return J;
   /* 큰 나무에서는 지난 판의 지역 배경이 안 보이니 그 캔버스를 다시 써요 */
-  if(zoneArt.zone!==z&&SKIES[z]){const s=zoneArt.soon?.zone===z?zoneArt.soon:zoneArt.soon={zone:z,backs:[]};for(let i=0;i<4;i++)if(!s.backs[i])J.push(()=>{if(zoneArt.soon!==s)return;let c;if(camp()){c=zoneArt.backs[i];zoneArt.backs[i]=null;zoneArt.zone=0}s.backs[i]=settle(zoneBack(z,i,c||undefined))})}
+  if(zoneArt.zone!==z&&SKIES[z]){if(zoneArt.soon?.zone!==z)zoneArt.soon?.backs.forEach(freeArt);const s=zoneArt.soon?.zone===z?zoneArt.soon:zoneArt.soon={zone:z,backs:[]};for(let i=0;i<4;i++)if(!s.backs[i])J.push(()=>{if(zoneArt.soon!==s)return;let c;if(camp()){c=zoneArt.backs[i];zoneArt.backs[i]=null;zoneArt.zone=0}s.backs[i]=settle(zoneBack(z,i,c||undefined))})}
   if(R.gates?.some(q=>q.k==='boss'))J.push(...growParts(d)); // 보스를 이기면 바뀔 모습
   if(R.gates?.some(q=>q.k==='boss')){const k=bossOf(d);if(R.k!=='boss')J.push(()=>{setArena(k);settle(arena.c)},()=>bowlArt.c);warmMob(J,k)}
   /* 그 지역에 나오는 적과 맨 앞의 그림자 */
@@ -31,7 +31,17 @@ function warmAhead(){
     i=ahead.plats.indexOf(null);if(i>=0){ahead.plats[i]=paintPlat(plats[i],i);return true}
     return false
   }finally{land=keep[0];W=keep[1];[plats,herbs,moths].forEach((L,i)=>L.splice(0,99,...keep[2+i]))}}
+/* 방이 바뀌면 한 번: 구운 그림이 ARTMAX를 넘으면 지난 방에도 안 쓴 것 가운데 오래된 것부터 비워요. 다음 방에 다시 나올 것은 아래의 warmPlan이 미리 구워 둬요.
+   지역이 바뀌면 지난 지역의 빛, 하늘에 뜬 것, 자라기 전 모습도 비워요 */
+const ARTMAX=touch?30e6:80e6,tidied={ep:-1,zone:0};
+function tidy(){
+  if(tidied.ep===R.ep)return;tidied.ep=R.ep;artAge++;let sum=0;for(const a of ARTS)sum+=a.size();
+  if(sum>ARTMAX){
+    if(!camp())for(const k of new Set([...POOL[zoneOf(R.d)].map(q=>q[0]),...mobs.map(q=>q.k)]))mobParts(k); // 이 지역에 나오는 적은 막 쓴 것으로 적어 둬서 남겨요
+    for(const a of[...ARTS].filter(a=>a.used<artAge-2).sort((a,b)=>a.used-b.used)){if(sum<ARTMAX*.7)break;sum-=a.size();a.drop()}warm.seen.clear()}
+  const z=camp()?0:zoneOf(R.d);if(z===tidied.zone)return;tidied.zone=z;freshGlow();growTrim(12);for(const k in orbNow)if(+k!==z){freeArt(orbNow[k]);delete orbNow[k]}}
 function warmTick(){
+  tidy();
   /* 이 방의 땅에서 아직 안 보인 곳이 먼저예요 */
   let i=chunks.indexOf(null);if(i>=0)return void chunkAt(i);i=platArt.indexOf(null);if(i>=0)return void platAt(i);
   if(R.clear&&warmAhead())return;

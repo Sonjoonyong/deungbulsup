@@ -2,9 +2,13 @@
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t)))})`};
-const glowCache={};
-const glow=col=>glowCache[col]??=(()=>{const c=mk(128,128),g=c.getContext('2d'),[r,gg,b]=hex(col),d=g.createRadialGradient(64,64,0,64,64,64);
+/* 다 쓴 그림은 크기를 0으로. 휴대폰 사파리는 버린 그림의 메모리를 한참 뒤에야 치워요 */
+const freeArt=c=>{if(c)c.width=c.height=0};
+/* 빛 덩어리는 색마다 한 장. 지역이 바뀔 때마다 지난 지역에서 한 번도 안 쓴 색은 버려요(freshGlow) */
+let glowCache={},glowOld={};
+const glow=col=>glowCache[col]??=glowOld[col]??(()=>{const c=mk(128,128),g=c.getContext('2d'),[r,gg,b]=hex(col),d=g.createRadialGradient(64,64,0,64,64,64);
   [[0,.95],[.12,.6],[.35,.2],[.7,.045],[1,0]].forEach(([s,a])=>d.addColorStop(s,`rgba(${r},${gg},${b},${a})`));g.fillStyle=d;g.fillRect(0,0,128,128);return c})();
+const freshGlow=()=>{for(const k in glowOld)if(!glowCache[k])freeArt(glowOld[k]);glowOld=glowCache;glowCache={}};
 const shine=(g,col,x,y,r,a=1)=>{g.globalAlpha=a;g.drawImage(glow(col),x-r,y-r,r*2,r*2);g.globalAlpha=1};
 
 /* ----- 입체감: 납작한 칠 위에 빛과 그늘, 붓 자국을 한 번만 입혀요. 빛은 늘 왼쪽 위에서 와요 ----- */
@@ -156,8 +160,13 @@ const SKY=(()=>{const c=mk(8,512),g=c.getContext('2d'),d=g.createLinearGradient(
 /* art2의 그림(.c)은 처음 쓸 때 그려요. 만나지 않은 보스와 적의 그림은 메모리를 쓰지 않아요 */
 /* artWait가 배열이면 그리지 않고 무엇이 필요한지만 적어 둬요 (js/warm.js) */
 let artWait=null;const BLANK=mk(1,1);
+/* 구운 그림은 ARTS에 모이고, 쓸 때마다 몇 번째 방인지(artAge) 적어 둬요. 너무 많아지면 오래 안 쓴 것부터 비우고, 다시 쓸 때 똑같이 구워요 (js/warm.js의 trimArt) */
+let artAge=0;const ARTS=new Set(),KIN_ART=['rim','lit','far','twin']; // 그림 하나에서 만든 테두리 빛, 하얀 그림, 어두운 그림, 뒤집은 그림
+const art2=(w,h,ax,ay,paint,o)=>{let v=null;return{w,h,ax,ay,used:0,
+  get c(){if(v){this.used=artAge;return v}if(artWait){artWait.push(()=>this.c);return BLANK}const t=tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7);v=o===0?t:relief(t,1.7,o);this.used=artAge;ARTS.add(this);return v},
+  size(){let n=v?v.width*v.height:0;for(const k of KIN_ART){const c=this[k]?.c||this[k];if(c)n+=c.width*c.height}return n*4},
+  drop(){freeArt(v);v=null;for(const k of KIN_ART)if(this[k]){freeArt(this[k].c||this[k]);this[k]=null}ARTS.delete(this)}}};
 /* fxArt는 빛과 이펙트용. 입체감을 입히지 않아요 */
-const art2=(w,h,ax,ay,paint,o)=>({w,h,ax,ay,get c(){if(artWait){artWait.push(()=>this.c);return BLANK}const t=tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7),v=o===0?t:relief(t,1.7,o);Object.defineProperty(this,'c',{value:v,writable:true,enumerable:true});return v}});
 const fxArt=(w,h,ax,ay,paint)=>art2(w,h,ax,ay,paint,0);
 const put2=a=>g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h);
 const grad=(q,y0,y1,...L)=>{const d=q.createLinearGradient(0,y0,0,y1);L.forEach((c,i)=>d.addColorStop(i/(L.length-1),c));return d};
