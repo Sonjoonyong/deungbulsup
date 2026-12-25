@@ -75,7 +75,7 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
     const k=pool.splice(i,1)[0];if(out.filter(q=>BLESS[q].g===BLESS[k].g).length<2||pool.length<2)out.push(k)}
   return out}
 function askBless(force){
-  const box=$('bless');$('cards').className='';$('meltB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot&&!me.pot;$('blessB').textContent=due>9?'기술 진화':due?'기술 변형':me.pot?'내기':me.picks>0?`축복 ${me.picks}`:'축복 녹이기';
+  const box=$('bless');$('cards').className='';$('meltB').hidden=$('redrawB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot&&!me.pot;$('blessB').textContent=due>9?'기술 진화':due?'기술 변형':me.pot?'내기':me.picks>0?`축복 ${me.picks}`:'축복 녹이기';
   if(toss&&me.in&&!camp()){showToss();return}
   if(relicDue()){$('blessB').hidden=false;$('blessB').textContent='유물 고르기';if(R.clear||force){showRelics();return}}
   if(pwDue()){$('blessB').hidden=false;$('blessB').textContent='큰 축복';if(R.clear||force){showPaths();return}}
@@ -90,7 +90,7 @@ function askBless(force){
   $('blessL').textContent=Object.keys(RESO).filter(c=>kinSum(c)>(novice()?1:0)).map(c=>resoAny(c)?`${c} 공명`:`${c} ${kinSum(c)}/3`).join(' · ');
   $('cards').replaceChildren(...me.offer.map((k,i)=>{const q=BLESS[k],l=(me.bl[k]||0)+1,b=document.createElement('button');b.type='button';b.style.setProperty('--h',hueOf(q));
     b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.two?q.two.map(z=>BLESS[z].n).join(' + '):q.g}${q.m>1?` · ${l}단계`:''}</i><span>${linkText(k,l)}</span>${kinSum(kin(k))===2?`<em>${kin(k)} 공명! ${RESO[kin(k)]}</em>`:''}${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}),...[betRow(),oathRow()].filter(Boolean));
-  $('meltB').hidden=!pot;box.hidden=false;if(fresh&&R.clear)stash()}
+  $('meltB').hidden=!pot;$('redrawB').hidden=!redraws();box.hidden=false;if(fresh&&R.clear)stash()}
 /* 쉼터와 샘: 셋 중 하나를 골라요 */
 const HEAL=p=>{me.hp=Math.min(maxHp(me),me.hp+maxHp(me)*p);pop(me.x,me.y-158,'회복','#b9f29a',1)},owned=()=>Object.keys(me.bl).filter(k=>plain(k)&&me.bl[k]<capOf(k)&&!pwShut(k));
 const DEALS={
