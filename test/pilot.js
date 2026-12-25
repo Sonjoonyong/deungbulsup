@@ -26,6 +26,7 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
      if(a.k==='sweep'||a.k==='burst')for(let i=0;i<11;i++){const x=a.k==='sweep'?sweepX(a,i):q.x+(i-4)*132+a.n%2*66;if(Math.abs(me.x-x)<40&&p<A.w+(a.k==='sweep'?i*.16:1.1))go=me.x+(me.x>x?1:-1)*50}
      if(a.k==='nova'){const pl=[...plats].sort((u,v)=>Math.abs(u.x-me.x)-Math.abs(v.x-me.x))[0];go=pl.x;if(Math.abs(pl.x-me.x)<pl.w/2)jump=1}
      if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
+   {const a=L.find(q=>q.act&&finale(q))?.act,key='last'+(a?.t0||(now()/4|0));if(!react.has(key))react.set(key,Math.random()<skill?.2+Math.random()*.25:99);const z=lastDodge(me,react.get(key));if(z.go!==null)go=z.go;if(z.jump)jump=1}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
   /* 쓰러진 친구가 있으면 일으키러 가요 */
   if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}

@@ -32,7 +32,7 @@ function bakeAll(){if(bakedAll)return;bakedAll=true;mix1().kiln.want(Object.keys
 
 /* 보스 방에 들어서면 그 보스의 예고를 지금 조와 막판 조(온음 위)로 만들어 둬요. 앞 보스의 것은 비워요 */
 function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss);if(!B.length)return;for(const k of m.bufs.keys())if(/^(jump|move|gather)\//.test(k))m.bufs.delete(k);
-  const root=SONGS[songNow()].root,L=new Set(B.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2]).filter(k=>ACT[k]).map(k=>warnOf(k)+'/'+Math.round(ACT[k].w*20)/20));
+  const root=SONGS[songNow()].root,L=new Set(B.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2,...(finale(q)?LASTB[q.k].sig:[])]).filter(k=>ACT[k]).map(k=>warnOf(k)+'/'+Math.round(ACT[k].w*20)/20));
   m.kiln.want([0,2].flatMap(u=>[...L].map(v=>{const[k,w]=v.split('/');return k+'/'+shiftOf(root+u)+'/'+w})),1)}
 
 /* ===== 적의 공격 소리 =====

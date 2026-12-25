@@ -127,7 +127,7 @@ function paintOwlHead(q){ink(q,'M-56 -96Q-66 -134 -70 -168Q-44 -156 -26 -144Q0 -
   ink(q,'M-8 -90L0 -66 8 -90Q0 -98 -8 -90Z',grad(q,-94,-66,'#ffe6a8','#d98a3a'),'#54290c',2);ink(q,'M12 -158A19 19 0 1 0 12 -124A14.500 14.500 0 1 1 12 -158Z',grad(q,-160,-122,'#fffdf0','#ffd880'),'#8a5a24',2)}
 const wingO=art2(236,190,30,84,paintWingO),owlBody=art2(136,146,68,122,paintOwl),owlHead=art2(156,130,78,178,paintOwlHead);
 function drawOwl(q,n,a,wind,go,p,h,tint,hot){
-  const k=a?.k,t=calm?0:n,s=slumpOf(q,n),u=go?p-ACT[k].w:0,E=go?Math.max(0,1-u*1.8):wind,diving=k==='swoop'&&go&&p<2.15,b=calm?.2:Math.sin(n*4.5);
+  const k=POSE[a?.k]||a?.k,t=calm?0:n,s=slumpOf(q,n),u=go?p-ACT[k].w:0,E=go?Math.max(0,1-u*1.8):wind,diving=k==='swoop'&&go&&p<2.15,b=calm?.2:Math.sin(n*4.5);
   let rot=.05+.3*b,sx=.98,lean=clamp(q.vx*q.f/1800,-.35,.35),y=s*clamp(ground(q.x)-q.y-20,0,70)+b*4,nod=Math.sin(t*.9)*.09,claw=0,wrap=0;
   if(k==='swoop'){if(diving){rot=-.62+.05*Math.sin(n*20);sx=.86;lean=.42;claw=1}else rot=-.55*wind+.1*b}
   if(k==='sweep'){rot=go?-.35+.12*b:-.5*wind;sx=1.06;nod=.12*Math.sin(t*3)}if(k==='dust'){rot=go?.55*E:-.55*wind}if(k==='call')rot=-.4*E;
