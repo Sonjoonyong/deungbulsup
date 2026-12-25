@@ -152,8 +152,8 @@ function moments(t){const s=heard,ult=me.ult>=100,room=R.ep===s.ep;
   if(lampRoom()&&!R.clear&&R.lampMax&&R.lamp<R.lampMax*.35&&t>(s.alarm||0)){s.alarm=t+4;sound('alarm')}
   if(!me.down&&!camp()&&me.hp<maxHp(me)*.28&&t>(s.beat||0)){s.beat=t+1.1;sound('heart')}
   if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&tune.sting(R.k==='boss'?'boss':'win',t+.05);if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)tune.sting('lose',t+.05);
-  const den=R.k==='nest'?nests().length:0;if(room&&den<s.den)sound('thump');
-  Object.assign(s,{ult,den,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
+  if(!room&&R.k==='boss')bakeBoss();
+  Object.assign(s,{ult,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
 let quietAt=0;
 setInterval(()=>{
   if(!ac||ac.state!=='running')return;const t=ac.currentTime,on=(me.in||!cover.hidden)&&songOn&&soundOn();
