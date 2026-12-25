@@ -51,7 +51,7 @@ function sceneTick(q,a,p,k,after=1.2){
   else if(left<.1){a.end=1;for(const z of L)z.mine+=mobHp(z)+1;q.next=now()+1.4;me.acted=1}}
 function winScene(q,s=SCENE_DOWN){crumble(q,s);q.next=q.stun+.7;me.acted=1}
 /* 장면의 물건은 스스로 생각하지 않아요. 보스가 쓰러지면 함께 사라져요. 길잡이만 */
-function propThink(q,t){q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q)+1;me.acted=1;return}
+function propThink(q,t){if(PROP2[q.k].own)return PROP2[q.k].own(q,t);q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q)+1;me.acted=1;return}
   if(q.k==='bulb'&&t>q.next){q.next=t+2.5+Math.random()*1.1;q.an++;me.acted=1;mobDo(q,'gnaw',Math.round(q.x),0,q.an)}
   THINK2[q.k]?.(q,t)}
 const sceneWard=m=>B2[m.k]&&!(m.stun>now())&&(m.sig||isScene(m.act?.k))?SCENE_WARD:1;
@@ -59,7 +59,7 @@ const sceneWard=m=>B2[m.k]&&!(m.stun>now())&&(m.sig||isScene(m.act?.k))?SCENE_WA
 function ward2(m,e,from){
   if(!B2[m.k])return 1;const k=m.act?.k,w=sceneWard(m);if(w<1)return w;if(m.stun>now())return SOFT;
   if(k==='guardup'&&guarding(m)){if((from-m.x)*m.f>0){if(e&&!((e.pricked||0)>now())){e.pricked=now()+.45;hurt(e,5*m.pow,null,1);pop(m.x+m.f*46,m.y-m.h-10,'가시 방패','#c3dcd6',1)}return 0}wedge(m,3.5);return 1}
-  return HARD}
+  return B2[m.k].hard??HARD}
 /* 체력이 내려가는 동안 한 번씩 일어나는 일. 모두의 화면에서 */
 function boss2Tick(q,t){const B=B2[q.k];if(!B)return;const p=mobHp(q)/q.max,s=SCENE_AT.filter(v=>p<=v).length;
   if(s>(q.stage|0)){q.stage=s;q.sig=B.scene;ring(q.x,q.y-q.h*.5,240,'#ff9477',.8,10);quake=Math.max(quake,.4);if(me.in&&Math.abs(me.x-q.x)<1600){sfx('roar',1.3);title(B.say[0],B.say[1],2600)}}

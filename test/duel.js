@@ -3,7 +3,7 @@
 // TUNE='B2.bear.pow=2' 처럼 값을 바꿔 가며 잴 수 있어요
 // AGREE=1이면 화면끼리 어긋난 수를, LEAVE=1까지 주면 장면 도중 길잡이가 나가도 이어지는지 봐요
 // 걸린 시간, 이긴 판, 쓰러진 수, 무너뜨린 수, 어느 공격에 얼마나 맞았는지 적어요. TIER, GIFTS, LAG은 crew.js와 같아요. LOG=1이면 판마다 한 줄
-const {fork}=require('child_process'),stage=require('./stage'),pilot=require('./pilot'),E=process.env;
+const {fork}=require('child_process'),stage=require('./stage2'),pilot=require('./pilot'),E=process.env;
 const six='guard,stone,hunter,shade,herb,bard';
 function play(boss,team,skill){
   const S=stage(),Q=[],lag=+(E.LAG||50),W=team.map(()=>S.open());let err='';
@@ -12,7 +12,7 @@ function play(boss,team,skill){
     save.n.run=1;save.n.t_pro=1;save.deep=save.tier=${+(E.TIER||0)};if(${!!E.GIFTS})for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;RELIT.start=RELIT.max=0;
     NET.kind='test';NET.put=()=>window.__send(JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s));
     window.__hit={};window.__sc=[];window.__tl=[];{const f=mobDo;mobDo=(q,k,...a)=>{if(isScene(k))window.__sc.push([now()]);f(q,k,...a);if(MOBS[q.k].boss)window.__tl.push((now()-R.at).toFixed(1)+k+'@'+Math.round(mobHp(q)/q.max*100))};const c=crumble;crumble=(q,...a)=>{const z=window.__sc.at(-1);if(z&&!z[1]&&isScene(q.act?.k))z[1]=now();c(q,...a);window.__tl.push((now()-R.at).toFixed(1)+'무너짐')}}{const h=hurt;hurt=(e,n,q,drip)=>{const b=e.hp;h(e,n,q,drip);if(e.hp<b){const k=q?.k?(q.act?.k||(MOBS[q.k].boss?'부딪힘':q.k)):'땅';window.__hit[k]=(window.__hit[k]||0)+b-e.hp}}}`);
-    w.run(`window.document.querySelector=s=>s[0]==='#'?$(s.slice(1)):null;var __t=window.__t,__log,__lx,__day,__noroll,__pilot,__note,__sum;(${String(pilot).replace(/window\.__/g,'__')})(${skill});window.__pilot=__pilot`)});
+    w.run(`window.document.querySelector=s=>s[0]==='#'?$(s.slice(1)):null;var __t=window.__t,__log,__lx,__day,__noroll,__pilot,__note,__sum,__use=1;(${String(pilot).replace(/window\.__/g,'__')})(${skill});window.__pilot=__pilot`)});
   const all=s=>W.map(w=>w.run(s));/* 화면마다 보스가 같은 공격을 같은 자리에서 하는지: 길잡이와 다른 화면을 견줘요. 전달이 늦은 만큼은 봐줘요. LEAVE=1이면 첫 장면에서 길잡이가 나가요 */
   const seen={n:0,act:0,far:0,props:0,left:0},off=W.map(()=>0);
   const watch=k=>{const V=W.filter(w=>!w.gone).map(w=>w.run(`{const q=mobs.find(q=>MOBS[q.k].boss&&!q.dead);[q?q.act?.k||'-':'x',q?q.x:0,mobs.filter(z=>!z.dead&&PROP2[z.k]).length,leads(),q?isScene(q.act?.k):0]}`)),L=V.find(v=>v[3]);if(!L)return;
@@ -24,7 +24,7 @@ function play(boss,team,skill){
     if(E.AGREE&&t0&&k%2===0)watch(k);
     if(k%6===0){
       if(from){if(all(`partyN()`).every(n=>n===Math.max(2,W.length))){for(const w of W)if(w.run(`leads()`)){w.run(`{const z=+Object.keys(BOSSES).find(z=>BOSSES[z].includes('${boss}')),d=(LONG.indexOf(z)+1)*PER;let s=1;do{s=1+Math.random()*1e6|0;R.seed=s}while(bossOf(d)!=='${boss}');enterRoom([R.ep+1,s,d,'boss',${W.length},0,tierPick(),0],true)}`);from=false;break}}continue}
-      if(!t0){if(all(`!camp()`).every(Boolean)){t0=S.T;for(const w of W)w.run(`me.picks=picksTo(R.d-1);for(let k=0;k<300&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}`)}continue}
+      if(!t0){if(all(`!camp()`).every(Boolean)){t0=S.T;for(const w of W)w.run(`relicTo();me.picks=picksTo(R.d-1);for(let k=0;k<300&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}`)}continue}
       const L=W.filter(w=>!w.gone).map(w=>w.run(`[camp()?2:R.clear?1:0,tally.downs|0]`));if(k%240===0&&E.LOG)log.push(W[0].run(`{const q=mobs[0];q?Math.round(mobHp(q)/q.max*100):0}`));
       if(L.every(q=>q[0])){const win=L.every(q=>q[0]===1);out={win,seen,sec:(S.T-t0)/1000,downs:L.reduce((a,q)=>a+q[1],0),broke:W[0].run(`mobs.find(q=>MOBS[q.k].boss)?.broke|0`),hit:{},sc:W[0].window.__sc.map(z=>z[1]?z[1]-z[0]:-1),max:W[0].run(`mobs[0]?.max|0`),tl:W[0].window.__tl,log,left:win?0:log.at(-1)};for(const w of W)for(const[k,v]of Object.entries(w.window.__hit))out.hit[k]=(out.hit[k]||0)+v/W.length}}}
   return out||{win:false,stuck:1,sec:720,downs:0,broke:0,hit:{},log,state:all(`JSON.stringify({k:R.k,ep:R.ep,d:R.d,lead:leads(),clear:R.clear,wipe:R.wipe,down:[me.down,me.falls,me.spare],F:fighters().map(e=>e.down|0).join(),mobs:mobs.filter(q=>!q.dead).map(q=>[q.k,q.x|0,mobHp(q),q.act?.k])})`).join('\n')}}

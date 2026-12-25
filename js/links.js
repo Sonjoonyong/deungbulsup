@@ -29,6 +29,7 @@ function burstLink(k,L,e,own=true){const q0=L[0],w=LINKS[LINK_KEYS[k]];if(!q0||!
   if(k===5)cared(x,620,a=>heal(a,18));
   nums.push({x,y:q0.y-q0.h-74,s:w.n,c:w.c,big:1,t0:now()});
   const mineIn=own||by===uid||by===bot?.u;if(mineIn){tally.links=(tally.links|0)+1;gain('link');charge(own?e:by===uid?me:bot,5);if(own&&by===uid)charge(me,5);const kn=own?bl(e,'knot'):0;if(kn){for(const i of[1,2])e.cd[i]-=1.2*kn;heal(e,6*kn)}}
+  if(own)relLink(L,e);
   if(Math.abs(me.x-x)<900){const v=mineIn?.8:.35;sfx('link'+k,v);if(mineIn)quake=Math.max(quake,.18)}}
 /* 합동 궁극기: 5초 안에 다른 사람이 궁극기를 이어 쓰면 모두에게 큰 힘이 돼요 */
 let lastUlt=null,duetAt=-99; // 모두의 합동 궁극기는 40초에 한 번
@@ -41,14 +42,14 @@ function hearLinks(o,L){if(!Array.isArray(L))return;let top=o.lkN??-1;for(const 
   const ms=s[3].slice(0,12).map(id=>alive().find(q=>q.id===id)).filter(Boolean);
   if(s[1]===1)setLink(ms,o);else if(s[1]===2)burstLink(num(s[2],0,5)|0,ms,o,false);else if(s[1]===3){const x=num(s[3][0],0,W);lastUlt=null;soon(.6,()=>duet(x,o,false))}}o.lkN=top}
 /* 구해 주면 둘 다 잠깐 단단해져요 */
-function saved(a,by){for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.shT>now()?e.sh:0,30);e.shT=now()+6;charge(e,10)}fx.push({k:'vine',e:by,z:a,d:.7,t0:now()});ring(a.x,a.y-34,120,'#ffe2a0',.6,8);if(by===me){pop(a.x,a.y-170,'구했어요','#ffe2a0',1);chime(3);soon(.09,()=>chime(5))}}
+function saved(a,by){relSaved(a,by);for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.shT>now()?e.sh:0,30);e.shT=now()+6;charge(e,10)}fx.push({k:'vine',e:by,z:a,d:.7,t0:now()});ring(a.x,a.y-34,120,'#ffe2a0',.6,8);if(by===me){pop(a.x,a.y-170,'구했어요','#ffe2a0',1);chime(3);soon(.09,()=>chime(5))}}
 
 /* 떨어진 등불: 등불마다 누가 서 있어야 밝아져요. 다 밝힌 등불은 꺼지지 않아요 */
 const twinX=()=>(R.n>=4?[.24,.5,.76]:[.32,.68]).map(k=>Math.round(W*k)),atLamp=(e,x)=>!e.down&&Math.abs(e.x-x)<125&&e.y>ground(x)-210;
 function twinGoal(dt,t){const X=twinX(),F=fighters(),c=X.map(x=>F.filter(e=>atLamp(e,x)).length),open=X.map((x,i)=>i).filter(i=>R.lit[i]<1),all=open.length>1&&open.every(i=>c[i]);
   for(const i of open)R.lit[i]=clamp(R.lit[i]+dt*(c[i]?(1+.3*(c[i]-1))*(all?1.4:1)/17:-1/50),0,1);R.both=all;
   const n=alive().length,big=more();if(!R.next)R.next=t+1.2;if(t>R.next&&n<5+big*1.6){R.next=t+Math.max(2,4-rank()*.1-big*.4);const i=open[Math.random()*open.length|0]??0;spawn(dice(Math.random,POOL[zoneOf(R.d)].filter(q=>q[0]!=='bloom')),X[i]+(Math.random()<.5?-1:1)*(300+Math.random()*120))}
-  if(R.lit.every(v=>v>=1))win(t)}
+  if(R.lit.every(v=>v>=1))actDone(t)}
 function drawTwin(n,lights){twinX().forEach((x,i)=>{const y=ground(x),k=R.lit[i]||0,on=k>=1,t=calm?0:n,here=fighters().some(e=>atLamp(e,x));
   if(!on&&!R.clear){g.save();g.strokeStyle=here?'#ffe2a0':'#ffe2a066';g.lineWidth=3;g.setLineDash([10,9]);g.lineDashOffset=here?-t*40:0;g.beginPath();g.ellipse(x,y-2,125,15,0,0,TAU);g.stroke();g.restore()}
   lampPost(x,y+4,k,n,!k);lights.push([x,y-110,70+230*k,on?'#ffe2a0':'#ffc270',.35+.6*k]);

@@ -3,7 +3,7 @@
 Object.assign(B2,{
   spider:{tough:1,pow:3.6,rest:.35,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
   bear:{tough:1,pow:1.85,rest:.55,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
-  moth:{pow:1.1,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'별이 발밑으로 떨어져요'}});
+  moth:{pow:1.5,hard:.5,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
 const flip2=x=>W-x; // 절반 아래의 수정 거미는 방 가운데를 사이에 두고 비친 자리에서도 함께 때려요
 
@@ -76,7 +76,7 @@ Object.assign(ACT,{
       GALE.T.forEach((T,i)=>{const r=(p-T)*470;if(r>0&&r<GALE.r)hit2(q,a,'o'+i,12,e=>Math.abs(Math.abs(e.x-c)-r)<26&&low(e,46))})}},
   feast:{w:1.5,d:27,free:1,prep(q,a,p){q.sig='';q.vx=(W/2-q.x)*3;q.vy=(ground(W/2)-250-q.y)*3},go(q){q.sig=''},run(q,a,p){q.vx=(W/2-q.x)*3;q.vy=(ground(W/2)-250-q.y)*3;
       FEAST.T.forEach((T,i)=>{if(p>T&&once(a,'v'+i)&&leads()){const n=feastN()+(i>1?again2(q):0);for(let j=0;j<n;j++){const s=(i+j)%2?1:-1,z=spawn('starlet',s>0?130+j*34:W-130-j*34);z.awake=true}}});sceneTick(q,a,p,'starlet',FEAST.T[2]-1.5+.8)}},
-  swallow:{w:.9,d:1.5,go(q){fx.push({k:'nebula',x:q.x,y:q.y-30,r:90,d:.5,t0:now()});for(const s of[-1,1])fx.push({k:'burn2',x:q.x+s*350,d:.45,t0:now()});shake(q.x,.3);zap(q,q.act,e=>Math.abs(e.x-q.x)<900&&low(e,46),13);fall(q,1)}}});
+  swallow:{w:.9,d:1.5,go(q){fx.push({k:'nebula',x:q.x,y:q.y-30,r:90,d:.5,t0:now()});for(const s of[-1,1])fx.push({k:'burn2',x:q.x+s*350,d:.45,t0:now()});shake(q.x,.3);zap(q,q.act,e=>{const c=Math.abs(e.x-q.x)<900&&low(e,46);if(c&&!safe2(e))rob2(e);return c},20);fall(q,1)}}});
 THINK2.starlet=(q,t)=>{const D=W/2-q.x;if(Math.abs(D)<54){if(!q.ate){q.ate=1;q.an++;me.acted=1;mobDo(q,'swallow',Math.round(q.x),0,q.an)}q.vx=0;return}q.vx=Math.sign(D)*MOBS.starlet.sp*((q.root||0)>t?0:1);q.f=Math.sign(D)};
 
 /* ----- 땅과 하늘: 거미줄, 바람, 발밑 별. mobTick이 ground2 다음에 불러요 ----- */
@@ -85,7 +85,8 @@ function field3(t,dt){
   if(webs.length)each2(e=>{if(low(e,16)&&!((e.webT||0)>t)&&webs.some(b=>t>b.t0+.4&&Math.abs(b.x-e.x)<38)){const b=webs.find(b=>Math.abs(b.x-e.x)<38);b.till=0;e.webT=t+1.5;hurt(e,4*q.pow,null,1);e.held=t+.9;pop(e.x,e.y-150,'거미줄','#dfe8ff',1)}});
   const calmNow=isScene(q.act?.k)||q.stun>t;
   if(q.k==='bear'&&half2(q)&&!calmNow){const s=gust2(t);each2(e=>{if(!inDome(e)&&!(e.dash>0))e.x=clamp(e.x+s*78*dt,70,W-70)})}
-  if(q.k==='moth'&&half2(q)){if(t>dropAt2){const busy=calmNow||/stare|floaty|gale|seed/.test(q.act?.k||'');dropAt2=t+(busy?.8:4.6);if(!busy)each2(e=>drops2.push({e,x:e.x,t}))}
+  if(q.k==='moth')mothTick(q,t);
+  if(q.k==='moth'){if(t>dropAt2){const busy=q.stun>t||q.sig||/stare|floaty|gale|seed|dusk/.test(q.act?.k||'');dropAt2=t+(busy?.8:half2(q)?2.6:3.6);if(!busy)each2(e=>drops2.push({e,x:e.x,t}))}
     for(let i=drops2.length;i--;){const b=drops2[i];if(t-b.t<.95)continue;drops2.splice(i,1);fx.push({k:'comet',x:b.x,y:ground(b.x),d:.4,t0:t});if(!b.e.down&&Math.abs(b.e.x-b.x)<54&&low(b.e,120))hurt(b.e,11*q.pow,q)}}}
 const grip2=e=>field2?.k==='bear'&&e.g&&!e.on?half2(field2)?.27:.4:1;
 const light2=e=>{const a=field2?.k==='moth'?field2.act:null;if(a?.k!=='floaty')return 1;const p=now()-a.t0;return p>FLOAT.on&&p<FLOAT.off?.42:1};
@@ -116,12 +117,13 @@ Object.assign(DODGE2,{
   den(e,q,a,p){const r={};const L=propsOf('pyre');if(L.length){const F=fighters().filter(o=>o!==e&&!o.down),z=L.map(z=>[z,F.filter(o=>Math.abs(o.x-z.x)<DEN.near+60).length*420+Math.abs(z.x-e.x)]).sort((x,y)=>x[1]-y[1])[0][0];if(Math.abs(z.x-e.x)>70)r.go=z.x;else r.go=e.x}
     for(const[,x,s,w]of denBall(p+.16))if((e.x-x)*s>-w&&(e.x-x)*s<w+42)r.jump=1;if(ACT.den.d-p<FAIL2+.4)return;return r},
   seed(e,q,a,p){a.two??=half2(q);const T=SEED.burst+Math.max(0,Math.ceil((p-SEED.burst)/SEED.step))*SEED.step,L=[...Array(seedN(a)).keys()];if(p<SEED.land+.4){return{go:safest(e,x=>L.some(i=>Math.abs(seedX(a,i)-x)<62))}}const soonB=L.filter(i=>burstT(a,i)>p&&burstT(a,i)<Math.max(T,p)+.75);if(soonB.length&&p>1.5)return{go:safest(e,x=>soonB.some(i=>Math.abs(seedX(a,i)-x)<SEED.r+16))}},
-  floaty(e,q,a,p){const i=FLOAT.T.findIndex(T=>p<T+.22);if(i<0)return;const u=FLOAT.T[i]-p;return{jump:u<.42&&u>-.1?1:0}},
+  floaty(e,q,a,p){const i=FLOAT.T.findIndex(T=>p<T+.22);if(i<0)return;const u=FLOAT.T[i]-p;return{jump:u<.17&&u>-.1?1:-1}},
   stare(e,q,a,p){const i=STARE.open.findIndex((z,i)=>i<stareN(q)&&p<z[1]);if(i>=0&&p>STARE.open[i][0]-.35)return{still:1}},
   gale(e,q,a,p){const c=galeC(a),r={};if(Math.abs(e.x-c)>150)r.go=c;for(const T of GALE.T){const D=Math.abs(e.x-c)-(p+.16-T)*470;if(p>T-.1&&D>-20&&D<50)r.jump=1}return r},
   bear(e,q,a,p,react,z){if(half2(q)&&z.go===null&&Math.random()<.5)return{go:e.x-gust2(now())*30}},
   spider(e){if(e.g&&webs.some(b=>(b.x-e.x)*(e.vx||0)>0&&Math.abs(b.x-e.x)<82))return{jump:1};for(const s of shots)if(s.k==='glass'&&s.way&&Math.abs(s.x-e.x)<105&&(e.x-s.x)*s.way>0&&s.y>ground(s.x)-60)return{jump:1}},
-  moth(e){const b=drops2.find(b=>b.e===e&&now()-b.t>.3&&Math.abs(b.x-e.x)<74);const r={};if(b)r.go=b.x+(e.x<b.x?-96:96);if(e.g&&alive().some(z=>z.k==='starlet'&&z.act&&now()-z.act.t0>.62))r.jump=1;return r}});
+  moth(e,q,a,p,react){const b=react<9&&drops2.find(b=>b.e===e&&now()-b.t>.3&&Math.abs(b.x-e.x)<74);const r={};if(b)r.go=b.x+(e.x<b.x?-96:96);if(e.g&&alive().some(z=>z.k==='starlet'&&z.act&&now()-z.act.t0>.62))r.jump=1;if(r.go===undefined&&!p2busy(q))r.go=DODGE2.lodestar(e,react)??undefined;return r}});
+const p2busy=q=>!!q.act&&/plunge|dusk|stare|gale|floaty|seed/.test(q.act.k);
 
 /* ===== 그림: 예고 ===== */
 const poly2=(L,w,c,al,dash)=>{g.save();g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';if(dash)g.setLineDash(dash);g.beginPath();L.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.restore()};
@@ -154,6 +156,7 @@ DRAW2.bear=(q,a,p,n,L,Rt)=>{
     for(const[,x,s,r]of denBall(p))if(x>L&&x<Rt)ballArt(x,r,n,s);const k=Math.floor((p-DEN.from)/DEN.every)+1,u=1-(DEN.from+k*DEN.every-p)/.7;if(u>0)arrowRow(clamp(cam.x-(k%2?1:-1)*vw*.38,70,W-70),k%2?1:-1,u)}};
 DRAW2.bear0=(q,n,L,Rt)=>{const den=q.act?.k==='den'&&n-q.act.t0>1.2,on=den||half2(q);if(!on||calm)return;const s=den?1:gust2(n),v=den?620:520;g.save();g.strokeStyle='#eaf4ff';g.lineWidth=2;for(let i=0;i<(touch?26:46);i++){const w=Rt-L,x=L+((((i*137.5+s*n*v*(.7+i%5*.12))%w)+w)%w),y=cam.y-380+(i*89%620)+Math.sin(n*2+i)*12;g.globalAlpha=.16+.3*(i%4)/4;g.beginPath();g.moveTo(x,y);g.lineTo(x-s*(26+i%3*16),y-5);g.stroke()}g.restore()};
 DRAW2.moth=(q,a,p,n,L,Rt)=>{
+  if(a.k==='plunge')drawPlumb(q,a,p);
   if(a.k==='seed')for(let i=0;i<seedN(a);i++){const x=seedX(a,i),y=ground(x),T=burstT(a,i);if(x<L||x>Rt)continue;if(p>SEED.land&&p<T){const u=clamp(1-(T-p)/.8,0,1);shine(g,'#ffe98a',x,y-20,34+30*u,.9);glint(g,x,y-20,16+10*u);if(T-p<1.5)circ(x,y-26,SEED.r,u)}else if(p>T+.1)safeSpot(x,70,.7)}
   if(a.k==='floaty'){const i=FLOAT.T.findIndex(T=>p<T),u=i<0?0:clamp(1-(FLOAT.T[i]-p)/FLOAT.warn,0,1);if(u>0)band(0,W,u,40*u+8);if(!calm&&p>FLOAT.on&&p<FLOAT.off)for(let k=0;k<18;k++){const v=(n*.4+k*.618)%1,x=cam.x-vw/2+(k*.381%1)*vw;glint(g,x,ground(clamp(x,0,W))-v*340,9*Math.sin(v*Math.PI))}}
   if(a.k==='stare'){const i=STARE.open.findIndex((z,i)=>i<stareN(q)&&p<z[1]);if(i>=0){const z=STARE.open[i],open=p>z[0],u=clamp(1-(z[0]-p)/.8,0,1),x=q.x,y=q.y-q.h-46;g.save();g.globalAlpha=.95;g.translate(x,y);const o=open?1:.12+.3*u*u;shine(g,open?'#ff5a3c':'#a9b8ff',0,0,open?120:70,.8);ink(g,`M-46 0Q0 ${-44*o} 46 0Q0 ${44*o} -46 0Z`,'#fff6dc','#1a1030',3);if(open||u>.4){oval(g,0,0,13,20*o,open?'#d8341e':'#5a6ad0');oval(g,0,0,5,12*o,'#160a18')}g.restore();
@@ -161,7 +164,7 @@ DRAW2.moth=(q,a,p,n,L,Rt)=>{
       if(open){const w=clamp((p-z[0])/(z[1]-z[0]),0,1);g.save();g.globalAlpha=.13;g.fillStyle='#ff5a3c';g.fillRect(L,cam.y-900,Rt-L,1800);g.globalAlpha=.9;g.lineWidth=5;g.strokeStyle='#ff9a80';g.beginPath();g.arc(me.x,me.y-34,52,-1.57,-1.57+TAU*(1-w));g.stroke();g.restore()}}}
   if(a.k==='gale'&&p>GALE.on&&p<GALE.off){const c=galeC(a);for(const s of[-1,1]){const x=c+s*GALE.r;band(x,s>0?W:0,.8,30);if(x>L&&x<Rt)flames([[x-20,ground(clamp(x,0,W))],[x,ground(clamp(x,0,W))-4],[x+20,ground(clamp(x,0,W))]],n,64,s*10);if(!calm){g.save();g.strokeStyle='#fff2c4';g.lineWidth=2.5;for(let i=0;i<16;i++){const u=(n*1.1+i*.618)%1,X=c+s*(40+u*GALE.r),Y=ground(clamp(X,0,W))-20-(i*61%260);g.globalAlpha=.5*Math.sin(u*Math.PI);g.beginPath();g.moveTo(X,Y);g.lineTo(X+s*46,Y-4);g.stroke()}g.restore()}
       for(const T of GALE.T){const r=(p-T)*470;if(r>0&&r<GALE.r){const X=c+s*r,Y=ground(clamp(X,0,W))-22;shine(g,'#ffd58a',X,Y,46,.95);glint(g,X,Y,24)}}}}};
-DRAW2.moth0=(q,n)=>{for(const b of drops2){const u=clamp((n-b.t)/.95,0,1);b.e===me?circ(b.x,ground(b.x)-20,56,u):spot(b.x,ground(b.x),u)}};
+DRAW2.moth0=(q,n,L,Rt)=>{drawLodes(q,n,L,Rt);for(const b of drops2){const u=clamp((n-b.t)/.95,0,1);b.e===me?circ(b.x,ground(b.x)-20,56,u):spot(b.x,ground(b.x),u)}};
 /* 이펙트 */
 MOBFX.prism2=(s,p,o,a)=>{g.globalCompositeOperation='lighter';const L=cutL(s.L,cam.x-vw,cam.x+vw);for(const[w,c,k]of[[46,'#a070ff',.3],[20,'#d8b8ff',.7],[6,'#ffffff',1]]){g.globalAlpha=k*a;g.strokeStyle=c;g.lineWidth=w*(.4+.6*a);g.lineJoin='round';g.beginPath();L.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}for(const q of L)shine(g,'#e8d8ff',q[0],q[1],60*a+10,a)};
 MOBFX.icefall=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W)),d=p<.14?(1-p/.14)*-460:0;g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a*2);ink(g,`M${s.x-20} ${y+d-104}L${s.x+3} ${y+d+6} ${s.x+20} ${y+d-104} 0 0`.replace(/ 0 0$/,'Z'),'#bfe4ff','#4a78a8',2.5);if(p>.14)for(let i=0;i<7;i++){const v=(i+.5)/7*Math.PI;oval(g,s.x-Math.cos(v)*64*o,y-Math.sin(v)*50*o,5*a+1,5*a+1,'#eaf6ff')}};

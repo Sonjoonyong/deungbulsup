@@ -40,11 +40,12 @@ const brass=(c,t,f,d,v,a=.05,to=0)=>[1,.6,.42,.26,.15,.08].forEach((k,h)=>c.tone
 const beats=(c,w,L,i)=>[0,.42,.74].forEach((k,j)=>{const f=midi(L[j]+i);c.tone(k*w,f,.2,.5,'triangle',.004);c.tone(k*w,f*2,.13,.2,'sine',.003);c.tone(k*w,f/2,.18,.22,'triangle',.004)});
 const SFX={
   /* 때리고 맞기 */
-/* 맞는 소리는 맞는 쪽의 몸을 따라가요(BODY): 말랑한 것, 돌, 나무, 털, 그림자. 세 가지씩 있어서 연달아 때려도 기계 같지 않아요 */
+/* 맞는 소리는 맞는 쪽의 몸을 따라가요(BODY): 말랑한 것, 돌, 나무, 털, 수정과 얼음, 그림자. 세 가지씩 있어서 연달아 때려도 기계 같지 않아요 */
   hit_soft:{len:.15,f(c,w,i){c.tone(0,300+i*34,.11,.7,'sine',.002,120);c.puff(0,700+i*120,1,.07,.5,'bandpass',260);c.puff(0,3200,.8,.014,.25)}},
   hit_rock:{len:.16,f(c,w,i){c.puff(0,3400+i*350,2.2,.035,.8,'bandpass',2000);c.tone(0,1720+i*130,.06,.45,'triangle',.001,1500);c.tone(0,2650+i*170,.04,.2,'sine',.001);c.tone(0,150,.07,.4,'triangle',.002,85);c.puff(.05,2600,2.6,.05,.35,'bandpass',1500)}},
   hit_wood:{len:.15,f(c,w,i){c.tone(0,430+i*38,.075,.7,'triangle',.001,330);c.tone(0,1010+i*70,.035,.3,'sine',.001,900);c.puff(0,1300,1.4,.04,.45,'bandpass',500)}},
   hit_fur:{len:.14,f(c,w,i){c.puff(0,520+i*70,.8,.1,.9,'bandpass',230,.004);c.tone(0,150+i*12,.09,.5,'sine',.002,68);c.puff(0,1500,1,.03,.3)}},
+  hit_glass:{len:.2,f(c,w,i){c.tone(0,2350+i*310,.17,.5,'sine',.001,2300+i*310);c.tone(0,(2350+i*310)*1.47,.09,.25,'sine',.001);c.puff(0,4800,1.8,.03,.6);c.tone(0,240,.06,.4,'triangle',.002,130)}},
   hit_dark:{len:.22,f(c,w,i){c.tone(0,300+i*30,.19,.7,'sine',.004,690+i*50,{glide:.8});c.tone(.01,455+i*42,.15,.3,'sine',.004,1010);c.puff(0,700,2,.1,.3,'bandpass',1500,.01)}},
   big:{len:.32,lv:-17,pri:1,gap:.09,max:2,n:2,wet:.12,f(c,w,i){c.puff(0,1700,.7,.15,.6,'bandpass',230);c.tone(0,165+i*12,.24,.8,'triangle',.002,52);c.puff(0,5200,.8,.03,.4,'highpass');c.tone(.01,midi(81),.26,.09,'sine',.003)}},
   block:{len:.26,lv:-23,pri:0,gap:.09,max:2,f(c){c.tone(0,1250,.16,.3,'square',.002,1170);c.tone(0,1873,.22,.3,'sine',.002);c.tone(0,2790,.12,.16,'sine',.002);c.puff(0,3000,1,.03,.4)}},
@@ -204,6 +205,81 @@ const TIP={guard:c=>{c.tone(0,1660,.1,.4,'sine',.001,1620);c.tone(0,2490,.06,.2,
   shade:c=>{c.puff(0,5200,2.4,.07,.8,'bandpass',2600);c.tone(0,3100,.08,.12,'sine',.001,2800)},herb:c=>{c.tone(0,620,.07,.6,'sine',.002,1150);c.puff(.02,2400,2.4,.05,.4)},bard:c=>{c.tone(0,1175,.11,.45,'sine',.004);c.tone(0,1760,.09,.25,'sine',.004)}};
 for(const r in TIP)SFX['tip_'+r]={id:'tip_'+r,len:.13,sr:32000,lv:-27,pri:0,gap:.06,max:2,late:1,key:r==='bard',f:TIP[r]};
 
+/* ===== 새 지역 적의 공격 =====
+   이름: [예고(길이가 ACT의 w와 같아서 끝나는 순간이 위험한 순간), 공격]. 공격은 [길이, 크기, 빚는 법, 울림]
+   모두 만들어 두면 무거워서 지금 지역과 다음 지역의 것만 들고 있어요(sfx.js의 bakeFoes). 예고의 길이는 acts.js의 w를 바꾸면 여기도 고쳐요 */
+const FOE_NEW={
+  /* 등불개구리: 볼을 부풀리는 꾸르륵, 혀가 찰싹 */
+  tongue:[[.6,c=>{for(let i=0;i<6;i++)c.tone(i*.085,250+i*34,.075,.55,'triangle',.006,330+i*48);c.tone(.1,560,.48,.3,'sine',.4,980,{trem:.6,tr:24})}],[.32,-20,c=>{c.tone(0,1500,.1,.5,'sine',.002,420);c.puff(.05,2600,1.2,.07,.9,'bandpass',900);c.tone(.09,300,.2,.4,'sine',.004,760,{vib:.06,rate:22})}]],
+  /* 물그림자: 물속에서 방울이 점점 빨리 올라오고, 물기둥이 솟아요 */
+  sink:[[.95,c=>{for(let i=0,t=0;t<.88;i++){c.tone(t,340+i*52+c.r()*60,.075,.5,'sine',.008,620+i*85);t+=Math.max(.04,.15*.87**i)}c.puff(0,420,1.4,.94,.5,'bandpass',1500,.85)},-23,2],[.9,-18,c=>{c.puff(0,700,.7,.5,.9,'bandpass',3200,.05);c.tone(0,170,.25,.5,'sine',.004,70);for(let i=0;i<8;i++)c.tone(.14+i*.075+c.r()*.03,1100+c.r()*1300,.06,.24-.02*i,'sine',.004,1900+c.r()*900)},.2]],
+  /* 밤송이쥐: 가시를 떠는 소리가 빨라지다가 팽이처럼 돌아요 */
+  spin:[[.6,c=>{for(let i=0,t=0;t<.57;i++){c.puff(t,3300+(i%2)*900,2.8,.028,.9);c.tone(t,1250+(i%2)*160,.022,.25,'triangle',.001);t+=Math.max(.026,.085*.9**i)}}],[1.35,-22,c=>{c.puff(0,1500,1.6,1.3,.7,'bandpass',950,.05);c.tone(0,420,1.25,.3,'triangle',.05,300,{trem:.85,tr:17});for(let i=0;i<15;i++)c.puff(i*.08,3600,2.6,.03,.5*(1-i/22))}]],
+  /* 붙잡는 덩굴: 밧줄이 팽팽해지는 삐걱거림, 그리고 탁 */
+  snare:[[.85,c=>{for(let i=0;i<9;i++){const t=.8*(1-(1-i/9)**1.4);c.tone(t,520+i*58,.09,.4,'sawtooth',.012,480+i*70);c.puff(t,1500+i*160,3,.06,.5)}}],[.5,-20,c=>{c.puff(0,4200,1.2,.09,.7,'bandpass',1500,.004);c.tone(0,900,.12,.6,'triangle',.003,300);for(let i=0;i<5;i++)c.puff(.07+i*.06,2200-i*250,1.8,.07,.45-.06*i,'bandpass',900,.01)}]],
+  /* 가시 창병: 쇠를 스치며 창을 당기고, 곧게 내질러요 */
+  thrust:[[.7,c=>{c.puff(0,2300,4,.66,.6,'bandpass',5200,.5);c.tone(.04,1865,.62,.22,'sine',.35,2350);c.tone(.04,2790,.6,.12,'sine',.4,3500)}],[.5,-19,c=>{c.puff(0,1100,1.3,.16,.9,'bandpass',4600,.03);c.tone(.03,1568,.42,.3,'sine',.002,1540);c.tone(.03,2489,.3,.16,'sine',.002);c.tone(0,260,.12,.4,'triangle',.003,120)},.15]],
+  /* 수정박쥐: 얇은 유리가 차례로 울리고, 세 조각이 쏟아져요 */
+  shards:[[.65,c=>{[1976,2349,2637,3136,3520].forEach((f,i)=>{c.tone(i*.12,f,.16,.35+.05*i,'sine',.002);c.tone(i*.12,f*1.51,.07,.12,'sine',.001)})}],[.5,-21,c=>{for(let i=0;i<3;i++){c.tone(i*.05,3300-i*420,.22,.35,'sine',.001,2100-i*300);c.puff(i*.05,5200,2.2,.04,.5);c.tone(.16+i*.07,2500+i*500,.12,.2,'triangle',.001)}},.25]],
+  /* 두더지: 흙 파는 소리가 다가오다가 땅이 터져요 */
+  burrow:[[1.05,c=>{for(let i=0;i<8;i++){const t=.98*(1-(1-i/8)**1.25),v=.3+.09*i;c.puff(t,650+i*70,1.6,.085,v,'bandpass',330,.012);c.puff(t+.03,2100,2.4,.035,v*.6);c.tone(t,150+i*9,.08,v*.8,'triangle',.006,85)}},-23,2],[.85,-17,c=>{thud(c,0,.8,125,44,.35);c.puff(0,1300,.8,.28,.8,'bandpass',420);for(let i=0;i<8;i++)c.puff(.13+i*.06+c.r()*.03,1200+c.r()*1500,2.4,.045,.5-.05*i)}]],
+  /* 프리즘: 빛을 모으는 유리잔 울림이 한 옥타브 올라가요 */
+  ray:[[1.15,c=>{for(const[k,v]of[[1,.5],[1.5,.25],[2.01,.18]])c.tone(0,587*k,1.13,v,'sine',.95,1175*k,{glide:.97});c.tone(0,1175,1.13,.16,'triangle',1,2349,{glide:.97,trem:.8,tr:13});c.puff(.4,3000,3,.74,.3,'bandpass',7000,.7)},-22,2],null],
+  /* 눈토끼: 톡톡 두 번 발 구르고, 눈을 차며 튀어요 */
+  bound:[[.35,c=>{for(const[t,f]of[[0,620],[.17,880]]){c.tone(t,f,.1,.5,'triangle',.003,f*1.3);c.puff(t,2600,1.6,.04,.35)}}],[.34,-23,c=>{c.puff(0,3400,.9,.11,.7,'bandpass',1500,.006);c.puff(.05,5200,1.4,.08,.35);c.tone(0,330,.24,.45,'sine',.005,920)}]],
+  /* 서리늑대: 숨을 들이켜고 길게 울어요 */
+  howl:[[.8,c=>{c.puff(0,700,1.8,.78,.8,'bandpass',2100,.7);c.tone(.1,150,.66,.35,'sawtooth',.5,230,{trem:.6,tr:26})}],[1.5,-18,c=>{for(const[k,v]of[[1,.55],[2,.2],[3,.08]]){c.tone(0,392*k,.55,v,'sine',.09,622*k,{glide:.95,hold:.8});c.tone(.42,622*k,1.05,v,'sine',.09,494*k,{glide:.95,hold:.25,vib:.012,rate:5.5})}c.puff(0,1300,3,1.2,.16,'bandpass',1000,.2)},.55]],
+  /* 고드름귀: 얼음에 금이 가고, 셋이 떨어져 꽂혀요 */
+  drip:[[.7,c=>{for(const[t,v]of[[0,.5],[.16,.6],[.29,.7],[.4,.8],[.49,.9],[.56,1],[.62,1]]){c.puff(t,3800+c.r()*1200,3.4,.03,.8*v);c.tone(t,1450+t*900,.045,.4*v,'triangle',.001,1150+t*700)}}],[.62,-21,c=>{for(let i=0;i<3;i++){c.tone(i*.045,2900-i*260,.24,.26,'sine',.01,1250-i*100,{glide:.95});c.puff(.25+i*.06,4600,1.5,.05,.7,'bandpass',2200);c.tone(.25+i*.06,2100+i*330,.14,.25,'sine',.001)}},.2]],
+  /* 떨어진 별: 반짝임이 오르다가 여섯 갈래로 튀어요 */
+  twinkle:[[.75,c=>{[880,1109,1319,1661,1760,2217,2637].forEach((f,i)=>c.tone(i*.1,f,.13,.28+.05*i,'triangle',.003,f*1.02));c.puff(.1,4200,2,.64,.2,'bandpass',8200,.6)}],[.6,-20,c=>{c.puff(0,4200,1,.14,.7,'bandpass',1600);[2637,2217,1760,1319,1109,880].forEach((f,i)=>c.tone(i*.028,f,.34,.26,'sine',.002,f*.97))},.3]],
+  /* 별 굴리는 풍뎅이: 무거운 것을 밀어 올리는 드르륵, 그리고 굴러가요 */
+  ball:[[.8,c=>{for(let i=0;i<7;i++){const t=i*.11;c.puff(t,900+i*90,2.2,.09,.7,'bandpass',600+i*60,.02);c.tone(t,300+i*26,.09,.45,'triangle',.008,270+i*26)}}],[1.7,-20,c=>{thud(c,0,.5,150,70,.2);for(let i=0;i<14;i++){const v=1-i/17;c.puff(i*.115,820+c.r()*240,1.5,.1,.7*v,'bandpass',360,.018);c.tone(i*.115,190+(i%3)*24,.09,.4*v,'triangle',.008,130)}}]],
+  /* 따라쟁이 그림자: 거꾸로 흐르는 속삭임, 그리고 어두운 베기 */
+  mimic:[[.55,c=>{c.puff(0,1200,2.6,.54,.8,'bandpass',3000,.5);c.tone(0,466,.54,.3,'sine',.5,440);c.tone(0,494,.54,.3,'sine',.5,622)}],[.45,-20,c=>{c.puff(0,3400,1.4,.2,1,'bandpass',900,.01);c.tone(.02,622,.4,.22,'sine',.05);c.tone(.02,659,.4,.22,'sine',.05,640)}]]};
+/* ===== 새 보스의 공격(bosses2.js, bosses3.js) =====
+   a_이름은 공격이 시작되는 순간. 보스 방에서 그 보스의 것만 만들어요. [길이, 크기, 빚는 법, 울림] */
+const water=(c,t,v,d=.6)=>{c.puff(t,650,.7,d,.9*v,'bandpass',2900,.05);c.puff(t+.05,300,.9,d*.9,.6*v,'lowpass',160,.04);for(let i=0;i<7;i++)c.tone(t+.18+i*.07+c.r()*.03,1100+c.r()*1400,.05,.18*v,'sine',.004,2000+c.r()*900)};
+const clang=(c,t,v,f=1240)=>{for(const[k,u]of[[1,.4],[1.51,.28],[2.31,.2],[3.07,.1]])c.tone(t,f*k,.42/k**.5,u*v,'sine',.001,f*k*.99);c.puff(t,3000,1.4,.04,.5*v)};
+const icy=(c,t,v)=>{c.puff(t,4200,2,.05,.6*v,'bandpass',2400);for(const f of[2637,3322,1975])c.tone(t+c.r()*.02,f,.2,.16*v,'sine',.001,f*.97)};
+const FOE_BOSS={
+  tide:[2.4,-18,c=>{c.puff(0,420,.8,2.3,.9,'bandpass',1500,.9);c.puff(.3,2200,1,1.9,.35,'bandpass',4200,.8);c.tone(0,74,1.8,.4,'triangle',.6,58)}],
+  lamps:[.55,-17,c=>{for(const t of[0,.045])c.puff(t,2300,1.8,.05,.8,'bandpass',900);c.tone(0,330,.12,.6,'triangle',.002,120);thud(c,.01,.7,130,48,.3);water(c,.05,.45,.35)}],
+  bubble:[.7,-21,c=>{for(let i=0;i<6;i++)c.tone(i*.07,300+i*70,.16,.45,'sine',.012,620+i*110);c.puff(0,900,1.4,.4,.25,'bandpass',2100,.1)}],
+  breach:[1,-16,c=>{thud(c,0,.7,120,40,.4);water(c,0,1,.75)},.25],deep:[1.6,-18,c=>{water(c,0,.8,.6);for(let i=0;i<9;i++)c.tone(.35+i*.12,700-i*55,.12,.32*(1-i/12),'sine',.012,980-i*60)},.35],
+  joust:[1.5,-17,c=>{for(let i=0;i<11;i++){const t=i*.125+(i%2?.035:0);c.tone(t,135-(i%2)*20,.1,.7,'sine',.002,60);c.puff(t,1200,1.3,.045,.5,'bandpass',500);if(i%2===0)c.tone(t+.02,1865,.07,.1,'sine',.001)}c.puff(0,1700,3,1.4,.35,'bandpass',4200,.7)}],
+  lances:[.7,-17,c=>{for(let i=0;i<3;i++){const t=i*.035;c.puff(t,3400-i*500,1.4,.07,.8,'bandpass',1200);clang(c,t+.01,.45,980+i*210)}thud(c,.02,.7,140,52,.28)}],
+  whip:[.45,-18,c=>{c.puff(0,900,1.6,.12,.6,'bandpass',4200,.09);c.puff(.11,5200,1,.05,1,'bandpass',2000);c.tone(.11,1320,.07,.5,'triangle',.001,380);for(let i=0;i<3;i++)c.puff(.18+i*.05,1900-i*300,2,.05,.3)}],
+  guardup:[.8,-18,c=>{clang(c,0,1,880);clang(c,.09,.6,1175);c.tone(0,196,.2,.4,'triangle',.002,150)},.3],
+  bramble:[1.7,-18,c=>{for(let i=0;i<13;i++){const t=1.3*(1-(1-i/13)**1.3);c.puff(t,700+c.r()*1300,2.4,.09,.4+.03*i,'bandpass',300);c.tone(t,150+i*18,.1,.4,'triangle',.004,95)}clang(c,1.32,.5,740)}],
+  zig:[.75,-18,c=>{c.tone(0,1760,.6,.22,'sine',.002,880);c.tone(0,2637,.4,.16,'sine',.002,1319);c.puff(0,6200,1.1,.35,.5,'bandpass',1400);thud(c,0,.35,150,60,.25)},.35],
+  web:[.6,-20,c=>{for(let i=0;i<4;i++)c.puff(i*.05,1500+i*500,2.4,.12,.6,'bandpass',5200,.05);c.tone(0,420,.5,.3,'triangle',.02,1050);c.puff(.1,500,1.1,.4,.5,'bandpass',1700,.1)}],
+  drops:[.6,-20,c=>{c.tone(0,300,.5,.45,'triangle',.02,1400);c.puff(0,600,1.2,.5,.6,'bandpass',3800,.1)}],plunge:[.6,-17,c=>{thud(c,0,.9,130,46,.4);icy(c,.02,.8);icy(c,.1,.5)}],
+  glass:[1,-20,c=>{for(let i=0;i<8;i++){c.tone(i*.045,2100+i*190,.2,.22,'sine',.001,1900+i*170);c.puff(i*.045,5000,2,.03,.4)}c.puff(.1,1800,2,.85,.3,'bandpass',3600,.3)}],
+  hall:[1.8,-18,c=>{[1319,1661,1976,2637].forEach((f,i)=>{c.tone(i*.2,f,1.4-i*.15,.26,'sine',.01);c.tone(i*.2,f*1.004,1.2-i*.15,.14,'sine',.05)});c.puff(0,3200,2,1.4,.2,'bandpass',7200,.8)},.5],
+  maul:[.5,-17,c=>{for(let i=0;i<3;i++)c.puff(i*.025,2600-i*400,1.5,.16,.7,'bandpass',600,.02);thud(c,.06,.8,120,45,.32);c.tone(0,140,.3,.35,'sawtooth',.02,82,{trem:.5,tr:28})}],
+  belly:[2.3,-18,c=>{c.puff(0,1100,1.1,2.2,.8,'bandpass',700,.12);c.puff(0,3600,1.6,2.1,.3,'bandpass',2600,.15);c.tone(0,68,2.1,.5,'triangle',.1,60,{trem:.4,tr:13,hold:.5})}],
+  icefall:[.7,-18,c=>{for(let i=0;i<4;i++)icy(c,i*.05,.8-i*.12);thud(c,.02,.5,150,60,.25)}],
+  snow:[1.8,-19,c=>{for(let i=0;i<15;i++)c.puff(i*.11,480+c.r()*260,1.1,.13,.6*(1-i/22),'lowpass',200,.02);c.tone(0,62,1.6,.4,'triangle',.15,54,{trem:.6,tr:8})}],
+  breath:[1.9,-18,c=>{c.puff(0,1400,1,1.8,.8,'bandpass',3200,.18);c.puff(.1,5200,1.4,1.6,.4,'bandpass',7000,.3);for(let i=0;i<7;i++)c.tone(.15+i*.22,2300+c.r()*1500,.12,.12,'sine',.002)}],
+  den:[2.4,-18,c=>{c.puff(0,500,1.6,2.3,1,'bandpass',1300,.9);c.puff(.2,1700,3,2,.3,'bandpass',900,.8);c.tone(.1,196,1.8,.2,'sine',.6,147,{vib:.02,rate:3})},.4],
+  seed:[.6,-18,c=>{c.puff(0,4600,.9,.12,.6,'bandpass',900);thud(c,0,.5,150,58,.28);[1175,1568,1976,2349].forEach((f,i)=>c.tone(.01+i*.025,f,.42,.2,'sine',.002,f*.97))},.3],
+  floaty:[1.2,-18,c=>{c.puff(0,1600,.8,1,.7,'bandpass',420,.02);c.puff(0,5000,1.2,.3,.35);thud(c,0,.8,105,38,.6)},.2],
+  stare:[.9,-20,c=>{c.tone(0,233,.8,.4,'sine',.2,220);c.tone(0,247,.8,.4,'sine',.2,262);c.puff(0,900,2,.8,.3,'bandpass',2200,.6)},.4],
+  gale:[2.8,-18,c=>{for(const t of[0,.55,1.1,1.65,2.2]){c.puff(t,480,1,.5,.9,'bandpass',1300,.2);c.puff(t+.05,1900,1.6,.4,.25,'bandpass',900,.15)}c.puff(0,2600,2.6,2.7,.2,'bandpass',3800,1.2)}],
+  feast:[2,-18,(c,w,i)=>{[86,81,79,74,69,67,62].forEach((n,k)=>c.tone(k*.16,midi(n),.9,.24,'sine',.02,midi(n)*.98));c.puff(0,3600,1.6,1.8,.3,'bandpass',700,.3)},.5]};
+for(const k in FOE_BOSS){const[len,lv,f,wet=.12]=FOE_BOSS[k];SFX['a_'+k]={id:'a_'+k,len,lv,pri:2,gap:.15,max:2,wet,sr:24000,late:1,f}}
+/* 장면에서 나오는 작은 것: 초롱의 이빨, 별을 삼키는 나방의 땅울림 */
+Object.assign(FOE_NEW,{gnaw:[[.95,c=>{for(let i=0;i<6;i++){const t=.9*(1-(1-i/6)**1.3);c.puff(t,1700+i*180,2.6,.04,.6);c.tone(t,300+i*45,.05,.4,'triangle',.002,220)}}],[.35,-20,c=>{for(const t of[0,.05])c.puff(t,2400,1.7,.05,.8,'bandpass',900);c.tone(0,260,.12,.5,'triangle',.002,110)}]],
+  swallow:[[.9,c=>{c.tone(0,1319,.88,.35,'sine',.6,2637,{glide:.95,trem:.6,tr:16});c.puff(0,2600,2,.88,.3,'bandpass',6400,.7)},-22,3],[.9,-17,c=>{thud(c,0,.9,110,38,.5);c.puff(0,3200,.9,.6,.6,'bandpass',500)}]]});
+/* 뛰어요: 다가오는 물결이나 눈덩이가 내게 닿기 0.42초 앞에서. 초롱의 차례: 켜지는 차례대로 음이 올라가고, 물 때 같은 음이 다시 나요 */
+SFX.hopcue={id:'hopcue',len:.44,sr:24000,lv:-17,pri:3,gap:.2,max:2,key:1,late:1,duck:.3,dl:.3,f(c){for(const[t,n]of[[0,74],[.2,81]]){c.tone(t,midi(n),.2,.5,'triangle',.003);c.tone(t,midi(n+12),.13,.18,'sine',.003)}}};
+SFX.lampnote={id:'lampnote',len:.7,sr:24000,lv:-16.5,pri:3,gap:.15,max:3,wet:.3,key:1,late:1,duck:.35,dl:.35,f(c){c.tone(0,midi(74),.66,.5,'sine',.003);c.tone(0,midi(86),.4,.25,'triangle',.002);c.tone(0,midi(74)*2.76,.2,.1,'sine',.002)}};
+/* 보스 예고 두 가지 더: 그대로 서 있기(같은 음 셋), 멈추기(똑딱 셋 뒤에 눈을 뜬 동안 이어지는 음. 끊기면 움직여도 돼요) */
+SFX.stay={id:'stay',lv:-15,sr:24000,pri:3,gap:.2,max:2,wet:.1,cue:1,duck:.5,f(c,w,i){beats(c,w,[79,79,79],i)}};
+SFX.freeze={id:'freeze',len:1.72,lv:-17,sr:24000,pri:3,gap:.5,max:1,wet:.05,cue:1,duck:.6,f(c,w,i){for(const t of[0,.27,.54])c.tone(t,midi(81+i),.12,.55,'triangle',.002);for(const[n,v]of[[86,.4],[74,.3],[87,.12]])c.tone(.8,midi(n+i),.91,v,'triangle',.02,0,{hold:.96,trem:.35,tr:11})}};
+for(const k in FOE_NEW){const[[len,f,lv=-25,pri=1],hit]=FOE_NEW[k];SFX['w_'+k]={id:'w_'+k,len,lv,pri,gap:.12,max:2,sr:24000,late:1,f};if(hit)SFX['a_'+k]={id:'a_'+k,len:hit[0],lv:hit[1],pri:1,gap:.1,max:2,wet:hit[3]||.08,sr:24000,late:1,f:hit[2]}}
+
 /* ===== 보스의 등장과 퇴장 =====
    art-arena.js의 장면과 때를 맞췄어요. 등장(ENTER): 1.35초에 자리를 잡아요. 퇴장(FALL): 0.9초까지 떨다가 빛이 터지고, 2.6초까지 빛가루가 올라가요.
    때가 어긋나지 않게 빠르기가 아니라 음을 옮겨서 만들어요(i=옮길 반음) */
@@ -214,8 +290,19 @@ const ENTER_S={
   king:c=>{rumble(c,70);for(let i=0;i<7;i++){const t=.1+i*.15;c.puff(t,500+i*90,1.2,.16,.5,'bandpass',1600,.05);c.tone(t,150+i*30,.13,.4,'sine',.01,300+i*45)}c.tone(1.15,170,.45,.7,'sine',.004,90,{vib:.08,rate:12});thud(c,1.17,.7,120,48,.4)},
   queen:(c,w,i)=>{for(let k=0;k<11;k++)c.tone(k*.11,midi([98,93,91,86,88,81,86,79,81,74,74][k]+i),.5,.2,'sine',.01);for(let k=0;k<12;k++)c.puff(k*.1,1500-k*50,1.5,.08,.35,'bandpass',800,.02);c.puff(0,6200,1.1,1.3,.3,'bandpass',2200,.6);for(const n of[62,69,74])c.tone(1.15,midi(n+i),.75,.22,'sine',.08)},
   stag:c=>{c.puff(0,300,.8,1.7,.8,'bandpass',1300,.7);for(let i=0;i<16;i++)c.puff(.1+i*.09+c.r()*.04,1800+c.r()*3000,2.6,.025,.55);for(const t of[.3,.62,.94,1.26])thud(c,t,.45+t*.35,105,42,.3);c.tone(.2,73,1.5,.4,'sawtooth',.9,92,{trem:.4,tr:9})},
-  owl:c=>{c.puff(0,2600,1,1.3,.5,'bandpass',420,.5);for(const t of[.12,.5,.88]){c.puff(t,420,1,.3,.9,'bandpass',190,.09);c.puff(t,1500,1.4,.2,.3,'bandpass',600,.07)}c.tone(1.2,392,.16,.4,'sine',.03,370);c.tone(1.42,392,.5,.5,'sine',.05,330,{vib:.012,rate:6})}};
+  owl:c=>{c.puff(0,2600,1,1.3,.5,'bandpass',420,.5);for(const t of[.12,.5,.88]){c.puff(t,420,1,.3,.9,'bandpass',190,.09);c.puff(t,1500,1.4,.2,.3,'bandpass',600,.07)}c.tone(1.2,392,.16,.4,'sine',.03,370);c.tone(1.42,392,.5,.5,'sine',.05,330,{vib:.012,rate:6})},
+  /* 새 보스: 물속에서 떠오르기 / 쇠 신발과 칼집 / 실을 타고 내려와 유리 발로 서기 / 얼음을 깨고 일어서기 / 별빛을 삼키며 내려오기 */
+  angler:c=>{rumble(c,58);for(let i=0,t=.05;t<1.15;i++){c.tone(t,240+i*34+c.r()*40,.09,.42,'sine',.01,470+i*60);t+=Math.max(.045,.17*.88**i)}c.tone(.3,1175,.8,.14,'sine',.3,1109);c.puff(1.18,900,.7,.75,.9,'bandpass',3000,.03);thud(c,1.2,.9,96,32,.55);for(let i=0;i<8;i++)c.tone(1.35+i*.08,1200+c.r()*1400,.05,.16-.015*i,'sine',.004,2100+c.r()*800)},
+  knight:c=>{c.puff(0,300,.9,1.3,.5,'bandpass',620,.8);for(const[t,v]of[[.12,.5],[.48,.7],[.84,.9],[1.2,1.1]]){thud(c,t,.55*v,125,52,.22);c.tone(t,1240,.13,.2*v,'triangle',.001,1190);c.tone(t,1873,.1,.14*v,'sine',.001);c.puff(t+.05,2600,2.6,.05,.3*v)}c.puff(1.3,2200,4,.5,.6,'bandpass',5400,.35);c.tone(1.34,1865,.6,.2,'sine',.25,2350)},
+  spider:c=>{c.tone(0,1760,1.05,.22,'sine',.15,587,{glide:.95,vib:.006,rate:7});c.puff(0,5200,2.6,1.1,.25,'bandpass',1500,.5);for(let i=0;i<20;i++){const t=.1+i*.05+c.r()*.012;c.tone(t,[2349,1976,2637,2093][i%4],.06,.1+.012*i,'sine',.001);c.puff(t,4600,2.6,.018,.3)}thud(c,1.12,.6,140,58,.3);[3136,2637,2093,1568,1319].forEach((f,i)=>c.tone(1.08+i*.05,f,.75,.24,'sine',.001))},
+  bear:c=>{rumble(c,48);for(let i=0;i<8;i++){const t=1.1*(1-(1-i/8)**1.4);c.puff(t,3400+c.r()*1600,3,.045,.4+.06*i);c.tone(t,1250-i*70,.07,.25,'triangle',.001,700)}thud(c,1.15,1.4,88,25,.8);c.puff(1.17,2400,.8,.6,.7,'bandpass',500);for(let i=0;i<6;i++)c.puff(1.3+i*.09,4200-i*380,2.4,.05,.4)},
+  moth:(c,w,i)=>{for(let k=0;k<13;k++)c.tone(k*.09,midi([74,81,79,86,81,88,86,93,88,91,86,98,93][k]+i),.42,.18,'sine',.008);for(const t of[.05,.42,.79,1.12]){c.puff(t,520,1,.27,.7,'bandpass',230,.08);c.puff(t,1900,1.5,.2,.25,'bandpass',800,.06)}c.puff(0,7200,1.2,1.35,.3,'bandpass',1400,.9);for(const n of[50,62,69])c.tone(1.16,midi(n+i),.8,.24,'triangle',.07)}};
 const FALL_S={
+  angler:c=>{for(let i=0;i<13;i++)c.tone(.03+i*.062,620-i*30+c.r()*90,.1,.42*(1-i/20),'sine',.008,900-i*30);c.puff(0,1500,.8,.85,.6,'bandpass',300,.03)},
+  knight:c=>{for(let i=0;i<7;i++){const t=.04+i*.115;c.tone(t,1500-i*130,.22,.3,'triangle',.001,1430-i*130);c.tone(t,2240-i*190,.14,.16,'sine',.001);c.puff(t,2600-i*200,2.2,.05,.5)}},
+  spider:c=>{for(let i=0;i<18;i++){const t=.86*(1-(1-i/18)**1.5);c.tone(t,3520-i*120+c.r()*260,.14,.26,'sine',.001);c.puff(t,5200,2.2,.025,.5)}},
+  bear:c=>{c.tone(0,132,.88,.5,'sawtooth',.05,66,{trem:.55,tr:19});c.tone(0,264,.7,.18,'sawtooth',.05,120,{trem:.5,tr:23});for(let i=0;i<8;i++)c.puff(.05+i*.1,3600-i*240,2.8,.045,.55)},
+  moth:c=>{for(let i=0;i<12;i++)c.puff(i*.07,1300+c.r()*300,1.5,.055,.5*(1-i/18),'bandpass',700,.014);c.tone(0,1568,.88,.24,'sine',.02,392,{vib:.03,rate:13});c.tone(0,1175,.88,.16,'sine',.02,294,{vib:.03,rate:11})},
   oldroot:c=>{for(let i=0;i<9;i++){const t=.05+.8*(1-(1-i/9)**1.5);c.puff(t,700+c.r()*900,2.4,.08,.6,'bandpass',280);c.tone(t,130+c.r()*60,.1,.5,'triangle',.003,66)}},
   turtle:c=>{for(let i=0;i<8;i++){const t=.06+i*.1;c.tone(t,900-i*70,.07,.4,'triangle',.002,500);c.puff(t,2400-i*160,2.4,.06,.6);}},
   king:c=>{for(let i=0;i<8;i++){const t=.05+i*.1;c.tone(t,380-i*30,.14,.5,'sine',.008,190);c.puff(t,900,1.1,.13,.45,'bandpass',400,.03)}},
@@ -265,7 +352,9 @@ const bake=(S,w=0,i=0)=>sr=>{const c=new Clay(sr,lenOf(S,w),7+(S.cue?0:i)*13+S.i
 /* ===== 숲의 배경 소리 =====
    바닥에 깔리는 바람(6초를 이음새 없이 돌림)과, 이따금 들리는 작은 소리들. 음악이 꺼져 있어도 들리고, 싸울 때는 물러나요.
    bed=[거르는 높이, 바람이 일렁이는 횟수, 크기], bits=[이름, 평균 몇 초마다] */
-const AIR={camp:{bed:[420,2,.7],bits:[['cricket',5],['crackle',2.5],['owlet',19]]},z1:{bed:[560,3,1],bits:[['cricket',3.5],['leaf',5],['owlet',14]]},z2:{bed:[300,1,1],bits:[['drip',2.2],['flutter',7],['bubble',6]]},z3:{bed:[210,2,1.25],bits:[['crackle',.9],['groan',12]]}};
+const AIR={camp:{bed:[420,2,.7],bits:[['cricket',5],['crackle',2.5],['owlet',19]]},z1:{bed:[560,3,1],bits:[['cricket',3.5],['leaf',5],['owlet',14]]},z2:{bed:[300,1,1],bits:[['drip',2.2],['flutter',7],['bubble',6]]},z3:{bed:[210,2,1.25],bits:[['crackle',.9],['groan',12]]},
+  z4:{bed:[340,5,1.05],bits:[['lap',2.6],['croak',6],['loon',17]]},z5:{bed:[640,2,.8],bits:[['twig',3.4],['caw',13],['gust',9]]},z6:{bed:[170,1,1.1],bits:[['drip',2.6],['ting',3.8],['pebble',8]]},
+  z7:{bed:[880,2,.85],bits:[['icecrack',5],['icebell',7],['gust',8]]},z8:{bed:[480,2,1],bits:[['cricket',6],['starfar',7],['leaf',6]]}};
 const BITS={
   cricket:[.7,c=>{for(let k=0;k<3;k++)c.tone(k*.17,4150,.13,.5,'sine',.02,0,{trem:.95,tr:46})}],
   crackle:[.25,c=>{for(let i=0;i<4;i++)c.puff(c.r()*.2,1600+c.r()*3200,2.5,.018,.3+c.r()*.7)}],
@@ -274,6 +363,17 @@ const BITS={
   drip:[.4,c=>{c.tone(0,900,.05,.4,'sine',.002,1500);c.tone(.05,1240,.3,.4,'sine',.003,1900,{glide:.2})}],
   flutter:[.6,c=>{for(let i=0;i<9;i++)c.puff(i*.055,900+i*40,1.4,.05,.5,'bandpass',500,.015)}],
   bubble:[.5,c=>{for(let i=0;i<3;i++)c.tone(i*.11,220+i*70,.12,.5,'sine',.01,400+i*110)}],
+  lap:[.8,c=>{c.puff(0,420,1.6,.42,.7,'bandpass',900,.14);c.puff(.3,700,1.8,.45,.4,'bandpass',380,.08)}],
+  croak:[.75,c=>{for(const t of[0,.3])c.tone(t,196,.24,.5,'triangle',.03,176,{trem:.9,tr:34})}],
+  loon:[1.9,c=>{c.tone(0,523,.5,.35,'sine',.09,698,{glide:.9});c.tone(.46,698,1.35,.4,'sine',.07,587,{glide:.95,hold:.3})}],
+  twig:[.4,c=>{for(const t of[0,.11,.17])c.puff(t,1500+c.r()*900,3,.035,.6);c.tone(0,310,.2,.2,'triangle',.05,270)}],
+  caw:[.9,c=>{for(const t of[0,.36])for(const[f,v]of[[620,.4],[1240,.24],[1860,.14]])c.tone(t,f,.27,v,'triangle',.03,f*.86,{trem:.5,tr:52})}],
+  gust:[1.9,c=>{c.puff(0,520,2.2,1.85,.7,'bandpass',1150,.9);c.puff(.3,1500,2.6,1.3,.22,'bandpass',900,.6)}],
+  ting:[1.2,c=>{const f=[1661,2093,2489,3136][c.r()*4|0];c.tone(0,f,1.1,.4,'sine',.002);c.tone(.21,f,.8,.2,'sine',.002);c.tone(.42,f,.6,.1,'sine',.002)}],
+  pebble:[.7,c=>{for(let i=0,t=0;i<6;i++){c.tone(t,1050-i*70,.04,.5*(1-i/8),'triangle',.001,800);t+=.16*.8**i}}],
+  icecrack:[.6,c=>{for(const[t,v]of[[0,1],[.05,.5],[.19,.7],[.23,.3]]){c.puff(t,3600+c.r()*900,3.2,.03,v);c.tone(t,1500-t*1200,.09,.3*v,'sine',.001,620)}}],
+  icebell:[1.3,c=>{[2637,3520,3136].forEach((f,i)=>c.tone(i*.14,f,.95,.26-.06*i,'sine',.004))}],
+  starfar:[1.5,c=>{c.tone(0,3136,1.35,.3,'sine',.25,1319,{glide:.97,hold:.4});c.puff(.1,5200,2.4,1.1,.12,'bandpass',2200,.5)}],
   groan:[2.2,c=>{c.tone(0,92,2.1,.5,'triangle',.7,74,{vib:.02,rate:3});c.puff(0,300,1.2,2,.5,'bandpass',180,.8)}]};
 const bitOf=k=>sr=>{const c=new Clay(sr,BITS[k][0],k.length*7+k.charCodeAt(0));BITS[k][1](c);return c.level(-33)};
 /* 바람: 끝 1초를 처음과 섞어서 이어 붙여요 */
@@ -288,11 +388,19 @@ const TONES={
   reed:[3,(c,f)=>{c.tone(0,f,2.95,.7,'triangle',.035,0,{hold:.35,vib:.004,rate:5.2});c.tone(0,f*2,2.6,.16,'sine',.05,0,{hold:.3});c.tone(0,f*3,2.2,.13,'sine',.06,0,{hold:.25});c.puff(0,f*2,3,.12,.12)}],
   horn:[3,(c,f)=>{for(const[h,v]of[[1,1],[2,.62],[3,.38],[4,.2],[5,.12],[6,.06]])c.tone(0,f*h,2.9-h*.25,v*.4,'sine',.03+h*.012,0,{hold:.3,vib:.003,rate:5})}],
   pluck:[.9,(c,f)=>{for(let h=1;h<9;h++)c.tone(0,f*h,.85/(1+h*.35),.8/h*(h%2?1:.6),'sine',.002);c.puff(0,1800,1,.015,.3)}],
+  /* 새 지역의 악기: 숨이 섞인 피리, 쇠줄을 뜯는 옛 건반, 얼음 종, 여럿이 켜는 줄 */
+  flute:[2.6,(c,f)=>{c.tone(0,f,2.55,.8,'sine',.06,0,{hold:.4,vib:.006,rate:4.8});c.tone(0,f*2,2.2,.15,'sine',.08,0,{hold:.3,vib:.006,rate:4.8});c.tone(0,f*3,1.6,.05,'sine',.09);c.puff(0,f*2,2.5,2.3,.09,'bandpass',f*1.9,.05);c.puff(0,f*3,1.6,.06,.14)}],
+  cembalo:[1.4,(c,f)=>{for(let h=1;h<13&&f*h<9000;h++)c.tone(0,f*h,1.35/(1+h*.16),.5/h**.75*(h%5?1:.3),'sine',.0015);c.tone(.004,f*2.003,.9,.22,'triangle',.002);c.puff(0,3200,1.6,.012,.35)}],
+  celesta:[1.9,(c,f)=>{c.tone(0,f,1.85,.9,'sine',.002);c.tone(0,f*2,.9,.16,'sine',.002);c.tone(0,f*4.02,.42,.2,'sine',.001);c.tone(0,f*1.002,1.7,.25,'sine',.004);c.puff(0,3800,2,.015,.16)}],
+  strings:[3,(c,f)=>{for(const[d,v]of[[.9972,.8],[1,.7],[1.0031,.8]])for(let h=1;h<8;h++)c.tone(0,f*h*d,2.95-h*.12,.3*v/h**1.15,'sine',.09+h*.006,0,{hold:.4,vib:.0035,rate:5+d,phase:(h*.37+d*7)%1})}],
   bass:[1.1,(c,f)=>{c.tone(0,f,1.05,.8,'triangle',.005);c.tone(0,f*2,.8,.4,'sine',.005);c.tone(0,f*3,.45,.24,'sine',.004);c.tone(0,f*4,.3,.12,'sine',.004)}]};
-const SOFT={kalimba:16000,glass:16000,reed:16000,horn:16000,pluck:24000,bass:16000}; // 높은 소리가 없는 악기는 작게 담아요
+const SOFT={kalimba:16000,glass:16000,reed:16000,horn:16000,pluck:24000,bass:16000,flute:16000,cembalo:24000,celesta:24000,strings:16000,timp:16000,sleigh:32000}; // 높은 소리가 없는 악기는 작게 담아요
 const DRUMS={kick:[.42,c=>{c.tone(0,150,.4,1,'sine',.002,44,{glide:.22});c.puff(0,1800,.7,.018,.4);c.tone(0,230,.08,.3,'triangle',.002,90)}],
   snare:[.24,c=>{c.puff(0,1900,.8,.2,.8);c.puff(0,5200,.8,.09,.35,'highpass');c.tone(0,215,.09,.5,'triangle',.002,160)}],
   hat:[.07,c=>c.puff(0,7600,.9,.065,1,'highpass')],tom:[.42,c=>{c.tone(0,175,.4,1,'sine',.003,82,{glide:.3});c.puff(0,700,.9,.06,.4)}],
+  /* 모래 흔들개, 썰매 방울, 옛 작은북, 큰 울림북 */
+  shaker:[.1,c=>c.puff(0,5600,1.1,.095,.9,'bandpass',7200,.03)],sleigh:[.2,c=>{for(const[f,v]of[[3150,.4],[4230,.4],[5480,.3],[6900,.2]])for(const t of[0,.035])c.tone(t,f,.15,v,'sine',.002);c.puff(0,7000,1.2,.09,.25)}],
+  tabor:[.2,c=>{c.tone(0,196,.16,.8,'triangle',.002,150);c.puff(0,1400,.9,.05,.5);c.puff(.006,2600,.7,.16,.45)}],timp:[1.1,c=>{for(const[k,v]of[[1,1],[1.5,.45],[1.99,.3],[2.44,.16]])c.tone(0,92*k,1.05/k**.5,v,'sine',.003,86*k,{glide:.2});c.puff(0,800,.8,.05,.5,'lowpass',200)}],
   gong:[2.2,c=>{for(const[f,v]of[[98,.6],[147,.35],[221,.3],[331,.2],[468,.14]])c.tone(0,f,2.1,v,'sine',.01,0,{vib:.002});c.puff(0,3400,.7,1.5,.35,'bandpass',900,.02)}]};
 /* 화음 받침: 모든 배음이 1초에 딱 맞게 떨어져서 이어 붙인 자리가 들리지 않아요 */
 const LOOPS={pad:f=>h=>Math.min(1,(760/(f*h))**1.6)/h,choir:f=>h=>{const x=f*h;return(Math.exp(-(((x-620)/210)**2))+.6*Math.exp(-(((x-1050)/240)**2))+.14*Math.exp(-(((x-2600)/420)**2))+(h===1?.35:0))/Math.sqrt(h)}};

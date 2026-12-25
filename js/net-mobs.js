@@ -2,18 +2,21 @@
 let mobSeq=0,mobAt=0,mobMsg=null;
 function mobNews(){ // 길잡이가 1초에 약 10번 만들어요
   if(!leads()||camp())return undefined;const T=performance.now();if(mobMsg&&mobMsg[0]===R.ep&&T-mobAt<90)return mobMsg;mobAt=T;const I=Math.round,t=now();
-  return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.half?2:q.chief?3:q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar,R.k==='twin'?R.lit.map(v=>I(v*100)):undefined,gritNews(),wayNews()]]}
+  return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.half?2:q.chief?3:q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar,R.k==='twin'?R.lit.map(v=>I(v*100)):undefined,gritNews(),wayNews(),turnNews()]]}
 function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
 /* 연결이 끊긴 사이 혼자 쓰러진 친구의 "졌어요"는 따르지 않아요. 우리는 아직 싸우고 있으니 이 방을 다시 열어 친구를 데려와요 */
-function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[2]===R.d&&v[7]<R.fl; // 혼자 다시 켠 것도 마찬가지예요. 내가 혼자 이어하기로 막 연 방이면(woke) 친구들 쪽이 맞아요
+function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[9]>R.bk; // 혼자 다시 켠 것도 마찬가지예요. 내가 혼자 이어하기로 막 연 방이면(woke) 친구들 쪽이 맞아요
   if(v[0]<=R.ep||R.woke||!end&&!relit||v[1]!==R.seed||camp()||now()-(R.downAt??-9)<4||!fighters().some(e=>!e.down))return false;
   const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000);return 1+L.filter(o=>o.ep===R.ep).length>=L.filter(o=>o.ep===v[0]).length}
 function hearRoom(o,p){
   if(Array.isArray(p.rn)){const q=p.rn,ok=[0,1,2,4,5].every(i=>Number.isFinite(q[i]))&&Object.hasOwn(ROOMS,q[3]);
-    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,MAXD)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0];o.ep=v[0];o.own=1;
-      if(lostAlone(v)){if(leads())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
-      else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom())))enterRoom(v,false)}}
-  if(o.ep!==R.ep||camp())return;
+    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,MAXD)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0,q[3]!=='halt'?'':Object.hasOwn(ROOMS,q[8])&&q[8]!=='halt'&&q[8]!=='camp'?q[8]:'hunt',num(q[9],0,999)|0];o.ep=v[0];o.own=1;
+      if(meetHalt(v));
+      else if(lostAlone(v)){if(leads())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
+      else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom()))){const z=R.seed===v[1]?null:savedOf(v[1]);if(!z||!farther(z,v))enterRoom(v,false);else if(me.in){openRun(z,v[0]+1);toast('내 저장이 더 멀리 가 있어서 친구들을 데려왔어요')}else S.met=v}}}
+  hearMate(o,p);
+  if(o.ep!==R.ep||camp()){o.load=-1;return}
+  hearLoad(o,p.fg);
   if(Array.isArray(p.en)&&p.en[0]===R.ep&&leader()===o.u&&!(o.enN>=p.en[1]&&o.enE===R.ep)){o.enN=num(p.en[1],0,1e9);o.enE=R.ep;const see=new Set(),lag=clamp((o.rtt??60)/2000,0,.25);
     for(const r of (Array.isArray(p.en[2])?p.en[2]:[]).slice(0,40)){if(!Array.isArray(r)||!r.slice(0,9).every(Number.isFinite)||!KIND[r[1]])continue;const id=r[0];see.add(id);let q=mobs.find(z=>z.id===id),fresh=false;
       if(!q){q=addMob(id,KIND[r[1]],num(r[3],0,W),r[2]);q.y=num(r[4],-1500,300);arrive(q);fresh=true}if(q.dead)continue;
@@ -21,7 +24,7 @@ function hearRoom(o,p){
       if(!q.act){q.vx=num(r[5],-1200,1200);q.f=r[7]<0?-1:1}
       if(r[8]>q.an){q.an=r[8];if(ACTS[r[9]]&&Number.isFinite(r[10])&&now()>q.stun){const age=num(r[12],0,900)/100+lag;if(age<ACT[ACTS[r[9]]].w+.3)mobDo(q,ACTS[r[9]],num(r[10],0,W),num(r[11],-1500,300),r[8],Math.min(age,ACT[ACTS[r[9]]].w*.6))}}}
     for(const q of mobs)if(!q.dead){if(see.has(q.id)){q.miss=0;continue}q.miss||=now();if(mobHp(q)<=0||now()-q.miss>.6)fall(q,!(mobHp(q)<q.max*.25))} // 피해 소식이 조금 늦게 올 수 있어서 잠깐 기다려요
-    const z=p.en[3];if(Array.isArray(z)){if(z[4]&&R.ev==='altar')R.altar=1;if(z[0]&&!R.clear){R.clear=z[0]===2?2:1;R.clearAt=now()}R.wave=num(z[1],0,999);R.left=num(z[2],0,999)/10;R.lamp=num(z[3],0,999);if(R.k==='twin'&&Array.isArray(z[5]))R.lit=R.lit.map((v,i)=>num(z[5][i],0,100)/100);if(Array.isArray(z[6]))hearGrit(z[6],lag);hearWay(z[7])}}
+    const z=p.en[3];if(Array.isArray(z)){if(z[4]&&R.ev==='altar')R.altar=1;if(z[0]&&!R.clear){R.clear=z[0]===2?2:1;R.clearAt=now()}R.wave=num(z[1],0,999);R.left=num(z[2],0,999)/10;R.lamp=num(z[3],0,999);if(R.k==='twin'&&Array.isArray(z[5]))R.lit=R.lit.map((v,i)=>num(z[5][i],0,100)/100);if(Array.isArray(z[6]))hearGrit(z[6],lag);hearWay(z[7]);hearTurn(z[8])}}
   if(R.k==='glow'&&Array.isArray(p.ff)&&p.ff[0]===R.ep){const v=num(p.ff[1],0,65535)|0;R.flies.forEach((q,i)=>{if(v>>i&1&&!(R.fire>>i&1))gotFly(i)})}
   if(Array.isArray(p.dm)&&p.dm[0]===R.ep){const put=(u,L)=>{if(L&&typeof L==='object')for(const q of mobs){const v=L[q.id];if(Number.isFinite(v)){const was=q.by.get(u)||0,is=Math.max(was,num(v,0,1e6));q.by.set(u,is);if(is>was&&!q.dead){(q.who??={})[u]=now();q.hit=now();jolt(q,o.x,is-was)}}}};put(o.u,p.dm[1]);
     if(p.dm[2]&&typeof p.dm[2]==='object')for(const u of Object.keys(p.dm[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(u)&&u!==uid&&!S.others.has(u))put(u,p.dm[2][u])}

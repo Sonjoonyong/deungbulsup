@@ -49,11 +49,13 @@ function drawSpring(n,lights){const x=W/2,y=ground(x),t=calm?0:n;shine(g,'#8fa6f
   if(!calm)for(let i=0;i<7;i++){const u=(n*.22+i/7)%1;g.globalAlpha=Math.sin(u*Math.PI);glint(g,Math.sin(i*2.7+u*2)*96,-6-u*110,7)}g.restore();g.globalAlpha=1;lights.push([x,y-40,320,'#8fa6ff',.95])}
 function drawRooms(n,lights){
   if(R.k==='guard'){const x=W/2,y=ground(x),k=R.lamp/(R.lampMax||1),off=R.clear===2;lampPost(x,y+4,k,n,off);if(!off)lights.push([x,y-110,150+170*k,'#ffc270',.9]);if(!R.clear)bar(x,y-196,110,k,0,k<.35?'#ff9477':'#ffd569')}
-  if(R.k==='rest')drawRest(n,lights);if(R.k==='spring')drawSpring(n,lights)}
+  if(R.k==='rest'||R.k==='halt')drawRest(n,lights);if(R.k==='spring')drawSpring(n,lights);if(!calmRoom()&&isCheck(R.d))drawCheck(n,lights)}
+/* 체크포인트의 모닥불: 방 들머리에 피어 있어요 */
+function drawCheck(n,lights){const x=CHECKX,y=ground(x);g.save();g.translate(x,y+3);g.scale(.72,.72);put2(pitArt);shine(g,'#ff9a4a',0,-30,130,.6);flames([[-15,-6],[14,-6],[0,-3]],n,40,0);g.restore();lights.push([x,y-40,230,'#ffb45e',.85])}
 /* ----- 갈림길의 문: 틀은 지역을, 꼭대기 장식과 문 너머는 방 종류를 보여 줘요 ----- */
-const ARCH='M-56 4C-62 -56 -58 -118 0 -146C58 -118 62 -56 56 4Z',FRAME=[null,['#0c3338','#2f6f64','#8fd9a8'],['#1c1450','#5a4ab8','#c9b2ff'],['#1a0f14','#4a2a2c','#ff8a4a'],['#1a0c16','#6a4a58','#e8d2b8']];
+const ARCH='M-56 4C-62 -56 -58 -118 0 -146C58 -118 62 -56 56 4Z',FRAME=[['#1a0c16','#6a4a58','#e8d2b8'],['#0c3338','#2f6f64','#8fd9a8'],['#1c1450','#5a4ab8','#c9b2ff'],['#1a0f14','#4a2a2c','#ff8a4a']],DOORTRIM={}; // 0은 보스 문. DOORTRIM은 새 지역의 문틀 장식과 돌 색
 const doors={};
-const doorArt=(k,z)=>doors[k+z]??=art2(200,226,100,206,q=>{const c=GHUE[k],F=FRAME[k==='boss'?4:z],r=rngOf(z*31+k.length*7);
+const doorArt=(k,z)=>doors[k+z]??=art2(200,226,100,206,q=>{const c=GHUE[k],F=FRAME[k==='boss'?0:z],r=rngOf(z*31+k.length*7);
   q.save();q.clip(new Path2D(ARCH));q.fillStyle=grad(q,-146,4,mix(c,'#0a1430',.72),mix(c,'#0a1430',.35),mix(c,'#0a1430',.8));q.fillRect(-70,-150,140,160);
   const d=q.createRadialGradient(0,-62,4,0,-62,74);d.addColorStop(0,mix(c,'#ffffff',.45));d.addColorStop(.4,c);d.addColorStop(1,mix(c,'#0a1430',.7));q.globalAlpha=.55;q.fillStyle=d;q.fillRect(-70,-150,140,160);q.globalAlpha=1;
   for(const[a,s]of[[.45,1],[.8,1.35]])for(const e of[-1,1]){const x=e*(26*s+6);q.globalAlpha=a;const t=mix(c,'#050b1c',.82);z===2?ink(q,`M${x-3} 4L${x-2} -52H${x+2}L${x+3} 4ZM${x-17*s} -48Q${x} ${-84*s} ${x+17*s} -48Z`,t):ink(q,`M${x-6*s} 4Q${x-1} -60 ${x-5} -150H${x+5}Q${x+3} -60 ${x+6*s} 4Z`,t)}
@@ -61,10 +63,10 @@ const doorArt=(k,z)=>doors[k+z]??=art2(200,226,100,206,q=>{const c=GHUE[k],F=FRA
   const A='M-60 5C-68 -58 -63 -122 0 -151C63 -122 68 -58 60 5',B='M-52 5C-70 -48 -44 -112 3 -146C48 -112 74 -56 51 5';
   for(const[w,i]of[[19,0],[13,1]]){ink(q,A,null,F[i],w);ink(q,B,null,F[i],w*.62)}ink(q,A,null,F[2],z===3||k==='boss'?2:3);
   if(k==='boss'){for(let i=0;i<9;i++){const a=Math.PI+(i+.5)/9*Math.PI,x=Math.cos(a)*66,y=-62+Math.sin(a)*90;q.save();q.translate(x,y);q.rotate(a+Math.PI/2);ink(q,`M-7 4Q-3 -14 ${i<4?-6:i>4?6:0} -26Q5 -10 7 4Z`,grad(q,-26,4,'#fff0d8','#c9a58a'),F[0],1.8);q.restore()}}
-  else for(let i=0;i<15;i++){const a=Math.PI+i/14*Math.PI,x=Math.cos(a)*65,y=-60+Math.sin(a)*90;if(z===1)sprig(q,x,y,24,a+Math.PI/2+(i%2?.7:-.7),'#2c8a6c','#a8eca0');else if(z===2){if(i%2)continue;q.save();q.translate(x,y);q.rotate(a+Math.PI/2);const s=.7+r()*.5;ink(q,`M-2 2V${-9*s}H2V2Z`,'#e8dcff',F[0],1);ink(q,`M${-11*s} ${-8*s}Q0 ${-24*s} ${11*s} ${-8*s}Q0 ${-4*s} ${-11*s} ${-8*s}Z`,i%4?'#ff9fd8':'#7fb4ff',F[0],1.6);q.restore()}
+  else for(let i=0;i<15;i++){const a=Math.PI+i/14*Math.PI,x=Math.cos(a)*65,y=-60+Math.sin(a)*90;if(z===1)sprig(q,x,y,24,a+Math.PI/2+(i%2?.7:-.7),'#2c8a6c','#a8eca0');else if(DOORTRIM[z]){q.save();q.translate(x,y);q.rotate(a+Math.PI/2);DOORTRIM[z].trim(q,i,r,F);q.restore()}else if(z===2){if(i%2)continue;q.save();q.translate(x,y);q.rotate(a+Math.PI/2);const s=.7+r()*.5;ink(q,`M-2 2V${-9*s}H2V2Z`,'#e8dcff',F[0],1);ink(q,`M${-11*s} ${-8*s}Q0 ${-24*s} ${11*s} ${-8*s}Q0 ${-4*s} ${-11*s} ${-8*s}Z`,i%4?'#ff9fd8':'#7fb4ff',F[0],1.6);q.restore()}
     else{q.save();q.translate(x,y);q.rotate(a+Math.PI/2+(r()-.5));if(i%3)ink(q,`M-3 3L${(r()-.5)*12} ${-14-r()*12} 3 3Z`,F[1],F[0],1.6);else ink(q,'M-4 5L1 -1-2 -6 4 -12',null,'#ff9a4a',2.2);q.restore()}}
   /* 발치의 돌 */
-  for(const e of[-1,1]){rockAt(q,e*60,9,18,15,z===3?'#6a5258':z===2?'#7a72c8':'#6f9189',z===3?'#3a2830':z===2?'#3f3a86':'#3a5a56');if(z===1)mossOn(q,e*60,-4,9)}
+  for(const e of[-1,1]){rockAt(q,e*60,9,18,15,...DOORTRIM[z]?.rock||[z===3?'#6a5258':z===2?'#7a72c8':'#6f9189',z===3?'#3a2830':z===2?'#3f3a86':'#3a5a56']);if(z===1)mossOn(q,e*60,-4,9)}
   /* 꼭대기 장식 */
   q.save();q.translate(0,-151);
   if(k==='boss'){for(const e of[-1,1]){q.save();q.scale(e,1);ink(q,'M8 -14Q32 -18 34 -48Q48 -18 14 0Z',grad(q,-48,0,'#fff0d8','#a8806a'),F[0],2);q.restore()}ink(q,'M-17 -10Q-18 -30 0 -30Q18 -30 17 -10L11 -2V8H-11V-2Z',grad(q,-30,8,'#fff6e6','#d8b89a'),F[0],2.2);for(const e of[-1,1])oval(q,e*7,-12,4.4,5.4,'#ff5a3c');ink(q,'M-4 8V1M4 8V1',null,F[0],1.8)}
