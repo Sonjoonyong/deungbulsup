@@ -1,0 +1,175 @@
+/* ===== 휴대폰 =====
+   flat=높이 480 이하(가로로 든 휴대폰), squat=330 이하(주소창이 남은 휴대폰), slim=너비 660 미만.
+   --st --sr --sb --sl은 노치와 홈 막대를 비켜 갈 여백이에요. */
+body.turned{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
+#hud{left:var(--sl);right:var(--sr);--up:calc(var(--sb)*.6)}
+#hud .panel,#hud #menu,.flat #hud #bless{left:calc(-1*var(--sl));right:calc(-1*var(--sr));padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr))}
+#hud .panel,#hud #menu{padding-top:calc(10px + var(--st))}
+#party{top:calc(12px + var(--st))}#who{top:calc(12px + var(--st))}#top0{top:calc(12px + var(--st))}#says{top:calc(62px + var(--st))}
+#party{left:8px;padding:5px 9px 8px;border-radius:14px;background:#04222b80}#goal{width:fit-content;max-width:100%;margin:0 auto;padding:3px 14px;border-radius:15px;background:#04222b80}
+body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
+#joy{left:calc(-1*var(--sl))}
+.touch #me{bottom:calc(10px + var(--up))}
+#start{padding-top:calc(16px + var(--st));padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
+#opening{--el:calc(var(--edge) + var(--sl));--er:calc(var(--edge) + var(--sr))}
+#skip,#testBuild,#opening #openingSound{right:var(--er)}#hear,#replay{left:var(--el)}#opening #openingSound{top:calc(var(--edge) + var(--st))}
+#skip,#replay,#testBuild,#hear{bottom:calc(var(--edge) + var(--sb)*.6)}
+#taleX{margin-right:var(--sr)}
+.turned #stage *{touch-action:none!important}
+
+/* 오른손 버튼 */
+.touch #acts #a0,.touch #hud #pJ{bottom:calc(12px + var(--up))}
+.touch #acts #a1{bottom:calc(98px + var(--up))}.touch #acts #a2{bottom:calc(118px + var(--up))}.touch #acts #a4{bottom:calc(78px + var(--up))}
+.touch #acts button span,.touch #pJ{text-shadow:0 0 4px #04222b,0 1px 3px #04222b}.touch #acts #a4.ready span{text-shadow:none}
+.touch #hud #pJ{box-shadow:inset 0 0 0 2px #d9fff24d}
+
+/* 위쪽 세 덩어리(아군, 목표, 버튼)가 서로 닿지 않고, 밝은 배경에서도 읽히게 */
+.flat #party{width:158px;top:calc(8px + var(--st));left:8px;padding:5px 8px 7px;border-radius:12px;background:#04222b99}
+.flat #net{font-size:13px;line-height:1.3}
+.flat #allies{gap:2px;margin-top:3px}.flat #allies:empty{display:none}
+.flat #allies div{grid-template-columns:minmax(0,76px) 58px;font-size:13px}.flat #allies b{display:none}
+.flat #who{gap:5px;top:calc(8px + var(--st));right:10px}.flat #who button{padding:0 10px;font-size:14px}
+#says{z-index:3}/* 조이스틱 자리와 겹쳐도 눌리게 */
+.flat #says{top:calc(56px + var(--st));right:10px}
+.flat #top0{width:min(420px,calc(100% - 430px));top:calc(8px + var(--st))}
+.flat #goal{font-size:14px;width:fit-content;max-width:100%;margin:0 auto;padding:3px 12px;border-radius:14px;background:#04222b99}
+.flat #boss b{font-size:16px;margin-top:2px;white-space:nowrap}.flat #boss div{height:11px}
+.flat #bossH{font-size:14px;margin-top:4px}
+.slim #pas{display:none}
+
+/* 도움말과 알림은 목표 바로 아래. 싸우는 자리를 가리지 않게 */
+.flat #tip{top:calc(44px + var(--st));font-size:14px;padding:4px 14px;max-width:calc(100% - 350px)}
+.flat #toast{top:calc(44px + var(--st));font-size:15px;padding:5px 16px;max-width:calc(100% - 350px)}
+.flat #hud:has(#boss:not([hidden])) :is(#tip,#toast){top:calc(84px + var(--st))}.flat #hud:has(#boss:not([hidden]) #bossH.on) #toast{top:calc(112px + var(--st))}
+.flat #hud:has(#boss:not([hidden]) #bossH.on) #tip{opacity:0}/* 피하는 법이 떠 있으면 도움말은 쉬어요 */
+#hud:has(#toast.on) #tip{opacity:0}/* 알림이 뜨면 도움말 자리를 잠깐 빌려요 */
+.slim #tip,.slim #toast{border-radius:16px;line-height:1.3;top:calc(58px + var(--st));max-width:calc(100% - 330px)}
+.slim #tip{font-size:13px;top:calc(34px + var(--st));max-width:calc(100% - 370px);padding:3px 12px}.slim #toast{font-size:13.5px;padding:4px 12px}.slim #hud:has(#giftB:not([hidden])) #tip{top:calc(56px + var(--st))}
+.slim #goal{letter-spacing:-.02em}
+.slim #party{width:140px}.slim #allies div{grid-template-columns:minmax(0,68px) 48px}.slim #top0{width:calc(100% - 408px)}.slim #goal{font-size:13px;line-height:1.25;padding:3px 8px}
+#hud:has(#says:not([hidden])) :is(#tip,#toast){visibility:hidden}
+
+/* 방 이름과 이긴 뒤의 말은 캐릭터 머리 위쪽에. 그동안 도움말과 체력 막대는 자리를 비켜요 */
+.flat #zone{top:calc(38px + var(--st))}.flat #zone b{font-size:25px}.flat #zone span{font-size:15px;text-shadow:0 0 4px #04222b,0 1px 6px #04222b}
+.slim #zone{top:calc(54px + var(--st))}.slim #zone b{font-size:21px}.slim #zone span{display:block;font-size:13.5px;line-height:1.3;max-width:calc(100% - 250px);margin:0 auto;word-break:keep-all}
+.flat #hud:has(#zone.on) :is(#tip,#boss){opacity:0}
+/* 보스가 나타나는 동안은 보스만 보이게. 조작은 그대로 돼요 */
+#hud :is(#party,#top0,#who,#me,#acts,#pJ,#ring){transition:opacity .3s}
+#hud.cine :is(#top0,#toast,#tip){opacity:0}
+.flat #hud.cine :is(#party,#who,#me){opacity:0}.flat #hud.cine :is(#acts,#pJ,#ring){opacity:.25!important}
+.flat #hud.cine #zone{top:calc(11% + 2px)}
+
+/* 갈림길에서는 문 이름이 먼저 보이게 도움말을 치워요 */
+.flat #hud.doors:not(:has(#bless:not([hidden]))) #tip{opacity:0}
+
+/* 누른 버튼은 손가락 둘레로 빛이 보여요 */
+.touch :is(#acts button,#pJ){transition:scale .09s}.touch :is(#acts button,#pJ).hold{scale:.94;box-shadow:0 0 0 4px #ffe2a0cc,0 0 16px 5px #ffd56970}
+
+/* 축복: 고르는 동안은 카드만 크게, 뒤의 버튼은 잠깐 숨겨요 */
+.flat #hud #bless{top:0;bottom:0;width:auto;transform:none;display:grid;align-content:center;padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--up));background:#04222b8c;pointer-events:none}
+.flat #cards{width:min(780px,100%);margin:0 auto;gap:10px}
+.flat #hud #cards button{min-height:140px;padding:11px 12px 12px;opacity:.55;transition:opacity .2s}.flat #hud #cards.ready button{opacity:1}
+.flat #hud:has(#bless:not([hidden])) :is(#party,#top0,#me,#acts,#pJ,#ring,#talk,#giftB,#toast){visibility:hidden}
+.flat #who{z-index:4}
+.flat #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:calc(5px + var(--sb)*.4);max-width:90%;z-index:3}
+.squat #hud:has(#bless:not([hidden])) #tip{display:none}
+.squat #hud #bless{align-content:start;text-align:left}
+.squat #bless h2{line-height:44px;font-size:19px;margin:0 130px 0 4px;white-space:nowrap}
+.squat #bless p{margin:-6px 0 4px 4px}
+.squat #hud #cards button{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:1px 8px;padding:8px 10px;min-height:120px}
+.squat #cards svg{width:24px;height:24px;grid-row:1/3;align-self:center}
+.squat #cards :is(span,em){grid-column:1/-1}.squat #cards span{margin-top:4px;font-size:12.5px;line-height:1.32}
+.squat #cards em{font-size:13px;line-height:1.3;padding:2px 8px}
+
+/* 결과와 수첩: 가로 화면을 넓게 쓰고 닫기 버튼은 늘 보이게 */
+.flat .panel .box{width:min(900px,100%);padding:12px 16px 14px;border-radius:16px}
+.flat .panel h2{font-size:22px}
+.flat #end .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 18px;align-content:start}
+.flat #end h2{grid-area:1/1;align-self:center}.flat #hud #endGo{grid-area:1/2;justify-self:end;float:none;position:sticky;top:0;z-index:1}
+.flat #endS{grid-area:2/1/auto/-1;margin:2px 0 6px}
+.flat #endL{grid-area:3/1;margin:0 0 8px;gap:3px 12px!important;align-self:start}.flat #endL{grid-template-columns:repeat(4,auto)!important}.flat #endL dd{font-size:16px;white-space:nowrap}.flat #endL dt{font-size:13px;white-space:nowrap}
+.flat #crew{grid-area:3/2/span 3;margin:0;align-self:start}.flat #crew div{grid-template-columns:minmax(0,1fr) 3.8em 6.2em 4.7em 5em;gap:4px;padding:5px 10px;font-size:13.5px}
+.flat #end h3{grid-area:4/1;margin-top:0}.flat #endB{grid-area:5/1;font-size:14.5px;margin:2px 0 8px}
+.flat #endF{grid-area:6/1/auto/-1}.flat #crew[hidden]+#endF{grid-area:3/2/span 3}.flat #endF h3{margin:0 0 2px}
+.slim #end .box{grid-template-columns:minmax(0,1fr) auto}.slim #endL{grid-area:3/1/auto/-1}.slim #crew{grid-area:4/1/auto/-1}.slim #end h3{grid-area:5/1}.slim #endB{grid-area:6/1/auto/-1}.slim #endF,.slim #crew[hidden]+#endF{grid-area:7/1/auto/-1}
+.flat #endF .feats{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.flat #gift .box{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:8px 14px;align-items:center;height:100%;overflow:hidden}
+.flat #gift h2{grid-area:1/1}.flat #tabs{grid-area:1/2;margin:0;gap:6px;flex-wrap:nowrap}.flat #hud #giftX{grid-area:1/3;float:none}
+.flat #hud #tabs button{padding:0 13px;font-size:15px}
+.flat #gift .box>[id^=p_]{grid-area:2/1/auto/-1;align-self:stretch;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.flat #gift p{margin:0 0 6px}
+.flat #gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:7px;margin-bottom:10px}
+.flat #hud #gifts button{margin:0;grid-template-columns:auto auto 1fr;padding:7px 14px}.flat #gifts u{justify-self:end}.flat #gifts span{grid-column:1/-1;grid-row:2}
+.flat .feats{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+.slim #gift h2{display:none}.slim #gift .box{grid-template-columns:0 minmax(0,1fr) auto;column-gap:0}.slim #hud #tabs button{padding:0 11px}
+
+/* 메뉴 */
+#mtop{position:sticky;top:-14px;margin:-14px -20px 0;padding:10px 20px 6px;background:#062630;z-index:1}
+.flat #mbtn{margin-top:4px}
+
+/* 시작 화면: 직업 여섯과 들어가기 버튼이 한눈에 보이게 */
+@media(max-height:500px) and (min-width:500px){
+  #start{padding-top:calc(6px + var(--st));padding-bottom:calc(6px + var(--up,0px));padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr));overflow:hidden}
+  #card{position:relative;width:min(900px,100%);max-height:calc(100dvh - 12px);display:flex;flex-direction:column;padding:6px 14px 8px;border-radius:16px}
+  #card h1{font-size:20px;line-height:46px;margin-left:104px}
+  #card #backTitle{position:absolute;left:12px;top:7px;min-height:44px}
+  #goBox{position:absolute;right:12px;top:7px;margin:0;padding:0;background:none}
+  #go{width:clamp(170px,26vw,240px);min-height:44px;font-size:16px}
+  #prep{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template:"top detail" auto "pick detail" 1fr/minmax(0,1fr) minmax(0,1fr);gap:4px 14px}
+  #setup{display:contents}#setup>div{grid-area:pick}#top{grid-area:top;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0 10px}#detail{grid-area:detail;align-self:start}
+  #top>div:only-child,#top:has(#roomBox[hidden]){grid-template-columns:minmax(0,1fr)}
+  #card label,#card .lab{font-size:13px;margin:0 0 2px}
+  #name,#code{height:44px;padding:0 10px}
+  #rooms{gap:6px}#rooms button{min-height:44px;padding:0 10px;font-size:14px}
+  #roles{gap:5px}
+  #roles h2{font-size:13.5px}
+  #roles button{padding:0 2px 4px;font-size:14px}
+  #roles canvas{height:clamp(34px,15vh,56px)}
+  #setup .lab{display:none}#cols{margin-top:6px;justify-content:space-between}
+  #cols button{width:44px;height:44px;border-width:4px;border-radius:19px}
+  #detail{padding:7px 12px 9px}
+  #detail h2{font-size:17px;margin-bottom:3px}
+  #card #info{gap:3px 10px;font-size:13.5px;line-height:1.38}
+}
+@media(max-height:500px) and (min-width:500px) and (max-width:700px){#prep{grid-template:"top top" auto "pick detail" 1fr/minmax(0,1fr) minmax(0,1fr)}}
+@media(max-height:335px) and (min-width:500px){#top label{position:absolute;opacity:0;pointer-events:none}#top{margin-bottom:3px}#roles canvas{height:30px!important}#roles button{line-height:1.1;padding-bottom:3px}#cols{margin-top:4px}#card #cols{flex-wrap:nowrap;gap:3px}#card #cols button{height:34px;border-width:3px}}
+/* 낮은 화면에서는 빛 색깔까지 한눈에 보이게 역할 줄을 숨겨요. 역할은 옆의 설명에 나와요 */
+@media(max-height:375px) and (min-width:500px){#roles h2{position:absolute;opacity:0}#roles canvas{height:42px}#cols{margin-top:4px}}
+@media(max-height:500px){#skip,#replay,#hear{font-size:13px}#testBuild{font-size:10.5px}#forestName span{font-size:11px;white-space:nowrap}#forestName span:before,#forestName span:after{width:2.4em}}
+
+/* 좁은 화면: 궁극기 버튼이 내 캐릭터를 가리지 않게 오른쪽으로 모아요 */
+.slim.touch #acts #a0{width:80px;height:80px;right:8px}.slim.touch #hud #pJ{width:64px;height:64px;right:94px}
+.slim.touch #acts :is(#a1,#a2){width:56px;height:56px}.slim.touch #acts #a1{right:92px;bottom:calc(82px + var(--up))}.slim.touch #acts #a2{right:22px;bottom:calc(98px + var(--up))}
+.slim.touch #acts #a4{width:60px;height:60px;right:158px;bottom:calc(52px + var(--up))}
+.slim.touch #me{left:calc(50% - 26px);width:calc(100% - 390px)}
+
+/* 메뉴의 '버튼 크게' */
+.big.touch #acts #a0{width:106px;height:106px}.big.touch #hud #pJ{width:84px;height:84px;right:132px;font-size:17px}
+.big.touch #acts :is(#a1,#a2){width:73px;height:73px;font-size:14.5px}.big.touch #acts #a1{right:130px;bottom:calc(106px + var(--up))}.big.touch #acts #a2{right:40px;bottom:calc(130px + var(--up))}
+.big.touch #acts #a4{width:78px;height:78px;right:216px;bottom:calc(76px + var(--up))}
+.big.touch #me{width:min(320px,calc(100% - 460px))}.big.touch:not(.slim) #me{left:calc(50% - 22px)}
+.big.slim.touch #acts #a0{width:92px;height:92px}.big.slim.touch #hud #pJ{width:74px;height:74px;right:106px}
+.big.slim.touch #acts :is(#a1,#a2){width:66px;height:66px}.big.slim.touch #acts #a1{right:102px;bottom:calc(92px + var(--up))}.big.slim.touch #acts #a2{right:20px;bottom:calc(110px + var(--up))}
+.big.slim.touch #acts #a4{width:68px;height:68px;right:182px;bottom:calc(56px + var(--up))}
+.big.slim.touch #me{left:calc(50% - 36px);width:calc(100% - 420px)}
+.flat #hud #cards:has(button:nth-child(2):last-child){grid-template-columns:1fr 1fr;width:min(520px,100%)}/* 고를 것이 둘이면 가운데에 */
+/* 오늘의 숲 점수가 있을 때만 한 줄씩 아래로 */
+.flat #endD{margin:0 0 8px;padding:8px 12px}.flat #endD:not([hidden]){grid-area:3/1}.flat #endD:not([hidden])~#endL{grid-area:4/1}.flat #endD:not([hidden])~h3{grid-area:5/1}.flat #endD:not([hidden])~#endB{grid-area:6/1}
+.flat #endD:not([hidden])~#crew,.flat #endD:not([hidden])~#crew[hidden]+#endF{grid-area:3/2/span 4}.flat #endD:not([hidden])~#crew:not([hidden])+#endF{grid-area:7/1/auto/-1}
+.slim #endD:not([hidden]){grid-area:3/1/auto/-1}.slim #endD:not([hidden])~#endL{grid-area:4/1/auto/-1}.slim #endD:not([hidden])~#crew{grid-area:5/1/auto/-1}.slim #endD:not([hidden])~h3{grid-area:6/1}.slim #endD:not([hidden])~#endB{grid-area:7/1/auto/-1}.slim #endD:not([hidden])~#crew+#endF,.slim #endD:not([hidden])~#crew[hidden]+#endF{grid-area:8/1/auto/-1}
+/* 구르기 버튼: 점프의 왼쪽, 궁극기 아래 */
+.touch #acts #a3{bottom:calc(10px + var(--up))}.slim.touch #acts #a3{width:48px;height:48px;right:163px;bottom:calc(1px + var(--up));font-size:13px}.slim.touch #acts #a3 svg{width:15px;height:15px}
+.big.touch #acts #a3{width:64px;height:64px;right:221px;bottom:calc(8px + var(--up));font-size:13px}.big.slim.touch #acts #a3{width:52px;height:52px;right:186px;bottom:calc(1px + var(--up));font-size:13px}
+#acts #a3 em{font-size:18px}
+.flat.touch:not(.slim) #me{width:min(320px,calc(100% - 524px))} /* 구르기 버튼과 겹치지 않게 */
+/* 내기 한 줄 */
+.touch #hud #cards button.bet{min-height:44px;padding:5px 12px;gap:0 10px}.touch #hud #cards .bet svg{width:20px;height:20px}.touch #cards .bet b{font-size:15px}.touch #cards .bet span{font-size:13px;line-height:1.3}
+.flat #hud #cards:has(.bet) button:not(.bet){min-height:112px}
+.squat #hud #cards button.bet{grid-template-columns:auto auto minmax(0,1fr)}.squat #cards .toss{margin:8px 0;width:92px;height:92px}
+/* 내기와 맹세가 함께 나오면 나란히. 그래도 넘치면 밀어서 봐요 */
+.flat #hud #cards:has(.bet~.bet){grid-template-columns:repeat(6,minmax(0,1fr))}.flat #hud #cards:has(.bet~.bet) button{grid-column:span 2}.flat #hud #cards:has(.bet~.bet) button.bet{grid-column:span 3}
+.flat #hud #cards:has(.bet~.bet) button.bet{grid-template-columns:auto minmax(0,1fr);padding:4px 10px}.flat #hud #cards:has(.bet~.bet) .bet svg{grid-row:1/3}.flat #hud #cards:has(.bet~.bet) .bet span{grid-column:2;margin:0;font-size:12.5px;line-height:1.25}
+.flat #hud #bless{display:flex;flex-direction:column;justify-content:safe center}.squat #hud #bless{justify-content:flex-start}.flat #hud #bless>*{flex:none}
+.flat #hud #cards{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y}.flat #hud #cards button{touch-action:pan-y}
+.flat #hud:has(#bless:not([hidden]) .bet) #tip{display:none}
+.squat #hud #cards:has(.bet) button{padding:6px 10px;min-height:0;font-size:14px}.squat #hud #cards:has(.bet) button span{font-size:12.5px;line-height:1.32;margin-top:2px}.squat #hud #cards:has(.bet) em{font-size:12.5px;line-height:1.28;padding:2px 6px}

@@ -11,22 +11,25 @@ function pick(){const j=JOBS[me.r];for(const b of $('roles').querySelectorAll('b
 COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',['달빛','금빛','산호빛','새싹빛','하늘빛','보랏빛'][i]);b.onclick=()=>{me.c=i;pick()};$('cols').append(b)});
 const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 $('mk').onclick=()=>{$('code').value=newCode()};
-function enter(){glade=null;const j=JOBS[me.r];me.in=true;me.hp=j.hp;me.cd=[0,0,0];me.ult=0;me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=`패시브 · ${j.p.n}`;
-  [j.a,...j.s,j.u].forEach((s,i)=>{const b=$(['a0','a1','a2','a4'][i]);b.innerHTML=`<kbd>${'ZXCV'[i]}</kbd>${svg(s.i)}<span>${s.k}</span><em></em>`;b.setAttribute('aria-label',s.n);b.title=`${s.n}: ${s.d}`});
-  try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;size();toast('조작법과 스킬 설명은 오른쪽 위 메뉴에 있어요')}
-$('card').addEventListener('submit',e=>{e.preventDefault();me.name=$('name').value.trim().slice(0,10)||'나그네';enableAudio();
+function enter(){glade=null;const j=JOBS[me.r];me.in=true;me.out=false;me.acted=1;const hp0=!camp()&&me.vrOf?me.hp/((me.maxWas||me.hp)||1):1; // 하던 판에서 직업을 바꾸면 체력은 그 비율 그대로
+  if(me.vrOf!==me.r){me.vr={};me.vrOf=me.r;me.offer=null;me.pot&&=me.pot.filter(q=>!BLESS[q.k].j||BLESS[q.k].j===me.r);if(!me.pot?.length)me.pot=null}if(camp())me.down=0;me.mh=extraHp();me.hp=me.down?0:Math.max(1,maxHp(me)*Math.min(1,hp0));if(!camp()){me.x=170;me.y=ground(170)}me.cd=[0,0,0];me.ult=0;wearBack();askKeep();settledSay();me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=`패시브 · ${j.p.n}`;
+  skillButtons();
+  try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;R.at=now();R.own=true;size();if(camp())title('큰 나무','큰 나무 앞에 모두 모이면 출발합니다');else title(`${ZONES[zoneOf(R.d)].n} · ${ROOMS[R.k].n}`,ROOMS[R.k].d);askBless();stash();firstTale()}
+$('card').addEventListener('submit',e=>{e.preventDefault();if(waking)return;me.name=$('name').value.trim().slice(0,10)||'나그네';enableAudio();
   const code=$('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');document.activeElement?.blur();
   if(NET.kind==='code'&&code!==NET.code){try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c});history.replaceState(null,'',code?'#'+code:location.pathname+location.search)}catch{}location.reload();return}
-  enter();wide();if(!inClaude&&code&&NET.kind!=='code'){viaCode(code);relay(code);try{history.replaceState(null,'','#'+code)}catch{}}});
+  const fresh=!inClaude&&code&&NET.kind!=='code';if(fresh)freshRoom();enter();wide();if(fresh){viaCode(code);relay(code);try{history.replaceState(null,'','#'+code)}catch{}}});
 
 function boot(d){
   let s={};try{s=JSON.parse(localStorage.dbs_me||'{}')}catch{}s={...s,...(d?.me||{})};
   me.name=String(s.name||'').slice(0,10);if(Object.hasOwn(JOBS,s.r||''))me.r=s.r;me.c=Number.isInteger(s.c)?clamp(s.c,0,5):Math.random()*6|0;$('name').value=me.name;
   if(d?.in){opening.hidden=true;me.x=num(d.x,70,W-70,me.x);me.y=ground(me.x);enter()}
   if(!inClaude){$('roomBox').hidden=false;const h=location.hash.slice(1);if(/^[a-z0-9]{3,5}$/.test(h))$('code').value=h}
-  if(!d?.in)intro();
+  settleOld();if(!d?.in){let go='';try{go=sessionStorage.dbs_go||'';sessionStorage.removeItem('dbs_go')}catch{}contButtons();if(runsNow().length||/^#save\./.test(location.hash)){showTitle(false);carryLink();if(go)resumeRun(runsNow().find(z=>runKey(z)===go))}else intro()}
   pick();requestAnimationFrame(tick);if(inClaude)viaClaude();
 }
 window.claude?.hot?.snapshot?.(()=>({in:me.in,me:{name:me.name,r:me.r,c:me.c},x:me.x}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
-if(window.PEER_OPTS)window.__t={me,S,K,NET,G,cast,hurt,heal,JOBS,now,golemHp,shots,fx,fields,dolls,get bot(){return bot},set bot(v){bot=v},get turned(){return turned}};
+if(window.PEER_OPTS)window.__t={mobs,R,ROOMS,MOBS,ACT,goRoom,leads,leader,alive,mobHp,takeBless,spawn,mobDo,save,maxHp,get tally(){return tally},get W(){return W},me,S,K,NET,G,cast,hurt,heal,JOBS,now,golemHp,shots,fx,fields,dolls,get bot(){return bot},set bot(v){bot=v},get turned(){return turned}};
+/* 게임 글자는 fonts/에 있어요. 이름에 드문 글자가 있을 때를 위해, 다 열린 뒤 구글 글꼴 목록을 맨 앞에 넣어요(뒤에 있는 font.css가 먼저 쓰여요) */
+addEventListener('load',()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap';document.head.prepend(l)});
