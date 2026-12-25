@@ -71,8 +71,14 @@ const gwGem=(q,x,y,r,c,ry=r)=>{q.save();q.shadowColor=c;q.shadowBlur=r*1.3*GWK;o
 const GROWN=new Map(),growKey=(r,n,c)=>r+n+'/'+c;
 function growSet(r,n,c){
   const k=growKey(r,n,c);let s=GROWN.get(k);if(s){if(GROWN.size>12){GROWN.delete(k);GROWN.set(k,s)}return s}
-  const keep=LK;LK=LOOKS[n];s={};const F=LK.f===2&&GWFORM[r];try{if(F)for(const p in F)s[p]=gwTile(...F[p][0],q=>F[p][1](q,COLORS[c]||COLORS[0],n));else for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p],D=(p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p])[2],b=A.map((v,i)=>lerp(lerp(v,B[i],LK.u),D?D[i]:lerp(v,B[i],LK.u),LK.w));if(p==='tail'&&!GWTAILS[r]||p==='pad'&&(n<4||!GWJOB[r].pad)&&!(r==='herb'&&n>1))continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
-  GROWN.set(k,s);growTrim(28);return s}
+  const keep=LK;LK=LOOKS[n];s={};const C=COLORS[c]||COLORS[0],F=LK.f===2&&GWFORM[r];
+  try{for(const p in F||GWDRAW){
+    /* 뒤쪽 팔은 앞쪽 팔을 옮겨 어둡게 해요 */
+    if(p==='up2'||p==='fo2'){const o=s[p==='up2'?'up':'fo'];s[p]=gwTile(o.x,o.y,o.w,o.h,q=>{q.drawImage(o.c,o.x,o.y,o.w,o.h);gwShade(q)});continue}
+    if(F){s[p]=gwTile(...F[p][0],q=>F[p][1](q,C,n));continue}
+    if(p==='tail'&&!GWTAILS[r]||p==='pad'&&(n<4||!GWJOB[r].pad)&&!(r==='herb'&&n>1))continue;
+    const B=GWBOX[LK.f?1:0],b=B[p+'.'+r]||B[p];if(b)s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],C,r))}}finally{LK=keep}
+  GROWN.set(k,s);growTrim(22);return s}
 /* 오래 안 쓴 것부터 n벌만 남겨요 */
 function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;for(const p in s)freeArt(s[p].c);GROWN.delete(k)}}
 /* 여섯이 한꺼번에 나타나도 화면이 멈추지 않게, 새로 굽는 일은 화면 한 장에 한 사람만 해요. 한동안 그리지 않았다면(처음 켠 화면, 시험용 그림) 모두 구워요 */
