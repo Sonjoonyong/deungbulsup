@@ -16,9 +16,13 @@ const MOBS={
   turtle:{n:'돌등거북',hp:1800,w:84,h:122,sp:52,boss:1,acts:['roll','leap','burst'],far:150,see:900,gap:[1.1,1.8]},
   king:{n:'포자 임금',hp:1950,w:60,h:176,sp:60,boss:1,acts:['clouds','bounce','ringshot'],far:170,see:900,gap:[1,1.7]},
   owl:{n:'그믐 부엉이',hp:2350,w:62,h:132,sp:140,fly:58,boss:1,acts:['swoop','sweep','dust','eclipse'],far:220,see:1200,gap:[.9,1.5]},
-  /* 새 지역의 보스. 공격과 장면은 bosses2.js에 있어요. bulb와 rose는 장면에서 부수는 것 */
+  /* 새 지역의 보스. 공격과 장면은 bosses2.js에 있어요. 그 아래 다섯은 장면에서 부수거나 돌보는 것 */
   angler:{n:'초롱아귀',as:'turtle',hp:7600,w:80,h:118,sp:56,boss:1,acts:['tide','lamps','bubble','breach'],far:190,see:1300,gap:[.9,1.5]},
   knight:{n:'가시 기사',as:'oldroot',hp:10800,w:54,h:166,sp:92,boss:1,acts:['joust','lances','guardup','whip'],far:150,see:1300,gap:[.9,1.4]},
+  spider:{n:'수정 거미',as:'king',hp:11000,w:70,h:104,sp:96,boss:1,acts:['zig','web','drops','glass'],far:200,see:1300,gap:[.8,1.3]},
+  bear:{n:'서리 곰',as:'stag',hp:12000,w:84,h:130,sp:88,boss:1,acts:['maul','belly','snow','breath'],far:130,see:1300,gap:[.8,1.3]},
+  moth:{n:'별 먹는 나방',as:'queen',hp:13000,w:60,h:122,sp:130,fly:56,boss:1,acts:['seed','floaty','stare','gale'],far:210,see:1300,gap:[.8,1.3]},
+  gem:{n:'빛나는 수정',hp:190,w:30,h:70,sp:0,fly:30,acts:[],far:0,see:0,gap:[9,9]},pyre:{n:'얼어붙은 모닥불',hp:100,w:34,h:50,sp:0,acts:[],far:0,see:0,gap:[9,9]},starlet:{n:'떨어지는 별빛',hp:100,w:24,h:44,sp:62,acts:[],far:0,see:0,gap:[9,9]},
   bulb:{n:'매달린 초롱',hp:170,w:26,h:62,sp:0,fly:66,acts:[],far:0,see:0,gap:[9,9]},rose:{n:'가시 장미',hp:190,w:34,h:92,sp:0,acts:[],far:0,see:0,gap:[9,9]},
   /* 새 지역의 적. as=그림이 생기기 전까지 빌려 쓰는 모습(art가 MART에 같은 이름을 넣으면 저절로 바뀌어요) */
   frog:{n:'등불개구리',as:'moss',hp:62,w:28,h:42,sp:0,acts:['tongue','hop'],far:0,see:430,gap:[1,1.8]},
@@ -38,12 +42,12 @@ const MOBS={
   shadow:{n:'따라쟁이 그림자',as:'guardian',hp:100,w:26,h:66,sp:170,acts:['mimic'],far:70,see:200,gap:[1.3,2]},
   goldy:{n:'금빛 통통이',hp:52,w:24,h:40,sp:0,acts:[],far:0,see:0,gap:[9,9]},
   nest:{n:'적의 둥지',hp:165,w:42,h:66,sp:0,acts:[],far:0,see:0,gap:[9,9]}};
-const KIND=Object.keys(MOBS),BOSSES={1:['oldroot','turtle'],2:['queen','king'],3:['stag','owl'],4:['angler'],5:['knight'],6:[],7:[],8:[]},bossesIn=z=>BOSSES[z].length?BOSSES[z]:BOSSES[1+z%2],bossOf=d=>{const L=bossesIn(zoneOf(d));return L[(R.seed>>partOf(d))%L.length]}; // 지역의 보스. 여럿이면 판마다 하나
+const KIND=Object.keys(MOBS),BOSSES={1:['oldroot','turtle'],2:['queen','king'],3:['stag','owl'],4:['angler'],5:['knight'],6:['spider'],7:['bear'],8:['moth']},bossesIn=z=>BOSSES[z].length?BOSSES[z]:BOSSES[1+z%2],bossOf=d=>{const L=bossesIn(zoneOf(d));return L[(R.seed>>partOf(d))%L.length]}; // 지역의 보스. 여럿이면 판마다 하나
 const POOL=[null,[['moss',5],['thorn',3],['wisp',3]],[['shroom',4],['bat',4],['bloom',2.5],['moss',2],['wisp',1]],[['wolf',4],['guardian',3],['ember',3],['bloom',1],['bat',1.5]]];
 POOL.push([['frog',4],['lily',2.5],['eel',3],['wisp',1.5]],[['hedge',4],['vine',2.5],['page',3],['thorn',1]],[['shard',4],['mole',3],['prism',2.5],['bat',1]],[['hare',4],['snowolf',3.5],['icicle',2.5],['wolf',1]],[['star',4],['scarab',2.5],['shadow',3],['ember',1.5]]);
 const mobs=[];
 const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math.max(0,s)};
-const flyY=q=>ground(q.x)-(MOBS[q.k].fly||0);
+const flyY=q=>ground(q.x)-(q.lift??MOBS[q.k].fly??0);
 /* el: 1=정예, 2=갈라진 조각, 3=우두머리(성질 둘과 큰 공격 둘을 가진 큰 정예) */
 const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['ringshot','dust','pillar']};
 function addMob(id,k,x,el){
@@ -51,7 +55,7 @@ function addMob(id,k,x,el){
   const m=MOBS[k],d=rank(),n=heft(),q={id,k,el:el===1?1:0,half:el===2?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:chief?CHIEF.s:el===1?1.32:1,chief:chief?1:0,
     max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(chief?CHIEF.hp:el===1?2.7:el===2?.7:1)*(1+.14*R.t)),pow:(1.75+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.09:.1)*(d-1))*(1+(.02+.013*R.t+.05*n)*R.t)*(chief?CHIEF.pow:el===1?1.25:1)};
   if(chief){const L=m.fly?CHIEF.air:CHIEF.ground,i=R.seed+R.d;q.extra=L[i%L.length];q.extra2=L[(i+1)%L.length]}
-  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k])q.pow*=B2[k].pow;q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
+  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k])q.pow*=B2[k].pow;q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
 const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'걸음도 공격도 빨라요'},{n:'단단한',c:'#c3dcd6',d:'피해를 35% 덜 받아요'},{n:'불타는',c:'#ff9477',d:'가까이 있으면 뜨거워요'},{n:'되살아나는',c:'#b9f29a',d:'한 번 다시 일어나요'},
@@ -141,7 +145,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
 function mobTick(dt){
-  takeFlies();terrainTick();brandTick(now());feel2();ground2(now());
+  takeFlies();terrainTick();brandTick(now());feel2();ground2(now());field3(now(),dt);
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     if(m.boss){lastStand(q);lastTick(q,t);boss2Tick(q,t);if(lead)gritTick(q,t,dt)}
