@@ -1,8 +1,5 @@
 /* ===== 다리와 팔이 따로 움직이는 큰 적 그림 =====
    paint…는 몸(한 번만 그려 둠), …Leg와 …Arm은 매번 그리는 부분이에요. art-mobs.js가 가져다 써요. */
-const art2=(w,h,ax,ay,paint)=>({c:tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7),w,h,ax,ay});
-const put2=a=>g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h);
-const grad=(q,y0,y1,...L)=>{const d=q.createLinearGradient(0,y0,0,y1);L.forEach((c,i)=>d.addColorStop(i/(L.length-1),c));return d};
 /* 마지막 보스 사슴: 몸, 목과 머리, 갈비뼈를 따로 그려요. 갈비뼈 안에 삼킨 등불이 보이고, 공격마다 목과 앞발을 다르게 써요 */
 const STAG_LINE='#0b0813';
 function paintStag(q){const hide=grad(q,-190,-78,'#7a5a86','#40305a','#1c1430');

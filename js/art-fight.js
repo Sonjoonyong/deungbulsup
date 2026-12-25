@@ -221,10 +221,10 @@ function impactSpark(t){
   glint(g,0,0,35*(1-p));g.restore()
 }
 function drawShots(t){for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save();g.translate(s.x,s.y);
-  const len=s.k==='beam'?173:s.k==='star'?152:s.k==='rock'?72:55;
+  const len=s.k==='beam'?173:s.k==='star'?152:s.k==='rock'?72:s.k==='arrow'?92:55;
   g.save();g.rotate(a);g.globalAlpha=s.foe?.9:s.own?.79:.48;
   const tint=s.foe?'#ff733e':s.k==='seed'?'#8cf09a':s.k==='note'?'#ffb37e':s.k==='star'?'#ffce62':'#a3edff';
-  const h=s.k==='beam'?32:s.k==='star'?25:s.foe?31:12;
+  const h=s.k==='beam'?32:s.k==='star'?25:s.foe?31:s.k==='arrow'?18:12;
   g.drawImage(streak(tint),-len,-h*.5,len,h);
   if(s.k==='star'||s.k==='beam'){glint(g,0,0,20);glint(g,-len*.52,6,9)}
   g.restore();
@@ -235,7 +235,7 @@ function drawShots(t){for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save
   else if(s.k==='seed'){g.rotate(t*12);oval(g,5,-7,6,2.6,'#fff9c7',-.6);path(g,'M0 10Q-10 2 0 -11Q10 2 0 10Z','#b9f29a','#f1fff0',1.4)}
   else if(s.k==='note'){g.scale(s.f,1);oval(g,-8,0,6,4,'#ffdb99',-.3);path(g,'M-3 0v-15l6 3',null,'#fff0cd',2);g.lineCap='round';for(let i=0;i<3;i++){g.strokeStyle=`rgba(255,226,160,${.95-i*.28})`;g.lineWidth=5-i;g.beginPath();g.arc(-i*13-14,0,20+(.6-s.life)*26-i*3,-1,1);g.stroke()}}
   else if(s.k==='beam'){g.rotate(a);path(g,'M-87 0Q-66 -20 -38 0T10 0M-87 0Q-66 20 -38 0T10 0',null,'#87e4ff',2.5);path(g,'M-120 -5Q-20 -13 34 0Q-20 13 -120 5Z','#fff2c4');path(g,'M12 -17L48 0L12 17L22 0Z','#ffd569')}
-  else{g.rotate(a);path(g,'M-22 0H14',null,'#f4e3c4',2.6);path(g,'M11 -5L22 0L11 5Z','#fffdf2');path(g,'M-22 0l-7 -5M-22 0l-7 5',null,'#ff9477',2)}
+  else{g.rotate(a);path(g,'M-26 0H16',null,'#1c3a44',5.6);path(g,'M-26 0H16',null,'#f4e3c4',2.8);path(g,'M12 -7L29 0L12 7L16 0Z','#fffdf2','#1c3a44',1.6);path(g,'M-18 0l-6 -6h-10l5 6 -5 6h10Z','#ff9477','#1c3a44',1.4)}
   g.restore()}}
 /* 부드러운 연기 한 덩이. 색마다 한 번만 그려 두고 크기만 바꿔 써요 */
 const puffs={};
@@ -340,7 +340,7 @@ function drawFx(t,layer){g.lineCap='round';for(let i=fx.length;i--;){const s=fx[
     sigil(s.x,s.y,184,t*.7,a*.8)
   }
   if(s.k==='notes')for(let k=0;k<(s.few?3:9);k++){const x=s.x+Math.sin(k*2.4)*(40+k*13)*(.5+o*.6),y=s.y-50-o*(50+k*9)+Math.sin(t*6+k)*5;rock(g,x,y,5.5,4.2,-.3,s.c);path(g,`M${x+5} ${y-1}V${y-18}q6 2 6 8`,null,s.c,2)}
-  if(MOBFX[s.k])MOBFX[s.k](s,p,o,a,t);
+  (MOBFX[s.k]||SPELLFX[s.k])?.(s,p,o,a,t);
   g.restore()}}
 /* 회복: 체력이 눈에 띄게 오른 순간 발밑에서 빛과 잎이 올라와요. 체력 숫자만 보고 그리므로 친구에게도 보여요 */
 const drawMend=(s,p,o,a)=>{const e=s.e;if(e.down)return;g.globalCompositeOperation='lighter';g.globalAlpha=a*.55;const w=34+14*o;g.drawImage(mendArt,e.x-w,e.y-128*Math.min(1,p*3.4)-4,w*2,132*Math.min(1,p*3.4));g.globalCompositeOperation='source-over';g.globalAlpha=a;g.strokeStyle='#d9ffb8';g.lineWidth=3*a+.6;g.beginPath();g.ellipse(e.x,e.y+1,20+34*o,4+6*o,0,0,TAU);g.stroke();for(let i=0;i<6;i++){const u=Math.min(1,p*1.25+i*.07),x=e.x+Math.sin(i*2.4+p*3)*(20+i*3),y=e.y-6-u*(74+i*9);g.globalAlpha=Math.sin(Math.PI*Math.min(1,u))*.95;oval(g,x,y,7,3.2,i%2?'#b9f29a':'#f2ffd0',Math.sin(i+p*9))}};
