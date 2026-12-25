@@ -50,6 +50,9 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 /* 갈림길에서는 문 이름이 먼저 보이게 도움말을 치워요 */
 .flat #hud.doors:not(:has(#bless:not([hidden]))) #tip{opacity:0}
 
+/* 누른 버튼은 손가락 둘레로 빛이 보여요 */
+.touch :is(#acts button,#pJ){transition:scale .09s}.touch :is(#acts button,#pJ).hold{scale:.94;box-shadow:0 0 0 4px #ffe2a0cc,0 0 16px 5px #ffd56970}
+
 /* 축복: 고르는 동안은 카드만 크게, 뒤의 버튼은 잠깐 숨겨요 */
 .flat #hud #bless{top:0;bottom:0;width:auto;transform:none;display:grid;align-content:center;padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--up));background:#04222b8c;pointer-events:none}
 .flat #cards{width:min(780px,100%);margin:0 auto;gap:10px}
