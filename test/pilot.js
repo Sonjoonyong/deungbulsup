@@ -47,7 +47,7 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
   {const c=coals.find(q=>q.ep===R.ep&&Math.abs(q.x-me.x)<108),key='c'+(c?Math.round(c.t*10):0);if(c&&!react.has(key))react.set(key,Math.random()<skill?.25+Math.random()*.3:99);const x=c?coalWish(me,react.get(key)):null;if(x!==null)go=x}
   /* 쓰러진 친구가 있으면 일으키러 가요 */
-  if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&!(typeof wishW==='function'&&wishW(me)?.go!=null)&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
+  if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&!(typeof wipeBoss==='function'&&wipeBoss())&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
   /* 진화한 기술: 다시 누를 때와 되받을 때를 실력만큼 맞춰요 */
   if(!window.__plain){const i=evoCue(me);if(i&&!R.clear&&!camp()&&Math.random()<skill*.45)cast(me,i);if(me.r==='stone'&&vr(me,1)===3&&me.g&&me.cd[1]<=now()&&!R.clear&&!camp()&&Math.random()<skill*.1&&alive().some(q=>Math.abs(q.x-me.x)<170))jump=1}

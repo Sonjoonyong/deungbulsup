@@ -55,7 +55,7 @@ function frontW(n){const q=wipeBoss();if(!q)return;const a=q.act,p=n-a.t0,T=WACT
   if(a.k==='verdict')floorW([],u*.7,10+40*u);
   if(a.k==='census'){const F=crew(),r=gapW(a)/2;floorW([],u*.5,8+20*u);for(const e of F){const bad=F.filter(o=>o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<r*1.9),y=ground(e.x);
       if(!bad.length)ringW(e.x,r,e===me);else{hazArc(e.x,y,r,.9,3,14/r);for(const o of bad)if(o.x>e.x||o.x===e.x&&o.u>e.u)hazLine(e.x,e.y-36,o.x,o.y-36,.75,2)}}}
-  if(aim!==null&&Math.abs(aim-cam.x)>vw/2-60){const s=Math.sign(aim-cam.x),x=cam.x+s*(vw/2-96);g.save();shine(g,SAFE,x,cam.y-30,56,.5);arrows(x,cam.y-30,s,1);g.restore()}}
+  if(aim!==null&&!me.down&&Math.abs(aim-cam.x)>vw/2-60){const s=Math.sign(aim-cam.x),x=cam.x+s*(vw/2-96);g.save();shine(g,SAFE,x,cam.y-30,56,.5);arrows(x,cam.y-30,s,1);g.restore()}}
 {const f=drawTells;drawTells=n=>{frontW(n);f(n)}}
 for(const k in WACT)TELL[k]=()=>{};
 TELL.ruin=(q,a,p)=>{band(0,W,p,60);shine(g,DNG,q.x,q.y-q.h*.5,120+220*p,.35+.4*p)};
