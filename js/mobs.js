@@ -16,6 +16,10 @@ const MOBS={
   turtle:{n:'돌등거북',hp:1800,w:84,h:122,sp:52,boss:1,acts:['roll','leap','burst'],far:150,see:900,gap:[1.1,1.8]},
   king:{n:'포자 임금',hp:1950,w:60,h:176,sp:60,boss:1,acts:['clouds','bounce','ringshot'],far:170,see:900,gap:[1,1.7]},
   owl:{n:'그믐 부엉이',hp:2350,w:62,h:132,sp:140,fly:58,boss:1,acts:['swoop','sweep','dust','eclipse'],far:220,see:1200,gap:[.9,1.5]},
+  /* 새 지역의 보스. 공격과 장면은 bosses2.js에 있어요. bulb와 rose는 장면에서 부수는 것 */
+  angler:{n:'초롱아귀',as:'turtle',hp:7600,w:80,h:118,sp:56,boss:1,acts:['tide','lamps','bubble','breach'],far:190,see:1300,gap:[.9,1.5]},
+  knight:{n:'가시 기사',as:'oldroot',hp:10800,w:54,h:166,sp:92,boss:1,acts:['joust','lances','guardup','whip'],far:150,see:1300,gap:[.9,1.4]},
+  bulb:{n:'매달린 초롱',hp:170,w:26,h:62,sp:0,fly:66,acts:[],far:0,see:0,gap:[9,9]},rose:{n:'가시 장미',hp:190,w:34,h:92,sp:0,acts:[],far:0,see:0,gap:[9,9]},
   /* 새 지역의 적. as=그림이 생기기 전까지 빌려 쓰는 모습(art가 MART에 같은 이름을 넣으면 저절로 바뀌어요) */
   frog:{n:'등불개구리',as:'moss',hp:62,w:28,h:42,sp:0,acts:['tongue','hop'],far:0,see:430,gap:[1,1.8]},
   lily:{n:'떠도는 연꽃',as:'bloom',hp:74,w:30,h:56,sp:34,acts:['lob'],far:260,see:520,gap:[2,3]},
@@ -33,8 +37,10 @@ const MOBS={
   scarab:{n:'별 굴리는 풍뎅이',as:'thorn',hp:112,w:34,h:46,sp:70,acts:['ball'],far:260,see:520,gap:[2,3]},
   shadow:{n:'따라쟁이 그림자',as:'guardian',hp:100,w:26,h:66,sp:170,acts:['mimic'],far:70,see:200,gap:[1.3,2]},
   goldy:{n:'금빛 통통이',hp:52,w:24,h:40,sp:0,acts:[],far:0,see:0,gap:[9,9]},
-  nest:{n:'적의 둥지',hp:165,w:42,h:66,sp:0,acts:[],far:0,see:0,gap:[9,9]}};
-const KIND=Object.keys(MOBS),BOSSES={1:['oldroot','turtle'],2:['queen','king'],3:['stag','owl'],4:[],5:[],6:[],7:[],8:[]},bossesIn=z=>BOSSES[z].length?BOSSES[z]:BOSSES[1+z%2],bossOf=d=>{const L=bossesIn(zoneOf(d));return L[(R.seed>>partOf(d))%L.length]}; // 지역의 보스. 여럿이면 판마다 하나
+  nest:{n:'적의 둥지',hp:165,w:42,h:66,sp:0,acts:[],far:0,see:0,gap:[9,9]},
+  /* 막(turn.js)에 나오는 움직이지 않는 것들 */
+  stake:{n:'어둠의 말뚝',hp:190,w:30,h:104,sp:0,still:1,acts:[],far:0,see:0,gap:[9,9]},bell:{n:'잠든 종',hp:9999,w:34,h:120,sp:0,still:1,acts:[],far:0,see:0,gap:[9,9]},knot:{n:'어둠의 매듭',hp:120,w:30,h:70,sp:0,still:1,acts:[],far:0,see:0,gap:[9,9]}};
+const KIND=Object.keys(MOBS),BOSSES={1:['oldroot','turtle'],2:['queen','king'],3:['stag','owl'],4:['angler'],5:['knight'],6:[],7:[],8:[]},bossesIn=z=>BOSSES[z].length?BOSSES[z]:BOSSES[1+z%2],bossOf=d=>{const L=bossesIn(zoneOf(d));return L[(R.seed>>partOf(d))%L.length]}; // 지역의 보스. 여럿이면 판마다 하나
 const POOL=[null,[['moss',5],['thorn',3],['wisp',3]],[['shroom',4],['bat',4],['bloom',2.5],['moss',2],['wisp',1]],[['wolf',4],['guardian',3],['ember',3],['bloom',1],['bat',1.5]]];
 POOL.push([['frog',4],['lily',2.5],['eel',3],['wisp',1.5]],[['hedge',4],['vine',2.5],['page',3],['thorn',1]],[['shard',4],['mole',3],['prism',2.5],['bat',1]],[['hare',4],['snowolf',3.5],['icicle',2.5],['wolf',1]],[['star',4],['scarab',2.5],['shadow',3],['ember',1.5]]);
 const mobs=[];
@@ -47,7 +53,7 @@ function addMob(id,k,x,el){
   const m=MOBS[k],d=rank(),n=heft(),q={id,k,el:el===1?1:0,half:el===2?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:chief?CHIEF.s:el===1?1.32:1,chief:chief?1:0,
     max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(chief?CHIEF.hp:el===1?2.7:el===2?.7:1)*(1+.14*R.t)),pow:(1.75+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.09:.1)*(d-1))*(1+(.02+.013*R.t+.05*n)*R.t)*(chief?CHIEF.pow:el===1?1.25:1)};
   if(chief){const L=m.fly?CHIEF.air:CHIEF.ground,i=R.seed+R.d;q.extra=L[i%L.length];q.extra2=L[(i+1)%L.length]}
-  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
+  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k])q.pow*=B2[k].pow;q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
 const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'걸음도 공격도 빨라요'},{n:'단단한',c:'#c3dcd6',d:'피해를 35% 덜 받아요'},{n:'불타는',c:'#ff9477',d:'가까이 있으면 뜨거워요'},{n:'되살아나는',c:'#b9f29a',d:'한 번 다시 일어나요'},
@@ -68,18 +74,19 @@ const freeId=()=>mobs.reduce((a,q)=>Math.max(a,q.id),0)+1;
 function spawn(k,x,el){const q=addMob(freeId(),k,clamp(x,120,W-120),el);q.next=now()+.9;arrive(q);return q}
 const arrive=q=>{for(let i=0;i<2;i++)burst(q.x,q.y-20,'#ff9477',8);ring(q.x,q.y-q.h*.4,60,'#ff9477',.45,4)};
 function goal(dt,t){
+  if(R.turn){turnGoal(dt,t);return}
   const L=POOL[zoneOf(R.d)],n=alive().length,big=more(),age=t-R.at,side=i=>i%2?W-140-Math.random()*170:140+Math.random()*170;
-  if(R.k==='wave'){if(!n&&age>1.2){if(!R.quiet)R.quiet=t;if(t-R.quiet>(R.wave?1.3:.3)){R.quiet=0;if(R.wave>=3)return win(t);R.wave++;const c=Math.round(4+R.wave+rank()*.25+big*1.1);for(let i=0;i<c;i++)spawn(dice(Math.random,L),side(i))}}return}
+  if(R.k==='wave'){if(!n&&age>1.2){if(!R.quiet)R.quiet=t;if(t-R.quiet>(R.wave?1.3:.3)){R.quiet=0;if(R.wave>=3)return actDone(t);R.wave++;const c=Math.round(4+R.wave+rank()*.25+big*1.1);for(let i=0;i<c;i++)spawn(dice(Math.random,L),side(i))}}return}
   if(R.k==='guard'){if(!R.wave){R.wave=1;R.left=38;R.next=t+.8}R.left=Math.max(0,R.left-dt);
     if(t>R.next&&R.left>5&&n<6+big*2){R.next=t+Math.max(2.1,4.2-rank()*.1-big*.45);spawn(dice(Math.random,L.filter(q=>q[0]!=='bloom')),side(R.wave++))}
     for(const q of alive())if(Math.abs(q.x-W/2)<95&&!(q.stun>t))R.lamp-=dt*2.2*q.pow;
-    if(R.lamp<=0){R.lamp=0;win(t,2)}else if(R.left<=0)win(t);return}
+    if(R.lamp<=0){R.lamp=0;win(t,2)}else if(R.left<=0)actDone(t);return}
   if(R.k==='twin'){twinGoal(dt,t);return}if(R.k==='walk'){walkGoal(dt,t);return}
-  if(R.k==='nest'){if(!nests().length&&age>.6)win(t);return}
-  if(R.k==='glow'){if(fliesLeft()<1)return win(t);if(!R.next)R.next=t+7;if(t>R.next&&n<5+big*2){R.next=t+Math.max(2.6,5.2-rank()*.12-big*.5);const e=F1();if(e)spawn(dice(Math.random,L.filter(q=>q[0]!=='bloom')),e.x+(Math.random()<.5?-1:1)*(330+Math.random()*160))}return}
+  if(R.k==='nest'){if(!nests().length&&age>.6)actDone(t);return}
+  if(R.k==='glow'){if(fliesLeft()<1)return actDone(t);if(!R.next)R.next=t+7;if(t>R.next&&n<5+big*2){R.next=t+Math.max(2.6,5.2-rank()*.12-big*.5);const e=F1();if(e)spawn(dice(Math.random,L.filter(q=>q[0]!=='bloom')),e.x+(Math.random()<.5?-1:1)*(330+Math.random()*160))}return}
   /* 우두머리: 쓰러뜨리면 끝. 그때까지 부하가 조금씩 나와요 */
   if(R.k==='chief'){if(!alive().some(q=>q.chief))return age>.6&&win(t);if(!R.next)R.next=t+9;if(t>R.next&&n<4+big*1.5){R.next=t+Math.max(5,8-big*.5);for(let i=0;i<2+(big>1?1:0);i++)spawn(dice(Math.random,L),side(R.wave++))}return}
-  if(!n&&age>.6)win(t)}
+  if(!n&&age>.6)actDone(t)}
 /* 반딧불 찾기: 발판과 땅 위에 흩어진 불빛을 모두 모아요. 누가 모았는지는 상관없고, 모은 표시는 늘어나기만 해요 */
 function fliesFor(){const r=rngOf(R.seed+R.d*13),A=upable().filter(p=>p.k==='b'&&p.x>380&&p.x<W-330).map(p=>[p.x,p.y-46]),L=[];while(A.length&&L.length<9)L.push(A.splice(r()*A.length|0,1)[0]);const k=11+Math.min(3,more())-L.length;for(let i=0;i<k;i++){const x=480+(W-900)*(i+.5)/k;L.push([x,ground(x)-(i%2?128:52)])}return L}
 /* 뛰어서 갈 수 있는 발판만 골라요 */
@@ -100,7 +107,7 @@ function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now(
 /* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
 function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
 function fall(q,quiet){ // 쓰러짐
-  if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
+  if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))]||COOL[likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
   if(quiet)return;leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
@@ -108,7 +115,7 @@ function fall(q,quiet){ // 쓰러짐
   if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0)me.cd[1]=me.twice=0;
   const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
 /* 축복처럼 덤으로 주는 피해 */
-function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
+function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n*tough(d)*sceneWard(d));if(n<1)return;d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
 
 /* ===== 매 순간 ===== */
 /* 체력이 절반 아래인 보스는 두 공격을 이어서 쓰고, 그 뒤에는 오래 숨을 골라요 */
@@ -117,11 +124,11 @@ const COMBO={oldroot:['slam','roots'],queen:['swoop','pillar'],stag:['charge','s
 const MORE={moss:['puff',0,110],thorn:['lob',150,430],shroom:['lob',150,460],bat:['orb',90,360],guardian:['dash',120,330],wolf:['hop',60,220],wisp:['puff',0,110]};
 const taught=q=>MORE[q.k]&&(q.el&&rank()>4||rank()>9||R.t>2);
 function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇을 할지
-  if(q.k==='goldy'){flee(q,t,dt);return}if(q.k==='nest'){nestThink(q,t);return}
+  if(q.k==='goldy'){flee(q,t,dt);return}if(q.k==='nest'){nestThink(q,t);return}if(PROP2[q.k]){propThink(q,t);return}if(MOBS[q.k].still){stillThink(q,t);return}
   const m=MOBS[q.k];let F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(F.length>1||!m.boss)F=F.filter(e=>!((e.hide||0)>t));if(!F.length){q.vx=0;return}
   let z=q.taunt&&q.taunt[1]>t&&F.find(e=>e.u===q.taunt[0]);if(!z)z=F.reduce((a,b)=>Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a);
   let tx=z.x,ty=z.y;const D=Math.abs(tx-q.x);
-  if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'||R.k==='twin'||R.k==='walk'){q.awake=true;q.next=Math.max(q.next,t+.35+Math.random()*.5)}else{q.vx=0;return}}
+  if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'||R.k==='twin'||R.k==='walk'||R.turn){q.awake=true;q.next=Math.max(q.next,t+.35+Math.random()*.5)}else{q.vx=0;return}}
   if(lampRoom()&&D>190&&!(q.taunt?.[1]>t)){tx=lampX();ty=ground(tx)} // 가까이에 막는 사람이 없으면 등불로 가요
   if(m.boss&&t>q.next&&F.length>1&&!(q.taunt?.[1]>t)&&Math.random()<.45){const L=F.filter(e=>Math.abs(e.x-q.x)<760),v=L[Math.random()*L.length|0];if(v){tx=v.x;ty=v.y}} // 보스는 가끔 뒤에 있는 사람도 노려요
   const dx=tx-q.x,dist=Math.abs(dx),lamp=lampRoom()&&tx===lampX();
@@ -137,10 +144,10 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
 function mobTick(dt){
-  takeFlies();terrainTick();brandTick(now());
+  takeFlies();terrainTick(dt);brandTick(now());feel2();ground2(now());
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
-    if(m.boss){lastStand(q);lastTick(q,t);if(lead)gritTick(q,t,dt)}
+    knotTick(q,t);if(m.boss){lastStand(q);lastTick(q,t);boss2Tick(q,t);if(lead)gritTick(q,t,dt)}
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2*(q.root>t&&me.bl.xVine?4:1),'#ff9477')}}
     if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow,null,1)}
     if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}

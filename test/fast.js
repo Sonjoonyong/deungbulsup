@@ -1,0 +1,41 @@
+// 브라우저 없이 여러 명 판을 아주 빠르게: node fast.js guard,stone,hunter,shade,herb,bard [판수] [실력]
+// crew.js와 같은 자동 플레이(pilot.js)를 쓰고 환경값도 같아요: TIER GIFTS NEW VR ONLY DAY FROM BOSSK RELIT SEC LAG LOG.
+// 더 있는 것: SEED=7(똑같은 판을 다시), PAUSE=8(방을 깰 때마다 사람이 고르고 걷는 초를 더해 어림), TO=16(그 방까지만), PACE=1(지역별 걸린 시간과 쓰러짐)
+const path=require('path'),{fork}=require('child_process'),E=process.env;
+const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELIT.start=RELIT.max=+o.RELIT;runHud=tipTick=warmTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);save.n.t_pro=1;save.n.t_end=1;if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
+  if(o.ONLY){const g=gatesFor;gatesFor=(s,d)=>g(s,d).map(q=>['boss','rest','chief'].includes(q.k)?q:{...q,k:o.ONLY})}
+  if(o.DAY)window.__day=1;if(o.VR)Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1]},set(){}});
+  let got=0;const F={full:n=>partyN()===Math.max(2,n),jump(d){if(!leads())return false;R.d=d-1;R.seed=0;const s=o.BOSSK?[...Array(9999).keys()].map(()=>1+Math.random()*1e6|0).find(s=>(R.seed=s,bossOf(d)===o.BOSSK)):1+Math.random()*1e6|0;enterRoom([R.ep+1,s,d,stepOf(d)===PER?'boss':stepOf(d)===4?'chief':'hunt',o.CREW,0,tierPick()],true);return true},
+    gifted(){if(got||!o.FROM||camp())return;got=1;me.picks=picksTo(R.d-1);for(let k=0;k<400&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}if(typeof relicTo==='function')relicTo(R.d-1);me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}},
+    where:()=>[R.d,R.k,R.clear,me.down?1:0,me.hp/maxHp(me),tally.downs,R.fl,R.ep,Object.keys(me.bl).length,me.rel?Object.keys(me.rel).length:0]};
+  NET.kind='test';NET.put=()=>send(i,JSON.stringify(mine(true)));F.hear=s=>hear(JSON.parse(s));Object.assign(F,eval(pilot)(skill,window));return F})`;
+/* pilot.js는 창의 이름표(window.__x)로 말을 나눠요. 여기서는 창이 여럿이라 안쪽 이름으로 바꿔요 */
+const PILOT=()=>{const s=String(require('./pilot')),names=[...new Set(s.match(/\b__\w+/g))];return`((skill,__w)=>{var ${names.map(n=>`${n}=__w.${n}`).join()};(${s.replace(/window\.(__\w+)/g,'$1')})(skill);return{pilot:__pilot,note:__note,sum:__sum}})`};
+function play({team,n,skill}){
+  const stage=require('./stage'),pilot=PILOT(),seed=(+E.SEED||(Math.random()*1e9|0))+n*977,random=rngOf(seed),DAY=E.DAY?20800+n:0;
+  const o={RELIT:E.RELIT,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,DAY},Q=[];let now=5000;
+  const W=team.map((r,i)=>{const w=stage({random,date:DAY?DAY*864e5-now:undefined});w.join({r,name:'P'+i,c:i});return w}),send=(i,s)=>Q.push([now+(+E.LAG||50),i,s]);
+  const F=W.map((w,i)=>w.run(SETUP)({r:team[i],i,o,skill,pilot,send}));let from=+E.FROM||0,to=+E.TO||99,L,hold=0,stuck='';
+  const rooms=[];let cur=null;const STEP=25;
+  for(let k=0;k<60*60*40*4;k++){now+=STEP;while(Q.length&&Q[0][0]<=now){const[,i,s]=Q.shift();for(let j=0;j<F.length;j++)if(j!==i)F[j].hear(s)}
+    for(let j=0;j<W.length;j++){if(k%2===j%2&&!(hold>now))F[j].pilot();W[j].step(STEP)}
+    if(k%6===0){if(from&&F.every(f=>f.full(F.length))&&F.some(f=>f.jump(from)))from=0;for(const f of F){f.gifted();f.note()}
+      const q=F[0].where();if(cur?.ep!==q[7]){if(cur)rooms.push(cur);cur={ep:q[7],d:q[0],k:q[1],t0:now,t:0,downs:0,low:1,clear:0};cur.d0=F.map(f=>f.where()[5])}
+      if(q[1]!=='camp'){if(q[2]&&!cur.clear){cur.clear=now;if(E.PAUSE)hold=now+E.PAUSE*1000}cur.t=(now-cur.t0)/1000;cur.downs=F.reduce((a,f,i)=>a+f.where()[5]-cur.d0[i],0)}
+      if(q[0]>to)break;if(cur.t>(+E.STALL||400)){stuck=W[0].run('JSON.stringify({d:R.d,k:R.k,z:zoneOf(R.d),turn:R.turn,tk:R.tk,tp:R.tp,tx:R.tx|0,tb:R.tb,wave:R.wave,W,mobs:alive().map(q=>[q.k,q.x|0,mobHp(q)|0,q.max,q.el]).slice(0,14),me:fighters().map(e=>[e.x|0,e.y|0,e.down?1:0,e.load])})');break}
+      if(k%240===0){L=F.map(f=>f.sum());if(L.every(q=>q.over))break}}}
+  L=F.map(f=>f.sum());const errs=W.flatMap(w=>w.errs).map(e=>e.message||String(e));rooms.push(cur);
+  return{team,stuck,L,over:L.every(q=>q.over)||cur.d>to,rooms:rooms.filter(q=>q.k!=='camp'),seed,errs:errs.slice(0,3),min:(rooms.filter(q=>q.k!=='camp').reduce((a,q)=>a+q.t,0))/60}}
+if(process.send){process.on('message',j=>{let r;try{r=play(j)}catch(e){r={team:j.team,bad:e.stack}}process.send(r)})}
+else{
+  const teams=process.argv[2].split(/\s+/).map(s=>s.split(',')),N=+(process.argv[3]||4),skill=+(process.argv[4]||.7),jobs=[],sum=new Map(),end=Date.now()+1000*(+E.SEC||1e6);
+  for(let n=0;n<N;n++)for(const team of teams)jobs.push({team,n,skill});
+  const CPU=Math.max(1,Math.min(+E.CPU||require('os').cpus().length,jobs.length)),pace={};let live=CPU;
+  const tell=()=>{for(const[k,s]of sum){console.log(`${k}  ${s.win}/${s.n}  평균 ${(s.min/s.n).toFixed(1)}분${s.win?`(깬 판 ${(s.winMin/s.win).toFixed(1)}분)`:''}  쓰러짐 ${s.downs.map(v=>(v/s.n).toFixed(1)).join(' ')}  무너뜨림 ${(s.broke/s.n).toFixed(1)}  피해 ${s.dmg.map(v=>Math.round(v/s.n*100)+'%').join(' ')}${s.lost.length?'  진 곳 '+s.lost.join(' '):''}`)}
+    if(E.PACE){for(const[p,q]of Object.entries(pace))console.log(`  지역${p}: 방 하나 ${(q.t/q.n).toFixed(0)}초, 쓰러짐 ${(q.downs/q.n).toFixed(2)}, 종류별 ${Object.entries(q.k).map(([k,v])=>`${k} ${Math.round(v[0]/v[1])}초/${(v[2]/v[1]).toFixed(1)}`).join(' ')}`)}process.exit()};
+  for(let i=0;i<CPU;i++){const c=fork(__filename,[],{env:E});const next=()=>{if(!jobs.length||Date.now()>end){c.kill();if(!--live)tell();return}c.send(jobs.shift())};
+    c.on('message',r=>{if(r.bad){console.log('ERR',r.team.join(),r.bad.split('\n').slice(0,4).join(' | '));return next()}for(const e of r.errs)console.log('ERR',e);const q=r.L[0],k=r.team.join('+'),s=sum.get(k)||sum.set(k,{n:0,win:0,min:0,winMin:0,downs:r.team.map(()=>0),dmg:r.team.map(()=>0),lost:[],broke:0}).get(k);
+      if(!r.over)console.log('멈춤',k,'SEED',r.seed,r.stuck);s.n++;s.min+=r.min;s.broke+=q.broke|0;if(q.end===2){s.win++;s.winMin+=r.min}else s.lost.push(q.last);r.L.forEach((z,i)=>{s.downs[i]+=z.downs||0;s.dmg[i]+=(z.dmg||0)/Math.max(1,r.L.reduce((a,b)=>a+(b.dmg||0),0))});
+      for(const m of r.rooms){const p=Math.ceil(m.d/8),z=pace[p]??={n:0,t:0,downs:0,k:{}};z.n++;z.t+=m.t;z.downs+=m.downs;const y=z.k[m.k]??=[0,0,0];y[0]+=m.t;y[1]++;y[2]+=m.downs}
+      if(E.LOG)console.log(k,q.end===2?'WIN':'LOSE',r.min.toFixed(1)+'분','SEED',r.seed,r.rooms.map(m=>`${m.d}${m.k.slice(0,2)}${Math.round(m.t)}${m.downs?'x'+m.downs:''}`).join(' '));next()});next()}}
