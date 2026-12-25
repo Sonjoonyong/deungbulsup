@@ -35,13 +35,14 @@
   <div id="bless" hidden><h2 id="blessN"></h2><p id="blessL"></p><div id="cards"></div></div>
   <div id="end" class="panel" hidden><div class="box"><button id="endGo" type="button">큰 나무로</button><h2 id="endT"></h2><p id="endS"></p><div id="endD" hidden></div><dl id="endL"></dl><div id="crew" hidden></div><div id="endF"></div><h3>이번 판의 축복</h3><p id="endB"></p></div></div>
   <div id="gift" class="panel" hidden><div class="box"><button id="giftX" type="button">닫기</button><h2>나무의 선물</h2><div id="tabs"><button type="button" data-k="gift">선물</button><button type="button" data-k="feat">도전</button><button type="button" data-k="hat">꾸미기</button><button type="button" data-k="tale">이야기</button><button type="button" data-k="log">기록</button></div><div id="p_gift"><p>숲에서 모은 빛조각으로 계속 남는 힘을 받아요. 지금 <b id="giftN"></b>개 있어요.</p><div id="gifts"></div><p id="tierD" hidden></p><div id="tiers" hidden></div></div><div id="p_feat" hidden></div><div id="p_hat" hidden></div><div id="p_tale" hidden></div><div id="p_log" hidden></div></div></div>
+  <div id="pause" class="panel" role="dialog" hidden><div class="box" data-k=""></div></div>
   <div id="joy" aria-label="밀어서 이동"></div><div id="ring"><div id="knob"></div></div>
   <button id="pJ" type="button">점프</button>
   <div id="me"><div id="line"><b id="jobn"></b><span id="pas"></span></div><div id="bar"><div id="fill"></div><div id="guard"></div><span id="hpn"></span></div></div>
   <div id="acts"><button id="a0" type="button"></button><button id="a1" type="button"></button><button id="a2" type="button"></button><button id="a3" type="button" aria-label="구르기" title="구르기: 짧게 미끄러지며 0.28초 동안 무적이에요. 공격이 닿는 순간에 구르면 궁극기가 차고 그 적이 약해져요"><kbd>Shift</kbd><svg viewBox="0 0 24 24"><path d="M3 15a8 8 0 1 1 9 5M3 15l-1.500-4M3 15l4-1.500M14 20h7M17 16h4"/></svg><span>구르기</span><em></em></button><button id="a4" type="button"></button></div>
   <div id="menu" hidden><div id="sheet">
     <div id="mtop"><h2>메뉴</h2><button id="shut" type="button">닫기</button></div>
-    <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="song" type="button">음악 끄기</button><button id="bigB" type="button" hidden>버튼 크게</button><button id="buzzB" type="button" hidden>진동 끄기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button><button id="quit" type="button" hidden>저장하고 나가기</button></div>
+    <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="song" type="button">음악 끄기</button><button id="bigB" type="button" hidden>버튼 크게</button><button id="buzzB" type="button" hidden>진동 끄기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div>
     <p id="autoSave" hidden>저절로 저장돼요. 싸우는 중에 나가면 그 방의 처음부터 이어서 해요.</p>
     <div id="mcol"><section><h3>조작법</h3><dl id="how"></dl><h3>받은 축복</h3><dl id="blessed"></dl><h3>상태 효과</h3><dl id="states"></dl></section><section><h3 id="myjob"></h3><dl id="mine"></dl></section></div>
   </div></div>
@@ -222,7 +223,7 @@
 <script src="js/ways.js?v=7"></script>
 <script src="js/art-ways.js?v=7"></script>
 <script src="js/daily.js?v=7"></script><script src="js/art-day.js?v=7"></script>
-<script src="js/keep.js?v=7"></script>
+<script src="js/keep.js?v=7"></script><script src="js/mates.js?v=7"></script>
 <script src="js/art-title.js?v=7"></script>
 <script src="js/art-front.js?v=7"></script><script src="js/screen.js?v=7"></script>
 <script src="js/controls.js?v=7"></script>

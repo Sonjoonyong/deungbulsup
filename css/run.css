@@ -65,3 +65,8 @@
 #hud .replay{display:flex;gap:8px;flex-wrap:wrap}#hud .replay button{margin:4px 0;padding:0 16px;background:#0d3f4a;color:var(--ink);font-size:14px}
 #hud:has(#bless:not([hidden])) #zone{opacity:0;transition:none}
 #endD{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:10px 0;padding:10px 14px;border-radius:14px;background:#ffd98a1f;border:1px solid #ffd98a66}#endD[hidden]{display:none}#endD strong{font-size:1.35em;color:var(--gold)}#endD span{flex:1 1 220px}#hud #endD button{margin:0;min-height:44px}
+/* 오늘은 여기까지, 하던 사람인지 묻는 창(mates.js) */
+#pause .crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 12px;margin:10px 0}
+#pause .crew div{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;background:#ffffff08;border-left:2px solid var(--line,#c3c79965);font-size:15px}
+#pause .crew b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pause .crew span{flex:none;color:var(--mist)}
+#hud #pause button{margin-right:8px}#hud #pause .run{display:block;width:100%;margin-right:0;padding:7px 16px;text-align:left}#pause .run b,#pause .run span{display:block}#pause .run span{font-size:14px;color:var(--mist)}
