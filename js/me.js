@@ -48,6 +48,7 @@ function drawMeTop(n,L,T,F){
 
 /* ----- 같은 빛, 두 명으로 보이는 나 ----- */
 /* 들어온 때를 함께 알려서, 빛 색이 겹치면 나중에 온 사람의 색만 바꿔요. 모두의 화면에서 같은 색으로 보여요 */
+const LIGHTS=['달빛','금빛','산호빛','새싹빛','하늘빛','보랏빛'];
 const cameAt=o=>o.jt||0,later2=o=>cameAt(o)<me.jt||cameAt(o)===me.jt&&o.u<uid;
 const meNews=()=>({jt:me.jt||=Date.now(),id:me.pid||undefined,pv:PATCH});
 function hearWho(o,p){o.pv=seePatch(p.pv);o.jt=num(p.jt,0,9e15);o.id=typeof p.id==='string'?p.id.slice(0,13):''}
@@ -56,7 +57,7 @@ function whoTick(){
   /* 새로고침해서 돌아온 사람의 옛 모습은 소식이 끊긴 채 몇 초 동안 서 있어요. 같은 사람의 새 모습이 있으면 바로 치워요 */
   for(const q of L)if(q.id&&T-q.at>1500&&(q.id===me.pid&&cameAt(q)<me.jt||L.some(o=>o!==q&&o.id===q.id&&cameAt(o)>cameAt(q)))){S.others.delete(q.u);NET.drop?.(q.u)}
   const P=[...S.others.values()].filter(o=>o.heard&&o.u!==GHOST);
-  if(P.some(o=>o.c===me.c&&later2(o))){const c=[1,4,3,5,0,2].find(c=>!P.some(o=>o.c===c));if(c!==undefined){me.c=c;me.acted=1;toast(`같은 빛을 고른 친구가 있어 ${['달빛','금빛','산호빛','새싹빛','하늘빛','보랏빛'][c]}으로 바뀌었습니다`)}}}
+  if(P.some(o=>o.c===me.c&&later2(o))){const c=[1,4,3,5,0,2].find(c=>!P.some(o=>o.c===c));if(c!==undefined){me.c=c;me.acted=1;toast(`같은 빛을 고른 친구가 있어 ${LIGHTS[c]}으로 바뀌었습니다`)}}}
 setInterval(whoTick,600);
 /* 방에 들어설 때 서로 다른 자리에 서요 */
 const standAt=()=>{const L=[uid,...allies().filter(o=>o!==bot).map(o=>o.u)].sort();return Math.min(5,L.indexOf(uid))};
