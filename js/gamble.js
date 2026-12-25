@@ -29,7 +29,7 @@ function luckKill(){if(!me.bl.yPurse||me.down)return;if(Math.random()<.5)heal(me
 const inPot=k=>me.pot?.some(q=>q.k===k);
 function betFor(){
   const G=GOLD.filter(k=>!me.bl[k]&&!inPot(k));if(G.length)return{k:G[Math.random()*G.length|0],n:1};
-  const L=Object.keys(BLESS).filter(k=>me.bl[k]&&(!BLESS[k].j||BLESS[k].j===me.r)&&BLESS[k].m-me.bl[k]>1&&!inPot(k)),k=L[Math.random()*L.length|0];return k?{k,n:BLESS[k].m-me.bl[k]}:null}
+  const L=Object.keys(BLESS).filter(k=>me.bl[k]&&plain(k)&&(!BLESS[k].j||BLESS[k].j===me.r)&&BLESS[k].m-me.bl[k]>1&&!inPot(k)),k=L[Math.random()*L.length|0];return k?{k,n:BLESS[k].m-me.bl[k]}:null}
 const betOk=q=>q&&!inPot(q.k)&&(BLESS[q.k].g==='금빛'?!me.bl[q.k]:me.bl[q.k]&&(!BLESS[q.k].j||BLESS[q.k].j===me.r)&&me.bl[q.k]+q.n<=BLESS[q.k].m);
 const betNow=()=>betOk(me.bet)?me.bet:me.bet=betFor();
 const betSay=q=>`${BLESS[q.k].n}${q.n>1||BLESS[q.k].g!=='금빛'?` ${(me.bl[q.k]|0)+q.n}단계`:''}`,betText=q=>linkText(q.k,(me.bl[q.k]|0)+q.n);
@@ -54,7 +54,7 @@ function betRow(){
   const q=betNow();if(!q)return null;const b=document.createElement('button');b.type='button';b.className='bet';b.style.setProperty('--h',HUES.금빛);
   b.innerHTML=`${svg(BLESS[q.k].i)}<b>내기 ${pct(betP())}</b><span>이기면 <u>${betSay(q)}</u>. ${betText(q)} 지면 이번 축복은 없어요.</span>${touch?'':'<kbd>4</kbd>'}`;b.onclick=()=>takeBless(3);return b}
 function takeBet(){
-  const q=betNow();if(!q||me.picks<=0)return;me.picks--;me.offer=me.bet=null;
+  const q=betNow();if(!q||me.picks<=0)return;me.picks--;me.offer=me.bet=me.oath=null;
   wager(()=>{me.pot=[q];return`${betSay(q)}${josa2(betSay(q),'을','를')} 얻었어요`},()=>'이번 축복은 도깨비가 가져갔어요')}
 const josa2=(w,a,b)=>(w.charCodeAt(w.length-1)-0xac00)%28>0?a:b;
 /* 이긴 뒤: 챙기기, 한 번 더 걸기 */
@@ -69,14 +69,14 @@ function takePot(i){
 function bankPot(){const L=me.pot;me.pot=null;for(const q of L)grant(q.k,q.n);toast(`${L.map(q=>BLESS[q.k].n).join(', ')}${josa2(BLESS[L.at(-1).k].n,'을','를')} 받았어요`);me.acted=1;stash();askBless()}
 /* 축복을 받는 순간. 고르기와 내기가 함께 써요 */
 function grant(k,n=1){
-  const h0=maxHp(me),had=resoAny(kin(k));me.bl[k]=Math.min(BLESS[k].m,(me.bl[k]||0)+n);me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot)bot.mh=me.mh;
+  const h0=maxHp(me),had=resoAny(kin(k));me.bl[k]=Math.min(BLESS[k].m,(me.bl[k]||0)+n);me.mh=extraHp();me.hp+=me.down?0:Math.max(maxHp(me)-h0,Math.min(0,maxHp(me)-me.hp));if(bot)bot.mh=me.mh;
   if(BLESS[k].two){gain('pair');toast(`${BLESS[k].two.map(z=>BLESS[z].n).join(', ')}의 힘이 합쳐졌어요: ${BLESS[k].n}`);ring(me.x,me.y-36,220,'#ffc270',.8,9)}
   if(!had&&resoAny(kin(k))){gainMax('reso',Object.keys(RESO).filter(resoAny).length);toast(`${kin(k)} 공명이 켜졌어요. ${RESO[kin(k)]}`);ring(me.x,me.y-36,200,hueOf(BLESS[k]),.8,8);[0,2,4,5].forEach((n,i)=>soon(i*.08,()=>chime(n,.8)))}
   chime(4);chime(5,.7);burst(me.x,me.y-40,hueOf(BLESS[k]),22)}
 
 /* ----- 도깨비 내기판: 쉬는 방 하나. 걸 것을 고르거나 구경만 해요 ----- */
 /* 걸 축복은 방마다 정해져 있어요. 두 단계 자랄 자리가 있는 것 가운데 하나 */
-const stakeOf=()=>{const L=Object.keys(me.bl).filter(k=>BLESS[k].m-me.bl[k]>1).sort();return L[(R.seed+R.d)%L.length]};
+const stakeOf=()=>{const L=Object.keys(me.bl).filter(k=>plain(k)&&BLESS[k].m-me.bl[k]>1).sort();return L[(R.seed+R.d)%L.length]};
 const dareMax=()=>(JOBS[me.r].t==='tank'?BET.dareTank:BET.dare)+(R.k==='boss'?BET.dareBoss:0);
 Object.assign(DEALS,{
   stake:{n:'축복 걸기',c:'#d0acff',get d(){const k=stakeOf();return k?`${BLESS[k].n}${josa2(BLESS[k].n,'을','를')} 걸어요. ${pct(betP())}로 두 단계 자라고, 지면 한 단계 줄어요.`:''},i:BLESS.yPurse.i,ok:()=>!!stakeOf(),

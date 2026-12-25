@@ -10,6 +10,7 @@ const TIPS=[
   {k:'relit',at:()=>!camp()&&!R.clear&&R.d>1&&relits()>0,s:'모두 쓰러져도 다시 켜기가 남아 있으면 그 방을 다시 해요',d:7},
   {k:'pick',at:()=>!camp()&&!!R.clear&&me.picks>0&&!formDue(),s:'축복은 이번 판 동안 이어지고 3단계까지 세져요',ok:()=>me.picks<=0},
   {k:'bet',at:()=>!camp()&&!!R.clear&&me.picks>0&&!formDue()&&!!me.bet,s:'맨 아래 줄은 내기예요. 이기면 금빛 축복, 지면 이번 축복은 없어요',ok:()=>me.picks<=0},
+  {k:'oath',at:()=>!camp()&&!!R.clear&&me.picks>0&&!formDue()&&!!me.oath,s:'맹세는 잃는 것도 있는 축복이에요. 단계마다 빛조각을 5%씩 더 받아요',ok:()=>me.picks<=0},
   {k:'link',at:()=>!camp()&&!R.clear&&R.d>1&&R.k!=='boss'&&linkReady()&&[1,2].some(i=>me.cd[i]<=now()),s:'버튼이 빛날 때 액티브를 쓰면 친구의 기술과 이어져 터져요',ok:()=>tally.links>tip.n,d:6},
   {k:'grit',at:()=>alive().some(q=>MOBS[q.k].boss&&q.grit>20),s:'보스가 공격을 준비할 때 기절을 걸면 노란 틈이 두 배로 벌어져요',d:6},
   {k:'day',at:()=>camp()&&cnt('run')>0&&$('end').hidden,s:'왼쪽 끝의 문은 오늘의 숲이에요. 날마다 바뀌고, 오늘은 모두에게 같아요',d:7},

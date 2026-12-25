@@ -63,7 +63,7 @@ async function relay(code){
   addEventListener('pagehide',()=>c.end(true));
 }
 let lastRelay=0;
-function viaRelay(t){if(!me.in||!NET.relay)return;const T=performance.now();let need=false;for(const o of S.others.values())if(T-(o.relay??-1e9)<6000&&T-(o.p2p??-1e9)>1500)need=true;
+function viaRelay(t){if(!me.in&&!me.out||!NET.relay)return;const T=performance.now();let need=false;for(const o of S.others.values())if(T-(o.relay??-1e9)<6000&&T-(o.p2p??-1e9)>1500)need=true;
   if(t-lastRelay>(need?(NET.hurry?.03:.1):2)){lastRelay=t;NET.hurry=0;NET.relay().catch(()=>{})}}
 /* 다른 앱을 보고 돌아오면 연결을 되살려요 */
 const wakeNet=()=>{if(document.hidden||NET.kind!=='code'||!NET.peer)return;for(const o of S.others.values())o.at=performance.now();if(NET.peer.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}};
@@ -73,6 +73,7 @@ addEventListener('pagehide',()=>NET.kind==='code'&&NET.peer?.destroy());
 addEventListener('pageshow',e=>{if(e.persisted&&NET.kind==='code'){viaCode(NET.code);relay(NET.code)}});
 let lastPut=0,lastStr='';
 let lastKeys=0;
-function share(t){if(!me.in)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
+/* 하던 판에서 직업을 바꾸는 동안(me.out)에도 보내요. 방장이 멈추면 친구들끼리도 끊겨요 */
+function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
   const s=JSON.stringify(core());if(!now2&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;NET.put()}
 

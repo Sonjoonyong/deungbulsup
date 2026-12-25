@@ -9,4 +9,5 @@ require('./page')(async p=>{await p.evaluate(()=>{window.__solo=1;tipped=TIPS.ma
   await p.evaluate(()=>{me.rollT=0;me.dash=0;tally.rolls=0});await p.keyboard.press('Shift');r=await p.evaluate(()=>tally.rolls);ok('Shift로 구름',r===1,r);
   await p.waitForTimeout(400);await p.evaluate(()=>{me.rollT=0;me.dash=0});const b=await p.locator('#a3').boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await p.mouse.up();r=await p.evaluate(()=>tally.rolls);ok('버튼으로 구름',r===2,r);
   r=await p.evaluate(()=>{const q=addMob(2,'oldroot',me.x+500);q.next=1e9;const g=q.grit||0;me.rollT=0;me.dash=0;me.inv=0;roll();hurt(me,30,q);return[g,q.grit]});ok('보스는 틈이 벌어짐',r[1]>r[0],r);
+  r=await p.evaluate(()=>{const q=addMob(3,'moss',me.x+500);q.next=1e9;q.pow=9;tally.just=0;for(const[n,drip]of[[30,1],[30,0]]){me.rollT=0;me.dash=0;me.inv=0;me.rollOk=1;roll();hurt(me,n,null,drip);if(drip&&tally.just)return'머무는 피해가 셈해짐'}return tally.just});ok('어둠이나 불길처럼 머무는 피해는 셈하지 않음',r===1,r);
   console.log(bad?bad+'개 실패':'모두 OK')},{r:'guard'}).then(()=>process.exit(bad?1:0));

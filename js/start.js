@@ -11,7 +11,7 @@ function pick(){const j=JOBS[me.r];for(const b of $('roles').querySelectorAll('b
 COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',['달빛','금빛','산호빛','새싹빛','하늘빛','보랏빛'][i]);b.onclick=()=>{me.c=i;pick()};$('cols').append(b)});
 const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 $('mk').onclick=()=>{$('code').value=newCode()};
-function enter(){glade=null;const j=JOBS[me.r];me.in=true;const hp0=!camp()&&me.vrOf?me.hp/((me.maxWas||me.hp)||1):1; // 하던 판에서 직업을 바꾸면 체력은 그 비율 그대로
+function enter(){glade=null;const j=JOBS[me.r];me.in=true;me.out=false;me.acted=1;const hp0=!camp()&&me.vrOf?me.hp/((me.maxWas||me.hp)||1):1; // 하던 판에서 직업을 바꾸면 체력은 그 비율 그대로
   if(me.vrOf!==me.r){me.vr={};me.vrOf=me.r;me.offer=null;me.pot&&=me.pot.filter(q=>!BLESS[q.k].j||BLESS[q.k].j===me.r);if(!me.pot?.length)me.pot=null}if(camp())me.down=0;me.mh=extraHp();me.hp=me.down?0:Math.max(1,maxHp(me)*Math.min(1,hp0));if(!camp()){me.x=170;me.y=ground(170)}me.cd=[0,0,0];me.ult=0;wearBack();askKeep();me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=`패시브 · ${j.p.n}`;
   skillButtons();
   try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;R.at=now();R.own=true;size();if(camp())title('큰 나무','모두 나무 앞에 서면 출발해요');else title(`${ZONES[zoneOf(R.d)].n} · ${ROOMS[R.k].n}`,ROOMS[R.k].d);askBless();stash();firstTale()}
