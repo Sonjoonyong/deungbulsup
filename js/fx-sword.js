@@ -24,10 +24,13 @@ const skyBlade=fxArt(190,470,95,450,q=>{
   const m=q.createLinearGradient(0,-300,0,0);m.addColorStop(0,'#cfe0ff');m.addColorStop(.5,'#ffffff');m.addColorStop(1,'#ffe9b8');
   shine(q,'#bcd4ff',0,-190,92,.4);shine(q,'#ffd98a',0,-70,84,.45);
   ink(q,'M0 0L-24 -46L-21 -300L21 -300L24 -46Z',m);ink(q,'M0 0L-24 -46L-21 -300L0 -300Z','#8fb0ec66');ink(q,'M0 -26L-4 -60L-3 -288L3 -288L4 -60Z','#6f8fd890');ink(q,'M20 -296L22.500 -47L2 -6',null,'#fffdf4',2);
-  const d=q.createLinearGradient(-70,0,70,0);d.addColorStop(0,'#e0a850');d.addColorStop(.5,'#fff3cc');d.addColorStop(1,'#e0a850');
-  ink(q,'M-74 -334C-56 -326 -40 -322 -22 -321L22 -321C40 -322 56 -326 74 -334C68 -312 48 -299 22 -297L-22 -297C-48 -299 -68 -312 -74 -334Z',d);
-  for(let i=0;i<5;i++){const a=Math.PI*(1.14+i*.18),c=Math.cos(a),s=Math.sin(a);ink(q,`M${c*26-s*3} ${-318+s*26+c*3}L${c*(i%2?44:54)} ${-318+s*(i%2?44:54)}L${c*26+s*3} ${-318+s*26-c*3}Z`,'#ffe6a8')}
-  ink(q,'M-6 -322L-5 -398L5 -398L6 -322Z','#5d72b0');for(let i=0;i<5;i++)ink(q,`M-6 ${-334-i*13}L6 ${-341-i*13}`,null,'#d9c08a',2);oval(q,0,-405,9,9,d);oval(q,0,-310,8,8,'#fffdf4')});
+  /* 가로대: 위에서 빛을 받는 날개 두 장, 가운데의 해, 가죽을 감은 손잡이 */
+  const d=q.createLinearGradient(0,-342,0,-292);d.addColorStop(0,'#fffbe8');d.addColorStop(.45,'#ffdf94');d.addColorStop(1,'#c98a35');
+  const h=q.createLinearGradient(-6,0,6,0);h.addColorStop(0,'#3e4f86');h.addColorStop(.4,'#8c9fd6');h.addColorStop(1,'#34416f');
+  shine(q,'#ffe2a0',0,-316,86,.5);
+  ink(q,'M-5 -322L-4.500 -396L4.500 -396L5 -322Z',h);for(let i=0;i<5;i++)ink(q,`M-5 ${-335-i*13}Q0 ${-335-i*13} 5 ${-341-i*13}`,null,'#f0dcaa',1.6);
+  for(const v of[-1,1]){ink(q,`M${v*8} -326C${v*26} -326 ${v*50} -330 ${v*82} -346C${v*72} -322 ${v*48} -304 ${v*18} -298L${v*8} -300Z`,d);ink(q,`M${v*14} -307C${v*40} -311 ${v*60} -322 ${v*74} -337`,null,'#a86c2699',1.4);ink(q,`M${v*10} -324C${v*30} -324 ${v*52} -329 ${v*78} -343`,null,'#fffdf0',1.6)}
+  oval(q,0,-312,14,14,d);oval(q,0,-312,8.500,8.500,'#fffdf4');shine(q,'#ffffff',0,-312,20,.8);oval(q,0,-403,8,8,d);oval(q,-2,-405.500,3,2.600,'#fffdf4')});
 /* 빛의 검 한 자루. u=떨어진 정도(1이면 꽂힘), a=진하기 */
 const skyAt=(x,y,z,u,a,t=0)=>{const Y=y-(1-u)**1.6*760*z+ (u>=1?10*z:0);if(u<1){fxDraw('comet',STEELC,0,x,Y-250*z,620*z,130*z,.55*a,1.571);fxDraw('comet',SUNC,0,x,Y-230*z,520*z,54*z,.6*a,1.571,1)}
   g.save();g.translate(x,Y);g.scale(z,z);fxA(a);put2(skyBlade);g.globalCompositeOperation='lighter';fxA(a*(.22+.12*Math.sin(t*4)));put2(skyBlade);g.restore()};
@@ -52,7 +55,7 @@ Object.assign(FXJOB,{
         halo(SUNC,x,y-130*z,170*z,.35*out);motes(h*4,s.t0,{n:10,x,y,w:80*z,h:320*z,c:SUNC,a:out})}
       skyAt(x,y,z,u,out*Math.min(1,u*3),t)}}});
 Object.assign(FXGLOW,{blade:(s,p)=>s.kind>2?[s.e.x+s.f*70,s.e.y-40,s.kind>3?230:170,s.kind>3?SUNC:STEELC,.5*(1-p)]:null,rush:(s,p)=>[s.X,s.y-34,150,STEELC,.45*(1-p)],brim:(s,p)=>[s.e.x,s.e.y-70,170,SUNC,.7*(1-p)],whirl:(s,p)=>[s.e.x,s.e.y-36,s.r*1.2,STEELC,.4*(1-p)],
-  sky:(s,p)=>{const T=p*s.d;return[s.x,s.y-90*s.z,(T<s.at?200:380)*s.z,SUNC,T<s.at?.4*T/s.at:.8*clamp((s.d-T)*2,0,1)]}});
+  sky:(s,p)=>{const T=p*s.d;return[s.x,s.y-(T<s.at?90:200)*s.z,(T<s.at?200:520)*s.z,SUNC,T<s.at?.4*T/s.at:.8*clamp((s.d-T)*2,0,1)]}});
 LAYER.sky=0;LAYER.brace=0;
 /* 날아가는 검기: 앞이 또렷한 초승달. 판정은 s.r */
 FXSHOT.edge=(s,a,t)=>{const f=s.vx<0?-1:1,H=s.r*2.5,k=Math.min(1,(now()-s.t0)*9),o=clamp(s.life*7,0,1)*k;g.scale(f,1);halo(STEELC,-6,0,s.r*1.3,.4*o);fxDraw('comet',NIGHTC,0,-s.r*1.2,0,s.r*3.4,s.r*1.5,.6*o);fxDraw('front',NIGHTC,.15,-10,0,H*.62,H*1.06,.85*o);fxDraw('front',STEELC,.02,0,0,H*.6,H,o);fxDraw('front',SUNC,.1,5,0,H*.52,H*.92,.6*o,0,1)};

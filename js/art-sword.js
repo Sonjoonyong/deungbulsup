@@ -44,7 +44,10 @@ impactBeat.sword=[.24,.3,.3,0,.8];
    한 번의 끝 자세가 다음 번의 처음 자세와 이어져서, 이어 치면 칼이 멈추지 않고 돌아요 ----- */
 const SWREST=a=>[lerp(17,21,a),lerp(-14,-30,a),-.98];
 /* [시간(동작 길이의 비율), 앞으로, 위로, 돌림]. 첫 칸은 앞의 자세에서 이어받아요 */
-const swordKeys=(id,s,hit,d)=>{const h=hit/d;
+const swordKeys=(id,s,hit,d,pose)=>{const h=hit/d;
+  if(pose==='slam')return[[.3,-6,24,-.7],[.42,-4,26,-.5],[.52,11,-3,1.82],[.8,10,-4,1.86],[1,0,0,-.98]];
+  if(pose==='wave')return[[.2,-6,8,-1.8],[.34,11,3,1.6],[.7,5,-5,2.7],[1,0,0,SWTURN]];
+  if(pose==='spin'){const n=Math.max(1,Math.round((d-.3)/.19));return[[.08,4,4,1.57],...Array.from({length:n*2},(_,i)=>[.08+(i+1)/(n*2)*.8,i%2?9:-9,4,i%2?1.57:-1.57]),[1,0,0,-.98]]}
   if(!id)return s===1?[[h*.55,-5,8,-1.75],[h,9,2,1.75],[h*1.5,4,-6,2.75],[.74,2,-6,2.85],[1,0,0,SWTURN]]
     :s===2?[[h*.55,-3,-7,3.35],[h,9,3,1.3],[h*1.45,3,15,-.5],[.74,1,16,-.75],[1,0,0,-.98]]
     :s===3?[[h*.42,-6,17,-1.05],[h*.72,-3,24,-.55],[h,11,-3,1.82],[.7,10,-4,1.86],[1,0,0,-.98]]
@@ -57,9 +60,8 @@ const SWTURN=-.98+Math.PI*2;
 /* 지금 칼의 자세. 휘두른 뒤 칼이 등 뒤로 돌아 제자리로 와요 */
 function swordPose(e){
   const a=LK.a,R0=SWREST(a),k=lerp(.72,1,a),T=now();
-  if(e.sw_on&&!e.an||e.sw_on===2){/* 모으는 중 */}
   if(!e.an){const c=e.chg||0;if(!c)return e.swp=[...R0];const u=Math.min(1,(T-c)/.16),v=ease(u),z=calm?0:Math.sin(T*46)*.012*Math.min(1,(T-c)/.6);return e.swp=[R0[0]-7*k*v,R0[1]+9*k*v,lerp(-.98,-1.95,v)+z]}
-  const{t0,d,id,s}=e.an,u=clamp((T-t0)/d,0,1),K=swordKeys(id,s||1,hitOfAn('sword',e.an)||d*.4,d);
+  const{t0,d,id,s}=e.an,u=clamp((T-t0)/d,0,1),K=swordKeys(id,s||1,hitOfAn('sword',e.an)||d*.4,d,e.an.pose);
   if(e.swt!==t0){e.swt=t0;const p=e.swp||[...R0];let r=p[2];while(r>Math.PI*1.35)r-=TAU;while(r<-Math.PI*1.35)r+=TAU;
     if(!id&&s===2&&r<0)r+=TAU;e.swf=[p[0],p[1],r]}
   const P=[[0,...e.swf],...K.map(([t,x,y,r])=>[t,R0[0]+x*k,R0[1]-y*k,r])];let i=1;while(i<P.length-1&&u>P[i][0])i++;
@@ -68,7 +70,13 @@ function swordPose(e){
 /* 칼이 몸 뒤에 있으면 몸보다 먼저, 앞에 있으면 나중에 그려요 */
 function swordGear(g,e,S,back,sleeve,hand){
   if(back)e.sw_p=swordPose(e);const[x,y,r]=e.sw_p||SWREST(LK.a),q=((r%TAU)+TAU)%TAU,front=q<3.5||q>TAU-.12;
-  if(back===(front?0:1)){g.save();g.translate(x,y);g.rotate(r);gwPut(g,S.arm);g.restore()}
+  if(back===(front?0:1)){g.save();g.translate(x,y);g.rotate(r);gwPut(g,S.arm);if(e.chg&&!e.an)swordGlow(g,e);g.restore()}
   if(back)return;
   const L=lerp(7,11,LK.a),x2=x-Math.sin(r)*L,y2=y+Math.cos(r)*L;
   if(e.an||e.chg){sleeve(x2,y2);hand(x2,y2)}sleeve(x,y);hand(x,y)}
+
+/* 모으는 동안 칼날에 빛이 손잡이부터 끝까지 차올라요. 가득 차면 칼날 전체가 금빛으로 숨 쉬어요 */
+function swordGlow(g,e){const t=now(),u=clamp((t-e.chg)/HEAVE.full,0,1),full=e.chgFull>0,L=lerp(46,82,LK.a),y0=lerp(-10,-15,LK.a),w=lerp(7,9.500,LK.a),y=y0-L*(full?1:u),b=full&&!calm?.85+.15*Math.sin(t*9):.75;
+  g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.strokeStyle='#ffd98a';
+  for(const[W,a]of[[w*1.9,.16],[w*1.1,.24],[w*.4,.7]]){g.globalAlpha=a*b;g.lineWidth=W;g.beginPath();g.moveTo(0,y0);g.lineTo(0,y);g.stroke()}
+  g.globalAlpha=1;shine(g,'#ffe2a0',0,y,full?26:14+8*u,.8*b);if(full)shine(g,'#ffd98a',0,y0-L*.5,L*.8,.32*b);g.restore()}

@@ -1,14 +1,16 @@
 /* ===== 시작 화면 ===== */
 const inClaude=!!window.claude?.use;
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const face=b=>{const c=b.firstChild,q=c.getContext('2d');c.width=220;c.height=168;q.translate(105,160);q.scale(1.42,1.42);hero(q,{r:b.dataset.r,c:me.c,vx:0,vy:0,f:1,g:true,seed:1},.5)};
-function pick(soon){const j=JOBS[me.r];for(const b of $('roles').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.r===me.r);[...$('cols').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===me.c));
+const face=b=>{const c=b.firstChild,q=c.getContext('2d');c.width=220;c.height=168;q.translate(105,160);q.scale(1.42,1.42);const e={r:b.dataset.r,c:me.c,vx:0,vy:0,f:1,g:true,seed:1};if(jobText(b,b.dataset.r))shadowHero(q,e,.5);else hero(q,e,.5)};
+const shutSay=()=>{$('roleName').textContent='잠긴 직업';$('info').innerHTML=dl([['역할','',TYPES[JOBS.sword.t]],['조건','',SHUT_TEXT]])};
+function pick(soon){if(jobShut(me.r))me.r='hunter';const j=JOBS[me.r];for(const b of $('roles').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.r===me.r);[...$('cols').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===me.c));
+  for(const b of $('roles').querySelectorAll('button'))jobText(b,b.dataset.r);
   for(const b of $('roles').querySelectorAll('button'))if(soon)bakeSoon(1,()=>face(b));else face(b);
   $('roleName').textContent=j.n;
   $('info').innerHTML=dl([['역할','',`${TYPES[j.t]} · 체력 ${j.hp}`],...sheetOf(j)])}
 {const col={tank:[],dealer:[],healer:[]};for(const[k,v]of Object.entries(JOBS))col[v.t].push(k);
-  $('roles').innerHTML=Object.keys(col).map(k=>`<h2>${TYPES[k]}</h2>`).join('')+[0,1].flatMap(i=>Object.values(col).map(c=>`<button type="button" data-r="${c[i]}"><canvas></canvas>${JOBS[c[i]].n}</button>`)).join('');
-  for(const b of $('roles').querySelectorAll('button'))b.onclick=()=>{me.r=b.dataset.r;pick()}}
+  $('roles').innerHTML=Object.keys(col).map(k=>`<h2>${TYPES[k]}</h2>`).join('')+[0,1,2].flatMap(i=>Object.values(col).map((c,x)=>c[i]?`<button type="button" data-r="${c[i]}" style="grid-column:${x+1}"><canvas></canvas></button>`:'')).join(''); // 세로줄이 역할이에요
+  for(const b of $('roles').querySelectorAll('button'))b.onclick=()=>{if(jobShut(b.dataset.r)){toast(SHUT_TEXT);shutSay();return}me.r=b.dataset.r;pick()}}
 COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',LIGHTS[i]);b.onclick=()=>{me.c=i;pick()};$('cols').append(b)});
 const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 /* 방 코드를 적었으면 그 방으로, 비웠으면 새 방을 만들어요. 혼자 하기는 대기방 없이 바로 시작해요 */

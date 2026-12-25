@@ -67,7 +67,7 @@ module.exports=(o={})=>{
     step(ms){T+=ms;if(timers.some(q=>q.at<=T))for(const q of timers.filter(q=>q.at<=T).sort((a,b)=>a.at-b.at)){if(!timers.includes(q))continue;if(q.every)q.at=T+q.every;else timers.splice(timers.indexOf(q),1);tryRun(q.f)}const L=frames;frames=[];for(const f of L)tryRun(f)},
     go(s,ms=1000/60){for(let k=s*1000/ms;k>0;k--)w.step(ms)},
     key(code,k='keydown'){fire(winOn,k,{type:k,code,key:code,target:doc.body,preventDefault:noop,stopImmediatePropagation:noop})},
-    join({r='hunter',name='시험',c}={}){ids.get('skip').click();ids.get('play').click();doc.querySelector(`[data-r=${r}]`).click();ids.get('name').value=name;ids.get('card').requestSubmit();if(c!==undefined)run('me').c=c;run('tale&&stopTale()');if(real)run('{const d=draw,q=warmTick;draw=(t,x)=>{if(window.__see)d(t,x)};warmTick=()=>{if(window.__see)q()}}')},
+    join({r='hunter',name='시험',c}={}){if(r==='sword'){run('save.n.part8=save.n.t_sword=1')}ids.get('skip').click();ids.get('play').click();doc.querySelector(`[data-r=${r}]`).click();ids.get('name').value=name;ids.get('card').requestSubmit();if(c!==undefined)run('me').c=c;run('tale&&stopTale()');if(real)run('{const d=draw,q=warmTick;draw=(t,x)=>{if(window.__see)d(t,x)};warmTick=()=>{if(window.__see)q()}}')},
     /* 지금 화면을 그림 파일로. 그릴 때만 그려서 가벼워요(node --expose-gc로 켜면 메모리도 바로 비워요) */
     shot(f,n=3){win.__see=1;for(let i=0;i<n;i++)w.step(1000/60);win.__see=0;global.gc?.();const c=ids.get('view').real;fs.mkdirSync(path.dirname(path.resolve(f)),{recursive:true});fs.writeFileSync(f,c.toBuffer('image/png'));return f}};
   return w};

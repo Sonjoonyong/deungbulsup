@@ -9,6 +9,7 @@
 #roles button{border:1.5px solid #33727987;border-radius:12px;background:#0b3b47;padding:2px 4px 8px;font-size:16px;line-height:1.2}
 #roles canvas{width:100%;height:clamp(60px,9.5vh,88px);display:block;object-fit:contain}
 #roles [aria-pressed=true]{border-color:var(--gold);background:radial-gradient(ellipse at bottom,#356768,#17454b);color:var(--gold);box-shadow:inset 0 0 14px #ffdc8712}
+#roles .shut,#lobJ .shut{cursor:default}#roles .shut span,#lobJ .shut span{display:block;font-size:12.5px;line-height:1.3;color:#8f8b7c;word-break:keep-all}#roles .shut:hover{filter:none}
 #setup{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px;align-items:start}
 #detail{border-radius:12px;border:1px solid #47898c63;padding:14px 16px 18px;background:#00172265}
 #detail h2{font:700 21px/1.3 "Gowun Batang",serif;color:var(--gold);margin:0 0 10px}
