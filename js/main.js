@@ -24,7 +24,7 @@ function tick(ms){
   if(me.in){fight(dt);buzzTick();awardTick(dt)}
   quake=Math.max(0,quake-dt);
   const star=me.in?introBoss():null;if($('bars').classList.contains('on')!==!!star){$('bars').classList.toggle('on',!!star);$('hud').classList.toggle('cine',!!star)}
-  const tx=star?star.x:me.in?me.x+leadX(dt):TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
+  const tx=star?star.x:me.in?quizCam(me.x+leadX(dt)):TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
   if(tale)drawTale(t);else if(gala?.on)drawGala(t);else if(me.in){draw(t,dt);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t);
   share(t);viaRelay(t);
   if(me.in){const n=now(),show=(id,cd,txt)=>{const b=$(id),em=b.querySelector('em');b.style.setProperty('--cd',cd);if(em&&em.textContent!==txt){em.textContent=txt;b.classList.toggle('cool',!!txt)}};

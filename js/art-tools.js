@@ -12,7 +12,7 @@ const shine=(g,col,x,y,r,a=1)=>{g.globalAlpha=a;g.drawImage(glow(col),x-r,y-r,r*
 const GRAIN=(()=>{const c=mk(256,256),q=c.getContext('2d'),r=rngOf(4);q.lineCap='round';for(let i=0;i<1500;i++){const x=r()*256,y=r()*256,l=2+r()*9,a=(r()<.6?-.5:1.1)+(r()-.5)*1.2;q.strokeStyle=r()<.5?`rgba(0,4,14,${.03+r()*.1})`:`rgba(255,250,232,${.02+r()*.06})`;q.lineWidth=2+r()*7;for(const X of[-256,0,256])for(const Y of[-256,0,256]){if(x+X<-30||x+X>286||y+Y<-30||y+Y>286)continue;q.beginPath();q.moveTo(x+X,y+Y);q.lineTo(x+X+Math.cos(a)*l,y+Y+Math.sin(a)*l);q.stroke()}}return c})();
 const brush=(q,w,h,a,s=1)=>{q.save();q.setTransform(s,0,0,s,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=q.createPattern(GRAIN,'repeat');q.fillRect(0,0,w/s,h/s);q.restore()};
 const reliefPad=[mk(1,1),mk(1,1)];
-/* k=그림 1칸의 점 수, o.lit=빛 받는 가장자리, o.dark=그늘, o.gray=빼는 채도 */
+/* k=그림 1칸의 점 수, o.lit=빛 받는 가장자리, o.dark=그늘, o.gray=빼는 채도, o.brush=붓 자국 */
 function relief(c,k,o={}){
   const w=c.width,h=c.height,q=c.getContext('2d'),[A,B]=reliefPad;
   /* 밑판은 가장 큰 그림만 하니, 쓰는 만큼만 잘라서 칠해요 */
@@ -27,7 +27,7 @@ function relief(c,k,o={}){
   q.globalCompositeOperation='source-atop';
   const S=(n,al,col)=>{edge(-n,-n*1.25,col);q.globalAlpha=al;q.drawImage(B,0,0,w,h,0,0,w,h)};S(7,.2,'#050a1c');S(3,.3,'#050a1c');
   edge(1.5,1.9,o.lit||'#fff1cf');q.globalAlpha=.5;q.drawImage(B,0,0,w,h,0,0,w,h);
-  q.restore();brush(q,w,h,.8,k*.42);return c}
+  q.restore();brush(q,w,h,o.brush??.8,k*.42);return c}
 
 /* 배경과 장식은 기존 캔버스에 구워 두고, 움직이는 부분은 조각 그림으로 합성한다. */
 function tile(w,h,paint,scale=1){

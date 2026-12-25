@@ -10,9 +10,9 @@ const FLAMES=[
     to:{3:'위험할 때 모두 회복',5:'쓰러진 모두를 부활'},at:{1:'아군을 부활시키면 주변의 모두가 체력을 12% 회복합니다.',3:'방마다 한 번, 누군가 위험해지면 모두 체력을 20% 회복합니다.',5:'방마다 한 번, 둘이 쓰러지면 등불이 쓰러진 모두를 부활시킵니다.'}},
   {k:'firm',n:'굳은 불',g:'수호',c:'#8fc4ff',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8.500 12h7',each:l=>`모두가 받는 피해가 ${3*l}% 감소합니다.`,
     to:{3:'쓰러질 사람을 보호',5:'보호 횟수 3번으로 증가'},at:{1:'누군가 저스트 회피에 성공하면 주변의 모두가 12의 보호막을 얻습니다.',3:'방마다 한 번, 쓰러질 사람을 등불이 지켜 줍니다.',5:'등불이 지켜 주는 횟수가 방마다 세 번이 됩니다.'}},
-  {k:'tie',n:'잇는 불',g:'연계',c:'#ffe07a',i:'M8 8a4 4 0 1 0 0 8c4 0 4-8 8-8a4 4 0 1 1 0 8c-4 0-4-8-8-8',each:l=>`모두의 궁극기 게이지 충전 속도가 ${5*l}% 증가합니다.`,
+  {k:'tie',n:'잇는 불',g:'연계',c:'#cbb0ff',i:'M8 8a4 4 0 1 0 0 8c4 0 4-8 8-8a4 4 0 1 1 0 8c-4 0-4-8-8-8',each:l=>`모두의 궁극기 게이지 충전 속도가 ${5*l}% 증가합니다.`,
     to:{3:'합동 궁극기를 더 자주 사용',5:'합동 궁극기가 게이지 충전'},at:{1:'연계가 발동할 때마다 주변 모두의 스킬 쿨타임이 0.4초 감소합니다.',3:'합동 궁극기를 26초마다 쓸 수 있고, 8초 안에만 이으면 됩니다.',5:'합동 궁극기가 발동하면 모두의 궁극기 게이지가 25 찹니다.'}}];
-const LAMPR={need:[8,20,34,50,68],fade:9,per:3,chief:4,boss:4,extra:2,wait:45,rush:18,reach:52}; // need=단계마다 넣어야 하는 불씨(모두 합쳐), per=보통 방의 불씨, extra=쉼터 대신 싸운 7번째 방의 덤, wait=아무도 안 고를 때, rush=첫 표 뒤 기다리는 초
+const LAMPR={need:[10,30,55,85,120],fade:9,per:3,chief:4,boss:4,extra:2,wait:45,rush:18,reach:52}; // need=단계마다 넣어야 하는 불씨(모두 합쳐), per=보통 방의 불씨, extra=쉼터 대신 싸운 7번째 방의 덤, wait=아무도 안 고를 때, rush=첫 표 뒤 기다리는 초
 /* e=모아 둔 불씨, p=갈래마다 넣은 불씨, fed=마지막으로 넣은 방, mask=이 방에서 주운 것 */
 const TL={e:0,p:[0,0,0,0],fed:0,mask:0,ep:-1,d:0,seed:0,done:0,slots:[],used:0,saves:0,vote:-1,woke:0,first:0,all:0,evs:[],evN:0,glad:-9,fire:0};
 const blues=[]; // 떨어져 있는 불씨
@@ -75,7 +75,7 @@ function showVote(force){
   if(!voteDue()||TL.vote>=0&&!force||!TL.woke)return false;TL.card=1;TL.dots='';
   $('blessN').textContent=`큰 등불에 푸른 불씨 ${blueN()}개를 넣습니다`;$('blessL').textContent=S.others.size?'함께 키울 불을 선택하세요. 표가 많은 쪽이 성장합니다':'키울 불을 선택하세요. 이번 모험이 끝날 때까지 유지됩니다';
   $('cards').replaceChildren(...FLAMES.map((q,i)=>{const a=flameAt(TL.p[i]),p=TL.p[i]+blueN(),b=flameAt(p),full=flameFull(i),el2=document.createElement('button'),got=[1,3,5].filter(l=>l>a&&l<=Math.max(b,a+1)),next=LAMPR.need[Math.max(b,a+1)-1];el2.type='button';el2.disabled=full;el2.style.setProperty('--h',q.c);
-    el2.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.g} · ${full?'최대 단계':b>a?`${a?`${a}단계에서 `:''}${b}단계로`:`${b+1}단계까지 ${next-TL.p[i]}개 (이번 ${blueN()}개)`}</i><span>${q.each(Math.max(b,a+1,1)>5?5:Math.max(b,a+1))}${got.length?` ${q.at[got.at(-1)]}`:''}</span>${full||got.length?'':`<small>${b<3?3:5}단계: ${q.to[b<3?3:5]}</small>`}<em class="dots"></em>${touch?'':`<kbd>${i+1}</kbd>`}`;el2.onclick=()=>takeBless(i);return el2}));
+    el2.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.g} · ${full?'최대 단계':b>a?`${a?`${a}단계에서 `:''}${b}단계로`:`${b+1}단계까지 ${next-p}개 남음`}</i><span>${q.each(Math.max(b,a+1,1)>5?5:Math.max(b,a+1))}${got.length?` ${q.at[got.at(-1)]}`:''}</span>${full||got.length?'':`<small>${b<3?3:5}단계: ${q.to[b<3?3:5]}</small>`}<em class="dots"></em>${touch?'':`<kbd>${i+1}</kbd>`}`;el2.onclick=()=>takeBless(i);return el2}));
   $('cards').classList.add('four');voteDots();$('bless').hidden=false;return true}
 function voteDots(){[...$('cards').children].forEach((b,i)=>{const d=b.querySelector('.dots');if(d)d.replaceChildren(...voters().filter(e=>voteOf(e)===i).map(e=>{const s=document.createElement('u');s.style.background=COLORS[e.c];s.title=e.name;return s}))})}
 const voteOpen=()=>!!TL.card&&!$('bless').hidden;

@@ -38,7 +38,7 @@ let verKey='',verShut='',verAt=0;
 function verTick(){const T=performance.now(),k=NET.nv?'new':T<oldTill?'old':'',run=me.in&&!camp(),[s,go,no]=verBar.children;
   if(k!==verKey){verKey=k;verAt=T;if(!k)verShut=''}
   verBar.hidden=!k||verShut===k||run&&T-verAt>10000;if(verBar.hidden)return;
-  const home=me.in?$('stage'):document.body;if(verBar.parentNode!==home)home.append(verBar);verBar.classList.toggle('in',me.in);
+  const home=me.in?$('stage'):document.body;if(verBar.parentNode!==home)home.append(verBar);verBar.classList.toggle('in',me.in);verBar.classList.toggle('run',run);
   const say=k==='old'?'이전 버전으로 접속한 친구가 있습니다. 친구가 새로고침하면 만날 수 있습니다':run?'새 버전이 나왔습니다. 이번 모험이 끝나면 새로고침해 주세요':'새 버전이 나왔습니다. 새로고침해야 친구와 만날 수 있습니다';
   if(s.textContent!==say)s.textContent=say;go.hidden=k==='old'||run;no.hidden=run}
 {const[,go,no]=verBar.children;go.onclick=()=>location.reload();no.onclick=()=>{verShut=verKey;verTick();no.blur()}}

@@ -113,7 +113,7 @@ function turnWish(e){
   if(k==='chase'){const d=(e.x-R.tx)*R.tf;return R.tp<1&&d<430?{go:R.tx+R.tf*560,now:d<300}:null}
   if(k==='ring')return Math.abs(e.x-R.tx)>RING_R*.6?{go:R.tx,now:0}:null;
   if(k==='carry'&&e===me){if(me.load>=0)return{go:W/2,now:1};const L=R.spots.map((q,i)=>[q,i]).filter(([q,i])=>!(R.tb>>i&1)&&!carried(i)).sort((a,b)=>Math.abs(a[0][0]-e.x)-Math.abs(b[0][0]-e.x))[0];return L?{go:L[0][0],now:0,jump:L[0][1]<e.y-90&&Math.abs(L[0][0]-e.x)<130}:null}
-  if(k==='bells'){const B=alive().filter(q=>q.k==='bell'),F=fighters().filter(o=>!o.down).sort((a,b)=>(a===bot)-(b===bot)||(a.u<b.u?-1:1));if(!B.length)return null;const q=bot&&e===bot?B.reduce((a,b)=>Math.abs(b.x-me.x)>Math.abs(a.x-me.x)?b:a):bot?B.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a):B[F.indexOf(e)%B.length];return q?{go:q.x+(e.x<q.x?-46:46),now:0,hit:q}:null}
+  if(k==='bells'){const B=alive().filter(q=>q.k==='bell'),F=fighters().filter(o=>!o.down).sort((a,b)=>(a===bot)-(b===bot)||(a.u<b.u?-1:1));if(!B.length)return null;const q=bot&&e===bot?B.reduce((a,b)=>Math.abs(b.x-me.x)>Math.abs(a.x-me.x)?b:a):bot?B.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a):B[F.indexOf(e)%B.length];return q?{go:q.x+(e.x<q.x?-46:46),now:e===bot?1:0,hit:q}:null}
   return null}
 Object.assign(ACT,{pulse:{w:1.05,d:1.5,go(q,a){fx.push({k:'spore',x:q.x,y:q.y-34,r:150,d:.6,t0:now(),c:1});ring(q.x,q.y-34,165,turnInfo()?.c||'#c98bff',.5,7);zap(q,a,e=>Math.hypot(e.x-q.x,e.y-34-(q.y-34))<160,14)}}});ACTS.push('pulse');FOE_SMALL.pulse='shroom';
 for(const k of['stake','knot'])BODY[k]='dark';BODY.bell='rock';

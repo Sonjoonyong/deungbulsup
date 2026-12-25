@@ -10,7 +10,7 @@ function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[9
   const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000);return 1+L.filter(o=>o.ep===R.ep).length>=L.filter(o=>o.ep===v[0]).length}
 function hearRoom(o,p){
   if(Array.isArray(p.rn)){const q=p.rn,ok=[0,1,2,4,5].every(i=>Number.isFinite(q[i]))&&Object.hasOwn(ROOMS,q[3]);
-    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,MAXD)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0,q[3]!=='halt'?'':Object.hasOwn(ROOMS,q[8])&&q[8]!=='halt'&&q[8]!=='camp'?q[8]:'hunt',num(q[9],0,999)|0];o.ep=v[0];o.own=1;
+    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,MAXD)|0,q[3],num(q[4],1,8)|0,num(q[5],0,3)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0,q[3]!=='halt'?'':Object.hasOwn(ROOMS,q[8])&&q[8]!=='halt'&&q[8]!=='camp'?q[8]:'hunt',num(q[9],0,999)|0];o.ep=v[0];o.own=1;
       if(meetHalt(v));
       else if(lostAlone(v)){if(leads())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
       else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom()))){const z=R.seed===v[1]?null:savedOf(v[1]);if(!z||!farther(z,v))enterRoom(v,false);else if(me.in){openRun(z,v[0]+1);toast('내 진행이 더 앞서 있어 친구들을 불러왔습니다')}else S.met=v}}}

@@ -108,7 +108,7 @@ const trip={kind:'',a:0,b:0,at:-99,for:4.2};
 function showTrek(kind,a,b){if(!me.in||atlasOn||tale)return;Object.assign(trip,{kind,a,b,at:now()});trek.classList.add('on');drawTrek()}
 function drawTrek(){
   const age=now()-trip.at;if(age>trip.for||camp()){trek.classList.remove('on');if(age>trip.for+.6)trip.kind='';return}
-  const[W]=atlasSize(),low=vh*sc<=480,w=Math.round(low?clamp(W-424,250,470):600),h=low?50:74,k=Math.min(2,devicePixelRatio||1);if(trekCv.width!==w*k||trekCv.height!==h*k){trekCv.width=w*k;trekCv.height=h*k;trekCv.style.width=w+'px';trekCv.style.height=h+'px'}
+  const[W]=atlasSize(),low=vh*sc<=480,w=Math.round(low?clamp(W-424,160,470):600),h=low?50:74,k=Math.min(2,devicePixelRatio||1);if(trekCv.width!==w*k||trekCv.height!==h*k){trekCv.width=w*k;trekCv.height=h*k;trekCv.style.width=w+'px';trekCv.style.height=h+'px'}
   const q=trekCv.getContext('2d'),e=calm?1:clamp((age-.7)/1.1,0,1),s=e*e*(3-2*e),t=calm?0:now();q.setTransform(k,0,0,k,0,0);q.clearRect(0,0,w,h);q.lineCap=q.lineJoin='round';
   const L=routeOf(R.seed),zone=trip.kind==='zone',n=zone?L.length:PER,gap=Math.min(low?58:74,(w-40)/n),x=i=>w/2+(i-(n-1)/2)*gap,y=low?22:32,part=partOf(trip.b);
   q.strokeStyle='#05070acc';q.lineWidth=6;q.beginPath();q.moveTo(x(0),y);q.lineTo(x(n-1),y);q.stroke();q.strokeStyle='#8f866c';q.lineWidth=1.5;q.setLineDash([.1,5]);q.stroke();q.setLineDash([]);
