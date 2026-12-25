@@ -32,6 +32,7 @@ function shapePath(seed,w,zone,arena){
   for(let x=140;x<w-100;x+=span(120,250))H.push([x]);
   for(const p of P)if(p[3]==='b'&&r()<.4)H.push([p[0]+p[2]*.2,p[1]]);
   if(zone<3||zone===4||zone===5)for(let x=300;x<w-200;x+=span(280,460))M.push([x,-span(250,430)]);
+  if(arena==='nook')nookLand(P,H,M);
   fillLand(P,H,M);
 }
 shapeCamp();

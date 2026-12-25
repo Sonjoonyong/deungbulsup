@@ -37,5 +37,6 @@ function fight(dt){
     if(end)shots.splice(i,1)}
   golemTick(t);mobTick(dt);surpriseTick(dt);altarNews();legendTick(t);runTick(dt);eliteTick(t);wayTick(dt);turnTick(dt);lampTick(dt);
   relicTick(t,dt);pathTick(t,dt);mixTick(t,dt);
+  secretTick(dt);
 }
 

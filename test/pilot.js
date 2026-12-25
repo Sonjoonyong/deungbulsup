@@ -7,7 +7,16 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
   if(sceneOn()){skipScene();return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(typeof voteOpen==='function'&&voteOpen()?window.__vote??Math.random()*4|0:Math.random()*3|0);if(R.clear&&Math.random()<.01)meltAny();
   const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive().filter(q=>q.k!=='bell'&&!veiled(q)&&!(q.k==='stake'&&shut(q))&&!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
-  if(R.clear||R.k==='camp'){const q=R.k==='camp'?R.gates[window.__day?1:0]:R.gates[R.gates.length-1-((R.seed+R.d)%R.gates.length)];if(q)go=q.x}
+  /* 숨은 문의 흔적을 풀어요(SECRET=1). 25초 안에 못 풀면 그냥 가요 */
+  const Q=window.__seek&&traceReady()&&t-trace.t<25&&me.picks<=0&&!formDue()?trace:null;
+  if(Q){const near=L=>L.sort((a,b)=>Math.abs(a[0]-me.x)-Math.abs(b[0]-me.x))[0],F=fighters().filter(e=>e!==bot).sort((a,b)=>a.u<b.u?-1:1),no=F.indexOf(me);let q=[Q.x,0];
+   if(Q.k==='fly')q=Q.pts[traceSum(Q)]||q;if(Q.k==='lamps')q=near(Q.pts.filter((_,i)=>!(traceSum(Q)>>i&1)))||q;
+   if(Q.k==='steps')q=F.length<Q.pts.length?Q.pts[Q.on.indexOf(Math.min(...Q.on))]:Q.pts[no%Q.pts.length];
+   if(Q.k==='crack'){q=[Q.x+(no%2?70:-70),0];if(Math.abs(me.x-q[0])<30){me.f=Q.x>me.x?1:-1;K.a=1}}
+   if(Q.k==='drum'){q=[Q.x+(no-(F.length-1)/2)*30,0];if(Math.abs(me.x-q[0])<30&&t%1.4<.08)jump=1}
+   if(Q.k==='hush')q=[Q.x+(no-(F.length-1)/2)*40,0];
+   go=Math.abs(q[0]-me.x)>16?q[0]:null;if(q[1]<me.y-90){const p=plats.filter(p=>p.y<me.y-20&&p.k==='b'&&p.y>me.y-136&&p.y>=q[1]-4&&Math.abs(p.x-q[0])<p.w+90).sort((a,b)=>Math.abs(a.x-q[0])-Math.abs(b.x-q[0]))[0];if(p){go=p.x;if(Math.abs(p.x-me.x)<p.w/2+40)jump=1}else if(Math.abs(q[0]-me.x)<50)jump=1}else if(q[1]>me.y+40&&me.on)K.d=1}
+  else if(R.clear||R.k==='camp'){const q=R.k==='camp'?R.gates[window.__day?1:0]:window.__seek&&R.gates.find(q=>q.k==='nook')||R.gates[R.gates.length-1-((R.seed+R.d)%R.gates.length)];if(q)go=q.x}
   else if(R.k==='twin'&&!R.turn&&R.lit.some(v=>v<1)&&(()=>{const L=twinX().map((x,i)=>[x,fighters().filter(e=>e!==me&&atLamp(e,x)).length*900+Math.abs(x-me.x),i]).filter(q=>R.lit[q[2]]<1).sort((a,b)=>a[1]-b[1]);window.__lx=L[0][0];return Math.abs(__lx-me.x)>100||!L.length})()){go=__lx;if(alive().some(q=>Math.abs(q.x-me.x)<range+q.w))K.a=1}
   else if(R.k==='glow'&&!R.turn&&R.flies.some((q,i)=>!(R.fire>>i&1))&&!alive().some(q=>Math.abs(q.x-me.x)<range*.8)){const q=R.flies.filter((q,i)=>!(R.fire>>i&1)).map(q=>[q[0],flyLow(q)]).sort((a,b)=>Math.abs(a[0]-me.x)-Math.abs(b[0]-me.x)||b[1]-a[1])[0];let X=q[0];if(q[1]<me.y-190){const p=plats.filter(p=>p.y<me.y-20&&p.y>me.y-135&&p.y>q[1]+60).sort((a,b)=>Math.abs(a.x-q[0])-Math.abs(b.x-q[0]))[0];if(p)X=p.x}go=X;if(q[1]<me.y-70&&Math.abs(X-me.x)<120)jump=1;if(q[1]>me.y+10&&Math.random()<.1)K.d=1}
   else if(R.k==='walk'&&!R.turn&&!L.some(q=>Math.abs(q.x-me.x)<range+q.w+90&&Math.abs(q.x-R.wx)<520)){if(Math.abs(R.wx-me.x)>110)go=R.wx+(me.x<R.wx?-60:60)}
