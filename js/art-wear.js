@@ -15,9 +15,9 @@ const WEAR={
       ink(q,'M-5 -42Q8 -34 22 -42Q22 -30 9 -29Q-5 -31 -5 -42Z',grad(q,-42,-29,'#6a56b8','#33246e'),WL,1.8);ink(q,'M10 -70A7 7 0 1 0 14 -60A5.500 5.500 0 1 1 10 -70Z','#fff2c4')})},
   herb:{back:null,front:art2(100,60,46,86,q=>{ink(q,'M-34 -53Q-14 -60 -8 -72Q6 -84 20 -72Q26 -60 44 -55Q26 -48 6 -50Q-18 -46 -34 -53Z',grad(q,-80,-48,'#fff0b8','#e0b05e','#9a6a3a'),WL,2.2);ink(q,'M-10 -65Q6 -58 23 -65',null,'#5cc48a',4);ink(q,'M-28 -53Q6 -46 38 -55M-2 -76Q6 -80 14 -76',null,'#fff8dc',1.4);
       for(const[x,y,c]of[[-9,-64,'#ff9fb8'],[1,-60,'#fff6e0']]){for(let i=0;i<5;i++){const a=i*TAU/5;oval(q,x+Math.cos(a)*4,y+Math.sin(a)*4,3.2,3.2,c)}oval(q,x,y,2.5,2.5,'#ffc452')}})},
-  bard:{back:null,front:art2(90,60,42,88,q=>{ink(q,'M-20 -57C-32 -74 -10 -84 8 -80C26 -78 32 -66 24 -56Q8 -65 -14 -51Z',grad(q,-84,-52,'#ff9aa8','#d9486e','#8a2450'),WL,2.2);ink(q,'M-15 -53Q6 -66 24 -57',null,'#ffd98a',3);ink(q,'M-14 -62Q-34 -70 -38 -86Q-18 -86 -10 -66Z','#9fe8ff',WL,1.6);ink(q,'M-13 -65Q-26 -72 -33 -82',null,'#ffffff',1.4);
+  bard:{back:null,front:art2(90,76,42,88,q=>{ink(q,'M-20 -57C-32 -74 -10 -84 8 -80C26 -78 32 -66 24 -56Q8 -65 -14 -51Z',grad(q,-84,-52,'#ff9aa8','#d9486e','#8a2450'),WL,2.2);ink(q,'M-15 -53Q6 -66 24 -57',null,'#ffd98a',3);ink(q,'M-14 -62Q-34 -70 -38 -86Q-18 -86 -10 -66Z','#9fe8ff',WL,1.6);ink(q,'M-13 -65Q-26 -72 -33 -82',null,'#ffffff',1.4);
       ink(q,'M-18 -32Q0 -22 20 -31L18 -24Q2 -16 -17 -24Z','#ffd98a',WL,1.6);for(const x of[-11,-2,7])ink(q,`M${x} -28l3 6`,null,'#d9486e',3)})}};
 /* 달그림자의 긴 목도리. 달리거나 돌진하면 길게 흩날려요 */
 function scarf(g,e,t,run){const s=(calm?0:Math.sin(t*7+(e.seed||0)))*4,L=26+run*22+(e.dash>0?20:0),up=clamp((e.vy||0)/50,-12,16);for(const[d,c]of[[8,'#5b3fc4'],[0,'#a98bff']]){ink(g,`M-6 -36Q${-20-L*.3} ${-42+s-up*.4+d} ${-16-L} ${-34-s+d-up}L${-22-L} ${-26-s+d-up}Q${-20-L*.3} ${-32+s+d-up*.3} -6 ${-28+d*.3}Z`,c,WL,1.6)}}
-const wear=(g,e,part,t,run)=>{if(OVERME&&part==='back')return;if(part==='back'&&e.r==='shade')scarf(g,e,t,run);const a=LK.h?foldArt(e.r,part):WEAR[e.r]?.[part];if(!a)return;
-  const k=part==='back'&&LK.h>1&&LK.k<=.5?1-LK.k*1.2:1;if(k<1){g.save();g.scale(k,k)}g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h);if(k<1)g.restore()};
+/* 자란 정도(LK, js/art-grow.js)에 따라 모자가 달라요. 여기 있는 것은 1단계예요 */
+const wear=(g,e,part,t,run)=>{if(part==='back'&&e.r==='shade')scarf(g,e,t,run);const a=LK.h===1?WEAR[e.r]?.[part]:part==='front'?GROWHEAD[e.r]?.[LK.h]:null;if(a)g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h)};
