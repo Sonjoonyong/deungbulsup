@@ -10,9 +10,19 @@ function mobParts(k){
   try{for(const a of[null,...MOBS[k].acts])for(const p of a?[.5,1.15]:[0]){q.act=a&&{k:a,t0:n-ACT[a].w*p,x:q.x,y:q.y,f:1};q.hit=n;drawMob(q,n)}}catch{}
   finally{artWait=null;g.restore()}
   return L}
+/* 이펙트 조각: 지금 함께하는 직업이 기본 기술과 궁극기에 쓰는 것들. 처음 쓸 때 멈칫하지 않게 한 장씩 구워 둬요 */
+const FXWARM={
+  '':'comet#ffd98a wave#ffd98a needle#ffd98a burst#ffd98a comet#a8ecff',
+  guard:'comet#8fdcff shell#8fdcff rampart#8fdcff wave#8fdcff front#ffd98a smoke#cbb894 dome#ffd98a shaft#ffd98a',
+  stone:'sweep#b9f29a comet#b9f29a needle#ffc46b burst#ffc46b smoke#cbb894 comet#ffc46b shell#ffc46b sweep#c3dcd6',
+  hunter:'needle#a8ecff front#a8ecff burst#a8ecff comet#ffc46b front#ffd98a needle#fffdf4 shaft#bcd4ff shaft#ffd98a',
+  shade:'sweep#b48cff sweep#5b45c4 needle#b48cff needle#5b45c4 burst#b48cff comet#b48cff wisp#5b45c4 comet#ffc46b',
+  herb:'shaft#b9f29a sweep#a8ecff comet#b9f29a plume#b9f29a plume#ffd98a wave#b9f29a',
+  bard:'comet#b9f29a shaft#ffd98a shaft#a8ecff shaft#b9f29a front#ffd98a front#a8ecff comet#ffc46b wave#a8ecff'};
+const warmFx=()=>{const J=[],T=new Set(['',me.r]);for(const o of S.others.values())T.add(o.r);for(const r of T)for(const q of(FXWARM[r]||'').split(' ')){const[a,c]=q.split('#');if(c)for(let i=0;i<FXT[a][2];i++)J.push(()=>settle(fxTex(a,'#'+c,FXT[a][2]>1?(i+.5)/FXT[a][2]:0)))}return J};
 const warmMob=(J,k)=>{if(!warm.seen.has(k))J.push(()=>{warm.seen.add(k);J.push(...mobParts(k))})};
 function warmPlan(){
-  const J=[],d=camp()?1:R.d+1,Z=zoneOf(d),z=likeOf(Z);if(d>lastOf())return J;
+  const J=warmFx(),d=camp()?1:R.d+1,Z=zoneOf(d),z=likeOf(Z);if(d>lastOf())return J;
   /* 큰 나무에서는 지난 판의 지역 배경이 안 보이니 그 캔버스를 다시 써요 */
   if(zoneArt.zone!==z&&SKIES[z]){const s=zoneArt.soon?.zone===z?zoneArt.soon:zoneArt.soon={zone:z,backs:[]};for(let i=0;i<4;i++)if(!s.backs[i])J.push(()=>{if(zoneArt.soon!==s)return;let c;if(camp()){c=zoneArt.backs[i];zoneArt.backs[i]=null;zoneArt.zone=0}s.backs[i]=settle(zoneBack(z,i,c||undefined))})}
   if(R.gates?.some(q=>q.k==='boss'))J.push(...growParts(d)); // 보스를 이기면 바뀔 모습

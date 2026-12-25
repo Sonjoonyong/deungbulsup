@@ -239,18 +239,20 @@ const LAYER={moon:-1,tree:-1,crack:0,title:2};
    FXGLOW는 땅과 인물에 비치는 빛: 이름 → (무엇, 때) → [x, y, 반지름, 색, 세기] */
 const FXJOB={},FXGLOW={};
 const redFx=c=>{const[r,G,b]=hex(c.length>7?c.slice(0,7):c);return r>200&&G<150&&b<190&&r-G>90};
-function fxLights(t,vis,lights){let k=0;for(let i=fx.length;i--&&k<14;){const s=fx[i],p=(t-s.t0)/s.d;if(p<0||p>=1)continue;const L=FXGLOW[s.k]?.(s,p);if(!L||!vis(L[0],L[2])||L[4]<.03)continue;k++;lights.push([L[0],L[1],L[2],L[3],L[4]*(!s.who||s.who===me?1:.6)])}}
-function drawFx(t,layer){g.lineCap='round';if(layer<0){fxLoad=0;for(const s of fx)if(s.who&&s.who!==me)fxLoad++}
+function fxLights(t,vis,lights){let k=0;const most=[14,8,5,3][fxLean];for(let i=fx.length;i--&&k<most;){const s=fx[i],p=(t-s.t0)/s.d;if(p<0||p>=1)continue;const L=FXGLOW[s.k]?.(s,p);if(!L||!vis(L[0],L[2])||L[4]<.03)continue;k++;const own=!s.who||s.who===me;lights.push([L[0],L[1],L[2]*(fxLean&&!own?.75:1),L[3],L[4]*(own?1:.6)])}}
+function drawFx(t,layer){g.lineCap='round';if(layer<0){fxLoad=0;for(const s of fx)if(s.who&&s.who!==me)fxLoad++;fxFeel(t)}
   for(let i=fx.length;i--;){const s=fx[i],p=(t-s.t0)/s.d;if(p>=1){fx.splice(i,1);continue}if((LAYER[s.k]??1)!==layer||p<0)continue;const o=1-(1-p)**3,a=1-p;g.save();fxCare(s.who);g.globalAlpha=a*fxDim;
   if(s.k==='ring'&&redFx(s.c))foeWave(s,p,o,a,t);
   else if(s.k==='title'){
-    // 피해 수치, 도발 표시와 겹치지 않도록 시전자 위에서 살짝 떠오른다.
-    const rise=calm?1:ease(Math.min(1,p*6)),side=s.e.x<G.x?-1:1;
+    // 피해 수치, 도발 표시와 겹치지 않도록 시전자 위에서 살짝 떠오른다. 여럿이 함께 쓰면 내 것은 크게 맨 아랫줄, 친구 것은 작게 한 줄씩 위로
+    const own=s.e===me;
+    if(s.row===undefined){const L=fx.filter(z=>z.k==='title'&&z!==s&&z.row!==undefined&&t-z.t0<z.d&&Math.abs(z.e.x-s.e.x)<460);s.base=L[0]?.base??s.e.y;s.row=own?0:1;const wide=z=>z.s.length*fz(15)*.55+12;while(!own&&L.some(z=>z.row===s.row&&Math.abs(z.e.x-s.e.x)<wide(z)+wide(s)))s.row++}
+    const rise=calm?1:ease(Math.min(1,p*6)),side=s.e.x<G.x?-1:1,size=fz(own?24:15);
     const gap=Math.max(172,fz(15)*5.1+fz(24)*(s.s.length*.52+.9));
     const dx=side*(camp()?Math.max(0,gap-Math.abs(G.x-s.e.x)):0);
-    const scale=fz(24)/24*(.91+.09*rise);
-    g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a*3.6);
-    g.translate(s.e.x+dx,s.e.y-227-16*rise);g.scale(scale,scale);
+    const scale=size/24*(.91+.09*rise),many=!own||fx.some(z=>z.k==='title'&&z!==s&&z.base===s.base);
+    g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a*3.6)*(own?1:.85);
+    g.translate(s.e.x+dx,(many?s.base:s.e.y)-227-16*rise-(s.row?fz(24)*.35+s.row*fz(15)*1.3:0));g.scale(scale,scale);
     g.textAlign='center';g.font='700 24px "Gowun Batang",serif';g.lineJoin='round';
     g.lineWidth=6;g.strokeStyle='#032331eb';g.strokeText(s.s,0,0);
     g.fillStyle='#ffedb3';g.fillText(s.s,0,0);
@@ -258,7 +260,7 @@ function drawFx(t,layer){g.lineCap='round';if(layer<0){fxLoad=0;for(const s of f
     glint(g,-edge,-9,14);glint(g,edge,-9,14)
   }
   else if(s.k==='crack'&&(s.foe||foeCrack(s))){g.globalAlpha=1;drawCrack(s,p,a,t)}
-  else(FXJOB[s.k]||MOBFX[s.k]||SPELLFX[s.k])?.(s,p,o,a,t);
+  else(FXJOB[s.k]||MOBFX[s.k])?.(s,p,o,a,t);
   fxDim=1;g.restore();hazFx(s,o,a)}}
 /* 적이 만든 고리: 가는 진홍빛 */
 function foeWave(s,p,o,a,t){
