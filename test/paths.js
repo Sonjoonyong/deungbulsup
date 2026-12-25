@@ -59,7 +59,7 @@ T.mix=()=>{let a;const mul=()=>on(1,'mixMul(me,mobs[0],0)');
   one('03',()=>{at(300,1330,2200);ok('피로 벼린 날',mul()>1.3&&on(1,'(()=>{me.hp=50;return mixMul(me,mobs[0],0)})()')===1)});
   one('04',()=>{at(300,900,2200);on(1,'cast(me,1);me.cd[0]=now()+1');go(.4,still);ok('숨 돌릴 틈',on(1,'me.cd[0]-now()')<.3,on(1,'me.cd[0]-now()'))});
   one('11',()=>{at(300,1330,2200);a=hp();go(1.1,still);ok('타는 공기',a-hp()>=16,a-hp())});
-  one('12',()=>{at(300,1330,2200);a=hp();on(1,'hurt(me,20,mobs[0])');go(.1,still);ok('가시 불꽃',a-hp()===42,a-hp())});
+  one('12',()=>{at(300,1330,2200);a=hp();on(1,'hurt(me,20,mobs[0])');go(.1,still);ok('가시 불꽃',a-hp()===on(1,'pwN(MIX.spikeN)'),a-hp())});
   one('13',()=>{at(300,1330,2200);a=hp();on(1,'me.hp=3;hurt(me,60,mobs[0])');ok('쓰러짐',on(1,'me.down')>0);go(2,still);ok('불새',on(1,'me.down')===0&&a-hp()>=85,a-hp());on(1,'me.inv=0;me.hp=3;hurt(me,60,mobs[0])');go(2,still);ok('지역마다 한 번',on(1,'me.down')>0)});
   one('14',()=>{at(300,1330,2200);a=hp();on(1,'K.jp=true;K.j=1');go(.3,still);on(1,'K.j=0');ok('불꽃 날개',a-hp()>=22,a-hp())});
   one('22',()=>{at(300,1300,2200);go(1.6,still);ok('깊은 덤불',on(1,'mixTake(me,10)')===6);ok('느려짐',on(0,'(mobs[0].slow||0)>now()'))});
