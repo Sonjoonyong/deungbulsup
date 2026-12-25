@@ -189,10 +189,10 @@ function impactSpark(t){
   glint(g,0,0,35*(1-p));g.restore()
 }
 function drawShots(t){for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save();g.translate(s.x,s.y);
-  const len=s.k==='beam'?173:s.k==='star'?152:s.k==='rock'?72:s.k==='arrow'?112:78;
+  const len=s.foe&&s.k!=='beam'?64:s.k==='beam'?173:s.k==='star'?152:s.k==='rock'?72:s.k==='arrow'?112:78;
   g.save();g.rotate(a);g.globalAlpha=s.foe?.9:s.own?.79:.48;
   const tint=s.foe?DNG:s.k==='seed'?'#8cf09a':s.k==='note'?'#ffdc8a':s.k==='star'?'#ffce62':'#a3edff';
-  const h=s.k==='beam'?32:s.k==='star'?25:s.foe?31:s.k==='arrow'?23:20;
+  const h=s.k==='beam'?32:s.k==='star'?25:s.foe?22:s.k==='arrow'?23:20;
   g.drawImage(streak(tint),-len,-h*.5,len,h);
   if(s.k==='star'||s.k==='beam'){glint(g,0,0,20);glint(g,-len*.52,6,9)}
   g.restore();if(s.foe)foeCollar(s,t);
@@ -221,7 +221,7 @@ function drawCrack(s,p,a,t){
   const heavy=s.r>135,C=s.foe?SHARD[foe].with(3,DNG):SHARD[foe],n=heavy?s.r>300?11:9:4,rise=Math.min(1,p*9)*(p>.55?Math.max(0,1-((p-.55)/.45)**2):1),L=shardOf(foe),S=heavy?s.r>300?92:66:32;
   const y=x=>heavy?ground(clamp(x,0,W)):s.y;
   // 갈라진 틈의 빛
-  g.save();g.globalAlpha=a;for(const[c,w]of[...s.foe?[[DNGD,heavy?16:10]]:[],[C[3],heavy?9:5],['#fff6dc',heavy?3:2]]){g.strokeStyle=c;g.lineWidth=w*a+.5;g.beginPath();const R=s.r*Math.min(1,p*6);for(const d of[-1,1])for(let i=0;i<=6;i++){const X=s.x+d*R*i/6,Y=y(X)+(i%2?5:-1);i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}g.restore();
+  g.save();g.globalAlpha=a;for(const[c,w]of[...s.foe?[[DNGD+'a0',heavy?10:6]]:[],[C[3],heavy?s.foe?5:9:s.foe?2.8:5],['#fff6dc',heavy?s.foe?1.8:3:s.foe?1.2:2]]){g.strokeStyle=c;g.lineWidth=w*a+.5;g.beginPath();const R=s.r*Math.min(1,p*6);for(const d of[-1,1])for(let i=0;i<=6;i++){const X=s.x+d*R*i/6,Y=y(X)+(i%2?5:-1);i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}g.restore();
   for(let i=0;i<n;i++){const u=n>1?i/(n-1)*2-1:0,j=(i*7+3)%5/5,x=s.x+u*s.r*.93+(j-.5)*14,h=S*(1.12-Math.abs(u)*.5)*(.72+j*.5)*rise;if(h<2)continue;
     g.save();g.translate(x,y(x)+5);g.rotate(u*.62+(j-.5)*.24);g.drawImage(L[i%3],-h*.3,-h,h*.6,h);g.restore()}
   if(!calm||heavy)for(let i=0;i<(heavy?touch?7:11:3);i++){const u=((i*.618)%1)*2-1,o=1-(1-p)**2,x=s.x+u*s.r*(.75+.45*o);puff(C[4],x,y(x)-8-o*(heavy?34:14)*(1+i%3*.5),(heavy?26:14)*(.6+o),a*.62)}
