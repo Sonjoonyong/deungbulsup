@@ -29,7 +29,7 @@ require('./page.js')(async p=>{
   for(const v of[true,false]){await room('dice',6,'me.debt=0');await w(1900);await p.evaluate(v=>{__rig(v);takeBless(me.deals.indexOf('coins'))},v);await w(2300);ok('빛조각 '+v,await p.evaluate(()=>me.debt)===(v?-60:40))}
   /* 솜씨 내기 */
   const dare=async()=>{await room('dice',6,'me.cut=0');await w(1900);await p.evaluate(()=>{takeBless(me.deals.indexOf('dare'));goRoom('hunt')});await w(500)},hit=n=>p.evaluate(n=>{for(let i=0;i<n;i++){me.inv=0;me.hp=maxHp(me);hurt(me,20,alive()[0])}me.inv=now()+999},n);
-  await dare();await hit(3);await w(200);await shot('dare');q=await p.evaluate(()=>[me.dare,$('goal').textContent]);ok('솜씨 내기 셈이 보임',q[0]?.n===3&&q[1].includes('3/3'),q);await p.evaluate(()=>__win());await w(400);ok('세 번까지만 맞고 이기면 금빛 축복',await p.evaluate(()=>!me.dare&&GOLD.some(k=>me.bl[k])&&!me.cut));
+  await dare();await hit(3);await w(200);await shot('dare');q=await p.evaluate(()=>[me.dare,$('goal').textContent+$('bits').textContent]);ok('솜씨 내기 셈이 보임',q[0]?.n===3&&q[1].includes('3/3'),q);await p.evaluate(()=>__win());await w(400);ok('세 번까지만 맞고 이기면 금빛 축복',await p.evaluate(()=>!me.dare&&GOLD.some(k=>me.bl[k])&&!me.cut));
   await dare();await hit(4);q=await p.evaluate(()=>[me.dare,me.cut,readRun().dare,readRun().cut]);ok('네 번 맞으면 바로 지고 적어 둠',!q[0]&&q[1]===15&&!q[2]&&q[3]===15,q);
   await dare();await hit(2);await p.reload();await w(400);await p.evaluate(()=>{$('skip').click();$('cont').click()});await w(1500);q=await p.evaluate(()=>me.dare);ok('껐다 켜도 맞은 수가 그대로',q?.n>=2,q);
   /* 맹세 */

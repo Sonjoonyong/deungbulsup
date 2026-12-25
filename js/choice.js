@@ -114,8 +114,9 @@ function fateTick(t,age){
 
 /* ----- 이름표 ----- */
 const wrapText=(s,w)=>{const L=[''];for(const v of s.split(' ')){const z=L.at(-1)?L.at(-1)+' '+v:v;if(g.measureText(z).width>w&&L.at(-1))L.push(v);else L[L.length-1]=z}return L};
+const choiceSeen=()=>me.in&&choiceOpen()&&Math.abs(me.x-evX())<560;
 function labelChoice(vis,F){
   if(!choiceOpen())return;const k=choiceKey(),x=evX();if(!vis(x,460))return;const C=CHOICES[k],L=shownOpts(k),X=spotsX(k),c=pick2,near=Math.abs(me.x-x)<560,h=fz(13)+5,text=(s,x,y,col)=>{g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};g.textAlign='center';g.lineWidth=4;g.strokeStyle='#04060ad9';
-  const top=ground(x)-232;g.font=`700 ${fz(21)}px "Gowun Batang",serif`;text(C.n,x,top,'#f3cf86');g.font=F(14);wrapText(C.s,460).forEach((s,i)=>text(s,x,top+(i+1)*(fz(14)+6),'#efe6d0'));if(!near)return;
+  const top=quizLow()?Math.max(ground(x)-232,yOf(80)):ground(x)-232;g.font=`700 ${fz(21)}px "Gowun Batang",serif`;text(C.n,x,top,'#f3cf86');g.font=F(14);wrapText(C.s,460).forEach((s,i)=>text(s,x,top+(i+1)*(fz(14)+6),'#efe6d0'));if(!near)return;
   L.forEach((o,i)=>{const on=c.i===i,y=ground(X[i])+30,ok=canPick(o),mine=me.spot===i&&choiceOpen();g.globalAlpha=ok?1:.55;g.font=F(16);text(o.n,X[i],y+fz(16),on||mine?'#ffe2a0':'#f1fbf5');g.font=F(13);let Y=y+fz(16)+h;for(const s of wrapText(ok?o.d:o.no,gapOf(L.length)-22)){text(s,X[i],Y,'#c9d6cf');Y+=h}
     const n=c.at[i]|0,s=!n||c.of<2?'':o.one?n>1?'한 명만 서요':'':`${n}/${c.of}명`;if(s)text(s,X[i],Y,'#ffd98a');g.globalAlpha=1;if(on&&c.want)bar(X[i],ground(X[i])-94,96,Math.min(1,c.h/c.want),0,'#ffd569')})}
