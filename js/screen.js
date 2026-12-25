@@ -64,7 +64,7 @@ function draw(t,dt){
   }
   for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);relScale(e);if((e.hide||0)>n)g.globalAlpha=e===me?.38:.22;else if(ghostly(e,n))g.globalAlpha=e.an.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n);drawOrbs(e,n,lights)}
     let close=0;for(const o of folk)if(o!==e)close=Math.max(close,1-clamp(Math.hypot(o.x-e.x,o.y-e.y)/260,0,1)); // 가까울수록 밝아져요
-    e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,(180+e.lum*130)*growLit(e),COLORS[e.c],e===me||camp()||folk.length<3?.74+e.lum*.12:.34]);caps.push([e,s])}
+    e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,180+e.lum*130,COLORS[e.c],e===me||camp()||folk.length<3?.74+e.lum*.12:.34]);caps.push([e,s])}
   for(const q of fields)if(q.dome&&vis(q.x,q.dome)){drawDome(q,n);lights.push([q.x,q.y-90,330,'#ffe2a0',.6])}
   drawShots(n);for(const s of shots)lights.push([s.x,s.y,s.k==='beam'?200:s.k==='star'?130:85,s.foe?'#ff9477':s.k==='seed'?'#b9f29a':'#ffe2a0',.7]);
   if(land.camp)lamps.forEach((q,i)=>{if(!vis(TX+q.x,60))return;
