@@ -4,7 +4,7 @@
    s.tier: 0 처음, 1 변형, 2 진화, 3 궁극기. 자랄수록 결과 빛이 한 겹씩 늘어요.
    그림의 크기는 판정(s.r)과 같아요. 붉은색과 분홍은 적의 색이라 쓰지 않아요. */
 const HUE={guard:'#8fdcff',stone:'#ffc466',hunter:'#a8ecff',shade:'#b48cff',herb:'#a6e88a',bard:'#ffd98a'},SUNC='#ffd98a';
-const lowAt=s=>Math.abs(ground(clamp(s.x,0,W))-s.y)<26;
+const lowAt=s=>Math.abs(floorAt(s.x,s.y)-s.y)<26;
 /* 악보 위의 음표 하나. 테두리 없이 빛으로만 그려요 */
 const noteArts={};
 const noteOf=(c,k)=>noteArts[c+k]??=fxArt(44,60,18,44,q=>{shine(q,c,0,-2,17,.55);q.lineCap='round';const m=grad(q,-36,8,'#fffdf4',c);ink(q,'M5.4 -1.500C6 -12 6.200 -22 5.600 -33L7.800 -33.500C8.400 -22 8 -11 7.200 0Z',m);if(k)ink(q,'M6 -33.500C9 -27 16 -25 16.500 -14C13 -20 9 -20 7 -23Z',m);q.save();q.rotate(-.42);oval(q,0,0,7.4,5.1,c);oval(q,-1.2,-1,4.6,2.7,'#fffdf4');q.restore()});
@@ -37,19 +37,19 @@ const crags=(p,d,seed,{n=8,x=0,y=0,vx=170,vy=290,s=.7,w=0}={})=>{if(calm)return;
 const DUST='#cbb894';
 const dust=(p,seed,{n=7,x=0,y=0,w=120,h=30,r=30,a=.6,c=DUST}={})=>{if(p<=0||p>=1)return;n=fxN(n);for(let i=0;i<n;i++){const j=(i*.618+seed*.23)%1,u=n>1?i/(n-1)*2-1:0,o=1-(1-p)**2.4,X=x+u*w*(.45+.7*o)+(j-.5)*20,Y=ground(clamp(X,0,W));fxDraw('smoke',c,p*.96,X,Math.min(y+8,Y)-6-o*h*(.5+j)-r*.2,r*(1.5+1.5*o)*(.7+.6*j),r*(1.3+1.2*o)*(.7+.6*j),a*(1-p*p),j*6+p*(i%2?.8:-.8))}};
 /* 갈라진 땅의 빛: 가운데서 바깥으로 달려가요 */
-const seam=(x,R,p,c,a,seed=0,w=5)=>{const L=Math.min(1,p*6);for(const d of[-1,1]){const P=[];for(let i=0;i<=9;i++){const X=x+d*R*L*i/9;P.push([X,ground(clamp(X,0,W))+1+(i%2?3.2:-2.2)*(((i*.618+seed)%1)+.4)])}ribbon(P,u=>w*(1-u)**.8*(.55+.45*a)+.3,c,a)}};
+const seam=(x,R,p,c,a,seed=0,w=5,on=0,y=0)=>{const L=Math.min(1,p*6);for(const d of[-1,1]){const P=[],R1=on?Math.min(R,Math.max(8,d<0?x-on[0]:on[1]-x)):R;for(let i=0;i<=9;i++){const X=x+d*R1*L*i/9;P.push([X,(on?y:ground(clamp(X,0,W)))+1+(i%2?3.2:-2.2)*(((i*.618+seed)%1)+.4)])}ribbon(P,u=>w*(1-u)**.8*(.55+.45*a)+.3,c,a)}};
 
 Object.assign(FXJOB,{
   /* 퍼지는 물결: 땅을 친 것은 땅에 붙어, 몸에서 나온 것은 둥글게. 얇게 한 겹만 */
 ring(s,p){const R=s.r*snap(p*1.1),flat=s.r>150,k=clamp(s.w/9,.45,1.1)*(s.r>330?.8:1)*(lowAt(s)?1:.75),D=R*2/.94;
-    if(flat){const y=ground(clamp(s.x,0,W))+1;fxDraw('wave',s.c,p,s.x,y,D,D*.17,.95*k*fadeOut(p,.2),0,1);pool(s.c,s.x,y,R*.9,.32*k*(1-p));sparks(p,s.t0*7,{n:s.r/28,x:s.x,y,r:R*1.02,ky:.1,up:26,c:s.c,s:.8,a:.9*k})}
+    if(flat){const y=floorAt(s.x,s.y)+1;fxDraw('wave',s.c,p,s.x,y,D,D*.17,.95*k*fadeOut(p,.2),0,1);pool(s.c,s.x,y,R*.9,.32*k*(1-p));sparks(p,s.t0*7,{n:s.r/28,x:s.x,y,r:R*1.02,ky:.1,up:26,c:s.c,s:.8,a:.9*k})}
     else{for(let i=0;i<3;i++)fxDraw('sweep',s.c,clamp(.12+p,0,1),s.x,s.y,D,D*.86,.5*k*fadeOut(p,.12),i*2.094+s.t0%6+p*1.4,1);halo(s.c,s.x,s.y,R*.9,.22*k*(1-p));sparks(p,s.t0*7,{n:6,x:s.x,y:s.y,r:s.r*.9,ky:.8,c:s.c,s:.7,a:.7*k})}},
   /* 힘이 한꺼번에 터지는 순간 */
-  nova2(s,p,o,a){const R=s.r,u=snap(p*1.2),D=R*2/.94*u;pool(s.c,s.x,ground(clamp(s.x,0,W)),R*1.2,.5*a);halo(s.c,s.x,s.y,R*1.05,.42*a*a);fxDraw('smoke',s.c,p*.95,s.x,s.y,R*1.7*(.5+.5*u),R*1.35*(.5+.5*u),.4*a,p*.6);fxDraw('wave',s.c,p,s.x,ground(clamp(s.x,0,W)),D,D*.17,.9*fadeOut(p,.25),0,1);for(let i=0;i<3;i++)fxDraw('sweep',s.c,clamp(.1+p*1.1,0,1),s.x,s.y,D*(.98-.1*i),D*(.86-.09*i),(.5-.1*i)*fadeOut(p,.1),i*2.094+s.t0%6+u*1.3,1);fxDraw('burst',s.c,p,s.x,s.y,R*1.5*(.45+.55*u),R*1.3*(.45+.55*u),.9*fadeOut(p,.2),s.t0%6);sparks(p,s.t0*5,{n:18,x:s.x,y:s.y,r:R*1.05,ky:.8,up:20,g:60,c:s.c,s:1.25})},
+  nova2(s,p,o,a){const R=s.r,u=snap(p*1.2),D=R*2/.94*u,Y=floorAt(s.x,s.y);pool(s.c,s.x,Y,R*1.2,.5*a);halo(s.c,s.x,s.y,R*1.05,.42*a*a);fxDraw('smoke',s.c,p*.95,s.x,s.y,R*1.7*(.5+.5*u),R*1.35*(.5+.5*u),.4*a,p*.6);fxDraw('wave',s.c,p,s.x,Y,D,D*.17,.9*fadeOut(p,.25),0,1);for(let i=0;i<3;i++)fxDraw('sweep',s.c,clamp(.1+p*1.1,0,1),s.x,s.y,D*(.98-.1*i),D*(.86-.09*i),(.5-.1*i)*fadeOut(p,.1),i*2.094+s.t0%6+u*1.3,1);fxDraw('burst',s.c,p,s.x,s.y,R*1.5*(.45+.55*u),R*1.3*(.45+.55*u),.9*fadeOut(p,.2),s.t0%6);sparks(p,s.t0*5,{n:18,x:s.x,y:s.y,r:R*1.05,ky:.8,up:20,g:60,c:s.c,s:1.25})},
   /* 부서져 흩어지는 빛유리 */
   shards(s,p,o,a){const n=fxN(s.big?14:9),R=s.big?150:88;halo(s.c,s.x,s.y,R*.9,.5*a*a);fxDraw('burst',s.c,p,s.x,s.y,R*1.5,R*1.3,.9*a,s.t0%6,1);for(let i=0;i<n;i++){const h=(i*.618+s.t0)%1,v=i*TAU/n+h*.6,r=R*(.45+.6*h)*snap(p),z=(s.big?1.15:.85)*(.6+.6*h)*(1-p*.5);g.save();fxA(Math.min(1,a*1.7));g.translate(s.x+Math.cos(v)*r,s.y+Math.sin(v)*r*.8+46*p*p);g.rotate(v+p*4*(i%2?1:-1));g.scale(z,z*(.45+.55*Math.abs(Math.cos(p*8+i))));put2(splinter(s.c));g.restore()}},
   /* 진화한 기술의 표시: 발밑에 직업의 문양이 한 번 피어요 */
-  mark3(s,p,o,a){const e=s.e.down?s:s.e,Y=ground(clamp(e.x,0,W)),c=s.c,R=(s.big?165:92)*(.6+.4*snap(p));if(Math.abs(e.y-Y)<130){pool(c,e.x,Y,R*1.25,.55*a);runeAt(s.e.r,c,e.x,Y+1,R,p*.7,.95*fadeOut(p,.3))}
+  mark3(s,p,o,a){const e=s.e.down?s:s.e,Y=floorAt(e.x,e.y),c=s.c,R=(s.big?165:92)*(.6+.4*snap(p));if(Math.abs(e.y-Y)<130){pool(c,e.x,Y,R*1.25,.55*a);runeAt(s.e.r,c,e.x,Y+1,R,p*.7,.95*fadeOut(p,.3))}
     if(s.few)return;fxDraw('shaft',c,0,e.x,Y-(s.big?120:74),(s.big?150:86)*(1-p*.4),s.big?250:156,.32*a*Math.min(1,p*8),0,1);motes(p*3.2,s.t0,{n:s.big?12:6,x:e.x,y:Y-6,w:R*.6,h:s.big?170:110,c,a})},
   /* 자라는 순간 */
   grow(s,p,o,a){const e=s.e,c=s.c||MARK3[e.r]||SUNC,k=Math.min(1,p*6,a*2.4),x=e.x,y=e.y;fxDraw('shaft',c,0,x,y-190,210*k,400,.55*k,0,1);fxDraw('shaft','#fff2c4',0,x,y-150,86*k,316,.8*k,0,1);halo(c,x,y-46,150*k,.55*k);pool(c,x,y,190,.6*k);for(let i=0;i<3;i++){const u=clamp(p*1.7-i*.18,0,1);if(u>0&&u<1)runeAt(e.r in RUNES?e.r:'guard',c,x,y-u*(40+i*52),(60+34*i)*(.7+.3*u),p*3*(i%2?-1:1),(1-u)*k,.2)}motes(p*4,s.t0,{n:16,x,y,w:46,h:210,c,a:k,s:1.3});sparks(p*1.6,s.t0,{n:14,x,y:y-40,r:150,up:60,c,s:1.2})},
@@ -65,5 +65,5 @@ const splinters={};
 const splinter=c=>splinters[c]??=fxArt(26,34,13,17,q=>{const m=q.createLinearGradient(-8,-12,8,12);m.addColorStop(0,'#fffdf4');m.addColorStop(.45,c);m.addColorStop(1,fxDeep(c));ink(q,'M-2 -14L6 -3L2 13L-6 3Z',m);ink(q,'M-2 -14L1 -1L-6 3Z','#ffffff70');ink(q,'M-2 -14L6 -3L2 13L-6 3Z',null,'#fffdf4b0',.9)});
 /* ----- 바닥에 남는 것의 틀. 직업 파일이 FXZONE에 넣어요: 이름 → (무엇, 지금, 세기, 움직임의 때) ----- */
 const FXZONE={},FXZLIT={},FXSHOT={},FXHIT={};
-{const d=drawForm;drawForm=(q,n,l)=>{const f=FXZONE[q.form];if(!f)return d(q,n,l);const a=clamp(Math.min((n-q.t0)*5,(q.till-n)*3),0,1),t=calm?0:n;g.save();g.lineCap=g.lineJoin='round';fxCare(q.who||q.e);f(q,n,a,t);if(q.evo&&!FXZONE[q.form].whole){fxA(a);EVOMORE[q.form]?.(q,n,a,t)}fxDim=1;g.restore();const L=FXZLIT[q.form]?.(q,n,a);if(L)l.push(L)}}
+{const d=drawForm;drawForm=(q,n,l)=>{const f=FXZONE[q.form];if(!f)return d(q,n,l);const a=clamp(Math.min((n-q.t0)*5,(q.till-n)*3),0,1),t=calm?0:n;g.save();g.lineCap=g.lineJoin='round';fxCare(q.who||q.e);if(q.from!==undefined)g.translate(0,dropGap(q,n));f(q,n,a,t);if(q.evo&&!FXZONE[q.form].whole){fxA(a);EVOMORE[q.form]?.(q,n,a,t)}fxDim=1;g.restore();const L=FXZLIT[q.form]?.(q,n,a);if(L)l.push(L)}}
 {const p=perform;perform=(e,id,...r)=>fxAs({e,tier:id%10===4?3:id>=30&&id%10<5?2:id>=10?1:0},()=>p(e,id,...r))}

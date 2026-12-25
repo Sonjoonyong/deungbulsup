@@ -71,8 +71,8 @@ const relAll={
     near(x,y,Q.r,e=>{if(i===0)relCheer(e,Q.s,c);if(i===1)heal(e,Q.heal);if(i===2)relShield(e,Q.sh);if(i===3)charge(e,Q.ult)})},
   wick(o){for(const e of mineL())if(e!==o&&!(now()<(e.wickT||0))){e.wickT=now()+REL.wick.cd;charge(e,REL.wick.ult);fx.push({k:'vine',e:o,z:e,d:.6,t0:now()});pop(e.x,e.y-158,'게이지 +'+REL.wick.ult,'#ffd569')}},
   mirror(o,x,y){ring(x,y-36,REL.mirror.r,'#c9f4ff',.45,9);for(let i=0;i<10;i++)burst(x+Math.cos(i)*60,y-36+Math.sin(i)*46,'#c9f4ff',2);near(x,y,REL.mirror.R,e=>relShield(e,REL.mirror.sh))},
-  boots(o,x,n){const y=ground(x);fx.push({k:'crack',x,y,r:REL.boots.r,d:.5,t0:now()});burst(x,y-6,'#ffe98a',12);if(Math.abs(me.x-x)<400)quake=Math.max(quake,.08+n/500)},
-  cinder(o,a,b){const L=relLeft.cinder,m=L.filter(q=>q.u===o.u);if(m.length>1)L.splice(L.indexOf(m[0]),1);L.push({u:o.u,own:o===me,a:Math.min(a,b)-20,b:Math.max(a,b)+20,till:now()+REL.cinder.s,t0:now(),tick:now()+.1,ep:R.ep})},
+  boots(o,x,n){const y=floorAt(x,o.y-24);crackAt(x,y,REL.boots.r,.5);burst(x,y-6,'#ffe98a',12);if(Math.abs(me.x-x)<400)quake=Math.max(quake,.08+n/500)},
+  cinder(o,a,b,y=0){const on=spanAt((a+b)/2,y),L=relLeft.cinder,m=L.filter(q=>q.u===o.u);if(m.length>1)L.splice(L.indexOf(m[0]),1);a=[Math.min(a,b)-20,Math.max(a,b)+20];if(on)a=[Math.max(a[0],on[0]),Math.min(a[1],on[1])];L.push({u:o.u,own:o===me,a:a[0],b:a[1],y,on,till:now()+REL.cinder.s,t0:now(),tick:now()+.1,ep:R.ep})},
   fruit(o,x){if(relLeft.fruit.length<9)relLeft.fruit.push({x,t0:now(),ep:R.ep})},
   needle(o,...L){for(const id of L){const q=alive().find(q=>q.id===id);if(q&&q.linkAt)q.linkAt-=(3.4+.8*more())/2}}};
 const relShout=(k,...a)=>{relAll[k](me,...a);tellRel(k,...a)};
@@ -86,6 +86,7 @@ function hearRelic(o,p){
     if(relGot[k]){if(s[2]===uid)relGot[k](me,num(s[3],0,200))}
     else if(k==='horn')relAll.horn(o,num(s[2],0,3)|0,n(3),num(s[4],-3000,200));
     else if(k==='mirror')relAll.mirror(o,n(2),num(s[3],-3000,200));
+    else if(k==='cinder')relAll.cinder(o,n(2),n(3),num(s[4],-3000,200,0));
     else if(k==='needle')relAll.needle(o,...s.slice(2,5));
     else if(relAll[k])relAll[k](o,n(2),n(3))}
   o.rxN=top}
@@ -110,13 +111,13 @@ function relUse(e,id,own){if(camp())return;const t=now();
   if(id===0&&me.rel.breath&&t-(me.restT||t)>REL.breath.s){me.breathT=t+1.2;const C=JOBS[me.r].a.c;me.breathK=C.reduce((a,q)=>a+q[0],0)/C.length/chainOf(me.r,me.an?.s)[0]} // 쉬었다 치면 연속기의 첫 번이라서, 평균 한 방의 4배가 되게 맞춰요
   if(id<3||id===4)me.restT=t}
 /* 구를 때와 딱 맞게 피했을 때 */
-function relRoll(){if(!me.rel.cinder||camp())return;const a=me.x;soon(ROLL.d,()=>{if(!camp()&&!me.down)relShout('cinder',Math.round(a),Math.round(me.x))})}
+function relRoll(){if(!me.rel.cinder||camp())return;const a=me.x;soon(ROLL.d,()=>{if(!camp()&&!me.down)relShout('cinder',Math.round(a),Math.round(me.x),Math.round(floorAt((a+me.x)/2,me.y)))})}
 function relJust(){if(!me.rel.mirror||camp())return;const Q=REL.mirror;relShout('mirror',Math.round(me.x),Math.round(me.y));for(const q of alive())if(Math.hypot(q.x-me.x,q.y-q.h/2-me.y+36)<Q.r+q.w)harm(q,Q.n,'#c9f4ff')}
 /* step의 끝: 아군을 밟고 뛰기, 높은 곳에서 내려앉기 */
 function relMove(e,oy,fell,wasG,k){if(e!==me||camp()||me.down)return;const t=now();
   if(me.rel.step&&!e.g&&fell>240&&!k.d){const o=allies().find(o=>!o.down&&Math.abs(o.x-e.x)<32&&oy<=o.y-58&&e.y>=o.y-66&&!(t-(o.trodAt||-9)<1.2));
     if(o){o.trodAt=t;e.vy=-REL.step.up;e.hop=0;e.dj=0;me.stompT=t+REL.step.s;relGive('step',o);burst(e.x,e.y,'#ffd569',10);sfx('dew');chime(3,.7)}}
-  if(me.rel.boots&&e.g&&!wasG&&fell>REL.boots.from*(omen('wind')?1.14:1)&&t>(me.bootT||0)){me.bootT=t+.8;const n=Math.round((fell-700)/6),y=e.y;relShout('boots',Math.round(e.x),n);sfx('boom',.35);for(const q of alive())if(Math.abs(q.x-e.x)<REL.boots.r+q.w&&Math.abs(q.y-y)<150)harm(q,n,'#ffe98a')}}
+  if(me.rel.boots&&e.g&&!wasG&&fell>REL.boots.from*(omen('wind')?1.14:1)&&t>(me.bootT||0)){me.bootT=t+.8;const n=Math.round((fell-700)/6),y=e.y;relShout('boots',Math.round(e.x),n);sfx('boom',.35);for(const q of alive())if(Math.abs(q.x-e.x)<REL.boots.r+q.w&&atFloor(q,e.x,y,150))harm(q,n,'#ffe98a')}}
 /* 일으키는 빠르기와, 일으킨 뒤 */
 const relLift=e=>fighters().some(o=>o!==e&&!o.down&&rel(o,'hand')&&Math.hypot(o.x-e.x,o.y-e.y)<110)?REL.hand.k:1;
 function relSaved(a,by){if(!rel(by,'hand'))return;for(const e of[a,by])if(e===me||e===bot)relGot.hand(e)} // 두 사람의 화면에서 각자
@@ -134,7 +135,7 @@ let relBeat=0;
 function relicTick(t,dt){
   for(const k in relLeft)for(let L=relLeft[k],i=L.length;i--;){const q=L[i];if(q.ep!==R.ep||t>(q.till||q.t0+REL.fruit.s))L.splice(i,1)}
   if(camp()||!me.in)return;
-  for(const q of relLeft.cinder)if(q.own&&t>q.tick){q.tick=t+.5;for(const z of alive())if(z.x+z.w>q.a&&z.x-z.w<q.b&&z.y>ground(z.x)-REL.cinder.w)harm(z,REL.cinder.n,'#ffc46b')}
+  for(const q of relLeft.cinder)if(q.own&&t>q.tick){q.tick=t+.5;for(const z of alive())if(z.x+z.w>q.a&&z.x-z.w<q.b&&atFloor(z,(q.a+q.b)/2,q.y,REL.cinder.w))harm(z,REL.cinder.n,'#ffc46b')}
   for(let L=relLeft.fruit,i=L.length;i--;){const q=L[i],y=ground(q.x);if(t-q.t0<.5)continue;for(const e of mineL())if(!e.down&&Math.abs(e.x-q.x)<44&&e.y>y-76){L.splice(i,1);heal(e,REL.fruit.heal);charge(e,REL.fruit.ult);burst(q.x,y-24,'#b9f29a',10);if(e===me)sfx('dew');break}}
   petTick(t,dt);
   if(me.rel.baton&&!me.down&&!R.clear&&t>(me.batonT||0)&&Math.abs(me.vx)>200){const o=allies().find(o=>!o.down&&Math.abs(o.x-me.x)<44&&Math.abs(o.y-me.y)<70);if(o){me.batonT=t+REL.baton.cd;relGot.baton(me);relGive('baton',o);sfx('link0',.5)}}

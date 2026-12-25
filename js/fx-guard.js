@@ -8,19 +8,19 @@ const paneOf=c=>paneArts[c]??=fxArt(84,150,42,76,q=>{const d='M0 -66L25 -48V30L0
 const paneAt=(c,x,y,sx,sy,a,rot=0)=>{if(a<=.02)return;g.save();fxA(a);g.translate(x,y);if(rot)g.rotate(rot);g.scale(sx,sy);put2(paneOf(c));g.restore()};
 Object.assign(FXJOB,{
   /* 빛의 방벽: 유리 벽이 땅에서 차례로 솟아 둘레를 두르고, 위로 빛이 되어 흩어져요 */
-ward(s,p){const R=s.r||230,c=GUARDC,t=s.tier|0,f=fadeOut(p,.45),y=ground(clamp(s.x,0,W))+2,u=snap(p*2.6),W0=R*2/.97,H=(186+20*t)*u,k=clamp((p-.34)/.66,0,.999);pool(c,s.x,y,R*1.1,.28*f);
+ward(s,p){const R=s.r||230,c=GUARDC,t=s.tier|0,f=fadeOut(p,.45),y=floorAt(s.x,s.y)+2,u=snap(p*2.6),W0=R*2/.97,H=(186+20*t)*u,k=clamp((p-.34)/.66,0,.999);pool(c,s.x,y,R*1.1,.28*f);
     fxDraw('rampart',c,k,s.x,y-H*.3,W0,H,1);if(!s.few)fxDraw('rampart',c,k,s.x,y-H*.3,W0,H,.42*clamp(1-p*4,0,1),0,1);if(t>1)fxDraw('rampart',SUNC,k,s.x,y-H*.42,W0*.98,H*1.18,.2,0,1);
     /* 벽을 따라 흐르는 빛 */
     if(!calm&&!s.few)for(const d of[-1,1]){const v=p*2.3-.2;if(v>0&&v<1){const X=s.x+d*Math.sin(v*1.45)*R*.94;fxDraw('needle','#d8f4ff',0,X,y-H*.24,H*.8,8,.5*Math.sin(v*Math.PI),1.571,1)}}
     if(!s.few)motes(p*2.4,s.t0,{n:12+4*t,x:s.x,y,w:R*.9,h:130,c,a:f});sparks(p*1.3,s.t0,{n:8,x:s.x,y:y-10,r:R,ky:.14,up:60,c})},
   /* 나를 봐!: 양쪽으로 밀려 나가는 금빛 물결 */
-  roar(s,p){const c=SUNC,y=s.y-48,t=s.tier|0;pool(c,s.x,s.y,300*snap(p*1.4),.5*(1-p));for(let j=0;j<2+t;j++){const u=clamp(p*1.35-j*.13,0,1);if(!u||u>=1)continue;const R=300*snap(u),k=(1-j*.22);for(const d of[-1,1]){g.save();g.translate(s.x+d*(R-26),y);g.scale(d,1);fxLit('front',c,u,0,0,(64+46*(1-u))*k,(150+70*u)*k,.95*k*fadeOut(u,.3),0,.45);g.restore()}}
-    halo(c,s.x,y,96*(1-p*.4),.6*(1-p)**2);runeAt('guard',c,s.x,s.y+2,300*snap(p*1.4),p*.4,.26*fadeOut(p,.2));if(!s.few){dust(clamp(p*1.15,0,1),s.t0,{n:8,x:s.x,y:s.y,w:260,h:16,r:22,a:.4});sparks(p*1.2,s.t0,{n:12,x:s.x,y,r:260,ky:.4,up:16,c})}},
+  roar(s,p){const c=SUNC,y=s.y-48,t=s.tier|0,Y=floorAt(s.x,s.y);pool(c,s.x,Y,300*snap(p*1.4),.5*(1-p));for(let j=0;j<2+t;j++){const u=clamp(p*1.35-j*.13,0,1);if(!u||u>=1)continue;const R=300*snap(u),k=(1-j*.22);for(const d of[-1,1]){g.save();g.translate(s.x+d*(R-26),y);g.scale(d,1);fxLit('front',c,u,0,0,(64+46*(1-u))*k,(150+70*u)*k,.95*k*fadeOut(u,.3),0,.45);g.restore()}}
+    halo(c,s.x,y,96*(1-p*.4),.6*(1-p)**2);runeAt('guard',c,s.x,Y+2,300*snap(p*1.4),p*.4,.26*fadeOut(p,.2));if(!s.few){dust(clamp(p*1.15,0,1),s.t0,{n:8,x:s.x,y:Y,w:260,h:16,r:22,a:.4});sparks(p*1.2,s.t0,{n:12,x:s.x,y,r:260,ky:.4,up:16,c})}},
   /* 되비추는 방벽: 1초 동안 유리처럼 맑아져요 */
   glass(s,p,o,a){const R=s.r,y=s.y-36,k=Math.min(1,p*9)*fadeOut(p,.6),m=(p*1.5)%1;fxDraw('shell',GUARDC,0,s.x,y,R*2,R*1.24,.85*k,0,1);g.save();g.beginPath();g.ellipse(s.x,y,R,R*.62,0,0,TAU);g.clip();fxDraw('needle','#d8f4ff',0,s.x-R+m*2*R,y,R*1.7,15,.3*k,1.95,1);fxDraw('needle','#d8f4ff',.3,s.x-R+m*2*R+30,y,R*1.5,6,.35*k,1.95,1);g.restore();fxDraw('shell',SUNC,0,s.x,y,R*1.94,R*1.2,.4*k*(1-m),0,1)},
   /* 끌어당기는 외침: 빛줄기가 나에게로 모여들어요 */
   pull(s,p,o,a){const n=fxN(16),c=SUNC;for(let i=0;i<n;i++){const v=i*2.4,h=(i*.618)%1,q=clamp(p*1.5-h*.45,0,1);if(!q||q>=1)continue;const R=420*(1-q**1.8)+24,x=s.x+Math.cos(v)*R,y=s.y-42+Math.sin(v)*R*.34,L=(80+150*q)*(.6+.5*h);fxLit('comet',c,0,x,y,L,15+9*h,.95*Math.sin(q*Math.PI)**.6,Math.atan2(-Math.sin(v)*.34,-Math.cos(v)),.5)}
-    for(const d of[-1,1]){const u=clamp(p*1.5,0,1);if(u<1){g.save();g.translate(s.x+d*(390*(1-u**1.6)+50),s.y-46);g.scale(-d,1);fxLit('front',c,u*.4,0,0,96,196*(1-u*.4),Math.sin(u*Math.PI)**.6);g.restore()}}halo(c,s.x,s.y-42,100*p+20,.55*a);pool(c,s.x,s.y,300*(1-p)+60,.4*a)},
+    for(const d of[-1,1]){const u=clamp(p*1.5,0,1);if(u<1){g.save();g.translate(s.x+d*(390*(1-u**1.6)+50),s.y-46);g.scale(-d,1);fxLit('front',c,u*.4,0,0,96,196*(1-u*.4),Math.sin(u*Math.PI)**.6);g.restore()}}halo(c,s.x,s.y-42,100*p+20,.55*a);pool(c,s.x,floorAt(s.x,s.y),300*(1-p)+60,.4*a)},
   /* 별을 삼키는 외침: 한 점으로 감겨드는 빛 */
   gulp(s,p){const c=SUNC,x=s.x,y=s.y,n=fxN(9);fxDraw('smoke','#5a78c8',.15,x,y,(150+70*p),(120+60*p),.55*Math.min(1,p*5),p*3);for(let i=0;i<n;i++){const A0=i*TAU/n,q=(p*1.4+i*.618)%1,P=[];for(let j=0;j<7;j++){const u=clamp(q+j*.045,0,1),R=s.r*.62*(1-u)**1.5+16,A=A0+u*4.4;P.push([x+Math.cos(A)*R,y+Math.sin(A)*R*.42])}ribbon(P,u=>.4+3.4*u,c,.85*Math.sin(q*Math.PI))}
     const k=.5+.5*p;halo(c,x,y,(60+70*p),.6*k);fxDraw('burst',c,.05,x,y,56+84*p*p,50+76*p*p,.6*k,p*5)},

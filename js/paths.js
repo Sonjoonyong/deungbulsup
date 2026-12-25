@@ -104,7 +104,7 @@ const pxAll={
   ice(o,id,ds){const q=byId(id);if(q)freeze(q,ds/10)},
   icy(o,x){ring(x,ground(x)-60,900,PWC[1],.7,10);for(const q of alive())if(Math.abs(q.x-x)<900)freeze(q,1)},
   guard(o,x,y,n){near(x,y,300,e=>{relShield(e,n,5);pop(e.x,e.y-158,'보호막','#7fdcff')})},
-  stun(o,x,r,ds){stunAll(x,r,ds/10)},
+  stun(o,x,r,ds,y){y===undefined?stunAll(x,r,ds/10):stunIn(x,y,r,ds/10)},
   spark(o,...L){for(const u of L)if(u===uid){for(const i of[1,2])me.cd[i]-=PW.bolt.cool;fx.push({k:'bolt',x:o.x,y:o.y-36,X:me.x,Y:me.y-36,d:.25,t0:now()})}},
   flower(o,x,y,heal,kind){const L=pwLeft.flowers,m=L.filter(q=>q.u===o.u);if(m.length>=PW.leaf.max)L.splice(L.indexOf(m[0]),1);L.push({x,y,u:o.u,own:o===me,heal,kind,t0:now(),till:now()+PW.leaf.s,tick:now()+.4,ep:R.ep})},
   bloom(o,v){for(const q of pwLeft.flowers)if(q.u===o.u){q.till=now()+PW.leaf.s;q.t0=now();ring(q.x,q.y-30,190,PWC[4],.6,10);burst(q.x,q.y-20,'#fff2c4',12);near(q.x,q.y,190,e=>heal(e,v))}},
@@ -120,7 +120,7 @@ function hearPath(o,p){
   for(const s of p.px.slice(-10)){if(!Array.isArray(s)||!(s[0]>top))continue;top=num(s[0],0,1e9);const k=PWX[s[1]];if(!o.heard||!k||o.ep!==R.ep||camp()||!me.in)continue;
     const x=num(s[2],0,W),y=num(s[3],-3000,200);
     if(k==='pop')pxAll.pop(o,x,y,num(s[4],0,400),num(s[5],0,5)|0);else if(k==='slow'||k==='ice')pxAll[k](o,s[2],num(s[3],0,20));else if(k==='icy')pxAll.icy(o,x);
-    else if(k==='guard')pxAll.guard(o,x,y,num(s[4],0,120));else if(k==='stun')pxAll.stun(o,x,num(s[3],0,320),num(s[4],0,15));else if(k==='spark')pxAll.spark(o,...s.slice(2,5));
+    else if(k==='guard')pxAll.guard(o,x,y,num(s[4],0,120));else if(k==='stun')pxAll.stun(o,x,num(s[3],0,320),num(s[4],0,15),Number.isFinite(s[5])?num(s[5],-3000,200):undefined);else if(k==='spark')pxAll.spark(o,...s.slice(2,5));
     else if(k==='flower')pxAll.flower(o,x,y,num(s[4],0,30),num(s[5],0,15)|0);else if(k==='bloom')pxAll.bloom(o,num(s[2],0,90));else if(k==='shade')pxAll.shade(o,x,y,s[4]<0?-1:1,num(s[5],0,60),num(s[6],0,3)|0);else if(k==='swap')pxAll.swap(o,x,y);else if(k==='cure')pxAll.cure(o,x,y,num(s[4],0,60),num(s[5],0,400));else if(k==='gust')pxAll.gust(o,x,y,s[4]<0?-1:1)}
   o.pxN=top}
 
@@ -158,15 +158,15 @@ function pwUse(e,id,own){if(camp()||R.clear||!me.in||!id||id===3)return;const mi
   if(!mine||me.echo)return;me.castT=t;
   if(pw('ice1a'))soon(.3,()=>{if(me.down)return;for(const q of alive())if((q.iced||0)>now()&&inReach(me,q)){q.iced=0;const n=pwN(PW.ice.crack);harm(q,n,PWC[1]);for(const z of alive())if(z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<140+z.w)harm(z,n/2,PWC[1]);pwShout('pop',q.x,q.y-q.h/2,140,1);sfx('link0',.5)}});
   if(pw('rock0')&&(me.force||0)>=PW.rock.least)release();
-  if(pw('leaf0'))pwShout('flower',me.x,me.on?.y??ground(me.x),pwS(PW.leaf.heal),(pw('leaf1a')?1:0)|(pw('leaf1b')?2:0)|(pw('leaf2b')?4:0)|(pw('leaf2a')?8:0));
+  if(pw('leaf0'))pwShout('flower',me.x,floorAt(me.x,me.y),pwS(PW.leaf.heal),(pw('leaf1a')?1:0)|(pw('leaf1b')?2:0)|(pw('leaf2b')?4:0)|(pw('leaf2a')?8:0));
   if(pw('darkz'))for(const q of pwLeft.shades)if(q.own){q.cut=t;for(let i=0;i<3;i++)soon(i*.09,()=>slash({x:q.x,y:q.y},i%2?1:-1,PWC[5],150));for(const z of alive())if(Math.hypot(z.x-q.x,z.y-z.h/2-q.y+34)<200+z.w)harm(z,pwN(PW.dark.cut),PWC[5])}}
 function embers(e){const Q=PW.fire,t=now(),L=alive().filter(q=>q.ember&&t<q.ember.till&&q.ember.n>=1&&inReach(e,q));let sum=0;
   for(const q of L){const n=Math.floor(q.ember.n),full=pw('fire1b')&&n>=Q.big,v=pwN(Q.n*n*(full?Q.full:1));q.ember.n=0;sum+=n;harm(q,v,PWC[0]);for(const z of alive())if(z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<Q.near+z.w)harm(z,v*.35,PWC[0]);
-    if(sum-n<12)pwShout('pop',q.x,q.y-q.h/2,60+n*12,0);if(n>=5&&pw('fire2a')){const P=pwLeft.pools;if(P.length>3)P.shift();P.push({x:q.x,till:t+Q.poolS,t0:t,tick:t,ep:R.ep})}}
+    if(sum-n<12)pwShout('pop',q.x,q.y-q.h/2,60+n*12,0);if(n>=5&&pw('fire2a')){const P=pwLeft.pools;if(P.length>3)P.shift();P.push({x:q.x,y:floorAt(q.x,q.y),till:t+Q.poolS,t0:t,tick:t,ep:R.ep})}}
   if(sum&&pw('fire2b'))for(const i of[1,2])me.cd[i]-=Math.min(3,Q.cool*sum);if(sum&&Math.abs(e.x-me.x)<900)sfx('boom',Math.min(.8,.2+sum*.05))}
 /* 산: 모은 힘 터뜨리기 */
 function release(k=1){const Q=PW.rock,v=me.force||0,full=v>=Q.max;me.force=0;const n=pwN(v*Q.k*k*(full&&pw('rock1b')?Q.full:1));for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<Q.r+z.w)harm(z,n,PWC[3]);
-  pwShout('pop',me.x,me.y-36,Q.r,3);fx.push({k:'crack',x:me.x,y:ground(me.x),r:Q.r*.8,d:.5,t0:now()});sfx('boom',.3+v/160);if(full&&pw('rock1b'))pwShout('stun',me.x,Q.r,10);if(pw('rock2b'))pwShout('guard',me.x,me.y,pwS(v*.45))}
+  pwShout('pop',me.x,me.y-36,Q.r,3);bodyCrack(me.x,me.y,Q.r*.8,.5);sfx('boom',.3+v/160);if(full&&pw('rock1b'))pwShout('stun',me.x,Q.r,10,me.y-36);if(pw('rock2b'))pwShout('guard',me.x,me.y,pwS(v*.45))}
 const force=n=>{if(pw('rock0')&&!camp())me.force=Math.min(PW.rock.max,(me.force||0)+n)};
 /* hurt: 막기 전의 피해를 받아 줄여서 돌려줘요. 0이면 맞지 않은 것 */
 function pwTake(e,n){if(e!==me||camp())return n;const t=now(),Q=PW.rock;
@@ -196,7 +196,7 @@ function pathTick(t,dt){
   /* 꽃: 회복은 저마다 자기 몸에, 피해는 심은 사람만 */
   for(const e of mineL()){let h=0,up=0;for(const q of pwLeft.flowers)if(inFlower(q,e.x,e.y)){h=Math.max(h,q.heal*(q.kind&2?2:1));up|=q.kind&2}if(e.down){if(up&&!R.clear)e.down=Math.max(.01,e.down-dt*2.4)}else if(h)heal(e,h*dt,1)}
   for(const q of pwLeft.flowers)if(t>q.tick){q.tick=t+.5;for(const z of alive())if(inFlower(q,z.x,z.y,100+z.w)){if(q.kind&1)z.slow=Math.max(z.slow||0,t+.8);if(q.own)harm(z,pwN(PW.leaf.n*(q.kind&1?2:1)),PWC[4])}}
-  for(const q of pwLeft.pools)if(t>q.tick){q.tick=t+.5;for(const z of alive())if(Math.abs(z.x-q.x)<95+z.w&&z.y>ground(z.x)-90)harm(z,pwN(PW.fire.pool),PWC[0])}
+  for(const q of pwLeft.pools)if(t>q.tick){q.tick=t+.5;for(const z of alive())if(Math.abs(z.x-q.x)<95+z.w&&atFloor(z,q.x,q.y,90))harm(z,pwN(PW.fire.pool),PWC[0])}
   if(t>pwNextBeat){pwNextBeat=t+.5;if(pw('leaf2a'))for(const[a,b]of flowerLinks())if(a.own)for(const z of alive())if(z.x>a.x-z.w&&z.x<b.x+z.w&&z.y>lerp(a.y,b.y,clamp((z.x-a.x)/(b.x-a.x),0,1))-100)harm(z,pwN(PW.leaf.link),PWC[4])}
   if(me.down){me.volt=0;return}if(R.clear)return;
   if(pw('bolt0')){const was=me.volt||0;me.volt=Math.min(100,was+Math.abs(me.vx)*dt/PW.bolt.per*(!me.g&&pw('bolt2a')?2:1));if(was<100&&me.volt>=100)chime(5,.5)}
