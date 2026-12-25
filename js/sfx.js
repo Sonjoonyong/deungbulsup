@@ -154,13 +154,13 @@ const FOE_WARN={jump:['roots','spikes','charge','roll','swoop'],gather:['nova','
 /* 큰 공격 앞의 울음: 보스마다 높이가 달라요 */
 const FOE_ROAR=['call','nova','charge','roll','eclipse'],ROAR={oldroot:.86,turtle:.76,queen:1.6,king:1.15,stag:1,owl:1.4};
 /* 작은 적의 예고는 적이 아니라 공격을 따라가요. 같은 소리면 같은 공격이에요 */
-const SMALL={hop:'moss',dash:'thorn',orb:'wisp',puff:'shroom',dive:'bat',lob:'bloom',bite:'wolf',cleave:'guardian',boom:'ember'};
+const WARN_AS={hop:'moss',dash:'thorn',orb:'wisp',puff:'shroom',dive:'bat',lob:'bloom',bite:'wolf',cleave:'guardian',boom:'ember'};
 const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'gather':'move';
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
   otherSounds(t);
   for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;if(q.dead||!a||Math.abs(q.x-me.x)>1150)continue;const boss=MOBS[q.k].boss,A=ACT[a.k];if(!A)continue;
-    if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});if(!boss)sound('w_'+SMALL[a.k],{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:lerp(me.x,q.x,.6),w:A.w,off:late})}}}
+    if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});if(!boss)sound('w_'+WARN_AS[a.k],{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:lerp(me.x,q.x,.6),w:A.w,off:late})}}}
     if(a.on&&!a.rang){a.rang=1;const k=FOE_HIT[a.k];if(k)sound(k,{x:q.x,v:boss?1:.6})}}}
 /* 보스의 틈, 불씨, 둥지, 정예처럼 따로 부르는 곳이 없는 소리 */
 const ears={};
