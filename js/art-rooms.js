@@ -47,7 +47,7 @@ function drawSpring(n,lights){const x=W/2,y=ground(x),t=calm?0:n;shine(g,'#8fa6f
   for(const[X,Y,z]of[[-76,4,1],[64,7,.85],[92,1,.6]]){g.save();g.translate(X,Y+Math.sin(t*1.6+X)*1.2);g.scale(z,z);put2(lilyArt);g.restore()}
   for(let i=0;i<9;i++){const a=.12+i/8*2.9;rockAt(g,Math.cos(a)*122,10+Math.sin(a)*13,12+(i%3)*3,9+(i%2)*4)}
   if(!calm)for(let i=0;i<7;i++){const u=(n*.22+i/7)%1;g.globalAlpha=Math.sin(u*Math.PI);glint(g,Math.sin(i*2.7+u*2)*96,-6-u*110,7)}g.restore();g.globalAlpha=1;lights.push([x,y-40,320,'#8fa6ff',.95])}
-function drawRooms(n,lights){
+function drawRooms(n,lights){if(lampHere())drawTeamLamp(n,lights);
   if(R.k==='guard'){const x=W/2,y=ground(x),k=R.lamp/(R.lampMax||1),off=R.clear===2;lampPost(x,y+4,k,n,off);if(!off)lights.push([x,y-110,150+170*k,'#ffc270',.9]);if(!R.clear)bar(x,y-196,110,k,0,k<.35?'#ff9477':'#ffd569')}
   if(R.k==='rest'||R.k==='halt')drawRest(n,lights);if(R.k==='spring')drawSpring(n,lights)}
 /* ----- 갈림길의 문: 틀은 지역을, 꼭대기 장식과 문 너머는 방 종류를 보여 줘요 ----- */

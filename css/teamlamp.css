@@ -1,0 +1,9 @@
+/* 큰 등불 투표: 카드가 넷이에요 */
+#cards.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+body:not(.touch):not(.flat) #hud #bless:has(.four){width:min(980px,96%)}
+.flat #cards.four{width:min(920px,100%);gap:8px}
+#cards .dots{display:flex;gap:5px;justify-content:center;min-height:14px;background:none;padding:0;margin-top:4px}
+#cards .dots u{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #04060a,0 0 8px #fff6}
+#hud #cards button:disabled{opacity:.4}
+.flat #cards.four span{font-size:13px;line-height:1.35}
+body.thin #cards.four{grid-template-columns:1fr 1fr}

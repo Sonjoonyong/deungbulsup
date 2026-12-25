@@ -34,6 +34,6 @@ function fight(dt){
     else for(const q of foes())if(!s.seen.has(q.d)&&Math.abs(q.x-s.x)<q.w+s.r&&s.y>q.y-q.h-s.r&&s.y<q.y+s.r){s.seen.add(q.d);if(s.own){wound(q,s.n,s.e,s.big,s.k==='star',s.x-s.vx*.05);s.then?.()}else{q.d.hit=t;burst(s.x,s.y,'#eafff4',5)}s.on?.(q.d,s);if(!s.pierce||s.left<=0)end=true;if(s.left)break}
     if(s.k!=='beam'&&s.y>ground(s.x)+2){end=true;burst(s.x,s.y,s.foe?'#ffb09a':'#a9ecd9',s.foe?10:3)}
     if(end)shots.splice(i,1)}
-  golemTick(t);mobTick(dt);surpriseTick(dt);altarNews();legendTick(t);runTick(dt);eliteTick(t);wayTick(dt);turnTick(dt);
+  golemTick(t);mobTick(dt);surpriseTick(dt);altarNews();legendTick(t);runTick(dt);eliteTick(t);wayTick(dt);turnTick(dt);lampTick(dt);
 }
 
