@@ -27,15 +27,18 @@ function matePart(light){
   if(!me.in||camp())return{};const T=performance.now();if(light)return{rk:S.rk||undefined,cr:crewTurn(T,150)};
   const cr=crewTurn(T,400),o={};if(cr&&cr!==matePart.cr)o.cr=matePart.cr=cr;else if(T-relayMate>2500&&S.rk){relayMate=T;o.rk=S.rk}return o}
 /* maybe=막 돌아와서 더 새로운 모습이 있는지 알아보는 중. 다른 기기에서 적힌 모습을 덮지 않아요 */
-function addMate(z,maybe){
+function addMate(z,maybe,self){ // self=본인이 직접 알린 지금 모습. 갑자기 꺼졌다 돌아와서 시간이 조금 앞이어도 그대로 믿어요
   const own=z.pid===me.pid&&z.u!==uid&&S.ask?.mine,old=S.crew.get(z.pid); // 내 것을 알아보는 동안에는 열 때의 저장과 견줘요. 지금 것은 친구들의 시간이 더해져 있어요
-  if(own?!newerOf(z,own):old&&(newerOf(old,z)||maybe&&old.u!==z.u))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
+  if(own?!newerOf(z,own):old&&(maybe?newerOf(old,z)||old.u!==z.u:!self&&newerOf(old,z)))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
   if(own){beMate(z);toast('다른 기기에 저장된 최근 진행 상황을 불러왔습니다')}}
 function hearMate(o,p){
   hearAnew(o,p);const was=o.ask;o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';if(was===1&&!o.ask&&o.pid&&!camp()&&o.anS===R.seed&&!S.crew.has(o.pid)&&!S.ask)toast(`${o.name}님이 왔습니다. 메뉴에서 '다 함께 처음부터'를 선택할 수 있습니다`);o.sv=p.sv?1:0;o.quit=p.qt&&p.rn?.[1]===R.seed?1:0;const by=p.by?1:0;
   if(Array.isArray(p.rk))o.rkQ=p.rk;if(camp()||p.rn?.[1]!==R.seed){o.by=by;return}
   if(by&&!o.by){S.rest=R.seed;toast(`${o.name}님이 오늘은 여기까지 하자고 합니다${R.clear?'':'. 이 방을 클리어하면 함께 멈춥니다'}`)}o.by=by;
-  for(const f of['rk','cr']){const q=p[f];if(!Array.isArray(q)||!Number.isFinite(q[0])||o[f+'N']===q[0])continue;o[f+'N']=q[0];const z=cleanRun(q[1],false);if(!z?.pid||z.seed!==R.seed)continue;addMate(z,!!q[1].j)}}
+  takeMate(o,p)}
+function takeMate(o,p){
+  if(camp()||p.rn?.[1]!==R.seed)return;
+  for(const f of['rk','cr']){const q=p[f];if(!Array.isArray(q)||!Number.isFinite(q[0])||o[f+'N']===q[0])continue;o[f+'N']=q[0];const z=cleanRun(q[1],false);if(!z?.pid||z.seed!==R.seed)continue;addMate(z,!!q[1].j,f==='rk'&&z.pid===o.pid)}}
 
 /* ----- 새로 들어온 사람: 하던 사람인지, 처음인지 ----- */
 function newMate(own){me.pid=newPid();S.crew=new Map;S.rk=null;S.ask=!own&&R.d>1?{fresh:1,at:now()}:null}

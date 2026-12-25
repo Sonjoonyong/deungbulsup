@@ -18,6 +18,7 @@
 - `node frames.js [장면] [js|ops|skia]`: 여섯 명이 싸우는 14장면에서 한 장 그리는 시간, 붓질 수, 덮는 넓이. `SHOT=폴더`로 그림을 남겨 고치기 전과 겹쳐 볼 수 있어요. 진짜 휴대폰 값은 아니에요.
 - `node ease.js`: 느린 기기 자동 조절과 속도 보기 주소. 1초.
 - `node reload.js 4 1`: 여섯 명이 한꺼번에 새로고침한 뒤 서로 다 보이고 살릴 수 있는지(뒤 숫자는 직접 연결이 막힌 사람 수). `OLD=폴더 OLDN=0,1`이면 그 사람들은 옛 화면. 30초쯤.
+- `node wifi.js`: 휴대폰에서 흔한 끊김(화면 꺼짐, 와이파이에서 데이터로, 방장이 말없이 사라짐, 직접 연결이나 우회로가 막힘, 문 앞에서 새로고침) 뒤에 서로 다시 보이기까지 걸린 시간. `node wifi.js 방장사라짐,반쪽 2`처럼 골라서 돌려요. `RELAY=0`은 우회로 없이.
 - `stage.js`: 위의 둘이 쓰는 무대예요. `const w=require('./stage')({art:1,w:1280,h:720});w.join({r:'hunter'});w.run("goRoom('hunt')");w.go(4);w.shot('/tmp/a.png')`처럼 쓰면 게임 화면을 그림 파일로 볼 수 있어요. 켤 때 `node --expose-gc --max-old-space-size=2000`을 붙이고, 글꼴만 실제와 달라요. `w.run('게임 안의 코드')`로 무엇이든 볼 수 있어요. 소리와 실제 연결은 확인하지 못해요.
 
 - `paths.js [이름]`: 큰 축복 36가지와 합친 축복 15가지가 셋의 화면에서 맞게 일어나는지. 이름은 pick fire ice bolt rock leaf dark melt mix, 하나에 10초쯤이에요. 세기는 `fast.js`에 `PATHWAY=fire+ice`, `MELT=0`, `WHO=1`을 붙여 재요.
