@@ -111,9 +111,10 @@ const SKILLS={
   bard:[(c,w,i)=>{const n=[62,67,69,74,64][i];c.tone(.06,midi(n),.45,.5,'triangle',.003);c.tone(.06,midi(n+12),.24,.16,'sawtooth',.002);c.tone(.06,midi(n)*3.01,.12,.1,'sine',.002)},
     c=>bells(c,[74,69,67,62],.06,.8,.4,'triangle'),
     c=>bells(c,[62,67,69,74,81],.08,.7,.4,'triangle')]};
-for(const k in SFX){const s=SFX[k];s.id=k;if(k[0]==='w'&&k[1]==='_')Object.assign(s,{lv:-25,pri:1,gap:.12,max:2},s);if(k.startsWith('ult_'))Object.assign(s,{len:2.3,sr:32000,lv:-15,pri:2,gap:.3,max:2,wet:.4,duck:.3,dl:1,key:1},s)}
+for(const k in SFX){const s=SFX[k];s.id=k;if(!['hit','big','block'].includes(k))s.sr??=32000; // 아주 날카로운 소리만 그대로 담고 나머지는 작게
+  if(k[0]==='w'&&k[1]==='_')Object.assign(s,{lv:-25,pri:1,gap:.12,max:2},s);if(k.startsWith('ult_'))Object.assign(s,{len:2.3,lv:-15,pri:2,gap:.3,max:2,wet:.4,duck:.3,dl:1,key:1},s)}
 for(let i=0;i<6;i++)Object.assign(SFX['link'+i],{len:.9,lv:-18.5,pri:2,gap:.12,max:2,wet:.35,key:i!==3});
-for(const r in SKILLS)SKILLS[r].forEach((f,i)=>{const tuned=r==='bard'||r==='herb'||r==='guard'&&i===1;SFX[r+i]={id:r+i,f,len:i?1.35:r==='bard'?.62:r==='stone'?.6:.42,lv:i?-19:-24,pri:1,gap:.08,max:2,wet:i?.25:.08,n:r==='bard'&&!i?5:1,key:tuned}});
+for(const r in SKILLS)SKILLS[r].forEach((f,i)=>{const tuned=r==='bard'||r==='herb'||r==='guard'&&i===1;SFX[r+i]={id:r+i,sr:32000,f,len:i?1.35:r==='bard'?.62:r==='stone'?.6:.42,lv:i?-19:-24,pri:1,gap:.08,max:2,wet:i?.25:.08,n:r==='bard'&&!i?5:1,key:tuned}});
 /* 등불 종소리: 다섯 음. 지금 음악의 조를 따라가요 */
 const FIVE={maj:[0,2,4,7,9,12],min:[0,3,5,7,10,12]};
 SFX.chime={id:'chime',len:1.3,lv:-24,pri:1,gap:.04,max:4,wet:.5,f(c){c.tone(0,midi(72),1.25,.6,'sine',.01);c.tone(0,midi(72)*2.01,.9,.18,'sine',.008);c.tone(0,midi(72)*5.2,.08,.05,'sine',.002)}};
@@ -136,12 +137,10 @@ const hopSound=up=>sound(up?'up':'land');
 /* 기술 소리. 친구 것은 작게, 있는 쪽에서 들려요 */
 function voice(e,id){const own=e===me,x=own?null:e.x;if(id===4)sound('ult_'+e.r,{v:own?1:.7,x});else if(SFX[e.r+id]){sound(e.r+id,{v:own?1:.45,x});if(own&&id&&vr(e,id))sound('form')}}
 
-/* 처음 들어오면 틈틈이 하나씩 미리 만들어 둬요. 한꺼번에 만들면 화면이 멈칫해요. 효과음 다음에는 곧 나올 곡의 악기 음 */
-let baking=null;
-function bakeAll(){if(baking)return;const m=mix1();baking=[];const add=(S,i,w)=>baking.push(()=>m.buf(S.id+'/'+i+'/'+w,bake(S,w,i),S.sr));
-  for(const S of Object.values(SFX))if(S.len)for(let i=0;i<(S.n||1);i++)add(S,i,0);
-  for(const s of['camp','z1','oldroot','turtle','z2','queen','king','z3','stag','owl'])baking.push(()=>baking.push(...songParts(s).map(([k,make,sr])=>()=>m.buf(k,make,sr))));
-  const step=()=>{const f=baking.shift();if(!f)return;try{f()}catch{}setTimeout(step,30)};setTimeout(step,200)}
+/* 처음 들어오면 틈틈이 하나씩 미리 만들어 둬요. 한꺼번에 만들면 화면이 멈칫해요. 악기 음은 readySongs가 뒤에 이어 넣어요 */
+let baking=null,bakeOnT=0;
+function bakeOn(){if(bakeOnT)return;const step=()=>{const f=baking.shift();if(!f){bakeOnT=0;return}try{f()}catch{}bakeOnT=setTimeout(step,30)};bakeOnT=setTimeout(step,60)}
+function bakeAll(){if(baking)return;const m=mix1();baking=[];for(const S of Object.values(SFX))if(S.len)for(let i=0;i<(S.n||1);i++)baking.push(()=>m.buf(S.id+'/'+i+'/0',bake(S,0,i),S.sr));bakeOn()}
 
 /* 보스 방에 들어서면 그 보스의 예고를 지금 조와 막판 조(온음 위)로 만들어 둬요. 앞 보스의 것은 비워요 */
 function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss);if(!B.length)return;for(const k of m.bufs.keys())if(/^(jump|move|gather)\//.test(k))m.bufs.delete(k);
@@ -177,3 +176,29 @@ function otherSounds(t){
     if(!q.dead&&q.hit!==q.hitRang){q.hitRang=q.hit;if(t-q.hit<.2&&near&&warded(q))sound('ward',{x})}}
   Object.assign(s,{ep:R.ep,go,cold})}
 setInterval(foeSounds,30);
+
+/* ===== 숲의 배경 소리 =====
+   바닥에 깔리는 바람(6초를 이음새 없이 돌림)과, 이따금 들리는 작은 소리들. 음악이 꺼져 있어도 들리고, 싸울 때는 물러나요.
+   bed=[거르는 높이, 바람이 일렁이는 횟수, 크기], bits=[이름, 평균 몇 초마다] */
+const AIR={camp:{bed:[420,2,.7],bits:[['cricket',5],['crackle',2.5],['owlet',19]]},z1:{bed:[560,3,1],bits:[['cricket',3.5],['leaf',5],['owlet',14]]},z2:{bed:[300,1,1],bits:[['drip',2.2],['flutter',7],['bubble',6]]},z3:{bed:[210,2,1.25],bits:[['crackle',.9],['groan',12]]}};
+const BITS={
+  cricket:[.7,c=>{for(let k=0;k<3;k++)c.tone(k*.17,4150,.13,.5,'sine',.02,0,{trem:.95,tr:46})}],
+  crackle:[.25,c=>{for(let i=0;i<4;i++)c.puff(c.r()*.2,1600+c.r()*3200,2.5,.018,.3+c.r()*.7)}],
+  owlet:[1.5,c=>{c.tone(0,392,.32,.4,'sine',.06,372);c.tone(.46,392,.8,.5,'sine',.09,349,{vib:.012,rate:6})}],
+  leaf:[.9,c=>{c.puff(0,2600,.8,.85,.5,'bandpass',4200,.4);c.puff(.25,3800,1,.4,.3,'bandpass',2600,.15)}],
+  drip:[.4,c=>{c.tone(0,900,.05,.4,'sine',.002,1500);c.tone(.05,1240,.3,.4,'sine',.003,1900,{glide:.2})}],
+  flutter:[.6,c=>{for(let i=0;i<9;i++)c.puff(i*.055,900+i*40,1.4,.05,.5,'bandpass',500,.015)}],
+  bubble:[.5,c=>{for(let i=0;i<3;i++)c.tone(i*.11,220+i*70,.12,.5,'sine',.01,400+i*110)}],
+  groan:[2.2,c=>{c.tone(0,92,2.1,.5,'triangle',.7,74,{vib:.02,rate:3});c.puff(0,300,1.2,2,.5,'bandpass',180,.8)}]};
+const bitOf=k=>sr=>{const c=new Clay(sr,BITS[k][0],k.length*7+k.charCodeAt(0));BITS[k][1](c);return c.level(-33)};
+/* 바람: 끝 1초를 처음과 섞어서 이어 붙여요 */
+function bedOf(f,swell){return sr=>{const n=sr*6,m=sr,x=new Float32Array(n+m),r=rngOf(f),a=1-Math.exp(-TAU*f/sr),hp=1-Math.exp(-TAU*70/sr);let u=0,v=0,w=0;for(let i=0;i<n+m;i++){u+=(r()*2-1-u)*a;v+=(u-v)*a;w+=(v-w)*hp;x[i]=v-w}
+  const d=new Float32Array(n);let e=0;for(let i=0;i<n;i++){const k=i/m;d[i]=(i<m?x[i]*Math.sqrt(k)+x[n+i]*Math.sqrt(1-k):x[i])*(.65+.35*Math.sin(TAU*swell*i/n));e+=d[i]*d[i]}const g=10**(-37/20)/Math.sqrt(e/n);for(let i=0;i<n;i++)d[i]*=g;return d}}
+class Air{
+  constructor(mix){this.m=mix;this.out=mix.c.createGain();this.out.gain.value=0;this.out.connect(mix.low);this.name=''}
+  go(name,t){if(this.name===name)return;this.name=name;const old=this.bed;if(old){old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,.5);old.s.stop(t+4)}this.bed=null;if(!name)return;
+    for(const k of this.m.bufs.keys())if(k.startsWith('air/')&&k!=='air/'+name&&!AIR[name].bits.some(b=>k==='air/'+b[0]))this.m.bufs.delete(k); // 지난 곳의 소리는 비워요
+    const[f,swell,v]=AIR[name].bed,b=this.m.buf('air/'+name,bedOf(f,swell),16000);this.bed=this.m.start(b,t,{v:0,to:this.out,loop:true});this.bed.g.gain.setTargetAtTime(v,t,.8);this.next=AIR[name].bits.map(([,s])=>t+Math.random()*s)}
+  tick(t,level){this.out.gain.setTargetAtTime(level,t,.6);if(!this.name)return;AIR[this.name].bits.forEach(([k,s],i)=>{if(t<this.next[i])return;this.next[i]=t+s*(.4+Math.random()*1.2);this.m.start(this.m.buf('air/'+k,bitOf(k),24000),t+.02,{v:.45+Math.random()*.55,rate:.93+Math.random()*.14,pan:Math.random()*1.6-.8,to:this.out,send:this.m.hallS,wet:.3})})}}
+let air=null;
+function airTick(t){const on=me.in&&soundOn();if(!on){if(air?.name)air.go('',t);return}air??=new Air(mix1());air.go(camp()||calmRoom()?'camp':'z'+zoneOf(R.d),t);air.tick(t,camp()||calmRoom()||R.clear?1:mood.heat?.35:.8)}
