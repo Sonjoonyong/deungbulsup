@@ -16,7 +16,7 @@ process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const w=ms=>p.waitF
   for(const[n,name,want,fn]of[[4,'되살아나는',['again'],()=>{__q.mine=1e6}],[5,'지키는: 곁의 적을 때림',['ward'],()=>{const z=addMob(300,'shroom',__q.x+40,0);z.next=now()+9;z.hit=now()}],[6,'갈라지는',['split'],()=>{__q.mine=1e6}],[7,'터지는 불씨를 남김',['fuse'],()=>{__q.mine=1e6}],[8,'서늘한: 곁에 다가감',['chill'],()=>{}]]){
     await p.evaluate(()=>{for(const q of mobs)if(q.el)q.dead=q.dead||now()-9;me.x=700;me.y=ground(700)});await w(120);if(n===8){await see('정예 '+name,want,elite(n),500);continue}
     if(!await p.evaluate(elite(n)))console.log('     성질 번호가 안 맞음',n);await w(150);await see('정예 '+name,want,fn,500)}
-  await p.evaluate(()=>{me.x=700;for(const q of mobs)q.dead=q.dead||now()-9});await see('두 번째 공격은 그 공격의 예고로',['w_bloom'],()=>{const q=addMob(390,'shroom',me.x+200,0);q.next=now()+9;mobDo(q,'lob',me.x,me.y,1)},200,['w_shroom']);
+  await p.evaluate(()=>{me.x=700;for(const q of mobs)q.dead=q.dead||now()-9});await see('두 번째 공격은 그 공격의 예고로',['w_bloom'],()=>{delete mixer.last.w_bloom;const q=addMob(390,'shroom',me.x+200,0);q.next=now()+9;mobDo(q,'lob',me.x,me.y,1)},200,['w_shroom']);
   for(let k=0;k<6;k++)await see('연계 '+k,['link'+k],`(()=>{const q=addMob(${400+k},'shroom',me.x+80,0);q.next=now()+9;q.max=1e5;burstLink(${k},[q],me)})()`,200);
   await see('합동 궁극기',['duet'],()=>duet(me.x,me,true));
   for(const[k,b]of[['moss','soft'],['thorn','rock'],['wolf','fur'],['guardian','dark'],['nest','wood']])await see('맞는 소리: '+b,['hit_'+b],`(()=>{for(const z of mobs)z.dead=z.dead||now()-9;const q=addMob(500+${k.length}*7,'${k}',me.x+80,0);q.next=now()+9;q.stun=now()+3;q.max=1e5;wound({d:q,x:q.x,y:q.y,w:q.w,h:q.h},5,me)})()`,150);
