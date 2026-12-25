@@ -18,6 +18,8 @@ room(17,'hunt');ok('다시 켜도 그대로',look(),2);
 room(24,'boss');w.go(.5);w.run('win(now(),2)');w.go(4);ok('이기지 못하고 끝난 방은 그대로',look(),2);
 w.run("enterRoom([R.ep+5,4242,45,'hunt',3,0,0,1],false)");ok('늦게 온 사람',look(),5);
 w.run("enterRoom([R.ep+1,4242,45,'halt',3,0,0,1,'hunt'],true)");ok('모닥불에서 다시 모일 때',look(),5);
+w.run("enterRoom([R.ep+1,77,60,'hunt',2,0,0,1],true);for(const q of mobs)q.x=me.x+1e4;foldOf(me)");w.go(.1);w.run("for(const q of mobs)q.x=me.x+60;foldOf(me)");w.go(.5);ok('적이 다가오면 장식을 접음',w.run("mobs.forEach(q=>q.x=me.x+60);foldOf(me)"),1);
+w.run('win(now(),1)');w.go(.1);for(let i=0;i<30;i++){w.run('foldOf(me)');w.go(1/60)}ok('방을 깨면 다시 펼침',w.run('foldOf(me)'),0);
 room(64,'boss');w.go(.5);w.run('win(now(),1)');w.go(2.2);ok('마지막 보스 뒤에는 연출이 없음',[look(),w.run('growing(me)')],[7,0]);
 if(dir){const real=require(require('./need').path('@napi-rs/canvas')),S=2,cw=150,ch=150,C=real.createCanvas(8*cw*S,JL.length*ch*S),q=C.getContext('2d');q.fillStyle='#33525a';q.fillRect(0,0,C.width,C.height);w.win.__q=q;
   JL.forEach((r,y)=>{for(let n=0;n<8;n++){q.save();q.scale(S,S);q.translate((n+.5)*cw,(y+1)*ch-12);w.run(`hero(window.__q,{r:'${r}',c:${Math.max(0,['guard','stone','hunter','shade','herb','bard'].indexOf(r))},vx:0,vy:0,f:1,g:true,seed:1,gw:${n}},.5)`);q.restore()}});

@@ -170,39 +170,48 @@ const GROWLAMP=[null,
 
 /* ----- 그리기 ----- */
 let LK=LOOKS[0]; // 지금 그리는 사람의 모습. hero가 처음에 정해요
-const TIGHT=LOOKS.map(L=>L.n<4?L:{...L,l:Math.min(L.l,2),c:1,slim:1}); // 많이 자란 모습이 붐비는 싸움에서 접는 것: 등 뒤의 날개, 긴 자락, 큰 후광. 옷과 무기는 그대로예요
-const wornBy=e=>{const L=lookOf(e);return e.x!=null&&tightLook()?TIGHT[L.n]:L};
+/* 싸우는 동안에는 장식을 접어요: 등 뒤의 날개와 긴 자락, 후광이 접히고 모자와 무기가 작아져서 적과 예고가 먼저 보여요. 싸움이 멎으면 다시 펼쳐요.
+   e.foldK는 0(펼침)~1(접음), 0.25초에 걸쳐 바뀌어요. 갑옷과 무기의 모양과 색은 그대로라 자란 티는 남아요 */
+const FOLDNEAR=230,FOLDSTAY=1.4;
+const foes4=e=>!camp()&&!R.clear&&(quality<.6||R.k==='boss'||S.others.size>2||shots.some(q=>q.foe&&Math.abs(q.x-e.x)<FOLDNEAR)||mobs.some(q=>!q.dead&&Math.abs(q.x-e.x)<(q.w||60)/2+FOLDNEAR));
+function foldOf(e){
+  if(e.x==null)return 0;const t=now();if(e.foldAt===t)return e.foldK;if(foes4(e))e.foldTill=t+FOLDSTAY;
+  const to=!R.clear&&(e.foldTill||0)>t?1:0,d=e.foldAt==null||t-e.foldAt>1?1:(t-e.foldAt)*4;e.foldK=clamp(to,(e.foldK??to)-d,(e.foldK??to)+d);e.foldAt=t;return e.foldK}
+const wornBy=e=>{const L=lookOf(e),k=L.n?foldOf(e):0;return k?{...L,k,l:k>.5?Math.min(L.l,1):L.l,c:k>.5?Math.min(L.c,1):L.c}:L};
+const foldArt=(r,part)=>(LK.k||0)>.5?part==='back'?WEAR[r].back:GROWWEAR[r][0][part]:GROWWEAR[r][LK.h-1][part]; // 접으면 모자와 어깨는 첫 단계의 작은 것으로
 const gwPut=(g,a)=>g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h);
 /* 손에 든 무기. 크기는 여기서 줄여요: 얼굴과 옆 사람을 가리지 않게. 다 자란 무기에는 빛나는 곳이 하나 있어요 [x, y, 넓이, 색] */
 const ARMSIZE={guard:[1,.93,.84],stone:[.98,.92,.84],hunter:[1,1,1],shade:[1,.92,.8],herb:[1,.98,.92],bard:[.96,.88,.78]};
 const ARMSHINE={guard:[0,-4,26,'#ffe9a8'],stone:[0,-59,32,'#ffc65c'],hunter:[13,0,16,'#d8ff9a'],shade:[27,-24,20,'#cfc4ff'],herb:[0,-58,30,'#e8ffb0'],bard:[3,0,22,'#ffe9a8']};
-function putArm(g,r,e){const k=LK.w,s=ARMSIZE[r][k-1]*(LK.slim?r==='stone'?.7:.82:1);g.save();g.scale(s,s);gwPut(g,GROWARM[r][k-1]);if(k>2&&!fewLook(e)){const[x,y,R,c]=ARMSHINE[r];g.globalCompositeOperation='lighter';gwShine(g,c,x,y,R,(calm?.7:.6+.2*Math.sin(now()*2.6))*g.globalAlpha)}g.restore()}
-/* 여섯이 뒤엉켜 싸울 때는 친구의 날개와 빛을 줄여서 적과 예고, 내 캐릭터가 먼저 보이게 해요. 방을 깨면 다시 환해져요. 느린 기기에서는 늘 줄여요 */
-const tightLook=()=>quality<.6||S.others.size>2&&!R.clear&&!camp(),fewLook=e=>e.x!=null&&e!==me&&tightLook();
+const ARMFOLD={guard:[.88,.78,.76],stone:[.84,.74,.66],hunter:[.88,.76,.64],shade:[.92,.84,.8],herb:[.92,.74,.62],bard:[.92,.82,.76]};
+const armSize=r=>ARMSIZE[r][LK.w-1]*lerp(1,ARMFOLD[r][LK.w-1],LK.k||0);
+function putArm(g,r,e){const k=LK.w,s=armSize(r);g.save();g.scale(s,s);gwPut(g,GROWARM[r][k-1]);if(k>2&&!((LK.k||0)>.5)){const[x,y,R,c]=ARMSHINE[r];g.globalCompositeOperation='lighter';gwShine(g,c,x,y,R,(calm?.7:.6+.2*Math.sin(now()*2.6))*g.globalAlpha)}g.restore()}
+/* 내 캐릭터는 예고와 이펙트 위에 한 번 더 비치는데(screen.js), 그때는 몸만 그려서 장식이 예고를 덮지 않게 해요 */
+let OVERME=false;const heroOver=(g,e,t)=>{OVERME=true;try{return hero(g,e,t)}finally{OVERME=false}};
 /* 망토. 뒤에 겹치는 긴 자락(behind)과 자락 끝의 금실(앞) */
 function growCloak(g,c,behind,sway,lift,t,e){
-  const k=LK.c;if(!k)return;
-  if(behind){if(k<2)return;const w=k>2?1.36:1.14,s=sway*1.15,f=calm?0:Math.sin(t*3.1+(e.seed||0))*1.6,P=(x,y)=>`${(x*w+s).toFixed(1)} ${(y+f*(x+8)/-26-lift).toFixed(1)}`;
+  const k=LK.c,fold=LK.k||0;if(!k||OVERME)return;
+  if(behind){if(k<2)return;const w=(k>2?1.36:1.14)*(1-fold*.6),s=sway*1.15,f=calm?0:Math.sin(t*3.1+(e.seed||0))*1.6,P=(x,y)=>`${(x*w+s).toFixed(1)} ${(y+f*(x+8)/-26-lift).toFixed(1)}`;
     const hem=`C${P(-19,-20)} ${P(-24,-12)} ${P(-38,-8)}Q${P(-31,-10)} ${P(-28,-3)}Q${P(-24,-8)} ${P(-18,-1)}Q${P(-13,-7)} ${P(-7,-2)}Q${P(-3,-8)} 5 -13`,top=`${-20+sway*.4} -29`;
     const q=g.createLinearGradient(-4,-56,-30,2);q.addColorStop(0,mix(c,'#10172a',.78));q.addColorStop(.55,mix(c,'#1a2036',.56));q.addColorStop(1,k>2?mix(c,'#4a3c40',.3):mix(c,'#2a2838',.5));
-    path(g,`M-1 -57C-16 -52 -18 -40 ${top}${hem}L8 -54Z`,q);path(g,`M${top}${hem}`,null,fewLook(e)?'#b08a4c':k>2?'#ffe9ac':'#d8ac58',k>2?1.7:1.4);return}
+    path(g,`M-1 -57C-16 -52 -18 -40 ${top}${hem}L8 -54Z`,q);path(g,`M${top}${hem}`,null,k>2?'#ffe9ac':'#d8ac58',k>2?1.7:1.4);return}
   /* 앞 망토의 자락을 따라가는 금실 */
-  const gold=['','#cfa052','#dcb05a',fewLook(e)?'#c9a05a':'#f6d78e'][k];
+  const gold=['','#cfa052','#dcb05a','#f6d78e'][k];
   path(g,`M${-23+sway} ${-9-lift}L${-17+sway*.9} ${-12-lift*.8}L${-15+sway*.8} ${-5-lift*.7}L${-9+sway*.55} ${-11-lift*.4}L${-5+sway*.4} ${-6-lift*.3}L4 -13`,null,gold,k>1?1.7:1.5);
   if(k>1)for(const[u,x,y,r]of[[.55,-14,-20,2.6],[.45,-8,-22,2.2],[.3,-12,-33,2],[.2,-7,-36,1.7]]){const X=x+sway*u,Y=y-lift*u*.6,R=k>2?r*1.3:r;path(g,`M${X} ${Y-R*1.5}L${X+R*.8} ${Y}L${X} ${Y+R*1.5}L${X-R*.8} ${Y}Z`,gold)}
   path(g,`M-4 -57C-13.500 -52 -14.500 -40 ${-15.5+sway*.35} -28L${-23+sway} ${-9.5-lift}`,null,gold,k>2?1.9:1.4)}
 /* 앞섶에 덧입는 것 */
-const growBody=(g,e)=>{if(LK.h)gwPut(g,GROWWEAR[e.r][LK.h-1].body)};
-const growGlow=(g,e)=>{const a=LK.h&&!fewLook(e)&&GROWWEAR[e.r][LK.h-1].glow;if(a){g.save();g.globalAlpha*=calm?.85:.78+.22*Math.sin(now()*2.2+(e.seed||0));g.globalCompositeOperation='lighter';gwPut(g,a);g.restore()}};
+const growBody=(g,e)=>{if(!LK.h)return;const s=1-.14*(LK.k||0)*(LK.h>1);g.save();g.translate(6,-34);g.scale(s,s);g.translate(-6,34);gwPut(g,GROWWEAR[e.r][LK.h-1].body);g.restore()};
+const growGlow=(g,e)=>{const a=LK.h&&!OVERME&&!((LK.k||0)>.5)&&GROWWEAR[e.r][LK.h-1].glow;if(a){g.save();g.globalAlpha*=calm?.85:.78+.22*Math.sin(now()*2.2+(e.seed||0));g.globalCompositeOperation='lighter';gwPut(g,a);g.restore()}};
 /* 등불. hat이 새싹 끝에 달리는 장식이면 등불 몸통 대신 빛만 그려서 장식이 보이게 해요 */
 function growLamp(g,e,c,x,y,t){
   const k=LK.l,tip=[1,2,3,5].includes(e.hat|0),a0=g.globalAlpha;if(!k)return false;
-  gwShine(g,c,x,y,[0,20,27,38][k],(fewLook(e)?.5:.8)*a0);if(k>1&&!fewLook(e))gwShine(g,'#ffdf9a',x,y,[0,0,15,22][k],.7*a0);
+  gwShine(g,c,x,y,[0,20,27,38][k],(OVERME?0:LK.k?.45:.8)*a0);if(k>1&&!OVERME)gwShine(g,'#ffdf9a',x,y,[0,0,15,22][k],.7*a0);
   if(!tip)g.save(),g.translate(x,y),g.rotate(calm?0:Math.sin(t*2.1+(e.seed||0))*.09),g.scale([0,.92,.74,.8][k],[0,.92,.74,.8][k]),gwPut(g,GROWLAMP[k]),g.restore();
-  if(k>2&&!fewLook(e))for(let i=0;i<3;i++){const u=(calm?0:t*1.5)+i*TAU/3;gwShine(g,i%2?c:'#ffe9b0',x+Math.cos(u)*24,y+Math.sin(u)*8,6,(.55+.4*Math.sin(u))*a0)}
+  if(k>2&&!OVERME)for(let i=0;i<3;i++){const u=(calm?0:t*1.5)+i*TAU/3;gwShine(g,i%2?c:'#ffe9b0',x+Math.cos(u)*24,y+Math.sin(u)*8,6,(.55+.4*Math.sin(u))*a0)}
   return true}
 const gwShine=(g,col,x,y,r,a)=>{if(a<=0)return;const k=g.globalAlpha;g.globalAlpha=a;g.drawImage(glow(col),x-r,y-r,r*2,r*2);g.globalAlpha=k}; // shine과 달리 흐린 정도를 되돌려 놓아요
-const growLit=e=>1+(tightLook()?.015:.04)*lookOf(e).n; // 등불이 둘레를 밝히는 넓이
+const growLit=e=>1+.04*(1-(e.foldK||0))*lookOf(e).n; // 등불이 둘레를 밝히는 넓이
 
 /* ----- 바뀌는 순간: 등불이 부풀고, 빛의 띠가 발끝에서 머리로 지나가며 새 모습이 드러나요 ----- */
 const growing=e=>{if(e.x==null||e.gw!=null)return 0;const u=growU();return u>0&&u<1&&lookN(R.d)<lookN(R.d,1)?u:0};
@@ -218,4 +227,4 @@ function growHero(g,e,t,u){
 /* 다음 지역의 모습은 보스 방에 들어왔을 때 미리 그려 둬요 (js/warm.js) */
 function growParts(d){
   const n=lookN(d,1),k=LOOKS[n],L=[];if(n===lookN(d))return L;
-  for(const r of new Set([me,...allies()].map(e=>e.r))){if(k.h)L.push(...Object.values(GROWWEAR[r][k.h-1]).filter(Boolean));if(k.w)L.push(GROWARM[r][k.w-1])}if(k.w&&[me,...allies()].some(e=>e.r==='herb'))L.push(GROWPOT[k.w]);if(k.l)L.push(GROWLAMP[k.l]);return L}
+  for(const r of new Set([me,...allies()].map(e=>e.r))){if(k.h)L.push(...Object.values(GROWWEAR[r][k.h-1]),GROWWEAR[r][0].front);if(k.w)L.push(GROWARM[r][k.w-1])}if(k.w&&[me,...allies()].some(e=>e.r==='herb'))L.push(GROWPOT[k.w]);if(k.l)L.push(GROWLAMP[k.l]);return[...new Set(L)].filter(Boolean)}
