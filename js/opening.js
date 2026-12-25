@@ -66,6 +66,7 @@ function showTitle(fade){
   soundLabels();contButtons()
 }
 function chooseHero(){
+  bakeUp(1);
   contButtons();
   clearIntro();opening.hidden=true;$('start').hidden=false;
   $('start').scrollTop=0;

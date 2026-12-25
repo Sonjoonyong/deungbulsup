@@ -55,9 +55,11 @@ function titleForest(w,k){
     }
   },k)
 }
+const titleArt=()=>{const k=cv.height/640;glade??=titleForest(cv.width/k,k)};
+bakeSoon(0,()=>{if(!me.in)titleArt()});
 function drawTitle(t){
   const k=cv.height/640,w=cv.width/k;
-  if(!glade)glade=titleForest(w,k);
+  if(!glade){bakeUp(0);titleArt()}
   g.setTransform(1,0,0,1,0,0);g.drawImage(glade,0,0);
   g.setTransform(k,0,0,k,0,0);
   if(calm)t=0;

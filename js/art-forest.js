@@ -58,20 +58,24 @@ let ahead=null;
 const landKey=()=>[land.seed,land.w,land.zone,land.arena]+'';
 function takeAhead(){const a=ahead;ahead=null;if(!a)return;const ok=a.key===landKey();for(const[to,from]of[[chunks,a.chunks],[platArt,a.plats]])from.forEach((c,i)=>{if(!c)return;if(ok)to[i]=c;else c.width=0})}
 const chunkAt=i=>chunks[i]??=paintChunk(i),platAt=i=>platArt[i]??=paintPlat(plats[i],i);
-function paintLand(){
+function paintLand(first){
+  if(!land.camp)bakeUp(0); // 지역 배경은 큰 나무의 숲 위에 그려요
   zoneForest(land.zone);
   if(campArt&&chunks[0]!==campArt[0][0])for(const c of[...chunks,...platArt])if(c)c.width=0; // 지난 방의 그림은 메모리를 바로 비워요. 휴대폰 브라우저는 늦게 치워요
   if(land.camp&&campArt){chunks.splice(0,9,...campArt[0]);platArt.splice(0,99,...campArt[1]);return}
   /* 싸우는 방은 자리만 비워 두고, 화면에 보이는 것부터 그려요. 나머지는 js/warm.js가 한 장에 하나씩 채워요 */
   chunks.splice(0,9,...Array(Math.ceil(W/CH)).fill(null));platArt.splice(0,99,...plats.map(()=>null));takeAhead();if(!land.camp)return;
-  chunks.forEach((_,i)=>chunkAt(i));plats.forEach((_,i)=>platAt(i));campArt=[[...chunks],[...platArt]];
+  /* 처음 켤 때는 인트로 동안 한 조각씩. 그 사이에 다른 숲으로 갔으면 돌아올 때 한꺼번에 그려요 */
+  const all=[...chunks.map((_,i)=>()=>chunkAt(i)),...plats.map((_,i)=>()=>platAt(i)),()=>{campArt=[[...chunks],[...platArt]]}];
+  for(const f of all)if(first)bakeSoon(0,()=>{if(land.camp&&!campArt)f()});else f();
 }
-paintLand();
+paintLand(true);
 
 /* 등불 나무 */
 const lamps=(()=>{const r=rngOf(77),o=[];while(o.length<40){const a=r()*TAU,d=Math.sqrt(r()),x=Math.cos(a)*d*330,y=-560+Math.sin(a)*d*190;if(o.every(q=>Math.hypot(q.x-x,q.y-y)>46)&&!(Math.abs(x)<40&&y>-470))o.push({x,y,on:0})}
   return o.sort((a,b)=>Math.hypot(a.x,a.y+430)-Math.hypot(b.x,b.y+430))})();
-const treeArt=(()=>{const c=mk(960*PX,900*PX),g=c.getContext('2d'),r=rngOf(12);g.scale(PX,PX);g.translate(480,860);
+const treeArt=mk(960*PX,900*PX);
+bakeSoon(0,function*(){const c=treeArt,g=c.getContext('2d'),r=rngOf(12);g.scale(PX,PX);g.translate(480,860);
   const tuft=(n,dark)=>{for(let i=0;i<n;i++){const a=r()*TAU,d=Math.sqrt(r()),x=Math.cos(a)*d*400,y=-565+Math.sin(a)*d*225,up=clamp((-y-380)/400,0,1);g.fillStyle=dark?mix('#08303a','#114c4e',up):mix('#1c6660','#7fc49a',up*r()+up*.1);
     g.beginPath();g.ellipse(x,y,dark?34+r()*30:9+r()*13,dark?20+r()*16:4+r()*6,(r()-.5)*1.4,0,TAU);g.fill()}};
   tuft(150,1);
@@ -101,5 +105,5 @@ const treeArt=(()=>{const c=mk(960*PX,900*PX),g=c.getContext('2d'),r=rngOf(12);g
   for(const q of lamps){
     g.strokeStyle='#0a3736b0';g.lineWidth=1.6;g.beginPath();g.moveTo(q.x,q.y-76);g.lineTo(q.x,q.y-8);g.stroke()
   }
-  tuft(305,0);g.setTransform(1,0,0,1,0,0);relief(c,PX,{gray:.3,dark:'#7d86a4'});g.setTransform(PX,0,0,PX,480*PX,860*PX);shine(g,'#ffb34c',0,-131,112,.75);g.drawImage(lanternArt,-24,-166,48,70);return c})();
+  yield;tuft(305,0);yield;g.setTransform(1,0,0,1,0,0);relief(c,PX,{gray:.3,dark:'#7d86a4'});g.setTransform(PX,0,0,PX,480*PX,860*PX);shine(g,'#ffb34c',0,-131,112,.75);g.drawImage(lanternArt,-24,-166,48,70)});
 
