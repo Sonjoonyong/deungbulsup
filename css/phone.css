@@ -162,3 +162,7 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .big.touch #acts #a3{width:64px;height:64px;right:221px;bottom:calc(8px + var(--up));font-size:13px}.big.slim.touch #acts #a3{width:52px;height:52px;right:186px;bottom:calc(1px + var(--up));font-size:13px}
 #acts #a3 em{font-size:18px}
 .flat.touch:not(.slim) #me{width:min(320px,calc(100% - 524px))} /* 구르기 버튼과 겹치지 않게 */
+/* 내기 한 줄 */
+.touch #hud #cards button.bet{min-height:44px;padding:5px 12px;gap:0 10px}.touch #hud #cards .bet svg{width:20px;height:20px}.touch #cards .bet b{font-size:15px}.touch #cards .bet span{font-size:13px;line-height:1.3}
+.flat #hud #cards:has(.bet) button:not(.bet){min-height:112px}
+.squat #hud #cards button.bet{grid-template-columns:auto auto minmax(0,1fr)}.squat #cards .toss{margin:8px 0;width:92px;height:92px}

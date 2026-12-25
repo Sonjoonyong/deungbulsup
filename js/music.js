@@ -165,6 +165,7 @@ Object.assign(SONGS,{
     B:{ch:'Gm Dm Bb D',tune:'bb4:2 d5:2 g5:4 | f5:3 e5:1 d5:4 | d5:2 f5:2 bb5:4 | a5:3 f#5:1 d5:4'}},
   rest:{...SONGS.camp,lead:'reed',shift:-4,bpm:62,vol:0.7,form:'B B2 A A2 ~B',arp:['0...2.1.','0.2.1.2.']},
   trade:{...SONGS.camp,lead:'pluck',shift:3,bpm:98,form:'A2 B A B2 ~A',arp:['0.12.1.2','01210121']},
+  dice:{...SONGS.camp,lead:'reed',shift:-2,bpm:112,form:'A B2 A2 ~B A',arp:['01210121','0.12.1.2']},
   spring:{root:64,mode:'min',U:8,beat:2,bpm:56,lead:'glass',vol:0.8,form:'A B ~A',arp:['0..2..1.','0.2.1.2.'],
     A:{ch:'Em7 Cmaj7 Am7 Bm7',tune:'b4:1 e5:1 f#5:1 g5:5 | e5:3 b4:1 g4:4 | c5:2 e5:2 a5:4 | f#5:6 -:2'},
     B:{ch:'Cmaj7 D Em7 Em7',tune:'g5:3 e5:1 c5:4 | a4:2 d5:2 f#5:4 | e5:8 | -:8'}}});
@@ -233,7 +234,7 @@ function playSting(kind,t){const got=new Set(),b=ghostBand(got);b.key=tune.key;b
 
 /* ===== 지금 무엇을 연주할지 ===== */
 let tune=null,songOn=true;try{songOn=localStorage.dbs_song!=='0'}catch{}
-const taleSong={pro:'pro',end:'dawn',night:'dusk'},calmSong={halt:'rest',rest:'rest',trade:'trade',spring:'spring'};
+const taleSong={pro:'pro',end:'dawn',night:'dusk'},calmSong={halt:'rest',rest:'rest',trade:'trade',spring:'spring',dice:'dice'};
 /* 아직 노래가 없는 지역과 보스는 닮은 곳의 노래를 빌려요 */
 const songOf=(k,or)=>SONGS[k]?k:or,zoneSong=d=>{const s=['','b','c'][(stepOf(d)-1)%3],z=zoneOf(d);return songOf('z'+z+s,songOf('z'+z,'z'+soundLike(z)+s))};
 const songNow=()=>{if(!me.in)return'title';if(typeof tale!=='undefined'&&tale&&camp())return taleSong[tale.k]||'camp';if(camp())return $('end').hidden?'camp':R.end===2?'dawn':'ashes';if(calmRoom())return calmSong[R.k]||'camp';if(R.k==='boss'&&R.clear&&R.d>=lastOf())return'dawn';if(R.k==='chief'&&!R.clear)return'z'+zoneOf(R.d)+'x';if(R.k==='boss'&&!R.clear)return R.d>=lastOf()&&R.t>=6?'stag':songOf(bossOf(R.d),'king');return zoneSong(R.d)};
@@ -254,7 +255,7 @@ function moodSlow(t){const m=moodNow();if(m.heat<mood.heat&&tune.name===songNow(
 /* 화면에 따로 알림이 없는 순간들: 궁극기가 찼을 때, 파도가 올 때, 등불이 위험할 때, 내 체력이 바닥일 때 */
 const heard={};
 function moments(t){const s=heard,ult=me.ult>=100,room=R.ep===s.ep;
-  if(ult&&!s.ult&&room)sound('ready');if(room&&R.k==='wave'&&R.wave>s.wave)sound('wave');if(room&&me.picks<s.picks&&!me.down)sound('bless');if(room&&s.down&&!me.down&&!camp())sound('revive');
+  if(ult&&!s.ult&&room)sound('ready');if(room&&R.k==='wave'&&R.wave>s.wave)sound('wave');if(room&&me.picks<s.picks&&!me.down&&!toss)sound('bless');if(room&&s.down&&!me.down&&!camp())sound('revive');
   if(lampRoom()&&!R.clear&&R.lampMax&&R.lamp<R.lampMax*.35&&t>(s.alarm||0)){s.alarm=t+4;sound('alarm')}
   if(!me.down&&!camp()&&me.hp<maxHp(me)*.28&&t>(s.beat||0)){s.beat=t+1.1;sound('heart')}
   if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&playSting(R.k==='boss'?'boss':'win',t+(R.k==='boss'?.92:.05));if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)playSting('lose',t+.05);
