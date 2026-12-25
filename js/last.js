@@ -62,7 +62,7 @@ function lastDodge(e,react=0){const t=now();let go=null,jump=0;
     if(a.k==='moonwalk'&&p<MOON.w+MOON.go){go=moonAt(a,p+.25);const i=QUILL.findIndex((T,i)=>p>T-.75+react*.5&&p<T);if(i>=0)go+=quillX(a,i)>moonAt(a,QUILL[i])?-55:55}}
   if(go===null){const b=brands.find(b=>b.e===e&&t-b.t>react*.7&&Math.abs(b.x-e.x)<80);if(b)go=b.x+((e.f||1)*(Math.abs(b.x+e.f*120-W/2)<(rimHalf()||W/2)-70?1:-1))*120}
   const h=rimHalf();if(h&&Math.abs((go??e.x)-W/2)>h-30)go=W/2+Math.sign(e.x-W/2)*(h-90);
-  return{go,jump}}
+  return dodge2(e,react,{go,jump})}
 
 /* ----- 그림 ----- */
 const safeSpot=(x,r,a=1)=>{const y=ground(x);g.save();g.globalAlpha=a;g.lineWidth=5;g.strokeStyle='#7dffcf';g.beginPath();g.ellipse(x,y,r,13,0,0,TAU);g.stroke();g.restore()};

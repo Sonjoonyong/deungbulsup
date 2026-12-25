@@ -30,9 +30,9 @@ function voice(e,id,v=0,arg=0){const own=e===me,x=own?null:e.x;if(id===4)sound('
 let bakedAll=false;
 function bakeAll(){if(bakedAll)return;bakedAll=true;mix1().kiln.want(Object.keys(SFX).filter(k=>SFX[k].len&&!SFX[k].late).flatMap(shapesOf))}
 
-/* 보스 방에 들어서면 그 보스의 예고를 지금 조와 막판 조(온음 위)로 만들어 둬요. 앞 보스의 것은 비워요 */
-function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss);if(!B.length)return;for(const k of m.bufs.keys())if(/^(jump|move|gather)\//.test(k))m.bufs.delete(k);
-  const root=SONGS[songNow()].root,L=new Set([...B.some(finale)?['move/'+CURTAIN_W]:[],...B.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2,...(finale(q)?LASTB[q.k].sig:[])]).filter(k=>ACT[k]).map(k=>warnOf(k)+'/'+Math.round(ACT[k].w*20)/20)]);
+/* 보스 방과 우두머리 방에 들어서면 큰 공격의 예고를 지금 조와 막판 조(온음 위)로 만들어 둬요. 앞 보스의 것은 비워요 */
+function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss||q.chief);if(!B.length)return;for(const k of m.bufs.keys())if(/^(jump|move|gather)\//.test(k))m.bufs.delete(k);
+  const S0=SONGS[songNow()],root=S0.root+(S0.shift||0),L=new Set([...B.some(finale)?['move/'+CURTAIN_W]:[],...B.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2,...(finale(q)?LASTB[q.k].sig:[])]).filter(k=>ACT[k]&&!(FOE_SMALL[k]&&!B.some(q=>MOBS[q.k].boss))).map(k=>warnOf(k)+'/'+Math.round(ACT[k].w*20)/20)]);
   m.kiln.want([0,2].flatMap(u=>[...L].map(v=>{const[k,w]=v.split('/');return k+'/'+shiftOf(root+u)+'/'+w})),1)}
 
 /* ===== 적의 공격 소리 =====
@@ -40,26 +40,39 @@ function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss);if(!B.length
 const FOE_WARN={jump:['roots','spikes','charge','roll','swoop'],gather:['nova','eclipse']},
   FOE_HIT={dash:'whoosh',orb:'orb',puff:'gas',dive:'whoosh',lob:'lob',bite:'bite',cleave:'cleave',slam:'thump',roots:'creak',acorn:'lob',call:'call',dust:'spray',swoop:'whoosh',pillar:'beam',charge:'hooves',spikes:'shards',rain:'ash',nova:'nova',roll:'roll',leap:'leap',bounce:'leap',burst:'lob',clouds:'gas',ringshot:'spray',sweep:'sweep',eclipse:'nova'};
 /* 큰 공격 앞의 울음: 보스마다 높이가 달라요 */
-const FOE_ROAR=['call','nova','charge','roll','eclipse'],ROAR={oldroot:.86,turtle:.76,queen:1.6,king:1.15,stag:1,owl:1.4};
+const FOE_ROAR=['call','nova','charge','roll','eclipse'],ROAR={oldroot:.86,turtle:.76,queen:1.6,king:1.15,stag:1,owl:1.4,angler:.7,knight:.94,spider:1.75,bear:.62,moth:1.5};
 /* 맞는 쪽의 몸 */
-const BODY={thorn:'rock',turtle:'rock',oldroot:'wood',nest:'wood',bat:'fur',wolf:'fur',owl:'fur',wisp:'dark',guardian:'dark',ember:'dark',stag:'dark'},bodyOf=m=>'hit_'+(m===G?'rock':m.k?BODY[m.k]||'soft':'wood');
+const BODY={frog:'soft',lily:'soft',eel:'dark',hedge:'fur',vine:'wood',page:'rock',shard:'glass',mole:'fur',prism:'glass',hare:'fur',snowolf:'fur',icicle:'glass',star:'glass',scarab:'rock',shadow:'dark',angler:'soft',knight:'rock',spider:'glass',bear:'fur',moth:'fur',thorn:'rock',turtle:'rock',oldroot:'wood',nest:'wood',bat:'fur',wolf:'fur',owl:'fur',wisp:'dark',guardian:'dark',ember:'dark',stag:'dark'},bodyOf=m=>'hit_'+(m===G?'rock':m.k?BODY[m.k]||'soft':'wood');
 /* 때린 순간: 내 것은 또렷하게, 아군 것은 작게 그쪽에서. 센 한 방에는 묵직한 소리를 얹어요 */
 function struck(m,own,big,block){if(!own)return sound(bodyOf(m),{v:.35,x:m.x});if(block)return sound('block');sound(bodyOf(m),{v:big?.8:1});sound('tip_'+me.r);if(big)sound('big')}
 /* 작은 적의 예고는 적이 아니라 공격을 따라가요. 같은 소리면 같은 공격이에요 */
 const FOE_SMALL={hop:'moss',dash:'thorn',orb:'wisp',puff:'shroom',dive:'bat',lob:'bloom',bite:'wolf',cleave:'guardian',boom:'ember'};
+/* 새 지역 적의 공격은 이름이 그대로 소리 이름이에요: 예고 w_이름, 공격 a_이름 */
+for(const k in SFX)if(/^w_/.test(k)&&ACT[k.slice(2)]&&!FOE_SMALL[k.slice(2)]){const n=k.slice(2);FOE_SMALL[n]=n;if(SFX['a_'+n])FOE_HIT[n]='a_'+n}
+/* 방마다 필요한 소리만 들고 있어요: 그 지역의 적과 보스가 쓰는 공격, 그 방에서만 나는 소리. 나머지는 비웠다가 방에 들어설 때 다시 만들어요.
+   지역이 바뀌기 두 방 전부터 다음 지역 것도 만들어요. 새 방만의 소리가 생기면 ROOM_ONLY에 한 줄을 더해요 */
+const ROOM_ONLY={wave:['wave'],guard:['alarm','dim'],twin:['alarm','lit'],walk:['alarm','dim','ember_go','ember_stop'],nest:['hatch','nestfall'],trade:['coin'],spring:['sip'],altar:['altar','pray'],runner:['jingle','goldcatch','goldaway'],
+  boss:['beam','hooves','thump','cleave','shards']}; // 여러 번 이어지는 보스 공격이 따로 불러요
+const foeActs=z=>POOL[z].flatMap(([k])=>[...MOBS[k].acts,MORE[k]?.[0]]),hitSfx=k=>SFX['a_'+k]?'a_'+k:FOE_HIT[k],idOf=k=>k.split('/')[0];
+let foeOnly=null;
+function bakeFoes(){if(bakeFoes.at===R.ep)return;bakeFoes.at=R.ep;const m=mix1(),d=Math.max(1,R.d);
+  foeOnly??=new Set([...Object.keys(SFX).filter(k=>/^[aw]_/.test(k)),...Object.keys(ACT).map(hitSfx),...Object.values(ROOM_ONLY).flat()].filter(k=>SFX[k]));
+  const A=[...mobs.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2,...(finale(q)?LASTB[q.k].sig:[]),...(MOBS[q.k].boss?['call']:[])]),...foeActs(zoneOf(d)),...stepOf(d)>=PER-1&&d<lastOf()?foeActs(zoneOf(d+1)):[]].filter(Boolean);
+  const L=[...new Set([...A.flatMap(k=>['w_'+(FOE_SMALL[k]||k),hitSfx(k)]),...ROOM_ONLY[R.k]||[],...ROOM_ONLY[R.ev]||[]])].filter(k=>SFX[k]),out=k=>foeOnly.has(idOf(k))&&!L.includes(idOf(k));
+  for(const k of m.bufs.keys())if(out(k))m.bufs.delete(k);m.kiln.drop(k=>k.includes('/')&&out(k));m.kiln.want(L.flatMap(shapesOf),1)}
 const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'gather':'move';
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
   otherSounds(t);spotSounds(t);
   for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;const boss=MOBS[q.k].boss;if(q.dead||!a||!boss&&Math.abs(q.x-me.x)>1150)continue;const A=ACT[a.k];if(!A)continue;
-    if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});if(!boss)sound('w_'+FOE_SMALL[a.k],{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:clamp(lerp(me.x,q.x,.6),me.x-400,me.x+400),w:A.w,off:late})}}}
-    if(a.on&&!a.rang){a.rang=1;const k=FOE_HIT[a.k];if(k)sound(k,{x:boss?clamp(q.x,me.x-620,me.x+620):q.x,v:boss?1:.6})}}}
+    if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});const small=!boss&&FOE_SMALL[a.k];if(small)sound('w_'+small,{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'&&(boss||q.chief)){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:clamp(lerp(me.x,q.x,.6),me.x-400,me.x+400),w:A.w,off:late})}}}
+    if(a.on&&!a.rang){a.rang=1;const k=hitSfx(a.k);if(k)sound(k,{x:boss?clamp(q.x,me.x-620,me.x+620):q.x,v:boss?1:.6})}}}
 /* 보스의 틈, 불씨, 둥지, 정예처럼 따로 부르는 곳이 없는 소리 */
 const ears={};
 function otherSounds(t){
   const s=ears,same=s.ep===R.ep&&!R.clear,go=R.k==='walk'&&!!R.go,cold=!me.down&&chilled(me);
   if(same&&R.k==='walk'&&go!==s.go)sound(go?'ember_go':'ember_stop',{x:R.wx});if(same&&cold&&!s.cold)sound('chill');
-  bakeJobs();bakeShow();
+  bakeJobs();bakeShow();bakeFoes();
   for(const q of coals)if(!q.rang){q.rang=1;if(t-q.t<.6&&Math.abs(q.x-me.x)<600)sound('fuse',{x:q.x,off:Math.max(0,t-q.t)})}
   for(const q of mobs){const boss=MOBS[q.k].boss,x=q.x,near=Math.abs(x-me.x)<1000;
     if(boss){if(q.sayAt&&q.sayAt!==q.sayRang){q.sayRang=q.sayAt;if(near)sound('crack',{x})}

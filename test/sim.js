@@ -10,12 +10,12 @@ await p.evaluate(({r,skill,TIER,GIFTS,VR,NEW,RE})=>{if(RE)RELIT.start=RELIT.max=
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,b:R.k==='boss'?'b-'+bossOf(R.d)+'-':'',t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
   if(__VR&&!R.clear)me.vr={1:__VR[0],2:__VR[1]};if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);
-  const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive();let go=null,jump=0,drop=0;
+  const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive().filter(q=>!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
   if(R.clear||R.k==='camp'){const q=R.k==='camp'?R.gates[window.__day?1:0]:R.gates[R.gates.length-1-((R.seed+R.d)%R.gates.length)];if(q)go=q.x}
   else if(R.k==='twin'&&R.lit.some(v=>v<1)&&(()=>{const L=twinX().map((x,i)=>[x,fighters().filter(e=>e!==me&&atLamp(e,x)).length*900+Math.abs(x-me.x),i]).filter(q=>R.lit[q[2]]<1).sort((a,b)=>a[1]-b[1]);window.__lx=L[0][0];return Math.abs(__lx-me.x)>100||!L.length})()){go=__lx;if(alive().some(q=>Math.abs(q.x-me.x)<range+q.w))K.a=1}
   else if(R.k==='walk'&&!L.some(q=>Math.abs(q.x-me.x)<range+q.w+90&&Math.abs(q.x-R.wx)<520)){if(Math.abs(R.wx-me.x)>110)go=R.wx+(me.x<R.wx?-60:60)}
   else if(R.k==='glow'&&R.flies.some((q,i)=>!(R.fire>>i&1))&&!alive().some(q=>Math.abs(q.x-me.x)<range*.8)){const q=R.flies.filter((q,i)=>!(R.fire>>i&1)).map(q=>[q[0],flyLow(q)]).sort((a,b)=>Math.abs(a[0]-me.x)-Math.abs(b[0]-me.x)||b[1]-a[1])[0];let X=q[0];if(q[1]<me.y-190){const p=plats.filter(p=>p.y<me.y-20&&p.y>me.y-135&&p.y>q[1]+60).sort((a,b)=>Math.abs(a.x-q[0])-Math.abs(b.x-q[0]))[0];if(p)X=p.x}go=X;if(q[1]<me.y-70&&Math.abs(X-me.x)<120)jump=1;if(q[1]>me.y+10&&Math.random()<.1)K.d=1}
-  else{const N=R.k==='nest'&&!L.some(q=>q.k!=='nest'&&Math.abs(q.x-me.x)<150)?L.filter(q=>q.k==='nest'):[],T=(N.length?N:L).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];
+  else{const N=R.k==='nest'&&!L.some(q=>q.k!=='nest'&&Math.abs(q.x-me.x)<150)?L.filter(q=>q.k==='nest'):[],T=(N.length?N:prey2(L)).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];
    if(T){const s=me.x<T.x?-1:1,want=T.x+s*(range+T.w*.6);go=Math.abs(want-me.x)>24?want:null;if(want<100||want>__t.W-100)go=T.x-s*(range+T.w*.6);if(go===null)me.f=T.x>me.x?1:-1;if(Math.abs(T.x-me.x)<range+T.w+70){K.a=1;if(go!==null&&Math.sign(go-me.x)!==Math.sign(T.x-me.x)&&Math.random()<.5){go=null;me.f=T.x>me.x?1:-1}
      if(Math.random()<.1){const hurtA=me.hp/__t.maxHp(me)<.75;if(JOBS[me.r].t!=='healer'||hurtA||me.r==='bard')cast(me,1+(Math.random()*2|0));if((me.ult||0)>=100)cast(me,4)}}}
    if(T&&T.y<me.y-90&&T.k==='bat'&&range<100){}
@@ -30,7 +30,7 @@ await p.evaluate(({r,skill,TIER,GIFTS,VR,NEW,RE})=>{if(RE)RELIT.start=RELIT.max=
      if(a.k==='sweep'||a.k==='burst')for(let i=0;i<11;i++){const x=a.k==='sweep'?sweepX(a,i):q.x+(i-4)*132+a.n%2*66;if(Math.abs(me.x-x)<40&&p<A.w+(a.k==='sweep'?i*.16:1.1))go=me.x+(me.x>x?1:-1)*50}
      if(a.k==='nova'){const pl=[...plats].sort((u,v)=>Math.abs(u.x-me.x)-Math.abs(v.x-me.x))[0];go=pl.x;if(Math.abs(pl.x-me.x)<pl.w/2)jump=1}
      if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
-   {const a=L.find(q=>q.act&&finale(q))?.act,key='last'+(a?.t0||(now()/4|0));if(!react.has(key))react.set(key,Math.random()<skill?.2+Math.random()*.25:99);const z=lastDodge(me,react.get(key));if(z.go!==null)go=z.go;if(z.jump)jump=1}
+   {const a=L.find(q=>q.act&&(finale(q)||B2[q.k]))?.act,key='last'+(a?.t0||(now()/4|0));if(!react.has(key))react.set(key,Math.random()<skill?.2+Math.random()*.25:99);const z=lastDodge(me,react.get(key));if(z.go!==null)go=z.go;if(z.jump)jump=1;if(z.duck)jump=0;if(z.still){go=null;jump=0;K.jp=false;window.__still=1}else window.__still=0;if(z.hold)K.a=0}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
   if(jump&&me.g){K.jp=true;K.j=1}if(!me.g&&me.vy<0)K.j=1;if(me.on&&!jump&&Math.random()<.02)K.d=1}},{r,skill,TIER:process.env.TIER||0,GIFTS:process.env.GIFTS,NEW:!!process.env.NEW,RE:process.env.RELIT?+process.env.RELIT+1:0,VR:process.env.VR?.split('').map(Number)});

@@ -24,7 +24,7 @@ function warmAhead(){
   const q=R.gates?.[me.gate];if(!q||camp()||!R.hold)return false;
   const keep=[land,W,plats.slice(),herbs.slice(),moths.slice()];
   try{
-    shapePath(...pathOf(q.k,R.d+1));const key=landKey();
+    shapePath(...pathOf(q.k,R.d+(R.k==='halt'?0:1)));const key=landKey();
     if(ahead?.key!==key){if(ahead)for(const c of[...ahead.chunks,...ahead.plats])if(c)c.width=0;ahead={key,chunks:Array(Math.ceil(W/CH)).fill(null),plats:plats.map(()=>null)}}
     let i=ahead.chunks.indexOf(null);if(i>=0){ahead.chunks[i]=paintChunk(i);return true}
     i=ahead.plats.indexOf(null);if(i>=0){ahead.plats[i]=paintPlat(plats[i],i);return true}
