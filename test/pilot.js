@@ -8,7 +8,7 @@ module.exports=skill=>{
 window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
-  if(sceneOn()){skipScene();return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(typeof voteOpen==='function'&&voteOpen()?window.__vote??Math.random()*4|0:__choose());if(R.clear&&Math.random()<.01)meltAny();
+  if(sceneOn()){skipScene();return}if(miniPlay()){if(!document.querySelector('#bless').hidden&&me.picks>0)takeBless(__choose());miniPress(me,K,skill,.05);return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(typeof voteOpen==='function'&&voteOpen()?window.__vote??Math.random()*4|0:__choose());if(R.clear&&Math.random()<.01)meltAny();
   const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive().filter(q=>q.k!=='bell'&&!veiled(q)&&!(q.k==='stake'&&shut(q))&&!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
   /* 숨은 문의 흔적을 풀어요(SECRET=1). 25초 안에 못 풀면 그냥 가요 */
   const Q=window.__seek&&traceReady()&&t-trace.t<25&&me.picks<=0&&!formDue()?trace:null;

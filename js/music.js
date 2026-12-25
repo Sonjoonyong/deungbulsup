@@ -243,7 +243,7 @@ const songNow=()=>{if(!me.in)return'title';if(typeof tale!=='undefined'&&tale&&c
 const songNext=()=>{if(!me.in)return'camp';if(camp())return'z1';if((R.k==='boss'||R.k==='chief')&&!R.clear)return songNow();const d=R.d+1;return d>lastOf()?'dawn':stepOf(d)===4?'z'+zoneOf(d)+'x':stepOf(d)<PER?zoneSong(d):songOf(bossOf(d),'king')};
 /* 싸움이 얼마나 급한지 */
 function moodNow(){
-  const st={heat:0,up:0,fast:1,bright:0};if(!me.in){st.bright=0;return st}if(songNow()==='dawn'){st.heat=2;return st}if(camp()||calmRoom()){st.bright=camp()?save.lamps:0;return st}if(R.clear)return st;const L=alive();
+  const st={heat:0,up:0,fast:1,bright:0};if(!me.in){st.bright=0;return st}if(songNow()==='dawn'){st.heat=2;return st}if(camp()||calmRoom()){st.bright=camp()?save.lamps:0;return st}if(R.clear)return st;if(miniHere()){st.heat=mini.ph===1?mini.lap>1?3:2:1;return st}const L=alive();
   if(R.k==='boss'){if(now()-R.at<1.6)return st;const B=L.filter(q=>MOBS[q.k].boss),p=B.reduce((a,q)=>a+mobHp(q),0)/Math.max(1,B.reduce((a,q)=>a+q.max,0));st.heat=p>.66?1:p>.33?2:3;if(st.heat>2){st.up=2;st.fast=1.05}return st}
   /* 우두머리: 만나기 전에는 숨죽이고, 싸우면 몰리고, 거의 다 쓰러지면 막판 */
   if(R.k==='chief'){const q=L.find(q=>q.chief),p=q?mobHp(q)/q.max:1;st.heat=!q||!q.awake?1:p>.35?2:3;if(st.heat>2)st.up=2;return st}

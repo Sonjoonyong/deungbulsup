@@ -10,6 +10,7 @@ const maxHp=e=>Math.max(30,JOBS[e.r].hp+(e.mh||0));
 const cheerOn=e=>(e.cheer||0)>now(),pace=e=>(JOBS[e.r]?.spd??1)*(cheerOn(e)?1.2:1)*(omen('rush')?1.1:1)*(chilled(e)?.72:1)*tread2(e)*((e.held||0)>now()?.08:1)*slowLoad(e)*mire(e)*(e===me||e===bot?1+.1*(me.bl.fox||0)-.1*(me.bl.oHeavy||0):1+(e.sp||0)/100);
 
 function step(e,k,dt){ // 걷기, 점프, 발판
+  if(miniPlay())return miniStep(e,k,dt); // 미니게임에서는 놀이마다 다르게 움직여요
   const acc=(e.g?2600:1900)*slick(e)*grip2(e),want=(k.r?1:0)-(k.l?1:0);
   e.vx+=clamp(want*RULE.speed*pace(e)-e.vx,-acc*dt,acc*dt);if(want&&!(e.dash>0))e.f=want;
   e.coy=e.g?.1:e.coy-dt;e.buf=k.jp?.12:e.buf-dt;k.jp=false;
