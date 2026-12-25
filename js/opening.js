@@ -1,7 +1,6 @@
-/* ===== 인트로 → 타이틀 =====
-   지금은 개발 중이라 타이틀에서 멈춰요. 여는 날에는 이 화면을 새 버전으로 바꿔요 */
+/* ===== 인트로 → 타이틀 → 캐릭터 선택 ===== */
 const opening=$('opening'),studio=$('studio'),cover=$('cover');
-let cues=[];
+let cues=[],invited=/^#[a-z0-9]{3,5}$/.test(location.hash); // 초대 링크로 왔으면 인트로 뒤에 바로 모험 준비로 가요
 function clearIntro(){
   cues.forEach(clearTimeout);cues=[];
   opening.getAnimations({subtree:true}).forEach(a=>a.cancel());
@@ -51,9 +50,10 @@ function intro(){
   cues.push(setTimeout(()=>logoPop(false),805),setTimeout(()=>logoPop(true),1045),setTimeout(()=>showTitle(true),3450))
 }
 function showTitle(fade){
+  if(invited){invited=false;chooseHero();return}
   clearIntro();opening.hidden=false;opening.classList.add('overForest');
   $('start').hidden=true;cover.hidden=false;studio.inert=true;
-  if(document.activeElement===$('openingSound'))$('replay').focus({preventScroll:true});
+  if(document.activeElement===$('openingSound'))$('play').focus({preventScroll:true});
   const duration=calm?0:fade?800:230;
   if(duration&&!studio.hidden){
     move('studio',{opacity:[1,0]},duration).onfinish=()=>{studio.hidden=true}
@@ -61,13 +61,21 @@ function showTitle(fade){
   if(duration){
     const lag=fade?300:0;
     move('forestName',{opacity:[0,1],translate:['0 12px','0 0']},fade?820:260,lag);
-    move('soon',{opacity:[0,1],translate:['0 10px','0 0']},fade?550:260,lag*2)
+    move('play',{opacity:[0,1],translate:['0 10px','0 0']},fade?550:260,lag*2)
   }
   soundLabels()
+}
+function chooseHero(){
+  clearIntro();opening.hidden=true;$('start').hidden=false;
+  $('start').scrollTop=0;
+  if(!muted)enableAudio();
+  if(!touch)$('name').focus({preventScroll:true})
 }
 $('skip').onclick=()=>showTitle(false);
 $('hear').onclick=()=>{enableAudio();intro()};
 $('replay').onclick=intro;
+$('play').onclick=chooseHero;
+$('backTitle').onclick=()=>showTitle(false);
 $('openingSound').onclick=()=>{
   if(!muted&&ac?.state==='suspended'){
     enableAudio();if(!studio.inert)intro()
@@ -78,6 +86,6 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'&&cover.hidden){showTitle(false);return}
   if(e.target.tagName==='BUTTON'||!['Space','Enter'].includes(e.code))return;
   e.preventDefault();
-  if(cover.hidden)showTitle(false)
+  if(cover.hidden)showTitle(false);else chooseHero()
 });
 
