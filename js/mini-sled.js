@@ -49,7 +49,7 @@ MINIS[7]={k:'sled',n:'눈사태가 밀려옵니다!',d:'점프로 뛰어넘고, 
     e.mcoy=e.mg?.09:(e.mcoy||0)-dt;e.mbuf=k.jp?.13:(e.mbuf||0)-dt;k.jp=false;if(m.ph!==1)e.mbuf=0;
     if(e.mbuf>0&&e.mcoy>0){e.vy=-RULE.jump;e.mg=0;e.mbuf=e.mcoy=0;e.mhop=1;if(e===me)hopSound(1)}
     if(e.mg&&over&&m.ph===1&&(e.inv||0)<now()){e.mg=0;e.vy=60}
-    if(!e.mg){if(!k.j&&e.vy<-260&&e.mhop)e.vy+=2600*dt;e.vy=Math.min(e.vy+(S.air+(k.d?2600:0))*dt,1000);h-=e.vy*dt;if(h<=0&&(!over||(e.inv||0)>now()||m.ph!==1)&&h>-24){if(e.vy>300){slSpray(e.x,slY(x,D)-500,9);if(e===me)hopSound(0)}h=0;e.vy=0;e.mg=1;e.mhop=0}else h=Math.max(h,-70)}
+    if(!e.mg){if(!k.j&&e.vy<-260&&e.mhop)e.vy+=2600*dt;e.vy=Math.min(e.vy+(S.air+(k.d?2600:0))*dt,1000);h-=e.vy*dt;const safe=(e.inv||0)>now()||m.ph!==1;if(h<=0&&(safe||!over&&h>-24)){if(e.vy>300){slSpray(e.x,slY(x,D)-500,9);if(e===me)hopSound(0)}h=0;e.vy=0;e.mg=1;e.mhop=0}else h=Math.max(h,-70)}
     e.duck=(e.duck||0)+clamp((k.d?1:0)-(e.duck||0),-9*dt,14*dt);e.x=W/2+x;e.y=slY(x,D)-h-500;e.vx=e.cv;e.f=1;e.mh2=h;if(e.mg&&!calm&&Math.random()<dt*16)slSpray(e.x-26,e.y+2,1)},
   hit:(e,m)=>slHit(m,m.D,mnX(e),slY(mnX(e),m.D)-mnY(e),lerp(SLED.tall,SLED.low,e.duck||0)),
   pearls:m=>m.P.map(([s,h])=>[W/2+s-m.D,slY(s-m.D,m.D)-h-500]),
