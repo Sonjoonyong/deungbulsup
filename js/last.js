@@ -4,7 +4,7 @@
    단계는 체력으로 각자 셈하고, 맞았는지도 각자 화면에서 정해요. */
 const LASTB={ // hp=체력 배수, pow=피해 배수, rest=공격 사이 쉬는 시간 배수, sig=단계가 바뀔 때마다 배우는 공격
   stag:{hp:2,pow:1.3,rest:.75,sig:['gulp','gallop'],say:['삼킨 불이 넘쳐흐릅니다!','숲이 타들어 갑니다. 가운데로 모이세요!']},
-  owl:{hp:2.15,pow:1.15,rest:.75,sig:['curtain','moonwalk'],say:['깃털이 하늘을 뒤덮습니다!','어둠이 조여 옵니다. 가운데로 모이세요!']}};
+  owl:{hp:2.15,pow:1,rest:.75,sig:['curtain','moonwalk'],say:['깃털이 하늘을 뒤덮습니다!','어둠이 조여 옵니다. 가운데로 모이세요!']}};
 const finale=q=>R.k==='boss'&&R.d>=lastOf()&&!!LASTB[q.k],stageOf=q=>{const p=mobHp(q)/q.max;return p<=.33?2:p<=.66?1:0};
 const lastBosses=()=>alive().filter(finale);
 

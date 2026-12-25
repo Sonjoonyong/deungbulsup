@@ -5,19 +5,23 @@ const pingText=()=>{const T=performance.now(),L=[...S.others.values()].filter(o=
    명령을 내리는 데 오래 걸리면 장식부터, 칠하는 데 오래 걸리면 크기부터예요. 적의 예고, 내 캐릭터, 글자는 줄이지 않아요.
    두 번 줄여도 빨라지지 않으면(절전 모드의 초당 30장 같은 것) 원래대로 되돌리고, 넉넉해지면 한 단계씩 되돌려 봐요. 되돌렸다가 다시 느려지면 다음에는 두 배 오래 기다려요 */
 const SIZES=[1,.82,.67,.55],pace0={sum:0,n:0,draw:0,first:0,cuts:0,stuck:0,good:0,wait:12,up:0,size:0};
-function easeUp(raw,spent=0){const p=pace0;p.sum+=Math.min(raw,.07);p.draw+=Math.min(spent,.07);if(++p.n<50)return false; // 방을 여는 한 번의 멈춤에는 흔들리지 않아요
-  const a=p.sum/50,d=p.draw/50,q=quality,eased=()=>trim+p.size;p.sum=p.n=p.draw=0;if(p.up)p.up--;
+/* 가장 가벼운 쪽으로 정해 둔 만큼(절전, 오래 한 휴대폰)보다 되돌리지 않아요(js/pace.js) */
+const easeFresh=()=>{pace0.sum=pace0.n=pace0.draw=0;pace0.skip=1};
+function easeFloor(){const p=pace0,[a,b]=paceFloor(),q=quality;trim=a;p.size=b;p.cuts=p.first=p.stuck=p.good=0;easeFresh();quality=SIZES[b];if(q!==quality)size()}
+function easeUp(raw,spent=0){const p=pace0,[f0,f1]=paceFloor();if(p.skip){p.skip=0;return false}p.sum+=Math.min(raw,.07);p.draw+=Math.min(spent,.07);if(++p.n<50)return false; // 방을 여는 한 번의 멈춤에는 흔들리지 않아요
+  const a=p.sum/50,d=p.draw/50,q=quality,eased=()=>trim>f0||p.size>f1;p.sum=p.n=p.draw=0;if(p.up)p.up--;
   if(a<.0255){p.first=p.cuts=0;if(p.stuck&&a<.02)p.stuck=0;
     if(!eased()||a>.0185){p.good=0;return false}
     if(++p.good<p.wait)return false;
-    p.good=0;p.up=8;if(p.size)p.size--;else trim--;quality=SIZES[p.size];return quality!==q} // 넉넉해요: 한 단계 되돌려 보기
+    p.good=0;p.up=8;if(p.size>f1)p.size--;else trim--;quality=SIZES[p.size];return quality!==q} // 넉넉해요: 한 단계 되돌려 보기
   p.good=0;
   if(p.stuck){if(a<p.stuck*1.25)return false;p.stuck=0}
   if(p.up){p.up=0;p.wait=Math.min(240,p.wait*2)} // 되돌리자마자 다시 느려졌어요
-  if(p.cuts>1&&a>p.first*.9){trim=p.size=p.cuts=p.first=0;p.stuck=a;quality=1;return quality!==q}
+  if(p.cuts>1&&a>p.first*.9){trim=f0;p.size=f1;p.cuts=p.first=0;p.stuck=a;quality=SIZES[f1];return quality!==q}
   if(p.cuts>1)p.cuts=p.first=0;
   if(!p.first)p.first=a;
   if(trim<2&&(d>a*.45||p.size>=SIZES.length-1||p.size>trim))trim++;else if(p.size<SIZES.length-1)p.size++;else return false;
+  if(touch&&pace1.hot>PACE.early)pace1.worn=1; // 한참 잘 되다가 느려졌으면 뜨거워진 것이에요. 식을 때까지 되돌려 보지 않아요
   p.cuts++;quality=SIZES[p.size];return quality!==q}
 /* 화면 글자와 값은 달라졌을 때만 바꿔요. 같은 값을 다시 넣어도 휴대폰은 자리를 새로 셈해요 */
 const txt=(e,s)=>{if(e.textContent!==s)e.textContent=s},cdEl={},cdWas={};
@@ -25,7 +29,7 @@ const REST={l:0,r:0,j:0,d:0};let spent=0,prev=0,hudT=0;
 function tick(ms){
   if(touch&&ms/1000-prev<.01&&ms/1000>prev){requestAnimationFrame(tick);return} // 초당 120장 휴대폰은 한 장씩 걸러 60장으로: 덜 뜨거워지고 배터리도 덜 써요
   if(LOB.on){lobRest(ms);return}
-  const raw=ms/1000-prev;if(opening.hidden&&prev&&raw<1&&!document.hidden&&!window.__solo&&easeUp(raw,spent))size();const t0=performance.now();
+  const t0=performance.now();
   const t=ms/1000,dt=Math.min(.033,Math.max(.001,t-prev));prev=t;
   if(me.in){const kd=K.d;K.d=dropping();step(me,me.down&&!relWalks()?{...REST}:K,dt);K.d=kd;if(!sceneOn())runBot(dt)}
   for(const o of S.others.values()){const h=o.sd;if(!h)continue;const late=performance.now()-o.at>450;
@@ -35,10 +39,14 @@ function tick(ms){
   if(NET.kind==='code')for(const[id,o]of S.others)if(performance.now()-o.at>8000){gone(id);NET.drop?.(id)} // 8초 동안 소식이 없으면 나간 것으로 봐요
   if(me.in){fight(dt);buzzTick();awardTick(dt)}
   quake=Math.max(0,quake-dt);
-  const star=me.in?introBoss():null;if($('bars').classList.contains('on')!==!!star){$('bars').classList.toggle('on',!!star);$('hud').classList.toggle('cine',!!star)}
+  const camX=cam.x,camY=cam.y,star=me.in?introBoss():null;if($('bars').classList.contains('on')!==!!star){$('bars').classList.toggle('on',!!star);$('hud').classList.toggle('cine',!!star)}
   const tx=star?star.x:me.in?quizCam(me.x+leadX(dt)):TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
-  if(tale)drawTale(t);else if(gala?.on)drawGala(t);else if(me.in){draw(t,dt);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t);
+  /* 여기까지가 셈, 아래가 그리기. 쉬는 동안과 절전에는 두 번에 한 번만 그려요 */
+  const last=pace1.drawn,gone1=paceTick(ms,t,dt,Math.hypot(cam.x-camX,cam.y-camY)/dt),raw=(ms-last)/1000;
   share(t);viaRelay(t);
+  if(!gone1){spent+=(performance.now()-t0)/1000;requestAnimationFrame(tick);return}
+  if(opening.hidden&&raw<1&&!document.hidden&&!window.__solo&&(pace1.step===1||saver)&&easeUp(raw/pace1.step,spent/pace1.step))size();
+  if(tale)drawTale(t);else if(gala?.on)drawGala(t);else if(me.in){draw(t,gone1);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t);
   if(me.in){const n=now(),show=(id,cd,s)=>{const b=$(id);let em=cdEl[id];if(!em||em.parentNode!==b)em=cdEl[id]=b.querySelector('em');cd=Math.ceil(cd*120)/120;if(cdWas[id]!==cd)b.style.setProperty('--cd',cdWas[id]=cd);if(em&&em.textContent!==s){em.textContent=s;b.classList.toggle('cool',!!s)}};
     for(const i of[1,2]){const left=Math.max(0,me.cd[i]-n);show('a'+i,left/infoOf(me.r,i,me.vr[i]).cd,left?String(Math.ceil(left)):'')}
     {const l=rollLeft();show('a3',l/ROLL.cd,l>.05?l.toFixed(1):'')}

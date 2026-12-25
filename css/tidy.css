@@ -43,6 +43,7 @@
 #hud.pick #trek,.flat #hud.pick :is(#goal,#errand,#bits,#tip),.flat #hud.talk :is(#goal,#errand,#bits){opacity:0;transition-delay:0s}
 .flat #hud.pick #toast{top:calc(7px + var(--st));max-width:calc(100% - 436px);padding-top:3px;padding-bottom:3px;font-size:14px;line-height:1.3}
 .touch #hud.pick :is(#acts,#pJ,#ring){opacity:.28}
+.touch #hud.choose #me{opacity:0} /* 휴대폰: 고르는 동안(적이 없어요) 체력 막대 자리까지 땅을 내려서 상자와 사람이 겹치지 않게 */
 @media (max-width:760px){.flat #hud #blessL{font-size:13px;letter-spacing:-.02em}} /* 긴 설명이 오른쪽 위 버튼에 닿지 않게 */
 .squat #cards.four i{grid-column:1/-1}
 .squat #hud :is(#meltB,#redrawB){position:absolute;top:calc(3px + var(--st));right:calc(134px + var(--sr));margin:0;padding:5px 10px}.squat #hud #redrawB:not([hidden])~#meltB,.squat #hud #meltB:not([hidden])~#redrawB{right:calc(252px + var(--sr))}
