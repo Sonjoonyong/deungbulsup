@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#062630">
 <meta property="og:title" content="등불숲">
 <meta property="og:description" content="친구와 직업을 나눠 함께 싸우는 협동 로그라이크. 링크를 누르면 바로 입장합니다.">
@@ -20,6 +20,16 @@
 <link rel="stylesheet" href="css/teamlamp.css?v=8">
 <link rel="stylesheet" href="css/awards.css?v=8">
 <link rel="stylesheet" href="css/tidy.css?v=8"><link rel="stylesheet" href="css/again.css?v=8">
+<!-- 두 번 누르거나 두 손가락으로 벌려도 화면이 커지지 않게. 이미 커져 있으면(zoomed) 오므려서 되돌릴 수 있게 둬요 -->
+<style>html,:where(body *){touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}html.zoomed,html.zoomed *{touch-action:pan-x pan-y pinch-zoom!important}</style>
+<script>(()=>{const V=window.visualViewport,big=()=>!!V&&V.scale>1.02,no=e=>{if(!big()&&e.cancelable)e.preventDefault()},o={passive:false};let t=0,x=0,y=0,X=0,Y=0;
+V&&V.addEventListener('resize',()=>document.documentElement.classList.toggle('zoomed',big()));
+for(const k of['gesturestart','gesturechange','dblclick'])document.addEventListener(k,no,o);
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)no(e)},o);
+document.addEventListener('touchstart',e=>{const q=e.changedTouches[0];X=q.clientX;Y=q.clientY},{passive:true});
+/* 아이폰: 빈 곳을 빠르게 두 번 누를 때만 막고, 누른 것은 그대로 전해요 */
+document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(),still=Math.abs(q.clientX-X)+Math.abs(q.clientY-Y)<14,two=still&&T-t<350&&Math.abs(q.clientX-x)+Math.abs(q.clientY-y)<60;if(still){t=T;x=q.clientX;y=q.clientY}
+ if(two&&!e.touches.length&&!big()&&e.cancelable&&e.target.closest&&!e.target.closest('button,a,input,label,select,textarea')){e.preventDefault();e.target.click&&e.target.click()}},o)})()</script>
 </head>
 <body>
 <div id="stage">
