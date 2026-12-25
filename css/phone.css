@@ -29,6 +29,7 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .flat #allies{gap:2px;margin-top:3px}.flat #allies:empty{display:none}
 .flat #allies div{grid-template-columns:minmax(0,76px) 58px;font-size:13px}.flat #allies b{display:none}
 .flat #who{gap:5px;top:calc(8px + var(--st));right:10px}.flat #who button{padding:0 10px;font-size:14px}
+#says{z-index:3}/* 조이스틱 자리와 겹쳐도 눌리게 */
 .flat #says{top:calc(56px + var(--st));right:10px}
 .flat #top0{width:min(420px,calc(100% - 430px));top:calc(8px + var(--st))}
 .flat #goal{font-size:14px;width:fit-content;max-width:100%;margin:0 auto;padding:3px 12px;border-radius:14px;background:#04222b99}
