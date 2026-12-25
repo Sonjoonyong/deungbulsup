@@ -24,7 +24,7 @@ function shake2(e,q){if(!q||!B2[q.k]?.tough||camp())return 1;const t=now(),A=q.a
   if(n)pop(e.x,e.y-178,'흔들림 '+'·'.repeat(n),'#ffb09a',1);if(e===me&&n&&!save.n.shakeSay){save.n.shakeSay=1;keep();toast('연달아 맞으면 받는 피해가 점점 커집니다. 14초 동안 맞지 않으면 초기화됩니다')}return 1+SHAKE2.add*n}
 /* 보스 방에서 쓰러진 친구를 일으키는 빠르기(보통 방은 5). 곁에 오래 서 있어야 해서 누가 갈지 정해야 해요 */
 /* 혼자(연습 친구와 둘)일 때는 나눠 맡을 사람이 없어서 조금 덜 아프고 덜 몰아쳐요 */
-const lone2=v=>R.n<2?v:1,few2=()=>lerp(.68,1,clamp(more()/4,0,1)); // 사람이 적으면 막아 줄 보호막도 적어서 덜 아파요
+const lone2=v=>R.n<2?v:1,few2=k=>lerp(B2[k].few||.68,1,clamp(more()/4,0,1)); // 사람이 적으면 막아 줄 보호막도 적어서 덜 아파요
 const tough2=()=>!!B2[boss2()?.k]?.tough;
 const RAISE2=2,FALLS2=3;
 /* 새 보스 방에서는 한 사람이 세 번째 쓰러지면 그 방이 끝날 때까지 못 일어나요(약초사의 세계수만 일으켜요). 모두 쓰러지면 다시 켜기예요 */
