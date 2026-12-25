@@ -37,7 +37,7 @@ module.exports=(o={})=>{
     getBoundingClientRect(){return{x:0,y:0,left:0,top:0,right:0,bottom:0,width:0,height:0}}animate(){return{cancel:noop,finish:noop,set onfinish(f){timers.push({id:++tid,at:T,f})}}}getAnimations(){return[]}setPointerCapture(){}releasePointerCapture(){}scrollIntoView(){}}
   const make=t=>{t=t.toLowerCase();if(t!=='canvas')return new El(t);
     if(real){const c=real.createCanvas(1,1),e=new El('canvas');for(const k of['classList','style','cls','on','dataset','addEventListener','removeEventListener','kids','attr'])try{c[k]=e[k]}catch{}c.isCanvas=1;return c}
-    const e=new El('canvas');let x;e.width=300;e.height=150;e.getContext=()=>x??=NULLCTX(e);return e};
+    const e=new El('canvas');let x;e.width=300;e.height=150;e.getContext=()=>x??=NULLCTX(e);o.canvas?.(e);return e};
   /* 진짜 붓을 쓸 때 화면 요소 자리에 캔버스를 끼워 넣어요 */
   const el=t=>{const c=make(t);if(!real||t.toLowerCase()!=='canvas')return c;const e=new El('canvas');e.getContext=(...a)=>c.getContext(...a);Object.defineProperty(e,'width',{get:()=>c.width,set:v=>{c.width=v}});Object.defineProperty(e,'height',{get:()=>c.height,set:v=>{c.height=v}});e.real=c;return e};
   function parse(s,root){const st=[root];for(const m of s.matchAll(/<!--[\s\S]*?-->|<!doctype[^>]*>|<(script|style)[\s\S]*?<\/\1>|<\/([\w-]+)\s*>|<([\w-]+)((?:\s+[\w:@-]+(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)/gi)){
@@ -57,12 +57,12 @@ module.exports=(o={})=>{
   const DateX=class extends Date{constructor(...a){a.length?super(...a):super(DateX.now())}static now(){return(o.date||1798200000000)+T}};
   const env={window:win,document:doc,localStorage:store,sessionStorage:o.session||{removeItem:noop},location:loc,history:{replaceState(a,b,u){const i=String(u).indexOf('#');loc.hash=i<0?'':String(u).slice(i)}},navigator:{userAgent:'node',onLine:true},performance:clock,Math:M,Date:DateX,matchMedia:q=>({matches:/coarse/.test(q)?!!o.touch:/reduced/.test(q)?!!o.calm:false,addEventListener:noop}),
     requestAnimationFrame:f=>frames.push(f),cancelAnimationFrame:noop,setTimeout:setT,setInterval:setI,clearTimeout:clr,clearInterval:clr,addEventListener:win.addEventListener,removeEventListener:win.removeEventListener,scrollTo:noop,getComputedStyle:()=>({}),MutationObserver:Quiet,ResizeObserver:Quiet,Path2D:real?real.Path2D:PATH(),
-    innerWidth:o.w||900,innerHeight:o.h||500,devicePixelRatio:o.dpr||1,screen:{},self:win,Worker:undefined,AudioContext:undefined,Event:class{constructor(t,x){Object.assign(this,x,{type:t})}},console:{...console,error:(...a)=>errs.push(a)}};
+    innerWidth:o.w||900,innerHeight:o.h||500,devicePixelRatio:o.dpr||1,screen:{},self:win,Worker:undefined,AudioContext:undefined,...o.env,Event:class{constructor(t,x){Object.assign(this,x,{type:t})}},console:{...console,error:(...a)=>errs.push(a)}};
   /* 파일을 브라우저처럼 하나씩 따로 읽어요. 뒤 파일의 것을 너무 일찍 부르면 여기서만 걸려요(names.js가 써요) */
   if(o.apart){const vm=require('vm'),box=vm.createContext({...env,TextEncoder,TextDecoder});for(const f of FILES)vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),box,{filename:f});return FILES.length}
   const run=new Function(...Object.keys(env),(o.code||(module.exports.code??=CODE()))+'\n;return s=>eval(s)')(...Object.values(env));
   const tryRun=f=>{try{f(T)}catch(e){errs.push(e);if(errs.length<4)console.log('ERR',e.message,(e.stack||'').split('\n').slice(1,4).join('|').replace(/\s+/g,' '))}};
-  const w={run,win,doc,store,errs,env,get T(){return T},
+  const w={run,win,doc,store,errs,env,get T(){return T},get timers(){return timers},get listens(){let n=0;for(const m of[docOn,winOn])for(const L of m.values())n+=L.length;return n},
     /* 시계를 ms만큼 옮기고 그 사이에 울릴 것들을 울린 뒤 한 장 그려요 */
     step(ms){T+=ms;if(timers.some(q=>q.at<=T))for(const q of timers.filter(q=>q.at<=T).sort((a,b)=>a.at-b.at)){if(!timers.includes(q))continue;if(q.every)q.at=T+q.every;else timers.splice(timers.indexOf(q),1);tryRun(q.f)}const L=frames;frames=[];for(const f of L)tryRun(f)},
     go(s,ms=1000/60){for(let k=s*1000/ms;k>0;k--)w.step(ms)},

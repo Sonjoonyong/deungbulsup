@@ -17,7 +17,7 @@ function tellMe(z){
 /* 한 번에 하나씩만 보내요. 직접 연결은 한 소식이 16KB를 넘으면 버려져요 */
 const sentMate=new Map();let mateOut=-1e9,relayMate=-1e9,turnAt=0,turnI=0;
 /* 방장이 전해 주기 전에 다음 소식이 오면 친구의 모습이 빠질 수 있어서, 마지막 모습(rkQ)을 다시 붙여요 */
-function thinMate(p){const q=p.u!==uid&&!p.rk&&S.others.get(p.u)?.rkQ;if(q)p={...p,rk:q};for(const f of['rk','cr'])if(p[f]){const T=performance.now(),k=p.u+f;if(sentMate.get(k)===p[f][0]||T-mateOut<90){p={...p};delete p[f]}else{sentMate.set(k,p[f][0]);mateOut=T}}return p}
+function thinMate(p){const q=p.u!==uid&&!p.rk&&S.others.get(p.u)?.rkQ;if(q&&sentMate.get(p.u+'rk')!==q[0])p={...p,rk:q};for(const f of['rk','cr'])if(p[f]){const T=performance.now(),k=p.u+f;if(sentMate.get(k)===p[f][0]||T-mateOut<90)p={...p,[f]:undefined};else{sentMate.set(k,p[f][0]);mateOut=T}}return p}
 /* 처음 온 친구(1)에게는 자리에 없는 사람들의 모습을, 저장을 가지고 온 친구(2)에게는 그 친구의 모습을 알려 줘요. 저마다 아는 것이 다를 수 있어서 자리에 있던 모두가 번갈아 보내고, 받는 쪽이 가장 새것을 골라요 */
 function crewTurn(T,every){
   const P=nearby().filter(o=>o.ep===R.ep),A=P.filter(o=>o.ask);if(!A.length||S.ask?.fresh)return undefined;

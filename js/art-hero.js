@@ -14,7 +14,7 @@ function swingOf(e){
   return (1-ease(u))*(1-.16*Math.sin(u*Math.PI*2))
 }
 // 장비는 종류마다 한 번만 그린다.
-const shieldArt=relief(tile(46,68,q=>{
+const shieldArt=tileSoon(46,68,q=>{
   q.translate(23,33);
   ink(q,'M-17 -25L0 -31 17 -25V-1Q15 19 0 31Q-15 19-17-1Z','#165466','#fff2d7',2.7);
   ink(q,'M-13 -22L0 -27 13 -22V-1Q11 15 0 25Q-11 15-13-1Z','#277e8a','#8affea',1.6);
@@ -22,8 +22,8 @@ const shieldArt=relief(tile(46,68,q=>{
   ink(q,'M0 -18Q2 -5 10 -3Q3 -2 0 15Q-3 -2 -10 -3Q-2 -5 0 -18Z','#ffda83');
   ink(q,'M0 -10L3 -3 0 6-3-3Z','#fffde0');
   oval(q,0,18,2,2,'#ffe99e')
-},2),2);
-const path=(g,s,fill,stroke,w)=>{const p=new Path2D(s);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}};
+},2,{},1);
+const path=(g,s,fill,stroke,w)=>{const p=pathOfD(s);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}};
 /* 무기를 쥐는 자리와 기울기 [x, y, 돌림]. sw=휘두르는 정도, lift=스킬에서 들어 올림. 키가 자라면 손도 올라가요 */
 const GRIP={
   guard:(a,sw,lift,id)=>[lerp(23,27,a)+sw*17,lerp(-19,-39,a)-sw*3-lift*(id===4?31:11),sw*.13-lift*.27],

@@ -35,7 +35,8 @@ function play({team,n,skill}){
 rooms.push(cur);
   if(E.WHO){const t=W.map(w=>w.run('[tally.dmg,JSON.stringify(me.who),tally.heal,Object.keys(me.pw).join()]'));console.log('누가',t.map(([d,j,h],i)=>team[i]+' '+Math.round(d/1000)+'k 회복'+Math.round(h)+' '+Object.entries(JSON.parse(j)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>c+' '+Math.round(v/d*100)+'%').join(' ')).join(' | '))}
   return{team,stuck,lamp,L,over:L.every(q=>q.over)||cur.d>to,rooms:rooms.filter(q=>q.k!=='camp'),seed,errs:errs.slice(0,3),min:(rooms.filter(q=>q.k!=='camp').reduce((a,q)=>a+q.t,0))/60}}
-if(process.send){process.on('message',j=>{let r;try{r=play(j)}catch(e){r={team:j.team,bad:e.stack}}process.send(r)})}
+if(require.main!==module)module.exports={SETUP,PILOT,rngOf}; // frames.js 들이 함께 써요
+else if(process.send){process.on('message',j=>{let r;try{r=play(j)}catch(e){r={team:j.team,bad:e.stack}}process.send(r)})}
 else{
   const teams=process.argv[2].split(/\s+/).map(s=>s.split(',')),N=+(process.argv[3]||4),skill=+(process.argv[4]||.7),jobs=[],sum=new Map(),end=Date.now()+1000*(+E.SEC||1e6);
   for(let n=0;n<N;n++)for(const team of teams)jobs.push({team,n,skill});

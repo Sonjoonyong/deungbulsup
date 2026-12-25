@@ -93,8 +93,8 @@ function zoneBack(z,i,c){const k=touch?.7:1;c??=mk(LW*k,LH*k);const q=c.getConte
 function zoneForest(z){ // 지역이 바뀔 때 한 번만 그려요
   if(land.camp||!SKIES[z]||zoneArt.zone===z)return;zoneArt.zone=z;
   zoneArt.sky??=mk(8,512);{const q=zoneArt.sky.getContext('2d'),d=q.createLinearGradient(0,0,0,512);SKIES[z].forEach(a=>d.addColorStop(...a));q.fillStyle=d;q.fillRect(0,0,8,512)}
-  const ready=zoneArt.soon?.zone===z?zoneArt.soon.backs:[];zoneArt.soon=null;
-  for(let i=0;i<4;i++){if(ready[i]){if(zoneArt.backs[i])zoneArt.backs[i].width=0;zoneArt.backs[i]=ready[i]}else zoneArt.backs[i]=zoneBack(z,i,zoneArt.backs[i])}}
+  const ready=zoneArt.soon?.zone===z?zoneArt.soon.backs:[];if(!ready.length)zoneArt.soon?.backs.forEach(freeArt);zoneArt.soon=null;
+  for(let i=0;i<4;i++){if(ready[i]){freeArt(zoneArt.backs[i]);zoneArt.backs[i]=ready[i]}else zoneArt.backs[i]=zoneBack(z,i,zoneArt.backs[i])}}
 const own=()=>!land.camp&&SKIES[land.zone],skyNow=()=>own()?zoneArt.sky:SKY,backNow=i=>own()?zoneArt.backs[i]:backs[i][0];
 
 /* ===== 지역마다 다른 땅 ===== */
