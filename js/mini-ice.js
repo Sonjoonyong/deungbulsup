@@ -3,7 +3,7 @@
    거울의 수는 사람 수를 따라가요(마지막 굴은 한 사람에 하나). 그동안 천장에서 수정이 떨어지고, 거울에 맞은 수정은 거울을 돌려놓아요. 둘레에서는 어둠이 좁혀 와요.
    문에 빛을 한동안 비춰야 열려요. 그동안에도 수정이 떨어져 거울을 돌려놓으니, 저마다 맡은 거울을 지켜야 해요.
    돌린 횟수는 저마다 자기 몫만 세서 mg로 알리고, 모두의 몫을 더한 것이 거울의 방향이에요. 그래서 소식이 늦거나 겹쳐도 같아져요 */
-const ICE={floor:430,lv:[430,312,196],up:140,limit:[30,40,48],ease:5,laps:[0,1000,2000,3000],open:[2.4,5,8],wait:1.1,pan:.9,fall:.5,warn:1.1,src:-476,door:[446,322]};
+const ICE={floor:430,lv:[430,312,196],up:140,limit:[30,40,48],ease:5,laps:[0,1000,2000,3000],open:[3,7,11],wait:1.1,pan:.9,fall:.5,warn:1.1,src:-476,door:[446,322]};
 const icAng=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
 function iceCourse(r){
   const n=clamp(R.n|0||1,1,6),CNT=[1+(n>1)+(n>3),clamp(n-1,3,5),Math.max(4,n)],P=[],rooms=CNT.map((N,c)=>{
@@ -19,7 +19,7 @@ function iceCourse(r){
     const K=[],gap=[3.4,2.1,1.6][c],every=c?[0,4,3][c]-(n>3?1:0):0;let hit=0;for(let t=[5,4,3][c];t<ICE.limit[c]-1;t+=gap*(.8+r()*.4)){const aim=c&&++hit%every===0?r()*N|0:-1;K.push([t,aim<0?clamp((r()*2-1)*420,-430,410):M[aim].x+(r()-.5)*10,aim])}
     for(let i=0;i<5;i++){const a=A[i%Math.max(1,A.length)];P.push([c,a&&i%2?a[0]+(i%4===1?-40:40):-350+i*170+r()*40,a&&i%2?a[1]-46:384-(i%3?0:88)])}
     return{M,A,K,src,N}});
-  return{rooms,P,sol:[],cn:new Map(),go:0,mgSeq:0}}
+  return{rooms,O:rooms,L:[],P,sol:[],cn:new Map(),go:0,mgSeq:0}}
 /* 지금 굴의 번호, 시작한 때, 지난 시간 */
 const icFresh=m=>mgFresh(m,m=>{m.sol=[];m.cn=new Map();m.go=0;m.shown=-1});
 const icBase=m=>miniLap(m.q,m.base),icK=m=>Math.min(2,icBase(m)+m.sol.length),icDone=m=>icBase(m)+m.sol.length>2;
