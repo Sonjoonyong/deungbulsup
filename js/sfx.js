@@ -32,7 +32,7 @@ function bakeAll(){if(bakedAll)return;bakedAll=true;mix1().kiln.want(Object.keys
 
 /* 보스 방에 들어서면 그 보스의 예고를 지금 조와 막판 조(온음 위)로 만들어 둬요. 앞 보스의 것은 비워요 */
 function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss);if(!B.length)return;for(const k of m.bufs.keys())if(/^(jump|move|gather)\//.test(k))m.bufs.delete(k);
-  const root=SONGS[songNow()].root,L=new Set(B.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2,...(finale(q)?LASTB[q.k].sig:[])]).filter(k=>ACT[k]).map(k=>warnOf(k)+'/'+Math.round(ACT[k].w*20)/20));
+  const root=SONGS[songNow()].root,L=new Set([...B.some(finale)?['move/'+CURTAIN_W]:[],...B.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2,...(finale(q)?LASTB[q.k].sig:[])]).filter(k=>ACT[k]).map(k=>warnOf(k)+'/'+Math.round(ACT[k].w*20)/20)]);
   m.kiln.want([0,2].flatMap(u=>[...L].map(v=>{const[k,w]=v.split('/');return k+'/'+shiftOf(root+u)+'/'+w})),1)}
 
 /* ===== 적의 공격 소리 =====
@@ -84,6 +84,22 @@ function daySounds(t){
   if(s.camp&&!camp()&&dayOf(R.seed)&&R.d===1)sound('dayleave');s.camp=camp();
   if(s.ep!==R.ep){s.ep=R.ep;s.due=0;if(R.d>1)for(const k of mix1().bufs.keys())if(k.startsWith('day'))mix1().bufs.delete(k)}
   if(!camp())dayNew=0;else if(dayNew&&!$('end').hidden){if(!s.due){s.due=t+(R.end===1?2.6:.6);mix1().kiln.want(shapesOf('dayfresh'))}else if(t>s.due){dayNew=0;sound('dayfresh')}}else if(s.due)dayNew=s.due=0}
+/* 마지막 보스와 다시 켜기. 예고 소리는 모두 위험한 순간에 끝나요(last.js의 LEGS, DROP, QUILL, BRAND) */
+const lastEar={};
+function lastSounds(t){
+  const s=lastEar,go=(k,q,T,p,len,x=q.x)=>{ // T에 위험해지는 공격의 예고를 len초 앞에서 한 번
+    const id=k+T;if(p>=T-len&&p<T-.1&&!q.act.cues.has(id)){q.act.cues.add(id);sound(k,{x,off:p-(T-len)})}};
+  if(s.ep!==R.ep){ // 같은 판의 같은 방이 다시 열렸거나(다시 켜기) 판의 가운데로 들어왔을 때(이어하기)
+    if(!camp()&&(s.seed===R.seed&&s.d===R.d||!s.d&&(R.d>1||s.ep===undefined)))sound('relit');Object.assign(s,{ep:R.ep,seed:R.seed,d:R.d});
+    if(R.k==='boss'&&R.d>=LAST)mix1().kiln.want(['turnhoof','inhale','feather','brand','surge'].flatMap(shapesOf))}
+  if(R.k!=='boss'||R.d<LAST||R.clear)return;
+  for(const q of lastBosses()){const a=q.act,st=q.stage|0;if(st>(q.stageRang|0))sound('surge',{x:q.x});q.stageRang=st;if(!a||q.stun>t)continue;a.cues??=new Set();const p=t-a.t0;
+    if(a.k==='gulp')go('inhale',q,ACT.gulp.w,p,2.3);
+    if(a.k==='gallop')for(let i=1;i<LEGS.length;i++)go('turnhoof',q,LEGS[i][0],p,.4);
+    if(a.k==='curtain')DROP.forEach((T,i)=>{if(i&&p>=DROP[i-1]&&p<T-.4&&!a.cues.has(T)){a.cues.add(T);sound('move',{w:CURTAIN_W,off:p-DROP[i-1]})}});
+    if(a.k==='moonwalk')QUILL.forEach((T,i)=>go('feather',q,T,p,.8,quillX(a,i)))}
+  for(const b of brands)if(!b.rang){b.rang=1;if(b.e===me)sound('brand',{off:Math.max(0,t-b.t)})}}
+const CURTAIN_W=1.15; // 깃털 장막의 둘째, 셋째 물결 사이
 /* 땅과 뜻밖의 일: 별똥별, 불구멍, 금빛 통통이, 제단, 이슬꽃, 떨어진 등불, 출발 */
 const spots={};
 function spotSounds(t){
@@ -96,7 +112,7 @@ function spotSounds(t){
     if(R.k==='twin')R.lit.forEach((v,i)=>{if(v>=1&&s.lit[i]<1)sound('lit',{x:twinX()[i]});s.lit[i]=v})}
   for(const q of dews){if(q.got&&!q.rang)sound('dew',{x:q.x});q.rang=q.got}
   const left=R.hold>0?Math.max(0,Math.ceil(R.want-R.hold)):0;if(left&&left!==s.hold&&left<4)sound(R.gates[me.gate]?.k==='day'?'daytick':'leave',{rate:2**([7,5,0][left-1]/12)});s.hold=left;
-  daySounds(t);s.t=t}
+  daySounds(t);lastSounds(t);s.t=t}
 /* 버튼. 싸울 때 누르는 다섯 개는 기술 소리가 따로 있어요 */
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!/^(pJ|a\d)$/.test(b.id)&&!b.closest('#cards'))sound('tap')});
 new MutationObserver(()=>{if(!$('bless').hidden)sound('cards')}).observe($('bless'),{attributes:true,attributeFilter:['hidden']});

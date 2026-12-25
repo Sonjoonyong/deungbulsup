@@ -21,4 +21,17 @@ require('./page')(async p=>{let bad=0;const w=ms=>p.waitForTimeout(ms);
   await see('오늘 가장 좋은 기록',['dayfresh'],()=>{save.day.d=0;R.d=5;goRoom('camp',1)},4000);
   await see('기록을 못 넘으면 조용함',[],()=>{$('end').hidden=true;goRoom('day');save.day.s=1e6;R.d=3;setTimeout(()=>goRoom('camp',1),500)},4500,L=>!L.some(q=>q[0]==='dayfresh'));
   await see('큰 나무로 떠남',['leave'],()=>{$('end').hidden=true;me.x=TX;me.y=ground(TX)},4000,L=>!L.some(q=>/^day/.test(q[0])));
+  /* 마지막 보스: 예고는 모두 위험한 순간에 끝나야 해요 */
+  await p.evaluate(()=>{window.__hp=setInterval(()=>{me.hp=maxHp(me);me.down=0;me.inv=now()+1},50)});
+  const last=k=>`(()=>{R.seed=1;while((()=>{R.d=12;return bossOf(12)})()!=='${k}')R.seed++;R.d=11;goRoom('boss');R.t=0})()`,act=a=>`(()=>{const q=lastBosses()[0];q.stun=0;q.next=now()+30;q.act=null;mobDo(q,'${a}',me.x,me.y,3);q.next=now()+30})()`,gap=(L,a,b)=>{const x=L.filter(q=>q[0]===a).map(q=>q[1]),y=L.filter(q=>q[0]===b).map(q=>q[1]);return x.map(t=>Math.min(...y.map(u=>u-t).filter(d=>d>.05)))},near=(A,n,v)=>A.length>=n&&A.every(d=>Math.abs(d-v)<.15);
+  await p.evaluate(last('stag'));await w(2600);
+  await see('불 삼키기: 빨아들이다가 터짐',['inhale','nova'],act('gulp'),3000,L=>near(gap(L,'inhale','nova'),1,2.3));
+  await see('세 번 달리기: 돌아설 때마다 먼저 알림',['jump','turnhoof','hooves'],act('gallop'),4300,L=>near(gap(L,'turnhoof','hooves'),2,.4));
+  await see('단계가 바뀌고 발밑에 불씨',['surge','brand'],()=>{const q=lastBosses()[0];q.next=now()+30;q.act=null;q.mine=Math.round(q.max*.5);brandAt=0;setTimeout(()=>{brandAt=now()+.3},400)},2200);
+  await p.evaluate(last('owl'));await w(2600);
+  await see('깃털 장막: 물결마다 예고',['move','beam'],act('curtain'),4300,L=>L.filter(q=>q[0]==='move').length===3&&near(gap(L,'move','beam'),3,1.17));
+  await see('걸어가는 달빛: 떨어질 깃털',['gather','feather','beam'],act('moonwalk'),6600,L=>near(gap(L,'feather','beam'),4,.8));
+  await see('다시 켜기',['relit'],()=>enterRoom([R.ep+1,R.seed,R.d,R.k,1,0,R.t,1],true),900);
+  await see('다음 방으로 갈 때는 안 울림',[],()=>{R.d=4;goRoom('hunt')},900,L=>!L.some(q=>q[0]==='relit'));
+  await see('구르기',['tumble','perfect'],()=>{sound('tumble');sound('perfect')},500);
   console.log(bad?bad+'개 실패':'모두 통과')});
