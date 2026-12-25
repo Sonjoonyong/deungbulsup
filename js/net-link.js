@@ -11,6 +11,8 @@ async function viaClaude(){ // 길 1: Claude 링크. 서버 없음
 }
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
 let tries=0;
+/* 방장이 친구들에게 전할 소식. r이 있으면 온 소식 전체라서 옛것을 새것으로 갈아요. 덧붙이기만 하면 사라진 표시(aw=아직 안 들어옴)가 남아서, 이어하기로 돌아온 친구가 방장 말고는 아무에게도 안 보여요 */
+const passOn=(w,p)=>p.r===undefined||!w?{...w,e:undefined,...p}:{en:w.en,rk:w.rk,cr:w.cr,...p};
 async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장이고, 방장이 나가면 남은 사람이 방장을 이어받아요
   NET.kind='code';NET.code=code;NET.put=()=>{};NET.drop=null;if(!NET.msg)NET.msg=`방 코드 ${code} · 연결 중`;
   try{await lib()}catch{NET.msg='인터넷 연결이 없어 혼자 플레이 중';return}
@@ -23,7 +25,7 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
     host.on('connection',c=>{if(c.metadata?.nv){newer(c.metadata.nv);return} // 새 버전이 알려 주러 왔어요. 자리는 안 차지해요
       if(conns.size>=5){c.on('open',()=>c.close());return}
       c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(d?.p){seen.set(c.peer,performance.now());const u=d.p.u;if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요
-        if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
+        if(hear(d.p)||last.has(c.peer))last.set(c.peer,passOn(last.get(c.peer),d.p));lastStr='';if(document.hidden)NET.put()}});
       const bye=()=>{const u=last.get(c.peer)?.u;conns.delete(c.peer);last.delete(c.peer);if(u)gone(u,'p2p')};c.on('close',bye);c.on('error',bye)});
     const sent=new Map();let lastWho=0;
     NET.put=()=>{if(!conns.size)return;const T=performance.now();for(const[id,q]of[...last])if(T-(seen.get(id)??T)>9000){conns.get(id)?.close();conns.delete(id);last.delete(id);seen.delete(id)} // 소식이 끊긴 친구를 다른 친구들에게 계속 전하지 않아요

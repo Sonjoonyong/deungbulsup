@@ -13,6 +13,7 @@
 - `node grow.js [폴더]`: 지역마다 자라는 모습이 맞는지, 보스를 이긴 뒤 함께 바뀌는지. 폴더를 적으면 여섯 직업의 여덟 단계를 한 장에 그려요.
 - `node long.js guard,stone,hunter,shade,herb,bard 1 .8`: 진짜 `net-link.js`로 이어진 채(PeerJS와 MQTT만 흉내) 한 판을 끝까지. `CHAOS=1`이면 아무나 나가고, 끊기고, 멈추고, 다시 들어오고, `PARTY=1`이면 가끔 모두 껐다가 며칠 뒤 이어 해요. 방, 막, 적, 길잡이가 서로 같은지, 방이 끝나는지 봐요. `FROM=17 TO=24`처럼 지역마다 나눠서 한꺼번에 돌리면 빨라요.
 - `node split.js`: 한 사람만 끊긴 사이 서로 다르게 흘러간 판이 다시 하나가 되는지. 10초쯤.
+- `node reload.js 4 1`: 여섯 명이 한꺼번에 새로고침한 뒤 서로 다 보이고 살릴 수 있는지(뒤 숫자는 직접 연결이 막힌 사람 수). `OLD=폴더 OLDN=0,1`이면 그 사람들은 옛 화면. 30초쯤.
 - `stage.js`: 위의 둘이 쓰는 무대예요. `const w=require('./stage')({art:1,w:1280,h:720});w.join({r:'hunter'});w.run("goRoom('hunt')");w.go(4);w.shot('/tmp/a.png')`처럼 쓰면 게임 화면을 그림 파일로 볼 수 있어요. 켤 때 `node --expose-gc --max-old-space-size=2000`을 붙이고, 글꼴만 실제와 달라요. `w.run('게임 안의 코드')`로 무엇이든 볼 수 있어요. 소리와 실제 연결은 확인하지 못해요.
 
 - `paths.js [이름]`: 큰 축복 36가지와 합친 축복 15가지가 셋의 화면에서 맞게 일어나는지. 이름은 pick fire ice bolt rock leaf dark melt mix, 하나에 10초쯤이에요. 세기는 `fast.js`에 `PATHWAY=fire+ice`, `MELT=0`, `WHO=1`을 붙여 재요.
