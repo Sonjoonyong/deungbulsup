@@ -31,6 +31,10 @@ for(const[z,ks]of[[1,['moss','thorn','shroom']],[3,['bat','guardian','wolf']]])f
 for(const[k,d]of[['rest',3],['spring',2],['trade',6],['guard',6],['glow',2],['twin',10]])add(`room-${k}`,({k,d})=>{__room(d,k);mobs.length=0;if(k==='twin')R.lit=R.lit.map((v,i)=>i?.6:1);__put(W/2-90);__run(1.2)},{k,d});
 add('room-twin1',()=>{__room(10,'twin');mobs.length=0;R.lit=R.lit.map((v,i)=>i?.5:1);__put(twinX()[0]+90);__run(.5)});
 add('room-guard-low',()=>{__room(2,'guard');mobs.length=0;R.lamp=R.lampMax*.25;__put(W/2-120);__run(.6)});
+/* 야영지 이곳저곳과 문 열 가지 */
+for(const at of[500,1200,2300,3000])add(`camp-${at}`,({at})=>{S.others.clear();tale&&stopTale();if(!camp()){mobs.length=0;enterRoom([R.ep+1,0,0,'camp',1,0,0],true)}__put(Math.min(at,W-120));__run(1)},{at});
+for(const at of[1330,2100,2960])add(`home-${at}`,({at})=>{S.others.clear();tale&&stopTale();if(!camp()){mobs.length=0;enterRoom([R.ep+1,0,0,'camp',1,0,0],true)}for(const k in LORE)save.n['b_'+k]=1;__put(at);__run(1)},{at});
+for(const[z,ks]of[[1,['hunt','wave','guard','twin','glow']],[5,['elite','trade','spring','rest','boss']],[9,['walk','nest','hunt','elite','boss']]])add(`gate-${z}`,({z,ks})=>{__room(z,'hunt');mobs.length=0;R.clear=1;R.clearAt=now();R.gates=ks.map((k,i)=>({k,x:W/2-330+i*165}));__put(W/2);__run(1)},{z,ks});
 /* 여섯이 붐빌 때 */
 for(const d of[4,8,12])for(const t of[.45,1])add(`crowd${d}-${t}`,({d,t})=>{__room(d,'boss');mobs.length=0;me.r='shade';__put(W/2-60);__pals();const k=bossOf(d),b=__mob(k,W/2+120);b.max=9e4;const K=POOL[zoneOf(d)];for(let i=0;i<5;i++)__mob(K[i%3][0],W/2-260+i*130);__run(.2);mobDo(b,MOBS[k].acts[0],me.x,me.y,1);for(const q of mobs)if(q!==b)mobDo(q,MOBS[q.k].acts[0],me.x,me.y,1);for(const o of S.others.values())perform(o,1+(o.c%2),o.x,o.y,o.f,false,'0*0');cast(me,2);__run(t)},{d,t});
 const setup=()=>{let T=performance.now();performance.now=()=>T;window.requestAnimationFrame=()=>0;window.__solo=1;let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};
