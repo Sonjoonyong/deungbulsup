@@ -7,7 +7,7 @@ const TIPS=[
   {k:'go',at:()=>camp(),s:'준비됐으면 큰 나무 앞에 서요. 모두 모이면 출발해요',ok:()=>!camp()},
   {k:'red',at:()=>!camp()&&!R.clear&&alive().length>0,s:'붉은 표시가 보이면 뛰거나 비켜서 피해요',d:7},
   {k:'roll',at:()=>!camp()&&!R.clear&&alive().some(q=>q.act&&Math.abs(q.x-me.x)<420),s:touch?'구르기 버튼으로 공격이 닿는 순간에 구르면 보상이 있어요':'공격이 닿는 순간에 Shift로 구르면 보상이 있어요',ok:()=>(tally.rolls|0)>0},
-  {k:'relit',at:()=>!camp()&&!R.clear&&R.d>1&&relits()>0,s:'모두 쓰러져도 다시 켜기가 남아 있으면 그 방을 다시 해요',d:7},
+  {k:'relit',at:()=>!camp()&&!R.clear&&R.d>1&&relits()>0,s:'모두 쓰러지면 마지막 체크포인트에서 다시 해요',d:7},
   {k:'pick',at:()=>!camp()&&!!R.clear&&me.picks>0&&!formDue(),s:'축복은 이번 판 동안 이어지고 3단계까지 세져요',ok:()=>me.picks<=0},
   {k:'link',at:()=>!camp()&&!R.clear&&R.d>1&&R.k!=='boss'&&linkReady()&&[1,2].some(i=>me.cd[i]<=now()),s:'버튼이 빛날 때 액티브를 쓰면 친구의 기술과 이어져 터져요',ok:()=>tally.links>tip.n,d:6},
   {k:'grit',at:()=>alive().some(q=>MOBS[q.k].boss&&q.grit>20),s:'보스가 공격을 준비할 때 기절을 걸면 노란 틈이 두 배로 벌어져요',d:6},

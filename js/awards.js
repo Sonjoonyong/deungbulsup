@@ -2,8 +2,8 @@
    한 판 동안 저마다 자기 일을 세고(셈은 tally에), 판이 끝나면 그 숫자를 서로 알려요.
    한 명(진행자)이 상을 정해 모두에게 알려서, 누구 화면에서든 같은 사람이 같은 차례로 같은 상을 받아요.
    끝까지 깨면 하나씩 발표하고 다 같이 서요. 못 깨면 다 같이 서는 마지막 장면만 짧게 보고, 상은 결과 화면에도 남아요.
-   건너뛰기는 과반수가 눌러야 넘어가요.
-   다른 파일에서 셀 것이 생기면 awardAdd('이름') 한 줄이면 돼요. 퀴즈는 맞히면 awardAdd('aQuiz'), 틀리면 awardAdd('aMiss') */
+   스킵은 이야기 장면(scene.js)과 같아요. 과반수가 눌러야 넘어가고, 혼자면 바로 넘어가요.
+   셀 것을 더하려면 TOLD에 이름을 넣고 awardAdd('이름')을 불러요 */
 
 /* ----- 세는 것 -----
    run0에 있는 이름이라 새 판에서 비워지고, 저장과 이어하기에도 저절로 따라가요(keep.js). 모두 정수예요 */
@@ -60,8 +60,8 @@ function pickAwards(P,seed=1){
   let M=new Map([[0,[0,[]]]]);for(const k of K){const N=new Map(M);for(const[m,[s,L]]of M)for(let i=0;i<n;i++)if(!(m>>i&1)&&S[k][i]){const z=m|1<<i,t=s+S[k][i];if(!(N.get(z)?.[0]>=t))N.set(z,[t,[...L,[i,k]]])}M=N}
   const bits=m=>m.toString(2).split('1').length-1,best=[...M].sort((a,b)=>bits(b[0])-bits(a[0])||b[1][0]-a[1][0])[0][1][1],out=[...best],of=i=>out.filter(q=>q[0]===i).length,used=k=>out.some(q=>q[1]===k),topOf=k=>S[k].map((s,i)=>[val(k,i),-of(i),s,i]).filter(q=>q[2]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
   for(let i=0;i<n;i++)if(!of(i))out.push([i,'pal']);
-  /* 구조대장, 퀴즈왕, 땅바닥 단골은 꼭 뽑아요. 한 사람이 둘을 넘게 받지 않게, 넘치면 2등에게 양보해요. 받을 만한 사람이 한 명뿐일 때만 셋 */
-  const give=new Set();for(const k of K.filter(k=>AWARDS[k].head).sort((a,b)=>AWARDS[b].head-AWARDS[a].head)){if(used(k))continue;const L=topOf(k);if(!L.length)continue;const a=L.find(q=>of(q[3])<2)||L[0];out.push([a[3],k]);if(a[0]<L[0][0])give.add(k)}
+  /* 구조대장, 퀴즈왕, 땅바닥 단골은 꼭 뽑아요. 한 사람이 둘을 넘게 받지 않게, 넘치면 2등에게 양보해요. 양보할 수 없는 땅바닥 단골부터 봐요. 받을 만한 사람이 한 명뿐일 때만 셋 */
+  const give=new Set();for(const k of K.filter(k=>AWARDS[k].head).sort((a,b)=>AWARDS[a].head-AWARDS[b].head)){if(used(k))continue;const L=topOf(k);if(!L.length)continue;const a=L.find(q=>of(q[3])<2)||L[0];out.push([a[3],k]);if(a[0]<L[0][0])give.add(k)}
   /* 사람이 적으면 몇 개 더. 다 그 상의 1등만 */
   const want=n===1?3:n===2?4:6;while(out.length<want){const L=K.filter(k=>!used(k)).flatMap(k=>S[k].map((s,i)=>[s,i,k])).filter(q=>q[0]>=(n>1?8:.1)&&of(q[1])<(n===1?3:2)).sort((a,b)=>of(a[1])-of(b[1])||b[0]-a[0]);if(!L.length)break;out.push([L[0][1],L[0][2]])}
   const rank=(i,k)=>{if(n<2||AWARDS[k].at||k==='pal')return 0;if(give.has(k))return 3;const V=P.map((_,j)=>val(k,j)),v=V[i],up=V.filter(z=>z>v).length;return up?2:V.filter(z=>z===v).length>1?4:1};
@@ -71,7 +71,7 @@ function pickAwards(P,seed=1){
 /* ----- 한 판 동안 세기 ----- */
 const tallied={ep:-1};
 function countTick(dt){
-  const t=now(),T=performance.now(),e=tallied;if(e.ep!==R.ep)Object.assign(e,{ep:R.ep,at:t,hp:me.hp,dmg:tally.dmg,g:me.g,dj:me.dj|0,say:S.say?.[1]||0,cs:S.csN,low:0,down:new Map,came:0});
+  const t=now(),T=performance.now(),e=tallied;if(e.ep!==R.ep)Object.assign(e,{ep:R.ep,at:t,hp:me.hp,dmg:tally.dmg,g:me.g,dj:me.dj|0,say:S.say?.[1]||0,cs:S.csN,low:0,down:new Map,came:0,quiz:''});
   const P=[...S.others.values()].filter(o=>o.r&&!o.away&&o.ep===R.ep&&T-o.at<2500),calmNow=calmRoom(),fighting=!R.clear&&!calmNow&&alive().length>0;
   /* 말하기와 기술. 노래꾼과 약초꾼은 돌보는 기술, 탱커는 지키는 기술로 세요 */
   const said=S.say?.[1]||0;if(said>e.say)awardAdd('aTalk',said-e.say);e.say=said;
@@ -82,7 +82,9 @@ function countTick(dt){
   if(me.hp<e.hp-.5)awardAdd('aHurt',e.hp-me.hp);e.hp=me.hp;const h=me.hp/maxHp(me);if(me.down)e.low=0;else if(h<.15&&!R.clear)e.low=1;else if(e.low&&h>.5){e.low=0;if(!R.clear)awardAdd('aClose')}
   /* 내 곁에서 일어난 친구. 스스로 일어난 선물(spare)과 방을 깨서 다 함께 일어난 것은 빼요 */
   for(const o of[...P,...(bot?[bot]:[])]){const was=e.down.get(o.u);if(was&&!o.down&&!was.spare&&!R.clear&&!me.down&&Math.hypot(o.x-me.x,o.y-me.y)<140)awardAdd('aHelp');e.down.set(o.u,o.down?{spare:!!o.spare}:null)}
-  if(me.down||calmNow)return;
+  /* 퀴즈: 시간이 끝날 때 서 있던 자리가 정답인지. 과반수와 상관없이 내 답만 봐요 */
+  if(quiz.ep===R.ep&&quiz.ph!==e.quiz){if(quiz.ph==='show'&&e.quiz==='ask'&&me.ans>=0)awardAdd(me.ans===quizAt(R.d,quiz.j).a?'aQuiz':'aMiss');e.quiz=quiz.ph}
+  if(me.down||calmNow||sceneOn())return;
   const v=Math.abs(me.vx);if(v>40)awardAdd('aWalk',v*dt/42);
   if(e.g&&!me.g&&me.vy<-300&&me.hop||(me.dj|0)>e.dj)awardAdd('aJump');e.g=me.g;e.dj=me.dj|0;
   if(fighting&&t-R.at>4){if(v<8&&me.g&&!(me.an&&t-me.an.t0<1.2))awardAdd('aIdle',dt);
@@ -95,7 +97,7 @@ function countTick(dt){
 /* ----- 함께 보기 -----
    S.az로 알려요: [어느 판, 내 숫자들, 볼 준비가 됐는지, 건너뛰기, 몇 번째 장면, 정해진 상]. 큰 나무에 있는 동안만 보내요 */
 SLOW.push('az');
-const SHOWN={open:3.2,one:6.2,all:11,short:9},OVER=99;
+const GALA_T={open:3.2,one:6.2,all:11,short:9},OVER=99;
 let gala=null;
 const galaVec=()=>[...TOLD.map(k=>Math.round(tally[k]||0)),tally.late?1:0],vecOf=v=>({...Object.fromEntries(TOLD.map((k,i)=>[k,num(v[i],0,1e8)|0])),late:v[TOLD.length]?1:0});
 /* 받은 상 목록은 믿지 않고 하나씩 확인해요 */
@@ -115,7 +117,7 @@ function galaTick(){
   const P=galaPals(),lead=P.map(o=>[o.ld,o.u]).concat([[readyLead()?2:1,uid]]).sort((a,b)=>b[0]-a[0]||(a[1]<b[1]?-1:1))[0][1]===uid;
   /* 정해진 상을 들으면 따라가요. 둘이 따로 정했으면 이름표가 앞선 쪽으로 */
   for(const o of P){const z=o.raw.az;if(z[5]&&(!q.res||z[5][0]<q.res.by)){const c=cleanRes(z[5]);if(c)galaTake(c,z[5])}if(q.res&&z[5]?.[0]===q.res.by&&Number.isFinite(z[4])&&z[4]>q.step)galaStep(Math.min(z[4],OVER))}
-  const n=P.length+1,votes=P.filter(o=>o.raw.az[3]).length+(q.skip?1:0),need=(n>>1)+1;q.votes=[votes,need,n];
+  const n=P.length+1,votes=P.filter(o=>o.raw.az[3]).length+(q.skip?1:0),need=halfUp(n);q.votes=[votes,need,n];
   if(!q.res&&lead){
     /* 아직 숫자가 안 온 친구를 조금 기다리고, 이야기를 보는 친구도 기다려요. 과반수가 다 봤으면 8초만 더 */
     const here=[...S.others.values()].filter(o=>o.r&&!o.away&&performance.now()-o.at<3000),late=here.some(o=>!P.includes(o)),ok=P.filter(o=>o.raw.az[2]).length+(q.ready?1:0);if(ok>=need)q.half??=t;
@@ -128,7 +130,7 @@ function galaTick(){
   else if(!q.res&&q.ready&&votes>=need&&!q.over)galaEnd();
   if(!q.res&&q.ready&&!q.over&&t-q.at>60)galaEnd();
   galaTell();if(q.on)galaWords()}
-const galaLast=()=>gala.res.L.length+1,galaDur=()=>gala.step===0?SHOWN.open:gala.step===galaLast()?gala.end===2?SHOWN.all:SHOWN.short:SHOWN.one;
+const galaLast=()=>gala.res.L.length+1,galaDur=()=>gala.step===0?GALA_T.open:gala.step===galaLast()?gala.end===2?GALA_T.all:GALA_T.short:GALA_T.one;
 function galaTake(c,raw){if(!c)return;gala.res=c;gala.sent=raw;galaList()}
 function galaStep(i){
   const q=gala;q.step=i;q.t0=now();me.acted=1;if(i>=OVER){if(q.ready||q.show){q.ready||=now();galaEnd()}return}
@@ -150,7 +152,7 @@ const GALA_OPEN=1.7; // 이름을 밝히는 때
   $('galaX').onclick=()=>{galaSkip();$('galaX').blur()};
   addEventListener('keydown',x=>{if(!gala?.on||tale||x.ctrlKey||x.metaKey||/^F\d/.test(x.code)||x.code==='Tab')return;x.preventDefault();x.stopImmediatePropagation();if(!x.repeat&&['Escape','Enter'].includes(x.code))galaSkip()},true)}
 function galaWords(){
-  const q=gala,t=now()-q.t0,[v,need,n]=q.votes||[0,1,1],x=q.skip?n>1?`건너뛰기 ${v}/${need} · 기다리는 중`:'건너뛰기':v?`건너뛰기 ${v}/${need}`:'건너뛰기';if($('galaX').textContent!==x)$('galaX').textContent=x;
+  const q=gala,t=now()-q.t0,[v,need,n]=q.votes||[0,1,1],x=n<2?'건너뛰기':`스킵 ${v}/${need}`;if($('galaX').textContent!==x)$('galaX').textContent=x;$('galaX').classList.toggle('did',!!q.skip&&n>1);
   const last=q.res&&q.step===galaLast(),A=q.res&&q.step>0&&!last?q.res.L[q.step-1]:null,open=!!A&&t>GALA_OPEN+.25,key=[q.step,open,!!q.res].join();if(q.said===key)return;q.said=key;
   const[a,b]=$('galaT').children,[c,d,e]=$('galaW').children,box=$('galaL'),put=(s,s2)=>{a.textContent=s;b.textContent=s2},low=(s1,s2,s3,col)=>{c.textContent=s1;c.style.color=col||'';d.textContent=s2;e.textContent=s3};
   $('gala').classList.toggle('all',!!last);box.replaceChildren();

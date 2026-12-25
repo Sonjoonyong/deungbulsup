@@ -5,7 +5,7 @@ const stage=require('./stage'),dir=process.argv[2],ROLES=['guard','stone','hunte
 let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,v?'':x)};
 /* 이어진 여러 화면 */
 function crew(n,o={}){let now=5000;const Q=[],W=[...Array(n)].map((_,i)=>{const w=stage({...(o.art&&!i?{art:1,w:o.w||1280,h:o.h||720,touch:o.touch}:{}),random:Math.random});w.join({r:ROLES[i%6],name:NAMES[i%6],c:i%6});
-    w.run('save.n.t_pro=1;save.n.t_end=1;save.n.run=1');w.run(i||!o.art?'draw=drawTitle=drawGala=drawTale=()=>{}':'{const f=drawGala;drawGala=t=>{if(window.__see)f(t)}}');w.F=w.run(`(({i,send})=>{NET.kind='code';NET.code='abcde';NET.put=()=>send(i,JSON.stringify(mine(true)));return{hear:s=>hear(JSON.parse(s))}})`)({i,send:(i,s)=>Q.push([now+40,i,s])});return w});
+    w.run("save.n.t_pro=1;for(const k of SHOWN())save.n['t_'+k]=1;save.n.run=1");w.run(i||!o.art?'draw=drawTitle=drawGala=drawTale=()=>{}':'{const f=drawGala;drawGala=t=>{if(window.__see)f(t)}}');w.F=w.run(`(({i,send})=>{NET.kind='code';NET.code='abcde';NET.put=()=>send(i,JSON.stringify(mine(true)));return{hear:s=>hear(JSON.parse(s))}})`)({i,send:(i,s)=>Q.push([now+40,i,s])});return w});
   const C={W,cut:new Set,all:s=>W.filter(w=>!C.cut.has(w)).map(w=>w.run(s)),go(s,until){for(let k=0;k<s*40;k++){now+=25;while(Q.length&&Q[0][0]<=now){const[,i,s]=Q.shift();if(!C.cut.has(W[i]))W.forEach((w,j)=>j!==i&&!C.cut.has(w)&&w.F.hear(s))}for(const w of W)if(!C.cut.has(w))w.step(25);if(until?.())return true}return false},
     /* 한 판을 시작해서 d번째 방까지 간 것으로 */
     start(d=9){C.go(4);const l=W.find(w=>w.run('leads()'));l.run(`enterRoom([R.ep+1,4242,${d},'hunt',${n},0,0],true)`);C.go(1.5);W.forEach(w=>w.run('for(const q of mobs)q.dead=q.gone=1;me.inv=1e9'))},
@@ -49,7 +49,9 @@ if(dir){
 {const C=crew(4);C.start();C.set(SIX);C.end(2);C.go(8,()=>C.all('gala?.step>=1').every(Boolean));const by=C.W[0].run('gala.res.by'),w=C.W.find(w=>w.run('uid')===by),b=res(C)[0];C.cut.add(w);const t=C.W.find(q=>q!==w).T;
   ok('진행자가 나가도 끝까지',C.go(90,()=>C.all("gala.over").every(Boolean)));ok('상은 그대로',same(res(C))&&res(C)[0]===b);console.log('      남은 시간',((C.W.find(q=>q!==w).T-t)/1000).toFixed(0)+'초');ok('끝나면 결과 화면',C.all("!$('end').hidden").every(Boolean));ok('오류 없음',!C.errs().length,C.errs()[0])}
 /* 이야기를 늦게 보는 친구 */
-{const C=crew(3);C.start();C.W[2].run('save.n.t_end=0');C.set(SIX);C.end(2);C.go(3);ok('이야기 보는 친구를 기다림',C.W[0].run('gala.on&&!gala.res&&!$("gala").hidden')&&C.W[2].run('!!tale'));ok('오래 걸리면 함께 시작',C.go(15,()=>C.all('gala.step>=0&&gala.on&&!tale').every(Boolean)),C.all('[gala.step,gala.on,!!tale].join()').join(' '));ok('같은 상',same(res(C)))}
+{const C=crew(3);C.start();C.W[2].run('save.n.t_end=0');C.set(SIX);C.end(2);C.go(3);ok('처음 깬 친구가 있으면 마지막 이야기부터 함께',C.all('!!tale&&gala&&!gala.on&&!gala.res').every(Boolean),C.all('[!!tale,gala?.on].join()').join(' '));ok('이야기가 끝나면 시상식',C.go(40,()=>C.all('gala.step>=0&&gala.on&&!tale').every(Boolean)),C.all('[gala.step,gala.on,!!tale].join()').join(' '));ok('같은 상',same(res(C)));ok('오류 없음',!C.errs().length,C.errs()[0])}
+/* 한 명만 늦게 준비될 때 */
+{const C=crew(3);C.start();C.set(SIX);const w=C.W[2];w.run('{awardNight=(g=>(...a)=>{g(...a);endThen=()=>{}})(awardNight)}');C.end(2);C.go(4);ok('늦는 친구를 잠깐 기다림',C.W[0].run('gala.on&&!gala.res'));ok('8초 뒤에는 함께 시작',C.go(12,()=>C.all('gala.step>=0&&gala.on').every(Boolean)),C.all('[gala.step,gala.on].join()').join(' '));ok('같은 상',same(res(C)))}
 /* 못 깼을 때, 일찍 끝났을 때, 혼자일 때 */
 {const C=crew(4);C.start(20);C.set(SIX);C.end(1);ok('못 깨면 마지막 장면만',C.go(6,()=>C.all('gala?.res&&gala.on&&gala.step===galaLast()').every(Boolean)));const t=C.W[0].T;C.go(20,()=>C.all('gala.over').every(Boolean));ok('짧게 끝남',C.W[0].T-t<11000&&C.all("!$('end').hidden").every(Boolean));
   const D=crew(3);D.start(3);D.set(SIX);D.end(1);D.go(.5);ok('일찍 끝나면 바로 결과',D.all("!gala.on&&!$('end').hidden").every(Boolean));D.go(4);ok('그래도 상 목록은 나옴',same(res(D))&&D.all("!$('endA').hidden").every(Boolean));
@@ -57,7 +59,8 @@ if(dir){
 /* 세기: 구하기, 말하기, 갈림길. 그리고 적어 둔 판에서 이어지는지 */
 {const C=crew(3);C.start(9);const[a,b,c]=C.W;C.all("me.inv=1e9;me.x=900;me.y=ground(900);mobs.push(Object.assign(spawn('moss',2300,0),{awake:false,next:1e9,stun:1e9}))");C.go(1);
   b.run('me.hp=0;me.down=3;me.acted=1');c.run('me.x=2000');C.go(4,()=>b.run('!me.down'));C.go(.4);ok('곁에 있던 사람만 구한 것으로',a.run('tally.aHelp')===1&&!c.run('tally.aHelp'),[a,b,c].map(w=>w.run('tally.aHelp')).join());
-  a.run('speak(0);speak(1)');a.run('awardAdd("aQuiz");awardAdd("aQuiz")');C.go(.3);ok('말하기와 퀴즈',a.run('tally.aTalk')===2&&a.run('tally.aQuiz')===2);
+  a.run('speak(0);speak(1)');C.go(.3);
+  for(const[j,x]of[[0,'quizAt(R.d,quiz.j).a'],[1,'quizAt(R.d,quiz.j).a'],[2,'(quizAt(R.d,quiz.j).a+1)%4'],[3,'-1']]){a.run(`Object.assign(quiz,{ep:R.ep,j:${j%2},ph:'ask'})`);C.go(.1);a.run(`me.ans=${x};quiz.ph='show'`);C.go(.1)}ok('말하기와 퀴즈',a.run('[tally.aTalk,tally.aQuiz,tally.aMiss].join()')==='2,2,1',a.run('[tally.aTalk,tally.aQuiz,tally.aMiss].join()'));
   C.all("mobs.length=0;R.clear=1;R.clearAt=now();me.picks=0;me.x=400");C.go(.3);b.run('me.x=R.gates[0].x-130');C.go(.3);c.run('me.x=R.gates[0].x-130');C.go(.3);a.run('me.x=R.gates[0].x-130');C.go(.3);ok('갈림길 1등과 꼴찌',b.run('tally.aFast')===1&&a.run('tally.aSlow')===1&&!c.run('tally.aFast+tally.aSlow'),C.all('[tally.aFast,tally.aSlow].join()').join(' '));
   const z=a.run('stash();readRun().tally');ok('적어 두고 이어도 그대로',z.aHelp===1&&z.aQuiz===2&&z.aTalk===2&&Object.values(z).every(v=>typeof v!=='number'||Number.isFinite(v)),JSON.stringify(z));
   const x=a.run("(()=>{const q=readRun();wakeRun(q);return tally.aHelp+'/'+tally.aQuiz+'/'+tally.aSlow})()");ok('되살린 판의 숫자',x==='1/2/1',x);

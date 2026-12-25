@@ -15,6 +15,7 @@
 #galaL span{font:700 clamp(13.500px,2.900vmin,21px)/1.35 var(--serif);color:var(--gold)}
 #galaX{position:absolute;right:calc(16px + var(--sr));top:calc(14px + var(--st));min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:#07090dcc;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 #galaX:is(:hover,:focus-visible){border-color:var(--line2);background:#1a1710e6;color:#fff3d6}
+#galaX.did{color:#ffe2a0;opacity:.8}
 .slim #galaT{padding:44px 12px 0}
 #endA{display:grid;gap:4px;margin:8px 0}#endA h3{margin-bottom:4px}
 #endA div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.100fr) minmax(0,2.200fr);gap:0 10px;align-items:baseline;padding:6px 12px;background:#ffffff08;border-left:2px solid var(--line)}
