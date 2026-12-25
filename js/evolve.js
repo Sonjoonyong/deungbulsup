@@ -76,7 +76,7 @@ const EVO={
   stone:{1:[
     {n:'하늘에서 내려치기',link:'sAfter',root:1,cd:7.2,an:.6,d:'땅 울리기를 공중에서 쓰면 곧장 떨어지며 내려찍어요. 높이 있을수록 넓고 세져서 94까지 피해를 주고 더 오래 기절시켜요. 발판에서 뛰어 보세요.',
       aim:e=>clamp(Math.floor((ground(e.x)-e.y)/55),0,4),
-      go(e,o,x,y,f,p,h,l){if(!h){DO.stone[1](e,o,x,y,f);return}if(o){e.vy=1150;e.g=false;e.on=null;e.hop=0;e.slam=now()+.24}fx.push({k:'comet',e,d:.26,t0:now()});
+      go(e,o,x,y,f,p,h,l){if(!h){DO.stone[1](e,o,x,y,f);return}if(o){e.vy=1150;e.g=false;e.on=null;e.hop=0;e.slam=now()+.24}fx.push({k:'slam3',e,d:.26,t0:now()});
         after(e,.24,()=>{const X=e.x,G0=ground(X),r=205+h*34;if(o){e.y=G0;e.vy=0;e.g=true;e.on=null}fx.push({k:'crack',x:X,y:G0,r,d:.8,t0:now()});ring(X,G0-10,r+20,'#ffd569',.45,10);shakeAt(X,.3+h*.08);strike(o,e,X,G0-30,r,26+17*h,1);stunAll(X,r+10,1.5+.25*h);lure(e,X,r+10);
           if(l)for(const s of[.43,.83])after(e,s,()=>{fx.push({k:'crack',x:e.x,y:ground(e.x),r:220,d:.6,t0:now()});if(o)swing(e,9+7*l,220,220,1)})})}},
     {n:'돌아오는 균열',cd:8,an:.6,d:'균열이 끝까지 갔다가 적을 끌고 돌아오며 30의 피해를 더 줘요. 그 자리를 지키고 서 있으면 돌아온 균열이 발밑에서 터져 46의 피해를 줘요.',
@@ -116,7 +116,7 @@ const EVO={
   2:[
     {n:'끝까지 당긴 화살',link:'hPierce',cd:7.2,an:.5,d:'한 번 누르면 활을 당기고, 다시 누르면 쏴요. 줄어들던 고리가 금빛으로 빛나는 순간(1초 뒤)에 놓으면 135, 어긋나면 50이나 75의 피해를 줘요. 모든 적을 꿰뚫어요.',
       aim(e){const r=used(e,2);if(r){const u=now()-r.t0;return u>.82&&u<1.24?3:u>.5?2:1}again(e,2,1.9);const q=reOpen(e,2);if(q)soon(1.6,()=>{if(reOpen(e,2)===q&&!e.down)cast(e,2)});return e.echo?2:0},
-      go(e,o,x,y,f,p,t){if(!t){fx.push({k:'draw',e,d:1.6,t0:now()});return}for(const s of fx)if(s.k==='draw'&&s.e===e)s.d=.01;const sure=t===3;shoot(e,f,{k:'beam',vx:f*(sure?1700:1350),r:sure?30:18,own:o,n:[0,50,75,135][t]*p,pierce:1,life:.9,big:1,on:d=>{if(sure&&'by'in d)stun(d,.6)}});fx.push({k:'lance',x,y,f,d:sure?.6:.4,t0:now()});if(sure){pop(x,y-176,'딱 맞았어요','#ffd569',1);ring(x,y-38,130,'#ffd569',.4,9);fx.push({k:'nova2',x:x+f*30,y:y-38,r:120,c:'#ffd569',d:.4,t0:now()});shakeAt(x,.35,400)}}},
+      go(e,o,x,y,f,p,t){if(!t){fx.push({k:'draw',e,d:1.6,t0:now()});return}for(const s of fx)if(s.k==='draw'&&s.e===e)s.d=.01;const sure=t===3;shoot(e,f,{k:'beam',vx:f*(sure?1700:1350),r:sure?30:18,own:o,n:[0,50,75,135][t]*p,pierce:1,life:.9,big:1,on:d=>{if(sure&&'by'in d)stun(d,.6)}});fx.push({k:'pierce',x,y,f,d:sure?.6:.4,t0:now()});if(sure){pop(x,y-176,'딱 맞았어요','#ffd569',1);ring(x,y-38,130,'#ffd569',.4,9);fx.push({k:'nova2',x:x+f*30,y:y-38,r:120,c:'#ffd569',d:.4,t0:now()});shakeAt(x,.35,400)}}},
     {n:'이어진 덫',cd:6,an:.4,d:'덫을 셋까지 놓고, 덩굴이 덫끼리 이어져요. 하나가 밟히면 모두 함께 터져 48의 피해를 주고 2초 속박해요. 덫과 덫 사이의 적도 30의 피해를 받고 묶여요.',
       go(e,o,x,y,f,p){const own=()=>fields.filter(q=>q.form==='trap'&&q.e===e&&q.till>now());const L=own();if(L.length>2)L[0].till=0;const Y=e.on?.y??ground(x);
         zone({form:'trap',evo:1,e,x,y:Y,till:now()+20,every:.1,tick:now()+.3,run(q){if(!alive().some(z=>!MOBS[z.k].still&&Math.abs(z.x-x)<36+z.w*.6&&Math.abs(z.y-Y)<90))return;const A=own(),a=Math.min(...A.map(q=>q.x)),b=Math.max(...A.map(q=>q.x)),hit=new Set();
@@ -126,7 +126,7 @@ const EVO={
       aim:e=>FORMS.hunter[1][1].aim(e),
       go(e,o,x,y,f,p,id){FORMS.hunter[1][1].go(e,o,x,y,f,p,id);const q=alive().find(q=>q.id===id);if(!q)return;const till=now()+7*Math.min(1.6,p);
         zone({form:'hunt',e,q,x:q.x,y:q.y,hp:mobHp(q),sum:0,last:mobHp(q),till:till+.3,every:.1,run(z){const h=mobHp(z.q);z.sum+=Math.max(0,z.last-h);z.last=h;if(z.q.dead){const n=liveIn(z.x,z.y,520).sort((a,b)=>mobHp(b)-mobHp(a))[0];if(!n){z.till=0;return}fx.push({k:'bolt',x:z.x,y:z.y-40,X:n.x,Y:n.y-n.h/2,d:.3,t0:now()});z.q=n;z.last=mobHp(n);n.prey=till;mark(n,'사냥감','#ffd569',0)}z.x=z.q.x;z.y=z.q.y;
-          if(now()>till&&!z.done){z.done=1;z.till=0;const n=Math.min(300*p,z.sum*.15);fx.push({k:'nova2',x:z.x,y:z.y-z.q.h/2,r:110+n*.3,c:'#ffd569',d:.6,t0:now()});ring(z.x,z.y-z.q.h/2,140,'#ffd569',.5,9);shakeAt(z.x,.2);if(o&&n>1)harm(z.q,n,'#ffd569')}}})}}],
+          if(now()>till&&!z.done){z.done=1;z.till=0;const n=Math.min(300*p,z.sum*.15);fx.push({k:'nova2',x:z.x,y:z.y-z.q.h/2,r:110+n*.3,c:'#ffd569',d:.6,t0:now()});ring(z.x,z.y-z.q.h/2,140,'#ffd569',.5,9);shakeAt(z.x,.2);if(o&&n>1)harm(z.q,n,'#ffd569')}}});fx.push({k:'hunted',q:fields.at(-1),x:q.x,y:q.y,d:8.4,t0:now()})}}],
   4:[
     {n:'따라오는 별비',an:.8,d:'별비가 4초 동안 내가 바라보는 곳을 따라 쏟아져요. 스물두 발이 17씩 피해를 주고, 마지막에 큰 별이 떨어져 둘레에 110의 피해를 줘요. 움직이며 겨누세요.',
       go(e,o,x,y,f){const at=()=>clamp(e.x+e.f*270,60,W-60);zone({form:'rain',e,x:at(),y:0,till:now()+4.7,every:.001,run(q){q.x+=(at()-q.x)*Math.min(1,flow(q)*3.2);q.y=ground(q.x)}});const z=fields.at(-1);
@@ -134,7 +134,7 @@ const EVO={
         after(e,4.1,()=>{const X=z.x;fx.push({k:'bigstar',x:X,d:.6,t0:now()});soon(.55,()=>{const G0=ground(X);ring(X,G0-20,230,'#ffe2a0',.6,12);fx.push({k:'nova2',x:X,y:G0-40,r:210,c:'#ffce62',d:.7,t0:now()},{k:'crack',x:X,y:G0,r:180,d:.8,t0:now()});shakeAt(X,.55);ultHit(o,e,X,G0-40,175,110)})})}},
     {n:'별을 꿰는 화살',an:.9,d:'화면 끝까지 꿰뚫는 큰 화살을 세 번 쏴 70씩 피해를 줘요. 내 앞에 선 아군 한 명마다 20%씩 세져요. 아군 뒤에 서서 쏘세요.',
       go(e,o,x,y,f){for(let i=0;i<3;i++)after(e,.5+i*.38,()=>{const F=e.f,L=fighters().filter(a=>a!==e&&!a.down&&(a.x-e.x)*F>0&&Math.abs(a.x-e.x)<900);shoot(e,F,{k:'beam',vx:F*1900,r:44,own:o,n:0,pierce:1,life:1,big:1,glow:2,seen:new Set(),mv(s){if(o)for(const q of foes())if(!s.hit?.has(q.d)&&Math.abs(q.x-s.x)<q.w+50&&s.y>q.y-q.h-50&&s.y<q.y+50){(s.hit??=new Set()).add(q.d);wound(q,70*(1+.2*L.length),e,1,1,e.x)}s.seen={has:()=>true,add(){}}}});
-          fx.push({k:'lance',x:e.x,y:e.y,f:F,d:.7,t0:now(),big:1});for(const a of L)ring(a.x,a.y-36,70,'#ffe2a0',.4,6);if(e===me)quake=Math.max(quake,.3)})}}]},
+          fx.push({k:'pierce',x:e.x,y:e.y,f:F,d:.7,t0:now(),big:1});for(const a of L)ring(a.x,a.y-36,70,'#ffe2a0',.4,6);if(e===me)quake=Math.max(quake,.3)})}}]},
 
   shade:{1:[
     {n:'틈을 베는 걸음',link:'aChain',cd:4,an:.26,d:'돌진하며 26의 피해를 줘요. 공격을 준비하는 적을 베고 지나가면 피해가 3배가 되고, 바로 다시 쓸 수 있어요. 붉은 예고를 보고 뛰어드세요.',

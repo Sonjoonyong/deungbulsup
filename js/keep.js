@@ -22,8 +22,9 @@ function cleanRun(q,mates=true){
   const seed=nat(q.seed),F=fitRun(q),bl=pack1(q.bl,k=>Object.hasOwn(BLESS,k),9),known=(L,T)=>Array.isArray(L)&&L.length&&L.every(k=>Object.hasOwn(T,k))?L.slice(0,3):null;for(const k in bl)if(!(bl[k]=Math.min(bl[k],BLESS[k].m)))delete bl[k];
   const lost=q.v>=2?Object.entries(obj(q.bl)).reduce((a,[k,l])=>a+(Object.hasOwn(BLESS,k)?0:nat(l,9)),0):0; // 새 버전에서 없어진 축복은 다시 고를 수 있게 돌려줘요
   const T=obj(q.tally),tal={...run0};for(const k of[...Object.keys(run0),'links','got'])if(Number.isFinite(T[k]))tal[k]=T[k];tal.late=!!T.late;tal.kept=1;
-  const x=obj(q.x),z={v:RUNV,len:lastOf(seed),over:F.over,code:/^[a-z0-9]{1,5}$/.test(q.code)?q.code:'',u:/^u[a-z0-9]{1,9}$/.test(q.u)?q.u:'',pid:/^p[a-z0-9]{4,12}$/.test(q.pid)?q.pid:'',name:String(q.name||'').slice(0,10),c:nat(q.c,5),ep:Math.max(1,nat(q.ep,1e6)),seed,d:F.d,k:F.k,n:Math.max(1,nat(q.n,8)),t:nat(q.t,TIERS),fl:Math.min(9,F.fl),clear:F.clear,r:q.r,
+  const x=obj(q.x),z={v:RUNV,len:lastOf(seed),over:F.over,code:/^[a-z0-9]{1,5}$/.test(q.code)?q.code:'',u:/^u[a-z0-9]{1,9}$/.test(q.u)?q.u:'',pid:/^p[a-z0-9]{4,12}$/.test(q.pid)?q.pid:'',name:String(q.name||'').slice(0,10),c:nat(q.c,5),ep:Math.max(1,nat(q.ep,1e6)),seed,d:F.d,k:F.k,n:Math.max(1,nat(q.n,8)),t:nat(q.t,TIERS),fl:q.v>=2?Math.min(9,F.fl):Math.max(F.fl,relitStart(nat(q.t,TIERS))),bk:nat(q.bk,999),clear:F.clear,r:q.r,
     hp:num(q.hp,1,9999,9999),ult:num(q.ult,0,100),bl,vr:pack1(q.vr,k=>k==='1'||k==='2'||k==='4',5),picks:nat(nat(q.picks)+lost,3+3*lastOf(seed)),offer:known(q.offer,BLESS),deals:known(q.deals,DEALS),cut:num(q.cut,-600,600),fury:num(q.fury,0,5),debt:num(q.debt,-2000,2000),x:Object.fromEntries(Object.keys(RUNKEEP).map(k=>[k,RUNKEEP[k].clean(x[k])])),tally:tal,sec:num(q.sec,0,1e6),at:num(q.at,0,1e14)};
+  if(!tal.top)tal.top=z.d;if(mates){const p=q.cp?cleanRun(q.cp,false):null;z.cp=p&&p.seed===seed&&p.d<=z.d?p:null}
   if(mates)z.crew=(Array.isArray(q.crew)?q.crew:[]).slice(0,8).map(m=>cleanRun(m,false)).filter(m=>m&&m.pid&&m.seed===seed);
   return z}
 const heldOf=k=>{try{return JSON.parse(localStorage[k]||'null')}catch{return null}};
@@ -44,13 +45,13 @@ let atDoor=null,savedAt=-1; // savedAt=마지막으로 잘 적힌 방 번호. �
 function snapRun(){
   if(atDoor?.ep!==R.ep)atDoor={ep:R.ep,hp:me.hp,ult:me.ult||0,tally:{...tally},x:extras(1)};
   const halt=R.k==='halt',q=R.clear?{hp:me.down?1:me.hp,ult:me.ult||0,tally:{...tally},x:extras(1)}:atDoor;
-  return{v:RUNV,len:lastOf(),code:hereCode(),u:uid,pid:me.pid,name:me.name,c:me.c,ep:R.ep,seed:R.seed,d:R.d,k:halt?R.after:R.k,n:R.n,t:R.t,fl:R.fl|0,clear:halt?0:R.clear,r:me.r,hp:q.hp,ult:q.ult,tally:q.tally,bl:me.bl,vr:me.vr,picks:me.picks,offer:me.offer,deals:me.deals,cut:me.cut,fury:me.fury,debt:me.debt,x:{...q.x,...extras(0)},sec:now()-tally.t0,at:Date.now()}}
+  return{v:RUNV,len:lastOf(),code:hereCode(),u:uid,pid:me.pid,name:me.name,c:me.c,ep:R.ep,seed:R.seed,d:R.d,k:halt?R.after:R.k,n:R.n,t:R.t,fl:R.fl|0,bk:R.bk,clear:halt?0:R.clear,r:me.r,hp:q.hp,ult:q.ult,tally:q.tally,bl:me.bl,vr:me.vr,picks:me.picks,offer:me.offer,deals:me.deals,cut:me.cut,fury:me.fury,debt:me.debt,x:{...q.x,...extras(0)},sec:now()-tally.t0,at:Date.now()}}
 function stash(){
   if(!me.in||camp()||frozen||waking||S.ask?.fresh||NET.kind==='test')return; // fresh=하던 사람인지 처음인지 고르는 중
   const z=snapRun();let out=[];
   if(!tally.kept){tally.kept=1;const w=dayOf(R.seed)?readRun():null;if(w&&runKey(w)===runKey(z)&&w.d>z.d)out.push(w)} // 오늘의 숲을 처음부터 다시 떠났으면 앞의 것은 여기서 접어요
   if(stash.key!==runKey(z)){stash.key=runKey(z);out.push(...parkOthers(z))}
-  try{localStorage.dbs_run=JSON.stringify({...z,crew:[...S.crew.values()].filter(m=>m.pid!==me.pid).slice(-8)});savedAt=localStorage.dbs_run?R.ep*2+(R.clear?1:0):-1}catch{savedAt=-1}
+  try{localStorage.dbs_run=JSON.stringify({...z,cp:S.cp,crew:[...S.crew.values()].filter(m=>m.pid!==me.pid).slice(-8)});savedAt=localStorage.dbs_run?R.ep*2+(R.clear?1:0):-1}catch{savedAt=-1}
   tellMe(z);for(const w of out)closeRun(w)}
 const savedNow=()=>savedAt===R.ep*2+(R.clear?1:0);
 setInterval(stash,3000);addEventListener('pagehide',stash);document.addEventListener('visibilitychange',()=>{if(document.hidden)stash()});
@@ -63,18 +64,31 @@ function closeRun(z){
 let settled=0;function settleOld(){for(const z of runsNow())if(z.over){dropRun(runKey(z));settled+=closeRun(z)}}
 const settledSay=()=>{const n=settled;settled=0;if(n)soon(5,()=>toast(`지난 버전에서 끝까지 깬 판의 빛조각 ${n}개를 받았어요`))};
 /* 들은 방이 내가 하던 그 판인지 */
-function myRun(q,own){if(own||R.seed===q[1])return null;const z=savedOf(q[1]);return z&&(!dayOf(z.seed)||q[0]>=z.ep&&(q[3]==='camp'||q[2]>=z.d))?z:null}
+function myRun(q,own){if(own||R.seed===q[1])return null;const z=savedOf(q[1]);return z&&(!dayOf(z.seed)||q[0]>=z.ep&&(q[3]==='camp'||q[2]>=z.d||q[9]>z.bk))?z:null}
+/* 얼마나 온 판인지. 체크포인트로 돌아간 뒤가 돌아가기 전보다 나중이에요 */
+const farOf=(bk,d)=>(bk|0)*1e3+d;
 /* 내 저장이 들은 방보다 더 멀리 갔는지. 그러면 친구들을 내 쪽으로 데려와요. 뒤처진 저장이 먼저 열려도 잃는 것이 없게 */
-const farther=(z,v)=>!dayOf(z.seed)&&v[3]!=='camp'&&(z.d>v[2]||z.d===v[2]&&(z.clear&&v[3]==='halt'||z.ep>v[0]));
+const farther=(z,v)=>!dayOf(z.seed)&&v[3]!=='camp'&&(farOf(z.bk,z.d)>farOf(v[9],v[2])||farOf(z.bk,z.d)===farOf(v[9],v[2])&&(z.clear&&v[3]==='halt'||z.ep>v[0]));
 /* 하던 판의 나로 되돌려요. 방은 enterRoom이 열어요 */
 function wakeRun(z){
-  Object.assign(R,{seed:z.seed,d:z.d,k:z.k,after:'',n:z.n,t:z.t,fl:z.fl,clear:z.clear,paid:z.clear?1:0});tally={...z.tally,t0:now()-z.sec,seed:z.seed};
-  Object.assign(me,{bl:z.bl,vr:z.r===me.r?z.vr:{},vrOf:me.r,picks:z.picks,offer:z.r===me.r?z.offer:null,deals:z.deals,cut:z.cut,fury:z.fury,debt:z.debt,pid:z.pid||newPid(),back:{hp:z.hp,ult:z.ult,d:z.d}});putExtras(z.x);if(z.crew)S.crew=new Map(z.crew.map(m=>[m.pid,m]));S.rk=null;S.ask={mine:z,t:0};me.mh=extraHp();news=[];if(me.in)skillButtons()}
+  Object.assign(R,{seed:z.seed,d:z.d,k:z.k,after:'',n:z.n,t:z.t,fl:z.fl,bk:z.bk,clear:z.clear,paid:z.clear?1:0});tally={...z.tally,t0:now()-z.sec,seed:z.seed};
+  Object.assign(me,{bl:z.bl,vr:z.r===me.r?z.vr:{},vrOf:me.r,picks:z.picks,offer:z.r===me.r?z.offer:null,deals:z.deals,cut:z.cut,fury:z.fury,debt:z.debt,pid:z.pid||newPid(),back:{hp:z.hp,ult:z.ult,d:z.d}});putExtras(z.x);S.cp=z.cp||null;if(z.crew)S.crew=new Map(z.crew.map(m=>[m.pid,m]));S.rk=null;S.ask={mine:z,t:0};me.mh=extraHp();news=[];if(me.in)skillButtons()}
+/* 체크포인트에 들어서면 그때의 나를 적어 둬요 */
+function lightCheck(){
+  if(R.k==='halt'||!isCheck(R.d)||S.cp?.d===R.d||S.ask?.fresh)return;const{cp,crew,...z}=snapRun();S.cp=JSON.parse(JSON.stringify(z));
+  if(R.d>1&&me.in){soon(3.1,()=>{if(R.clear)return;toast('체크포인트를 켰어요. 모두 쓰러지면 여기서 다시 해요');chime(4);chime(5,.7);ring(CHECKX,ground(CHECKX)-30,130,'#ffb45e',.9,8)})}}
+const CHECKX=235;
+/* 모두 쓰러져 돌아왔어요. 축복과 판마다 남는 값은 그때로, 걸린 시간과 싸운 기록은 그대로. 중간에 들어와 그때의 모습이 없으면 지금 모습으로 해요 */
+function backToCheck(shown){
+  const z=S.cp?.d===checkOf(R.d)&&S.cp.seed===R.seed?S.cp:null,t=tally;if(shown)t.relit++;if(!z)return;const c=JSON.parse(JSON.stringify(z)),same=c.r===me.r;
+  tally={...t,rooms:c.tally.rooms,bonus:c.tally.bonus,spare:c.tally.spare,got:0};Object.assign(me,{bl:c.bl,vr:same?c.vr:{},vrOf:me.r,picks:c.picks,offer:same?c.offer:null,deals:null,cut:c.cut,fury:c.fury,debt:c.debt,ult:c.ult});if(me.back)Object.assign(me.back,{hp:9999,ult:c.ult,d:R.d});
+  for(const k in RUNKEEP){const q=RUNKEEP[k],was=q.clean((c.x||{})[k]);q.set(q.back?q.clean(q.back(was,q.get())):was)}
+  me.mh=extraHp();if(bot)bot.mh=me.mh;if(me.in)skillButtons()}
 function wearBack(){const b=me.back;me.back=null;if(!b)return;me.hp=b.d===R.d&&!camp()?clamp(b.hp,1,maxHp(me)):maxHp(me);me.ult=b.ult}
 /* 적어 둔 판을 내가 열어요. 싸우던 방이면 문 앞의 모닥불에서 친구를 기다렸다가 함께 들어가요. 사람 수는 문을 지날 때 다시 세요 */
 function openRun(z,ep=0){
   const alone=![...S.others.values()].some(o=>o.r);ep=Math.max(z.ep,R.ep+1,ep);wakeRun(z);
-  enterRoom(z.clear?[ep,z.seed,z.d,z.k,z.n,0,z.t,z.fl]:[ep,z.seed,z.d,'halt',headN(),0,z.t,z.fl,z.k],true);R.woke=alone?1:0;
+  enterRoom(z.clear?[ep,z.seed,z.d,z.k,z.n,0,z.t,z.fl,'',z.bk]:[ep,z.seed,z.d,'halt',headN(),0,z.t,z.fl,z.k,z.bk],true);R.woke=alone?1:0;
   if(z.clear){R.clear=z.clear;R.clearAt=now();R.paid=1;mobs.length=0;me.x=Math.max(170,W-640);me.y=ground(me.x);cam.x=me.x;stash();askBless()}
   skillButtons()}
 

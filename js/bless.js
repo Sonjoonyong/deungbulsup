@@ -76,6 +76,7 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
   return out}
 function askBless(force){
   const box=$('bless');const due=formDue();$('blessB').hidden=!me.in||me.picks<=0&&!due;$('blessB').textContent=due>9?'기술 진화':due?'기술 변형':`축복 ${me.picks}`;
+  if(relicDue()){$('blessB').hidden=false;$('blessB').textContent='유물 고르기';if(R.clear||force){showRelics();return}}
   const F=me.in&&(R.clear||force||R.d===1)?formDue():0;if(F){showForms(F);return}
   if(me.deals&&me.in&&me.picks<=0){showDeals();return}
   if(me.picks<=0||!me.in||!(R.clear||camp()||R.d===1||force)){box.hidden=true;return}
@@ -99,8 +100,10 @@ const DEALS={
   sip:{n:'맑은 물 마시기',c:'#7fdcff',d:'체력을 40% 회복해요.',i:BLESS.clear.i,go(){HEAL(.4)}}};
 const dealsFor=()=>(R.k==='rest'?['rest','gift','grow']:R.k==='trade'?['sack','brew','chat']:['blood','fury','sip']).filter(k=>!DEALS[k].ok||DEALS[k].ok());
 function showDeals(){$('blessL').textContent='';$('blessN').textContent=R.k==='rest'?'쉼터에서 무엇을 할까요?':R.k==='trade'?'상인에게 무엇을 살까요?':'샘에 무엇을 할까요?';$('cards').replaceChildren(...me.deals.map((k,i)=>{const q=DEALS[k],b=document.createElement('button');b.type='button';b.style.setProperty('--h',q.c);b.innerHTML=`${svg(q.i)}<b>${q.n}</b><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}));$('bless').hidden=false}
-function takeBless(i){if(formDue()){takeForm(i);return}if(me.deals&&me.picks<=0){const k=me.deals[i];if(!k)return;me.deals=null;$('bless').hidden=true;DEALS[k].go();if(bot)bot.mh=me.mh;me.acted=1;sfx(R.k==='trade'?'coin':R.k==='spring'?'sip':'dew');askBless();return}
+function takeBless(i){
+  if(relicDue()){takeRelic(i);return}
+  if(formDue()){takeForm(i);return}if(me.deals&&me.picks<=0){const k=me.deals[i];if(!k)return;me.deals=null;$('bless').hidden=true;DEALS[k].go();if(bot)bot.mh=me.mh;me.acted=1;sfx(R.k==='trade'?'coin':R.k==='spring'?'sip':'dew');askBless();return}
   const k=me.offer?.[i];if(!k)return;const h0=maxHp(me);const had=resoAny(kin(k));me.bl[k]=(me.bl[k]||0)+1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot){bot.mh=me.mh}
   me.picks--;me.offer=null;me.acted=1;if(BLESS[k].two){gain('pair');toast(`${BLESS[k].two.map(z=>BLESS[z].n).join(', ')}의 힘이 합쳐졌어요: ${BLESS[k].n}`);ring(me.x,me.y-36,220,'#ffc270',.8,9)}if(!had&&resoAny(kin(k))){gainMax('reso',Object.keys(RESO).filter(resoAny).length);toast(`${kin(k)} 공명이 켜졌어요. ${RESO[kin(k)]}`);ring(me.x,me.y-36,200,hueOf(BLESS[k]),.8,8);[0,2,4,5].forEach((n,i)=>soon(i*.08,()=>chime(n,.8)))}chime(4);chime(5,.7);burst(me.x,me.y-40,hueOf(BLESS[k]),22);askBless()}
-function clearBless(){me.bl={};me.vr={};me.maxWas=0;if(me.in)skillButtons();me.picks=0;me.offer=null;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));if(bot)bot.mh=me.mh;askBless()}
+function clearBless(){clearRelics();me.bl={};me.vr={};me.maxWas=0;if(me.in)skillButtons();me.picks=0;me.offer=null;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));if(bot)bot.mh=me.mh;askBless()}
 $('blessB').onclick=()=>{$('blessB').blur();askBless($('bless').hidden)};

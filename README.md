@@ -57,6 +57,7 @@
 | 지형과 발판, 이동과 점프 | `js/world.js`, `js/players.js` |
 | 배경, 땅, 캐릭터, 골렘과 이펙트 그림 | `js/art-*.js`, 화면에 그리는 순서는 `js/screen.js` |
 | 멀티: 주고받는 내용 / 연결 방법 | `js/net-state.js` / `js/net-link.js` |
+| 버전 번호, 새로고침 안내 | `js/ver.js` |
 | 조작, 조이스틱, 메뉴 | `js/controls.js` |
 | 인트로와 타이틀, 모험 준비 화면 | `js/opening.js`, `js/start.js` |
 | 소리 켜고 끄기와 믹서 / 효과음 / 음악 | `js/sound.js` / `js/sfx.js` / `js/music.js` |
@@ -76,4 +77,4 @@
 
 ## 새로 올릴 때
 
-`index.html`의 `?v=6` 숫자를 모두 하나 올려 주세요. 그래야 브라우저에 남은 옛 파일과 섞이지 않아요.
+`main`에 합치기 바로 전에 `node tools/ver.js`를 한 번 돌려 주세요. `js/ver.js`의 번호와 `index.html`의 `?v=`가 함께 하나 올라가요. 번호가 같아야 한 방에서 만나고, 브라우저에 남은 옛 파일과도 섞이지 않아요. 여러 갈래를 합쳐서 `?v=`가 어긋났으면 `node tools/ver.js same`으로 맞춰요. `node test/names.js`가 어긋난 곳을 알려 줘요.
