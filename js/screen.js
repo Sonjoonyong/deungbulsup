@@ -5,7 +5,7 @@ let sc=1,vw=0,vh=0,dpr=1,turned=false,cam={x:TX,y:-200};
 function size(){ // 휴대폰을 세로로 들고 있으면 화면을 돌려서 항상 가로로 그려요
   dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight;turned=touch&&me.in&&ih>iw;const w=turned?ih:iw,h=turned?iw:ih,st=$('stage').style;
   st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);document.body.classList.toggle('flat',h<=480);document.body.classList.toggle('squat',h<=330);document.body.classList.toggle('slim',w<660);
-  glade=null;cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:640),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
+  glade=null;cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:690),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
 addEventListener('resize',size);size();
 const bright=.3,ghostly=(e,n)=>(e.inv||0)>n&&e.r==='shade'&&(e.an?.id===1||e.an?.id===4); // 그림자 걸음과 보름달 춤 동안만 비쳐 보여요
 const FAR=.8; // 먼 배경을 모아 그리는 크기(숲 1칸에 몇 점). 휴대폰의 배경 그림이 .7이라 더 커도 선명해지지 않아요
@@ -22,7 +22,7 @@ function drawFar(g,t,K,L,T,low){ // 하늘, 배경 네 겹, 안개, 빛줄기. l
   g.restore()}
 function draw(t,dt){
   const n=now(),Z=SCENE[land.zone];
-  const K=sc*dpr,qk=calm?0:quake,bot0=Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(150,204/sc):150)+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
+  const K=sc*dpr,qk=calm?0:quake,bot0=Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(118,126/sc):150)+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
   /* 먼 배경: 땅에 가려질 아래쪽은 그리지 않고, 선명한 화면에서는 배경 그림의 해상도에 맞춘 작은 캔버스에 모아 그린 뒤 한 번에 펼쳐요 */
   let low=vh;if(L>=0&&L+vw<=chunks.length*CH){low=0;for(let x=L;x<L+vw+24;x+=24)low=Math.max(low,ground(x));low=Math.min(vh,low+14-T)}
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -41,7 +41,7 @@ function draw(t,dt){
   const lights=[];drawGates(n,vis,lights);
   for(const h of herbs){if(!vis(h.x,60))continue;const s=h.s;g.drawImage(herbArts[land.zone],h.x-24*s,h.y+2-38*s,48*s,40*s);lights.push([h.x,h.y-18,95,HERB[land.zone],.7])}
   const mt=Date.now()/1000%100000;
-  for(const m of moths){if(R.k==='glow'||!vis(m.x,120))continue;const q=mothAt(m,mt),w=.35+Math.abs(Math.sin(t*9+m.id))*.65;g.fillStyle='#ffeab0';for(const s of[-1,1]){g.beginPath();g.moveTo(q.x,q.y);g.bezierCurveTo(q.x+s*20*w,q.y-24,q.x+s*28*w,q.y-3,q.x+s*3,q.y+4);g.bezierCurveTo(q.x+s*18*w,q.y+8,q.x+s*12*w,q.y+19,q.x,q.y+5);g.fill()}g.fillStyle='#7a5325';g.beginPath();g.ellipse(q.x,q.y+1,2.2,7,0,0,TAU);g.fill();lights.push([q.x,q.y,110,'#ffd569',.75])}
+  for(const m of moths){if(R.k==='glow'||!vis(m.x,120))continue;const q=mothAt(m,mt),w=(.35+Math.abs(Math.sin(t*9+m.id))*.65);g.save();g.translate(q.x,q.y);g.scale(.62,.62);g.translate(-q.x,-q.y);g.fillStyle='#ffeab0';for(const s of[-1,1]){g.beginPath();g.moveTo(q.x,q.y);g.bezierCurveTo(q.x+s*20*w,q.y-24,q.x+s*28*w,q.y-3,q.x+s*3,q.y+4);g.bezierCurveTo(q.x+s*18*w,q.y+8,q.x+s*12*w,q.y+19,q.x,q.y+5);g.fill()}g.fillStyle='#7a5325';g.beginPath();g.ellipse(q.x,q.y+1,2.2,7,0,0,TAU);g.fill();g.restore();lights.push([q.x,q.y,110,'#ffd569',.75])}
   for(const q of fields){if(q.form&&vis((q.form==='petals'?q.e:q).x,240))drawForm(q,n,lights);if(q.dome||q.form||!vis(q.x,170))continue;const a=clamp(Math.min((n-q.t0)*4,(q.till-n)*2),0,1);drawBed(q,n,a,q.y<ground(q.x)-3);lights.push([q.x,q.y-12,190,'#ffb09a',.8*a])}
   if(camp())drawHomes(n,vis,lights);
   if(camp())for(const q of dolls)if(vis(q.x,80))drawDoll(q,n);
@@ -69,7 +69,7 @@ function draw(t,dt){
   if(land.camp)lights.push([TX,-130,235,'#ffc270',.84]);
   /* 빛 지도: 어두운 숲 위에 빛이 닿은 곳만 밝혀요 */
   const mood=MOOD[land.zone],a=[lerp(104,238,bright)*mood[0],lerp(150,250,bright)*mood[1],lerp(168,236,bright)*mood[2]].map(v=>Math.min(255,Math.round(v)));
-  lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle=`rgb(${a})`;lg.fillRect(0,0,lm.width,lm.height);
+  lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle=`rgb(${a})`;lg.fillRect(0,0,lm.width,lm.height);frameDark();
   const k2=sc/5;lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights)shine(lg,c,x,y,r*1.9,al*.8);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.imageSmoothingQuality='medium';g.drawImage(lm,0,0,cv.width,cv.height);
   g.setTransform(K,0,0,K,-L*K,-T*K);g.globalCompositeOperation='lighter';
@@ -87,11 +87,11 @@ function draw(t,dt){
   drawFx(n,1);
   /* 이펙트가 겹쳐도 내 캐릭터는 그 위에 한 번 더 비쳐요 */
   if(!camp()&&me.in&&!me.down&&vis(me.x,80)&&!((me.hide||0)>n)&&!ghostly(me,n)){g.save();g.globalAlpha=folk.length>2?.88:fx.length?.62:.4;g.translate(me.x,me.y+2);hero(g,me,t);g.restore()}
-  g.setTransform(K,0,0,K,0,0);
+  g.setTransform(K,0,0,K,0,0);g.globalCompositeOperation='source-over';drawFront(L,T);g.globalCompositeOperation='lighter';
   for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,Z.mote[s.s>.6?0:1],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
   g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
   g.textAlign='center';
-  const put=[],F=s=>`${fz(s)}px "Gowun Dodum",sans-serif`;g.lineJoin='round';
+  const put=[],F=s=>`${fz(s)}px "Forest Sans",sans-serif`;g.lineJoin='round';
   for(const[e]of caps.sort((a,b)=>(b[0]===me)-(a[0]===me))){let y=e.y-(e.down?62:JOBS[e.r].t==='tank'?126:114);while(put.some(q=>Math.abs(q[0]-e.x)<120&&Math.abs(q[1]-y)<fz(15)+14))y-=fz(15)+15;put.push([e.x,y]);
     const mine=e===me,busy=!mine&&!camp();g.font=F(busy?12.5:15);g.strokeStyle='#04222bcc';g.lineWidth=4;g.globalAlpha=busy?.72:1;g.strokeText(e.name,e.x,y-9);g.fillStyle=mine?'#fff6dc':mix(COLORS[e.c],'#ffffff',.45);g.fillText(e.name,e.x,y-9);g.globalAlpha=1;
     if(mine&&!e.down){const Y=y-fz(15)-13+(calm?0:Math.sin(n*4)*2);path(g,`M${e.x-10} ${Y-10}h20l-10 13Z`,'#ffd569','#04222b',3)}
@@ -103,7 +103,7 @@ function draw(t,dt){
       const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);const ws=L.map(q=>g.measureText(q[0]).width+18),h=fz(14)+9,Y=y-14-fz(15)-h;let X=G.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*6)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(14)*.35);X+=ws[i]+6})}}
   drawGuides(n,L,F);
   drawFx(n,2);
-  for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Dodum",sans-serif`;g.lineWidth=5;g.strokeStyle='#04222be0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
+  for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Forest Sans",sans-serif`;g.lineWidth=5;g.strokeStyle='#04222be0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
 }
 
 
