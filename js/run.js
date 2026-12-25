@@ -135,7 +135,7 @@ function runHud(){
   if(!flat||R.k==='boss'&&!slimNow())s+=dareSay();else bit=R.clear&&!camp()?[blueN()&&`푸른 불씨 ${blueN()}`,counted()&&`재도전 ${relits()}`].filter(Boolean).join(' · '):dareSay().slice(3); // 휴대폰에서 나머지는 아랫줄에. 불씨와 돌아가기는 방을 깬 뒤에 보여요
   if(R.k==='nook'&&!R.clear&&R.ns)s=nookGoalText();
   if(el.textContent!==s)el.textContent=s;if($('bits').textContent!==bit)$('bits').textContent=bit;
-  $('hud').classList.toggle('pick',quizSeen()||choiceSeen());$('hud').classList.toggle('talk',!!chat.id);
+  $('hud').classList.toggle('pick',quizSeen()||choiceSeen());$('hud').classList.toggle('talk',!!chat.id);$('hud').classList.toggle('choose',boxOn());
   $('hud').classList.toggle('doors',!camp()&&!!R.clear&&R.gates.some(q=>Math.abs(q.x-me.x)<460));
   const B=a.filter(q=>MOBS[q.k].boss||q.chief),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=lampRoom()&&!R.clear;$('boss').hidden=!b&&!lamp;
   if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?b.chief?`중간 보스 ${traitOf(b).n} ${MOBS[b.k].n}`:bossName(b):R.k==='walk'?'길 잃은 불씨':'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b);gritHud(b?.chief?null:b)}}

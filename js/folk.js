@@ -92,8 +92,8 @@ function folkTick(dt){
 function drawFolks(n,vis,lights){for(const q of folkHere()){if(!vis(q.x,160))continue;const a=clamp((now()-R.clearAt-.8)/.8,0,1),y=ground(q.x),L=FOLKLIGHT[q.k];drawFolk(q.k,q.x,y+3,calm?0:n,{a,f:me.x<q.x?-1:1,busy:chat.id===q.id});lights.push([q.x,y-L[1],190,L[0],.8*a])}}
 function labelFolk(vis,F){
   if(sceneOn())return;labelTask(vis,F);for(const q of folkHere()){if(!vis(q.x,240))continue;const y=ground(q.x)-(q.k==='mir'?96:142),on=chat.id===q.id;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#04060acc';g.font=F(14);
-    if(!on){g.strokeText(q.n,q.x,y);g.fillStyle='#e2d2a8';g.fillText(q.n,q.x,y);if(!chat.done.has(q.id)&&q.a){const b=calm?0:Math.sin(now()*4)*3;path(g,`M${q.x-5} ${y-fz(14)-17+b}h10l-2.500 13h-5ZM${q.x-3} ${y-fz(14)-1+b}h6v5h-6Z`,'#ffd569','#04060a',2)}continue}
-    const s=chat.L[chat.i],f=fz(16),lh=f+6;g.font=F(16);const L=wrapText(s,Math.min(380,vw*.5)),w=Math.max(...L.map(s=>g.measureText(s).width))+34,h=L.length*lh+20,more=chat.i<chat.L.length-1,X=clamp(q.x,cam.x-vw/2+w/2+8,cam.x+vw/2-w/2-8),Y=y-h-4;
+    if(!on){if(!inView(q.x))continue;const X=inX(q.x,g.measureText(q.n).width/2,partyW());g.strokeText(q.n,X,y);g.fillStyle='#e2d2a8';g.fillText(q.n,X,y);if(!chat.done.has(q.id)&&q.a){const b=calm?0:Math.sin(now()*4)*3;path(g,`M${q.x-5} ${y-fz(14)-17+b}h10l-2.500 13h-5ZM${q.x-3} ${y-fz(14)-1+b}h6v5h-6Z`,'#ffd569','#04060a',2)}continue}
+    const s=chat.L[chat.i],f=fz(16),lh=f+6;g.font=F(16);const L=wrapText(s,Math.min(380,vw*.5)),w=Math.max(...L.map(s=>g.measureText(s).width))+34,h=L.length*lh+20,more=chat.i<chat.L.length-1,X=inX(q.x,w/2,partyW()),Y=quizLow()?Math.max(y-h-4,yOf(74)):y-h-4;
     g.fillStyle='#07090df0';g.beginPath();g.roundRect(X-w/2,Y,w,h,2);g.moveTo(q.x-7,Y+h-1);g.lineTo(q.x+7,Y+h-1);g.lineTo(q.x,Y+h+9);g.fill();g.strokeStyle='#c9a96a99';g.lineWidth=1.2;g.strokeRect(X-w/2,Y,w,h);
     g.fillStyle='#f1ead8';L.forEach((s,i)=>g.fillText(s,X,Y+10+f*.86+i*lh));g.font=F(13);g.lineWidth=4;g.strokeStyle='#04060acc';g.strokeText(q.n,X,Y-8);g.fillStyle='#ffe2a0';g.fillText(q.n,X,Y-8);
     if(more){const u=clamp((now()-chat.t0)/chatTime(s),0,1);path(g,`M${X+w/2-17} ${Y+h-13}h9l-4.500 6Z`,'#ffd569');g.fillStyle='#c9a96a88';g.fillRect(X-w/2,Y+h-2,w*u,2)}}}
@@ -145,7 +145,7 @@ function drawTask(n,vis,lights){
     if(!got){g.save();g.globalAlpha=.5+.4*(glim>0);g.strokeStyle='#ffe2a0';g.lineWidth=2.4;g.setLineDash([10,9]);g.beginPath();g.ellipse(x,gy,74,11,0,0,TAU);g.stroke();g.restore()}lights.push([x,gy-70,110+190*u,'#ffc270',.35+.6*u])}}
 function labelTask(vis,F){
   const q=taskOf();if(!q?.T)return;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#04060acc';
-  if(q.T.k==='light')for(const[x,y,b]of taskSpots())if(!(bitsOf()&b)&&vis(x,120)){const Y=ground(x)-(zoneOf(R.d)===7?96:152);g.font=F(13);g.strokeText(glim>0?`${q.T.n} 켜는 중`:`${q.T.n} · 곁에 서서 점화`,x,Y);g.fillStyle='#ffe2a0';g.fillText(glim>0?`${q.T.n} 켜는 중`:`${q.T.n} · 곁에 서서 점화`,x,Y);if(glim>0)bar(x,Y+7,84,glim,0,'#ffd569')}
+  if(q.T.k==='light')for(const[x,y,b]of taskSpots())if(!(bitsOf()&b)&&inView(x)){const Y=ground(x)-(zoneOf(R.d)===7?96:152),s=glim>0?`${q.T.n} 켜는 중`:`${q.T.n} · 곁에 서서 점화`;g.font=F(13);const X=inX(x,g.measureText(s).width/2);g.strokeText(s,X,Y);g.fillStyle='#ffe2a0';g.fillText(s,X,Y);if(glim>0)bar(x,Y+7,84,glim,0,'#ffd569')}
   const m=q.T.k==='hunt'&&mobs.find(m=>m.id===HUNTID&&!m.dead&&!m.hid);if(m&&vis(m.x,150)){const Y=m.y-m.h-(m.k==='guardian'?46:20)-fz(14)-30;g.font=F(15);g.strokeText(q.T.n,m.x,Y);g.fillStyle='#ffd569';g.fillText(q.T.n,m.x,Y)}}
 /* 위쪽 목표 아래의 한 줄 */
 const errand=document.createElement('div');errand.id='errand';$('goal').after(errand);
