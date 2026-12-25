@@ -4,6 +4,7 @@ const fs=require('fs'),dir=process.argv[2]||'/tmp/look',only=process.argv[3]||''
 const JOB=['guard','stone','hunter','shade','herb','bard'];
 const L=[];const add=(n,f,a)=>L.push([n,f,a]);
 /* 지역: 싸우기 전 풍경 */
+for(const at of[.2,.42,.5,.72])add(`moon-${at*100}`,({at})=>{__room(6,'hunt');mobs.length=0;__put(W*at);__run(1)},{at});
 for(const d of[1,5,9])for(const at of[.32,.62])add(`zone${(d+3)/4}-${at*100}`,({d,at})=>{__room(d,'hunt');mobs.length=0;__put(W*at);__run(1)},{d,at});
 add('camp',()=>{S.others.clear();mobs.length=0;enterRoom([R.ep+1,0,0,'camp',1,0,0],true);__put(1700);__run(1)});
 /* 적: 지역마다 셋씩, 가만히 / 예고 / 공격 */
