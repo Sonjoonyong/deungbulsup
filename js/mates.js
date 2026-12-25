@@ -16,22 +16,24 @@ function tellMe(z){
   if(k===mateKey&&T-mateT<8000)return;mateKey=k;mateT=T;S.rk=[++mateN,m]}
 /* 한 번에 하나씩만 보내요. 직접 연결은 한 소식이 16KB를 넘으면 버려져요 */
 const sentMate=new Map();let mateOut=-1e9,relayMate=-1e9,turnAt=0,turnI=0;
-function thinMate(p){for(const f of['rk','cr'])if(p[f]){const T=performance.now(),k=p.u+f;if(sentMate.get(k)===p[f][0]||T-mateOut<90){p={...p};delete p[f]}else{sentMate.set(k,p[f][0]);mateOut=T}}return p}
-/* 처음 온 친구(1)에게는 자리에 없는 사람들의 모습을, 저장을 가지고 온 친구(2)에게는 그 친구의 모습을 알려 줘요. 자리에 있던 한 명만 보내요 */
+/* 방장이 전해 주기 전에 다음 소식이 오면 친구의 모습이 빠질 수 있어서, 마지막 모습(rkQ)을 다시 붙여요 */
+function thinMate(p){const q=p.u!==uid&&!p.rk&&S.others.get(p.u)?.rkQ;if(q)p={...p,rk:q};for(const f of['rk','cr'])if(p[f]){const T=performance.now(),k=p.u+f;if(sentMate.get(k)===p[f][0]||T-mateOut<90){p={...p};delete p[f]}else{sentMate.set(k,p[f][0]);mateOut=T}}return p}
+/* 처음 온 친구(1)에게는 자리에 없는 사람들의 모습을, 저장을 가지고 온 친구(2)에게는 그 친구의 모습을 알려 줘요. 저마다 아는 것이 다를 수 있어서 자리에 있던 모두가 번갈아 보내고, 받는 쪽이 가장 새것을 골라요 */
 function crewTurn(T,every){
-  const P=nearby().filter(o=>o.ep===R.ep),A=P.filter(o=>o.ask);if(!A.length||S.ask?.fresh||P.some(o=>o.ask!==1&&o.u<uid))return undefined;
-  if(T-turnAt>every){turnAt=T;const L=[...(A.some(o=>o.ask===1)?missing():[]),...A.filter(o=>o.ask===2).map(o=>S.crew.get(o.pid)).filter((z,i)=>z&&!P.some(o=>o.u===z.u))];if(!L.length){S.cr=null;return undefined}const{crew,code,...z}=L[turnI++%L.length];S.cr=[++mateN,z]}
+  const P=nearby().filter(o=>o.ep===R.ep),A=P.filter(o=>o.ask);if(!A.length||S.ask?.fresh)return undefined;
+  if(T-turnAt>every*Math.max(1,P.length-1)){turnAt=T;const L=[...(A.some(o=>o.ask===1)?missing():[]),...A.filter(o=>o.ask===2).map(o=>S.crew.get(o.pid)).filter((z,i)=>z&&!P.some(o=>o.u===z.u))];if(!L.length){S.cr=null;return undefined}const{crew,code,...z}=L[turnI++%L.length];S.cr=[++mateN,z]}
   return S.cr||undefined}
 function matePart(light){
   if(!me.in||camp())return{};const T=performance.now();if(light)return{rk:S.rk||undefined,cr:crewTurn(T,150)};
   const cr=crewTurn(T,400),o={};if(cr&&cr!==matePart.cr)o.cr=matePart.cr=cr;else if(T-relayMate>2500&&S.rk){relayMate=T;o.rk=S.rk}return o}
 /* maybe=막 돌아와서 더 새로운 모습이 있는지 알아보는 중. 다른 기기에서 적힌 모습을 덮지 않아요 */
 function addMate(z,maybe){
-  const old=S.crew.get(z.pid);if(old&&(newerOf(old,z)||maybe&&old.u!==z.u))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
-  if(z.pid===me.pid&&z.u!==uid&&S.ask?.mine&&newerOf(z,S.ask.mine)){beMate(z);toast('다른 기기에서 더 멀리 간 모습으로 이어졌어요')}}
+  const own=z.pid===me.pid&&z.u!==uid&&S.ask?.mine,old=S.crew.get(z.pid); // 내 것을 알아보는 동안에는 열 때의 저장과 견줘요. 지금 것은 친구들의 시간이 더해져 있어요
+  if(own?!newerOf(z,own):old&&(newerOf(old,z)||maybe&&old.u!==z.u))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
+  if(own){beMate(z);toast('다른 기기에서 더 멀리 간 모습으로 이어졌어요')}}
 function hearMate(o,p){
   o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';o.sv=p.sv?1:0;o.quit=p.qt&&p.rn?.[1]===R.seed?1:0;const by=p.by?1:0;
-  if(camp()||p.rn?.[1]!==R.seed){o.by=by;return}
+  if(Array.isArray(p.rk))o.rkQ=p.rk;if(camp()||p.rn?.[1]!==R.seed){o.by=by;return}
   if(by&&!o.by){S.rest=R.seed;toast(`${o.name}님이 오늘은 여기까지 하재요${R.clear?'':'. 이 방을 깨면 함께 멈춰요'}`)}o.by=by;
   for(const f of['rk','cr']){const q=p[f];if(!Array.isArray(q)||!Number.isFinite(q[0])||o[f+'N']===q[0])continue;o[f+'N']=q[0];const z=cleanRun(q[1],false);if(!z?.pid||z.seed!==R.seed)continue;addMate(z,!!q[1].j)}}
 
