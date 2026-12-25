@@ -71,8 +71,8 @@ const STING={spider:.82,glass:.82}; // 보스마다 아픈 정도. 갑자기 전
 const BRACE={from:3,k:.25,boss:26,last:50,chief:26};
 const NUMB={from:3,full:4.5,fade:.22,least:.3};
 const BURST={min:30,boss:.65,gap:.5,again:.5};
-/* 겹쳐도 넘지 않는 끝: guard 막는 힘을 모두 겹쳐도 받는 피해가 남는 몫, cool 스킬 쿨타임이 남는 몫, ult 궁극기 게이지 배율, feast 준 피해로 1초에 회복하는 몫, own 내 힘은 이 배율을 넘으면 넘은 만큼의 절반만 */
-const STACK={own:3,guard:.25,cool:.45,ult:2.5,feast:.06};
+/* 겹쳐도 넘지 않는 끝: guard 막는 힘을 모두 겹쳐도 받는 피해가 남는 몫, cool 스킬 쿨타임이 남는 몫, ult 궁극기 게이지 배율, feast 준 피해로 1초에 회복하는 몫, own과 all: 내 힘, 그리고 내 힘과 함께 만든 힘을 곱한 값은 이 배율을 넘으면 넘은 만큼의 절반만 */
+const STACK={own:3,all:4.5,guard:.25,cool:.45,ult:2.5,feast:.06};
 /* 셋째 지역부터 보스 방에 들어선 첫 s초는 hit만큼만 아프다가 서서히 제 세기로. 공격을 익히기도 전에 전멸하지 않게요 */
 const CALM={s:28,hit:.6},calmK=()=>R.k==='boss'&&partOf(R.d)>2?lerp(CALM.hit,1,clamp((now()-R.at)/CALM.s,0,1)):1;
 const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*(partOf(R.d)>2&&STING[q?.k]||1);
