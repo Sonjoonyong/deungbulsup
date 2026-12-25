@@ -1,11 +1,12 @@
 // 브라우저 없이 여러 명 판을 아주 빠르게: node fast.js guard,stone,hunter,shade,herb,bard [판수] [실력]
 // crew.js와 같은 자동 플레이(pilot.js)를 쓰고 환경값도 같아요: TIER GIFTS NEW VR ONLY DAY FROM BOSSK RELIT SEC LAG LOG.
-// 더 있는 것: SEED=7(똑같은 판을 다시), PAUSE=8(방을 깰 때마다 사람이 고르고 걷는 초를 더해 어림), TO=16(그 방까지만), PACE=1(지역별 걸린 시간과 쓰러짐)
+// 더 있는 것: SEED=7(똑같은 판을 다시), PAUSE=8(방을 깰 때마다 사람이 고르고 걷는 초를 더해 어림), TO=16(그 방까지만), PACE=1(지역별 걸린 시간과 쓰러짐), RELIC=0(유물 없이) RELIC=2(유물을 일부러 쓰는 자동 플레이)
 const path=require('path'),{fork}=require('child_process'),E=process.env;
 const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELIT.start=RELIT.max=+o.RELIT;runHud=tipTick=warmTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);save.n.t_pro=1;save.n.t_end=1;if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
   if(o.ONLY){const g=gatesFor;gatesFor=(s,d)=>g(s,d).map(q=>['boss','rest','chief'].includes(q.k)?q:{...q,k:o.ONLY})}
   if(o.DAY)window.__day=1;if(o.VR)Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1]},set(){}});
+  if(o.RELIC==='0')relicDue=()=>0;window.__use=o.RELIC==='2';
   let got=0;const F={full:n=>partyN()===Math.max(2,n),jump(d){if(!leads())return false;R.d=d-1;R.seed=0;const s=o.BOSSK?[...Array(9999).keys()].map(()=>1+Math.random()*1e6|0).find(s=>(R.seed=s,bossOf(d)===o.BOSSK)):1+Math.random()*1e6|0;enterRoom([R.ep+1,s,d,stepOf(d)===PER?'boss':stepOf(d)===4?'chief':'hunt',o.CREW,0,tierPick()],true);return true},
     gifted(){if(got||!o.FROM||camp())return;got=1;me.picks=picksTo(R.d-1);for(let k=0;k<400&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}if(typeof relicTo==='function')relicTo(R.d-1);me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}},
     where:()=>[R.d,R.k,R.clear,me.down?1:0,me.hp/maxHp(me),tally.downs,R.fl,R.ep,Object.keys(me.bl).length,me.rel?Object.keys(me.rel).length:0]};
@@ -14,7 +15,7 @@ const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELI
 const PILOT=()=>{const s=String(require('./pilot')),names=[...new Set(s.match(/\b__\w+/g))];return`((skill,__w)=>{var ${names.map(n=>`${n}=__w.${n}`).join()};(${s.replace(/window\.(__\w+)/g,'$1')})(skill);return{pilot:__pilot,note:__note,sum:__sum}})`};
 function play({team,n,skill}){
   const stage=require('./stage'),pilot=PILOT(),seed=(+E.SEED||(Math.random()*1e9|0))+n*977,random=rngOf(seed),DAY=E.DAY?20800+n:0;
-  const o={RELIT:E.RELIT,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,DAY},Q=[];let now=5000;
+  const o={RELIT:E.RELIT,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,RELIC:E.RELIC,DAY},Q=[];let now=5000;
   const W=team.map((r,i)=>{const w=stage({random,date:DAY?DAY*864e5-now:undefined});w.join({r,name:'P'+i,c:i});return w}),send=(i,s)=>Q.push([now+(+E.LAG||50),i,s]);
   const F=W.map((w,i)=>w.run(SETUP)({r:team[i],i,o,skill,pilot,send}));let from=+E.FROM||0,to=+E.TO||99,L,hold=0,stuck='';
   const rooms=[];let cur=null;const STEP=25;

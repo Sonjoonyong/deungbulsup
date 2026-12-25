@@ -27,6 +27,7 @@ function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 
   if(bl(e,'thorn')&&q&&!q.dead)for(const z of alive())if(z===q||Math.hypot(z.x-e.x,z.y-e.y)<120)harm(z,18*bl(e,'thorn')*(bl(e,'xThorn')?2:1),'#b9f29a');
   if(bl(e,'xThorn')&&q&&!q.dead&&now()-q.bindAt>5){q.bindAt=now();bindMob(q,1,true)}
   if(e.r==='stone')e.rage=true;
+  n=relTake(e,n,drip);
   if(e.sh>0&&e.shT>now()){const a=Math.min(e.sh,n);e.sh-=a;n-=a;if(a>=1)pop(e.x,e.y-176,'막음 '+Math.round(a),'#7fdcff')}
   n=Math.round(Math.min(n,maxHp(e)*.6));e.hurtT=now(); // 한 방에 6할 넘게는 닳지 않아요
   if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
@@ -37,6 +38,7 @@ function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 
 function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w).some(u=>u!==e.u&&t-w[u]<1.5);if(duo&&!(t-m.duoAt<6)){m.duoAt=t;if(e===me)pop(m.x,m.y-m.h-34,'함께 공격','#97fadf')}return duo}
 function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;const T=tough(q.d);if(!T){q.d.hit=now();if(q.d.k==='bell'){q.d.mine+=1;struck(q.d,e===me,big);if(e===me)me.acted=1}else pop(q.x,q.y-q.h-26,'막힘','#c3dcd6');return}n*=T;if(!ult)charge(e,n*ULT.hit);
   const m=q.d,mob='by'in m&&m!==G,dizzy=m.stun>now(),duo=mob&&joined(m,e),fifth=reso(e,'공격')&&(e.hits=(e.hits|0)+1)%5===0,block=mob&&MOBS[m.k].shield&&!ult&&now()>m.stun&&!(m.act?.on)&&(from-m.x)*m.f>0,lucky=Math.random()<.1*bl(e,'crit');
+  n*=relHit(e,q.d,ult,from);
   const sneak=!ult&&((e.hide||0)>now()||now()-(e.hideHit||-9)<.03);if(sneak){if(e.hide)e.hideHit=now();e.hide=0;n*=e.hideN;big=1}
   n=Math.round(n*(cheerOn(e)?1.3:1)*((m.prey||0)>now()?1.25:1)*(1+.15*bl(e,'edge')+giftDmg(e)+(e===me?me.fury||0:0))*(lack('dealer')?1.2:1)*(starred(e)?1.25:1)*(lucky?2:1)*(fifth?2:1)*(dizzy?1.3+.18*bl(e,'gap'):1)*(bl(e,'xRun')&&Math.abs(e.vx)>60?1.25:1)*(duo?1.15:1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(mob&&warded(m)?.5:1)*(mob?ward2(m,e,from):1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
   if(mob){m.awake=true;if(bl(e,'burn'))m.burn={till:now()+3,tick:m.burn?.tick||now()+.5,n:5*bl(e,'burn')};
@@ -81,7 +83,7 @@ const DO={
 for(const k in ULTS)DO[k][4]=ULTS[k];
 const infoOf=(r,id,v)=>id===4?JOBS[r].u:id?formOf(r,id,v)||JOBS[r].s[id-1]:JOBS[r].a;
 function perform(e,id,x,y,f,own,arg){ // 번호의 십의 자리는 변형
-  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:JOBS[e.r].u.n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v,arg);if(id===4)linkUlt(e,own)}
+  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:JOBS[e.r].u.n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v,arg);if(id===4)linkUlt(e,own);relUse(e,id,own)}
 function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·2 액티브, 3 패시브, 4 궁극기
   if(e.down)return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);if(id<3){if(t<e.cd[id])return false;e.cd[id]=t+infoOf(e.r,id,v).cd*(e===me&&me.vr[id]===0?.8:1)*(id?1-.1*bl(e,'clear'):1/(1+.15*bl(e,'haste')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal)}
   if(id===4){if((e.ult||0)<100)return false;e.ult=0}

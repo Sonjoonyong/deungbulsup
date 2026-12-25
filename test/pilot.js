@@ -34,4 +34,9 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
   /* 쓰러진 친구가 있으면 일으키러 가요 */
   if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
+  /* RELIC=2: 유물을 알고 쓰는 사람처럼 */
+  if(window.__use&&!camp()&&!R.clear){const E=alive().filter(q=>Math.abs(q.x-me.x)<430),calm0=!E.some(q=>q.act);if(me.rel.horn&&E.length&&now()>(me.hornT||0))speak(me.hp<maxHp(me)*.5?2:0);
+    if(E.length&&calm0&&me.g&&(me.rel.blade&&now()>(me.bladeT||0)||me.rel.boots)&&Math.random()<.25)jump=1;
+    if(me.rel.cinder&&rollLeft()<=0&&E.some(q=>Math.abs(q.x-me.x)<130)&&Math.random()<.05)roll();
+    if(me.rel.breath&&E.some(q=>q.act&&MOBS[q.k].boss)&&now()-(me.restT||0)<1.5&&now()-(me.restT||0)>.3)K.a=0}
   if(jump&&me.g){K.jp=true;K.j=1}if(!me.g&&me.vy<0)K.j=1;if(me.on&&!jump&&Math.random()<.02)K.d=1}}
