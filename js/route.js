@@ -13,7 +13,8 @@ const partOf=d=>Math.max(1,Math.ceil(d/PER)),stepOf=d=>(Math.max(1,d)-1)%PER+1; 
 const zoneOf=(d,s=R.seed)=>{const L=routeOf(s);return L[Math.min(L.length,partOf(d))-1]};
 /* 길이가 달라도 처음은 1, 마지막은 12가 되는 셈. 적의 세기와 수는 이걸로 정해요 */
 const rank=(d=R.d,s=R.seed)=>1+(Math.max(1,d)-1)*11/(lastOf(s)-1);
-/* 방을 깨고 받는 축복 수. 우두머리, 정예, 보스는 둘, 보통 방은 지역의 홀수 번째에서만 하나 */
-const picksOf=(k,d)=>calmRoom(k)?0:k==='elite'||k==='boss'||k==='chief'?2:stepOf(d)%2;
+/* 방을 깨고 받는 축복 수. 정예는 둘, 보통 방은 지역의 홀수 번째에서만 하나. 우두머리는 둘째 지역부터 큰 축복(paths.js)을 줘서 0,
+   보스는 유물도 주니까 셋째 지역부터 하나. 셋째 지역부터는 일곱 번째 방, 다섯째 지역부터는 다섯 번째 방도 쉬어 가요. 뒤로 갈수록 고르는 수는 줄고 하나의 무게가 커져요 */
+const picksOf=(k,d)=>{const late=partOf(d)>2&&!dayOf(R.seed);return calmRoom(k)?0:k==='elite'?2:k==='boss'?late?1:2:k==='chief'?partOf(d)>1||dayOf(R.seed)?0:2:late&&stepOf(d)>(partOf(d)>4?4:6)?0:stepOf(d)%2};
 /* 중간에 들어온 사람이나 자리를 비운 사람이 받을 축복: a번째 방까지 깬 것으로 봐요 */
 const picksTo=a=>{let n=0;for(let d=1;d<=a;d++)n+=picksOf(stepOf(d)===PER?'boss':stepOf(d)===4?'chief':'hunt',d);return n};
