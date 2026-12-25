@@ -20,7 +20,7 @@ function linkCast(e){if(camp()||R.clear)return;soon(.3,()=>{if(e.down)return;
 const setLink=(L,e)=>{for(const q of L)q.link={u:e.u,t:JOBS[e.r].t,till:now()+4}};
 const cared=(x,r,fn)=>{for(const a of mineL())if(!a.down&&Math.abs(a.x-x)<r)fn(a)};
 function burstLink(k,L,e,own=true){const q0=L[0],w=LINKS[LINK_KEYS[k]];if(!q0||!w)return;const by=q0.link?.u,x=q0.x,y=q0.y-q0.h/2,hit=(q,n)=>{const z=own&&foes().find(z=>z.d===q);if(z)wound(z,n,e,1,1,x)};
-  for(const q of L){q.link=null;q.linkAt=now();ring(q.x,q.y-q.h/2,86,w.c,.45,8);burst(q.x,q.y-q.h/2,w.c,12)}
+  for(const q of L){q.link=null;q.linkAt=now();wedge(q,GRIT.link);ring(q.x,q.y-q.h/2,86,w.c,.45,8);burst(q.x,q.y-q.h/2,w.c,12)}
   if(k===0)for(const q of L){hit(q,48);for(const z of alive())if(!L.includes(z)&&Math.hypot(z.x-q.x,z.y-q.y)<130+z.w)hit(z,24)}
   if(k===1)cared(x,620,a=>{a.sh=Math.max(a.shT>now()?a.sh:0,22);a.shT=now()+5;ring(a.x,a.y-36,60,w.c,.4)});
   if(k===2){for(const z of alive().filter(z=>Math.hypot(z.x-x,z.y-y)<420).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,4)){if(z!==q0)fx.push({k:'bolt',x,y,X:z.x,Y:z.y-z.h/2,d:.3,t0:now()});hit(z,24)}cared(x,620,a=>heal(a,10))}
@@ -36,7 +36,7 @@ function linkUlt(e,own){const p=lastUlt,t=now();if(!camp()&&!R.clear&&own&&now()
 function duet(x,e,own){if(R.clear||camp())return;duetAt=now();if($('toast').textContent.startsWith('궁극기'))$('toast').classList.remove('on');const y=ground(x);for(let i=0;i<4;i++)soon(i*.11,()=>ring(x,y-60,260+i*210,['#ffe2a0','#97fadf','#ffb09a','#d0acff'][i],.8,10));
   fx.push({k:'dawn',x,y,d:2.2,t0:now()});title('합동 궁극기','두 사람의 빛이 하나가 됐어요');quake=Math.max(quake,.55);sfx('boom',.8);[0,2,4,5].forEach((n,i)=>soon(i*.08,()=>chime(n)));
   if(own)for(const z of foes())if('by'in z.d&&z.d!==G&&Math.abs(z.x-x)<900)wound(z,85,e,1,1,x);
-  cared(x,1200,a=>{heal(a,25);a.sh=Math.max(a.shT>now()?a.sh:0,30);a.shT=now()+6});gain('duet');lastUlt=null}
+  cared(x,1200,a=>{heal(a,25);a.sh=Math.max(a.shT>now()?a.sh:0,30);a.shT=now()+6});for(const q of alive())if(Math.abs(q.x-x)<900)wedge(q,GRIT.duet);gain('duet');lastUlt=null}
 function hearLinks(o,L){if(!Array.isArray(L))return;let top=o.lkN??-1;for(const s of L.slice(-6)){if(!Array.isArray(s)||!(s[0]>top)||!Array.isArray(s[3]))continue;top=num(s[0],0,1e9);if(!o.heard)continue;
   const ms=s[3].slice(0,12).map(id=>alive().find(q=>q.id===id)).filter(Boolean);
   if(s[1]===1)setLink(ms,o);else if(s[1]===2)burstLink(num(s[2],0,5)|0,ms,o,false);else if(s[1]===3){const x=num(s[3][0],0,W);lastUlt=null;soon(.6,()=>duet(x,o,false))}}o.lkN=top}

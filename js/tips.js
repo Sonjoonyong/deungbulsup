@@ -8,6 +8,7 @@ const TIPS=[
   {k:'red',at:()=>!camp()&&!R.clear&&alive().length>0,s:'붉은 표시가 보이면 뛰거나 비켜서 피해요',d:7},
   {k:'pick',at:()=>!camp()&&!!R.clear&&me.picks>0&&!formDue(),s:'축복은 이번 판 동안 이어지고 3단계까지 세져요',ok:()=>me.picks<=0},
   {k:'link',at:()=>!camp()&&!R.clear&&R.d>1&&R.k!=='boss'&&linkReady()&&[1,2].some(i=>me.cd[i]<=now()),s:'버튼이 빛날 때 액티브를 쓰면 친구의 기술과 이어져 터져요',ok:()=>tally.links>tip.n,d:6},
+  {k:'grit',at:()=>alive().some(q=>MOBS[q.k].boss&&q.grit>20),s:'보스가 공격을 준비할 때 기절을 걸면 노란 틈이 두 배로 벌어져요',d:6},
   {k:'gate',at:()=>!camp()&&!!R.clear&&me.picks<=0&&!me.deals&&R.gates.length>1,s:'문의 그림이 다음 방이에요. 고른 문 앞에 모두 서면 떠나요',d:7},
   {k:'ult',at:()=>me.ult>=100&&!R.clear,s:touch?'궁극기가 찼어요. 둥근 큰 버튼을 눌러요':'궁극기가 찼어요. V를 눌러요',ok:()=>me.ult<100}];
 let tip=null,tipped=[];try{tipped=JSON.parse(localStorage.dbs_tip||'[]')}catch{}

@@ -4,21 +4,23 @@ let quality=1,slow=0,seenF=0;
 let sc=1,vw=0,vh=0,dpr=1,turned=false,cam={x:TX,y:-200};
 function size(){ // 휴대폰을 세로로 들고 있으면 화면을 돌려서 항상 가로로 그려요
   dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight;turned=touch&&me.in&&ih>iw;const w=turned?ih:iw,h=turned?iw:ih,st=$('stage').style;
-  st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);document.body.classList.toggle('flat',h<=480);document.body.classList.toggle('slim',w<640);
+  st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);document.body.classList.toggle('flat',h<=480);document.body.classList.toggle('squat',h<=330);document.body.classList.toggle('slim',w<660);
   glade=null;cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:640),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
 addEventListener('resize',size);size();
-const bright=.3;
+const bright=.3,ghostly=(e,n)=>(e.inv||0)>n&&e.r==='shade'&&(e.an?.id===1||e.an?.id===4); // 그림자 걸음과 보름달 춤 동안만 비쳐 보여요
 function draw(t,dt){
   const n=now();
   const K=sc*dpr;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(skyNow(),0,0,cv.width,cv.height);
   const qk=calm?0:quake,bot0=Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(150,204/sc):150)+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
   g.setTransform(K,0,0,K,0,0);
-  shine(g,['#f4ffe0','#f4ffe0','#e9c8ff','#ff9a5a'][land.zone],vw*.5-(cam.x-TX)*.06,-T-250,430+bright*160,.75);
+  const Z=SCENE[land.zone],sunX=vw*.5-(cam.x-(land.camp?TX:W/2))*.06,sunY=land.zone>1?-T*.36:-T-250;
+  shine(g,Z.sun,sunX,sunY,430+bright*160,.75);
+  if(orbArt[land.zone]){const o=orbArt[land.zone],s=1.15;g.drawImage(o,sunX+vw*.12-o.width*s/2,sunY-o.height*s/2,o.width*s,o.height*s)}
   for(let i=0;i<4;i++){const im=backNow(i),f=backs[i][1],ox=-(((L*f)%LW)+LW)%LW,oy=-BASE-T*lerp(.55,1,f)+(1-f)*24;
     for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy,LW,LH);
     if(quality<.6)continue; // 느린 기기: 안개와 빛줄기를 빼요
-    if(i<3){g.globalAlpha=[.34,.24,.13][i];const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=['#c9f7de','#c9f7de','#c9a6f0','#d9704a'][land.zone];m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
-    if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(230,255,214,${a*1.5})`);d.addColorStop(1,'rgba(230,255,214,0)');g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
+    if(i<3){g.globalAlpha=[.34,.24,.13][i]*Z.fogA;const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=Z.fog;m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
+    if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(${Z.ray},${a*1.5})`);d.addColorStop(1,`rgba(${Z.ray},0)`);g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
   g.setTransform(K,0,0,K,-L*K,-T*K);
   const vis=(x,m)=>x>L-m&&x<L+vw+m;
   if(land.camp&&vis(TX,560))g.drawImage(treeArt,TX-480,-860,960,900);
@@ -32,7 +34,7 @@ function draw(t,dt){
   for(const h of herbs){if(!vis(h.x,60))continue;const s=h.s;g.drawImage(herbArts[land.zone],h.x-24*s,h.y+2-38*s,48*s,40*s);lights.push([h.x,h.y-18,95,HERB[land.zone],.7])}
   const mt=Date.now()/1000%100000;
   for(const m of moths){if(R.k==='glow'||!vis(m.x,120))continue;const q=mothAt(m,mt),w=.35+Math.abs(Math.sin(t*9+m.id))*.65;g.fillStyle='#ffeab0';for(const s of[-1,1]){g.beginPath();g.moveTo(q.x,q.y);g.bezierCurveTo(q.x+s*20*w,q.y-24,q.x+s*28*w,q.y-3,q.x+s*3,q.y+4);g.bezierCurveTo(q.x+s*18*w,q.y+8,q.x+s*12*w,q.y+19,q.x,q.y+5);g.fill()}g.fillStyle='#7a5325';g.beginPath();g.ellipse(q.x,q.y+1,2.2,7,0,0,TAU);g.fill();lights.push([q.x,q.y,110,'#ffd569',.75])}
-  for(const q of fields){if(q.form&&vis((q.form==='petals'?q.e:q).x,240))drawForm(q,n,lights);if(q.dome||q.form||!vis(q.x,170))continue;const a=clamp(Math.min((n-q.t0)*4,(q.till-n)*2),0,1);for(let i=0;i<17;i++){const x=q.x-128+i*16,s=(1.7+Math.sin(i*2.7)*.6)*a*(1+.08*Math.sin(t*5+i)),y=(q.y<ground(q.x)-3?q.y:ground(x))-6-(i%3)*5*a;g.drawImage(petal[['#ffb09a','#fff2c4','#e3c8ff'][i%3]],x-6.7*s,y-6.7*s,13.4*s,13.4*s)}lights.push([q.x,q.y-12,190,'#ffb09a',.8*a])}
+  for(const q of fields){if(q.form&&vis((q.form==='petals'?q.e:q).x,240))drawForm(q,n,lights);if(q.dome||q.form||!vis(q.x,170))continue;const a=clamp(Math.min((n-q.t0)*4,(q.till-n)*2),0,1);drawBed(q,n,a,q.y<ground(q.x)-3);lights.push([q.x,q.y-12,190,'#ffb09a',.8*a])}
   if(camp())drawHomes(n,vis,lights);
   if(camp())for(const q of dolls)if(vis(q.x,80))drawDoll(q,n);
   drawTerrain(n,vis,lights);
@@ -44,12 +46,12 @@ function draw(t,dt){
   for(const e of folk)if(vis(e.x,70)&&!e.down){
     const floor=e.g?e.y:ground(e.x),k=clamp(1-(floor-e.y)/265,0,1);
     if(k>0)oval(g,e.x,floor+1,12+15*k,2+3*k,'#042d38a6');
-    if(e===me&&folk.length>2&&!camp())shine(g,'#fff6dc',e.x,e.y-34,62,.95);
+    if(e===me&&folk.length>2&&!camp()){shine(g,'#ffe2a0',e.x,e.y-34,58,.5);g.strokeStyle='#ffd569';g.lineWidth=2.6;g.beginPath();g.ellipse(e.x,floor+2,30,6.5,0,0,TAU);g.stroke()} // 붐빌 때 내 발밑의 금빛 고리
     if(e.an?.id===4) sigil(e.x,e.y,88,n*.9,.68*Math.sin(clamp((n-e.an.t0)/e.an.d,0,1)*Math.PI))
   }
-  for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);if((e.hide||0)>n)g.globalAlpha=e===me?.38:.22;else if((e.inv||0)>n&&e.r==='shade')g.globalAlpha=e.an?.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n);drawOrbs(e,n,lights)}
+  for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);if((e.hide||0)>n)g.globalAlpha=e===me?.38:.22;else if(ghostly(e,n))g.globalAlpha=e.an.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n);drawOrbs(e,n,lights)}
     let close=0;for(const o of folk)if(o!==e)close=Math.max(close,1-clamp(Math.hypot(o.x-e.x,o.y-e.y)/260,0,1)); // 가까울수록 밝아져요
-    e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,180+e.lum*130,COLORS[e.c],.74+e.lum*.12]);caps.push([e,s])}
+    e.lum=lerp(e.lum??0,close,.08);lights.push([e.x+s.lx,e.y+s.ly,180+e.lum*130,COLORS[e.c],e===me||camp()||folk.length<3?.74+e.lum*.12:.34]);caps.push([e,s])}
   for(const q of fields)if(q.dome&&vis(q.x,q.dome)){drawDome(q,n);lights.push([q.x,q.y-90,330,'#ffe2a0',.6])}
   drawShots(n);for(const s of shots)lights.push([s.x,s.y,s.k==='beam'?200:s.k==='star'?130:85,s.foe?'#ff9477':s.k==='seed'?'#b9f29a':'#ffe2a0',.7]);
   if(land.camp)lamps.forEach((q,i)=>{if(!vis(TX+q.x,60))return;
@@ -66,10 +68,12 @@ function draw(t,dt){
   for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
   for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
   if(camp()&&vis(G.x,210))impactSpark(n);
-  g.globalCompositeOperation='source-over';drawTells(n);
+  g.globalCompositeOperation='source-over';drawTraits(n);drawTells(n);
   drawFx(n,1);
+  /* 이펙트가 겹쳐도 내 캐릭터는 그 위에 한 번 더 비쳐요 */
+  if(!camp()&&me.in&&!me.down&&vis(me.x,80)&&!((me.hide||0)>n)&&!ghostly(me,n)){g.save();g.globalAlpha=folk.length>2?.88:fx.length?.62:.4;g.translate(me.x,me.y+2);hero(g,me,t);g.restore()}
   g.setTransform(K,0,0,K,0,0);
-  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?['#fff2c4','#fff2c4','#ffc4f0','#ffb45a'][land.zone]:['#a9ecd9','#a9ecd9','#c4b0ff','#ff6a3a'][land.zone],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
+  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,Z.mote[s.s>.6?0:1],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
   g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
   g.textAlign='center';
   const put=[],F=s=>`${fz(s)}px "Gowun Dodum",sans-serif`;g.lineJoin='round';

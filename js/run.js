@@ -1,6 +1,6 @@
 /* ===== 한 판: 큰 나무 → 방 → 갈림길 → 다음 방 =====
    방 번호 ep는 커지기만 해요. 더 큰 번호를 들으면 그 방으로 따라가요. */
-const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 쓰러뜨려요',w:5},wave:{n:'파도',d:'몰려오는 적을 세 번 막아요',w:3},guard:{n:'등불 지키기',d:'등불이 꺼지지 않게 지켜요',w:3},glow:{n:'반딧불 찾기',d:'흩어진 불빛을 모두 모아요',w:3},twin:{n:'떨어진 등불',d:'등불마다 나눠 서서 함께 밝혀요',w:3},
+const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 쓰러뜨려요',w:5},wave:{n:'파도',d:'몰려오는 적을 세 번 막아요',w:3},guard:{n:'등불 지키기',d:'등불이 꺼지지 않게 지켜요',w:3},glow:{n:'반딧불 찾기',d:'흩어진 불빛을 모두 모아요',w:3},twin:{n:'떨어진 등불',d:'등불마다 나눠 서서 함께 밝혀요',w:3},walk:{n:'길 잃은 불씨',d:'작은 불씨를 길 끝까지 데려가요',w:3},nest:{n:'적의 둥지',d:'적이 나오는 둥지를 모두 부숴요',w:3},
   elite:{n:'정예',d:'금빛 적이 있어요. 축복 두 번',w:2.4},rest:{n:'쉼터',d:'회복이나 축복 중 하나를 골라요',w:0},spring:{n:'속삭이는 샘',d:'무언가를 바치고 힘을 얻어요',w:1.5},trade:{n:'떠돌이 상인',d:'빛조각을 내고 물건을 사요',w:1.5},boss:{n:'보스',d:'깊은 숲의 주인',w:0}};
 const ZONES=[null,{n:'이끼 숲'},{n:'버섯 골짜기'},{n:'꺼진 숲'}],LAST=12,TIERS=6;
 const calmRoom=()=>R.k==='rest'||R.k==='spring'||R.k==='trade';
@@ -18,9 +18,10 @@ const partyN=()=>{const T=performance.now();return 1+[...S.others.values()].filt
 /* R.n은 사람 수. 연습 친구와 하는 혼자는 1이에요. more=둘보다 많은 만큼, heft=적이 얼마나 세지는지 */
 const more=()=>Math.max(0,R.n-2),heft=()=>R.n===2?Math.min(.8,.1+.15*R.t):more(); // 둘이면 얕은 곳은 혼자와 비슷하고 깊을수록 세져요
 /* 모자란 역할은 숲이 조금 거들어요. 힐러가 없으면 조금씩 회복하고, 딜러가 없으면 피해가 늘어요 */
+const LACK={healer:'숲이 체력을 조금씩 채워 줘요',tank:'숲이 받는 피해를 줄여 줘요',dealer:'숲이 주는 피해를 늘려 줘요'},lackSay=()=>{const L=Object.keys(LACK).filter(lack);return L.length>1?`${L.map(t=>TYPES[t]).join('와 ')}가 없어서 숲이 대신 도와줘요`:L.length?`${TYPES[L[0]]}가 없어서 ${LACK[L[0]]}`:''};
 const lack=t=>R.n>1&&!camp()&&!fighters().some(e=>JOBS[e.r].t===t);
 function gatesFor(seed,d){const x=W-215,n=d+1;if(d>=LAST)return[];if(n%4===0)return[{x,k:'boss'}];
-  const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>1?['glow','twin']:[]),...(n>2?['elite']:[]),...(n>1?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
+  const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>1?['glow','twin','walk','nest']:[]),...(n>2?['elite']:[]),...(n>1?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
   return[{x:x-250,k:pick()},{x,k:n%4===3?'rest':pick()}]}
 /* 방장이 나가 모두의 연결이 잠깐 끊긴 사이에 다음 방으로 가면, 서로 혼자인 줄 알고 다른 방을 열지 않게 둘로 셈해요 */
 const headN=()=>{const n=Math.max(1,partyN()-(bot?1:0));return n<2&&now()-palAt<15?2:n};
@@ -43,7 +44,7 @@ function enterRoom(q,own){
     e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
   cam.x=clamp(me.x,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2));cam.y=me.y-70;me.acted=1;lastStr='';
-  if(me.in){veil();if(R.k==='boss')soon(.6,()=>sfx('roar',1.3));const z=zoneOf(R.d);if(!camp())tally.hitHere=0,(R.d===1&&R.n>1&&soon(3.4,()=>{const s=lack('healer')?'힐러가 없어서 숲이 체력을 조금씩 채워 줘요':lack('dealer')?'딜러가 없어서 숲이 피해를 20% 늘려 줘요':'';if(s)toast(s)})),title(R.k==='boss'?bossName(mobs[0]):`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?LORE[mobs[0].k].who:R.d===1&&!novice()?`${omenOf(R.seed).n} · ${omenOf(R.seed).d}`:EVENTS[R.ev]?`${ROOMS[R.k].d} · ${EVENTS[R.ev]}`:ROOMS[R.k].d);askBless()}
+  if(me.in){veil();if(R.k==='boss')soon(.6,()=>sfx('roar',1.3));const z=zoneOf(R.d);if(!camp())tally.hitHere=0,(R.d===1&&R.n>1&&soon(3.4,()=>{const s=lackSay();if(s)toast(s)})),title(R.k==='boss'?bossName(mobs[0]):`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?LORE[mobs[0].k].who:R.d===1&&!novice()?`${omenOf(R.seed).n} · ${omenOf(R.seed).d}`:EVENTS[R.ev]?`${ROOMS[R.k].d} · ${EVENTS[R.ev]}`:ROOMS[R.k].d);askBless()}
 }
 /* 화면을 잠깐 덮고 방 이름을 보여 줘요 */
 function veil(){const v=$('veil');v.style.transition='none';v.style.opacity=1;void v.offsetWidth;v.style.transition='opacity .7s .12s';v.style.opacity=0}
@@ -102,7 +103,7 @@ function runHud(){
   $('giftB').hidden=$('pas').hidden=!camp();const a=alive(),el=$('goal');let s='';
   if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`큰 나무 앞에 ${R.sum}/${R.of}명 모였어요`:touch?'나무 앞에 모여 출발':'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t)s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}
   else{const h=`${R.d}/${LAST}`+(R.t?` · 깊이 ${R.t}`:'');s=R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=LAST?`${h} · 숲이 깨어나요`:`${h} · 오른쪽 갈림길로 가요`)
-    :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='twin'?`${h} · 밝힌 등불 ${R.lit.filter(v=>v>=1).length}/${R.lit.length}${R.lit.filter(v=>v<1).length>1?' · 나눠 서면 더 빨라요':''}`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
+    :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='twin'?`${h} · 밝힌 등불 ${R.lit.filter(v=>v>=1).length}/${R.lit.length}${R.lit.filter(v=>v<1).length>1?' · 나눠 서면 더 빨라요':''}`:R.k==='walk'||R.k==='nest'?wayGoal(h):R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
   if(el.textContent!==s)el.textContent=s;
-  const B=a.filter(q=>MOBS[q.k].boss),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=R.k==='guard'&&!R.clear;$('boss').hidden=!b&&!lamp;
-  if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?bossName(b):'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b)}}
+  const B=a.filter(q=>MOBS[q.k].boss),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=lampRoom()&&!R.clear;$('boss').hidden=!b&&!lamp;
+  if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?bossName(b):R.k==='walk'?'길 잃은 불씨':'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b);gritHud(b)}}

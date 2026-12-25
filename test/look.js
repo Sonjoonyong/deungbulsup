@@ -1,0 +1,30 @@
+/* 그림 비교용: 시계를 멈추고 정해진 장면만 찍어요. node look.js 저장폴더 [장면 이름 일부] [phone|wide]
+   같은 장면을 고치기 전과 뒤에 찍어서 나란히 봐요. */
+const fs=require('fs'),dir=process.argv[2]||'/tmp/look',only=process.argv[3]||'',phone=process.argv[4]!=='wide';fs.mkdirSync(dir,{recursive:true});
+const JOB=['guard','stone','hunter','shade','herb','bard'];
+const L=[];const add=(n,f,a)=>L.push([n,f,a]);
+/* 지역: 싸우기 전 풍경 */
+for(const d of[1,5,9])for(const at of[.32,.62])add(`zone${(d+3)/4}-${at*100}`,({d,at})=>{__room(d,'hunt');mobs.length=0;__put(W*at);__run(1)},{d,at});
+add('camp',()=>{S.others.clear();mobs.length=0;enterRoom([R.ep+1,0,0,'camp',1,0,0],true);__put(1700);__run(1)});
+/* 적: 지역마다 셋씩, 가만히 / 예고 / 공격 */
+for(const[z,ks]of[[1,['moss','thorn','wisp']],[2,['shroom','bat','bloom']],[3,['wolf','guardian','ember']]])for(const[n,s]of[['idle',0],['warn',.3],['act',.75]])
+  add(`mob${z}-${n}`,({z,ks,s})=>{__room(z*4-3,'hunt');mobs.length=0;__put(1000);ks.forEach((k,i)=>{const q=__mob(k,1120+i*130);if(k==='bat')q.y+=90});__run(.3);if(s){for(const q of mobs)mobDo(q,MOBS[q.k].acts[0],me.x,me.y,1);__run(s)}},{z,ks,s});
+/* 보스: 공격마다 예고와 터질 때 */
+for(const[d,ks]of[[4,['oldroot','turtle']],[8,['queen','king']],[12,['stag','owl']]])for(const k of ks){
+  add(`boss-${k}`,({d,k})=>{__room(d,'boss');mobs.length=0;__put(W/2-190);__mob(k,W/2+90);__run(.4)},{d,k});
+  for(let i=0;i<4;i++)for(const[n,u]of[['warn',.75],['hit',1.12]])add(`boss-${k}-${i}-${n}`,({d,k,i,u})=>{const a=MOBS[k].acts[i];if(!a)return 1;__room(d,'boss');mobs.length=0;__put(W/2-190);const q=__mob(k,W/2+90);__run(.2);mobDo(q,a,me.x,me.y,1);__run(ACT[a].w*u+(u>1?.12:0))},{d,k,i,u})}
+/* 직업: 서 있기, 달리기, 기술 넷 */
+for(const r of JOB){for(const[id,t]of[[0,.16],[0,.3],[1,.3],[1,.6],[2,.3],[2,.6],[4,.5],[4,1.1]])add(`job-${r}-${id}-${t}`,({r,id,t})=>{__room(1,'hunt');mobs.length=0;me.r=r;__put(900);const q=__mob('thorn',980);q.max=9999;__mob('moss',1090).max=9999;__run(.2);me.ult=100;me.cd=[0,0,0];cast(me,id);__run(t)},{r,id,t})}
+/* 여섯이 붐빌 때 */
+for(const d of[4,8,12])for(const t of[.45,1])add(`crowd${d}-${t}`,({d,t})=>{__room(d,'boss');mobs.length=0;me.r='shade';__put(W/2-60);__pals();const k=bossOf(d),b=__mob(k,W/2+120);b.max=9e4;const K=POOL[zoneOf(d)];for(let i=0;i<5;i++)__mob(K[i%3][0],W/2-260+i*130);__run(.2);mobDo(b,MOBS[k].acts[0],me.x,me.y,1);for(const q of mobs)if(q!==b)mobDo(q,MOBS[q.k].acts[0],me.x,me.y,1);for(const o of S.others.values())perform(o,1+(o.c%2),o.x,o.y,o.f,false,'0*0');cast(me,2);__run(t)},{d,t});
+const setup=()=>{let T=performance.now();performance.now=()=>T;window.requestAnimationFrame=()=>0;window.__solo=1;let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  window.leader=()=>"x";window.teach=()=>{};
+  window.__run=sec=>{for(let i=Math.max(1,Math.round(sec*60));i--;){T+=1000/60;me.hp=maxHp(me);me.down=0;tick(T)}};
+  window.__room=(d,k)=>{S.others.clear();bot=null;me.an=null;R.seed=77;enterRoom([R.ep+1,77,d,k,1,0,0],true);R.at=now()-5;me.picks=0};
+  window.__put=x=>{me.x=x;me.y=ground(x);me.vx=me.vy=0;me.g=true;me.f=1;me.on=null;cam.x=x;cam.y=me.y-70};
+  window.__mob=(k,x)=>{const q=addMob(mobs.length+1,k,x);q.f=-1;return q};
+  window.__pals=()=>['guard','stone','hunter','herb','bard'].forEach((r,i)=>{const x=W/2-220+i*85,o=body(x,{u:'z'+i,r,c:[0,2,3,4,5][i],name:'친구'+(i+1)});Object.assign(o,{at:Infinity,ex:0,ey:0,keys:{},ep:R.ep,g:true,cheer:0});S.others.set(o.u,o)});
+  document.querySelector('#bless').hidden=true};
+require('./page.js')(async p=>{await p.waitForTimeout(400);await p.evaluate(setup);
+  for(const[n,f,a]of L){if(only&&!n.match(only))continue;try{if(await p.evaluate(f,a))continue;fs.writeFileSync(`${dir}/${n}.jpg`,Buffer.from((await p.evaluate(()=>cv.toDataURL('image/jpeg',.9))).split(',')[1],'base64'))}catch(e){console.log(n,e.message.split('\n')[0])}}
+},{vp:phone?{width:844,height:390}:{width:1280,height:720},touch:phone});

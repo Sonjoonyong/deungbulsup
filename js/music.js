@@ -140,8 +140,8 @@ const songNow=()=>{if(!me.in)return'title';if(camp()||calmRoom())return'camp';if
 function moodNow(){
   const st={heat:0,up:0,fast:1,bright:0};if(!me.in){st.bright=0;return st}if(camp()||calmRoom()){st.bright=camp()?save.lamps:0;return st}if(R.clear)return st;const L=alive();
   if(R.k==='boss'){if(now()-R.at<1.6)return st;const B=L.filter(q=>MOBS[q.k].boss),p=B.reduce((a,q)=>a+mobHp(q),0)/Math.max(1,B.reduce((a,q)=>a+q.max,0));st.heat=p>.66?1:p>.33?2:3;if(st.heat>2){st.up=2;st.fast=1.05}return st}
-  const n=L.filter(q=>(q.awake||q.act||now()-q.hit<4)&&Math.abs(q.x-me.x)<1100).length,busy=R.k==='wave'||R.k==='guard'||R.k==='twin';
-  if(n||busy)st.heat=1;if(n>=5+R.n||R.k==='wave'&&R.wave>=3&&n||R.k==='guard'&&(R.lamp<R.lampMax*.4||R.left>0&&R.left<10)||L.some(q=>q.el&&(q.awake||q.act)&&Math.abs(q.x-me.x)<900))st.heat=2;return st}
+  const n=L.filter(q=>(q.awake||q.act||now()-q.hit<4)&&Math.abs(q.x-me.x)<1100).length,busy=['wave','guard','twin','walk'].includes(R.k);
+  if(n||busy)st.heat=1;if(n>=5+R.n||R.k==='wave'&&R.wave>=3&&n||lampRoom()&&R.lamp<R.lampMax*.4||R.k==='guard'&&R.left>0&&R.left<10||R.k==='nest'&&n&&nests().length===1||L.some(q=>q.el&&(q.awake||q.act)&&Math.abs(q.x-me.x)<900))st.heat=2;return st}
 /* 급해지는 것은 바로, 잔잔해지는 것은 잠깐 기다렸다가 */
 let mood={heat:0},calmAt=0;
 function moodSlow(t){const m=moodNow();if(m.heat<mood.heat&&tune.name===songNow()&&!R.clear){calmAt||=t;if(t-calmAt<2.5)return mood}calmAt=0;return mood=m}
@@ -149,10 +149,11 @@ function moodSlow(t){const m=moodNow();if(m.heat<mood.heat&&tune.name===songNow(
 const heard={};
 function moments(t){const s=heard,ult=me.ult>=100,room=R.ep===s.ep;
   if(ult&&!s.ult&&room)sound('ready');if(room&&R.k==='wave'&&R.wave>s.wave)sound('wave');if(room&&me.picks<s.picks&&!me.down)sound('bless');if(room&&s.down&&!me.down&&!camp())sound('revive');
-  if(R.k==='guard'&&!R.clear&&R.lampMax&&R.lamp<R.lampMax*.35&&t>(s.alarm||0)){s.alarm=t+4;sound('alarm')}
+  if(lampRoom()&&!R.clear&&R.lampMax&&R.lamp<R.lampMax*.35&&t>(s.alarm||0)){s.alarm=t+4;sound('alarm')}
   if(!me.down&&!camp()&&me.hp<maxHp(me)*.28&&t>(s.beat||0)){s.beat=t+1.1;sound('heart')}
   if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&tune.sting(R.k==='boss'?'boss':'win',t+.05);if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)tune.sting('lose',t+.05);
-  Object.assign(s,{ult,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
+  const den=R.k==='nest'?nests().length:0;if(room&&den<s.den)sound('thump');
+  Object.assign(s,{ult,den,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
 let quietAt=0;
 setInterval(()=>{
   if(!ac||ac.state!=='running')return;const t=ac.currentTime,on=(me.in||!cover.hidden)&&songOn&&soundOn();

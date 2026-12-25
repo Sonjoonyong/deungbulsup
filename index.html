@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#062630">
 <meta property="og:title" content="등불숲">
 <meta property="og:description" content="친구와 직업을 나눠 함께 싸우는 숲 게임. 누르면 바로 들어와요.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap">
@@ -13,6 +14,7 @@
 <link rel="stylesheet" href="css/run.css?v=6">
 <link rel="stylesheet" href="css/start.css?v=6">
 <link rel="stylesheet" href="css/title.css?v=6">
+<link rel="stylesheet" href="css/phone.css?v=6">
 </head>
 <body>
 <div id="stage">
@@ -158,15 +160,17 @@
 <div id="start" hidden><form id="card">
   <button id="backTitle" type="button">‹ 타이틀로</button>
   <h1>모험 준비</h1>
+  <div id="prep">
   <div id="top"><div><label for="name">이름</label>
     <input id="name" maxlength="10" autocomplete="off" placeholder="숲에서 불릴 이름"></div>
   <div id="roomBox" hidden><label for="code">친구와 만날 방 코드</label>
-    <div id="rooms"><input id="code" maxlength="5" autocomplete="off" autocapitalize="none" placeholder="비우면 혼자"><button id="mk" type="button">새 코드</button></div></div></div>
+    <div id="rooms"><input id="code" maxlength="5" autocomplete="off" autocapitalize="none" placeholder="방 코드 (비우면 혼자)"><button id="mk" type="button">새 코드</button></div></div></div>
   <div id="setup">
     <div><div id="roles" role="group" aria-label="직업"></div>
       <span class="lab">빛 색깔</span><div id="cols"></div>
     </div>
     <section id="detail"><h2 id="roleName"></h2><dl id="info"></dl></section>
+  </div>
   </div>
   <div id="goBox"><button id="go" type="submit">숲으로 들어가기</button></div>
 </form></div>
@@ -175,6 +179,7 @@
 <script src="js/jobs.js?v=6"></script>
 <script src="js/world.js?v=6"></script>
 <script src="js/art-tools.js?v=6"></script>
+<script src="js/art-zones.js?v=6"></script>
 <script src="js/art-forest.js?v=6"></script>
 <script src="js/art-hero.js?v=6"></script>
 <script src="js/players.js?v=6"></script>
@@ -189,6 +194,7 @@
 <script src="js/gifts.js?v=6"></script>
 <script src="js/acts.js?v=6"></script>
 <script src="js/mobs.js?v=6"></script>
+<script src="js/grit.js?v=6"></script>
 <script src="js/net-mobs.js?v=6"></script>
 <script src="js/links.js?v=6"></script>
 <script src="js/terrain.js?v=6"></script>
@@ -201,6 +207,7 @@
 <script src="js/art-beasts.js?v=6"></script>
 <script src="js/art-mobs.js?v=6"></script>
 <script src="js/surprise.js?v=6"></script>
+<script src="js/ways.js?v=6"></script>
 <script src="js/art-title.js?v=6"></script>
 <script src="js/screen.js?v=6"></script>
 <script src="js/controls.js?v=6"></script>

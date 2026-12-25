@@ -18,6 +18,7 @@ const SFX={
   boom:{len:.8,lv:-15,pri:1,gap:.09,max:2,wet:.15,duck:.25,f(c){thud(c,0,1,104,33,.7);c.puff(0,520,.6,.5,.7,'lowpass',90);c.puff(0,1900,.7,.09,.35)}},
   roar:{len:1.35,lv:-15,pri:2,gap:.6,max:1,wet:.35,duck:.45,dl:.8,f(c){c.tone(0,94,1.25,.5,'sawtooth',.09,56,{trem:.55,tr:23});c.tone(0,71,1.25,.4,'square',.12,46,{trem:.4,tr:19});c.tone(.02,188,1,.2,'sawtooth',.12,104,{trem:.6,tr:27});c.puff(0,420,1.5,1.2,1,'bandpass',170,.08);c.puff(.02,1300,2,.8,.3,'bandpass',620,.1)}},
   /* 진행 */
+  crumble:{len:1.5,lv:-14.5,pri:3,gap:1,max:1,wet:.35,duck:.45,dl:.7,f(c){thud(c,0,1,100,30,.9);for(let i=0;i<9;i++)c.puff(.04+i*.07,1900-i*170,1.2,.13,.55-.045*i,'bandpass',300);for(let i=0;i<5;i++)c.tone(.05+i*.09,1500-i*190,.4,.14,'triangle',.003,900-i*110)}},
   gate:{len:2,lv:-19,pri:2,wet:.6,key:1,f(c){bells(c,[62,69,74,76],.08,1.5,.4);bells(c,[50],0,1.6,.3)}},
   wave:{len:1.1,lv:-18,pri:2,gap:1,wet:.4,key:1,f(c){for(const[t,n]of[[0,50],[.24,57]]){brass(c,t,midi(n),.75,.4)}thud(c,0,.7);thud(c,.24,.7)}},
   alarm:{len:.7,lv:-19,pri:3,gap:2,wet:.2,key:1,f(c){for(const t of[0,.3])c.tone(t,midi(74),.3,.5,'triangle',.006,midi(74)*.985)}},
@@ -130,7 +131,7 @@ const FOE_ROAR=['call','nova','charge','roll','eclipse'],ROAR={oldroot:.86,turtl
 const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'gather':'move';
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
-  for(const q of mobs){const a=q.act;if(q.dead||!a||Math.abs(q.x-me.x)>1150)continue;const boss=MOBS[q.k].boss,A=ACT[a.k];if(!A)continue;
+  for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;if(q.dead||!a||Math.abs(q.x-me.x)>1150)continue;const boss=MOBS[q.k].boss,A=ACT[a.k];if(!A)continue;
     if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});if(!boss)sound('w_'+q.k,{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:lerp(me.x,q.x,.6),w:A.w,off:late})}}}
     if(a.on&&!a.rang){a.rang=1;const k=FOE_HIT[a.k];if(k)sound(k,{x:q.x,v:boss?1:.6})}}}
 setInterval(foeSounds,30);
