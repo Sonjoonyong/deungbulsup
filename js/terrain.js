@@ -12,7 +12,7 @@ function terrainTick(){
   for(const q of dews)if(!q.got)for(const e of mineL())if(!e.down&&e.hp<maxHp(e)-1&&Math.abs(e.x-q.x)<34&&e.y>q.y-60){q.got=t;heal(e,maxHp(e)*.18);ring(q.x,q.y-20,80,'#b9f29a',.5,5);break}
   if(R.clear)return;
   for(const q of vents){const p=ventAt(q);if(p<VENT.warn){q.on=0;continue}if(q.on)continue; // 한 번 솟을 때 한 번만 걸려요
-    q.on=1;if(Math.abs(me.x-q.x)<500)sfx('boom',.35);for(const e of mineL())if(!e.down&&Math.abs(e.x-q.x)<44&&e.y>ground(q.x)-170)hurt(e,16);
+    q.on=1;sound('ventfire',{x:q.x});for(const e of mineL())if(!e.down&&Math.abs(e.x-q.x)<44&&e.y>ground(q.x)-170)hurt(e,16);
     if(leads())for(const z of alive())if(!MOBS[z.k].boss&&Math.abs(z.x-q.x)<44+z.w&&z.y>ground(q.x)-170)harm(z,40,'#ff9477')}}
 function drawTerrain(n,vis,lights){
   for(const q of dews){if(!vis(q.x,60))continue;const k=q.got?0:1,s=1+(calm?0:.05*Math.sin(n*2.5+q.x));g.save();g.translate(q.x,q.y+3);g.scale(s,s);put2(dewArt[k]);g.restore();if(k){shine(g,'#a9ffd0',q.x,q.y-34,34+5*Math.sin(n*3),.7);lights.push([q.x,q.y-30,130,'#a9ffd0',.8])}}

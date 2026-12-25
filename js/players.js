@@ -20,7 +20,7 @@ function step(e,k,dt){ // 걷기, 점프, 발판
   const oy=e.y,fell=e.vy;e.x=clamp(e.x+e.vx*dt,70,W-70);e.y+=e.vy*dt;const wasG=e.g;e.g=false;
   const gy=ground(e.x);if(e.y>=gy||(wasG&&e.vy>=0&&gy-e.y<14&&!e.on)){e.y=gy;e.vy=0;e.g=true;e.on=null}
   if(e.vy>=0&&!k.d)for(const p of plats)if(Math.abs(e.x-p.x)<p.w/2+6&&oy<=p.y+2&&e.y>=p.y){
-    if(p.k==='m'){e.y=p.y;e.vy=-1010;e.hop=0;e.dj=0;if(!e.ghost)p.sq=1;if(e===me)chime(0)}else{e.y=p.y;e.vy=0;e.g=true;e.on=p}break}
+    if(p.k==='m'){e.y=p.y;e.vy=-1010;e.hop=0;e.dj=0;if(!e.ghost)p.sq=1;if(e===me)sound('boing')}else{e.y=p.y;e.vy=0;e.g=true;e.on=p}break}
   if(!e.g)e.on=null;
   if(e===me&&e.g&&!wasG&&fell>380)hopSound(0);
   e.walk+=Math.abs(e.vx)*dt*.052;

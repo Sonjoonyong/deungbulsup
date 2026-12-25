@@ -50,7 +50,7 @@ const FOE_SMALL={hop:'moss',dash:'thorn',orb:'wisp',puff:'shroom',dive:'bat',lob
 const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'gather':'move';
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
-  otherSounds(t);
+  otherSounds(t);spotSounds(t);
   for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;if(q.dead||!a||Math.abs(q.x-me.x)>1150)continue;const boss=MOBS[q.k].boss,A=ACT[a.k];if(!A)continue;
     if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});if(!boss)sound('w_'+FOE_SMALL[a.k],{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:lerp(me.x,q.x,.6),w:A.w,off:late})}}}
     if(a.on&&!a.rang){a.rang=1;const k=FOE_HIT[a.k];if(k)sound(k,{x:q.x,v:boss?1:.6})}}}
@@ -67,7 +67,7 @@ function otherSounds(t){
     if(q.k==='nest'){if(q.anRang===undefined)q.anRang=q.an;if(q.an>q.anRang){q.anRang=q.an;sound('hatch',{x})}if(q.dead&&!q.fell){q.fell=1;if(!R.clear||t-q.dead<.3)sound('nestfall',{x})}}
     if(q.el){if(q.again&&!q.againRang){q.againRang=1;sound('again',{x})}if(q.dead&&!q.fell){q.fell=1;if(isT(q,6)&&!R.clear)sound('split',{x})}}
     if(!q.dead&&q.hit!==q.hitRang){q.hitRang=q.hit;if(t-q.hit<.2&&near&&warded(q))sound('ward',{x})}}
-  for(const q of mobs)if(q.dead&&!q.heardDead){q.heardDead=1;const boss=MOBS[q.k].boss,v=t-q.dead<.4&&q.gone;if(v&&boss)sound('fall_'+q.k,{off:Math.max(0,t-q.dead)});else if(v&&q.el&&!R.clear)sound('trophy',{x:q.x});else if(v&&q.k!=='nest')sound(bodyOf(q),{x:q.x,v:.7,rate:.72})}
+  for(const q of mobs)if(q.dead&&!q.heardDead){q.heardDead=1;const boss=MOBS[q.k].boss,v=t-q.dead<.4&&q.gone;if(v&&boss)sound('fall_'+q.k,{off:Math.max(0,t-q.dead)});else if(v&&q.k==='goldy')sound(t-q.at>24.9?'goldaway':'goldcatch',{x:q.x});else if(v&&q.el&&!R.clear)sound('trophy',{x:q.x});else if(v&&q.k!=='nest')sound(bodyOf(q),{x:q.x,v:.7,rate:.72})}
   if(R.k==='boss'&&s.enter!==R.ep){s.enter=R.ep;const b=mobs.find(q=>MOBS[q.k].boss),late=Math.max(0,t-R.at);if(b&&!R.clear&&late<1){sound('enter_'+b.k,{off:late});soon(1.3-late,()=>{if(!b.dead&&R.k==='boss')sound('roar',{v:1.2,rate:ROAR[b.k]})})}}
   /* 아군이 쓰러지고 일어남. 방을 옮길 때 한꺼번에 일어나는 것은 조용히 */
   for(const e of fighters())if(e!==me){const d=e.down?1:0;if(e.downWas!==undefined&&d!==e.downWas&&!camp()&&s.ep===R.ep&&!R.clear&&t-R.at>1)sound(d?'fallen':'risen',{x:clamp(e.x,me.x-500,me.x+500)});e.downWas=d}
@@ -75,6 +75,18 @@ function otherSounds(t){
   const sh=me.shT>t?me.sh:0;if(sh<s.sh-.5&&me.shT>t&&me.hp>=s.hp)sound('soak');
   for(const i of[1,2]){const c=me.cd[i]>t;if(!c&&s['c'+i]&&!me.down&&!camp())sound('again'+i);s['c'+i]=c}
   Object.assign(s,{ep:R.ep,go,cold,sh,hp:me.hp})}
+/* 땅과 뜻밖의 일: 별똥별, 불구멍, 금빛 통통이, 제단, 이슬꽃, 떨어진 등불, 출발 */
+const spots={};
+function spotSounds(t){
+  const s=spots,age=t-R.at,x=me.x,nearest=L=>L.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);if(s.ep!==R.ep)Object.assign(s,{ep:R.ep,star:-1,vol:R.volley,lit:[],altar:R.altar,pray:0,step:0,hold:0});
+  if(!R.clear&&!camp()){
+    if(starry()&&age>3){const k=Math.floor((age-3)/STAR.every),p=(age-3)%STAR.every;const at=()=>nearest(Array.from({length:Math.ceil((W-90)/420)},(_,i)=>starX(k,i)));if(k!==s.star){s.star=k;if(p<.6)sound('starfall',{x:at(),off:p})}if(R.volley!==s.vol){s.vol=R.volley;sound('starhit',{x:at()})}}
+    for(const q of vents){const p=ventAt(q),up=p>=0&&p<VENT.warn;if(up&&!q.up&&Math.abs(q.x-x)<650)sound('ventup',{x:q.x,off:p});q.up=up}
+    for(const q of mobs)if(q.k==='goldy'&&!q.dead&&t>(q.bell||0)){q.bell=t+(Math.abs(q.vx)>60?.42:1.1);sound('jingle',{x:q.x})}
+    if(R.ev==='altar'){const on=!R.altar&&fighters().some(e=>!e.down&&Math.abs(e.x-altarX())<58&&e.y>ground(altarX())-70);s.pray=on?s.pray+Math.min(.1,t-(s.t||t)):0;const n=on?1+(s.pray/.36|0):0;if(n>s.step&&n<6)sound('pray',{x:altarX(),rate:2**([0,2,5,7,12][n-1]/12)});s.step=n;if(R.altar&&!s.altar)sound('altar',{x:altarX()});s.altar=R.altar}
+    if(R.k==='twin')R.lit.forEach((v,i)=>{if(v>=1&&s.lit[i]<1)sound('lit',{x:twinX()[i]});s.lit[i]=v})}
+  for(const q of dews){if(q.got&&!q.rang)sound('dew',{x:q.x});q.rang=q.got}
+  const left=R.hold>0?Math.ceil(R.want-R.hold):0;if(left&&left!==s.hold&&left<4)sound('leave',{rate:2**([7,5,0][left-1]/12)});s.hold=left;s.t=t}
 /* 버튼. 싸울 때 누르는 다섯 개는 기술 소리가 따로 있어요 */
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!/^(pJ|a\d)$/.test(b.id)&&!b.closest('#cards'))sound('tap')});
 new MutationObserver(()=>{if(!$('bless').hidden)sound('cards')}).observe($('bless'),{attributes:true,attributeFilter:['hidden']});
