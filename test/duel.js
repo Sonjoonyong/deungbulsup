@@ -15,7 +15,8 @@ function play(boss,team,skill){
     w.run(`window.document.querySelector=s=>s[0]==='#'?$(s.slice(1)):null;var __t=window.__t,${[...new Set(String(pilot).match(/__[a-z]\w*/g))].filter(k=>k!=='__t').join()};__use=1;(${String(pilot).replace(/window\.__/g,'__')})(${skill});window.__pilot=__pilot`)});
   const all=s=>W.map(w=>w.run(s));/* 화면마다 보스가 같은 공격을 같은 자리에서 하는지: 길잡이와 다른 화면을 견줘요. 전달이 늦은 만큼은 봐줘요. LEAVE=1이면 첫 장면에서 길잡이가 나가요 */
   const seen={n:0,act:0,far:0,props:0,left:0},off=W.map(()=>0);
-  const watch=k=>{const V=W.filter(w=>!w.gone).map(w=>w.run(`{const q=mobs.find(q=>MOBS[q.k].boss&&!q.dead);[q?q.act?.k||'-':'x',q?q.x:0,mobs.filter(z=>!z.dead&&PROP2[z.k]).length,leads(),q?isScene(q.act?.k):0]}`)),L=V.find(v=>v[3]);if(!L)return;
+  const watch=k=>{if(seen.left&&k%40===0)for(const w of W)if(!w.gone)w.run('for(const[u,o]of S.others)if(performance.now()-o.at>4000)S.others.delete(u)'); // 연결이 끊기면 통신이 지워 주는 일
+    const V=W.filter(w=>!w.gone).map(w=>w.run(`{const q=mobs.find(q=>MOBS[q.k].boss&&!q.dead);[q?q.act?.k||'-':'x',q?q.x:0,mobs.filter(z=>!z.dead&&PROP2[z.k]).length,leads(),q?isScene(q.act?.k):0]}`)),L=V.find(v=>v[3]);if(!L)return;
     if(E.LEAVE&&!seen.left&&L[4]){seen.left=1;W.filter(w=>!w.gone)[V.indexOf(L)].gone=true;return}
     V.forEach((v,i)=>{seen.n++;const bad=v[0]!==L[0];off[i]=bad?off[i]+50:0;if(off[i]>400)seen.act++;if(!bad&&Math.abs(v[1]-L[1])>90)seen.far++;if(v[2]!==L[2])seen.props++})};
   let from=true,t0=0,out=null;const log=[];
