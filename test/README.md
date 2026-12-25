@@ -4,6 +4,7 @@
 
 **브라우저 없이** (npm i도 필요 없어요. 브라우저를 띄울 수 없는 곳에서는 이것만 써요)
 - `node names.js`: 이름이 겹치지 않는지, 파일을 차례대로 읽어도 되는지.
+- `node ver.js`: 버전이 다른 사람끼리 섞이지 않고 새로고침 안내가 뜨는지. 공개된 첫 버전과 시험판을 git에서 꺼내 와 지금 버전과 한 방 코드에 넣어 봐요. 가짜 연결 서버(`fakenet.js`)를 써서 실제 인터넷은 확인하지 못해요. 접속을 고친 뒤 꼭 돌려요.
 - `node fast.js guard,stone,hunter,shade,herb,bard 4 .7`: `crew.js`와 같은 자동 플레이를 Node에서만 돌려요. 여섯 명 한 판이 20초쯤이고, 네 판을 한꺼번에 돌려요. `LOG=1`이면 방마다 걸린 초, `PACE=1`이면 지역과 방 종류별 평균, `SEED=11`이면 같은 판을 다시, `TO=8`이면 8번째 방까지만, `PAUSE=8`이면 방마다 사람이 고르고 걷는 시간을 어림해 더해요. `FROM`, `BOSSK`, `TIER`, `GIFTS` 같은 것도 돼요.
 - `stage.js`: 위의 둘이 쓰는 무대예요. `const w=require('./stage')({art:1,w:1280,h:720});w.join({r:'hunter'});w.run("goRoom('hunt')");w.go(4);w.shot('/tmp/a.png')`처럼 쓰면 게임 화면을 그림 파일로 볼 수 있어요. 켤 때 `node --expose-gc --max-old-space-size=2000`을 붙이고, 글꼴만 실제와 달라요. `w.run('게임 안의 코드')`로 무엇이든 볼 수 있어요. 소리와 실제 연결은 확인하지 못해요.
 
