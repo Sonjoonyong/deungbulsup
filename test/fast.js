@@ -1,7 +1,7 @@
 // 브라우저 없이 여러 명 판을 아주 빠르게: node fast.js guard,stone,hunter,shade,herb,bard [판수] [실력]
 // crew.js와 같은 자동 플레이(pilot.js)를 쓰고 환경값도 같아요: TIER GIFTS NEW VR ONLY DAY FROM BOSSK RELIT SEC LAG LOG.
 // 더 있는 것: SEED=7(똑같은 판을 다시), PAUSE=8(방을 깰 때마다 사람이 고르고 걷는 초를 더해 어림), TO=16(그 방까지만), PACE=1(지역별 걸린 시간과 쓰러짐), RELIC=0(유물 없이) RELIC=2(유물을 일부러 쓰는 자동 플레이), PATHWAY=0(길 없이) PATHWAY=fire+ice(모두 그 길과 곁길로), MELT=0(합치기 없이)
- LAMP=0(큰 등불 없이), VOTE=0~3(모두 그 갈래에만 투표)
+// LAMP=0(큰 등불 없이), VOTE=0~3(모두 그 갈래에만 투표)
 const path=require('path'),{fork}=require('child_process'),E=process.env;
 const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELIT.start=RELIT.max=RELIT.deep=+o.RELIT;if(o.CURVE)Object.assign(CURVE,JSON.parse(o.CURVE));runHud=tipTick=warmTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);save.n.t_pro=1;save.n.t_end=1;if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
