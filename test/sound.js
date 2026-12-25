@@ -3,6 +3,7 @@
 //   node sound.js songs [폴더]     곡마다 heat 0~3을 차례로 연주해 WAV로 뽑고 크기를 재요
 //   node sound.js sfx [폴더]       효과음 하나하나의 크기와 끝처리
 //   node sound.js cues            휴대폰 스피커에서 예고가 구별되는지, 닮은 소리 찾기
+//   node sound.js air [폴더]       숲의 배경 소리
 //   node sound.js loops            이어 붙인 자리
 //   node sound.js crowd [폴더]     test/crowd.json(crowd.js가 여섯 명 전투에서 받아 적은 것)을 다시 연주해요
 const fs=require('fs'),path=require('path'),{chromium}=require('./need')('playwright');
@@ -37,6 +38,7 @@ if(what==='cues'){ // 저음이 잘린 스피커(550Hz 아래를 깎음)에서 �
   for(const k of['jump','move'])for(const i of[-5,0,6]){const d=await get(k,.8,i),q=hp(d),P=[0,.42,.74].map(x=>pitch(q,x*.8+.01)),up=P[0]<P[1]&&P[1]<P[2],down=P[0]>P[1]&&P[1]>P[2];console.log((k==='jump'?up:down)?'OK  ':'FAIL',k,'옮김',i,'작은 스피커에서 들리는 음',P.join(' → ')+'Hz','저음이 잘려 줄어든 크기',f1(loud([q]).top-loud([d]).top),'dB')}
   const names=await p.evaluate(()=>Object.keys(SFX).filter(k=>!/^(ult_|up$|land$|form$)/.test(k))),V=[];for(const k of names){const d=hp(await get(k,.8,0)),v=[];for(let t=0;t<12;t++)for(let b=0;b<12;b++){const f=500*2**(b*.36),n=SR*.06;let a=0,e=0;for(let i=0;i<n;i+=2){const y=d[(t*n|0)+i]||0;a+=y*Math.cos(2*Math.PI*f*i/SR);e+=y*Math.sin(2*Math.PI*f*i/SR)}v.push(Math.log10(1e-1+a*a+e*e))}const m=v.reduce((a,b)=>a+b)/v.length,z=v.map(x=>x-m),l=Math.hypot(...z);V.push([k,z.map(x=>x/l)])}
   const T=[];for(let i=0;i<V.length;i++)for(let j=0;j<i;j++)T.push([V[i][1].reduce((a,x,q)=>a+x*V[j][1][q],0),V[j][0],V[i][0]]);T.sort((a,b)=>b[0]-a[0]);console.log('가장 닮은 소리:',T.slice(0,10).map(q=>`${q[1]}~${q[2]} ${q[0].toFixed(2)}`).join(', '))}
+if(what==='air')for(const k of await p.evaluate(()=>Object.keys(AIR))){const q=await p.evaluate(async k=>{const{c,m}=studioOf(20),a=new Air(m);a.go(k,.02);for(let t=.05;t<19;t+=.1)a.tick(t,1);const d=bedOf(...AIR[k].bed)(16000),n=d.length;let e=0;for(let i=1;i<n;i++)e=Math.max(e,Math.abs(d[i]-d[i-1]));return{seam:Math.abs(d[0]-d[n-1])/e,ch:await done(c)}},k),ch=q.ch.map(un);wav('air-'+k+'.wav',ch);say('배경 '+k,ch,' 이음새 '+q.seam.toFixed(2))}
 if(what==='loops'){const r=await p.evaluate(()=>{const out=[];for(const kind of['pad','choir'])for(const n of[50,57,62,69]){const d=makeLoop(kind,midi(n),24000),N=d.length;let m=0;for(let i=1;i<N;i++)m=Math.max(m,Math.abs(d[i]-d[i-1]));out.push([kind+n,Math.abs(d[0]-d[N-1])/m,Math.max(...d)])}return out});for(const[k,a,q]of r)console.log(k.padEnd(10),'이음새에서 튀는 정도(1 아래면 다른 곳과 같음)',a.toFixed(2),'꼭대기',q.toFixed(2))}
 if(what==='crowd'){const log=JSON.parse(fs.readFileSync(process.env.LOG||path.join(dir,'crowd.json')));const CUE=e=>['jump','move','gather'].includes(e.id);for(const e of log.sfx)if(CUE(e))e.o.rate=1;
   /* STACK=1: 예고마다 여섯 직업의 궁극기를 한꺼번에 겹쳐서 가장 나쁜 경우를 봐요 */

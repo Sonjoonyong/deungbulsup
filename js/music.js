@@ -56,6 +56,15 @@ const SONGS={
     B:{ch:'Db Eb Cm Fm',tune:'f5:6 ab5:4 | g5:6 bb4:4 | eb5:3 g5:3 c5:4 | ab4:10'}}};
 SONGS.title={...SONGS.camp,bpm:60,lead:'glass',form:'~B2 A A2 B B2 ~A'};
 
+/* 같은 지역의 둘째, 셋째 방은 같은 가락을 다른 악기, 다른 조, 다른 순서로 불러요. shift=옮길 반음 */
+Object.assign(SONGS,{
+  z1b:{...SONGS.z1,vol:0.55,lead:'reed',shift:3,bpm:94,form:'B B2 A A2 ~B A B B2',arp:['0.1.2...','01201201'],low:'0.0..02.',kick:'x..x..o.',snare:'..x...x.',hat:'.xoxoxox'},
+  z1c:{...SONGS.z1,vol:0.77,lead:'glass',shift:-2,bpm:86,form:'A2 B2 ~A B A2 B2',arp:['2...1.0.','20102010'],low:'0...0.2.',kick:'x...x.o.',snare:'..x..ox.',hat:'x.oxx.ox'},
+  z2b:{...SONGS.z2,lead:'kalimba',shift:2,bpm:120,form:'B A ~B A B',arp:['0..12.','012012'],low:'0..0..',kick:'x..o..',snare:'..xo.x',hat:'xoxoxo'},
+  z2c:{...SONGS.z2,vol:0.62,lead:'reed',shift:-3,bpm:106,form:'A ~A B B A',arp:['2.1.0.','201201'],low:'0.0.2.',kick:'x....o',snare:'..o.x.',hat:'.xo.xo'},
+  z3b:{...SONGS.z3,vol:0.76,lead:'glass',shift:-2,bpm:90,form:'B B2 ~A A A2 ~B2',arp:['0.2.1.2.','02120.12'],low:'0..00...',kick:'x.o.x..o',snare:'..x...x.',hat:'xo.xxo.x'},
+  z3c:{...SONGS.z3,lead:'horn',shift:2,bpm:82,form:'A2 B2 A B ~A2',arp:['0..1..2.','012.012.'],low:'0.00..0.',kick:'x..xo...',snare:'....x...',hat:'x.o.x.ox'}});
+
 /* ===== 악보 읽기 ===== */
 const PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},QUAL={'':[0,4,7],m:[0,3,7],maj7:[0,4,7,11],m7:[0,3,7,10],7:[0,4,7,10],add9:[0,4,7,14],sus4:[0,5,7],m7b5:[0,3,6,10]};
 const acc=s=>s==='#'?1:s==='b'?-1:0,readNote=s=>{const m=/^([a-g])([#b]?)(\d)$/.exec(s);return 12*(+m[3]+1)+PC[m[1]]+acc(m[2])},readChord=s=>{const m=/^([A-G])([#b]?)(.*)$/.exec(s);return{pc:(PC[m[1].toLowerCase()]+acc(m[2])+12)%12,q:QUAL[m[3]]}};
@@ -104,7 +113,7 @@ class Band{
     const s=SONGS[this.name],o=readSong(s),now0=this.m.c.currentTime;if(this.at<now0-.02){this.late=(this.late|0)+1;this.at=now0+.05} // 멈췄다 돌아오면 밀린 음은 버려요
     while(this.at<until){
       const f=o.form[this.i],sec=o[f.k],q=this.step,t=this.at;
-      if(q===0){this.up=st.up||0;this.fast=st.fast||1}
+      if(q===0){this.up=(st.up||0)+(s.shift||0);this.fast=st.fast||1}
       if(q%s.beat===0&&st.heat!==this.heat){if(st.heat>this.heat&&this.n)this.drum(st.heat>1?'gong':'tom',t,.32);this.heat=st.heat}
       const u=60/s.bpm/s.beat/this.fast,h=this.heat,up=this.up,ch=sec.ch[this.bar],last=this.bar===sec.ch.length-1,V=MIXV,r=rngOf(this.n*13+7),big=q%s.beat===0;this.key={root:s.root+up,mode:s.mode};
       if(q===0){const d=s.U*u;for(const n of this.voices(ch,s.war?50:53))this.hold('pad',n+up,t,d,V.pad*(s.war?.8:1)*(h>1?.8:1));if(h>2)for(const n of this.voices(ch,60).slice(0,3))this.hold('choir',n+up,t,d,V.choir)}
@@ -135,7 +144,9 @@ function songParts(name){const got=new Map(),no=()=>{},g={gain:{setValueAtTime:n
 
 /* ===== 지금 무엇을 연주할지 ===== */
 let tune=null,songOn=true;try{songOn=localStorage.dbs_song!=='0'}catch{}
-const songNow=()=>{if(!me.in)return'title';if(camp()||calmRoom())return'camp';if(R.k==='boss'&&!R.clear)return R.d>=LAST&&R.t>=6?'stag':bossOf(R.d);return'z'+zoneOf(R.d)};
+const songNow=()=>{if(!me.in)return'title';if(camp()||calmRoom())return'camp';if(R.k==='boss'&&!R.clear)return R.d>=LAST&&R.t>=6?'stag':bossOf(R.d);return'z'+zoneOf(R.d)+['','b','c',''][(R.d-1)%4]};
+/* 다음에 나올 만한 곡 */
+const songNext=()=>{if(!me.in)return'camp';if(camp())return'z1';const d=R.d+1;return d>LAST?'camp':d%4?'z'+zoneOf(d)+['','b','c'][d%4-1]:bossOf(d)};
 /* 싸움이 얼마나 급한지 */
 function moodNow(){
   const st={heat:0,up:0,fast:1,bright:0};if(!me.in){st.bright=0;return st}if(camp()||calmRoom()){st.bright=camp()?save.lamps:0;return st}if(R.clear)return st;const L=alive();
@@ -154,15 +165,18 @@ function moments(t){const s=heard,ult=me.ult>=100,room=R.ep===s.ep;
   if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&tune.sting(R.k==='boss'?'boss':'win',t+.05);if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)tune.sting('lose',t+.05);
   if(!room&&R.k==='boss')bakeBoss();
   Object.assign(s,{ult,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
+/* 지금 곡과 다음 곡의 악기 음만 들고 있어요. 나머지는 비워서 휴대폰 메모리를 아껴요 */
+function readySongs(...L){const want=new Map(L.flatMap(songParts).map(q=>[q[0],q]));for(const k of mixer.bufs.keys())if(!k.includes('/')&&!want.has(k))mixer.bufs.delete(k);
+  baking=baking.filter(f=>!f.song);for(const[k,make,sr]of want.values())if(!mixer.bufs.has(k))baking.push(Object.assign(()=>mixer.buf(k,make,sr),{song:1}));bakeOn()}
 let quietAt=0;
 setInterval(()=>{
-  if(!ac||ac.state!=='running')return;const t=ac.currentTime,on=(me.in||!cover.hidden)&&songOn&&soundOn();
+  if(!ac||ac.state!=='running')return;const t=ac.currentTime;airTick(t);const on=(me.in||!cover.hidden)&&songOn&&soundOn();
   if(!on){if(tune?.name)tune.hush(t);if(me.in&&soundOn())moments(t);return}
   bakeAll();tune??=new Band(mix1());const next=songNow();
   if(tune.name&&tune.name!==next&&!quietAt){quietAt=t+(me.in&&R.clear&&!camp()&&!calmRoom()?3.2:me.in&&camp()&&R.end===1?2.2:.5);tune.hush(t)}
   if(me.in)moments(t);
   if(quietAt>t)return;
-  if(tune.name!==next){quietAt=0;tune.start(next,t+.08);mood={heat:0}}
+  if(tune.name!==next){quietAt=0;readySongs(next,songNext());tune.start(next,t+.08);mood={heat:0}}
   mixer.dull.frequency.setTargetAtTime(me.in&&me.down?620:18000,t,.15);
   tune.run(t+.45,moodSlow(t))},100);
 const songLabel=()=>{$('song').textContent=songOn?'음악 끄기':'음악 켜기'};songLabel();
