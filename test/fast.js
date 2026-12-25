@@ -26,7 +26,7 @@ function play({team,n,skill}){
   for(let k=0;k<60*60*40*4;k++){now+=STEP;while(Q.length&&Q[0][0]<=now){const[,i,s]=Q.shift();for(let j=0;j<F.length;j++)if(j!==i)F[j].hear(s)}
     for(let j=0;j<W.length;j++){if(k%2===j%2&&!(hold>now))F[j].pilot();W[j].step(STEP)}
     if(k%6===0){if(from&&F.every(f=>f.full(F.length))&&F.some(f=>f.jump(from)))from=0;for(const f of F){f.gifted();f.note()}
-      const q=F[0].where();if(cur?.ep!==q[7]){if(cur)rooms.push(cur);cur={ep:q[7],d:q[0],k:q[1],t0:now,t:0,downs:0,low:1,clear:0};cur.d0=F.map(f=>f.where()[5])}
+      const q=F[0].where();if(cur?.ep!==q[7]){if(cur){rooms.push(cur);if(+E.LOG>1)console.error(`판${n} ${cur.d}${cur.k} ${Math.round(cur.t)}초${cur.downs?' 쓰러짐 '+cur.downs:''}${q[0]<=cur.d&&q[1]!=='camp'?' 전멸':''}`)}cur={ep:q[7],d:q[0],k:q[1],t0:now,t:0,downs:0,low:1,clear:0};cur.d0=F.map(f=>f.where()[5])}
       if(q[1]!=='camp'){if(q[2]&&!cur.clear){cur.clear=now;if(E.PAUSE)hold=now+E.PAUSE*1000}cur.t=(now-cur.t0)/1000;cur.downs=F.reduce((a,f,i)=>a+f.where()[5]-cur.d0[i],0)}
       if(q[0]>to)break;if(cur.t>(+E.STALL||400)){stuck=W[0].run('JSON.stringify({d:R.d,k:R.k,z:zoneOf(R.d),turn:R.turn,tk:R.tk,tp:R.tp,tx:R.tx|0,tb:R.tb,wave:R.wave,W,mobs:alive().map(q=>[q.k,q.x|0,mobHp(q)|0,q.max,q.el]).slice(0,14),me:fighters().map(e=>[e.x|0,e.y|0,e.down?1:0,e.load])})');break}
       if(k%240===0){L=F.map(f=>f.sum());if(L.every(q=>q.over))break}}}
