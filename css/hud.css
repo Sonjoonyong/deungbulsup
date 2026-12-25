@@ -69,3 +69,8 @@ body:not(.touch) #acts kbd{display:block}body:not(.touch) #acts button{padding-t
 #ver span{padding:6px 10px 6px 0}
 #ver button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#12525c;pointer-events:auto;touch-action:manipulation}
 #ver button:nth-of-type(1){background:var(--gold);color:#3a2503}
+/* 버전 이름과, 낮은 버전인 사람에게 계속 보이는 띠 */
+#testBuild .verNo{font:inherit;letter-spacing:.04em}#card h1 .verNo{margin-left:10px;font-weight:400;font-size:13px;letter-spacing:0;color:var(--mist);opacity:.8}
+#hud #verC{position:absolute;left:calc(8px + var(--sl));bottom:calc(2px + var(--sb)*.4);font-size:10px;line-height:1.2;color:#dfe8e4;opacity:.55;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
+#sheet #verL{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--mist)}
+#stage #ver.in.run.stay{gap:8px;max-width:none;padding:3px 4px 3px 12px;white-space:nowrap}#stage #ver.in.run.stay button{min-height:34px;padding:0 10px;font-size:13px}
