@@ -18,7 +18,7 @@ require('./party')().then(async({b,P,join,all,w})=>{
   const same=async L=>{const Z=await Promise.all(L.map(see));return Z.every(z=>z.in&&z.ep===Z[0].ep&&z.k===Z[0].k&&z.d===Z[0].d&&z.oth===L.length-1)&&Z.filter(z=>z.lead).length===1&&Z},meet=(L,ms=25000)=>till(()=>same(L),ms),show=L=>Promise.all(L.map(see));
   /* 셋(또는 n명)이 d번째 방까지 함께 온 판. 직업마다 다른 축복을 들고 있어요 */
   const party=async(L,d,k='hunt')=>{await reset();for(const i of L){await join(i);await w(250)}await meet(L,30000);await all(()=>{if(leads())goRoom('hunt')});await meet(L);await Promise.all(L.map(i=>on(i,([d,k])=>{if(leads()){R.d=d-1;goRoom(k)}},[d,k])));await till(async()=>(await show(L)).every(z=>z.d===d));
-    await Promise.all(L.map(i=>on(i,([i,d])=>{me.inv=now()+999;me.picks=0;me.offer=null;me.vr={1:2,2:0};me.bl={edge:1,fox:1+i%3};tally.rooms=d-1;tally.got=0;$('bless').hidden=true;atDoor=null;stash()},[i,d])));await w(700)};
+    await Promise.all(L.map(i=>on(i,([i,d])=>{setInterval(()=>{me.inv=now()+9;if(R.lampMax)R.lamp=R.lampMax},100);me.picks=0;me.offer=null;me.vr={1:2,2:0};me.bl={edge:1,fox:1+i%3};tally.rooms=d-1;tally.got=0;$('bless').hidden=true;atDoor=null;stash()},[i,d])));await w(700)};
 
   PARTS.혼자=async()=>{
     await join(0);await reopen(0);let c=await on(0,()=>[$('cont').hidden,localStorage.dbs_run]);ok('큰 나무에서 닫으면 이어할 판이 없음',c[0]&&!c[1],c);
