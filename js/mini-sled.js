@@ -39,7 +39,7 @@ function slHit(m,D,X,h,H,pad=0){const S=SLED;
     if(o.k==='b'){if(h+H>o.h-pad*.3&&h<230)return'b'}else if(o.k==='s'){if(Math.hypot(x-X,(h-26)*.9)<o.w*ez+S.half+pad*.5&&h<54)return's'}else if(h<o.h*ez+pad*.4)return o.k}
   if(h<-26)return'g';return''}
 MINIS[7]={k:'sled',n:'눈사태가 밀려옵니다!',d:'점프로 뛰어넘고, 아래로 숙이세요',c:'#dff2ff',go:'썰매 타기',gem:'눈꽃 불씨',win:'눈사태를 따돌렸습니다',laps:SLED.laps,
-  v:SLED.v,back:['눈사태에 휩쓸렸습니다','중간 지점에서 다시 시작합니다','눈이 다음 지점까지 데려다줍니다'],
+  v:SLED.v,back:['눈사태가 덮쳤습니다','중간 지점에서 다시 시작합니다','눈이 다음 지점까지 데려다줍니다'],
   set:sledCourse,
   start(e,i){const X=SLED.x+[0,-62,62,124,-118,180][i%6];e.x=W/2+X;e.y=slY(X,mini.D)-500;e.mg=1;e.cv=0;e.duck=0;e.mh2=0;e.mbuf=0},
   step(e,k,dt){const S=SLED,m=mini,D=m.D,X0=mnX(e),want=(k.r?1:0)-(k.l?1:0);

@@ -16,7 +16,7 @@ function climbCourse(r){const T=[],P=[],O=[];const near=(a,m)=>a+(r()*2-1)*m;let
 const BATV=3.3,batX=(o,D)=>-o.s*(540-(D-o.at)*BATV),batY=(o,D)=>o.y+Math.sin((D-o.at)*.11)*16;
 /* 포자버섯의 숨: 0~1 부풀고(붉은 고리), 그다음 잠깐 포자가 퍼져요 */
 const puffAt=(o,D)=>{const u=((D+o.ph*20)%126)/126;return u<.5?{w:u/.5,go:0}:u<.78?{w:0,go:1-(u-.5)/.28}:{w:0,go:0}},PUFF=60;
-MINIS[2]={k:'climb',n:'독안개가 차오릅니다!',d:'버섯과 덩굴을 딛고 위로 올라가세요',c:'#d9b8ff',go:'오르기',gem:'버섯 등',win:'골짜기 위까지 올라왔습니다',laps:[0,1000,2150,3560],v:[66,78,88],soft:3,wide:26,tall:.42,
+MINIS[2]={k:'climb',n:'독안개가 차오릅니다!',d:'버섯과 덩굴을 밟고 위로 올라가세요',c:'#d9b8ff',go:'오르기',gem:'버섯 등',win:'골짜기 위까지 올라왔습니다',laps:[0,1000,2150,3560],v:[66,78,88],soft:3,wide:26,tall:.42,
   set:climbCourse,start(e,i){const D=mini.D;e.x=W/2+[-120,120,0,-220,220,60][i%6];e.y=(D?clY(D+60,D):CLIMB.floor)-500;e.g=true;e.pf=mini.T?(D?1+mini.T.findIndex(q=>q[1]===D+60):0):0},
   solid(m,D){const L=[[0,CLIMB.floor+D,1200,'f',1]];for(const q of m.T){const y=clY(q[1],D);L.push(y<-200||y>760?[0,9e3,0,'b',1]:[clX(q,D),y,q[2],q[3]])}return L},
   bad(m,D,x,y,r){for(const o of m.O){if(o.k==='b'){const X=batX(o,D);if(Math.abs(X)<545&&Math.hypot(X-x,batY(o,D)-y)<19+r)return'b'}else{const Y=clY(o.h,D);if(Y<-90||Y>600)continue;const p=puffAt(o,D);if(p.go>0&&Math.hypot(o.x-x,Y-26-y)<PUFF-8+r)return'p'}}return''},

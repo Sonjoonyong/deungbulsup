@@ -13,7 +13,7 @@ function thornCourse(r){const O=[],P=[];let s=640,lv=0,last=-1;
   const sh=(...b)=>{for(let i=b.length;--i>0;){const j=r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
   wall(s,0,1);gem(s-150,150,374);last=0;s+=500;wall(s,1,-1);gem(s-150,-230,256);last=1;s+=500;for(const k of sh('l','w','r'))if(s<2250)put(k);s=3280;last=0;for(const k of['w',...sh('ww','l','w','r','w')])if(s<5450)put(k);s=6560;for(const k of['ww',...sh('t','w','ww','l','w','r','w')])if(s<9450)put(k,1);
   return{O,P:P.slice(0,28)}}
-MINIS[5]={k:'thorn',n:'가시벽이 다가옵니다!',d:'벽의 빈 층에 올라서서 지나가세요',c:'#e6e0a0',go:'버티기',gem:'들장미 등',win:'가시벽을 모두 지나왔습니다',laps:[0,2650,5900,9900],v:[205,232,262],wide:22,tall:.34,
+MINIS[5]={k:'thorn',n:'가시벽이 다가옵니다!',d:'벽의 빈 곳에 올라서서 지나가세요',c:'#e6e0a0',go:'버티기',gem:'들장미 등',win:'가시벽을 모두 지나왔습니다',laps:[0,2650,5900,9900],v:[205,232,262],wide:22,tall:.34,
   set:thornCourse,start(e,i){e.x=W/2+[-60,60,-150,150,-230,230][i%6];e.y=THN.floor-500;e.g=true;e.pf=0},
   solid:()=>THSOLID,
   bad(m,D,x,y,r){for(const o of m.O){if(o.k==='t'){const u=(D-o.s)/200;if(u>.45&&u<1.2&&Math.abs(x-o.x)<78+r*.5&&y>THN.floor-34)return'patch';continue}const X=thX(o,D);if(Math.abs(X)>600)continue;

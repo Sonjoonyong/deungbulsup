@@ -28,7 +28,7 @@ function stMoth(m,D){const S=STEP8,Q=S.moth;for(const s of m.L){const d=D-s-S.x;
     if(d<0){const u=(d+Q.warn)/Q.warn;return{x:lerp(S.rest,-490,u*u*(3-2*u)),warn:u,go:0,u}}
     if(d<Q.snap)return{x:lerp(-490,S.reach,1-(1-d/Q.snap)**2),warn:0,go:1,u:d/Q.snap};if(d<Q.snap+Q.hold)return{x:S.reach,warn:0,go:1,u:1};
     const u=(d-Q.snap-Q.hold)/Q.back;return{x:lerp(S.reach,S.rest,u*u),warn:0,go:0,u:1-u}}return{x:S.rest,warn:0,go:0,u:0}}
-MINIS[8]={k:'star',n:'별이 떨어집니다!',d:'별을 밟고 하늘을 건너세요. 밟은 별은 곧 꺼집니다',c:'#ffe08a',go:'별 밟고 건너기',gem:'별빛 구슬',win:'별을 밟고 하늘을 건넜습니다',laps:STEP8.laps,v:STEP8.v,wide:30,
+MINIS[8]={k:'star',n:'별이 떨어집니다!',d:'별을 밟고 하늘을 건너세요. 밟은 별은 곧 꺼집니다',c:'#ffe08a',go:'별 밟고 건너기',gem:'별빛 구슬',win:'별을 밟고 하늘을 지나왔습니다',laps:STEP8.laps,v:STEP8.v,wide:30,
   back:['별빛이 모두 꺼졌습니다','중간 지점에서 다시 시작합니다','별빛이 다음 지점까지 데려다줍니다'],set:starCourse,lo:m=>stMoth(m,m.D).x+80,
   start(e,i){e.x=W/2+STEP8.x+[0,-56,56,112,-112,168][i%6];e.y=392-500;e.g=true;e.pf=-1;e.pD=undefined;e.hov=0},
   solid:(m,D)=>m.O.map((o,i)=>{if(Math.abs(o.s-D)>900+o.w)return[o.s-D,9999,0,'b'];const q=stAt(m,o,i,D);return[q.x,q.on?q.y:9999,o.w,o.k==='i'?'f':'b']}),

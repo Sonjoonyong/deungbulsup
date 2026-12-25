@@ -47,7 +47,7 @@ function swimHit(m,D,x,y,r){
     else if(o.k==='m'){if(Math.hypot(X-x,o.y-y)<SWIM.mine+r)return'm'}
     else{const[a,b]=SWIM.bite;if(((X-x)/(a+r))**2+((o.y-y)/(b+r))**2<1)return'b'}}
   return''}
-MINIS[4]={k:'swim',n:'물이 차오릅니다!',d:'점프로 헤엄쳐 장애물을 피하세요',c:'#8fd8e8',go:'헤엄치기',gem:'물빛 구슬',win:'호수를 헤엄쳐 건넜습니다',laps:SWIM.laps,
+MINIS[4]={k:'swim',n:'물이 차오릅니다!',d:'점프로 헤엄쳐 장애물을 피하세요',c:'#8fd8e8',go:'헤엄치기',gem:'물빛 구슬',win:'호수를 헤엄쳐 지나왔습니다',laps:SWIM.laps,
   v:SWIM.v,
   set:swimCourse,lo:m=>swJaw(m,m.D).x+70,
   start(e,i){e.x=W/2+SWIM.x+[0,-58,58,-30,30,-88][i%6];e.y=-460+[225,195,195,275,275,250][i%6]},
