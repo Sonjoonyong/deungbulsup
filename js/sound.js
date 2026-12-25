@@ -103,7 +103,6 @@ class Mixer{
     for(let i=0;i<1025;i++){const x=i/512-1,m=Math.abs(x);L[i]=Math.sign(x)*(m<.7?m:.7+.2*Math.tanh((m-.7)/.2))}soft.curve=L;
     this.master.connect(top);topOut.connect(soft).connect(ctx.destination);
     this.sfx=G(1);const[sp,spOut]=press(-17,3.5,.003,.16);this.low=G(1);this.sfx.connect(sp);spOut.connect(this.low).connect(this.master);this.cue=G(1);this.cue.connect(this.master); // 보스 예고는 따로 지나가고, 그동안 나머지가 물러나요
-    
     this.music=G(.76);this.dull=ctx.createBiquadFilter();this.dull.type='lowpass';this.dull.frequency.value=18000;this.dull.Q.value=.3;this.duck=G(1);this.music.connect(this.dull).connect(this.duck).connect(this.master);
     const n=Math.round(ctx.sampleRate*(small?1.3:2.1)),b=ctx.createBuffer(2,n,ctx.sampleRate);
     for(let k=0;k<2;k++){const d=b.getChannelData(k),r=rngOf(91+k);let v=0;for(let i=0;i<n;i++){const u=i/n,m=.45+.4*u;v=v*m+(r()*2-1)*(1-m);d[i]=v*(1-u)**2.6*Math.min(1,i/200)}}
@@ -122,7 +121,7 @@ class Mixer{
     if(this.live.length>=this.cap){const q=this.live.reduce((a,b)=>b.pri<a.pri||(b.pri===a.pri&&b.end<a.end)?b:a);if(q.pri>=pri)return false;q.g.gain.setTargetAtTime(0,t,.008);q.s.stop(t+.05);this.live.splice(this.live.indexOf(q),1)}
     this.last[S.id]=t;const b=this.buf(key,make,S.sr),n=this.start(b,t,{v:v/Math.sqrt(1+same*.8),rate,pan,to:S.cue?this.cue:this.sfx,wet:S.wet||0,send:this.hallS,off});
     this.live.push({...n,id:S.id,pri,end:t+(b.duration-off)/rate});
-    if(S.duck&&(S.cue||t>(this.cueTill||0))){const k=S.cue?(b.duration-off)*.8:S.dl||.35;if(S.cue)this.cueTill=t+k;for(const[g,n]of S.cue?[[this.duck,S.duck],[this.low,S.duck]]:[[this.duck,S.duck]]){const d=g.gain;d.cancelScheduledValues(t);d.setTargetAtTime(1-n*Math.min(1,v),t,.03);d.setTargetAtTime(1,t+k,.3)}}
+    if(S.duck&&(S.cue||t>(this.cueTill||0))){const k=S.cue?(b.duration-off)*.8:S.dl||.35;if(S.cue)this.cueTill=t+k;for(const[g,n]of S.cue?[[this.duck,S.duck],[this.low,Math.min(.85,S.duck+.25)]]:[[this.duck,S.duck]]){const d=g.gain;d.cancelScheduledValues(t);d.setTargetAtTime(1-n*Math.min(1,v),t,S.cue?.012:.03);d.setTargetAtTime(1,t+k,.3)}}
     return true}}
 let mixer=null;
 const mix1=()=>mixer??=new Mixer(ac,touch);
