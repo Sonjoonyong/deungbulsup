@@ -58,7 +58,8 @@ function drawMob(q,n){
   if(q.k==='stag'){const run=Math.abs(q.vx)>30;g.translate(0,run?-Math.abs(Math.sin(q.x*.022))*12:0);if(a?.k==='charge')g.rotate(F*(go?.1:-.07*wind))}
   if(q.k==='bat'){if(go&&a?.k!=='orb')g.rotate(-F*.5);wing(0,-4,44,34,.75+.3*Math.sin(n*(go?30:16)+q.id),'#5a46a0','#c9b2ff','#ffd2f0')}
   if(m.boss&&mobHp(q)<q.max*.34)shine(g,'#ff4a2a',0,-q.h*.5,q.h*(1.05+.08*Math.sin(n*6)),.42);
-  g.scale(F*sx,sy);if(SELF[q.k])SELF[q.k](q,n,a,wind,go,p,hurtP,tint,hot);else{const P=SMALL[q.k],W=go?a&&p<A.w+.35?1:0:wind;elitePart(q,n,'back');P?.back(q,n,a,W,go,t);if(RIM[q.k])put2(rimOf(q.k==='wolf'?wolfBody:art,RIM[q.k]));if(q.k==='wolf')drawBeast(q,n);else put2(art);P?.front(q,n,a,W,go,t);elitePart(q,n,'front');flashOn(art,hurtP)}
+  const P=SMALL[q.k],W=go?a&&p<A.w+.35?1:0:wind,po=P?.pose?.(q,n,a,W,go,t);if(po)[sx,sy]=po;
+  g.scale(F*sx,sy);if(SELF[q.k])SELF[q.k](q,n,a,wind,go,p,hurtP,tint,hot);else{const art=P?.body?.(q,n,a,W,go)||MART[q.k];elitePart(q,n,'back');P?.back(q,n,a,W,go,t);if(RIM[q.k])put2(rimOf(q.k==='wolf'?wolfBody:art,RIM[q.k]));if(q.k==='wolf')drawBeast(q,n);else put2(art);P?.front(q,n,a,W,go,t);elitePart(q,n,'front');flashOn(art,hurtP)}
   if(q.k==='moss'||q.k==='goldy')eyes(q,6,-24,8,4,tint,hot);if(q.k==='thorn')eyes(q,30,-27,6,3.2,tint,hot);if(q.k==='wisp')eyes(q,2,-4,5,3,tint,hot);if(q.k==='shroom')eyes(q,3,-22,6,3,tint,hot);
   if(q.k==='bat')eyes(q,1,-11,4.500,2.800,tint,hot);if(q.k==='bloom')eyes(q,3,-71,6,3.4,tint,hot);if(q.k==='wolf')eyes(q,46,-47,5,2.800,tint,hot);if(q.k==='ember')eyes(q,4,-30,8,3.6,tint,hot);
   if(q.k==='guardian'){eyes(q,4,-94,6,2.800,tint,hot);g.save();g.translate(24,-48);if(go)g.translate(8,14);g.drawImage(shieldArt,-19,-28,40,58);g.restore()}
