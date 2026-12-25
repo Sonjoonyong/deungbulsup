@@ -72,10 +72,10 @@ paintLand();
 const lamps=(()=>{const r=rngOf(77),o=[];while(o.length<40){const a=r()*TAU,d=Math.sqrt(r()),x=Math.cos(a)*d*330,y=-560+Math.sin(a)*d*190;if(o.every(q=>Math.hypot(q.x-x,q.y-y)>46)&&!(Math.abs(x)<40&&y>-470))o.push({x,y,on:0})}
   return o.sort((a,b)=>Math.hypot(a.x,a.y+430)-Math.hypot(b.x,b.y+430))})();
 const treeArt=(()=>{const c=mk(960*PX,900*PX),g=c.getContext('2d'),r=rngOf(12);g.scale(PX,PX);g.translate(480,860);
-  const tuft=(n,dark)=>{for(let i=0;i<n;i++){const a=r()*TAU,d=Math.sqrt(r()),x=Math.cos(a)*d*400,y=-565+Math.sin(a)*d*225,up=clamp((-y-380)/400,0,1);g.fillStyle=dark?mix('#0c4650','#1a6a68',up):mix('#2c8f82','#a6f0c6',up*r()+up*.2);
+  const tuft=(n,dark)=>{for(let i=0;i<n;i++){const a=r()*TAU,d=Math.sqrt(r()),x=Math.cos(a)*d*400,y=-565+Math.sin(a)*d*225,up=clamp((-y-380)/400,0,1);g.fillStyle=dark?mix('#08303a','#114c4e',up):mix('#1c6660','#7fc49a',up*r()+up*.1);
     g.beginPath();g.ellipse(x,y,dark?34+r()*30:9+r()*13,dark?20+r()*16:4+r()*6,(r()-.5)*1.4,0,TAU);g.fill()}};
   tuft(150,1);
-  const wood=g.createLinearGradient(-90,0,100,0);wood.addColorStop(0,'#8fd9b8');wood.addColorStop(.22,'#3c8a80');wood.addColorStop(1,'#0c3a45');
+  const wood=g.createLinearGradient(-90,0,100,0);wood.addColorStop(0,'#6fae94');wood.addColorStop(.22,'#2c6660');wood.addColorStop(1,'#082a33');
   g.strokeStyle=wood;g.lineCap='round';
   [[-20,-330,-190,-430,-300,-560,34],[10,-350,60,-480,20,-690,38],[30,-320,190,-420,290,-540,32],[-10,-380,-90,-520,-150,-680,24],[20,-380,130,-520,180,-690,22]].forEach(([a,b,cx,cy,x,y,w])=>{for(let t=0;t<1;t+=.03){const q=1-t;g.lineWidth=w*(1-t*.8);g.beginPath();const P=u=>[(1-u)**2*a+2*(1-u)*u*cx+u*u*x,(1-u)**2*b+2*(1-u)*u*cy+u*u*y];g.moveTo(...P(t));g.lineTo(...P(t+.035));g.stroke()}});
   g.fillStyle=wood;g.beginPath();g.moveTo(-210,26);g.bezierCurveTo(-110,0,-86,-70,-72,-190);g.bezierCurveTo(-64,-270,-62,-330,-40,-400);g.lineTo(52,-400);g.bezierCurveTo(66,-320,64,-250,78,-180);g.bezierCurveTo(92,-70,120,-4,230,26);g.closePath();g.fill();
@@ -101,5 +101,5 @@ const treeArt=(()=>{const c=mk(960*PX,900*PX),g=c.getContext('2d'),r=rngOf(12);g
   for(const q of lamps){
     g.strokeStyle='#0a3736b0';g.lineWidth=1.6;g.beginPath();g.moveTo(q.x,q.y-76);g.lineTo(q.x,q.y-8);g.stroke()
   }
-  tuft(305,0);return c})();
+  tuft(305,0);g.setTransform(1,0,0,1,0,0);relief(c,PX,{gray:.3,dark:'#7d86a4'});g.setTransform(PX,0,0,PX,480*PX,860*PX);shine(g,'#ffb34c',0,-131,112,.75);g.drawImage(lanternArt,-24,-166,48,70);return c})();
 
