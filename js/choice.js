@@ -59,14 +59,14 @@ const fateDays=()=>fates.seed===R.seed?Object.keys(fates.m).map(Number):[];
 const chose=(k,i)=>fateDays().some(d=>choiceKey(d)===k&&fates.m[d][0]+1===i),kindness=()=>fateDays().reduce((a,d)=>a+(optAt(d)?.kind||0),0);
 const relitGift=()=>optAt(R.d)?.relit?1:0; // run.js의 relits가 더해요
 let endKind=0;const warmEnd=()=>endKind>=4; // 마지막 이야기의 한 줄이 달라져요
-const packFates=()=>fates.seed===R.seed&&fateDays().length?[fates.seed,fateDays().map(d=>[d,...fates.m[d]]),Object.entries(fates.b).map(([p,b])=>[+p,b])]:undefined;
+const packFates=()=>fates.seed===R.seed&&(fateDays().length||Object.keys(fates.b).length)?[fates.seed,fateDays().map(d=>[d,...fates.m[d]]),Object.entries(fates.b).map(([p,b])=>[+p,b])]:undefined;
 /* 친구나 저장에서 온 것은 범위를 확인하고 합쳐요 */
 function mergeFates(q,lead){if(!Array.isArray(q)||q[0]!==R.seed||!Array.isArray(q[1]))return;if(fates.seed!==R.seed)fates={seed:R.seed,m:{},b:{}};
   for(const v of q[1].slice(0,32)){if(!Array.isArray(v))continue;const d=num(v[0],0,MAXD)|0,k=choiceKey(d);if(!k||d>R.d||!optsOf(k)[v[1]|0])continue;const who=/^u[a-z0-9]{1,9}$/.test(v[2])?v[2]:'',used=num(v[3],0,MAXD)|0,f=fates.m[d];
     if(!f)fates.m[d]=[v[1]|0,who,used];else if(f[0]!==(v[1]|0)){if(lead)fates.m[d]=[v[1]|0,who,used]}else if(used>f[2])f[2]=used}
   if(Array.isArray(q[2]))for(const v of q[2].slice(0,8))if(Array.isArray(v)&&v[0]>=1&&v[0]<=8){const p=v[0]|0;fates.b[p]=fates.b[p]|num(v[1],0,2**21-1)|0}}
-/* 판에 남는 값. 체크포인트로 돌아가면 그때의 선택과 받은 표시로 돌아가요 */
-keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
+/* 판에 남는 값. 체크포인트로 돌아가면 그때의 선택과 받은 표시로 돌아가요. 푼 퀴즈(fd[4])만 그대로 남아요 */
+keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),back:(was,cur)=>({ch:was.ch,fd:[...was.fd.slice(0,4),cur.fd[4]]}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
 
 /* ----- 자리 ----- */
 const choiceOpen=()=>!camp()&&R.k!=='halt'&&!!R.clear&&!!choiceKey()&&!fateAt(R.d)&&now()-R.clearAt>.9;

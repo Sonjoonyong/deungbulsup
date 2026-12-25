@@ -4,7 +4,7 @@
    짝에 쓰인 축복, 직업, 전설, 3단계까지 없는 축복은 녹지 않아요. 한 판에 MELT.max번까지. 합친 축복은 원래 갈래에 둘씩 남아서 공명은 꺼지지 않아요.
    새 합치기를 넣으려면 MIXES에 '갈래번호 둘'로 한 줄, 효과는 아래 mix가 붙은 곳에 넣어요. 피해, 회복은 길처럼 pwN으로 세져요 */
 const MELT={max:3},KINS=['공격','불꽃','덩굴','생명','바람'];
-const MIX={focus:.045,focusN:10,tip:6,tipN:46,tipR:135,hunt:.16,huntBoss:1.2,sharp:1.32,rush:2.5,airN:8,airR:170,spikeN:42,spikeR:210,spikeCd:3,birdN:85,birdR:260,wingN:22,wingR:125,wingCd:.45,bushS:1,bush:.6,root:.45,vineS:1,heart:40,heartHeal:16,heartN:36,spring:2.6,springTouch:10,gustN:10,gustS:2.2,gustV:240,gustR:85};
+const MIX={focus:.045,focusN:10,tip:6,tipN:75,tipR:135,hunt:.16,huntBoss:1.2,sharp:1.32,rush:2.5,airN:13,airR:170,spikeN:80,spikeR:210,spikeCd:3,birdN:180,birdR:260,wingN:38,wingR:125,wingCd:.45,bushS:1,bush:.6,root:.45,vineS:1,heart:40,heartHeal:16,heartN:62,spring:2.6,springTouch:10,gustN:16,gustS:2.2,gustV:240,gustR:85};
 const MIXES={
   '00':['겹친 칼날','한 놈만 노리는 칼',()=>`같은 적을 이어서 때릴수록 피해가 ${MIX.focus*100}%씩, 열 번까지 늘어요. 다른 적을 때리면 처음부터예요.`,'M4 20L18 6l3-3-1 4L7 21M4 14L14 4l3-1-1 3L6 16'],
   '01':['터지는 칼끝','몇 번째마다 무언가 터져요',()=>`기본 공격이 여섯 번쯤 맞을 때마다 맞은 자리가 터져 주변에 ${pwN(MIX.tipN)}의 피해를 줘요.`,'M4 20L15 9M15 9l5-5M14 3v3M21 10h-3M18 15l-2-2M9 4l2 2M20 4l-2 5-4-3z'],
@@ -18,8 +18,8 @@ const MIXES={
   '22':['깊은 덤불','가만히 있으면 자라나요',()=>'1초 넘게 가만히 서 있으면 덤불이 자라 받는 피해가 40% 감소하고, 곁의 적이 느려져요.','M3 20c0-6 3-9 5-9 0-4 2-7 4-7s4 3 4 7c2 0 5 3 5 9zM8 20v-4M12 20v-7M16 20v-4'],
   '23':['뿌리 그물','혼자 마시지 않는 물',()=>'내가 회복한 체력의 45%만큼 가까운 아군도 회복해요.','M12 3v7M12 10c-1 5-7 4-8 10M12 10c1 5 7 4 8 10M12 10v11M7 15h10M9 3h6'],
   '24':['넝쿨 그네','스쳐 가면 묶여요',()=>'구르며 지나친 적을 1초 속박해요. 같은 적은 5초에 한 번이에요.','M3 4c4 14 14 14 18 0M12 14v3M9 17h6v4H9zM3 4h.1M21 4h.1'],
-  '33':['둘째 심장','넘치면 뛰기 시작해요',()=>`넘친 회복이 40 모일 때마다 심장이 뛰어 나와 주변 아군이 ${pwN(MIX.heartHeal)} 회복하고, 주변 적은 ${pwN(MIX.heartN)}의 피해를 받아요.`,'M9 18C4 14 2 11 3 8c1-2 4-3 6 0 2-3 5-2 6 0 1 3-1 6-6 10M17 20c-1-1-2-2-2-2M21 11c1 3-1 6-5 9M16 5c2-2 5-1 6 1'],
-  '34':['봄바람','달리는 사람 곁이 따뜻해요',()=>`달리는 동안 체력이 조금씩 회복되고, 아군을 스치면 그 아군이 ${pwN(MIX.springTouch)} 회복해요. 5초에 한 번이에요.`,'M3 9h10a3 3 0 1 0-3-3M3 13h14a3 3 0 1 1-3 3M6 18c1-1 2-1 3 0-1 1-2 1-3 0M18 6h.1'],
+  '33':['둘째 심장','넘치면 뛰기 시작해요',()=>`넘친 회복이 40 모일 때마다 심장이 뛰어 나와 주변 아군이 ${pwS(MIX.heartHeal)} 회복하고, 주변 적은 ${pwN(MIX.heartN)}의 피해를 받아요.`,'M9 18C4 14 2 11 3 8c1-2 4-3 6 0 2-3 5-2 6 0 1 3-1 6-6 10M17 20c-1-1-2-2-2-2M21 11c1 3-1 6-5 9M16 5c2-2 5-1 6 1'],
+  '34':['봄바람','달리는 사람 곁이 따뜻해요',()=>`달리는 동안 체력이 조금씩 회복되고, 아군을 스치면 그 아군이 ${pwS(MIX.springTouch)} 회복해요. 5초에 한 번이에요.`,'M3 9h10a3 3 0 1 0-3-3M3 13h14a3 3 0 1 1-3 3M6 18c1-1 2-1 3 0-1 1-2 1-3 0M18 6h.1'],
   '44':['회오리','기술마다 바람이 따라가요',()=>`액티브를 쓰면 회오리가 앞으로 나아가며 닿은 적에게 0.3초마다 ${pwN(MIX.gustN)}의 피해를 줘요.`,'M4 5h16M6 9h12M8 13h8M10 17h5M12 21h1']};
 for(const id in MIXES){const[n,h,d,i]=MIXES[id];BLESS['mix'+id]={n,g:'합친',mix:[...id].map(j=>KINS[j]),h,m:1,d,i}}
 HUES.합친='#f1c98b';
@@ -69,7 +69,7 @@ const mixTake=(e,n)=>e===me&&!camp()&&mx('22')&&bushy()?n*MIX.bush:n,bushy=()=>m
 function mixHurt(e,n){const t=now();if(e!==me||camp()||n<4||!mx('12')||t<(me.spikeT||0))return;me.spikeT=t+MIX.spikeCd;for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<MIX.spikeR+z.w)harm(z,pwN(MIX.spikeN),'#ffb45e');pwShout('pop',me.x,me.y-36,MIX.spikeR,0)}
 /* heal: v=회복한 만큼, over=넘친 만큼 */
 function mixHeal(e,v,over){if(e!==me||camp()||R.clear)return;if(mx('23'))me.shareN=(me.shareN||0)+v*MIX.root;
-  if(mx('33')&&over>0){me.beatN=(me.beatN||0)+over;if(me.beatN>=MIX.heart){me.beatN=0;soon(.05,()=>{if(me.down)return;for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<230+z.w)harm(z,pwN(MIX.heartN),'#d9c2ff');heal(me,pwN(MIX.heartHeal),1);pwShout('cure',me.x,me.y,pwN(MIX.heartHeal),300)})}}}
+  if(mx('33')&&over>0){me.beatN=(me.beatN||0)+over;if(me.beatN>=MIX.heart){me.beatN=0;soon(.05,()=>{if(me.down)return;for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<230+z.w)harm(z,pwN(MIX.heartN),'#d9c2ff');heal(me,pwS(MIX.heartHeal),1);pwShout('cure',me.x,me.y,pwS(MIX.heartHeal),300)})}}}
 /* perform: 액티브를 쓸 때 */
 function mixUse(e,id){if(e!==me||camp()||id!==1&&id!==2||me.echo)return;if(mx('04'))me.rush=now()+MIX.rush;if(mx('44'))pwShout('gust',me.x+me.f*40,me.y,me.f)}
 function mixRoll(){if(!mx('24')||camp())return;const a=me.x;soon(ROLL.d+.03,()=>{const[l,r]=[Math.min(a,me.x)-10,Math.max(a,me.x)+10];let n=0;for(const q of alive())if(n<5&&q.x+q.w>l&&q.x-q.w<r&&Math.abs(q.y-me.y)<150&&now()-q.bindAt>5){q.bindAt=now();bindMob(q,MIX.vineS,true);n++}})}
@@ -85,7 +85,7 @@ function mixTick(t,dt){
   if(Math.abs(me.vx)>25||!me.g)me.stillT=t;
   if(mx('14')&&me.vy<-560&&!((me.vyWas||0)<-560)&&t>(me.wingT||0)&&!R.clear){me.wingT=t+MIX.wingCd;for(const z of alive())if(Math.abs(z.x-me.x)<MIX.wingR+z.w&&Math.abs(z.y-z.h/2-me.y+10)<120)harm(z,pwN(MIX.wingN),'#ffb45e');pwShout('pop',me.x,me.y-6,80,0)}
   me.vyWas=me.vy;
-  if(mx('34')&&Math.abs(me.vx)>150){if(!R.clear)heal(me,MIX.spring*pwK()*dt,1);if(t>(me.springT||0)){const o=allies().find(o=>!o.down&&o.hp<maxHp(o)&&Math.abs(o.x-me.x)<50&&Math.abs(o.y-me.y)<80);if(o){me.springT=t+5;pwShout('cure',o.x,o.y,pwN(MIX.springTouch),70)}}}
+  if(mx('34')&&Math.abs(me.vx)>150){if(!R.clear)heal(me,MIX.spring*dt,1);if(t>(me.springT||0)){const o=allies().find(o=>!o.down&&o.hp<maxHp(o)&&Math.abs(o.x-me.x)<50&&Math.abs(o.y-me.y)<80);if(o){me.springT=t+5;pwShout('cure',o.x,o.y,pwS(MIX.springTouch),70)}}}
   if(t<mixBeat)return;mixBeat=t+.5;
   if(mx('11')&&!R.clear)for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<MIX.airR+z.w)harm(z,pwN(MIX.airN),'#ffb45e');
   if(mx('22')&&bushy())for(const z of alive())if(Math.abs(z.x-me.x)<170+z.w&&!((z.slow||0)>t+.4)&&!MOBS[z.k].boss)pwShout('slow',z.id);

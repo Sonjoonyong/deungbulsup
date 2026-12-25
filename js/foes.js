@@ -1,6 +1,6 @@
 /* 수련용 골렘: 언제 누구를 칠지는 한 사람 화면에서만 정하고 모두에게 알려요 */
 function golemDo(kind,tx,ty){G.act={kind,tx,ty,t0:now()};const a=G.act;soon(.75,()=>{if(G.act!==a||!camp())return;G.act=null;if(G.dead||now()<G.stun)return;const gy=ground(G.x);
-  if(kind){fx.push({foe:1,k:'crack',x:G.x,y:gy,r:190,d:.6,t0:now()});ring(G.x,gy-8,190,HOT,.4,8);if(Math.abs(me.x-G.x)<520)quake=.3;for(const e of mineL())if(Math.abs(e.x-G.x)<185&&e.y>gy-75)hurt(e,28)}
+  if(kind){fx.push({foe:1,k:'crack',x:G.x,y:gy,r:190,d:.6,t0:now()});ring(G.x,gy-8,190,DNG,.4,8);if(Math.abs(me.x-G.x)<520)quake=.3;for(const e of mineL())if(Math.abs(e.x-G.x)<185&&e.y>gy-75)hurt(e,28)}
   else{const T=.7,x=G.x,y=gy-128,g=1100;shots.push({k:'rock',foe:1,x,y,vx:(tx-x)/T,vy:(ty-34-y)/T-.5*g*T,g,r:18,life:2,seen:new Set()})}})}
 function golemTick(t){
   if(!camp())return;
@@ -19,7 +19,7 @@ function fight(dt){
   const F=fighters();
   for(const e of F)if(e.an&&(e.down||t>e.an.t0+e.an.d))e.an=null; // 끝난 동작은 지워야 원래 자세로 돌아와요
   for(const e of mineL()){
-    if(e.down){const by=F.filter(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110).reduce((a,h)=>Math.max(a,liftBy(h)),0);e.down-=dt*(e.spare?1:by?camp()?3:by*relLift(e):camp()||R.clear?1:Math.min(selfUp(),aloneUp()));if(e.down<=0){e.down=0;e.hp=maxHp(e)*.5;e.inv=t+1.2;if(by){const h=F.find(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);if(h&&!camp())saved(e,h)}if(e===bot&&by&&!me.down&&Math.hypot(me.x-e.x,me.y-e.y)<110)gain('help');burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
+    if(e.down){const by=F.filter(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110).reduce((a,h)=>Math.max(a,liftBy(h,e)),0);e.down-=dt*(e.spare?1:by?camp()?3:by*relLift(e):camp()||R.clear?1:Math.min(selfUp(),aloneUp()));if(e.down<=0){e.down=0;e.hp=maxHp(e)*.5;e.inv=t+1.2;if(by){const h=F.find(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);if(h&&!camp())saved(e,h)}if(e===bot&&by&&!me.down&&Math.hypot(me.x-e.x,me.y-e.y)<110)gain('help');burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
     if(F.some(q=>q.r==='herb'&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<240))heal(e,2*dt,1);
     if(camp()&&t-e.hurtT>5)heal(e,8*dt,1);
     if(!camp()&&!R.clear&&reso(e,'생명'))heal(e,1.6*dt,1);
@@ -37,5 +37,6 @@ function fight(dt){
     if(end)shots.splice(i,1)}
   golemTick(t);mobTick(dt);surpriseTick(dt);altarNews();legendTick(t);runTick(dt);eliteTick(t);wayTick(dt);turnTick(dt);lampTick(dt);
   relicTick(t,dt);pathTick(t,dt);mixTick(t,dt);
+  secretTick(dt);
 }
 

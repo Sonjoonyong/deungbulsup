@@ -24,7 +24,7 @@ function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 
   if(lack('tank'))n*=.82;n=teamHurt(n);
 n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
   if(bl(e,'hearth')&&cosy(e))n*=1-.09*bl(e,'hearth');
-  n*=1-.1*bl(e,'bark');if(reso(e,'덩굴')&&e.hp<maxHp(e)*.5)n*=.7;if(e===me&&me.fury)n*=1+me.fury*.6;
+  n*=(1-.1*bl(e,'bark'))*quizSoft(e);if(reso(e,'덩굴')&&e.hp<maxHp(e)*.5)n*=.7;if(e===me&&me.fury)n*=1+me.fury*.6;
   if(bl(e,'thorn')&&q&&!q.dead)for(const z of alive())if(z===q||Math.hypot(z.x-e.x,z.y-e.y)<120)harm(z,18*bl(e,'thorn')*(bl(e,'xThorn')?2:1),'#b9f29a');
   if(bl(e,'xThorn')&&q&&!q.dead&&now()-q.bindAt>5){q.bindAt=now();bindMob(q,1,true)}
   if(e.r==='stone')e.rage=true;
@@ -41,7 +41,7 @@ n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
 function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w).some(u=>u!==e.u&&t-w[u]<1.5);if(duo&&!(t-m.duoAt<6)){m.duoAt=t;if(e===me)pop(m.x,m.y-m.h-34,'함께 공격','#97fadf')}return duo}
 function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;const T=tough(q.d);if(!T){q.d.hit=now();if(q.d.k==='bell'){q.d.mine+=1;struck(q.d,e===me,big);if(e===me)me.acted=1}else pop(q.x,q.y-q.h-26,'막힘','#c3dcd6');return}n*=T;if(!ult)charge(e,n*ULT.hit);
   const m=q.d,mob='by'in m&&m!==G,dizzy=m.stun>now(),duo=mob&&joined(m,e),fifth=reso(e,'공격')&&(e.hits=(e.hits|0)+1)%5===0,block=mob&&MOBS[m.k].shield&&!ult&&now()>m.stun&&!(m.act?.on)&&(from-m.x)*m.f>0,lucky=Math.random()<.1*bl(e,'crit');
-  n*=relHit(e,q.d,ult,from)*(mob?pwMul(e,m)*mixMul(e,m,ult):1);
+  n*=quizMul(e)*relHit(e,q.d,ult,from)*(mob?pwMul(e,m)*mixMul(e,m,ult):1);
   const sneak=!ult&&((e.hide||0)>now()||now()-(e.hideHit||-9)<.03);if(sneak){if(e.hide)e.hideHit=now();e.hide=0;n*=e.hideN;big=1}
   n=Math.round(n*(cheerOn(e)?1.3:1)*((m.prey||0)>now()?1.25:1)*(1+.15*bl(e,'edge')+giftDmg(e)+oathPow(e)+(e===me?me.fury||0:0))*(lack('dealer')?1.2:1)*(starred(e)?1.25:1)*(lucky?2:1)*(fifth?2:1)*luckHit(e)*(dizzy?1.3+.18*bl(e,'gap'):1)*(bl(e,'xRun')&&Math.abs(e.vx)>60?1.25:1)*(duo?duoK():1)*(mob?teamHit():1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(mob&&warded(m)?.5:1)*(mob?ward2(m,e,from):1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
   if(mob){m.awake=true;if(bl(e,'burn'))m.burn={till:now()+3,tick:m.burn?.tick||now()+.5,n:5*bl(e,'burn')};
@@ -88,7 +88,7 @@ const infoOf=(r,id,v)=>id===4?{...JOBS[r].u,...formOf(r,4,v)}:id?formOf(r,id,v)|
 function perform(e,id,x,y,f,own,arg){ // 번호의 십의 자리는 변형
   const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t,num(+l,0,3),t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:infoOf(e.r,4,v).n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v,arg);if(id===4)linkUlt(e,own);relUse(e,id,own);pwUse(e,id,own);if(own)mixUse(e,id)}
 function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·2 액티브, 3 패시브, 4 궁극기
-  if(e.down)return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);if(id<3){if(t<e.cd[id])return false;e.cd[id]=t+infoOf(e.r,id,v).cd*(e===me&&me.vr[id]===0?.8:1)*(id?(1-.1*bl(e,'clear'))*(1-.15*bl(e,'oHurry')):1/(1+.15*bl(e,'haste')+.3*bl(e,'oBlood')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal);if(id&&bl(e,'oBlood')&&!camp()&&!e.echo){const n=Math.min(e.hp-1,6*bl(e,'oBlood'));if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+Math.round(n),'#ff6b5c')}}}
+  if(e.down)return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);if(id<3){if(t<e.cd[id])return false;e.cd[id]=t+infoOf(e.r,id,v).cd*(e===me&&me.vr[id]===0?.8:1)*(id?quizCd(e)*(1-.1*bl(e,'clear'))*(1-.15*bl(e,'oHurry')):1/(1+.15*bl(e,'haste')+.3*bl(e,'oBlood')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal);if(id&&bl(e,'oBlood')&&!camp()&&!e.echo){const n=Math.min(e.hp-1,6*bl(e,'oBlood'));if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+Math.round(n),'#ff6b5c')}}}
   if(id===4){if((e.ult||0)<100)return false;e.ult=0}
   let arg=0;if(id===0&&e.r==='shade')arg=e.combo=(e.combo||0)%3+1;
   if(id===2&&e.r==='herb')arg=fighters().filter(q=>!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<460).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0]?.u||e.u;

@@ -42,33 +42,8 @@ const jointArt=relief(tile(60,72,q=>{
   facet(q,'M4 21L18 5 44 7 54 20 50 49 34 64 16 56 4 43Z',9,5,53);
   ink(q,'M7 21L18 8 38 10 48 18 29 15 12 33Z','#edf8cc77')
 },1.5),1.5,{gray:.42});
-// 골렘의 공격 지점은 고정이므로 지형을 따른 경고 띠도 한 번만 그린다.
-const groundAlert=tile(414,188,q=>{
-  q.translate(207,94);const h=x=>ground(G.x+x)-ground(G.x);
-  for(const [dy,w,c] of [[-8,17,'#e83d3266'],[-5,10,'#ff623c8f'],[-2,2.3,'#ffe3b1']]){
-    q.lineWidth=w;q.strokeStyle=c;q.beginPath();
-    q.moveTo(-185,h(-185)+dy);
-    for(let x=-183;x<=185;x+=2)q.lineTo(x,h(x)+dy);
-    q.stroke()
-  }
-  for(let x=-160;x<=160;x+=40){
-    q.save();q.translate(x,h(x)-9);
-    q.rotate(Math.atan((h(x+4)-h(x-4))/8));ink(q,'M-6 0L0 -5 6 0',null,'#ffecbb',2.5);q.restore()
-  }
-  for(const s of [-1,1]){
-    q.save();q.translate(s*185,h(s*185));q.scale(s,1);
-    ink(q,'M0 2V-31L-12 -25 0 -19','#ff7044','#ffdeb9',1.8);q.restore()
-  }
-},1.5);
-function warnSlam(x,p){
-  g.save();g.globalAlpha=.62+.38*p;
-  g.drawImage(groundAlert,x-207,ground(x)-94,414,188);
-  for(const side of [-1,1]){
-    const edge=x+side*p*185;
-    shine(g,'#ff7042',edge,ground(edge)-7,53,.85)
-  }
-  g.restore()
-}
+/* 연습 골렘도 진짜 적과 같은 예고를 써요. 모닥불에서 먼저 익혀요 */
+const warnSlam=(x,p)=>band(x-185,x+185,p);
 function drawGolem(t){
   const gy=ground(G.x),hit=!calm&&t-G.hit<.16?Math.sin(t*90)*2:0,stun=t<G.stun,p=G.act?clamp((t-G.act.t0)/.75,0,1):0,br=Math.sin(t*1.7)*2;g.save();g.translate(G.x+hit,gy);
   if(G.dead){for(const[x,y,a,b]of[[-58,-12,30,20],[0,-18,44,28],[56,-11,28,18],[-20,-40,24,17],[26,-38,20,14]])rock(g,x,y,a,b,x*.01,'#5d7a73');for(const x of[-40,6,44])rock(g,x,-34,18,6,.1,'#5fb893');g.restore();return}
@@ -216,7 +191,7 @@ function impactSpark(t){
 function drawShots(t){for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save();g.translate(s.x,s.y);
   const len=s.k==='beam'?173:s.k==='star'?152:s.k==='rock'?72:s.k==='arrow'?112:78;
   g.save();g.rotate(a);g.globalAlpha=s.foe?.9:s.own?.79:.48;
-  const tint=s.foe?HOT:s.k==='seed'?'#8cf09a':s.k==='note'?'#ffdc8a':s.k==='star'?'#ffce62':'#a3edff';
+  const tint=s.foe?DNG:s.k==='seed'?'#8cf09a':s.k==='note'?'#ffdc8a':s.k==='star'?'#ffce62':'#a3edff';
   const h=s.k==='beam'?32:s.k==='star'?25:s.foe?31:s.k==='arrow'?23:20;
   g.drawImage(streak(tint),-len,-h*.5,len,h);
   if(s.k==='star'||s.k==='beam'){glint(g,0,0,20);glint(g,-len*.52,6,9)}
@@ -243,10 +218,10 @@ const shardOf=k=>shardArt[k]??=[0,1,2].map(v=>tile(60,100,q=>{const[c0,c1,c2]=SH
   else{const x=[30,22,38][v];ink(q,`M6 98L10 46 ${x} 3 ${50-v*3} 40 56 98Z`,c2,'#14242a',2.4);ink(q,`M10 46L${x} 3 ${x-2} 52 14 98H6Z`,c1);ink(q,`M${x} 3L${x-2} 52 ${x+14} 98`,null,c0,2.6);ink(q,`M10 46L${x} 3 ${50-v*3} 40`,null,c0,1.6)}},1.4));
 function drawCrack(s,p,a,t){
   const foe=s.by??=(()=>{const q=mobs.find(q=>q.act&&/slam|leap|bounce/.test(q.act.k)&&Math.abs(q.x-s.x)<30);return q?{oldroot:'root',turtle:'turtle',king:'king'}[q.k]||'stag':s.foe||camp()&&Math.abs(s.x-G.x)<4?'turtle':'hero'})();
-  const heavy=s.r>135,C=s.foe?SHARD[foe].with(3,HOT):SHARD[foe],n=heavy?s.r>300?11:9:4,rise=Math.min(1,p*9)*(p>.55?Math.max(0,1-((p-.55)/.45)**2):1),L=shardOf(foe),S=heavy?s.r>300?92:66:32;
+  const heavy=s.r>135,C=s.foe?SHARD[foe].with(3,DNG):SHARD[foe],n=heavy?s.r>300?11:9:4,rise=Math.min(1,p*9)*(p>.55?Math.max(0,1-((p-.55)/.45)**2):1),L=shardOf(foe),S=heavy?s.r>300?92:66:32;
   const y=x=>heavy?ground(clamp(x,0,W)):s.y;
   // 갈라진 틈의 빛
-  g.save();g.globalAlpha=a;for(const[c,w]of[...s.foe?[[HOTD,heavy?16:10]]:[],[C[3],heavy?9:5],['#fff6dc',heavy?3:2]]){g.strokeStyle=c;g.lineWidth=w*a+.5;g.beginPath();const R=s.r*Math.min(1,p*6);for(const d of[-1,1])for(let i=0;i<=6;i++){const X=s.x+d*R*i/6,Y=y(X)+(i%2?5:-1);i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}g.restore();
+  g.save();g.globalAlpha=a;for(const[c,w]of[...s.foe?[[DNGD,heavy?16:10]]:[],[C[3],heavy?9:5],['#fff6dc',heavy?3:2]]){g.strokeStyle=c;g.lineWidth=w*a+.5;g.beginPath();const R=s.r*Math.min(1,p*6);for(const d of[-1,1])for(let i=0;i<=6;i++){const X=s.x+d*R*i/6,Y=y(X)+(i%2?5:-1);i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}g.restore();
   for(let i=0;i<n;i++){const u=n>1?i/(n-1)*2-1:0,j=(i*7+3)%5/5,x=s.x+u*s.r*.93+(j-.5)*14,h=S*(1.12-Math.abs(u)*.5)*(.72+j*.5)*rise;if(h<2)continue;
     g.save();g.translate(x,y(x)+5);g.rotate(u*.62+(j-.5)*.24);g.drawImage(L[i%3],-h*.3,-h,h*.6,h);g.restore()}
   if(!calm||heavy)for(let i=0;i<(heavy?touch?7:11:3);i++){const u=((i*.618)%1)*2-1,o=1-(1-p)**2,x=s.x+u*s.r*(.75+.45*o);puff(C[4],x,y(x)-8-o*(heavy?34:14)*(1+i%3*.5),(heavy?26:14)*(.6+o),a*.62)}

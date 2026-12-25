@@ -108,6 +108,7 @@ function knotTick(q,t){
 /* 떨어지는 어둠에서 가장 가까운 빈자리 */
 const coalWish=(e,late=.3)=>{const t=now(),L=coals.filter(q=>q.ep===R.ep&&t-q.t>late&&Math.abs(q.x-e.x)<420),bad=x=>L.some(q=>Math.abs(q.x-x)<108);if(!bad(e.x))return null;for(let i=1;i<13;i++)for(const s of e.vx<0?[-1,1]:[1,-1]){const x=e.x+s*i*30;if(x>90&&x<W-90&&!bad(x))return x+s*14}return null};
 function turnWish(e){
+  if(R.k==='nook')return nookWish(e);
   if(!R.turn||R.clear||e.down)return null;const k=R.tk;
   if(k==='chase'){const d=(e.x-R.tx)*R.tf;return R.tp<1&&d<430?{go:R.tx+R.tf*560,now:d<300}:null}
   if(k==='ring')return Math.abs(e.x-R.tx)>RING_R*.6?{go:R.tx,now:0}:null;

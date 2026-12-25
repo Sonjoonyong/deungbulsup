@@ -9,7 +9,7 @@ const OK={'skills.js':['#ff9477']}; // 내가 맞은 숫자
 for(const f of OURS){const p=path.join(ROOT,'js',f+'.js');if(!fs.existsSync(p))continue;fs.readFileSync(p,'utf8').split('\n').forEach((t,i)=>{for(const[c]of t.matchAll(/#[0-9a-fA-F]{6}/g))if(red(c)&&!/'#ff6b5c'/.test(`'${c}'`)&&!OK[f+'.js']?.includes(c))fail(`js/${f}.js:${i+1}`,c,'우리 편 그림에 붉은색이나 분홍')})}
 /* 2. 적의 공격을 하나씩: 때리기 전에, 그리고 날아가는 동안 붉은 표시가 그려지는지 */
 const w=require('./stage')({art:0,w:900,h:420});w.go(.2);w.join();w.go(.3);const run=w.run;
-run(`globalThis.__red=0;{const o=g;for(const k of['strokeStyle','fillStyle']){let v='#000';Object.defineProperty(o,k,{configurable:true,get:()=>v,set:x=>{v=x;if(x===HOT)__red++}})}const d=o.drawImage;o.drawImage=(i,...a)=>{if(i===tellDisc||i===foeRing.c||i===glow(HOT))__red++;return d(i,...a)}}`);
+run(`globalThis.__red=0;{const o=g;for(const k of['strokeStyle','fillStyle']){let v='#000';Object.defineProperty(o,k,{configurable:true,get:()=>v,set:x=>{v=x;if(x===DNG)__red++}})}const d=o.drawImage;o.drawImage=(i,...a)=>{if(i===tellDisc||i===foeRing.c||i===glow(DNG))__red++;return d(i,...a)}}`);
 /* 판정이 없는 것. 첫 공격은 화면이 막 켜질 때라 한 번 버리고 다시 재요 */
 const SKIP=new Set(['carried','dropped']);
 run('enterRoom([R.ep+1,77,2,"hunt",1,0,0],true)');w.go(.5);

@@ -45,7 +45,7 @@ function ward2(m,e,from){
   return B2[m.k].hard??HARD}
 /* 체력이 내려가는 동안 한 번씩 일어나는 일. 모두의 화면에서 */
 function boss2Tick(q,t){const B=B2[q.k];if(!B)return;const p=mobHp(q)/q.max,s=SCENE_AT.filter(v=>p<=v).length;
-  if(s>(q.stage|0)){q.stage=s;q.sig=B.scene;ring(q.x,q.y-q.h*.5,240,HOT,.8,10);quake=Math.max(quake,.4);if(me.in&&Math.abs(me.x-q.x)<1600){sfx('roar',1.3);title(B.say[0],B.say[1],2600)}}
+  if(s>(q.stage|0)){q.stage=s;q.sig=B.scene;ring(q.x,q.y-q.h*.5,240,DNG,.8,10);quake=Math.max(quake,.4);if(me.in&&Math.abs(me.x-q.x)<1600){sfx('roar',1.3);title(B.say[0],B.say[1],2600)}}
   if(p<=.5&&!q.halfSay){q.halfSay=1;if(me.in&&!isScene(q.act?.k))toast(B.half)}}
 
 /* ----- 땅에 남는 것: 각자 화면에서 ----- */
@@ -85,7 +85,7 @@ Object.assign(ACT,{
     else{q.vx=0;if(p-a.at>.62){if(a.no>0){a.run=1;a.f=-a.f;q.f=a.f}else done2(q)}else if(a.no>0)q.f=-a.f}}},
   lances:{w:LANCE.T[0],d:3.6,run(q,a,p){const n=half2(q)?3:2;LANCE.T.forEach((T,k)=>{if(k>=n||p<T||!once(a,'v'+k))return;shake(me.x,.2);if(k)sound('shards',{x:me.x,v:.7});for(let i=0;i<=lanes2(LANCE.gap);i++){if((i+k+a.n)%2)continue;const x=laneOf(a,i,LANCE.gap);if(Math.abs(x-me.x)<vw)fx.push({k:'lance',x,d:.7,t0:now()});hit2(q,a,'h'+k,16,e=>Math.abs(e.x-x)<LANCE.r)}})}},
   whip:{w:WHIP.T[0],d:3.8,run(q,a,p){const n=half2(q)?4:3;WHIP.T.forEach((T,i)=>{if(i>=n||p<T)return;const hi=whipHi(a,i);if(once(a,'s'+i)){fx.push({k:'lash',x:q.x,y:q.y,hi,r:WHIP.r,d:.32,t0:now()});if(i)sound('cleave',{x:q.x})}if(p<T+.1)hit2(q,a,'l'+i,14,e=>{const h=ground(e.x)-e.y;return Math.abs(e.x-q.x)<WHIP.r&&(hi?h>WHIP.hi&&h<215:h<WHIP.lo)})});if(p>WHIP.T[n-1]+.4)done2(q)}},
-  guardup:{w:GUARD.on,d:3.5,go(q,a){a.f=q.f;a.two=half2(q)},run(q,a,p){q.vx=0;q.f=a.two&&p>GUARD.turn?-a.f:a.f;if(p>GUARD.off&&once(a,'bash')){slash({x:q.x+q.f*40,y:q.y},q.f,HOT,GUARD.r);sound('cleave',{x:q.x});shake(q.x,.2);hit2(q,a,'bs',20,e=>(e.x-q.x)*q.f>-10&&(e.x-q.x)*q.f<GUARD.r&&low(e,120))}}},
+  guardup:{w:GUARD.on,d:3.5,go(q,a){a.f=q.f;a.two=half2(q)},run(q,a,p){q.vx=0;q.f=a.two&&p>GUARD.turn?-a.f:a.f;if(p>GUARD.off&&once(a,'bash')){slash({x:q.x+q.f*40,y:q.y},q.f,DNG,GUARD.r);sound('cleave',{x:q.x});shake(q.x,.2);hit2(q,a,'bs',20,e=>(e.x-q.x)*q.f>-10&&(e.x-q.x)*q.f<GUARD.r&&low(e,120))}}},
   bramble:{w:1.4,d:27,prep(q){q.sig='';q.vx=clamp((W/2-q.x)*3,-500,500)},go(q){openScene(q,'rose',roseN(q))},run(q,a,p){q.vx=0;sceneTick(q,a,p,'rose');
     const L=wallX(roseN(q)).slice(0,Math.max(0,propsOf('rose').length-1));if(p>2)each2(e=>{for(const x of L)if(Math.abs(e.x-x)<26&&low(e,88)&&!((e.wallT||0)>now())){e.wallT=now()+.6;hurt(e,9*q.pow,null,1);e.vx=(e.x<x?-1:1)*330;e.x=x+(e.x<x?-28:28)}});
     const k=Math.floor((p-THICK.from)/THICK.every);if(k>=0&&p-THICK.from-k*THICK.every>THICK.warn&&ACT.bramble.d-p>FAIL2&&once(a,'v'+k)){shake(me.x,.15);for(let i=0;i<=lanes2(LANCE.gap);i++){if(!thickAt(a,k,i))continue;const x=laneOf(a,i,LANCE.gap);if(Math.abs(x-me.x)<vw)fx.push({k:'lance',x,d:.7,t0:now()});hit2(q,a,'h'+k,12,e=>Math.abs(e.x-x)<LANCE.r)}}}}});
@@ -131,18 +131,18 @@ const failTell=(q,p)=>{const left=ACT[q.act.k].d-p;if(left<FAIL2&&left>0){const 
 const safeSpot2=(x,y,r,a=1)=>{g.save();g.globalAlpha=a;g.lineWidth=5;g.strokeStyle='#7dffcf';g.beginPath();g.ellipse(x,y,r,10,0,0,TAU);g.stroke();g.restore()};
 Object.assign(TELL,{
   tide:(q,a,p)=>{const s=a.n%2?1:-1;for(const[i,o]of half2(q)?[[s,1],[-s,.4]]:[[s,1]]){const x=i>0?0:W;band(x,x+i*(60+320*p),p*o,34);arrowRow(clamp(cam.x-i*vw*.36,70,W-70),i,p*o)}},
-  lamps:()=>{},bubble:(q,a,p)=>shine(g,HOT,q.x,q.y-60,24+44*p,.95),
+  lamps:()=>{},bubble:(q,a,p)=>shine(g,DNG,q.x,q.y-60,24+44*p,.95),
   breach:(q,a,p)=>{const[A,B]=breachAt(a);band(A-125,A+125,p,20);band(B-165,B+165,p,24);const y=ground(A);g.save();g.globalAlpha=.25+.5*p;g.strokeStyle='#ffe3b1';g.lineWidth=3;g.setLineDash([14,12]);g.beginPath();g.moveTo(A,y-20);g.quadraticCurveTo((A+B)/2,y-400,B,ground(B)-20);g.stroke();g.restore();safeSpot((A+B)/2,88,.45+.5*p)},
   deep:(q,a,p)=>shine(g,'#8fe8ff',q.x,ground(q.x)-20,60+120*p,.8*(1-p*.5)),gnaw:(q,a,p)=>band(q.x-98,q.x+98,p,20),
   joust:(q,a,p)=>{band(q.x,q.x+q.f*1500*p,p,38);arrowRow(q.x+q.f*150,q.f,p)},lances:()=>{},whip:()=>{},
   guardup:(q,a,p)=>{const x=q.x+q.f*64;g.save();g.globalAlpha=.3+.6*p;g.strokeStyle='#c3dcd6';g.lineWidth=7;g.beginPath();g.arc(q.x,q.y-q.h*.5,92,q.f>0?-1.1:Math.PI-1.1,q.f>0?1.1:Math.PI+1.1);g.stroke();g.restore();glint(g,x,q.y-q.h*.6,14*p)},
   bramble:(q,a,p)=>{for(const x of wallX(roseN(q)))band(x-28,x+28,p,16)}});
 /* 물결 하나: 앞이 둥글게 말린 물마루 */
-function waveArt(x,s,n){const y=ground(clamp(x,0,W));g.save();g.translate(x,y+4);g.scale(s,1);const w='M-150 0C-90 -14 -50 -58 -8 -74C18 -82 44 -66 40 -44C30 -56 14 -54 10 -38C6 -18 22 -4 44 0Z';ink(g,w,null,HOTD,15);ink(g,w,null,HOT,8);ink(g,w,'#2b6f9c','#ffd8d0',2);ink(g,'M-104 -6C-66 -18 -40 -46 -10 -60M-60 -4C-36 -14 -22 -30 -6 -44',null,'#a9e6ffaa',3);for(let i=0;i<5;i++){const u=calm?.5:(n*2.2+i*.2)%1;oval(g,40-u*46,-70+u*26-i*4,5*(1-u)+2,4*(1-u)+2,'#eafcff')}g.restore()}
+function waveArt(x,s,n){const y=ground(clamp(x,0,W));g.save();g.translate(x,y+4);g.scale(s,1);const w='M-150 0C-90 -14 -50 -58 -8 -74C18 -82 44 -66 40 -44C30 -56 14 -54 10 -38C6 -18 22 -4 44 0Z';ink(g,w,null,DNGD,15);ink(g,w,null,DNG,8);ink(g,w,'#2b6f9c','#ffd8d0',2);ink(g,'M-104 -6C-66 -18 -40 -46 -10 -60M-60 -4C-36 -14 -22 -30 -6 -44',null,'#a9e6ffaa',3);for(let i=0;i<5;i++){const u=calm?.5:(n*2.2+i*.2)%1;oval(g,40-u*46,-70+u*26-i*4,5*(1-u)+2,4*(1-u)+2,'#eafcff')}g.restore()}
 /* 예고가 끝난 뒤에도 이어지는 것들. drawTells가 불러요 */
 function drawB2(n){
   const L=cam.x-vw,Rt=cam.x+vw,q=boss2();
-  for(const b of brier){if(b.x<L||b.x>Rt)continue;const k=clamp((n-b.t0)/.35,0,1)*clamp((b.till-n)/.4,0,1);for(const d of[-18,0,18])spike(b.x+d,(d?26:38)*k,HOT,'#3a1626');hazArc(b.x,ground(b.x)-1,34*k,.8,3,.16)}
+  for(const b of brier){if(b.x<L||b.x>Rt)continue;const k=clamp((n-b.t0)/.35,0,1)*clamp((b.till-n)/.4,0,1);for(const d of[-18,0,18])spike(b.x+d,(d?26:38)*k,DNG,'#3a1626');hazArc(b.x,ground(b.x)-1,34*k,.8,3,.16)}
   if(!q)return;const a=q.act,p=a?n-a.t0:0;DRAW2[q.k+0]?.(q,n,L,Rt);
   if(q.k==='angler'&&half2(q)){g.save();g.globalAlpha=.3;g.fillStyle='#3f9ad0';g.beginPath();g.moveTo(L,400);for(let x=Math.max(0,L);x<=Math.min(W,Rt);x+=24)g.lineTo(x,ground(x)-15-(calm?0:3*Math.sin(x*.02+n*2)));g.lineTo(Math.min(W,Rt),400);g.fill();g.restore()}
   if(!a||q.stun>n)return;
@@ -156,13 +156,13 @@ function drawB2(n){
   if(a.k==='whip'){const N=half2(q)?4:3,i=WHIP.T.findIndex(T=>p<T);if(i>=0&&i<N){const T0=i?WHIP.T[i-1]:0,u=clamp((p-T0)/(WHIP.T[i]-T0),0,1);if(whipHi(a,i)){const x0=clamp(q.x-WHIP.r,0,W),x1=clamp(q.x+WHIP.r,0,W),y=ground(q.x)-128;g.save();g.globalAlpha=.16+.3*u;g.fillStyle=hot1();g.fillRect(x0,y-62,x1-x0,124);g.globalAlpha=.8;g.fillStyle='#ffe3b1';g.fillRect(x0,y-62,x1-x0,2.5);g.fillRect(x0,y+60,x1-x0,2.5);g.restore();safeSpot(q.x,WHIP.r,.35+.5*u)}else band(q.x-WHIP.r,q.x+WHIP.r,u,30)}}
   if(a.k==='joust'&&!a.run&&a.no>0&&p>ACT.joust.w)band(q.x,q.x-a.f*1500*clamp((p-a.at)/.62,0,1),clamp((p-a.at)/.62,0,1),38);
   if(guarding(q)){g.save();g.globalAlpha=.85;g.strokeStyle='#c3dcd6';g.lineWidth=8;g.beginPath();g.arc(q.x,q.y-q.h*.5,92,q.f>0?-1.1:Math.PI-1.1,q.f>0?1.1:Math.PI+1.1);g.stroke();g.strokeStyle='#ff8a90';g.lineWidth=2.5;for(let i=-3;i<=3;i++){const v=(q.f>0?0:Math.PI)+i*.34;g.beginPath();g.moveTo(q.x+Math.cos(v)*94,q.y-q.h*.5+Math.sin(v)*94);g.lineTo(q.x+Math.cos(v)*112,q.y-q.h*.5+Math.sin(v)*112);g.stroke()}g.restore();safeSpot(q.x-q.f*120,60,.6);const u=(p-GUARD.off+.65)/.65;if(u>0)band(q.x,q.x+q.f*GUARD.r,u,30)}
-  if(a.k==='bramble'&&p>ACT.bramble.w){const h=clamp((p-1.4)/.6,0,1);for(const x of wallX(roseN(q)).slice(0,Math.max(0,propsOf('rose').length-1)))if(x>L&&x<Rt)for(const d of[-20,-7,7,20])spike(x+d,(94-Math.abs(d)*.8)*h,HOT,'#3a1626');
+  if(a.k==='bramble'&&p>ACT.bramble.w){const h=clamp((p-1.4)/.6,0,1);for(const x of wallX(roseN(q)).slice(0,Math.max(0,propsOf('rose').length-1)))if(x>L&&x<Rt)for(const d of[-20,-7,7,20])spike(x+d,(94-Math.abs(d)*.8)*h,DNG,'#3a1626');
     const k=Math.floor((p-THICK.from)/THICK.every),u=(p-THICK.from-k*THICK.every)/THICK.warn;if(k>=0&&u<1&&ACT.bramble.d-p>FAIL2)for(let i=0;i<=lanes2(LANCE.gap);i++){const x=laneOf(a,i,LANCE.gap);if(thickAt(a,k,i)&&x>L&&x<Rt)beamV(x,LANCE.r-4,u)}}
   DRAW2[q.k]?.(q,a,p,n,L,Rt);if(isScene(a.k))failTell(q,p)}
-MOBFX.jaw=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W)),h=130*Math.sin(Math.min(1,p*1.5)*Math.PI*.62);g.globalCompositeOperation='source-over';g.globalAlpha=a;for(const f of[-1,1]){g.save();g.translate(s.x+f*(74-34*Math.min(1,p*2.4)),y+6);g.scale(f,1);ink(g,`M-34 0Q-30 ${-h*.7} 12 ${-h}L2 ${-h*.72} 14 ${-h*.6} 0 ${-h*.44} 12 ${-h*.3} -2 ${-h*.18} 8 0Z`,'#1d4a60',HOT,4);g.restore()}for(let i=0;i<8;i++){const v=i/8*Math.PI;oval(g,s.x-Math.cos(v)*110*o,y-Math.sin(v)*90*o,7*a+1,7*a+1,'#c9f4ffcc')}};
+MOBFX.jaw=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W)),h=130*Math.sin(Math.min(1,p*1.5)*Math.PI*.62);g.globalCompositeOperation='source-over';g.globalAlpha=a;for(const f of[-1,1]){g.save();g.translate(s.x+f*(74-34*Math.min(1,p*2.4)),y+6);g.scale(f,1);ink(g,`M-34 0Q-30 ${-h*.7} 12 ${-h}L2 ${-h*.72} 14 ${-h*.6} 0 ${-h*.44} 12 ${-h*.3} -2 ${-h*.18} 8 0Z`,'#1d4a60',DNG,4);g.restore()}for(let i=0;i<8;i++){const v=i/8*Math.PI;oval(g,s.x-Math.cos(v)*110*o,y-Math.sin(v)*90*o,7*a+1,7*a+1,'#c9f4ffcc')}};
 MOBFX.splash=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W));g.globalCompositeOperation='source-over';g.globalAlpha=a;for(let i=0;i<13;i++){const v=(i+.5)/13*Math.PI,r=s.r*(.5+.6*o);oval(g,s.x-Math.cos(v)*r,y-Math.sin(v)*r*.95+p*p*70,11*a+3,15*a+3,i%2?'#7fc8eacc':'#dff8ffcc')}g.strokeStyle='#dff8ff';g.lineWidth=6*a+1;g.beginPath();g.ellipse(s.x,y,s.r*o,14*o,0,0,TAU);g.stroke()};
-MOBFX.lance=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W)),d=p<.12?(1-p/.12)*-420:0;g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a*2);for(const k of[-30,0,30]){const X=s.x+k,Y=y+d+8;ink(g,`M${X-6} ${Y-150}L${X} ${Y} ${X+6} ${Y-150}Z`,HOT,HOTD,2.5);ink(g,`M${X-13} ${Y-96}L${X} ${Y-84} ${X+13} ${Y-104}`,null,'#e8a0a8',3)}};
-MOBFX.lash=(s,p,o,a)=>{const h=s.hi?128:18;g.globalCompositeOperation='source-over';g.globalAlpha=a;for(const f of[-1,1]){const X=s.x+f*s.r*Math.min(1,p*3);g.lineCap='round';for(const[c,w]of[['#3a1626',13],[HOT,7],['#ffe9e0',2]]){g.strokeStyle=c;g.lineWidth=w*a+1;g.beginPath();g.moveTo(s.x,s.y-90);g.quadraticCurveTo((s.x+X)/2,s.y-h-(s.hi?40:-6),X,ground(clamp(X,0,W))-h);g.stroke()}}};
+MOBFX.lance=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W)),d=p<.12?(1-p/.12)*-420:0;g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a*2);for(const k of[-30,0,30]){const X=s.x+k,Y=y+d+8;ink(g,`M${X-6} ${Y-150}L${X} ${Y} ${X+6} ${Y-150}Z`,DNG,DNGD,2.5);ink(g,`M${X-13} ${Y-96}L${X} ${Y-84} ${X+13} ${Y-104}`,null,'#e8a0a8',3)}};
+MOBFX.lash=(s,p,o,a)=>{const h=s.hi?128:18;g.globalCompositeOperation='source-over';g.globalAlpha=a;for(const f of[-1,1]){const X=s.x+f*s.r*Math.min(1,p*3);g.lineCap='round';for(const[c,w]of[['#3a1626',13],[DNG,7],['#ffe9e0',2]]){g.strokeStyle=c;g.lineWidth=w*a+1;g.beginPath();g.moveTo(s.x,s.y-90);g.quadraticCurveTo((s.x+X)/2,s.y-h-(s.hi?40:-6),X,ground(clamp(X,0,W))-h);g.stroke()}}};
 /* 물방울 */
 const SHOT2={bub(s,t){oval(g,0,0,s.r,s.r,'#2f7ca8cc');g.strokeStyle='#ffd8d0';g.lineWidth=2.5;g.beginPath();g.arc(0,0,s.r,0,TAU);g.stroke();oval(g,-6,-7,5,3.5,'#ffffffcc',-.6)}};
 /* 장면의 물건. 우두머리 그림이 생겨도 이것은 여기서 그려요 */

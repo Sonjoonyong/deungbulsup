@@ -23,8 +23,8 @@ const rob2=e=>{e.dimT=now()+DIM.d;e.dimAt=now();e.sh=0;pop(e.x,e.y-176,'빛을 �
 const DIM={d:12,near:135},dim2=e=>(e.dimT||0)>now(),undim=(e,say)=>{e.dimT=0;if(say){pop(e.x,e.y-150,'빛을 되찾았어요','#bff4ff',1);ring(e.x,e.y-34,90,'#bff4ff',.5,6)}};
 /* 별의 열기는 갑옷과 보호막을 지나가요. 나방에게 맞으면 적어도 이만큼은 닳아요. 축복이 적은 오늘의 숲에서는 덜 닳아요. 덤 공격과 머무는 피해는 아니에요 */
 const SEAR=[.48,.04],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:1))):n;
-/* 쓰러진 사람을 일으키는 빠르기. 셋부터는 나방 앞에서 별을 든 사람이 가야 금방 일어나고, 혼자서는 거의 못 일어나요 */
-const dark2=()=>field2?.k==='moth'&&R.n>2&&!dayOf(R.seed),liftBy=h=>!dark2()||starOf(h)?5:1.2,selfUp=()=>dark2()?.3:.6;
+/* 쓰러진 사람을 일으키는 빠르기. 셋부터는 나방 앞에서 별을 든 사람이 가야 금방 일어나고, 혼자서는 거의 못 일어나요. 쓰러질 때마다 더 오래 걸려요 */
+const dark2=()=>field2?.k==='moth'&&R.n>2&&!dayOf(R.seed),liftBy=(h,e)=>!dark2()?5:(starOf(h)?5:1.2)/(1+.5*Math.max(0,(e.falls|0)-1)),selfUp=()=>dark2()?.3:.6;
 
 /* ----- 공격 ----- */
 /* 빛 덮치기: 별을 든 사람 위에 떠 있다가, lock초 전에 자리를 정하고 내리꽂아요 */
@@ -56,6 +56,7 @@ ACTS.push('carried','dropped','plunge','dusk','gobble');COMBO.moth=['dusk','plun
 /* 별을 떨어뜨리고, 나방의 눈길을 별을 든 사람에게 돌려요. field3이 매 순간 불러요 */
 function mothTick(q,t){
   each2(e=>{if(!dim2(e))return;e.sh=0;if(t-e.dimAt>.6&&lit2(e.x,DIM.near))undim(e,1)});if(q.stun>t)for(const e of mineL())e.dimT=0;
+  for(const e of mineL()){if(e.fallEp!==R.ep){e.fallEp=R.ep;e.falls=0}if(!e.down)e.fell=0;else if(!e.fell){e.fell=1;e.falls++}}
   if(dark2()&&!q.liftSay&&fighters().some(e=>e.down)){q.liftSay=1;if(me.in)toast('별을 든 사람이 곁에 가면 금방 일어나요')}
   if(!q.lodeAt)q.lodeAt=t+4;if(!leads()||isScene(q.act?.k)||q.sig)return;const L=lodes(),e=baitOf(q);
   if(e&&!(q.taunt?.[1]>t+.3))q.taunt=[e.u,t+.3];

@@ -23,7 +23,7 @@ Object.assign(ACT,{
   gallop:{w:.75,d:5.1,go(q,a){a.f0=q.f},run(q,a,p){const i=LEGS.findIndex(l=>p>=l[0]&&p<l[1]);if(i<0){q.vx*=.7;const n=LEGS.findIndex(l=>p<l[0]);if(n>0)q.f=a.f0*LEGS[n][2];return}
     if(a.leg!==i){a.leg=i;a.seen.clear();q.f=a.f0*LEGS[i][2];shake(q.x,.25);if(i)sound('hooves',{x:q.x})}q.vx=q.f*GALLOP;body2(q,a,20,-10,-100)}},
   gulp:{w:2.3,d:3.3,prep(q,a,p){q.vx=0;const dt=Math.min(.05,p-(a.was??p));a.was=p;if(p<.35)return;for(const e of mineL()){const D=q.x-e.x;if(!e.down&&!inDome(e)&&Math.abs(D)<GULP.see&&Math.abs(D)>30)e.x+=Math.sign(D)*GULP.pull*dt}},
-    go(q,a){for(const i of[-2,-1,0,1,2]){const x=clamp(q.x+i*118,60,W-60);fx.push({k:'spore',x,y:ground(x)-34-(2-Math.abs(i))*22,r:92,d:.6,t0:now(),c:1})}fx.push({foe:1,k:'crack',x:q.x,y:q.y,r:GULP.r,d:.8,t0:now()});ring(q.x,q.y-40,GULP.r+20,HOT,.5,10);shake(q.x,.6);zap(q,a,e=>Math.abs(e.x-q.x)<GULP.r,28)}},
+    go(q,a){for(const i of[-2,-1,0,1,2]){const x=clamp(q.x+i*118,60,W-60);fx.push({k:'spore',x,y:ground(x)-34-(2-Math.abs(i))*22,r:92,d:.6,t0:now(),c:1})}fx.push({foe:1,k:'crack',x:q.x,y:q.y,r:GULP.r,d:.8,t0:now()});ring(q.x,q.y-40,GULP.r+20,DNG,.5,10);shake(q.x,.6);zap(q,a,e=>Math.abs(e.x-q.x)<GULP.r,28)}},
   curtain:{w:1.25,d:4.5,run(q,a,p){DROP.forEach((T,w)=>{if(p<T||a.seen.has('w'+w))return;a.seen.add('w'+w);shake(me.x,.2);if(w)sound('beam',{x:me.x});for(let i=0;i<=lanes();i++){if(gapLane(a,w,i))continue;const x=laneX(a,i);if(Math.abs(x-me.x)<vw)fx.push({k:'quill',x,d:.45,t0:now()});for(const e of mineL())if(!e.down&&Math.abs(e.x-x)<LANE/2)hurt(e,15*q.pow,q)}})}},
   moonwalk:{w:MOON.w,d:MOON.w+MOON.go+.7,run(q,a,p){if(p>MOON.w+MOON.go)return;const x=moonAt(a,p);
     QUILL.forEach((T,i)=>{if(p<T||a.seen.has('q'+i))return;a.seen.add('q'+i);const X=quillX(a,i);fx.push({k:'pillar',x:X,d:.4,t0:now()});sound('beam',{x:X,v:.6});for(const e of mineL())if(!e.down&&Math.abs(e.x-X)<38)hurt(e,11*q.pow,q)});
@@ -40,7 +40,7 @@ const RIM_HALF=600,rimHalf=()=>rimEp===R.ep&&!R.clear&&lastBosses().length===1?l
 const BUSY=/gulp|curtain|moonwalk|eclipse|nova|gallop/;
 /* 단계가 바뀐 순간. 길잡이는 다음 공격을 새로 배운 것으로 정해요 */
 function lastTick(q,t){if(!finale(q))return;const s=stageOf(q),B=LASTB[q.k];
-  if(s>(q.stage|0)){q.stage=s;q.sig=B.sig[s-1];if(s===2&&rimEp!==R.ep){rimEp=R.ep;rimAt=t+1}brandAt=t+7;ring(q.x,q.y-q.h*.5,260,HOT,.8,10);quake=Math.max(quake,.5);
+  if(s>(q.stage|0)){q.stage=s;q.sig=B.sig[s-1];if(s===2&&rimEp!==R.ep){rimEp=R.ep;rimAt=t+1}brandAt=t+7;ring(q.x,q.y-q.h*.5,260,DNG,.8,10);quake=Math.max(quake,.5);
     if(me.in&&Math.abs(me.x-q.x)<1500){sfx('roar',1.4);title(bossName(q),B.say[s-1],2200)}}
   if(q!==lastBosses()[0])return;
   /* 발밑 불씨: 서 있던 자리에 0.8초 뒤 불이 솟아요. 큰 공격과는 겹치지 않아요 */
