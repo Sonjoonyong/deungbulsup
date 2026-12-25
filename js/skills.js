@@ -64,22 +64,24 @@ const slash=(e,f,c,big,kind=0)=>fx.push({k:'slash',e,f,c,big,kind,d:kind===3?.28
 
 /* DO[직업][번호](누가, 내 것인지, x, y, 방향, 덧붙임). 0=기본 공격, 1과 2=액티브, 3=패시브가 터질 때, 4=궁극기 */
 const ULTS={
-  guard:(e,o,x,y)=>{fields.push({dome:240,x,y,t0:now(),till:now()+6,tick:0});ring(x,y-30,300,'#ffe2a0',.7,9)},
-  stone:(e,o)=>{if(o){e.vy=-860;e.g=false;e.on=null;e.hop=0;e.slam=now()+.98;after(e,.55,()=>{e.vy=1150})}after(e,.93,()=>{const gy=ground(e.x);fx.push({k:'crack',x:e.x,y:gy,r:360,d:1,t0:now()});fx.push({k:'crack',x:e.x,y:gy,r:190,d:.7,t0:now()});ring(e.x,gy-20,380,'#ffd569',.6,11);
-    if(o){e.y=gy;e.vy=0;e.g=true;e.on=null;swing(e,120,360,360,1,1)}stunAll(e.x,360,3);lure(e,e.x,360);if(Math.abs(me.x-e.x)<700)quake=.7})},
+  guard:(e,o,x,y)=>{y=floorAt(x,y);fields.push({dome:240,x,y,t0:now(),till:now()+6,tick:0});ring(x,y-30,300,'#ffe2a0',.7,9)},
+  stone:(e,o,x,y,f,a,then)=>plunge(e,o,x,y,{hop:860,at:.93,deep:1,hit:.93,z:1.15},(X,Y)=>{crackAt(X,Y,360,1);crackAt(X,Y,190,.7);ring(X,Y-20,380,'#ffd569',.6,11);
+    slamHit(o,e,X,Y,360,120,1,1);slamStun(X,Y,360,3);lure(e,X,360);if(Math.abs(me.x-X)<700)quake=.7;then?.(X,Y)}),
   hunter:(e,o,x,y,f,a)=>{const c=a||x+f*300;ring(c,ground(c)-6,170,'#ffe2a0',.6,6);for(let i=0;i<16;i++)after(e,.35+i*.13,()=>{const X=c+((i*7)%16-7.5)*13;shots.push({k:'star',x:X-90,y:ground(X)-620,vx:128,vy:900,g:0,r:16,life:1.4,f:1,e,own:o,n:19,seen:new Set(),big:1})})},
   shade:(e,o,x,y)=>{fx.push({k:'moon',x,y,d:1.4,t0:now()});if(o)e.inv=now()+1.4;for(let i=0;i<8;i++)after(e,.18+i*.13,()=>{const L=foes().filter(q=>Math.abs(q.x-x)<430);for(const q of L){fx.push({k:'cut',x:q.x,y:q.y-q.h*.5,a:i*2.3+.4,d:.3,t0:now()});if(o)wound(q,20,e,i%2,1);else q.d.hit=now()}if(!L.length)fx.push({k:'cut',x:x+Math.cos(i*2.4)*110,y:y-50+Math.sin(i*2.4)*40,a:i*2.3,d:.3,t0:now()})})},
-  herb:(e,o,x,y)=>{fx.push({k:'tree',x,y,d:2.2,t0:now()});ring(x,y-30,520,'#b9f29a',1,8);for(const q of mineL())if(Math.hypot(q.x-x,q.y-y)<700){if(q.down){q.down=0;q.hp=1;q.inv=now()+1.5;if(q===me){me.acted=1;toast(`${e===me?'나':e.name}의 세계수로 부활!`)}}heal(q,60);q.bloom=now()+8}},
+  herb:(e,o,x,y)=>{y=floorAt(x,y);fx.push({k:'tree',x,y,d:2.2,t0:now()});ring(x,y-30,520,'#b9f29a',1,8);for(const q of mineL())if(Math.hypot(q.x-x,q.y-y)<700){if(q.down){q.down=0;q.hp=1;q.inv=now()+1.5;if(q===me){me.acted=1;toast(`${e===me?'나':e.name}의 세계수로 부활!`)}}heal(q,60);q.bloom=now()+8}},
   bard:(e,o,x,y)=>{for(let i=0;i<4;i++)after(e,i*.2,()=>ring(e.x,e.y-36,520,['#9fe8ff','#ffe2a0','#b9f29a','#d0acff'][i],.8,6));for(const c of['#ffd569','#9fe8ff'])fx.push({k:'notes',x,y,c,d:1.7,t0:now()});near(x,y,700,q=>{q.chorus=now()+10;pop(q.x,q.y-158,'쿨타임 단축','#ffd569')})}};
 const after=(e,s,fn)=>soon(s,()=>{if(!e.down)fn()}); // 그 사이 쓰러졌으면 취소
 /* 기본 공격의 덧붙임(a)은 연속기의 몇 번째인지(1부터). 값은 jobs.js의 a.c에 있어요. 마지막 한 번이 닿으면 화면이 아주 살짝 울려요 */
 const landed=(e,a,hit)=>{if(hit&&e===me&&chainEnd(e.r,a))quake=Math.max(quake,.08)};
+/* 여진: 찍은 자리에서 두 번 더 */
+const aftershock=(e,o,x,y,l)=>{if(l)for(const s of[.43,.83])after(e,s,()=>{crackAt(x,y,220);slamHit(o,e,x,y,220,9+7*l,1)})};
 const DO={
   guard:[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('guard',a);after(e,at,()=>{const w=bl(e,'gBash');slash(e,f,'#a9ecd9',w?112:70,a);if(o)landed(e,a,swing(e,n*(1+.4*w),84+50*w,6))})},
     (e,o,x,y,f,l)=>{ring(x,y-34,230,'#7fdcff');near(x,y,230,a=>{a.sh=45+20*num(l,0,3);a.shT=now()+6;pop(a.x,a.y-158,'보호막','#7fdcff')})},
     (e,o,x,y)=>{ring(x,y-40,300,'#ffd569',.5,8);lure(e,x,480);const l=bl(e,'gRoar');if(o&&l)for(const q of alive())if(Math.abs(q.x-x)<300)harm(q,30*l,'#ffd569')}],
-  stone:[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('stone',a),end=chainEnd('stone',a);after(e,at,()=>{const big=o&&e.rage;if(end||big)fx.push({k:'crack',x:e.x+f*62,y:e.y,r:54,d:.4,t0:now()});if(o){e.rage=false;swing(e,big?n*(2+bl(e,'sRage')):n,100,16,big);if(e===me)quake=Math.max(quake,end?.2:.1)}})},
-    (e,o)=>{if(o){e.vy=-430;e.g=false;e.on=null;e.hop=0}after(e,.42,()=>{fx.push({k:'crack',x:e.x,y:e.y,r:200,d:.7,t0:now()});ring(e.x,e.y-10,210,'#ffd569',.4,8);if(o)swing(e,26,200,200,1);stunAll(e.x,210,1.5);lure(e,e.x,210);if(Math.abs(me.x-e.x)<500)quake=.4});if(bl(e,'sAfter'))for(const s of[.85,1.25])after(e,s,()=>{fx.push({k:'crack',x:e.x,y:ground(e.x),r:220,d:.6,t0:now()});if(o)swing(e,9+7*bl(e,'sAfter'),220,220,1)})},
+  stone:[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('stone',a),end=chainEnd('stone',a);after(e,at,()=>{const big=o&&e.rage;if(end||big)bodyCrack(e.x+f*62,e.y-4,54,.4);if(o){e.rage=false;swing(e,big?n*(2+bl(e,'sRage')):n,100,16,big);if(e===me)quake=Math.max(quake,end?.2:.1)}})},
+    (e,o,x,y)=>plunge(e,o,x,y,{hop:430,hit:.42},(X,Y)=>{crackAt(X,Y,200,.7);ring(X,Y-10,210,'#ffd569',.4,8);slamHit(o,e,X,Y,200,26,1);slamStun(X,Y,210,1.5);lure(e,X,210);if(Math.abs(me.x-X)<500)quake=.4;aftershock(e,o,X,Y,bl(e,'sAfter'))}),
     e=>{e.armor=now()+4;const l=bl(e,'sBoil');if(l)for(let i=1;i<5;i++)after(e,i-.2,()=>{ring(e.x,e.y-34,120,'#ffc46b',.4,5);for(const q of alive())if(Math.hypot(q.x-e.x,q.y-e.y)<140+q.w)harm(q,14*l,'#ffc46b')});ring(e.x,e.y-34,90,'#c3dcd6',.4)}],
   hunter:[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('hunter',a),end=chainEnd('hunter',a);after(e,at,()=>{for(let i=0;i<=bl(e,'hTwin');i++)shoot(e,f,{k:'arrow',vx:f*((end?1020:900)-i*60),vy:(end?-30:-40)-i*70,g:end?170:200,own:o,n:i?7:n,pierce:bl(e,'hPierce'),glow:end&&!i?1:0,then:i?null:()=>landed(e,a,1)})})},
     (e,o,x,y,f)=>after(e,.15,()=>{for(const v of[-250,-95,45])shoot(e,f,{k:'arrow',vx:f*860,vy:v,g:260,own:o,n:13})}),
@@ -88,7 +90,7 @@ const DO={
     (e,o,x,y,f)=>{fx.push({k:'trail',e,x,y,X:x,d:.42,t0:now()});if(o){e.f=f;e.dash=.21;e.inv=now()+.32;after(e,.21,()=>swing(e,24,40,Math.abs(e.x-x)+20,1))}},
     (e,o)=>{for(let i=0;i<5;i++)after(e,.06+i*.1,()=>{fx.push({k:'spin',e,a:i*1.3,d:.26,t0:now()});const w=bl(e,'aMoon');if(o)swing(e,11*(1+.35*w),114+35*w,114+35*w)})}],
   herb:[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('herb',a),end=chainEnd('herb',a);after(e,at,()=>{for(const i of bl(e,'bSeed')?[0,-1,1]:[0])shoot(e,f,{k:'seed',vx:f*(470+i*130),vy:-330-i*30,g:1150,r:12,own:o,n:i?6:n,glow:end&&!i?1:0,then:()=>landed(e,a,!i),on:end&&!i?(q,s)=>fx.push({k:'seedbloom',x:s.x,y:s.y,d:.5,t0:now()}):null})})},
-    (e,o,x,y,f,l)=>{l=num(l,0,3);fields.push({x,y,t0:now(),till:now()+5+2*l,tick:now(),sting:o?l:0,e});ring(x,y-10,140,'#9fe8ff',.5)},
+    (e,o,x,y,f,l)=>{l=num(l,0,3);y=floorAt(x,y);fields.push({x,y,t0:now(),till:now()+5+2*l,tick:now(),sting:o?l:0,e});ring(x,y-10,140,'#9fe8ff',.5)},
     (e,o,x,y,f,a)=>{const[A,l]=String(a||'').split('*');a=A;const z=fighters().find(q=>q.u===a)||e;fx.push({k:'vine',e,z,d:.6,t0:now()});after(e,.18,()=>{for(const q of mineL())if(q.u===a){heal(q,40);if(+l){q.sh=Math.max(q.shT>now()?q.sh:0,25*clamp(+l,0,3));q.shT=now()+6}}})}],
   bard:[(e,o,x,y,f,a)=>{const[n,,,at]=chainOf('bard',a);after(e,at,()=>shoot(e,f,{k:'note',vx:f*560,r:30,own:o,n,step:clamp(a|0,1,3),life:.6*(1+.4*bl(e,'cEcho')),pierce:bl(e,'cEcho'),then:()=>{landed(e,a,1);cast(e,3)}}))},
     (e,o,x,y)=>{for(let i=0;i<3;i++)after(e,i*.14,()=>ring(e.x,e.y-36,300,'#b9f29a',.6,4));fx.push({k:'notes',x,y,c:'#b9f29a',d:1.1,t0:now()});after(e,.15,()=>{near(x,y,300,a=>heal(a,28));const l=bl(e,'cRing');if(o&&l)for(const q of alive())if(Math.hypot(q.x-x,q.y-y)<330)harm(q,24*l,'#9fe8ff')})},

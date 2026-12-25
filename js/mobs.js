@@ -72,7 +72,9 @@ const NUMB={from:3,full:4.5,fade:.22,least:.3};
 const BURST={min:30,boss:.65,gap:.5,again:.5};
 /* 겹쳐도 넘지 않는 끝: guard 막는 힘을 모두 겹쳐도 받는 피해가 남는 몫, cool 스킬 쿨타임이 남는 몫, ult 궁극기 게이지 배율, feast 준 피해로 1초에 회복하는 몫, own 내 힘은 이 배율을 넘으면 넘은 만큼의 절반만 */
 const STACK={own:3,guard:.25,cool:.45,ult:2.5,feast:.06};
-const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1);
+/* 셋째 지역부터 보스 방에 들어선 첫 s초는 hit만큼만 아프다가 서서히 제 세기로. 공격을 익히기도 전에 전멸하지 않게요 */
+const CALM={s:28,hit:.6},calmK=()=>R.k==='boss'&&partOf(R.d)>2?lerp(CALM.hit,1,clamp((now()-R.at)/CALM.s,0,1)):1;
+const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1);
 /* 버티기: 셋째 지역부터 보스는 체력 2/3와 1/3, 중간 보스는 절반에서, 너무 일찍 몰리면 그때가 될 때까지 받는 피해가 줄어요. 공격을 보여 주기도 전에 쓰러지지 않게요
    sec 구간 하나에 적어도 걸리는 초. 무력화되거나 기절한 동안에는 버티지 못해요 */
 function brace(q){const B=MOBS[q.k]?.boss;if(!B&&!q.chief||partOf(R.d)<BRACE.from||dayOf(R.seed))return 1;const t=now();q.foughtAt??=t;if(q.stun>t)return 1;
