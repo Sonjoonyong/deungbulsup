@@ -106,7 +106,7 @@ function drawMobs(n,vis,lights){
 function drawTells(n){drawOmens(n,1);
   g.lineCap='round';drawBlows(n);drawTies(n);for(const s of fx)if(s.k==='dawn'&&s.d===2.2&&n>=s.t0&&n-s.t0<s.d)drawDuet(s,(n-s.t0)/s.d,n); // 큰 그림은 예고보다 아래
   for(const q of mobs)if(!q.dead&&q.act&&n-q.act.t0<ACT[q.act.k].w)TELL[q.act.k]?.(q,q.act,clamp((n-q.act.t0)/ACT[q.act.k].w,0,1));
-  drawLast(n);
+  drawLast(n);drawB2(n);
 }
 function labelMobs(n,vis,F){
   for(const q of mobs){if(q.dead||q.hid||!vis(q.x,150))continue;const m=MOBS[q.k],Y0=q.y-q.h-(m.boss?(q.stun>n?{oldroot:96,stag:84,king:78,turtle:78,queen:26,owl:14}[q.k]:{oldroot:92,stag:150,king:124,turtle:92,owl:70}[q.k]||60):(q.k==='guardian'?46:20)),y=q.el&&CROWN_AT[q.k]?Math.min(Y0,q.y+(CROWN_AT[q.k][1]-24)*q.s-12):Y0,hp=mobHp(q),L=[];
@@ -126,7 +126,7 @@ function drawGates(n,vis,lights){
   for(const q of R.gates){if(!vis(q.x,140))continue;const y=ground(q.x),open=camp()||R.clear,c=GHUE[q.k];if(camp()&&q.k!=='day'){shine(g,'#ffd98a',q.x,y-60,90+12*Math.sin(n*2),.5);continue}
     const here=me.gate>=0&&R.gates[me.gate]===q,l=q.k==='day'?drawDayDoor(q,n,here):drawDoor(q,n,open,here);if(open)lights.push(l)}}
 function drawFoeShot(s,t,a){
-  if(s.k==='orb'){shine(g,'#ff5fa0',0,0,30,.95);oval(g,0,0,9,9,'#fff0f6');g.rotate(t*6);ink(g,'M0 -15Q3 -3 15 0Q3 3 0 15Q-3 3 -15 0Q-3 -3 0 -15Z','#ff9ac4cc')}
+  if(SHOT2[s.k])SHOT2[s.k](s,t);else if(s.k==='orb'){shine(g,'#ff5fa0',0,0,30,.95);oval(g,0,0,9,9,'#fff0f6');g.rotate(t*6);ink(g,'M0 -15Q3 -3 15 0Q3 3 0 15Q-3 3 -15 0Q-3 -3 0 -15Z','#ff9ac4cc')}
   else if(s.k==='pod'){shine(g,'#ff7046',0,0,26,.8);g.rotate(t*8);ink(g,'M0 -13Q14 -4 9 9Q0 16 -9 9Q-14 -4 0 -13Z','#7a4a3a','#ffc49a',2);ink(g,'M-8 -7Q0 -14 8 -7Q0 -3 -8 -7Z','#c98a5a')}
   else{g.rotate(a+Math.PI/2);ink(g,'M0 14Q-15 6 -9 -10Q-3 -4 0 -30Q5 -6 10 -10Q15 6 0 14Z','#ff7a3c','#ffd9a0',1.5);ink(g,'M0 9Q-7 4 -3 -5L0 -14Q7 -2 5 4Q3 8 0 9Z','#fff2cf')}}
 /* 달빛 기둥: 가장자리가 부드러운 빛 */

@@ -4,7 +4,7 @@
 const GRIT={max:100,sec:18,bind:9,link:13,duet:40,hp:165,drop:3,down:4.6,more:1.3};
 const gritMax=q=>GRIT.max*(1+.5*more())*GRIT.more**(q.broke|0),winding=q=>q.act&&now()-q.act.t0<ACT[q.act.k].w;
 function wedge(q,n,big){ // 틈 벌리기
-  if(!MOBS[q.k]?.boss||q.dead||now()<q.stun+1.5)return;const two=big&&winding(q)?2:1;
+  if(!MOBS[q.k]?.boss||q.dead||now()<q.stun+1.5||sceneWard(q)<1)return;const two=big&&winding(q)?2:1;
   if(big&&now()-(q.sayAt||-9)>.6){q.sayAt=now();pop(q.x-40,q.y-Math.min(q.h,130),two>1?'틈 두 배!':'틈','#ffe2a0',1);if(two>1){chime(4,.7);ring(q.x,q.y-q.h*.5,q.w+60,'#ffe2a0',.35,7)}}
   if(!leads())return;q.grit=(q.grit||0)+(big&&choked(q)?gritMax(q):n*two);q.gritAt=now();if(q.grit>=gritMax(q)){crumble(q,GRIT.down);me.acted=1}}
 function crumble(q,s,no=(q.broke|0)+1){ // 무너짐. 모두의 화면에서 똑같이
