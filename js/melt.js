@@ -36,17 +36,19 @@ function melt(a,b){
 /* ----- 고르는 창 ----- */
 let meltOn=0,meltSel=[];
 const seenMix=k=>!!save.n['mx_'+k],seenCount=()=>Object.keys(MIXES).filter(id=>seenMix('mix'+id)).length;
-function meltTap(i){const k=meltable()[i];if(!k)return;meltSel=meltSel.includes(k)?meltSel.filter(z=>z!==k):[...meltSel.slice(-1),k];showMelt()}
+/* 칩은 한 번만 만들고 표시만 바꿔요. 카드가 새로 생길 때마다 휴대폰에서 누르기를 잠깐 막기 때문이에요(controls.js) */
+function meltTap(i){const k=meltable()[i];if(!k)return;meltSel=meltSel.includes(k)?meltSel.filter(z=>z!==k):[...meltSel.slice(-1),k];meltPot()}
+const mkEl=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
 function showMelt(){
-  meltOn=1;const L=meltable();meltSel=meltSel.filter(k=>L.includes(k));const[a,b]=meltSel,k=b?mixOf(a,b):'',q=BLESS[k],box=$('cards'),mk1=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};
+  meltOn=1;meltSel=[];const box=$('cards');
   $('blessN').textContent='어떤 축복 둘을 녹일까요?';$('blessL').textContent=`녹인 둘은 사라지고 이번 판에 다시 나오지 않아요 · ${meltLeft()}번 남음 · 찾은 합치기 ${seenCount()}/${Object.keys(MIXES).length}`;
-  const chips=L.map((z,i)=>{const p=BLESS[z],e=mk1('button',null,'chip');e.type='button';e.style.setProperty('--h',hueOf(p));e.innerHTML=svg(p.i);e.append(mk1('b',p.n),mk1('i',p.g));e.setAttribute('aria-pressed',meltSel.includes(z));e.onclick=()=>meltTap(i);return e});
-  const out=mk1('div',null,'pot');
-  if(!b)out.append(mk1('span',a?`${BLESS[a].g}에 섞을 축복을 하나 더 골라요`:'3단계까지 키운 축복을 두 개 골라요'));
-  else{const own=!!me.bl[k],seen=seenMix(k);out.style.setProperty('--h',HUES.합친);out.innerHTML=svg(seen?q.i:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.1');out.append(mk1('i',`${BLESS[a].g} + ${BLESS[b].g}`),mk1('b',seen?q.n:'???'),mk1('span',own?'이미 가지고 있어요. 다른 둘을 골라 보세요':seen?q.d():`힌트: ${q.h}`));
-    if(!own){const go=mk1('button','녹이기','go');go.type='button';go.onclick=()=>{if(melt(a,b)){meltSel=[];meltOn=0;showMixed(k)}};out.append(go)}}
-  const no=mk1('button','그만두기','no');no.type='button';no.onclick=()=>{meltSel=[];askBless()};out.append(no);
-  box.className='melt';box.replaceChildren(...chips,out);$('meltB').hidden=true;$('bless').hidden=false}
+  box.className='melt';box.replaceChildren(...meltable().map((z,i)=>{const p=BLESS[z],e=mkEl('button',null,'chip');e.type='button';e.style.setProperty('--h',hueOf(p));e.innerHTML=svg(p.i);e.append(mkEl('b',p.n),mkEl('i',p.g));e.onclick=()=>meltTap(i);return e}),mkEl('div',null,'pot'));meltPot();$('meltB').hidden=true;$('bless').hidden=false}
+function meltPot(){
+  const L=meltable(),kids=[...$('cards').children],out=kids.at(-1),[a,b]=meltSel,k=b?mixOf(a,b):'',q=BLESS[k];L.forEach((z,i)=>kids[i]?.setAttribute('aria-pressed',meltSel.includes(z)));out.replaceChildren();
+  if(!b)out.append(mkEl('span',a?`${BLESS[a].g}에 섞을 축복을 하나 더 골라요`:'3단계까지 키운 축복을 두 개 골라요'));
+  else{const own=!!me.bl[k],seen=seenMix(k);out.style.setProperty('--h',HUES.합친);out.innerHTML=svg(seen?q.i:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.1');out.append(mkEl('i',`${BLESS[a].g} + ${BLESS[b].g}`),mkEl('b',seen?q.n:'???'),mkEl('span',own?'이미 가지고 있어요. 다른 둘을 골라 보세요':seen?q.d():`힌트: ${q.h}`));
+    if(!own){const go=mkEl('button','녹이기','go');go.type='button';go.onclick=()=>{if(melt(a,b)){meltSel=[];meltOn=0;showMixed(k)}};out.append(go)}}
+  const no=mkEl('button','그만두기','no');no.type='button';no.onclick=()=>{meltSel=[];$('bless').hidden=true;askBless()};out.append(no)}
 /* 만든 것을 한 번 크게 보여 줘요 */
 function showMixed(k){const q=BLESS[k],e=document.createElement('button');e.type='button';e.style.setProperty('--h',HUES.합친);e.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.mix.join(' + ')}</i><span>${q.d()}</span>`;e.onclick=()=>askBless();$('blessN').textContent='새 축복이 됐어요';$('blessL').textContent='';$('cards').className='one';$('cards').replaceChildren(e);$('meltB').hidden=true;$('bless').hidden=false}
 /* 시험용: 아무거나 녹여요 */

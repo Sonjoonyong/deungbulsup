@@ -5,7 +5,7 @@ module.exports=skill=>{
 window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
-  if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);if(R.clear&&Math.random()<.01)meltAny();
+  if(sceneOn()){skipScene();return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);if(R.clear&&Math.random()<.01)meltAny();
   const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive().filter(q=>q.k!=='bell'&&!veiled(q)&&!(q.k==='stake'&&shut(q))&&!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
   if(R.clear||R.k==='camp'){const q=R.k==='camp'?R.gates[window.__day?1:0]:R.gates[R.gates.length-1-((R.seed+R.d)%R.gates.length)];if(q)go=q.x}
   else if(R.k==='twin'&&!R.turn&&R.lit.some(v=>v<1)&&(()=>{const L=twinX().map((x,i)=>[x,fighters().filter(e=>e!==me&&atLamp(e,x)).length*900+Math.abs(x-me.x),i]).filter(q=>R.lit[q[2]]<1).sort((a,b)=>a[1]-b[1]);window.__lx=L[0][0];return Math.abs(__lx-me.x)>100||!L.length})()){go=__lx;if(alive().some(q=>Math.abs(q.x-me.x)<range+q.w))K.a=1}
@@ -31,6 +31,7 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
    if(!window.__noroll)for(const q of L){const a=q.act;if(!a)continue;const A=__t.ACT[a.k],p=t-a.t0,D=Math.abs(me.x-q.x);if(D<260+q.w&&p>A.w-.1&&p<A.w+.05&&react.get(q.id+'/'+a.t0)<9&&rollLeft()<=0&&Math.random()<skill*.3){if(go!==null){K.r=go>me.x?1:0;K.l=go<me.x?1:0}roll();break}}
    {const a=L.find(q=>q.act&&(finale(q)||B2[q.k]))?.act,key='last'+(a?.t0||(now()/4|0));if(!react.has(key))react.set(key,Math.random()<skill?.2+Math.random()*.25:99);const z=lastDodge(me,react.get(key));if(z.go!==null)go=z.go;if(z.jump)jump=1;if(z.duck)jump=0;if(z.still){go=null;jump=0;K.jp=false;window.__still=1}else window.__still=0;if(z.hold)K.a=0}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
+  {const c=coals.find(q=>q.ep===R.ep&&Math.abs(q.x-me.x)<108),key='c'+(c?Math.round(c.t*10):0);if(c&&!react.has(key))react.set(key,Math.random()<skill?.25+Math.random()*.3:99);const x=c?coalWish(me,react.get(key)):null;if(x!==null)go=x}
   /* 쓰러진 친구가 있으면 일으키러 가요 */
   if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}

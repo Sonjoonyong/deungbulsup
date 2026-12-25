@@ -21,8 +21,8 @@ const MOBS={
   knight:{n:'가시 기사',as:'oldroot',hp:10800,w:54,h:166,sp:92,boss:1,acts:['joust','lances','guardup','whip'],far:150,see:1300,gap:[.9,1.4]},
   spider:{n:'수정 거미',as:'king',hp:11000,w:70,h:104,sp:96,boss:1,acts:['zig','web','drops','glass'],far:200,see:1300,gap:[.8,1.3]},
   bear:{n:'서리 곰',as:'stag',hp:12000,w:84,h:130,sp:88,boss:1,acts:['maul','belly','snow','breath'],far:130,see:1300,gap:[.8,1.3]},
-  moth:{n:'별 먹는 나방',as:'queen',hp:13000,w:60,h:122,sp:130,fly:56,boss:1,acts:['seed','floaty','stare','gale'],far:210,see:1300,gap:[.8,1.3]},
-  gem:{n:'빛나는 수정',hp:190,w:30,h:70,sp:0,fly:30,acts:[],far:0,see:0,gap:[9,9]},pyre:{n:'얼어붙은 모닥불',hp:100,w:34,h:50,sp:0,acts:[],far:0,see:0,gap:[9,9]},starlet:{n:'떨어지는 별빛',hp:100,w:24,h:44,sp:62,acts:[],far:0,see:0,gap:[9,9]},
+  moth:{n:'별 먹는 나방',as:'queen',hp:23000,w:60,h:122,sp:130,fly:56,boss:1,acts:['seed','floaty','stare','gale'],far:210,see:1300,gap:[.35,.7]},
+  gem:{n:'빛나는 수정',hp:190,w:30,h:70,sp:0,fly:30,acts:[],far:0,see:0,gap:[9,9]},pyre:{n:'얼어붙은 모닥불',hp:100,w:34,h:50,sp:0,acts:[],far:0,see:0,gap:[9,9]},starlet:{n:'떨어지는 별빛',hp:150,w:24,h:44,sp:80,acts:[],far:0,see:0,gap:[9,9]},
   bulb:{n:'매달린 초롱',hp:170,w:26,h:62,sp:0,fly:66,acts:[],far:0,see:0,gap:[9,9]},rose:{n:'가시 장미',hp:190,w:34,h:92,sp:0,acts:[],far:0,see:0,gap:[9,9]},
   /* 새 지역의 적. as=그림이 생기기 전까지 빌려 쓰는 모습(art가 MART에 같은 이름을 넣으면 저절로 바뀌어요) */
   frog:{n:'등불개구리',as:'moss',hp:62,w:28,h:42,sp:0,acts:['tongue','hop'],far:0,see:430,gap:[1,1.8]},
@@ -54,15 +54,19 @@ const flyY=q=>ground(q.x)-(q.lift??MOBS[q.k].fly??0);
 const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['ringshot','dust','pillar']};
 /* 깊이의 셈: 처음 방은 0, 64번째 방은 1. 축복이 쌓이는 만큼 적도 자라요. 오늘의 숲은 짧아서 덜 자라고, 둘과 혼자는 덜 세져요
    hp=[보통, 우두머리, 보스, 마지막 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
-const CURVE={hp:[[1.1,1.1],[2.4,2.6],[1.9,2],[3,3]],pow:[[1.1,1],[1.15,1],[1.15,1],[1.2,1]],up:14,few:[.35,.6]};
+const CURVE={hp:[[1.15,1.7],[3.8,5.5],[2.7,4],[4.8,7]],pow:[[1.2,3.4],[1.4,4],[1.4,4],[1.6,4.4]],up:14,few:[.35,.6],haste:.6,gold:.4,rain:[13,4.5]};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=()=>R.n>2?1:CURVE.few[R.n-1]??1;
 const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*deepOf()-1)*crewK()},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
+/* 깊을수록 적이 덜 쉬고, 무리에 정예가 섞이고, 어둠비가 자주 와요 */
+const eager=()=>1-CURVE.haste*deepOf()*crewK(),goldChance=()=>CURVE.gold*deepOf()*crewK();
 const downTime=()=>R.n===2?8:12+(R.n>2?CURVE.up*deepOf():0);
+/* 혼자 일어나는 빠르기. 셋이 넘으면 깊을수록 거의 못 일어나서, 살아 있는 사람이 곁에 가서 일으켜야 해요 */
+const aloneUp=()=>R.n>2?lerp(.6,.1,clamp(deepOf()*2.2,0,1)):.6;
 function addMob(id,k,x,el){
   const chief=el===3;if(chief)el=1;
   const m=MOBS[k],d=rank(),n=heft(),q={id,k,el:el===1?1:0,half:el===2?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:chief?CHIEF.s:el===1?1.32:1,chief:chief?1:0,
     max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(chief?CHIEF.hp:el===1?2.7:el===2?.7:1)*(1+.14*R.t)),pow:(1.75+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.09:.1)*(d-1))*(1+(.02+.013*R.t+.05*n)*R.t)*(chief?CHIEF.pow:el===1?1.25:1)};
-  {const i=kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i)*(B2[k]?.55:1));q.pow*=curve('pow',i)}
+  if(!B2[k]){const i=kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)}
   if(chief){const L=m.fly?CHIEF.air:CHIEF.ground,i=R.seed+R.d;q.extra=L[i%L.length];q.extra2=L[(i+1)%L.length]}
   if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k])q.pow*=B2[k].pow;q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
@@ -149,7 +153,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);let k=L[Math.random()*L.length|0];if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=[...COMBO[q.k]];k=m.acts.at(-1)}q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush*(finale(q)?LASTB[q.k].rest:1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k&&Math.random()<.75)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*(m.boss?1:eager())*rush*(finale(q)?LASTB[q.k].rest:1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k&&Math.random()<.75)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   if(taught(q)&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
   let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;

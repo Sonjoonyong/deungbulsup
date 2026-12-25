@@ -14,7 +14,7 @@ srv.listen(0,'127.0.0.1',async()=>{
     await p.evaluate(n=>Promise.all(Array.from({length:n},()=>new Promise(ok=>{const f=document.createElement('iframe');f.width=900;f.height=500;f.src='/';f.onload=ok;document.body.append(f)}))),team.length);
     const F=p.frames().filter(f=>f!==p.mainFrame());
     for(const[i,f]of F.entries()){await f.evaluate(({r,i,o})=>{const $=s=>document.querySelector(s);$('#opening').hidden=true;$('#start').hidden=false;$(`[data-r=${r}]`).click();$('#name').value='P'+i;$('#card').requestSubmit();
-        draw=drawTitle=()=>{};if(o.RELIT)RELIT.start=RELIT.max=+o.RELIT;runHud=tipTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
+        draw=drawTitle=()=>{};if(o.RELIT){RELIT.from=0;RELIT.start=RELIT.max=+o.RELIT}runHud=tipTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
         if(o.ONLY){const g=gatesFor;gatesFor=(s,d)=>g(s,d).map(q=>['boss','rest','chief'].includes(q.k)?q:{...q,k:o.ONLY})}
         if(o.DAY){window.__day=1;Date.now=()=>o.DAY*864e5}
         if(o.VR){Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1]},set(){}})}
