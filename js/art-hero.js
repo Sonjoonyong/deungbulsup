@@ -23,100 +23,66 @@ const shieldArt=relief(tile(46,68,q=>{
   ink(q,'M0 -10L3 -3 0 6-3-3Z','#fffde0');
   oval(q,0,18,2,2,'#ffe99e')
 },2),2);
-const hammerArt=relief(tile(60,88,q=>{
-  q.translate(30,75);
-  ink(q,'M0 4V-47',null,'#402d2f',8);ink(q,'M0 4V-47',null,'#c98c4b',4);
-  ink(q,'M-21 -67H21L25 -62V-46L20 -40H-20L-25 -45V-62Z','#3a545f','#d2ece8',2.2);
-  ink(q,'M-21 -66H21L17 -59H-18ZM-23 -45H23L20 -40H-20Z','#8fb6b7');
-  ink(q,'M-15 -66V-42M15 -66V-42M-5 -34H5',null,'#ffd787',3);
-  ink(q,'M0 -64L8 -54 0 -44-8 -54Z','#ffdd91','#25464d',1.4);
-  ink(q,'M0 -59L4 -54 0 -49-4 -54Z','#fff7d4');
-  for(let k=0;k<3;k++)ink(q,'M-3 '+(-21+k*5)+'l6 -2',null,'#774832',2)
-},2),2);
-const luteArt=relief(tile(68,38,q=>{
-  q.translate(21,21);
-  ink(q,'M4 -4L34 -12L36 -7L6 5Z','#96552e','#ffdfa1',1.4);
-  oval(q,-1,0,16,13,'#965531');oval(q,0,-2,15,11.5,'#f5ad64');
-  oval(q,2,-2,6.2,6.2,'#ffdf8a');oval(q,2,-2,4.7,4.7,'#412d2b');
-  ink(q,'M-10 -3L33 -11M-10 0L34 -9M-10 3L34 -7',null,'#fff4d5',.9);
-  ink(q,'M-10 -5V5M29 -13L31 -5',null,'#714433',2.5)
-},2),2);
 const path=(g,s,fill,stroke,w)=>{const p=new Path2D(s);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}};
-function gear(g,e,sw,back){ // 직업마다 다른 장비. 자란 무기(arm)는 art-grow.js에 있어요
-  const r=e.r,arm=LK.w!==1,on=!!e.an,id=e.an?.id,age=on?now()-e.an.t0:0,lift=on&&id>0?Math.sin(Math.PI*clamp(age/e.an.d,0,1)):0;
+/* 무기를 쥐는 자리와 기울기 [x, y, 돌림]. sw=휘두르는 정도, lift=스킬에서 들어 올림. 키가 자라면 손도 올라가요 */
+const GRIP={
+  guard:(a,sw,lift,id)=>[lerp(23,27,a)+sw*17,lerp(-19,-39,a)-sw*3-lift*(id===4?31:11),sw*.13-lift*.27],
+  stone:(a,sw,lift,id,on)=>on?[lerp(14,16,a)+sw*6,lerp(-17,-36,a)-lift*6,id===2?-.32+sw*.3:lerp(-.58,1.78,(sw+.65)/1.65)]:[lerp(17,24,a),lerp(-21,-53,a),lerp(-1.25,-.98,a)],
+  hunter:(a,sw,lift,id,on)=>on?[lerp(21,24,a)+sw*3,lerp(-22,-58,a)-lift*3,id===4?-lift*1.27:0]:[lerp(23,26,a),lerp(-17,-40,a),lerp(.3,.26,a)],
+  herb:(a,sw,lift,id)=>[lerp(25,29,a)+3*sw,lerp(-16,-33,a)-13*lift,lerp(.1,.05,a)+sw*(id===1?-.24:.69)-lift*.19],
+  bard:(a,sw,lift,id,on)=>[lerp(8,9,a),lerp(-16,-47,a)-lift*6,-.45-lift*.25+Math.sin(now()*(on?31:2))*(on?.065:.02)]};
+function gear(g,e,sw,S,back){ // S=이 단계의 구운 그림 한 벌. back은 몸 뒤에 메는 것(쉴 때의 망치)
+  const r=e.r,a=LK.a,on=!!e.an,id=e.an?.id,age=on?now()-e.an.t0:0,lift=on&&id>0?Math.sin(Math.PI*clamp(age/e.an.d,0,1)):0,J=GWJOB[r],mitt=lerp(3.6,3,a),out=clamp(LK.m*2,0,1);
+  if(back){if(r==='stone'&&!on){const[x,y,k]=GRIP.stone(a,sw,0);g.save();g.translate(x,y);g.rotate(k);gwPut(g,S.arm);g.restore()}return}
+  const hand=(x,y)=>{if(out>.1)oval(g,x,y,mitt+.8*out,mitt+.8*out,GWOUT);oval(g,x,y,mitt,mitt,gwMix(J.glove[0],J.glove[1],LK.m));oval(g,x-.8,y-.9,mitt*.45,mitt*.4,'#ffffff55')};
+  /* 어깨에서 손까지. 처음에는 짧은 소매만 보여요 */
+  const sleeve=(x,y)=>{const x0=lerp(5,7,a),y0=lerp(-28,-68,a),L=Math.hypot(x-x0,y-y0),mx=(x0+x)/2-L*.1,my=(y0+y)/2+L*.24,w=lerp(6,5.2,a),d=new Path2D(`M${x0} ${y0}Q${mx} ${my} ${x} ${y}`);if(out>.1){g.strokeStyle=GWOUT;g.lineWidth=w+1.7*out;g.stroke(d)}g.strokeStyle=gwMix(J.sleeve[0],J.sleeve[1],LK.m);g.lineWidth=w;g.stroke(d);g.save();g.translate(-.8,-.9);g.strokeStyle='#ffffff40';g.lineWidth=w*.35;g.stroke(d);g.restore()};
   g.save();g.lineCap='round';g.lineJoin='round';
-  if(r==='guard'&&!back){
-    g.translate(28+sw*17,-27-sw*3-lift*(id===4?31:11));g.rotate(sw*.13-lift*.27);
-    g.scale(.83+lift*.16,.86);arm?putArm(g,r):g.drawImage(shieldArt,-23,-33,46,68)
-  }
-  if(r==='stone'){const ham=()=>arm?putArm(g,r):g.drawImage(hammerArt,-30,-75,60,88);
-    if(back){if(!on){g.save();g.translate(-10,-24);g.rotate(-.5);ham();g.restore()}}
-    else{if(on){g.translate(15+sw*6,-26-lift*6);g.rotate(id===2?-.32+sw*.3:lerp(-.58,2.02,(sw+.65)/1.65));ham()}}}
-  if(r==='hunter'){if(back&&!on&&arm){const[bx,by]=BOWTIP[LK.w];g.translate(-13,-35);g.scale(-.86,.86);putArm(g,r);path(g,`M${bx} ${-by}V${by}`,null,'#ffffffaa',1.2)}else if(back&&!on){path(g,'M-13 -11A27 27 0 0 1 -14 -60',null,'#e9c79a',3.4);path(g,'M-13 -11L-14 -60',null,'#ffffffaa',1.1)}
-    if(!back&&on){
-      g.translate(27+sw*3,-37-lift*3);if(id===4)g.rotate(-lift*1.27);
-      const pull=sw<0?-sw*31:0;
-      if(arm){const[bx,by]=BOWTIP[LK.w];putArm(g,r);path(g,`M${bx} ${-by}L${-6-pull} 0L${bx} ${by}`,null,'#fffbe8',1.35)}
-      else{path(g,'M-6-30Q22 0 -6 30M-6 -30l-1 -4M-6 30l-1 4',null,'#764731',5);
-      path(g,'M-6-30Q22 0 -6 30',null,'#ffcd79',3.1);
-      path(g,'M-6-30L'+(-6-pull)+' 0L-6 30',null,'#fffbe8',1.35)}
-      if(age<impactBeat.hunter[id]&&sw<=0){
-        g.translate(-pull,0);path(g,'M-6 0H24M16 -4l8 4-8 4',null,'#fff1b2',2);
-        oval(g,-6,1,4.5,4,'#603c30')
-      }
-    }}
-  if(r==='shade'){if(!back)for(const k of[0,1]){g.save();g.translate(k?18:4,k?-21:-20);g.rotate((k?.58:-.94)+(on?sw*(k?2.1:-2.1)+(id===2?age*13:0):Math.sin(now()*2+k)*.06));if(arm)putArm(g,r);else{path(g,'M0 3Q15 -8 11 -31Q3 -17 -4 -1Z','#eaf6ff','#7fdcff',1.2);path(g,'M-3 4L3 -1',null,'#7c4a3e',4)}g.restore()}}
-  if(r==='herb'){if(!back){if(LK.w>1);else if(LK.w<1)gwPut(g,GROWPOT);else{path(g,'M-3 -25H21Q20 -9 9 -9Q-2 -9 -3 -25Z','#c99a63');path(g,'M-2 -19H20M0 -14H18',null,'#8a623a',2);g.fillStyle='#ff9477';g.beginPath();g.arc(5,-26,4.5,Math.PI,0);g.arc(14,-26,3.8,Math.PI,0);g.fill()}
-      g.translate(24+3*sw,-22-13*lift);g.rotate(.12+sw*(id===1?-.24:.69)-lift*.19);if(arm)putArm(g,r);else{path(g,'M0 20Q3 -10 0 -44',null,'#a9764a',4);path(g,'M0 -44Q-14 -50 -9 -62Q3 -58 0 -44Q12 -52 10 -64Q0 -62 0 -44','#9cf0c4','#d9fff2',1.2)}}}
-  if(r==='bard'&&!back){
-    g.translate(8,-21-lift*6);g.rotate(-.45-lift*.25+Math.sin(now()*(on?31:2))*(on?.065:.02));
-    arm?putArm(g,r):g.drawImage(luteArt,-21,-21,68,38);
-    oval(g,-3,on?Math.sin(age*33)*6:3,3.9,4.9,'#423333',-.4);
-    oval(g,-3,on?Math.sin(age*33)*6-1:2,3.5,3.4,'#ffc978')
-  }
+  if(r==='shade'){for(const k of[0,1]){const x=(k?lerp(18,19,a):lerp(3,2,a))+(on&&!k?sw*5:0),y=lerp(-16,-40,a)+(k?0:lerp(1,3,a));if(k)sleeve(x,y);g.save();g.translate(x,y);g.rotate((k?.5:lerp(-.94,-1.75,a))+(on?sw*(k?2.1:-2.1)+(id===2?age*13:0):Math.sin(now()*2+k)*.06));gwPut(g,S.arm);g.restore();hand(x,y)}}
+  else{
+    const[x,y,rot]=GRIP[r](a,sw,lift,id,on);if(r==='bard')sleeve(x+lerp(17,26,a),y-lerp(11,21,a));else if(r!=='guard')sleeve(x,y);
+    g.save();g.translate(x,y);g.rotate(rot);if(r==='guard')g.scale(1+lift*.16,1);
+    if(r==='hunter'){const[bx,by]=BOWTIP(),pull=sw<0?-sw*lerp(20,31,a):0;gwPut(g,S.arm);path(g,`M${bx} ${-by}L${bx-(on?pull:0)} 0L${bx} ${by}`,null,'#fffbe8',1.2);
+      if(on&&age<impactBeat.hunter[id]&&sw<=0){g.save();g.translate(bx-pull,0);path(g,'M0 0H30M22 -4l8 4-8 4',null,'#fff1b2',2);g.restore();hand(bx-pull,1)}}
+    else if(r!=='stone'||on)gwPut(g,S.arm);
+    if(r==='bard'){const Y=on?Math.sin(age*33)*6:3;hand(lerp(-1,-1,a),Y)}
+    g.restore();if(r!=='guard'&&r!=='bard')hand(x+(r==='hunter'?lerp(6,7,a):0),y);if(r==='bard'){g.save();g.translate(x,y);g.rotate(rot);hand(lerp(20,32,a),lerp(-4,-7,a));g.restore()}}
   g.restore()}
-/* 몸은 셋으로 나눠 그려요: 다리, 몸통(키 by와 너비 bx로 늘임), 머리(목을 기준으로 hs배). 처음에는 머리가 크고 다리가 짧고, 자랄수록 길고 단정해져요 */
-const NECK=[3,-55];
+/* 구운 조각을 뒤에서부터 겹쳐요: 망토, 다리, 몸, 깃, 머리, 눈, 무기. 비율은 이미 그림에 들어 있어서 여기서는 움직임만 더해요 */
 function hero(g,e,t){
-  const turnU=growing(e);if(turnU)return growHero(g,e,t,turnU);LK=lookOf(e); // 지역마다 자라는 모습(js/art-grow.js)
-  const{a,hs,by,bx}=LK,c=COLORS[e.c]||COLORS[0],run=clamp(Math.abs(e.vx)/RULE.speed,0,1),st=e.g?Math.sin(e.walk||0):.6,bob=(e.g?Math.abs(Math.cos(e.walk||0))*3*run+Math.sin(t*2.2+(e.seed||0))*1.1*(1-run):0)*lerp(1.5,.9,a);
-  const sw=swingOf(e)*(calm?.6:1),tank=JOBS[e.r]?.t==='tank',f=e.f<0?-1:1;
-  g.save();g.scale(f*(tank?1.12:1),tank?1.12:1);
+  const turnU=growing(e);if(turnU)return growHero(g,e,t,turnU);const LOOK=lookOf(e);if(e.x!=null&&!growReady(e.r,LOOK.n,e.c|0,t))return{lx:0,ly:-80};const S=growSet(e.r,LOOK.n,e.c|0);LK=LOOK; // 지역마다 자라는 모습(js/art-grow.js, art-looks.js)
+  const{a,m}=LK,J=GWJOB[e.r],c=COLORS[e.c]||COLORS[0],run=clamp(Math.abs(e.vx)/RULE.speed,0,1),st=e.g?Math.sin(e.walk||0):.6,seed=e.seed||0,bob=(e.g?Math.abs(Math.cos(e.walk||0))*3*run+Math.sin(t*2.2+seed)*1.1*(1-run):0)*lerp(1.3,.9,a);
+  const sw=swingOf(e)*(calm?.6:1),f=e.f<0?-1:1;
+  const size=lerp(1,GROWSIZE,a);g.save();g.scale(f*size,size);
   const age=e.an?clamp((now()-e.an.t0)/e.an.d,0,1):0,pulse=Math.sin(Math.PI*age);
   const turn=e.r==='shade'&&e.an?.id===2&&!calm?Math.cos(age*TAU*2):1;
   const recoil=calm?0:Math.max(0,1-(now()-(e.hurtT??-20))/.17);
-  const lean=e.r==='shade'&&e.an?.id===1?.42*pulse:e.r==='hunter'?-.095*sw:e.r==='bard'?-.12*pulse:sw*(e.r==='stone'?.215:.14);
+  const lean=(e.r==='shade'&&e.an?.id===1?.42*pulse:e.r==='hunter'?-.095*sw:e.r==='bard'?-.12*pulse:sw*(e.r==='stone'?.215:.14))*lerp(1,.8,a);
   if(turn!==1)g.scale((turn<0?-1:1)*(.5+.5*Math.abs(turn)),1);
   const sq=clamp(e.vy/1700,-.16,.12);g.scale(1-sq*.5,1+Math.abs(sq)*.6);g.rotate(lean+run*.08-recoil*.15);
-  /* 옷은 자랄수록 깊은 색으로. 사람마다 다른 색은 목도리와 옷단, 등불에 남아요 */
-  const trim=mix(c,'#d8c7a0',.22),leg=lerp(6.6,4.8,a),bt=lerp(1.12,.96,a);
   g.lineCap=g.lineJoin='round';
-  for(const[i,x]of[[1,5],[-1,-4]]){const w=st*i*-1*run*lerp(.7,1.05,a),fx=x-w*12,fy=-Math.max(0,w)*7,kx=x-w*4+4*run+1,ky=-16*by-Math.max(0,w)*4; // 다리: 무릎이 굽어요
-    g.strokeStyle=i>0?'#0d1521':'#131e2c';g.lineWidth=leg;g.beginPath();g.moveTo(x*.7,-32*by);g.lineTo(kx,ky);g.lineTo(fx,fy-4);g.stroke();
-    g.save();g.translate(fx,fy);g.scale(bt,lerp(.95,1.12,a));path(g,'M-3.6 -9L3 -9L4 -4Q9 -3 8.6 0H-4Z',i>0?mix('#4a3428','#12161f',clamp(a*1.6,0,1)):mix('#5c4232','#1e222c',clamp(a*1.6,0,1)));path(g,'M-3.6 -9L3 -9',null,a>.8?GOLDLINE:'#7a6a50',1.4);g.restore()}
-  g.translate(sw*4-recoil*3,-bob+Math.max(0,-sw)*4+(e.r==='shade'?pulse*6:0));
-  const hy=-55*by,head=fn=>{g.save();g.translate(NECK[0],hy);g.scale(hs,hs);g.translate(-NECK[0],-NECK[1]);fn();g.restore()},torso=fn=>{g.save();g.scale(bx,by);fn();g.restore()};
-  const up=fn=>{g.save();g.translate(-1.5,-29);g.scale(.76,.76);fn();g.restore()}; // 모자와 어깨는 작아진 머리에 맞춰요
-  const hand=back=>{g.save();g.translate(-2,-10+27*(1-by));gear(g,e,sw,back);g.restore()};
-  torso(()=>up(()=>wear(g,e,'back',t,run)));hand(true);
-  const sway=(-run*17+Math.sin(t*5+(e.seed||0))*(run*2.4+(calm?0:1.3))-sw*7)*lerp(.55,1.1,a),lift=clamp((e.vy||0)/60,-6,14)*lerp(.6,1,a);
-  torso(()=>{growCape(g,c,sway,lift);
-    /* 앞섶과 허리띠 */
-    path(g,'M-6 -56C4 -60 12 -56 12.500 -47L11 -32L13 -17Q6 -14 -1 -16L-5 -33Z',mix(c,'#1a2230',lerp(.42,.86,a)));path(g,'M12.500 -47L11 -32L13 -17',null,mix(c,'#fff4dc',.42),1.2);
-    path(g,'M-5 -34Q4 -31 11.500 -34L11.500 -30.500Q4 -27.500 -5 -30.500Z',a>.8?'#15181f':'#4a3524');path(g,'M4 -34.500h5v5.500h-5Z','#c9a35c');path(g,'M-1 -17Q6 -15 13 -18L13.300 -15.500Q6 -12.500 -1.500 -14Z',a>.8?GOLDLINE:trim);
-    if(LK.h>1)up(()=>growBody(g,e))});
-  if(LK.c){g.save();g.translate(-3+sway*.12,-31*by);g.rotate(calm?0:Math.sin(t*2.6+(e.seed||0))*.1+run*.22);g.scale(.86,.86);gwPut(g,BELTLAMP);gwShine(g,'#ffcf7a',0,9,13,.55*g.globalAlpha);g.restore()}
-  const sx=-7-run*9-sw*4+(calm?0:Math.sin(t*2.1+(e.seed||0))*1.8)-clamp(e.vy/120,-6,6)*.4,sy=-93-8*(1-a)**2+clamp(e.vy/90,-7,9)*-.6; // 머리 위 새싹 등
-  head(()=>{
-    /* 두건과 얼굴의 그늘 */
-    path(g,'M-8 -60C-11 -74 -2 -79 6 -78C16 -77 18 -67 15 -58Q12 -52 3 -52Q-6 -53 -8 -60Z',mix(c,'#141d2c',lerp(.4,.74,a)));path(g,'M-1 -62C-2 -72 4 -74 8.500 -73.500C15 -73 16.500 -66 14 -59Q10 -55 5 -55.500Q0 -57 -1 -62Z','#05080e');
-    path(g,'M-8.500 -61C-11 -74 -2 -79 6 -78',null,mix(c,'#fff4dc',.55),1.2);
-    growEyes(g,c,(t*.31+(e.seed||0)*.17)%1<.03?.15:1);
-    /* 목도리: 멀리서도 누구인지 알아보는 색 */
-    const sc=Math.sin(t*6+(e.seed||0))*(calm?0:2.4);path(g,`M-5 -55Q${-18+sway*.5} ${-55+sc} ${-25+sway*1.1} ${-47-lift*.8-sc}L${-22+sway*1.05} ${-42-lift*.8-sc}Q${-14+sway*.4} ${-49+sc} -4 -49Z`,mix(c,'#1a1420',.36));path(g,'M-9 -57Q3 -50 15 -57L14.500 -51Q4 -44 -8 -51Z',mix(c,'#20161c',.16));path(g,'M-8.500 -55.500Q3 -49 14.500 -55.500',null,mix(c,'#ffffff',.45),1);
-    g.strokeStyle=a<.4?'#5c8a56':'#4a5a48';g.lineWidth=lerp(2.2,1.2,a);g.beginPath();g.moveTo(1,a<.2?-86:-77);g.quadraticCurveTo(3,sy+6,sx,sy);g.stroke();
-    up(()=>wear(g,e,'front',t,run));growBud(g,e,c,sx,sy,t);const hat=e.hat|0;if(hat)drawHat(g,hat,sx,sy,c,t)});
-  hand(false);
+  const mx=sw*4-recoil*3,my=-bob+Math.max(0,-sw)*4+(e.r==='shade'?pulse*6:0),body=fn=>{g.save();g.translate(mx,my);fn();g.restore()};
+  /* 망토는 어깨를 붙잡고 아래로 갈수록 크게 밀려요. 떨어질 때는 끝이 들려요 */
+  const sway=(-run*17+Math.sin(t*5+seed)*(run*2.4+(calm?0:1.3))-sw*7)*lerp(.5,1,a),lift=clamp((e.vy||0)/60,-6,14)/lerp(60,95,a),top=lerp(-32,-78,a);
+  body(()=>{g.translate(0,top);g.transform(1,0,sway/Math.max(24,-top),1-lift,0,0);g.translate(0,-top);gwPut(g,S.cape)});
+  body(()=>gear(g,e,sw,S,true));
+  const hy=lerp(-10,-30,a),long=e.r==='herb'?lerp(1,.45,a):1;
+  for(const[i,x]of[[1,lerp(8,7,a)],[-1,lerp(-7,-4,a)]]){const w=st*i*-1*run*lerp(.6,1.05,a)*long,fx=x-w*12,fy=-Math.max(0,w)*7,kx=x-w*4+4*run,ky=lerp(-7,-17,a)-Math.max(0,w)*4; // 다리: 무릎이 굽어요
+    if(a>.08){const d=new Path2D(`M${x*.8} ${hy}L${kx} ${ky}L${fx} ${fy-lerp(4,9,a)}`),lw=lerp(6,6.4,a);g.strokeStyle=GWOUT;g.lineWidth=lw+1.6*clamp(m*2,0,1);g.stroke(d);g.strokeStyle=gwMix(gwMix(J.leg[0],J.leg[1],m),'#0c1220',i>0?.08:.34);g.lineWidth=lw;g.stroke(d)}
+    g.save();g.translate(fx,fy);g.rotate(clamp(-w*.35,-.4,.5)*run);gwPut(g,S.boot);g.restore()}
+  body(()=>gwPut(g,S.body));
+  if(LK.n>1)body(()=>{g.translate(lerp(-7,-5.5,a)+sway*.1,lerp(-17,-45,a));g.rotate(calm?0:Math.sin(t*2.6+seed)*.1+run*.22);const s=lerp(.7,.95,a);g.scale(s,s);gwPut(g,S.lamp);gwShine(g,c,0,6,lerp(12,20,a),.6)});
+  /* 머리는 몸보다 조금 늦게 따라와요 */
+  const nx=3,ny=lerp(-31,-76,a),tilt=calm?0:Math.sin(t*1.7+seed)*.018*(1-run)-run*.05+sw*.04;let lx=lerp(3,8,a),ly=lerp(-86,-98,a);
+  body(()=>{g.translate(nx,ny+bob*.25);g.rotate(tilt);g.translate(-nx,-ny);
+    if(S.tail){const px=lerp(-10,-5,a),py=e.r==='shade'?lerp(-33,-72,a):lerp(-68,-98,a);g.save();g.translate(px,py);g.rotate((calm?0:Math.sin(t*(3+run*4)+seed)*(.05+run*.05))+run*.16+clamp((e.vy||0)/2600,-.2,.35));g.translate(-px,-py);gwPut(g,S.tail);g.restore()}
+    gwPut(g,S.head);
+    /* 눈: 가끔 깜빡여요 */
+    const ey=lerp(-43.5,-88.6,a);g.save();if((t*.31+seed*.17)%1<.03){g.translate(0,ey);g.scale(1,.15);g.translate(0,-ey)}gwPut(g,S.eyes);g.restore();
+    const hat=e.hat|0,s=lerp(1.25,1,a);
+    if(S.bud&&!hat){const k=lerp(1,.62,a/.6),bx=lerp(2,7,a),by=lerp(e.r==='herb'?-83:e.r==='bard'?-85:e.r==='shade'?-69:-78,-107,a);g.save();g.translate(bx,by);g.rotate((calm?0:Math.sin(t*2.1+seed)*.07)-run*.18-clamp(e.vy/2400,-.2,.2));g.scale(k,k);gwPut(g,S.bud);gwShine(g,c,-1.6,-13.5,17,.75);g.restore();lx=bx;ly=by-13*k}
+    if(hat){g.save();g.translate(lerp(3,8,a),lerp(-74,-103,a));g.scale(s,s);g.translate(-4,62);drawHat(g,hat,4,-79,c,t);g.restore();gwShine(g,c,lx,ly,16,.45)}});
+  body(()=>gear(g,e,sw,S));
   g.restore();
-  return{lx:f*(NECK[0]+(sx-NECK[0])*hs),ly:(hy+(sy-NECK[1])*hs-bob)*(tank?1.12:1)}
+  return{lx:f*lx*size,ly:(ly-bob)*size}
 }
