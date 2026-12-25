@@ -13,7 +13,7 @@ function rockCourse(r){const O=[],P=[],G=[],L=[],T=[];let s=560;const gem=(a,y)=
 /* 뒤쫓는 큰 바위의 앞면(가로) */
 const RUSH={warn:260,go:90,hold:60,back:230};
 function rkBig(m,D){const Z=ROCK,base=D<3000?-560:D<6300?-500:-468;for(const s of m.L){const d=D-s;if(d<-RUSH.warn||d>RUSH.go+RUSH.hold+RUSH.back)continue;if(d<0)return{x:base,warn:clamp((d+RUSH.warn)/110,0,1)};if(d<RUSH.go)return{x:lerp(base,Z.near,ease(d/RUSH.go)),warn:0,go:1};if(d<RUSH.go+RUSH.hold)return{x:Z.near,warn:0,go:1};return{x:lerp(Z.near,base,ease((d-RUSH.go-RUSH.hold)/RUSH.back)),warn:0}}return{x:base,warn:0}}
-MINIS[1]={k:'rock',n:'바위가 굴러옵니다!',d:'앞으로 달리며 바위와 구덩이를 뛰어넘으세요',c:'#a9ecd9',go:'달리기',gem:'숲의 빛',win:'굴러오는 바위에서 벗어났습니다',laps:[0,2700,6000,9900],v:[212,242,270],wide:24,
+MINIS[1]={k:'rock',n:'바위가 굴러옵니다!',d:'앞으로 달리며 바위와 구덩이를 뛰어넘으세요',c:'#a9ecd9',go:'달리기',gem:'숲의 빛',win:'굴러오는 바위에서 벗어났습니다',laps:[0,2700,6000,9900],v:[222,262,300],wide:24,
   set:rockCourse,run:m=>m.ph===1?m.q.v[m.lap]:0,lo:m=>rkBig(m,m.D).x+70,
   start(e,i){e.x=W/2+ROCK.home+[0,-46,46,-92,92,138][i%6];e.y=ROCK.floor-500;e.g=true;e.pf=0},
   /* 땅은 구덩이 사이의 조각들. 발판은 그 뒤에 */
