@@ -122,7 +122,7 @@ for(const k of['stake','knot'])BODY[k]='dark';BODY.bell='rock';
 
 /* ----- 숲의 도움: 같은 체크포인트에서 두 번 넘게 쓰러지면 조금씩 힘을 보태요. 다음 체크포인트에 닿으면 사라져요 -----
    받는 피해가 줄고 주는 피해가 늘어요. 각자 자기 화면에서 셈하는 것이라 서로 맞출 것이 없어요 */
-const AID={step:.1,max:.4};
+const AID={step:.15,max:.75};
 keepRun('aid',{get:()=>me.aid,set:v=>{me.aid=v},clean:v=>Array.isArray(v)&&v.length===2?[num(v[0]|0,0,MAXD),num(v[1]|0,0,99)]:[0,0],back:(was,v)=>v});
 const aidK=()=>camp()||!me.aid||me.aid[0]!==checkOf(R.d)||R.t>4?0:clamp((me.aid[1]-1)*AID.step,0,AID.max);
 function aidStep(again){if(camp()){me.aid=[0,0];return}const c=checkOf(R.d);if(me.aid[0]!==c)me.aid=[c,0];if(!again)return;me.aid=[c,me.aid[1]+1];const k=Math.round(aidK()*100);if(k&&me.in)soon(4.4,()=>{if(aidK())toast(`숲이 힘을 보탭니다! 받는 피해 ${k}% 감소, 주는 피해 ${k}% 증가`)})}

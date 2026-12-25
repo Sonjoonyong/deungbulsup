@@ -59,8 +59,10 @@ const CURVE={hp:[[1.35,3],[3.2,9.6],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1,
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.few[w][R.n-1]??1;
 /* 셋부터는 서로 일으킬 수 있어서 공격이 더 아프고 잦아요. [한 명~여섯 명]의 값에 지역마다의 몫(by)을 곱해요. 처음 두 지역은 배우는 곳이라 조금만
    dmg 받는 피해, gap 적이 쉬는 시간을 줄이는 몫, fall 한 방에서 거듭 쓰러질수록 일으키기 힘들어지는 몫 */
-const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.rough.by[clamp(partOf(R.d),1,8)-1]*(R.d===56?.5:1); // 56번째 방의 보스는 본래 가장 자주 막히는 곳이라 절반만
-const fellHere=e=>{if(e.fellIn!==R.ep){e.fellIn=R.ep;e.fell=0}return e.fell},hardLift=e=>1/(1+rough('fall')*Math.min(4,Math.max(0,fellHere(e)-1)));
+const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.rough.by[clamp(partOf(R.d),1,8)-1]*(R.d===56?.5:1)*(R.k==='boss'||R.k==='chief'?.85:1); // 56번째 방의 보스는 본래 가장 자주 막히는 곳이라 절반만
+/* 보스와 중간 보스는 체력이 20% 적은 것과 같게 더 많이 닳아요. 적의 체력(max)은 저마다 자기 화면에서 셈하므로, 버전이 섞여도 어긋나지 않게 준 피해 쪽에서 늘려요 */
+const frail=q=>MOBS[q.k]?.boss||q.chief?1.25:1;
+const fellHere=e=>{if(e.fellIn!==R.ep){e.fellIn=R.ep;e.fellN=0}return e.fellN},hardLift=e=>1/(1+rough('fall')*Math.min(4,Math.max(0,fellHere(e)-1)));
 /* 축복, 유물, 진화가 다 모이는 마지막 두 지역에서 한 번 더 가팔라져요. 저마다 따로 맞춘 새 보스는 lateK만 곱해요 */
 const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();
 const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*steep()-1)*crewK(w)},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
@@ -141,7 +143,7 @@ function fall(q,quiet){ // 쓰러짐
   luckKill();if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0){me.cd[1]=me.twice=0;if(me.re)me.re[1]=null}
   const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
 /* 축복처럼 덤으로 주는 피해 */
-function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n*tough(d)*sceneWard(d));if(n<1)return;d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
+function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n*tough(d)*sceneWard(d));if(n<1)return;d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=Math.round(n*frail(d));tally.dmg+=n;me.acted=1}
 
 /* ===== 매 순간 ===== */
 /* 체력이 절반 아래인 보스는 두 공격을 이어서 쓰고, 그 뒤에는 오래 숨을 골라요 */
