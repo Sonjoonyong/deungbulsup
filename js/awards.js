@@ -108,7 +108,7 @@ function cleanRes(q){
   return who.every(Boolean)&&who.length&&L.length?{by:q[0].slice(0,10),who,L}:null}
 /* finish(run.js)가 불러요. then=결과 화면 열기 */
 function awardNight(end,d,then){
-  gala={key:tally.seed,end,d,at:now(),vec:galaVec(),then,show:end===2||d>4,ready:0,skip:0,step:-1,t0:0,res:null,sent:null,on:0,over:0};$('endA').hidden=true;
+  gala={key:tally.seed,end,d,at:now(),vec:galaVec(),then,look:end===2?LOOKTOP:lookN(d,0,tally.seed),show:end===2||d>4,ready:0,skip:0,step:-1,t0:0,res:null,sent:null,on:0,over:0};$('endA').hidden=true;
   const go=()=>{if(gala&&!gala.over&&!gala.ready){gala.ready=now();if(gala.show)galaOpen();else galaEnd()}};if(end===2)endTale(go);else go()}
 const galaPals=()=>{const T=performance.now();return[...S.others.values()].filter(o=>o.r&&T-o.at<4000&&Array.isArray(o.raw?.az)&&o.raw.az[0]===gala.key&&Array.isArray(o.raw.az[1]))};
 const galaTell=()=>{const q=gala;S.az=q?[q.key,q.vec,q.ready?1:0,q.skip,q.step,q.sent]:undefined};
