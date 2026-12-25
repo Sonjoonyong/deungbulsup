@@ -19,6 +19,7 @@ const FEATS={
   fast:{n:'달리는 등불',d:'10분 안에 끝까지 깨요',c:1,at:()=>cnt('fast'),l:60},
   link1:{n:'손발이 척척',d:'다른 사람과 기술을 50번 이어요',c:50,at:()=>cnt('link'),l:40},
   duet:{n:'하나 된 빛',d:'합동 궁극기를 3번 터뜨려요',c:3,at:()=>cnt('duet'),l:50},
+  pair:{n:'둘이 만나면',d:'짝 축복을 5번 받아요',c:5,at:()=>cnt('pair'),l:50},
   broke:{n:'틈을 노리는 눈',d:'보스를 20번 무너뜨려요',c:20,at:()=>cnt('broke'),l:50},
   forms1:{n:'다른 길로',d:'기술 변형 6가지를 써 봐요',c:6,at:formCount,l:40},
   forms2:{n:'모든 길로',d:'기술 변형 24가지를 모두 써 봐요',c:24,at:formCount,l:150},
