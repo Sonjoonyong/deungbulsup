@@ -20,14 +20,21 @@ function shadowHero(q,e,t,c='#0a1220',rim='#c9a96a'){const k=2,w=300*k,h=230*k,z
 const swordLook=o=>({r:'sword',c:me.c,vx:0,vy:0,f:1,g:true,seed:1,...o});
 
 /* ----- 처음 열릴 때의 짧은 장면. 준비 화면이나 큰 나무에서 한 번만, 혼자 봐요. 이야기 틀(story.js)을 그대로 써요 ----- */
+const penBack=()=>{g.globalAlpha=1;g.globalCompositeOperation='source-over'}; // 이펙트가 바꿔 둔 붓을 되돌려요
+const showAt=(x,y,z,f)=>{penBack();g.save();g.translate(x,y);g.scale(z,z);f();g.restore();penBack()};
 TALES.sword=[
-  {s:'큰 등불 여덟이 모두 켜진 밤, 숲 끝에서 누군가 걸어와요.',go(t,w){dusk(w,.86);const x=w*.5-150+Math.min(t,3.4)*(calm?0:44)+(calm?150:0),y=506;g.save();g.globalCompositeOperation='lighter';shine(g,'#ffd98a',w*.5+210,y-70,300,.2);g.restore();
-    g.save();g.translate(x,y);g.scale(2.1,2.1);shadowHero(g,swordLook({gw:7,vx:calm?0:120,walk:t*6}),t);g.restore()}},
-  {s:'밤이 가장 깊을 때, 홀로 새벽을 지키던 대검이에요.',go(t,w){dusk(w,.8);const x=w*.5,y=506,u=clamp((t-.7)/.28,0,1),q=clamp((t-.98)/.8,0,1);
-    if(t<.98)fxDraw('shaft',SUNC,0,x,y-250,150,560,.5*clamp(t*2,0,1),0,1);if(u>0)skyAt(x,y,1.25,u,Math.min(1,u*2)*(1-.55*q),t);if(q>0&&q<1){fxDraw('wave',SUNC,q,x,y,900*snap(q),130*snap(q),1-q,0,1);fxDraw('burst',SUNC,q,x,y-60,560,420,.9*fadeOut(q,.2),.3,1)}
-    g.save();g.translate(x,y);g.scale(2.1,2.1);if(u<1)shadowHero(g,swordLook({gw:7}),t);else hero(g,swordLook({gw:7}),t);g.restore();if(u>=1)runeAt('sword',SUNC,x,y+2,250,t*.3,.7)}},
-  {s:()=>`이제 ${JOBS.sword.n}${josa(JOBS.sword.n)}고를 수 있어요.`,go(t,w){dusk(w,.62);const x=w*.5,y=506,k=clamp(t*1.6,0,1);runeAt('sword',SUNC,x,y+2,250,t*.3,.7);pool(SUNC,x,y,360,.5);fxDraw('shaft',SUNC,0,x,y-210,330,520,.3,0,1);motes(t*.6,2,{n:14,x,y,w:230,h:330,c:SUNC});
-    [0,3,7].forEach((n,i)=>{const X=x+[-250,0,250][i],z=[1.5,0,2.1][i];if(!z)return;g.save();g.globalAlpha=k;g.translate(X*.0+(i?x+60:x-170),y);g.scale(z,z);hero(g,swordLook({gw:i?7:0}),t);g.restore()})}}];
+  /* 새벽빛을 등지고 걸어오는 그림자 */
+  {s:'큰 등불 여덟이 모두 켜진 밤, 숲 끝에서 누군가 걸어옵니다.',go(t,w){dusk(w,.8);const x=w*.5-110+(calm?70:Math.min(t,3.6)*30),y=512,k=clamp(t*.7,0,1);
+    g.save();g.globalCompositeOperation='lighter';shine(g,'#ff9c3c',w*.5,y-60,420,.34*k);shine(g,'#ffd98a',w*.5,y-90,230,.5*k);g.restore();fxDraw('shaft',SUNC,0,w*.5,y-230,420,560,.34*k,0,1);motes(t*.4,3,{n:16,x:w*.5,y,w:380,h:300,c:SUNC,a:k});
+    showAt(x,y,2.2,()=>shadowHero(g,swordLook({gw:7,vx:calm?0:110,walk:t*5.5}),t))}},
+  /* 빛의 검이 꽂히며 모습이 드러나요 */
+  {s:'가장 깊은 밤에 홀로 새벽을 지키던 대검입니다.',go(t,w){dusk(w,.76);const x=w*.5,y=512,u=clamp((t-.7)/.28,0,1),q=clamp((t-.98)/.8,0,1);
+    fxDraw('shaft',SUNC,0,x,y-250,u<1?150:460,580,(u<1?.5:.34)*clamp(t*2,0,1),0,1);if(u>=1){runeAt('sword',SUNC,x,y+2,250,t*.3,.7);pool(SUNC,x,y,420,.6)}
+    if(u>0)skyAt(x,y,1.2,u,Math.min(1,u*2)*(1-.45*q),t);if(q>0&&q<1){fxDraw('wave',SUNC,q,x,y,900*snap(q),130*snap(q),1-q,0,1);fxDraw('burst',SUNC,q,x,y-60,560,420,.9*fadeOut(q,.2),.3,1)}
+    showAt(x,y,2.2,()=>u<1?shadowHero(g,swordLook({gw:7}),t):hero(g,swordLook({gw:7}),t));motes(t*.5,2,{n:12,x,y,w:260,h:330,c:SUNC,a:u})}},
+  /* 처음 만났을 때와 다 자란 뒤 */
+  {s:()=>`이제 ${JOBS.sword.n}${josa(JOBS.sword.n)}고를 수 있습니다.`,go(t,w){dusk(w,.6);const x=w*.5,y=512,k=clamp(t*1.6,0,1);runeAt('sword',SUNC,x+50,y+2,240,t*.3,.7);pool(SUNC,x+20,y,460,.6);fxDraw('shaft',SUNC,0,x+50,y-230,420,560,.36,0,1);motes(t*.6,2,{n:14,x,y,w:280,h:330,c:SUNC});
+    penBack();g.globalAlpha=k;for(const[X,z,n]of[[-190,1.6,0],[70,2.2,7]]){g.save();g.translate(x+X,y);g.scale(z,z);hero(g,swordLook({gw:n}),t);g.restore()}penBack()}}];
 const openDue=()=>!window.__notale&&!cnt('t_sword')&&swordOpen();
 const seenOpen=()=>{save.n.t_sword=1;keep()};
 /* 준비 화면이 열릴 때(opening.js의 chooseHero) */

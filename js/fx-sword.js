@@ -29,7 +29,7 @@ const skyBlade=fxArt(190,470,95,450,q=>{
   const h=q.createLinearGradient(-6,0,6,0);h.addColorStop(0,'#3e4f86');h.addColorStop(.4,'#8c9fd6');h.addColorStop(1,'#34416f');
   shine(q,'#ffe2a0',0,-316,86,.5);
   ink(q,'M-5 -322L-4.500 -396L4.500 -396L5 -322Z',h);for(let i=0;i<5;i++)ink(q,`M-5 ${-335-i*13}Q0 ${-335-i*13} 5 ${-341-i*13}`,null,'#f0dcaa',1.6);
-  for(const v of[-1,1]){ink(q,`M${v*8} -326C${v*26} -326 ${v*50} -330 ${v*82} -346C${v*72} -322 ${v*48} -304 ${v*18} -298L${v*8} -300Z`,d);ink(q,`M${v*14} -307C${v*40} -311 ${v*60} -322 ${v*74} -337`,null,'#a86c2699',1.4);ink(q,`M${v*10} -324C${v*30} -324 ${v*52} -329 ${v*78} -343`,null,'#fffdf0',1.6)}
+  for(const v of[-1,1]){ink(q,`M${v*8} -324C${v*26} -324 ${v*54} -325 ${v*84} -331C${v*76} -316 ${v*48} -304 ${v*18} -299L${v*8} -300Z`,d);ink(q,`M${v*14} -306C${v*40} -309 ${v*60} -316 ${v*76} -325`,null,'#a86c2699',1.4);ink(q,`M${v*10} -322.500C${v*30} -322.500 ${v*54} -324 ${v*80} -329`,null,'#fffdf0',1.6)}
   oval(q,0,-312,14,14,d);oval(q,0,-312,8.500,8.500,'#fffdf4');shine(q,'#ffffff',0,-312,20,.8);oval(q,0,-403,8,8,d);oval(q,-2,-405.500,3,2.600,'#fffdf4')});
 /* 빛의 검 한 자루. u=떨어진 정도(1이면 꽂힘), a=진하기 */
 const skyAt=(x,y,z,u,a,t=0)=>{const Y=y-(1-u)**1.6*760*z+ (u>=1?10*z:0);if(u<1){fxDraw('comet',STEELC,0,x,Y-250*z,620*z,130*z,.55*a,1.571);fxDraw('comet',SUNC,0,x,Y-230*z,520*z,54*z,.6*a,1.571,1)}
