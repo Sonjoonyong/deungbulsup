@@ -9,9 +9,13 @@ add('camp',()=>{S.others.clear();mobs.length=0;enterRoom([R.ep+1,0,0,'camp',1,0,
 /* 적: 지역마다 셋씩, 가만히 / 예고 / 공격 */
 for(const[z,ks]of[[1,['moss','thorn','wisp']],[2,['shroom','bat','bloom']],[3,['wolf','guardian','ember']]])for(const[n,s]of[['idle',0],['warn',.3],['act',.75]])
   add(`mob${z}-${n}`,({z,ks,s})=>{__room(z*4-3,'hunt');mobs.length=0;__put(1000);ks.forEach((k,i)=>{const q=__mob(k,1120+i*130);if(k==='bat')q.y+=90});__run(.3);if(s){for(const q of mobs)mobDo(q,MOBS[q.k].acts[0],me.x,me.y,1);__run(s)}},{z,ks,s});
+/* 새 방: 불씨의 네 표정, 둥지 */
+for(const[n,u]of[['wait',0],['go',1],['fear',2],['home',3]])add(`walk-${n}`,({u})=>{__room(5,'walk');mobs.length=0;R.next=1e9;R.wx=u===3?walkEnd()-60:900;__put(R.wx-(u?90:300));if(u===2)R.lamp=R.lampMax*.3;if(u===3){R.wx=walkEnd();R.clear=1;mobs.length=0}__run(.9)},{u});
+for(const[n,u]of[['idle',6],['pang',1.1]])add(`nest-${n}`,({u})=>{__room(5,'nest');const q=nests()[0];__put(q.x-170);for(const z of nests()){z.awake=true;z.next=now()+u}for(const z of mobs)if(z.k!=='nest')z.dead=z.gone=1;__run(.8)},{u});
 /* 보스: 공격마다 예고와 터질 때 */
 for(const[d,ks]of[[4,['oldroot','turtle']],[8,['queen','king']],[12,['stag','owl']]])for(const k of ks){
   add(`boss-${k}`,({d,k})=>{__room(d,'boss');mobs.length=0;__put(W/2-190);__mob(k,W/2+90);__run(.4)},{d,k});
+  add(`boss-${k}-down`,({d,k})=>{__room(d,'boss');mobs.length=0;__put(W/2-190);const q=__mob(k,W/2+90);__run(.2);q.act=null;q.stun=now()+4;__run(.8)},{d,k});
   for(let i=0;i<4;i++)for(const[n,u]of[['warn',.75],['hit',1.12]])add(`boss-${k}-${i}-${n}`,({d,k,i,u})=>{const a=MOBS[k].acts[i];if(!a)return 1;__room(d,'boss');mobs.length=0;__put(W/2-190);const q=__mob(k,W/2+90);__run(.2);mobDo(q,a,me.x,me.y,1);__run(ACT[a].w*u+(u>1?.12:0))},{d,k,i,u})}
 /* 직업: 서 있기, 달리기, 기술 넷 */
 for(const r of JOB){for(const[id,t]of[[0,.16],[0,.3],[1,.3],[1,.6],[2,.3],[2,.6],[4,.5],[4,1.1]])add(`job-${r}-${id}-${t}`,({r,id,t})=>{__room(1,'hunt');mobs.length=0;me.r=r;__put(900);const q=__mob('thorn',980);q.max=9999;__mob('moss',1090).max=9999;__run(.2);me.ult=100;me.cd=[0,0,0];cast(me,id);__run(t)},{r,id,t})}
