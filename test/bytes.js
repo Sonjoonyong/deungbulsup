@@ -4,7 +4,7 @@
 // JITTER=80이면 소식마다 0~80ms 더 늦어서 차례가 뒤바뀌고, PART=1이면 친구가 나갔다 다시 오고 방장이 나가는 것까지 봐요. RELAY=1이면 직접 연결이 막혀 우회로로만, RELAY=mix면 싸우는 중에 직접 연결이 끊겨 우회로로 넘어가요
 const path=require('path'),E=process.env,ROOT=path.resolve(E.ROOT_||path.join(__dirname,'..')),fakenet=require('./fakenet'),{SETUP,PILOT}=require('./fast');
 const only=new RegExp(process.argv[2]||'.'),SEC=+(process.argv[3]||20),MS=1000/60,TEAM=['guard','stone','hunter','shade','herb','bard'];
-const SCENES=[['끝없는 무리',30,'horde',28],['적이 많은 방',30,'wave',1.5],['정예 방',28,'chief',1.5],['마지막 보스',64,'boss',5]],len=s=>Buffer.byteLength(s),kb=v=>(v/1024/SEC).toFixed(1);
+const SCENES=[['멀리서 오는 적',30,'hunt',6],['끝없는 무리',30,'horde',28],['적이 많은 방',30,'wave',1.5],['정예 방',28,'chief',1.5],['마지막 보스',64,'boss',5]],len=s=>Buffer.byteLength(s),kb=v=>(v/1024/SEC).toFixed(1);
 let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'  OK  ':'  FAIL',n,v?'':JSON.stringify(x)??'')};
 /* 자동 플레이를 붙여요. 연결은 진짜 것을 그대로 써요 */
 const arm=(w,i,skill=.8)=>{w.run('window.__n=[NET.kind,NET.put]');w.auto=w.run(SETUP)({r:TEAM[i%6],i,o:{CREW:6,TIER:0},skill,pilot:PILOT(),send(){}});w.run('[NET.kind,NET.put]=window.__n');

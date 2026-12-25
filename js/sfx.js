@@ -72,7 +72,7 @@ const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'ga
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
   otherSounds(t);spotSounds(t);
-  for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;const boss=MOBS[q.k].boss;if(q.dead||!a||!boss&&Math.abs(q.x-me.x)>1150)continue;const A=ACT[a.k];if(!A)continue;
+  for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;const boss=MOBS[q.k].boss;if(q.dead||!a||!boss&&Math.abs(q.x-me.x)>1150)continue;const A=ACT[a.k];if(!A||A.quiet)continue;
     if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});const small=!boss&&FOE_SMALL[a.k];if(small)sound('w_'+small,{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'&&!OWNCUE.has(a.k)&&(boss||q.chief)){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:clamp(lerp(me.x,q.x,.6),me.x-400,me.x+400),w:A.w,off:late})}}}
     if(a.on&&!a.rang){a.rang=1;const k=hitSfx(a.k);if(k)sound(k,{x:boss?clamp(q.x,me.x-620,me.x+620):q.x,v:boss?1:.6})}}}
 /* ===== 새 보스: 여러 번 이어지는 공격은 번마다 예고를 따로 내요 =====
@@ -82,15 +82,15 @@ const OWNCUE=new Set(['lamps','whip','drops','floaty','stare','guardup','plunge'
 const failBeat=q=>[ACT[q.act.k].d,'gather',FAIL2],thickBeats=(q,a,from,every,warn)=>{const k=Math.max(0,Math.floor((now()-a.t0-from)/every)),T=from+k*every+warn;return T<ACT[a.k].d-FAIL2?[[T,'move',warn,.55]]:[]};
 const TOLL={
   breach:()=>[[ACT.breach.w+BREACH.T,'move',.95]],lances:q=>LANCE.T.slice(1,half2(q)?3:2).map(T=>[T,'move',.95]),
-  whip:(q,a)=>WHIP.T.slice(0,half2(q)?4:3).map((T,i)=>[T,whipHi(a,i)?'stay':'jump',.75]),guardup:()=>[[GUARD.off,'move',.65]],joust:(q,a)=>!a.run&&a.no>0&&a.at?[[a.at+.62,'jump',.6]]:[],
+  whip:(q,a)=>WHIP.T.slice(0,half2(q)?4:3).map((T,i)=>[T,whipHi(a,i)?'stay':'jump',.75]),guardup:()=>[[GUARD.off,'move',.95]],joust:(q,a)=>!a.run&&a.no>0&&a.at?[[a.at+.62,'jump',.6]]:[],
   deep:q=>[failBeat(q)],bramble:(q,a)=>[...propsOf('rose').length?thickBeats(q,a,THICK.from,THICK.every,THICK.warn):[],failBeat(q)],
   zig:q=>ZIG.T.slice(1,zigN(q)).map(T=>[T,'move',.7]),web:()=>[[WEB.land,'move',1.05]],drops:(q,a)=>PLUNGE.T.map((T,i)=>[T,'move',.8,1,plungeX(a,i)]),
   hall:(q,a)=>[...propsOf('gem').length?thickBeats(q,a,HALL.from,HALL.every,HALL.warn):[],failBeat(q)],
-  maul:q=>MAUL.T.slice(1,half2(q)?4:3).map(T=>[T,'move',.7]),belly:(q,a)=>(a.ice||[]).map(T=>[T+.8,'move',.8]),breath:(q,a)=>a.two?[[2.35,'move',.6]]:[],den:q=>[failBeat(q)],
+  maul:q=>MAUL.T.slice(1,half2(q)?4:3).map(T=>[T,'move',.7]),belly:(q,a)=>(a.ice||[]).map(T=>[T+.8,'move',.8]),breath:(q,a)=>a.two?[[2.45,'move',.7]]:[],den:q=>[failBeat(q)],
   seed:()=>[[SEED.burst,'move',1.2]],floaty:()=>FLOAT.T.map(T=>[T,'jump',.85]),stare:q=>STARE.open.slice(0,stareN(q)).map(z=>[z[0],'freeze',.8]),feast:q=>[failBeat(q)],
   /* 별 놀이(moth.js): 내리꽂기는 매번, 별 없는 밤은 모이라고 한 번, 더 작아지는 두 번째 밤에 한 번 더 */
   plunge:q=>PLUMB.T.slice(0,plumbN({two:half2(q)})).map(T=>[T,'move',1.2]),dusk:q=>[[DUSK.T[0],'gather',1.7],...half2(q)?[[DUSK.T[1],'move',1.2]]:[]],gobble:()=>[[GOB.ring[0],'move',1.2]]};
-const CUES2={angler:'move/0.95 gather/1.7',knight:'move/0.95 jump/0.75 stay/0.75 move/0.65 jump/0.6 move/1.05 gather/1.7',spider:'move/0.7 move/1.05 move/0.8 move/1.2 gather/1.7',bear:'move/0.7 move/0.8 move/0.6 gather/1.7',moth:'move/1.2 jump/0.85 freeze/0 gather/1.7'};
+const CUES2={angler:'move/0.95 gather/1.7',knight:'move/0.95 jump/0.75 stay/0.75 move/0.65 jump/0.6 move/1.05 gather/1.7',spider:'move/0.7 move/1.05 move/0.8 move/1.2 gather/1.7',bear:'move/0.7 move/0.8 gather/1.7',moth:'move/1.2 jump/0.85 freeze/0 gather/1.7'};
 /* 그 보스가 쓰지만 acts에는 없는 공격: 장면과 장면의 작은 것 */
 const KIN={angler:['deep','gnaw'],knight:['bramble'],spider:['hall','plunge'],bear:['den','icefall'],moth:['feast','swallow','plumb']};
 /* 보스 파일이 옛 이름으로 부르는 소리를 그 보스의 것으로 바꿔요 */
