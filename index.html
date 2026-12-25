@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/map.css?v=9">
 <link rel="stylesheet" href="css/teamlamp.css?v=9">
 <link rel="stylesheet" href="css/awards.css?v=9">
-<link rel="stylesheet" href="css/tidy.css?v=9"><link rel="stylesheet" href="css/again.css?v=9">
+<link rel="stylesheet" href="css/tidy.css?v=9"><link rel="stylesheet" href="css/again.css?v=9"><link rel="stylesheet" href="css/menu.css?v=9">
 <!-- 두 번 누르거나 두 손가락으로 벌려도 화면이 커지지 않게. 이미 커져 있으면(zoomed) 오므려서 되돌릴 수 있게 둬요 -->
 <style>html,:where(body *){touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}html.zoomed,html.zoomed *{touch-action:pan-x pan-y pinch-zoom!important}</style>
 <script>(()=>{const V=window.visualViewport,big=()=>!!V&&V.scale>1.02,no=e=>{if(!big()&&e.cancelable)e.preventDefault()},o={passive:false};let t=0,x=0,y=0,X=0,Y=0;
@@ -56,12 +56,13 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
   <button id="pJ" type="button">점프</button>
   <div id="me"><div id="line"><b id="jobn"></b><span id="pas"></span></div><div id="bar"><div id="fill"></div><div id="guard"></div><span id="hpn"></span></div></div>
   <div id="acts"><button id="a0" type="button"></button><button id="a1" type="button"></button><button id="a2" type="button"></button><button id="a3" type="button" aria-label="구르기" title="구르기: 짧게 미끄러지며 0.28초 동안 무적이 됩니다. 공격이 닿는 순간 구르면 저스트 회피! 궁극기 게이지가 차고 그 적이 약해집니다"><kbd>Shift</kbd><svg viewBox="0 0 24 24"><path d="M3 15a8 8 0 1 1 9 5M3 15l-1.500-4M3 15l4-1.500M14 20h7M17 16h4"/></svg><span>구르기</span><em></em></button><button id="a4" type="button"></button></div>
-  <div id="menu" hidden><div id="sheet">
-    <div id="mtop"><h2>메뉴</h2><button id="shut" type="button">닫기</button></div>
-    <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="song" type="button">음악 끄기</button><button id="bigB" type="button" hidden>버튼 크게</button><button id="buzzB" type="button" hidden>진동 끄기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button><button id="anewB" type="button" hidden>다 함께 처음부터</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div>
-    <p id="verL"></p>
-    <p id="autoSave" hidden>자동으로 저장됩니다. 전투 중에 나가면 그 방의 처음부터 이어집니다.</p>
-    <div id="mcol"><section><h3>조작법</h3><dl id="how"></dl><h3>보유 축복</h3><dl id="blessed"></dl><h3>상태 효과</h3><dl id="states"></dl></section><section><h3 id="myjob"></h3><dl id="mine"></dl></section></div>
+  <div id="menu" hidden><div id="sheet" role="dialog" aria-label="메뉴">
+    <div id="mtop"><div id="mtabs" role="tablist"><button type="button" role="tab" data-k="me">내 정보</button><button type="button" role="tab" data-k="pals">친구</button><button type="button" role="tab" data-k="help">도움말</button><button type="button" role="tab" data-k="set">설정</button></div><button id="shut" type="button">닫기</button></div>
+    <section id="m_me"><div id="mwho"><canvas id="mface" aria-hidden="true"></canvas><h3 id="myjob"></h3><p id="myrole"></p></div><div id="gain"></div><div id="mnote" role="status"></div></section>
+    <section id="m_pals" hidden><div id="palTop"><p id="palNet"></p><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button></div><div id="pals"></div></section>
+    <section id="m_help" hidden><div id="helpNav"></div><dl id="how"></dl></section>
+    <section id="m_set" hidden><div><h3>소리와 화면</h3><div id="mbtn"><button id="mute" type="button">소리</button><button id="song" type="button">음악</button><button id="full" type="button" hidden>전체 화면</button><button id="bigB" type="button" hidden>버튼 크기</button><button id="buzzB" type="button" hidden>진동</button></div><p id="verL"></p></div>
+      <div><h3>모험</h3><div id="mrun"><button id="swap" type="button">직업·방 바꾸기</button><button id="anewB" type="button" hidden>다 함께 처음부터</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div><p id="autoSave" hidden>자동으로 저장됩니다. 전투 중에 나가면 그 방의 처음부터 이어집니다.</p></div></section>
   </div></div>
 </div>
 <div id="tale" hidden><p id="taleT" role="status"></p><button id="taleX" type="button">건너뛰기</button></div>
@@ -259,7 +260,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 <script src="js/keep.js?v=9"></script><script src="js/mates.js?v=9"></script><script src="js/again.js?v=9"></script>
 <script src="js/art-title.js?v=9"></script>
 <script src="js/art-front.js?v=9"></script><script src="js/art-lands.js?v=9"></script><script src="js/art-lords.js?v=9"></script><script src="js/me.js?v=9"></script><script src="js/screen.js?v=9"></script>
-<script src="js/controls.js?v=9"></script>
+<script src="js/controls.js?v=9"></script><script src="js/menu.js?v=9"></script>
 <script src="js/story.js?v=9"></script><script src="js/road.js?v=9"></script>
 <script src="js/bosses2.js?v=9"></script><script src="js/bosses3.js?v=9"></script><script src="js/moth.js?v=9"></script>
 <script src="js/tips.js?v=9"></script>

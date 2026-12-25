@@ -278,5 +278,5 @@ setInterval(()=>{
   if(tune.name!==next){if(t-readyAt<4&&songParts(next).some(k=>mixer.lacks(k)))return;quietAt=0;tune.start(next,t+.08,me.in&&!camp()&&stepOf(R.d)>4&&/^z/.test(next));mood={heat:0}}
   mixer.dull.frequency.setTargetAtTime(me.in&&me.down?620:18000,t,.15);
   tune.run(t+.45,moodSlow(t))},100);
-const songLabel=()=>{$('song').textContent=songOn?'음악 끄기':'음악 켜기'};songLabel();
+const songLabel=()=>{knob('song','음악',songOn?'켜짐':'꺼짐')};songLabel();
 $('song').onclick=()=>{songOn=!songOn;try{localStorage.dbs_song=songOn?'1':'0'}catch{}songLabel();$('song').blur()};

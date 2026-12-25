@@ -12,3 +12,5 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
    모두 쓰러져 체크포인트로 돌아가면 그때의 값이 돼요. 그래도 남아야 하는 것(진 내기 같은)은 back:(그때 값,지금 값)=>돌아간 뒤의 값 을 적어요 */
 const RUNKEEP={},keepRun=(k,q)=>{RUNKEEP[k]=q;q.set(q.clean(undefined))},extras=door=>Object.fromEntries(Object.entries(RUNKEEP).filter(([,q])=>!q.door===!door).map(([k,q])=>[k,q.get()]));
 const putExtras=x=>{for(const k in RUNKEEP)RUNKEEP[k].set(RUNKEEP[k].clean((x||{})[k]))};
+/* 설정의 한 줄(메뉴의 #mbtn): 왼쪽에 이름, 오른쪽에 지금 상태 */
+const knob=(id,n,on)=>{const e=$(id);e.textContent=n;e.dataset.on=on;e.setAttribute('aria-label',`${n} ${on}`)};

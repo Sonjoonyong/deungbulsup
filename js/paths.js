@@ -205,4 +205,3 @@ function pathTick(t,dt){
 const pathNames=()=>Object.keys(me.pw).map(k=>pwCard(k).n),pathSheet=()=>Object.keys(me.pw).map(k=>{const q=pwCard(k),s=pwPart(k),o=s==='0'?s:s[0]+(s[1]==='a'?'b':'a');return[pwPart(k)==='0'?'길':PATHS[pwPath(k)].n,q.n,q.d,s!=='0'&&s!=='z'?`막힌 쪽: ${PATHS[pwPath(k)][o][0]}`:'']});
 keepRun('pw',{get:()=>({k:Object.keys(me.pw),o:me.pwOffer?.L||[]}),set:v=>{me.pw=Object.fromEntries(v.k.map(k=>[k,1]));me.pwOffer=v.o.length?{n:v.k.length,L:v.o}:null},
   clean:v=>{const k=cleanPaths(v?.k),o=(Array.isArray(v?.o)?v.o:[]).filter(z=>PW_KEYS.includes(z)&&!k.includes(z)).slice(0,3);return{k,o:o.length>1?o:[]}}});
-function showPathSheet(){let e=$('pathway');if(!e){e=document.createElement('dl');e.id='pathway';const h=document.createElement('h3');h.textContent='큰 축복';$('blessed').after(h,e)}e.innerHTML=dl(pathSheet())||'<dd>둘째 지역부터 중간 보스를 처치하면 하나씩 선택합니다.</dd>'}

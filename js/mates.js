@@ -32,7 +32,7 @@ function addMate(z,maybe){
   if(own?!newerOf(z,own):old&&(newerOf(old,z)||maybe&&old.u!==z.u))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
   if(own){beMate(z);toast('다른 기기에 저장된 최근 진행 상황을 불러왔습니다')}}
 function hearMate(o,p){
-  hearAnew(o,p);const was=o.ask;o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';if(was===1&&!o.ask&&o.pid&&!camp()&&o.anS===R.seed&&!S.crew.has(o.pid)&&!S.ask)toast(`${o.name}님이 왔습니다. 메뉴에서 '다 함께 처음부터'를 선택할 수 있습니다`);o.sv=p.sv?1:0;o.quit=p.qt&&p.rn?.[1]===R.seed?1:0;const by=p.by?1:0;
+  hearAnew(o,p);const was=o.ask;o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';if(was===1&&!o.ask&&o.pid&&!camp()&&o.anS===R.seed&&!S.crew.has(o.pid)&&!S.ask)toast(`${o.name}님이 왔습니다. 메뉴의 설정에서 '다 함께 처음부터'를 고를 수 있습니다`);o.sv=p.sv?1:0;o.quit=p.qt&&p.rn?.[1]===R.seed?1:0;const by=p.by?1:0;
   if(Array.isArray(p.rk))o.rkQ=p.rk;if(camp()||p.rn?.[1]!==R.seed){o.by=by;return}
   if(by&&!o.by){S.rest=R.seed;toast(`${o.name}님이 오늘은 여기까지 하자고 합니다${R.clear?'':'. 이 방을 클리어하면 함께 멈춥니다'}`)}o.by=by;
   for(const f of['rk','cr']){const q=p[f];if(!Array.isArray(q)||!Number.isFinite(q[0])||o[f+'N']===q[0])continue;o[f+'N']=q[0];const z=cleanRun(q[1],false);if(!z?.pid||z.seed!==R.seed)continue;addMate(z,!!q[1].j)}}

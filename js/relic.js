@@ -155,9 +155,6 @@ function petTick(t,dt){
     if(p.at&&!p.hit&&!p.at.dead&&Math.abs(p.at.x-p.x)<p.at.w+18&&p.y>p.at.y-p.at.h-20){p.hit=1;p.vx*=-.5;burst(p.x,p.y-14,'#8fe6bd',6);if(e===me)harm(p.at,REL.pet.n,'#8fe6bd')}
     if(e===me&&t>p.bring){const o=fighters().filter(o=>!o.down&&o.hp<maxHp(o)*.8&&Math.hypot(o.x-e.x,o.y-e.y)<520).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0];if(o){p.bring=t+REL.pet.bring;fx.push({k:'vine',e:p,z:o,d:.6,t0:t});if(o===me)relGot.pet(me);else relGive('pet',o)}}}}
 
-/* ----- 메뉴와 결과 화면 ----- */
+/* ----- 결과 화면(메뉴는 menu.js) ----- */
 const relNames=e=>Object.keys(e.rel||{}).map(k=>RELIC[k].n);
-function relicSheet(){let e=$('relics');if(!e){e=document.createElement('dl');e.id='relics';const h=document.createElement('h3');h.textContent='유물';$('blessed').after(h,e)}
-  e.innerHTML=dl(Object.keys(me.rel).map(k=>[RELIC[k].w?'협동':'개인',RELIC[k].n,RELIC[k].d]))||'<dd>보스를 처치하면 하나씩 얻습니다.</dd>';
-  for(const o of S.others.values())if(relNames(o).length){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=o.name;b.textContent=relNames(o).join(', ');e.append(a,b)}}
 function relicEnd(){const L=relNames(me);if(L.length)$('endB').textContent=`유물: ${L.join(', ')} · ${$('endB').textContent}`}
