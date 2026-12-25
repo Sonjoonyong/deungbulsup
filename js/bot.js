@@ -4,7 +4,7 @@ function runBot(dt){
   const real=[...S.others.values()].some(o=>o.r);
   if(real||!me.in||window.__solo){if(bot&&real)toast('진짜 친구가 와서 연습 친구는 쉬러 갔어요');bot=null;return}
   if(!bot)bot=body(clamp(me.x+120,80,W-80),{u:'ub'+uid.slice(2),name:'연습 친구',r:{tank:'bard',dealer:'herb',healer:'stone'}[JOBS[me.r].t],c:(me.c+3)%6}),bot.mh=me.mh,bot.hp=maxHp(bot);
-  const b=bot,t=now(),tank=b.r==='stone',T=prey2(targets()).filter(q=>Math.abs(me.x-q.x)<640).sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0],g=!!T,d=!g&&camp()&&dolls.find(q=>Math.abs(me.x-q.x)<260),fallen=me.down>0,q=fallen?null:g?T:d,reach=tank?70:210;
+  const b=bot,t=now(),tank=b.r==='stone',T=prey2(targets()).filter(q=>!PROP2[q.k]?.calm&&Math.abs(me.x-q.x)<640).sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0],g=!!T,d=!g&&camp()&&dolls.find(q=>Math.abs(me.x-q.x)<260),fallen=me.down>0,q=fallen?null:g?T:d,reach=tank?70:210;
   bk.l=bk.r=0;bk.d=(b.slam||0)>t?1:0;bk.jp=false;bk.j=b.vy<0?1:0;
   if(!b.down){
     const gx=q?q.x+(b.x<q.x?-1:1)*(reach+(g?46:20)):me.x-(fallen?0:me.f*112),m=gx-b.x,gap=q?16:34;bk.l=m<-gap?1:0;bk.r=m>gap?1:0;
@@ -16,6 +16,7 @@ function runBot(dt){
     const A=T?.act;if(A&&!b.root&&(A.k==='eclipse'||A.k==='clouds')){let go=null;if(A.k==='eclipse'){const[u,v]=[moonX(A,0),moonX(A,1)];go=Math.abs(u-b.x)<Math.abs(v-b.x)?u:v}else for(let i=0;i<4;i++)if(Math.abs(cloudX(A,i)-b.x)<100)go=cloudX(A,i)+(b.x<cloudX(A,i)?-104:104);if(go!==null){bk.l=go<b.x-20?1:0;bk.r=go>b.x+20?1:0}}
     if(b.g&&T?.act&&/roots|spikes|nova|dash|charge|swoop|roll/.test(T.act.k)&&Math.random()<dt*2.2){bk.jp=true;bk.j=1}
     {const w=turnWish(b);if(w&&(w.now||!g||Math.abs(T.x-b.x)>reach)){bk.l=w.go<b.x-20?1:0;bk.r=w.go>b.x+20?1:0;if(w.hit&&!bk.l&&!bk.r){b.f=w.hit.x>b.x?1:-1;cast(b,0)}}}
+    {const x=coalWish(b);if(x!==null){bk.l=x<b.x?1:0;bk.r=x>b.x?1:0}}
     {const z=lastDodge(b,.3);if(z.duck)bk.jp=false;if(z.go!==null){bk.l=z.go<b.x-14?1:0;bk.r=z.go>b.x+14?1:0}if(z.jump&&b.g&&Math.random()<dt*14){bk.jp=true;bk.j=1}}
     if(b.g&&!q&&(bk.l||bk.r)&&Math.random()<dt*.35){bk.jp=true;bk.j=1}}
   step(b,bk,dt);
