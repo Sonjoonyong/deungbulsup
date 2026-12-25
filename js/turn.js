@@ -17,7 +17,7 @@ const turnInfo=(k=R.tk)=>{const a=TURN_AS[zoneOf(R.d)+k];return a?{n:a[0],d:a[1]
 function turnsOf(d=R.d,k=R.k){
   if(d<2||k==='boss'||k==='chief'||k==='camp'||calmRoom(k))return[];
   const L=[...TURNS_IN[zoneOf(d)]],r=rngOf(R.seed*5+partOf(d)*613);for(let i=L.length;--i>0;){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
-  const i=stepOf(d)-1,n=partOf(d)>1&&stepOf(d)>=5?2:1;return Array.from({length:n},(_,j)=>L[(i+j*2)%L.length])}
+  const i=stepOf(d)-1,p=partOf(d),s=stepOf(d),n=dayOf(R.seed)?s>=5?2:1:p<2&&s<4?1:p>4&&s>4?3:2;return Array.from({length:n},(_,j)=>L[(i+[0,2,1][j])%L.length])}
 const TWIN_BACK=9,BELL_ON=5.5,RING_R=170,LOAD_R=52,turnBase=()=>1.75*(1+.1*(rank()-1)); // 어둠과 물의 아픈 정도
 const rooted=q=>!!MOBS[q.k].still,movers=()=>alive().filter(q=>!rooted(q)),crowdCap=()=>4+more()*1.7;
 /* 방의 목표를 이뤘을 때 여기로 와요. 다음 막이 있으면 열고, 없으면 방을 깨요 */
@@ -92,7 +92,7 @@ const shut=m=>m.k==='stake'&&mobs.some(q=>!q.dead&&q.el&&!rooted(q)&&q.stun<now(
 const tough=m=>m===G||!m.k?1:m.k==='bell'?0:m.k==='stake'&&shut(m)?.12:veiled(m)?0:1;
 function stillThink(q,t){q.vx=0;if(q.k==='bell'||t<q.next)return;q.next=t+(q.k==='knot'?4.6:5.4)+Math.random()*2;q.an++;me.acted=1;mobDo(q,'pulse',Math.round(q.x),Math.round(q.y),q.an)}
 /* 보스와 우두머리: 체력이 어느 만큼 줄면 어둠의 매듭 뒤로 숨어요. 매듭을 모두 풀면 무너져서 크게 때릴 틈이 나요 */
-const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.5]:R.d>=lastOf()?[.5]:[.7,.35];
+const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.66,.33]:R.d>=lastOf()?[.5]:[.7,.35];
 function knotTick(q,t){
   if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q);
   if(v){q.act=null;q.next=Math.max(q.next,t+1);if(!q.veilAt){q.veilAt=t;q.dropAt=t+1.6;if(Math.abs(me.x-q.x)<1600){title('어둠의 매듭','매듭을 모두 풀면 다시 때릴 수 있어요. 발밑을 봐요',2600);sound('surge',{x:q.x})}}

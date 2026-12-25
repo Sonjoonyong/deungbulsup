@@ -88,5 +88,6 @@
 #carry>div>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}#carry section{background:#ffffff08;border-left:2px solid var(--line,#c3c79965);padding:8px 14px}
 #carry h2{font:700 23px/1.25 var(--serif,"Gowun Batang",serif);letter-spacing:.06em;margin:0;color:#f3ead4}#carry h3{margin:0 0 4px;font-size:15px;color:var(--gold)}#carry p{margin:4px 0;font-size:15px;line-height:1.45}
 #carry button{min-height:46px;padding:0 24px;margin:10px 8px 0 0;border:1px solid var(--gold);border-radius:2px;background:#241c0e;color:#f3dca6;font:inherit}#carry .no{border-color:var(--line,#408589);background:none;color:var(--ink)}
+#carry .run{display:block;width:100%;padding:8px 16px;margin-right:0;text-align:left}#carry .run b,#carry .run span{display:block}#carry .run span{font-size:14px;color:var(--mist)}
 @media(max-height:500px){#carry>div{padding:10px 18px 12px;width:min(640px,100%)}#carry>div>div{margin:6px 0}#carry section{padding:4px 12px}#carry p{margin:1px 0;font-size:14px;line-height:1.35}#carry h2{font-size:19px}#carry button{margin-top:6px;min-height:44px}}
 #p_log form input{flex:1 1 200px;min-width:0;height:44px;margin:4px 0;border-radius:0;border:0;border-bottom:1px solid var(--line2,#408589);background:#ffffff08;color:inherit;padding:0 14px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
