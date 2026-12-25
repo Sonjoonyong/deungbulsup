@@ -13,8 +13,8 @@ const shine=(g,col,x,y,r,a=1)=>{g.globalAlpha=a;g.drawImage(glow(col),x-r,y-r,r*
 
 /* ----- 입체감: 납작한 칠 위에 빛과 그늘, 붓 자국을 한 번만 입혀요. 빛은 늘 왼쪽 위에서 와요 ----- */
 /* 붓 자국. 이어 붙일 수 있는 무늬예요 */
-const GRAIN=(()=>{const c=mk(256,256),q=c.getContext('2d'),r=rngOf(4);q.lineCap='round';for(let i=0;i<1500;i++){const x=r()*256,y=r()*256,l=2+r()*9,a=(r()<.6?-.5:1.1)+(r()-.5)*1.2;q.strokeStyle=r()<.5?`rgba(0,4,14,${.03+r()*.1})`:`rgba(255,250,232,${.02+r()*.06})`;q.lineWidth=2+r()*7;for(const X of[-256,0,256])for(const Y of[-256,0,256]){if(x+X<-30||x+X>286||y+Y<-30||y+Y>286)continue;q.beginPath();q.moveTo(x+X,y+Y);q.lineTo(x+X+Math.cos(a)*l,y+Y+Math.sin(a)*l);q.stroke()}}return c})();
-const brush=(q,w,h,a,s=1)=>{q.save();q.setTransform(s,0,0,s,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=q.createPattern(GRAIN,'repeat');q.fillRect(0,0,w/s,h/s);q.restore()};
+let grain=null;const GRAIN=()=>grain??=(()=>{const c=mk(256,256),q=c.getContext('2d'),r=rngOf(4);q.lineCap='round';for(let i=0;i<1500;i++){const x=r()*256,y=r()*256,l=2+r()*9,a=(r()<.6?-.5:1.1)+(r()-.5)*1.2;q.strokeStyle=r()<.5?`rgba(0,4,14,${.03+r()*.1})`:`rgba(255,250,232,${.02+r()*.06})`;q.lineWidth=2+r()*7;for(const X of[-256,0,256])for(const Y of[-256,0,256]){if(x+X<-30||x+X>286||y+Y<-30||y+Y>286)continue;q.beginPath();q.moveTo(x+X,y+Y);q.lineTo(x+X+Math.cos(a)*l,y+Y+Math.sin(a)*l);q.stroke()}}return c})();
+const brush=(q,w,h,a,s=1)=>{q.save();q.setTransform(s,0,0,s,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=q.createPattern(GRAIN(),'repeat');q.fillRect(0,0,w/s,h/s);q.restore()};
 const reliefPad=[mk(1,1),mk(1,1)];
 /* k=그림 1칸의 점 수, o.lit=빛 받는 가장자리, o.dark=그늘, o.gray=빼는 채도, o.brush=붓 자국 */
 function relief(c,k,o={}){
@@ -35,8 +35,15 @@ function relief(c,k,o={}){
 
 /* 배경과 장식은 기존 캔버스에 구워 두고, 움직이는 부분은 조각 그림으로 합성한다. */
 function tile(w,h,paint,scale=1){
-  const img=mk(w*scale,h*scale),q=img.getContext('2d');
+  return tileOn(mk(w*scale,h*scale),paint,scale)
+}
+function tileOn(img,paint,scale=1){
+  const q=img.getContext('2d');
   q.scale(scale,scale);q.lineCap='round';q.lineJoin='round';paint(q);return img
+}
+/* 숲에 들어간 뒤에야 쓰는 그림: 자리만 만들어 두고 인트로 동안 그려요(js/bake.js). o가 있으면 입체감도 입혀요 */
+function tileSoon(w,h,paint,scale=1,o,k=2){
+  const c=mk(w*scale,h*scale);bakeSoon(k,()=>{tileOn(c,paint,scale);if(o)relief(c,scale,o)});return c
 }
 function oval(q,x,y,rx,ry,c,a=0){
   q.fillStyle=c;q.beginPath();q.ellipse(x,y,rx,ry,a,0,TAU);q.fill()
@@ -131,24 +138,24 @@ function leaves(g,x,y,R,r,fill){g.fillStyle=fill;
     for(let k=.2;k<1;k+=.1){g.beginPath();g.ellipse(vx+5,y+L*k,Math.min(7,R*.09),Math.min(3.2,R*.04),.6,0,TAU);g.fill()}}
 }
 const LH=1700,LW=1800,BASE=1400; // 배경 한 칸의 크기, 땅 높이
-function layer(seed,n,w0,w1,fill,rim,hill,hillTop){const scale=touch ? .7 : 1,c=mk(LW*scale,LH*scale),g=c.getContext('2d'),r=rngOf(seed);
+function* layer(c,scale,seed,n,w0,w1,fill,rim,hill,hillTop){const g=c.getContext('2d'),r=rngOf(seed);
   g.scale(scale,scale); // 휴대폰에서는 배경 버퍼만 줄이고 숲의 좌표는 그대로 둔다.
-  for(let i=0;i<n;i++){const x=(i+.2+r()*.6)*LW/n,w=lerp(w0,w1,r()),s=r()*1e9|0;for(const o of[-LW,0,LW])trunk(g,x+o,BASE+30,-40,w,rngOf(s),fill,rim)}
+  for(let i=0;i<n;i++){const x=(i+.2+r()*.6)*LW/n,w=lerp(w0,w1,r()),s=r()*1e9|0;for(const o of[-LW,0,LW])trunk(g,x+o,BASE+30,-40,w,rngOf(s),fill,rim);yield}
   g.fillStyle=hill;g.beginPath();g.moveTo(0,LH);for(let x=0;x<=LW;x+=20)g.lineTo(x,BASE-hillTop-Math.sin(x/LW*TAU*2+seed)*hillTop*.35-Math.sin(x/LW*TAU*5)*hillTop*.14);g.lineTo(LW,LH);g.fill();
-  paintUndergrowth(g,seed,hill,rim,hillTop);
-  return c}
+  paintUndergrowth(g,seed,hill,rim,hillTop)}
 /* 먼 곳은 안개에 잠기고 가까울수록 어두운 그림자가 돼요. [위쪽 색, 땅 가까운 색, 세기] */
 const WASH={1:[['#2a6670','#8fc9b8',.75],['#15444f','#3f8a88',.74],['#0b2c38','#1a5560',.72],['#051720','#0a2832',.76]],
   2:[['#5a3f86','#c88ab0',.7],['#37266e','#7a4f98',.7],['#1f174e','#43307e',.68],['#0e0a2b','#1d164a',.74]],
   3:[['#6e2c2c','#d0683e',.6],['#451c28','#7c3434',.68],['#25121e','#48202a',.7],['#0e070e','#1e0f18',.74]]};
 function wash(c,z,i){const q=c.getContext('2d'),k=c.width/LW,[a,b,s]=WASH[z][i];q.save();q.setTransform(k,0,0,k,0,0);const d=q.createLinearGradient(0,BASE-760,0,BASE-20);d.addColorStop(0,a);d.addColorStop(.45,a);d.addColorStop(1,b);q.globalCompositeOperation='source-atop';q.globalAlpha=s;q.fillStyle=d;q.fillRect(0,0,LW,LH);q.restore();brush(q,c.width,c.height,.62-i*.06,k*(.9+i*.3));return c}
 
+bakeSoon(0,GRAIN);
 const backs=[
-  [layer(3,11,13,26,'#7dcfc3',null,'#83d3c4',150),.12],
-  [layer(8,8,24,44,'#3f9d9c','#7fd6c6','#4aa7a2',105),.28],
-  [layer(21,6,42,72,'#1d6c77','#4fb3aa','#226f78',62),.5],
-  [layer(34,3,50,78,'#103c4b','#307d81','#0d424d',26),.74]];
-backs.forEach((b,i)=>wash(b[0],1,i));
+  [[3,11,13,26,'#7dcfc3',null,'#83d3c4',150],.12],
+  [[8,8,24,44,'#3f9d9c','#7fd6c6','#4aa7a2',105],.28],
+  [[21,6,42,72,'#1d6c77','#4fb3aa','#226f78',62],.5],
+  [[34,3,50,78,'#103c4b','#307d81','#0d424d',26],.74]].map(([a,f],i)=>{const k=touch?.7:1,c=mk(LW*k,LH*k);
+    bakeSoon(0,function*(){yield* layer(c,k,...a);yield;wash(c,1,i)});return[c,f]});
 
 /* 발판은 같은 그림에 지역 색만 입혀요. [색, 세기, 어둡게] 배경과 땅은 art-zones.js */
 const TINTS=[null,null,['#7a55e0',.6,'#d9c9ff'],['#8a5a60',.86,'#a8959c']];

@@ -6,7 +6,7 @@ function facet(q,d,x,y,w){
   m.addColorStop(0,'#e6e9bc');m.addColorStop(.35,'#91b2a3');m.addColorStop(.78,'#517879');m.addColorStop(1,'#234752');
   ink(q,d,m,'#183d47',2.2)
 }
-const stoneBody=relief(tile(164,144,q=>{
+const stoneBody=tileSoon(164,144,q=>{
   q.translate(82,135);
   facet(q,'M-54 -18L-67 -47-66 -88-45 -117-15 -126 34 -121 59 -101 68 -60 57 -24 30 -12-20 -9Z',-54,-127,109);
   ink(q,'M-66 -88L-54 -56-30 -32 25 -26 66 -61 56 -23 30 -12-20 -10-54 -18-66 -47Z','#24444d66');
@@ -20,8 +20,8 @@ const stoneBody=relief(tile(164,144,q=>{
     oval(q,0,0,24,10,'#216451');moss(q,0,-7,43,rngOf(s+7));
     sprig(q,5,-4,19,.62,'#56bd78','#b4ec99');q.restore()
   }
-},1.6),1.6,{gray:.42});
-const stoneHead=relief(tile(112,106,q=>{
+},1.6,{gray:.42});
+const stoneHead=tileSoon(112,106,q=>{
   q.translate(56,69);
   facet(q,'M-36 -4L-26 -25-5 -32 23 -27 37 -12 36 10 23 24-12 25-30 17Z',-26,-28,58);
   ink(q,'M-34 -4L-23 -14 27 -13 36 -3 30 13 16 19-16 17-30 10Z','#254247');
@@ -30,18 +30,18 @@ const stoneHead=relief(tile(112,106,q=>{
   sprig(q,-8,-29,27,-.75,'#74bc64','#b8ef95');sprig(q,7,-27,21,.48,'#438e56','#d3f4a0');
   q.drawImage(herbArt,-42,-58,34,28);
   ink(q,'M0 -26L4 -20 0 -14-4 -20Z','#fff2b8')
-},1.75),1.75,{gray:.42});
-const fistArt=relief(tile(74,80,q=>{
+},1.75,{gray:.42});
+const fistArt=tileSoon(74,80,q=>{
   q.translate(37,39);
   facet(q,'M-25 -25L-8 -32 16 -30 28 -17 30 8 22 25 9 30-18 25-29 9Z',-23,-27,52);
   ink(q,'M-26 -12L-12 -22 23 -14 26 -3-9 -9Z','#dfefca88');
   ink(q,'M-28 4L-12 16 26 8M-7 14L-10 25M7 12L5 26M-23 -14L-10 -19 21 -12',null,'#375d5a',2.5);
   ink(q,'M-19 0L-3 6 18 1',null,'#a5e2be',2.6)
-},1.6),1.6,{gray:.42});
-const jointArt=relief(tile(60,72,q=>{
+},1.6,{gray:.42});
+const jointArt=tileSoon(60,72,q=>{
   facet(q,'M4 21L18 5 44 7 54 20 50 49 34 64 16 56 4 43Z',9,5,53);
   ink(q,'M7 21L18 8 38 10 48 18 29 15 12 33Z','#edf8cc77')
-},1.5),1.5,{gray:.42});
+},1.5,{gray:.42});
 /* 연습 골렘도 진짜 적과 같은 예고를 써요. 모닥불에서 먼저 익혀요 */
 const warnSlam=(x,p)=>band(x-185,x+185,p);
 function drawGolem(t){
@@ -109,7 +109,7 @@ function streak(color){
   });
   return trails[color]
 }
-const sigilArt=tile(290,290,q=>{
+const sigilArt=tileSoon(290,290,q=>{
   q.translate(145,145);
   for(const r of [98,108,134]){
     q.strokeStyle=r===108?'#fff6caff':'#ffe296a8';q.lineWidth=r===108?2:1;
@@ -126,14 +126,14 @@ function sigil(x,y,r,angle,alpha){
   g.save();g.globalAlpha=alpha;g.translate(x,y);g.scale(1,.26);g.rotate(calm?0:angle);
   g.drawImage(sigilArt,-r,-r,r*2,r*2);g.restore()
 }
-const crystalArt=tile(48,102,q=>{
+const crystalArt=tileSoon(48,102,q=>{
   ink(q,'M1 90L9 30 29 2 44 37 47 96 16 101Z','#467c72','#ffd99b',1.6);
   ink(q,'M9 30L29 2 24 44 1 90Z','#ffe89a');
   ink(q,'M24 44L29 2 44 37 42 81Z','#ffb674');
   ink(q,'M24 44L47 96 16 101Z','#264b50');
   ink(q,'M29 2L24 44 14 79',null,'#fff6d4',2.4)
 });
-const moonArt=tile(440,440,q=>{
+const moonArt=tileSoon(440,440,q=>{
   q.translate(220,220);
   const m=q.createRadialGradient(-42,-56,1,0,0,169);
   m.addColorStop(0,'#fffcef');m.addColorStop(.68,'#e2e6ff');m.addColorStop(1,'#a994df');
@@ -146,7 +146,7 @@ const moonArt=tile(440,440,q=>{
   ink(q,'M-114 -125A167 167 0 1 0 144 85A174 174 0 0 1 -114 -125','#fffbdc');
   q.globalAlpha=.76;q.drawImage(sigilArt,-211,-211,422,422)
 });
-const worldTree=tile(480,390,q=>{
+const worldTree=tileSoon(480,390,q=>{
   q.translate(240,383);const rand=rngOf(7);
   const leaf=q.createLinearGradient(0,-365,0,-170);
   leaf.addColorStop(0,'#eaffe1');leaf.addColorStop(.55,'#8fdb82');leaf.addColorStop(1,'#36a987');
@@ -170,7 +170,7 @@ const worldTree=tile(480,390,q=>{
     if(i%7===0)glint(q,x,y,16)
   }
 });
-const stave=tile(390,122,q=>{
+const stave=tileSoon(390,122,q=>{
   for(let i=0;i<5;i++){
     const y=32+i*14;ink(q,'M0 '+y+'q88 -48 195 0t195 0',null,i%2?'#ffdd8acc':'#fffcdeaa',1.6)
   }
@@ -286,7 +286,7 @@ function drawAura(e,t){sawHeal(e,t); // 보호막, 돌갑옷, 응원, 도발 표
   if((e.chorus||0)>t)for(let i=0;i<3;i++){const b=(calm?.6:t*1.7)+i*TAU/3,z=Math.sin(b),x=e.x+Math.cos(b)*42,Y=y-4+z*13,c=['#9fe8ff','#ffd98a','#b9f29a'][i];halo(c,x,Y-4,12,.4);noteAt(x,Y,c,.5+.1*z,z>-.3?.95:.5,i%2)}
   if((e.mark||0)>t){const Y=e.y-140;halo('#ffc46b',e.x,Y,24,.5);fxDraw('needle','#ffc46b',0,e.x,Y-5,27,15,1,1.571);fxDraw('needle','#ffc46b',0,e.x,Y-5,24,9,.7,1.571,1);halo('#ffc46b',e.x,Y+14,8,.9);oval(g,e.x,Y+14,2.6,2.6,'#fffdf4')}
   fxDim=1;g.globalAlpha=1}
-const domeArt=tile(500,256,q=>{
+const domeArt=tileSoon(500,256,q=>{
   q.translate(250,246);
   const m=q.createRadialGradient(0,0,90,0,0,240);
   m.addColorStop(0,'#fff6ca04');m.addColorStop(.78,'#ffe49e29');m.addColorStop(1,'#ffe49e87');
