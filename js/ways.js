@@ -1,5 +1,5 @@
 /* ===== 새 방 둘: 길 잃은 불씨(walk), 적의 둥지(nest) ===== */
-const lampX=()=>R.k==='walk'?R.wx:W/2,lampRoom=()=>R.k==='guard'||R.k==='walk';
+const lampX=()=>R.k==='walk'?R.wx:W/2,lampRoom=()=>!R.turn&&(R.k==='guard'||R.k==='walk');
 
 /* ----- 길 잃은 불씨: 곁에 있으면 길 끝까지 걸어가요. 길잡이가 움직이고 S.en으로 알려요 ----- */
 const WALK={x0:330,near:215,sp:62},walkEnd=()=>W-580,byEmber=e=>!e.down&&Math.abs(e.x-R.wx)<WALK.near&&e.y>ground(R.wx)-260;
@@ -10,7 +10,7 @@ function walkGoal(dt,t){
   for(const q of close)R.lamp-=dt*2*q.pow;
   if(!R.next)R.next=t+2.2;
   if(t>R.next&&A.length<5+big*1.8&&walkP()<.93){R.next=t+Math.max(1.9,3.9-rank()*.1-big*.4);const L=POOL[zoneOf(R.d)].filter(q=>q[0]!=='bloom'),f=Math.random()<.72?1:-1;spawn(dice(Math.random,L),clamp(R.wx+f*(400+Math.random()*180),130,W-130))}
-  if(R.lamp<=0){R.lamp=0;win(t,2)}else if(R.wx>=walkEnd()-1)win(t)}
+  if(R.lamp<=0){R.lamp=0;win(t,2)}else if(R.wx>=walkEnd()-1)actDone(t)}
 
 /* ----- 적의 둥지: 부수기 전에는 적이 계속 나와요. 나눠서 부수면 빨라요 ----- */
 const nests=()=>alive().filter(q=>q.k==='nest'),nestSpots=()=>(R.n>=4?[.24,.42,.6,.78]:[.3,.53,.76]).map(k=>Math.round(W*k));
