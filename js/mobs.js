@@ -64,7 +64,8 @@ const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.ro
    hit 적이 주는 피해에 곱하는 수, blow 중간 보스의 공격에 한 번 더 곱하는 수, boss·chief·mob 보스, 중간 보스와 정예, 나머지가 닳는 빠르기(1보다 작으면 더 버텨요)
    적의 체력(max)은 저마다 자기 화면에서 셈하므로, 버전이 섞여도 어긋나지 않게 준 피해 쪽에서 늘리고 줄여요 */
 const EASE={hit:[.8,.8,.88,.92,.92,.93,.93,1],blow:[1,1,1.1,1.25,1.35,1.8,1.9,1.9],boss:[1.25,1.25,1,1,1,1,1,1],chief:[1.4,1.4,1.05,1.1,1.1,1.1,1.1,1.15],mob:[1.2,1.2,1.15,1.1,1.05,1,1,1]};
-const TUNE={owl:1.9,stag:1.9,moth:1.2,spider:1.3,ember:.55,guardian:1.5,mole:1.2}; // 셋째 지역부터 보스와 중간 보스마다 따로 맞춘 빠르기
+const TUNE={owl:1.9,stag:1.9,moth:1.2,spider:1.05,ember:.55,guardian:1.5,mole:1.2}; // 셋째 지역부터 보스와 중간 보스마다 따로 맞춘 빠르기
+const BITE={spider:.82,glass:.82}; // 보스마다 아픈 정도. 갑자기 전멸하는 것만 눌러요
 /* 둘은 뒤쪽에서 거의 안 쓰러져서 15% 더 아파요(mild) */
 /* 버티기(brace), 중간 보스의 내성(numb), 폭발(harm), 겹치기의 끝(skills.js). 난이도에 쓰는 수는 CURVE부터 여기까지 모아 둬요 */
 const BRACE={from:3,k:.25,boss:26,last:50,chief:26};
@@ -74,7 +75,7 @@ const BURST={min:30,boss:.65,gap:.5,again:.5};
 const STACK={own:3,guard:.25,cool:.45,ult:2.5,feast:.06};
 /* 셋째 지역부터 보스 방에 들어선 첫 s초는 hit만큼만 아프다가 서서히 제 세기로. 공격을 익히기도 전에 전멸하지 않게요 */
 const CALM={s:28,hit:.6},calmK=()=>R.k==='boss'&&partOf(R.d)>2?lerp(CALM.hit,1,clamp((now()-R.at)/CALM.s,0,1)):1;
-const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1);
+const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*(partOf(R.d)>2&&BITE[q?.k]||1);
 /* 버티기: 셋째 지역부터 보스는 체력 2/3와 1/3, 중간 보스는 절반에서, 너무 일찍 몰리면 그때가 될 때까지 받는 피해가 줄어요. 공격을 보여 주기도 전에 쓰러지지 않게요
    sec 구간 하나에 적어도 걸리는 초. 무력화되거나 기절한 동안에는 버티지 못해요 */
 function brace(q){const B=MOBS[q.k]?.boss;if(!B&&!q.chief||partOf(R.d)<BRACE.from||dayOf(R.seed))return 1;const t=now();q.foughtAt??=t;if(q.stun>t)return 1;
