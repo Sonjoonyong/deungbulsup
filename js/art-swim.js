@@ -67,7 +67,7 @@ function drawSwim(t,dt){const m=mini,D=m.D,BED=474;miniRoom(t,dt,{way:D,gy:BED,s
   /* 물빛: 모든 것 위에 옅게 깔리고, 위쪽에는 빛 그물이 어른거려요 */
   wash(n){const{L,T}=MV;g.globalAlpha=.16;g.fillStyle='#2c566e';g.fillRect(L,T,vw+1,vh+1);g.globalCompositeOperation='lighter';const net=waterNet(),w=720;for(const[k,v,a]of[[0,.35,.5],[1,.6,.34]]){g.globalAlpha=a;const off=((D*v+t*(k?16:-11)+k*300)%w+w)%w;for(let x=-off;x<vw;x+=w)g.drawImage(net,L+x,T-4-k*10,w,170+k*50)}g.globalAlpha=1;g.globalCompositeOperation='source-over'},
   /* 닿으면 안 되는 끝에만 가는 선 */
-  over(n){const{x0,x1}=MV;for(const o of m.O){const X=o.k==='b'?swBiteX(o,D):o.s-D;if(o.k==='p'&&X>x0-50&&X<x1+50){const h=swGap(o,m)/2,Y=swSway(o,D)-500,r=SWIM.pill,x=W/2+X;miniEdgeRed(()=>{g.arc(x,Y+h+r,r,Math.PI*1.14,-Math.PI*.14)},.5,1.2);miniEdgeRed(()=>{g.arc(x,Y-h-r,r,Math.PI*.14,Math.PI*.86)},.5,1.2)}
+  over(n){const{x0,x1}=MV,jaw=swJaw(m,D).x;for(const o of m.O){const X=o.k==='b'?swBiteX(o,D):o.s-D;if(jaw>-480&&X<jaw+50)continue;if(o.k==='p'&&X>x0-50&&X<x1+50){const h=swGap(o,m)/2,Y=swSway(o,D)-500,r=SWIM.pill,x=W/2+X;miniEdgeRed(()=>{g.arc(x,Y+h+r,r,Math.PI*1.14,-Math.PI*.14)},.5,1.2);miniEdgeRed(()=>{g.arc(x,Y-h-r,r,Math.PI*.14,Math.PI*.86)},.5,1.2)}
       else if(o.k==='b'&&X>=x1-20&&X<x1+560)swWarn(x1,o.y,1-(X-x1)/560,t);else if((o.k==='j'||o.k==='m')&&X>x0-40&&X<x1+40)miniEdgeRed(()=>o.k==='j'?g.ellipse(W/2+X,swJel(o,D)-500-3,SWIM.jelly+5,SWIM.jelly+4,0,.15*Math.PI,.85*Math.PI):g.arc(W/2+X,o.y-500,SWIM.mine+9,0,TAU),o.k==='j'?.42:.34,1)}
     const J=swJaw(m,D);if(J.warn){const X=W/2+SWIM.reach+26,a=J.warn*(calm?.9:.72+.28*Math.sin(t*14));g.save();g.setLineDash([13,10]);hazLine(X,-454,X,-46,a,2);g.restore()}}})}
 /* 작은 적이 올 자리: 화면 오른쪽 끝의 가는 붉은 표시 */
