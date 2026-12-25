@@ -97,12 +97,12 @@ function stillThink(q,t){q.vx=0;if(q.k==='bell'||t<q.next)return;q.next=t+(q.k==
 /* 보스와 우두머리: 체력이 어느 만큼 줄면 어둠의 매듭 뒤로 숨어요. 매듭을 모두 풀면 무너져서 크게 때릴 틈이 나요 */
 const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.66,.33]:R.d>=lastOf()?[.5]:[.7,.35];
 function knotTick(q,t){
-  if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q);
+  if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q),s=KNOT_AT(q).filter(p=>mobHp(q)<q.max*p).length;if(v)q.kn=Math.max(q.kn|0,s); // 길잡이가 바뀌어도 같은 매듭을 또 부르지 않게 모두가 기억해요
   if(v){q.act=null;q.next=Math.max(q.next,t+1);if(!q.veilAt){q.veilAt=t;q.dropAt=t+1.6;if(Math.abs(me.x-q.x)<1600){title('어둠의 매듭','매듭을 모두 풀면 다시 때릴 수 있어요. 발밑을 봐요',2600);sound('surge',{x:q.x})}}
     /* 숨어 있는 동안 어둠이 발밑에 떨어져요. 각자 자기 것만 */
     if(t>q.dropAt){q.dropAt=t+3;for(const e of mineL())if(!e.down&&coals.length<8)coals.push({x:e.x,y:ground(e.x),t,ep:R.ep})}}
   else if(q.veilAt){q.veilAt=0;if(MOBS[q.k].boss){if(leads()){crumble(q,GRIT.down);me.acted=1}}else q.stun=Math.max(q.stun,t+3)}
-  if(leads()&&!v&&!q.dead){const s=KNOT_AT(q).filter(p=>mobHp(q)<q.max*p).length;if(s>(q.kn|0)&&alive().filter(z=>MOBS[z.k].boss).length<2){q.kn=s;const n=R.n>=5?4:R.n>=3?3:2;for(let i=0;i<n;i++)spawnT('knot',W*(i+.7)/(n+.4)).next=t+2+i*.7;if(R.n>2)wave(Math.round(1+more()*.7));me.acted=1}}}
+  if(leads()&&!v&&!q.dead){if(s>(q.kn|0)&&alive().filter(z=>MOBS[z.k].boss).length<2){q.kn=s;const n=R.n>=5?4:R.n>=3?3:2;for(let i=0;i<n;i++)spawnT('knot',W*(i+.7)/(n+.4)).next=t+2+i*.7;if(R.n>2)wave(Math.round(1+more()*.7));me.acted=1}}}
 
 /* ----- 막에서 어디로 갈지: 연습 친구와 자동 시험이 함께 써요 ----- */
 /* 떨어지는 어둠에서 가장 가까운 빈자리 */

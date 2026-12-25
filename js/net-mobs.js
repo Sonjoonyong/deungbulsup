@@ -3,7 +3,7 @@ let mobSeq=0,mobAt=0,mobMsg=null;
 function mobNews(){ // 길잡이가 1초에 약 10번 만들어요
   if(!leads()||camp())return undefined;const T=performance.now();if(mobMsg&&mobMsg[0]===R.ep&&T-mobAt<90)return mobMsg;mobAt=T;const I=Math.round,t=now();
   return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.half?2:q.chief?3:q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar,R.k==='twin'?R.lit.map(v=>I(v*100)):undefined,gritNews(),wayNews(),turnNews()]]}
-function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
+function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3||t-(q.nag||-9)<1.5){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
 /* 연결이 끊긴 사이 혼자 쓰러진 친구의 "졌어요"는 따르지 않아요. 우리는 아직 싸우고 있으니 이 방을 다시 열어 친구를 데려와요 */
 function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[9]>R.bk; // 혼자 다시 켠 것도 마찬가지예요. 내가 혼자 이어하기로 막 연 방이면(woke) 친구들 쪽이 맞아요
   if(v[0]<=R.ep||R.woke||!end&&!relit||v[1]!==R.seed||camp()||now()-(R.downAt??-9)<4||!fighters().some(e=>!e.down))return false;
@@ -19,7 +19,10 @@ function hearRoom(o,p){
   hearLoad(o,p.fg);
   if(Array.isArray(p.en)&&p.en[0]===R.ep&&leader()===o.u&&!(o.enN>=p.en[1]&&o.enE===R.ep)){o.enN=num(p.en[1],0,1e9);o.enE=R.ep;const see=new Set(),lag=clamp((o.rtt??60)/2000,0,.25);
     for(const r of (Array.isArray(p.en[2])?p.en[2]:[]).slice(0,40)){if(!Array.isArray(r)||!r.slice(0,9).every(Number.isFinite)||!KIND[r[1]])continue;const id=r[0];see.add(id);let q=mobs.find(z=>z.id===id),fresh=false;
-      if(!q){q=addMob(id,KIND[r[1]],num(r[3],0,W),r[2]);q.y=num(r[4],-1500,300);arrive(q);fresh=true}if(q.dead)continue;
+      if(q&&(q.k!==KIND[r[1]]||(q.half?2:q.chief?3:q.el)!==r[2])){mobs.splice(mobs.indexOf(q),1);q=null} // 끊긴 사이 서로 다른 적에게 같은 번호를 붙였으면 길잡이의 적이 맞아요
+      if(!q){q=addMob(id,KIND[r[1]],num(r[3],0,W),r[2]);q.y=num(r[4],-1500,300);arrive(q);fresh=true}
+      /* 내게는 쓰러졌는데 길잡이에게는 서 있는 적: 우리가 쓰러뜨린 것이면 준 피해를 다시 알리고(길잡이가 끊긴 사이의 일을 못 들었어요), 소식이 없어 치운 것이면 다시 세워요 */
+      if(q.dead){if(R.clear)continue;if(mobHp(q)<=0){q.nag=now();continue}if(now()-q.dead<.8)continue;q.dead=q.gone=q.miss=0}
       const X=num(r[3],0,W)+num(r[5],-1200,1200)*lag,Y=num(r[4],-1500,300);q.ex=X-q.x;q.ey=Y-q.y;if(Math.abs(q.ex)>260){q.x=X;q.y=Y;q.ex=q.ey=0}
       if(!q.act){q.vx=num(r[5],-1200,1200);q.f=r[7]<0?-1:1}
       if(r[8]>q.an){q.an=r[8];if(ACTS[r[9]]&&Number.isFinite(r[10])&&now()>q.stun){const age=num(r[12],0,900)/100+lag;if(age<ACT[ACTS[r[9]]].w+.3)mobDo(q,ACTS[r[9]],num(r[10],0,W),num(r[11],-1500,300),r[8],Math.min(age,ACT[ACTS[r[9]]].w*.6))}}}
