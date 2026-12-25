@@ -107,7 +107,7 @@ function finish(end,d){ // 결과 화면
   $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[tally.dmg,tally.kills,tally.heal]),...crew.map(o=>row(o.name,o.r,o.c,o.ty.slice(0,3))));[...$('crew').children].forEach((r,i,A)=>{for(let j=2;j<5;j++){const v=q=>+q.children[j].textContent.split(' ').at(-1);if(v(r)>0&&A.every(q=>v(q)<=v(r)))r.children[j].className='top'}});for(const o of crew)o.ty=null;
   $('endB').textContent=[1,2,4].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(pathNames(),Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'받은 축복이 없어요';if(lampLine())$('endB').textContent+=` / 큰 등불: ${lampLine()}`;
   relicEnd();
-  clearBless();if(waking)$('end').hidden=false;else if(me.in)end===2?endTale(()=>{$('end').hidden=!camp()}):$('end').hidden=false}
+  clearBless();if(waking)$('end').hidden=false;else if(me.in)awardNight(end,d,()=>{$('end').hidden=!camp()})} // 시상식이 끝나면 결과(awards.js)
 /* 판 사이에 남는 것 */
 let save={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}
 for(const k of['up','n','job','feats'])if(!save[k]||typeof save[k]!=='object'||Array.isArray(save[k]))save[k]={};
