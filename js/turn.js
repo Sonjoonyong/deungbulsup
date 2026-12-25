@@ -92,7 +92,7 @@ const shut=m=>m.k==='stake'&&mobs.some(q=>!q.dead&&q.el&&!rooted(q)&&q.stun<now(
 const tough=m=>m===G||!m.k?1:m.k==='bell'?0:m.k==='stake'&&shut(m)?.12:veiled(m)?0:1;
 function stillThink(q,t){q.vx=0;if(q.k==='bell'||t<q.next)return;q.next=t+(q.k==='knot'?4.6:5.4)+Math.random()*2;q.an++;me.acted=1;mobDo(q,'pulse',Math.round(q.x),Math.round(q.y),q.an)}
 /* 보스와 우두머리: 체력이 어느 만큼 줄면 어둠의 매듭 뒤로 숨어요. 매듭을 모두 풀면 무너져서 크게 때릴 틈이 나요 */
-const KNOT_AT=q=>q.chief?[.5]:R.d>=lastOf()?[.5]:[.7,.35];
+const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.5]:R.d>=lastOf()?[.5]:[.7,.35];
 function knotTick(q,t){
   if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q);
   if(v){q.act=null;q.next=Math.max(q.next,t+1);if(!q.veilAt){q.veilAt=t;q.dropAt=t+1.6;if(Math.abs(me.x-q.x)<1600){title('어둠의 매듭','매듭을 모두 풀면 다시 때릴 수 있어요. 발밑을 봐요',2600);sound('surge',{x:q.x})}}
