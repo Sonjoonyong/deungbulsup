@@ -2,7 +2,7 @@
    번호는 여기 하나예요. 새로 올릴 때 `node tools/ver.js`를 돌리면 이 숫자와 index.html의 ?v=가 함께 하나 올라가요.
    방 이름에 번호가 들어가서 다른 버전은 다른 방에 있어요. 대신 새 버전이 옛 방을 찾아가 새로고침하라고 알려요.
    여기를 바꿀 때: 이미 올라간 버전들이 알아듣는 말(방 이름, ghost, nv)은 그대로 둬요. */
-const VER=8,roomOf=v=>'deungbulsup'+v,GHOST='uver';
+const VER=9,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 /* 옛 버전들. 4~6은 방 이름으로 쓴 적이 없고, 여섯 번 넘게 지난 것은 찾지 않아요 */
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 /* 버전 2와 3은 알림을 모르지만 친구는 알아봐요. 그래서 이름이 안내문인 친구로 찾아가요(이름은 10자까지) */
