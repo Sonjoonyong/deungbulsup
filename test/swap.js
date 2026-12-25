@@ -10,8 +10,8 @@ require('./page.js')(async p=>{const go=(k,d,s=5)=>p.evaluate(([k,d,s])=>{tale=n
   q=await p.evaluate(()=>me.offer);ok('앞 직업의 축복이 남지 않아요',!q?.includes('aMoon'),q);
   await p.evaluate(()=>{me.inv=0;for(let i=0;i<4;i++){me.inv=0;hurt(me,999)}});await swap(p,'stone');q=await p.evaluate(()=>[me.down,me.hp]);ok('쓰러진 채 바꾸면 쓰러진 그대로',q[0]>0&&q[1]===0,q);
   /* 끝 이야기를 보는 사이에 친구들이 먼저 떠났을 때 */
-  await p.evaluate(()=>{me.down=0;goRoom('camp',1)});await w(300);await p.evaluate(()=>{$('end').hidden=true;save.n.t_end=0;endTale(()=>0);tale.done=null;stopTale();save.n.t_end=0;finish(2,12)});await w(300);
-  await p.evaluate(()=>goRoom('hunt'));await w(500);q=await p.evaluate(()=>[!!tale,$('end').hidden]);ok('새 판이 시작되면 지난 결과가 화면을 덮지 않아요',!q[0]&&q[1],q);
+  await p.evaluate(()=>{me.down=0;goRoom('camp',1)});await w(300);await p.evaluate(()=>{$('end').hidden=true;finish(2,lastOf())});await w(300);
+  await p.evaluate(()=>goRoom('hunt'));await w(500);q=await p.evaluate(()=>[!!tale||!!gala?.on,$('end').hidden]);ok('새 판이 시작되면 지난 결과가 화면을 덮지 않아요',!q[0]&&q[1],q);
   await p.evaluate(()=>goRoom('camp',1));await w(300);await p.evaluate(()=>{save.n.t_pro=0;firstTale()});await w(200);await p.evaluate(()=>goRoom('hunt'));await w(500);q=await p.evaluate(()=>$('zone').textContent);ok('처음 이야기를 보다 끌려가면 방 제목이 보여요',!/^큰 나무/.test(q),q);
   /* 두 번 걷기의 쿨타임 */
   await swap(p,'shade');q=await p.evaluate(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms));me.vr={1:1,2:0};me.bl={aChain:1};me.cd=[0,0,0];cast(me,1);const m=spawn('moss',me.x+200);m.mine=9999;m.next=1e9;await z(300);const a=me.cd[1]-now();await z(1600);return[a,me.cd[1]-now()]});ok('이어지는 그림자로 돌아온 돌진이 다시 막히지 않아요',q[0]<=0&&q[1]<=0,q);
