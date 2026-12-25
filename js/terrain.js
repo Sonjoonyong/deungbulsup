@@ -7,7 +7,7 @@ function setTerrain(){
   for(let i=0;i<n;i++){const x=R.k==='boss'?W*(i?.86:.14):520+(W-900)*(i+.2+r()*.6)/n;dews.push({x,y:ground(x),got:0})}
   if(z===3&&['hunt','elite','glow'].includes(R.k))for(let x=640+r()*160;x<W-420;x+=430+r()*220)if(!dews.some(q=>Math.abs(q.x-x)<90))vents.push({x,o:r()*VENT.every,on:0})}
 const ventAt=q=>((now()-R.at+q.o)%VENT.every)-(VENT.every-VENT.warn-VENT.burn); // 0~warn 예고, 그 뒤 burn 동안 불기둥
-function terrainTick(){
+function terrainTick(dt){landTick(dt);
   const t=now();
   for(const q of dews)if(!q.got)for(const e of mineL())if(!e.down&&e.hp<maxHp(e)-1&&Math.abs(e.x-q.x)<34&&e.y>q.y-60){q.got=t;heal(e,maxHp(e)*.18);ring(q.x,q.y-20,80,'#b9f29a',.5,5);break}
   if(R.clear)return;

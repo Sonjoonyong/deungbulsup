@@ -140,7 +140,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
 function mobTick(dt){
-  takeFlies();terrainTick();brandTick(now());
+  takeFlies();terrainTick(dt);brandTick(now());
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     knotTick(q,t);if(m.boss){lastStand(q);lastTick(q,t);if(lead)gritTick(q,t,dt)}

@@ -42,7 +42,7 @@ function enterRoom(q,own){
   if(sameRun&&!R.paid&&(q[2]>was||q[5]===2)){tally.rooms+=q[2]>was?q[2]-was:1;if(R.k==='boss'&&R.clear!==2)bossFeats();if(q[2]>was)me.picks+=(R.clear===2?0:picksOf(R.k,was))+picksTo(q[2]-1)-picksTo(was)}
   Object.assign(R,{ep:q[0],seed:q[1],d:q[2],k:q[3],n:q[4],end:q[5],t:q[6]|0,fl:q[7]|0,downAt:-9,own:!!own,at:now(),clear:0,wave:0,left:0,lamp:0,lampMax:0,hold:0,holdAt:0,next:0,wipe:0,quiet:0,paid:0});turnOff();if(!me.back)tally.got=0;if(again)tally.relit++;
   if(camp())shapeCamp();else shapePath(...pathOf(R.k,R.d));
-  paintLand();plantFlowers();fillRoom();setTerrain();setSurprise();
+  paintLand();plantFlowers();fillRoom();setTerrain();setLands();setSurprise();landSay();
   tasks.length=shots.length=fx.length=fields.length=nums.length=bits.length=0;G.act=null;G.next=now()+3;
   R.gates=camp()?campGates():gatesFor(R.seed,R.d);
   if(camp()&&was>0)finish(R.end,was);
