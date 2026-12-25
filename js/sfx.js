@@ -75,6 +75,15 @@ function otherSounds(t){
   const sh=me.shT>t?me.sh:0;if(sh<s.sh-.5&&me.shT>t&&me.hp>=s.hp)sound('soak');
   for(const i of[1,2]){const c=me.cd[i]>t;if(!c&&s['c'+i]&&!me.down&&!camp())sound('again'+i);s['c'+i]=c}
   Object.assign(s,{ep:R.ep,go,cold,sh,hp:me.hp})}
+/* 오늘의 숲(daily.js): 문 곁, 떠나는 순간, 결과 화면의 새 기록. 졌을 때는 진 가락이 지나간 뒤에 울려요 */
+const dayEar={};
+function daySounds(t){
+  const s=dayEar,L=['daynear','daytick','dayleave'],near=camp()&&Math.abs(me.x-DAYX)<260&&$('end').hidden&&!tale;
+  if(near&&!s.near)mix1().kiln.want(L.flatMap(shapesOf));s.near=near;
+  if(near&&t>(s.next||0)){s.next=t+2.6+Math.random()*1.6;sound('daynear',{x:DAYX})}
+  if(s.camp&&!camp()&&dayOf(R.seed)&&R.d===1)sound('dayleave');s.camp=camp();
+  if(s.ep!==R.ep){s.ep=R.ep;s.due=0;if(R.d>1)for(const k of mix1().bufs.keys())if(k.startsWith('day'))mix1().bufs.delete(k)}
+  if(!camp())dayNew=0;else if(dayNew&&!$('end').hidden){if(!s.due){s.due=t+(R.end===1?2.6:.6);mix1().kiln.want(shapesOf('dayfresh'))}else if(t>s.due){dayNew=0;sound('dayfresh')}}else if(s.due)dayNew=s.due=0}
 /* 땅과 뜻밖의 일: 별똥별, 불구멍, 금빛 통통이, 제단, 이슬꽃, 떨어진 등불, 출발 */
 const spots={};
 function spotSounds(t){
@@ -86,7 +95,8 @@ function spotSounds(t){
     if(R.ev==='altar'){const on=!R.altar&&fighters().some(e=>!e.down&&Math.abs(e.x-altarX())<58&&e.y>ground(altarX())-70);s.pray=on?s.pray+Math.min(.1,t-(s.t||t)):0;const n=on?1+(s.pray/.36|0):0;if(n>s.step&&n<6)sound('pray',{x:altarX(),rate:2**([0,2,5,7,12][n-1]/12)});s.step=n;if(R.altar&&!s.altar)sound('altar',{x:altarX()});s.altar=R.altar}
     if(R.k==='twin')R.lit.forEach((v,i)=>{if(v>=1&&s.lit[i]<1)sound('lit',{x:twinX()[i]});s.lit[i]=v})}
   for(const q of dews){if(q.got&&!q.rang)sound('dew',{x:q.x});q.rang=q.got}
-  const left=R.hold>0?Math.max(0,Math.ceil(R.want-R.hold)):0;if(left&&left!==s.hold&&left<4)sound('leave',{rate:2**([7,5,0][left-1]/12)});s.hold=left;s.t=t}
+  const left=R.hold>0?Math.max(0,Math.ceil(R.want-R.hold)):0;if(left&&left!==s.hold&&left<4)sound(R.gates[me.gate]?.k==='day'?'daytick':'leave',{rate:2**([7,5,0][left-1]/12)});s.hold=left;
+  daySounds(t);s.t=t}
 /* 버튼. 싸울 때 누르는 다섯 개는 기술 소리가 따로 있어요 */
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!/^(pJ|a\d)$/.test(b.id)&&!b.closest('#cards'))sound('tap')});
 new MutationObserver(()=>{if(!$('bless').hidden)sound('cards')}).observe($('bless'),{attributes:true,attributeFilter:['hidden']});

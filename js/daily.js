@@ -17,7 +17,8 @@ function dayEnd(end,d,sec,seed,deep){
   if(best&&D>=q.d)Object.assign(q,{d:D,s,r:rooms,t:deep});
   keep();return{D,s,best:q.d===D?q.s:s,fresh:best,rooms,got,row:q.row,deep,win:end===2,sec}}
 const dayBrag=z=>`등불숲 오늘의 숲 ${dayText(z.D)}\n${JOBS[me.r].n} · 깊이 ${z.deep} · ${z.win?`끝까지 깸 ${z.sec/60|0}분 ${z.sec%60|0}초`:`${z.rooms}번째 방까지`}\n${z.s}점`;
-function dayPanel(z){const e=$('endD');e.hidden=!z;if(!z)return;
+let dayNew=0; // 새 기록의 가락을 기다리는 중(sfx.js)
+function dayPanel(z){dayNew=z?.fresh&&z.s>0?1:0;const e=$('endD');e.hidden=!z;if(!z)return;
   e.innerHTML=`<b>오늘의 숲 ${dayText(z.D)}</b><strong>${z.s}점</strong><span>${z.fresh?'오늘 가장 좋은 기록이에요':`오늘 가장 좋은 기록은 ${z.best}점`}${z.row>1?` · ${z.row}일째 이어서`:''}${z.got?` · 오늘 첫 판 빛조각 ${z.got}`:''}</span><button type="button">기록 복사</button>`;
   e.lastChild.onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(dayBrag(z));b.textContent='복사했어요'}catch{b.textContent='복사할 수 없어요'}}}
 /* 문 아래에 보이는 한 줄: 오늘 나와 친구의 가장 좋은 점수 */
