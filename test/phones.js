@@ -32,7 +32,7 @@ const SCREENS=[
  ['boss',async p=>{await p.evaluate(room(12,'boss'));await p.waitForTimeout(3600);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on');toast('서늘한 정예: 곁에 가면 걸음이 느려져요. 멀리서 싸우거나 기절시켜요')});await p.waitForTimeout(250)}],
  ['grit',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');for(const q of mobs)if(MOBS[q.k].boss){q.grit=gritMax(q)*.6;q.gritAt=now()+9}});await p.waitForTimeout(300)}],
  ['broken',async p=>{await p.evaluate(()=>{for(const q of mobs)if(MOBS[q.k].boss)crumble(q,GRIT.down)});await p.waitForTimeout(400)}],
- ['bless',async p=>{await p.evaluate(()=>{me.r='hunter';me.bl={burn:2,ember:0};delete me.bl.ember;save.n.run=3;R.clear=1;R.paid=1;me.vr={1:0,2:0};me.picks=2;const L=Object.keys(BLESS).filter(k=>!BLESS[k].j||BLESS[k].j===me.r).sort((a,b)=>linkText(b,1).length-linkText(a,1).length);me.offer=['burn',L[0],L[1]];R.k='hunt';askBless(true)});await p.waitForTimeout(200)}],
+ ['bless',async p=>{await p.evaluate(()=>{R.d=2;goRoom('hunt');me.inv=1e9;me.hp=maxHp(me);me.r='hunter';me.bl={burn:2,ember:0};delete me.bl.ember;save.n.run=3;R.clear=1;R.paid=1;me.vr={1:0,2:0};me.picks=2;const L=Object.keys(BLESS).filter(k=>!BLESS[k].j||BLESS[k].j===me.r).sort((a,b)=>linkText(b,1).length-linkText(a,1).length);me.offer=['burn',L[0],L[1]];R.k='hunt';askBless(true)});await p.waitForTimeout(200)}],
  ['forms',async p=>p.evaluate(()=>showForms(1)),async p=>p.evaluate(()=>{$('bless').hidden=true;me.picks=0;me.offer=null})],
  ['deals',async p=>p.evaluate(()=>{R.k='trade';me.deals=['sack','brew','chat'];showDeals()}),async p=>p.evaluate(()=>{me.deals=null;$('bless').hidden=true;R.k='hunt'})],
  ['down',async p=>{await p.evaluate(()=>{me.inv=0;me.down=12;me.hp=0});await p.waitForTimeout(300)}],
@@ -58,7 +58,7 @@ const audit=ins=>{
  return bad};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});let total=0;
 const Q=PHONES.filter(q=>q[0].includes(only)),work=async()=>{for(let q;q=Q.shift();){const[n,w,h,ins]=q;
- const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:2}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',n,e.message));
+ const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:2}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',n,e.stack.split('\n').slice(0,3).join(' ')));
  await p.addInitScript(()=>{window.PEER_OPTS={};window.__solo=1});
  await p.route(/^https:/,async r=>{const u=r.request().url(),d=/fonts\.g/.test(u)&&font(u,r.request().headers()['user-agent']);d?r.fulfill({contentType:/css2/.test(u)?'text/css':'font/woff2',headers:{'access-control-allow-origin':'*'},body:d}):r.abort()});
  const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:ins[0],right:ins[1],bottom:ins[2],left:ins[3]}}).catch(e=>console.log(e.message));

@@ -15,10 +15,10 @@ function walkGoal(dt,t){
 /* ----- 적의 둥지: 부수기 전에는 적이 계속 나와요. 나눠서 부수면 빨라요 ----- */
 const nests=()=>alive().filter(q=>q.k==='nest'),nestSpots=()=>(R.n>=4?[.24,.42,.6,.78]:[.3,.53,.76]).map(k=>Math.round(W*k));
 function fillNests(){let id=1;const r=rngOf(R.seed+R.d*71),L=POOL[zoneOf(R.d)];for(const x of nestSpots()){addMob(id++,'nest',x);for(const s of[-1,1])addMob(id++,dice(r,L),x+s*(95+r()*50))}R.nests=nestSpots().length}
-function nestThink(q,t){ // 길잡이만. 남은 둥지가 적을수록 서둘러요
+function nestThink(q,t){ // 길잡이만. 남은 둥지가 적을수록 서두르고, 낳을 때마다 제 힘이 8%씩 빠져요
   q.vx=0;if(!q.awake){if(fighters().some(e=>!e.down&&Math.abs(e.x-q.x)<620)||mobHp(q)<q.max){q.awake=true;q.next=t+1.4}else return}
   if(t<q.next)return;const n=alive().length-nests().length;q.next=t+Math.max(3.4,6.4-R.d*.14-more()*.45)*(nests().length<2?.75:1);
-  if(n<5+more()*1.7){const L=POOL[zoneOf(R.d)].filter(z=>z[0]!=='bloom');q.an++;spawn(dice(Math.random,L),q.x+(Math.random()<.5?-1:1)*(50+Math.random()*30)).vy=-420;me.acted=1}}
+  if(n<5+more()*1.7){const L=POOL[zoneOf(R.d)].filter(z=>z[0]!=='bloom');q.an++;q.mine+=Math.round(q.max*.08);spawn(dice(Math.random,L),q.x+(Math.random()<.5?-1:1)*(50+Math.random()*30)).vy=-420;me.acted=1}}
 
 /* 모두의 화면에서: 불씨가 부드럽게 따라오고, 곁의 아군을 조금씩 낫게 해요 */
 function wayTick(dt){if(R.k!=='walk')return;if(!leads()&&R.wxT!==undefined)R.wx+=(R.wxT+(R.go?WALK.sp*.08:0)-R.wx)*Math.min(1,dt*6);
