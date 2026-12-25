@@ -86,9 +86,14 @@
 #hud #cards.melt .pot .no{background:none;box-shadow:none}#hud #cards.melt .pot button::before{display:none}
 body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-template-columns:repeat(2,minmax(0,262px));justify-content:center}
 /* 내기: 축복 카드 아래 한 줄, 도는 동전 */
-#hud #cards button.bet{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr);align-items:center;justify-items:start;text-align:left;gap:2px 14px;min-height:0;padding:9px 18px 9px 34px}
+#hud #cards button.bet{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr);align-items:center;justify-items:start;text-align:left;gap:2px 14px;align-content:center;min-height:0;padding:9px 18px 9px 34px}
 #hud #cards .bet svg{width:28px;height:28px;margin:0;grid-row:auto}#cards .bet b{white-space:nowrap;color:var(--h)}#hud #cards .bet span{grid-column:auto;margin:0}#cards .bet u{text-decoration:none;color:var(--h)}
 #cards .toss{grid-column:1/-1;justify-self:center;display:grid;place-items:center;width:112px;height:112px;margin:18px 0;border-radius:50%;--h:#ffd24a;background:radial-gradient(circle at 36% 30%,#6a4a18,#1c1208 72%);box-shadow:inset 0 0 0 2px var(--h),0 0 44px #ffd24a55;animation:toss .34s linear infinite}
 #cards .toss svg{width:56px;height:56px;margin:0}#cards .toss.won{animation:none;box-shadow:inset 0 0 0 3px var(--h),0 0 80px #ffd24aa0}#cards .toss.lost{--h:#8a8fa0;animation:none;background:#12141c;box-shadow:inset 0 0 0 2px #8a8fa0}
 @keyframes toss{50%{transform:scaleX(.06)}}@media(prefers-reduced-motion:reduce){#cards .toss{animation:none}}
 #cards:has(button:nth-child(2):last-child):not(:has(.bet)){grid-template-columns:1fr 1fr;width:min(560px,100%);margin-inline:auto}
+#qfx{position:absolute;left:0;bottom:calc(100% + 5px);display:flex;gap:5px;white-space:nowrap;pointer-events:none}#qfx:empty{display:none}
+#qfx span{display:flex;align-items:center;gap:5px;padding:3px 8px;background:#07090dd9;border:1px solid #c9a96a77;color:#ffe2a0;font-size:12.5px;line-height:1.25}#qfx span::before{content:"";width:7px;height:7px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#qfx .down{color:#ff9a86;border-color:#c8584a88}#qfx .down::before{transform:rotate(180deg)}
+.flat #qfx span{font-size:11.5px;padding:2px 6px}
+#hud #redrawB{display:block;margin:14px auto 0;min-height:40px;padding:8px 20px;border:1px solid #c9a96a88;background:#241c0ee6;color:#f3dca6}#hud #redrawB[hidden]{display:none}.flat #hud #redrawB{margin:8px auto 0;min-height:36px;padding:5px 16px;pointer-events:auto}
