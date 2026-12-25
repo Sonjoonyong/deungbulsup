@@ -7,6 +7,10 @@ const L=[];const add=(n,f,a)=>L.push([n,f,a]);
 for(const at of[.2,.42,.5,.72])add(`moon-${at*100}`,({at})=>{__room(6,'hunt');mobs.length=0;__put(W*at);__run(1)},{at});
 for(const d of[1,5,9])for(const at of[.32,.62])add(`zone${(d+3)/4}-${at*100}`,({d,at})=>{__room(d,'hunt');mobs.length=0;__put(W*at);__run(1)},{d,at});
 add('camp',()=>{S.others.clear();mobs.length=0;enterRoom([R.ep+1,0,0,'camp',1,0,0],true);__put(1700);__run(1)});
+/* 오늘의 숲: 야영지의 문(날마다 다른 기운), 방에서 보이는 밤의 기운 */
+for(const i of[0,1,2,3])add(`day-door-${i}`,({i})=>{window.__D??=Date.now;Date.now=()=>__D.call(Date)+i*864e5;S.others.clear();tale&&stopTale();mobs.length=0;enterRoom([R.ep+1,0,0,'camp',1,0,0],true);__put(i%2?DAYX:DAYX-190);__run(1)},{i});
+for(const d of[1,5,9])for(const k of['moon','wind','dewy','gold','rush','seed','storm'])add(`omen-${k}-${d}`,({d,k})=>{__room(d,'hunt');mobs.length=0;R.seed=[...Array(500).keys()].find(s=>s>0&&omenOf(s).k===k);__put(W*.4);__run(1)},{d,k});
+add('omen-day-crowd',()=>{__room(3,'wave');mobs.length=0;R.seed=[...Array(3000).keys()].map(i=>DAY0+i+1).find(s=>['rush','gold'].every(k=>omensOf(s).some(o=>o.k===k)));__put(W*.4);['moss','thorn','wisp','moss','thorn','wisp'].forEach((k,i)=>{const q=__mob(k,W*.4-230+i*100+(i>2?60:0));mobDo(q,MOBS[k].acts[0],me.x,me.y,1)});__run(.6)});
 /* 적: 지역마다 셋씩, 가만히 / 예고 / 공격 */
 for(const[z,ks]of[[1,['moss','thorn','wisp']],[2,['shroom','bat','bloom']],[3,['wolf','guardian','ember']]])for(const[n,s]of[['idle',0],['warn',.3],['act',.75]])
   add(`mob${z}-${n}`,({z,ks,s})=>{__room(z*4-3,'hunt');mobs.length=0;__put(1000);ks.forEach((k,i)=>{const q=__mob(k,1120+i*130);if(k==='bat')q.y+=90});__run(.3);if(s){for(const q of mobs)mobDo(q,MOBS[q.k].acts[0],me.x,me.y,1);__run(s)}},{z,ks,s});
