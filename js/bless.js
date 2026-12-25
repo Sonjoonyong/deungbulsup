@@ -56,7 +56,7 @@ const BLESS={
   cRing:{j:'bard',n:'부서지는 화음',m:2,d:l=>`위로의 노래가 주변 적에게 ${24*l}의 피해를 줘요.`}};
 for(const k in BLESS)if(BLESS[k].j){BLESS[k].g=JOBS[BLESS[k].j].n;const s=JOBS[BLESS[k].j];BLESS[k].i={gWall:s.s[0].i,gBash:s.a.i,gRoar:s.s[1].i,sAfter:s.s[0].i,sBoil:s.s[1].i,sRage:s.a.i,hTwin:s.a.i,hPierce:s.s[1].i,hRhythm:s.s[0].i,aChain:s.s[0].i,aMoon:s.s[1].i,aDrain:s.a.i,bBloom:s.s[0].i,bSeed:s.a.i,bCare:s.s[1].i,cEcho:s.a.i,cBeat:s.s[1].i,cRing:s.s[0].i}[k]}
 const hueOf=q=>q.j?'#ffd569':HUES[q.g];
-const HUES={공격:'#d0acff',불꽃:'#ff9477',덩굴:'#b9f29a',생명:'#ffb7c5',바람:'#7fdcff',전설:'#ffe98a',짝:'#ffc270'};
+const HUES={공격:'#d0acff',불꽃:'#ffc46b',덩굴:'#b9f29a',생명:'#d9c2ff',바람:'#7fdcff',전설:'#ffe98a',짝:'#ffc270'};
 me.bl={};me.picks=0;me.offer=null;
 const bl=(e,k)=>(e===me||e===bot)&&(!BLESS[k]?.j||BLESS[k].j===e.r)&&me.bl[k]||0; // 연습 친구도 내 축복을 같이 써요
 /* 공명: 같은 갈래를 합쳐 3단계 모으면 켜져요 */
@@ -94,13 +94,13 @@ function askBless(force){
 /* 쉼터와 샘: 셋 중 하나를 골라요 */
 const HEAL=p=>{me.hp=Math.min(maxHp(me),me.hp+maxHp(me)*p);pop(me.x,me.y-158,'회복','#b9f29a',1)},owned=()=>Object.keys(me.bl).filter(k=>plain(k)&&me.bl[k]<capOf(k)&&!pwShut(k));
 const DEALS={
-  rest:{n:'푹 쉬기',c:'#ffb7c5',d:'체력을 모두 회복해요.',i:'M12 3v10M12 13c-1 4-5 3-7 7M12 13c1 4 5 3 7 7M12 13v8M9 6l3 3 3-3',go(){HEAL(deep(5)?.5:1)}},
+  rest:{n:'푹 쉬기',c:'#d9c2ff',d:'체력을 모두 회복해요.',i:'M12 3v10M12 13c-1 4-5 3-7 7M12 13c1 4 5 3 7 7M12 13v8M9 6l3 3 3-3',go(){HEAL(deep(5)?.5:1)}},
   gift:{n:'등불에 빌기',c:'#ffe2a0',d:'축복 하나를 골라요.',i:BLESS.wick.i,go(){me.picks++}},
   grow:{n:'축복 돌보기',c:'#b9f29a',d:'받은 축복 하나가 한 단계 자라요.',i:BLESS.thorn.i,ok:()=>owned().length,go(){const L=owned(),k=L[Math.random()*L.length|0];me.bl[k]++;me.mh=extraHp();soon(.1,()=>toast(`${BLESS[k].n}: ${me.bl[k]}단계가 됐어요`))}},
-  blood:{n:'생명을 바치기',c:'#ff9477',d:'이번 판 동안 최대 체력이 20 줄어요. 대신 축복을 두 개 골라요.',i:BLESS.ring.i,go(){me.cut=(me.cut||0)+20;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));me.picks+=2}},
+  blood:{n:'생명을 바치기',c:'#ffc46b',d:'이번 판 동안 최대 체력이 20 줄어요. 대신 축복을 두 개 골라요.',i:BLESS.ring.i,go(){me.cut=(me.cut||0)+20;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));me.picks+=2}},
   fury:{n:'검은 물 마시기',c:'#d0acff',d:'이번 판 동안 주는 피해가 25%, 받는 피해가 15% 증가해요.',i:BLESS.dew.i,go(){me.fury=(me.fury||0)+.25}},
   sack:{n:'축복 꾸러미',c:'#ffd569',d:'축복을 두 개 골라요. 이번 판에서 받을 빛조각이 50 줄어요.',i:BLESS.wick.i,go(){me.debt=(me.debt||0)+50;me.picks+=2}},
-  brew:{n:'뿌리 물약',c:'#ffb7c5',d:'이번 판 동안 최대 체력이 30 늘어요. 받을 빛조각이 25 줄어요.',i:BLESS.ring.i,go(){me.debt=(me.debt||0)+25;me.cut=(me.cut||0)-30;me.mh=extraHp();me.hp=Math.min(maxHp(me),me.hp+30)}},
+  brew:{n:'뿌리 물약',c:'#d9c2ff',d:'이번 판 동안 최대 체력이 30 늘어요. 받을 빛조각이 25 줄어요.',i:BLESS.ring.i,go(){me.debt=(me.debt||0)+25;me.cut=(me.cut||0)-30;me.mh=extraHp();me.hp=Math.min(maxHp(me),me.hp+30)}},
   chat:{n:'이야기 듣기',c:'#97fadf',d:'그냥 쉬어 가요. 체력을 25% 회복하고 빛조각을 10개 받아요.',i:BLESS.clear.i,go(){me.debt=(me.debt||0)-10;HEAL(.25)}},
   sip:{n:'맑은 물 마시기',c:'#7fdcff',d:'체력을 40% 회복해요.',i:BLESS.clear.i,go(){HEAL(.4)}}};
 const dealsFor=()=>(R.k==='rest'?['rest','gift','grow']:R.k==='trade'?['sack','brew','chat']:R.k==='dice'?['stake','coins','dare','watch']:['blood','fury','sip']).filter(k=>!DEALS[k].ok||DEALS[k].ok());

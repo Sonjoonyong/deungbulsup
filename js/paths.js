@@ -39,7 +39,7 @@ const PATHS={
   rock:{n:'산의 길',c:'#d9c9a0',near:'덩굴',far:'바람',say:'받아서 되갚기',i:'M2 20L9 7l4 6 3-4 6 11zM9 7l1 5 3 1M16 9l-1 4',
     0:['산의 길',()=>`맞거나 막은 피해가 힘으로 쌓여요. 액티브를 쓰면 힘이 터져 주변 적에게 최대 ${pwN(PW.rock.max*PW.rock.k)}의 피해를 줘요. 6초 동안 맞지 않으면 보호막 ${pwS(PW.rock.sh)}을 받아요.`],
     '1a':['버티는 산','힘이 가득 차 있는 동안 받는 피해가 25% 감소해요. 아껴 두고 버텨 보세요.'],
-    '1b':['무너지는 산','힘을 가득 채워서 터뜨리면 피해가 1.5배가 되고, 주변 적을 1초 기절시켜요.'],
+    '1b':['쏟아지는 산','힘을 가득 채워서 터뜨리면 피해가 1.5배가 되고, 주변 적을 1초 기절시켜요.'],
     '2a':['맞서기','적의 공격이 닿기 바로 전에 액티브를 쓰면 피해를 받지 않고 힘이 가득 차요. 4초에 한 번이에요.'],
     '2b':['나누는 산','힘을 터뜨리면 주변 아군이 그 절반만큼 피해를 막는 보호막을 받아요.'],
     z:['꺼지지 않는 산','쓰러질 피해를 받을 때 힘이 40을 넘으면, 힘을 모두 터뜨리고 버텨요. 30초에 한 번이에요.']},
@@ -149,7 +149,7 @@ function strikeBolt(m){const Q=PW.bolt,t=now();me.volt=0;me.voltN=(me.voltN|0)+1
   n=pwN(n);let a=m,x=me.x,y=me.y-40;const hit=new Set,line=z=>{fx.push({k:'bolt',x,y,X:z.x,Y:z.y-z.h/2,d:.3,t0:t});x=z.x;y=z.y-z.h/2;harm(z,n,PWC[2]);hit.add(z)};
   for(let i=0;i<Q.hops;i++){if(a)line(a);else if(pw('bolt1a'))harm(m,n,PWC[2]);const p=[...hit].at(-1);a=alive().filter(z=>!hit.has(z)&&Math.hypot(z.x-p.x,z.y-p.y)<Q.far).sort((u,v)=>Math.abs(u.x-p.x)-Math.abs(v.x-p.x))[0]}
   sfx('link4',.4);tellPath('pop',Math.round(m.x),Math.round(m.y-m.h/2),70,2);
-  if(pw('boltz')&&me.voltN%4===0){const X=m.x;soon(.25,()=>{fx.push({k:'pillar',x:X,d:.5,t0:now()});pwShout('pop',X,ground(X)-40,200,2);pwShout('stun',X,190,8);for(const z of alive())if(Math.abs(z.x-X)<190+z.w)harm(z,pwN(Q.fourth),PWC[2]);sfx('boom',.5)})}}
+  if(pw('boltz')&&me.voltN%4===0){const X=m.x;soon(.25,()=>{fx.push({own:1,k:'pillar',x:X,d:.5,t0:now()});pwShout('pop',X,ground(X)-40,200,2);pwShout('stun',X,190,8);for(const z of alive())if(Math.abs(z.x-X)<190+z.w)harm(z,pwN(Q.fourth),PWC[2]);sfx('boom',.5)})}}
 /* perform: 누가 액티브나 궁극기를 쓸 때, 모두의 화면에서 */
 function pwUse(e,id,own){if(camp()||R.clear||!me.in||!id||id===3)return;const mine=e===me,t=now();
   if(id===4){if(!mine)return;if(pw('icez')){me.winter=t+PW.ice.winter;pwShout('icy',me.x)}
