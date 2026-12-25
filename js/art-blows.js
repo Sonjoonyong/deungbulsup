@@ -1,5 +1,5 @@
 /* ===== 기본 공격의 손맛: 휘두른 자국, 쏘는 순간, 맞은 자리. 누가 언제 때렸는지 읽기만 해요 ===== */
-const BLOW={guard:'#8fe9dc',stone:'#ffc266',hunter:'#a9ecff',shade:'#c79bff',herb:'#a6f08e',bard:'#ffb27a'};
+const BLOW={guard:'#8fe9dc',stone:'#ffc266',hunter:'#a9ecff',shade:'#c79bff',herb:'#a6f08e',bard:'#ffdc8a'};
 /* 초승달 자국: 색마다 한 번만 그려요. 반지름 100, 오른쪽을 봐요 */
 const sweepArt={};
 const sweepOf=c=>sweepArt[c]??=fxArt(250,250,125,125,q=>{
@@ -34,7 +34,7 @@ function drawBlows(t){
     const s={hunter:.13,herb:.14,bard:.08}[e.r],p=(d-s)/.24;if(!s||p<0||p>=1)continue;const u=1-(1-p)**2.4;g.save();g.translate(e.x+f*30,e.y-38);g.scale(f,1);g.globalAlpha=1-p;
     if(e.r==='hunter'){g.strokeStyle='#dff8ff';for(const[X,h,w]of[[10,30,4],[30,19,2.6]]){g.lineWidth=w*(1-p)+.6;g.beginPath();g.ellipse(X+u*34,0,5+h*.2*u,h*(.45+.7*u),0,0,TAU);g.stroke()}for(let i=-1;i<2;i++)g.drawImage(streak('#a9ecff'),u*24,i*13-4,58*(1-p*.5),8);glint(g,6,0,26*(1-p))}
     else if(e.r==='herb'){shine(g,'#a6f08e',2,-24,46,.8*(1-p));for(let i=0;i<6;i++){const a=i*1.05+u*3.2,r=9+u*34;g.save();g.translate(4+Math.cos(a)*r+u*16,-24+Math.sin(a)*r*.8);g.rotate(a+1.2);ink(g,'M-9 0Q0 -8 10 0Q0 8 -9 0Z',i%2?'#7fd98a':'#cdf7a8','#1d5a44',1.4);g.restore()}}
-    else{for(let i=0;i<3;i++){const v=clamp(u*1.25-i*.16,0,1);g.strokeStyle=['#ffb27a','#ffe0b8','#ff8f7a'][i];g.globalAlpha=(1-p)*(v>0);g.lineWidth=6-i*1.4;g.beginPath();g.arc(-12,4,14+v*54,-.85,.85);g.stroke()}glint(g,-6,4,24*(1-p))}
+    else{for(let i=0;i<3;i++){const v=clamp(u*1.25-i*.16,0,1);g.strokeStyle=['#ffdc8a','#fff0c4','#ffc46b'][i];g.globalAlpha=(1-p)*(v>0);g.lineWidth=6-i*1.4;g.beginPath();g.arc(-12,4,14+v*54,-.85,.85);g.stroke()}glint(g,-6,4,24*(1-p))}
     g.restore()}
   g.restore()}
 /* 달그림자의 돌진: 지나온 길에 두건 쓴 그림자가 남고 달빛 칼금이 그어져요 */
