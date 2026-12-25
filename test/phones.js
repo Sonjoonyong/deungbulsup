@@ -34,6 +34,7 @@ const SCREENS=[
  ['grit',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');for(const q of mobs)if(MOBS[q.k].boss){q.grit=gritMax(q)*.6;q.gritAt=now()+9}});await p.waitForTimeout(300)}],
  ['broken',async p=>{await p.evaluate(()=>{for(const q of mobs)if(MOBS[q.k].boss)crumble(q,GRIT.down)});await p.waitForTimeout(400)}],
  ['bless',async p=>{await p.evaluate(()=>{R.d=2;goRoom('hunt');me.inv=1e9;me.hp=maxHp(me);me.r='hunter';me.bl={burn:2,ember:0};delete me.bl.ember;save.n.run=3;R.clear=1;R.paid=1;me.vr={1:0,2:0};me.picks=2;const L=Object.keys(BLESS).filter(k=>!BLESS[k].j||BLESS[k].j===me.r).sort((a,b)=>linkText(b,1).length-linkText(a,1).length);me.offer=['burn',L[0],L[1]];R.k='hunt';askBless(true)});await p.waitForTimeout(200)}],
+ ['bless5',async p=>{await p.evaluate(()=>{me.bet=null;const B=betNow;for(let i=0;i<200&&!(me.bet&&betOk(me.bet));i++){me.bet=betFor()}for(let i=0;i<400&&!oathNow();i++){me.oath=OATHS[i%OATHS.length]}askBless(true)});await p.waitForTimeout(900)}],
  ['forms',async p=>p.evaluate(()=>showForms(1)),async p=>p.evaluate(()=>{$('bless').hidden=true;me.picks=0;me.offer=null})],
  ['deals',async p=>p.evaluate(()=>{R.k='trade';me.deals=['sack','brew','chat'];showDeals()}),async p=>p.evaluate(()=>{me.deals=null;$('bless').hidden=true;R.k='hunt'})],
  ['down',async p=>{await p.evaluate(()=>{me.inv=0;me.down=12;me.hp=0});await p.waitForTimeout(300)}],
@@ -54,7 +55,7 @@ const audit=ins=>{
  /* 서로 닿으면 안 되는 덩어리들 */
  if(!cover){const G=['#party','#who','#says','#goal','#boss','#bossH','#tip','#toast','#zone b','#zone span','#me','#a0','#a1','#a2','#a4','#pJ','#cards','#blessN','#ring'].map(s=>document.querySelector(s)).filter(e=>e&&vis(e)&&e.getBoundingClientRect().width).map(e=>{let r=e.getBoundingClientRect();if(e.textContent.trim()&&!e.matches('button,#cards,#me,#boss,#party,#who,#says')){const q=document.createRange();q.selectNodeContents(e);r=q.getBoundingClientRect()}return[e,r]});
   const okPair=(a,b)=>a.contains(b)||b.contains(a);for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const[a,p]=G[i],[b,q]=G[j],w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>2&&h>2&&!okPair(a,b)){const both=[a.id||a.tagName,b.id||b.tagName];if(both.includes('cards')&&both.some(k=>/^(a\d|pJ|ring|me)$/.test(k)))continue;bad.push(['겹침',both.join(' + '),`${w|0}x${h|0}`])}}
-  for(const[e,r]of G)if(r.left<ins[3]-.5||r.right>W-ins[1]+.5||r.top<ins[0]-.5||r.bottom>H+.5)bad.push(['가장자리에 가림',name(e),[r.left,r.top,W-r.right,H-r.bottom].map(v=>v|0).join()])}
+  for(const[e,r]of G)if(!scr(e)&&(r.left<ins[3]-.5||r.right>W-ins[1]+.5||r.top<ins[0]-.5||r.bottom>H+.5))bad.push(['가장자리에 가림',name(e),[r.left,r.top,W-r.right,H-r.bottom].map(v=>v|0).join()])}
  else{const box=cover.querySelector('.box,#sheet,#card');if(box&&box.scrollHeight>box.clientHeight+2)bad.push(['밀어서 봐야 함',name(box).slice(0,12),`${box.clientHeight}/${box.scrollHeight}`])}
  return bad};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});let total=0;

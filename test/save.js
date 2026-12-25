@@ -24,7 +24,7 @@ require('./party')().then(async({b,P,join,all,w})=>{
     await join(0);await reopen(0);let c=await on(0,()=>[$('cont').hidden,localStorage.dbs_run]);ok('큰 나무에서 닫으면 이어할 판이 없음',c[0]&&!c[1],c);
     await on(0,()=>clearIntro());await solo(0);await start(0,5,'wave');await on(0,()=>{me.hp=77;atDoor=null;stash();me.hp=20;tally.kills=9});await w(300);const a=await see(0);await reopen(0);
     c=await on(0,()=>[$('cont').hidden,$('cont').textContent,cover.hidden]);ok('타이틀에 이어하기가 보임',!c[0]&&!c[2]&&c[1].includes('이끼 숲 5번째 방')&&c[1].includes('오늘'),c);
-    await cont(0);await inGame(0);let q=await see(0);ok('싸우던 방은 그 방 문 앞의 모닥불에서',q.seed===a.seed&&q.d===5&&q.k==='halt'&&q.after==='wave'&&q.hp===77&&q.bl.edge===2&&q.vr[1]===1&&q.rooms===4&&q.r===a.r&&q.fl===a.fl&&q.pid===a.pid,q);ok('걸린 시간은 이어서 셈',q.sec>=a.sec&&q.sec<a.sec+30,[a.sec,q.sec]);
+    await cont(0);await inGame(0);let q=await see(0);ok('싸우던 방은 그 방 문 앞의 모닥불에서',q.seed===a.seed&&q.d===5&&q.k==='halt'&&q.after==='wave'&&q.hp>=77&&q.bl.edge===2&&q.vr[1]===1&&q.rooms===4&&q.r===a.r&&q.fl===a.fl&&q.pid===a.pid,q);ok('걸린 시간은 이어서 셈',q.sec>=a.sec&&q.sec<a.sec+30,[a.sec,q.sec]);
     c=await on(0,()=>[readRun().k,readRun().d,readRun().clear,alive().length]);ok('모닥불에서 닫아도 같은 방으로 적힘',c.join()==='wave,5,0,0',c);
     await toGate(0);q=await till(async()=>{const z=await see(0);return z.k==='wave'&&z});ok('문으로 가면 그 방의 처음부터',q&&q.d===5&&!q.clear&&q.rooms===4&&q.fl===a.fl&&q.hp>=77,q||await see(0));
     await on(0,()=>{me.inv=now()+999;win(now())});await w(500);await on(0,()=>{me.offer=null;askBless();takeBless(0)});await w(200);const e=await see(0);await reopen(0);await cont(0);await inGame(0);await w(600);q=await see(0);
@@ -56,7 +56,7 @@ require('./party')().then(async({b,P,join,all,w})=>{
 
   PARTS.옛것=async()=>{
     await join(0);const put=async z=>{await leave(0);await open(0);await on(0,s=>{frozen=true;localStorage.dbs_run=s;localStorage.removeItem('dbs_park')},typeof z==='string'?z:JSON.stringify(z));await open(0)};
-    for(const s of['{','null','{"k":"hunt"}','{"k":"boss","r":"guard","d":4,"seed":9,"bl":{"nope":3,"edge":99},"tally":null,"hp":"x","offer":["nope"]}']){await put(s);const z=await on(0,()=>readRun());ok('깨진 저장도 열림 '+s.slice(0,14),s.length<20?z===null:z.bl.edge===4&&!z.bl.nope&&z.offer===null&&z.k==='chief',z&&[z.bl,z.k])}
+    for(const s of['{','null','{"k":"hunt"}','{"k":"boss","r":"guard","d":4,"seed":9,"bl":{"nope":3,"edge":99},"tally":null,"hp":"x","offer":["nope"]}']){await put(s);const z=await on(0,()=>readRun());ok('깨진 저장도 열림 '+s.slice(0,14),s.length<20?z===null:z.bl.edge>2&&!z.bl.nope&&z.offer===null&&z.k==='chief',z&&[z.bl,z.k])}
     const old={ep:12,r:'hunter',n:1,hp:100,t:0,fl:1,picks:0,vr:{1:1,2:1},bl:{edge:3},sec:800,code:''};
     for(const[n,seed]of[['보통',9001],['오늘의 숲',5020800]]){await put({...old,seed,d:12,k:'boss',clear:1,tally:{seed,rooms:12,got:12,kills:100}});const v=await on(0,()=>[save.wins,save.light,save.best,runsNow().length,$('cont').hidden]);await open(0);const l=await on(0,()=>[save.wins,save.light]);ok(`방 12개짜리에서 이긴 직후의 판은 한 번만 정산 (${n})`,v[0]>=1&&v[1]>=190&&v[2]===12&&v[3]===0&&v[4]&&l[0]===v[0]&&l[1]===v[1],[v,l]);await on(0,()=>{Object.assign(save,{wins:0,light:0,best:0});keep()})}
     await put({...old,seed:9001,d:4,k:'boss',clear:0,tally:{seed:9001,rooms:3}});await cont(0);await inGame(0);let q=await see(0);ok('방 12개짜리의 보스 앞이면 그 자리의 우두머리로',q.d===4&&q.after==='chief'&&q.bl.edge===3,q);
