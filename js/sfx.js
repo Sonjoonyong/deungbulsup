@@ -61,7 +61,10 @@ function bakeFoes(){if(bakeFoes.at===R.ep)return;bakeFoes.at=R.ep;const m=mix1()
   foeOnly??=new Set([...Object.keys(SFX).filter(k=>/^[aw]_/.test(k)),...Object.keys(ACT).map(hitSfx),...Object.values(ROOM_ONLY).flat()].filter(k=>SFX[k]));
   const A=[...mobs.flatMap(q=>[...MOBS[q.k].acts,q.extra,q.extra2,...(finale(q)?LASTB[q.k].sig:[]),...(MOBS[q.k].boss?['call',...KIN[q.k]||[]]:[])]),...foeActs(zoneOf(d)),...stepOf(d)>=PER-1&&d<lastOf()?foeActs(zoneOf(d+1)):[]].filter(Boolean);
   const L=[...new Set([...A.flatMap(k=>['w_'+(FOE_SMALL[k]||k),hitSfx(k)]),...(ROOM_ONLY[R.k]||[]).filter(k=>R.k!=='boss'||!SWAP[mobs.find(q=>MOBS[q.k].boss)?.k]?.[k]),...ROOM_ONLY[R.ev]||[],...R.k!=='boss'?ROOM_ONLY.elite:[],...vents.length?ROOM_ONLY.vents:[],...starry()?ROOM_ONLY.stars:[]])].filter(k=>SFX[k]),out=k=>foeOnly.has(idOf(k))&&!L.includes(idOf(k));
-  for(const k of m.bufs.keys())if(out(k))m.bufs.delete(k);m.kiln.drop(k=>k.includes('/')&&out(k));m.kiln.want(L.flatMap(shapesOf),1)}
+  /* 보스를 이기고 나오면 그 보스의 예고와 등장, 퇴장도 비워요.
+     예고는 보스방과 우두머리방에서, 그리고 그 바로 앞 방에서 미리 구워요 */
+  const cues=['boss','chief'].includes(R.k)||[3,PER-1].includes(stepOf(R.d)),past=k=>R.k!=='boss'&&(!cues&&SFX[idOf(k)]?.cue||/^(enter|fall)_/.test(k)&&stepOf(R.d)!==PER-1);
+  for(const k of m.bufs.keys())if(out(k)||k.includes('/')&&past(k))m.bufs.delete(k);if(R.k!=='boss')bakeShow.at='';m.kiln.drop(k=>k.includes('/')&&out(k));m.kiln.want(L.flatMap(shapesOf),1);if(cues)m.kiln.want(Object.keys(SFX).filter(k=>SFX[k].cue).flatMap(shapesOf),1)}
 const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'gather':'move';
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
@@ -104,7 +107,7 @@ const ears={};
 function otherSounds(t){
   const s=ears,same=s.ep===R.ep&&!R.clear,go=R.k==='walk'&&!!R.go,cold=!me.down&&chilled(me);
   if(same&&R.k==='walk'&&go!==s.go)sound(go?'ember_go':'ember_stop',{x:R.wx});if(same&&cold&&!s.cold)sound('chill');
-  bakeJobs();bakeShow();bakeFoes();bossBeats(t);
+  bakeJobs();bakeFoes();bakeShow();bossBeats(t);
   for(const q of coals)if(!q.rang){q.rang=1;if(t-q.t<.6&&Math.abs(q.x-me.x)<600)sound('fuse',{x:q.x,off:Math.max(0,t-q.t)})}
   for(const q of mobs){const boss=MOBS[q.k].boss,x=q.x,near=Math.abs(x-me.x)<1000;
     if(boss){if(q.sayAt&&q.sayAt!==q.sayRang){q.sayRang=q.sayAt;if(near)sound('crack',{x})}
