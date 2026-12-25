@@ -38,7 +38,7 @@ function landTick(dt){
     for(const m of movers())if(Math.hypot(m.x-q.x,m.y-m.h/2-y)<CHIME.r+m.w){if(mineL().includes(e))harm(m,CHIME.n+rank()*9,'#bfe6ff');if(!MOBS[m.k].boss)stun(m,.9)}}
   for(const q of starry8)if(!q.at)for(const e of fighters())if(!e.down&&Math.abs(e.x-q.x)<42&&e.y>ground(q.x)-90){q.at=t;e.starT=t+STARUP;ring(q.x,ground(q.x)-40,110,'#ffe98a',.5,6);if(e===me){pop(e.x,e.y-176,'별빛 · 피해 25% 증가','#ffe98a',1);chime(5)}break}}
 /* 처음 들어온 지역의 땅을 한 줄로 알려 줘요 */
-const LAND_SAY={2:'포자 주머니를 밟으면 부풀다 터져요. 적을 끌어들여 봐요',4:'물웅덩이는 느려요. 물살이 밀려오면 발판 위로 올라가요',5:'가시밭은 뛰어넘어요',6:'수정에 구르며 스치면 울려서 적이 다치고 멈춰요',7:touch?'얼음은 미끄러워요. 눈바람에는 조이스틱을 아래로 밀어 버텨요':'얼음은 미끄러워요. 눈바람에는 ↓를 눌러 버텨요',8:'몸이 가벼워요. 별꽃에 닿으면 잠깐 세져요'};
+const LAND_SAY={2:'포자 주머니를 밟으면 잠시 뒤 폭발합니다. 적을 유인하세요',4:'물웅덩이에서는 느려집니다. 물살이 밀려오면 발판 위로 피하세요',5:'가시밭은 점프로 뛰어넘으세요',6:'구르며 수정을 스치면 수정이 울려 적이 피해를 입고 멈춥니다',7:touch?'얼음은 미끄럽습니다. 눈바람이 불면 조이스틱을 아래로 밀어 버티세요':'얼음은 미끄럽습니다. 눈바람이 불면 ↓를 눌러 버티세요',8:'몸이 가벼워집니다. 별꽃에 닿으면 잠시 강해집니다'};
 const landSay=()=>{const z=zoneNow();if(stepOf(R.d)===1&&LAND_SAY[z])soon(3.6,()=>toast(LAND_SAY[z]))};
 
 /* ----- 그림 ----- */

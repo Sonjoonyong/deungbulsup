@@ -13,4 +13,4 @@ function justDodge(e,n,q){
   me.rollOk=1;me.rollT=Math.min(me.rollT,t+.35);me.acted=1;tally.just=(tally.just|0)+1;if(!camp())gain('just');
   charge(me,ROLL.ult);for(const i of[1,2])if(me.cd[i]>t)me.cd[i]-=ROLL.cool;
   if(q&&!q.dead&&mobs.includes(q)){q.prey=Math.max(q.prey||0,t+ROLL.prey);if(MOBS[q.k].boss)wedge(q,ROLL.wedge)}
-  if(flameLv(2))lampSay(4,me.x);pop(me.x,me.y-176,'딱 맞게!','#97fadf',1);ring(me.x,me.y-36,110,'#97fadf',.4,6);sound('perfect');buzz(12);relJust();pwJust()}
+  if(flameLv(2))lampSay(4,me.x);pop(me.x,me.y-176,'저스트 회피!','#97fadf',1);ring(me.x,me.y-36,110,'#97fadf',.4,6);sound('perfect');buzz(12);relJust();pwJust()}

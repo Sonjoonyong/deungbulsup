@@ -7,7 +7,7 @@
 /* 체크포인트는 run.js의 CHECK(지역의 몇 번째 방인지)와 checkOf(d)를 읽어요. 그쪽 값을 바꾸면 지도도 저절로 바뀌어요. 뒤의 값은 그 둘이 없을 때만 써요 */
 const mapChecks=()=>typeof CHECK!=='undefined'?CHECK:[1,5,PER],mapBack=d=>typeof checkOf==='function'?checkOf(d):d-stepOf(d)+Math.max(1,...mapChecks().filter(c=>c<=stepOf(d)));
 /* 모두 쓰러지면 어떻게 되는지. 횟수를 세는 깊이에서는 몇 번 남았는지도 */
-const fallText=()=>{const n=relits(),few=typeof counted!=='function'||counted();return few&&n<1?'모두 쓰러지면 이번 판이 끝나요':`모두 쓰러지면 ${partOf(R.d)}-${stepOf(mapBack(R.d))}부터 다시 해요${few?` · ${n}번 남음`:''}`};
+const fallText=()=>{const n=relits(),few=typeof counted!=='function'||counted();return few&&n<1?'전멸하면 모험이 끝납니다':`전멸하면 ${partOf(R.d)}-${stepOf(mapBack(R.d))}부터 재시작${few?` · ${n}번 남음`:''}`};
 
 /* ----- 지역 그림: 게임의 하늘과 배경 층을 작게 그려서 안개처럼 번지는 조각으로 잘라 둬요. 한 번에 한 층씩만 그려서 멈칫하지 않아요 ----- */
 const VIEW={w:touch?320:430,h:touch?184:248,x:{1:640,2:300,3:560,4:960,5:330,6:420,7:300,8:620},g:{4:1.5,8:1.2}},VK=()=>VIEW.w/1060; // x=층에서 잘라 낼 왼쪽 끝, g=당겨 보는 배수
@@ -72,13 +72,13 @@ function paintAtlas(q,P){
   /* 위: 제목과 지금 있는 곳 */
   const X=P.px+(low?4:6);q.textAlign='left';q.fillStyle='#f3ead4';q.font=serif(low?20:30);const T=dayOf(R.seed)?'오늘의 숲 지도':'모험 지도';q.fillText(T,X,low?31:52);const tw=q.measureText(T).width;
   q.font=sans(low?14.5:18);q.fillStyle='#e2d2a8';q.fillText(P.w<600?`${part}-${stepOf(D)}`:roomName(D),X+tw+(low?16:24),low?30:51);const t2=q.measureText(P.w<600?`${part}-${stepOf(D)}`:roomName(D)).width;
-  q.fillStyle='#9aa8a6';q.fillText(`깬 방 ${done} / ${lastOf()}`,X+tw+t2+(low?30:44),low?30:51);
+  q.fillStyle='#9aa8a6';q.fillText(`클리어 ${done} / ${lastOf()}`,X+tw+t2+(low?30:44),low?30:51);
   const ly=low?41:68,g2=q.createLinearGradient(P.px,0,P.w-P.px,0);g2.addColorStop(0,'#c9a96a');g2.addColorStop(.6,'#c9a96a55');g2.addColorStop(1,'#c9a96a00');q.fillStyle=g2;q.fillRect(P.px,ly,P.w-P.px*2,1);
   /* 아래: 쓰러지면 어디로 가는지, 그림의 뜻 */
   const y=P.h-(low?14:30),fs=low?14:17;q.font=sans(fs);campMark(q,X+9,y-3,low?1:1.25,2);q.fillStyle='#ece4cf';const s=fallText(),next=S.find(p=>p.d>D&&C.includes(p.s));q.fillText(s,X+(low?24:32),y);
   if(next&&P.w>=700){const w=q.measureText(s).width;q.fillStyle='#9aa8a6';q.fillText(`다음 체크포인트까지 방 ${next.d-D}개`,X+w+(low?42:62),y)}
   if(P.w>=760){q.textAlign='right';let x=P.w-P.px-4;const lab=(t,f)=>{q.fillStyle='#9aa8a6';q.fillText(t,x,y);x-=q.measureText(t).width+(low?12:16);f(x);x-=low?22:30};const m=low?.9:1.2;
-    lab('보스',x=>roomMark(q,{x,y:y-2,s:PER},m*.86,0));lab('우두머리',x=>roomMark(q,{x,y:y-5,s:4},m*.9,0));lab('체크포인트',x=>campMark(q,x,y-3,m,1))}}
+    lab('보스',x=>roomMark(q,{x,y:y-2,s:PER},m*.86,0));lab('중간 보스',x=>roomMark(q,{x,y:y-5,s:4},m*.9,0));lab('체크포인트',x=>campMark(q,x,y-3,m,1))}}
 
 /* ----- 여닫기 ----- */
 const atlas=document.createElement('div'),atlasCv=document.createElement('canvas'),atlasX=document.createElement('button'),mapB=document.createElement('button'),trek=document.createElement('div'),trekCv=document.createElement('canvas');
@@ -89,7 +89,7 @@ const atlasSize=()=>[Math.round(vw*sc),Math.round(vh*sc)];
 function openAtlas(on=!atlasOn){
   if(on&&(!me.in||camp()||tale))return;if(on===atlasOn)return;atlasOn=on;atlas.hidden=!on;mapB.setAttribute('aria-expanded',on);
   if(!on){atlasPic=null;atlasKey='';atlasCv.width=atlasCv.height=1;return}
-  trek.classList.remove('on');$('says').hidden=true;$('menu').hidden=true;letGo();atlasAt=now();chime(3,.4);atlasCv.setAttribute('aria-label',`${roomName(R.d)}. 방 ${lastOf()}개 가운데 ${doneRooms()}개를 깼어요. ${fallText()}.`);drawAtlas()}
+  trek.classList.remove('on');$('says').hidden=true;$('menu').hidden=true;letGo();atlasAt=now();chime(3,.4);atlasCv.setAttribute('aria-label',`${roomName(R.d)}. 방 ${lastOf()}개 중 ${doneRooms()}개 클리어. ${fallText()}.`);drawAtlas()}
 /* 나와 친구들이 지금 방 위에 서 있어요 */
 function partyAt(q,x,y,s,t){const T=performance.now(),F=[...S.others.values()].filter(o=>o.r&&T-o.at<4000).slice(0,5);if(bot&&!F.length)F.push(bot);
   const one=(e,dx,k,a)=>{q.save();q.globalAlpha=a;q.translate(x+dx,y);q.scale(s*k,s*k);hero(q,{r:e.r,c:e.c,hat:e.hat,vx:0,vy:0,f:1,g:true,seed:e.seed||1,walk:0},t);q.restore()};
@@ -132,4 +132,4 @@ setInterval(()=>{if(atlasOn){if((me.hurtT||-99)>atlasAt||tale)openAtlas(false);e
 mapB.onclick=()=>{openAtlas();mapB.blur()};atlas.onclick=()=>openAtlas(false);
 addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyM'&&!e.repeat){e.preventDefault();openAtlas()}else if(e.code==='Escape'&&atlasOn){e.stopImmediatePropagation();openAtlas(false)}},true);
 /* 처음 한 번만 알려 줘요 */
-TIPS.push({k:'map',at:()=>!camp()&&!!R.clear&&R.d>1&&me.picks<=0,s:touch?"위쪽의 '지도'를 누르면 어디까지 왔는지 보여요":'M을 누르면 어디까지 왔는지 지도로 보여요',ok:()=>atlasOn,d:7});
+TIPS.push({k:'map',at:()=>!camp()&&!!R.clear&&R.d>1&&me.picks<=0,s:touch?"위쪽의 '지도'를 누르면 진행 상황을 볼 수 있습니다":'M 키를 누르면 모험 지도가 열립니다',ok:()=>atlasOn,d:7});

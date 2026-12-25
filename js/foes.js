@@ -4,7 +4,7 @@ function golemDo(kind,tx,ty){G.act={kind,tx,ty,t0:now()};const a=G.act;soon(.75,
   else{const T=.7,x=G.x,y=gy-128,g=1100;shots.push({k:'rock',foe:1,x,y,vx:(tx-x)/T,vy:(ty-34-y)/T-.5*g*T,g,r:18,life:2,seen:new Set()})}})}
 function golemTick(t){
   if(!camp())return;
-  if(!G.dead&&golemHp()<=0){G.dead=t;G.act=null;for(let i=0;i<6;i++)burst(G.x+(Math.random()-.5)*110,ground(G.x)-20-Math.random()*120,'#a9ecd9',10);toast('골렘을 쓰러뜨렸어요!');chime(5)}
+  if(!G.dead&&golemHp()<=0){G.dead=t;G.act=null;for(let i=0;i<6;i++)burst(G.x+(Math.random()-.5)*110,ground(G.x)-20-Math.random()*120,'#a9ecd9',10);toast('골렘 처치!');chime(5)}
   if(G.dead&&t>G.dead+RULE.golemBack)rise(G.life+1);
   if(G.dead||t<G.next||t<G.stun||!leads())return;
   const L=fighters().filter(e=>!e.down&&Math.abs(e.x-G.x)<520),z=(G.taunt&&G.taunt[1]>t&&L.find(e=>e.u===G.taunt[0]))||L.sort((a,b)=>Math.abs(a.x-G.x)-Math.abs(b.x-G.x))[0];

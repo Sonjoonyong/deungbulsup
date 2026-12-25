@@ -8,26 +8,26 @@ const REL={
   wick:{ult:10,cd:4},bell:{cd:10},fruit:{per:3,heal:8,ult:4,s:14},giant:{k:.65,r:170,size:1.32},
   alone:{r:320,dmg:1.3},cinder:{n:9,s:2.6,w:70},mirror:{n:55,r:190,sh:20,R:260},boots:{from:760,r:135},breath:{s:1.5,k:4},pet:{n:20,cd:1.8,bring:14,heal:12},blade:{n:26,cd:1},dusk:{dmg:1.3}};
 const RELIC={
-  thread:{n:'이어진 실',w:1,c:'#97fadf',d:'가장 가까운 아군과 빛의 실로 이어져요. 실에 닿은 적은 0.5초마다 12의 피해를 받아요. 적을 사이에 두고 서 보세요.',i:'M5 5a2 2 0 1 0 .1 0M19 15a2 2 0 1 0 .1 0M6.500 7.500c5 0 1 8 6 8 2 0 3 1 4.500 1.500M9 18l1 2M14 9l2-1'},
-  heart:{n:'대신 뛰는 심장',w:1,c:'#ffb7c5',d:'가까운 아군이 맞으면 피해의 35%를 내가 나눠 받아요. 나는 그 절반만 다치고, 받을 때마다 궁극기 게이지가 차요.',i:'M12 20C5 15 3 11 4 8c1-3 5-4 8 0 3-4 7-3 8 0 1 3-1 7-8 12M12 8v5l3 2'},
-  step:{n:'디딤돌 모자',w:1,c:'#ffd569',d:'아군의 머리를 밟고 높이 뛸 수 있어요. 뛴 뒤 3초 동안 내 피해가 35% 늘고, 밟힌 아군은 15짜리 보호막을 받아요.',i:'M3 18h18M6 18c0-5 2-8 6-8s6 3 6 8M12 7V2M9 4l3-2 3 2'},
-  hand:{n:'맞잡은 손',w:1,c:'#ffe2a0',d:'쓰러진 아군을 3배 빨리 일으켜요. 일으키면 둘 다 6초 동안 공격력이 30%, 이동 속도가 20% 늘어요.',i:'M3 9l5-3 4 3 4-3 5 3M3 9v6l5 1M21 9v6l-5 1M8 16l3 3c1 1 2 0 2-1l3-2M12 9l-3 4c1 1 3 1 4-1'},
-  wisp:{n:'도깨비불 심지',w:1,c:'#7fdcff',d:'쓰러져도 불씨가 되어 뛰어다녀요. 곁의 적을 0.5초마다 14씩 태우고, 태우는 동안 더 빨리 일어나요. 모두 쓰러지면 소용없어요.',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M4 6l1 2M20 5l-1 3M3 13h1'},
-  baton:{n:'이어달리기 끈',w:1,c:'#ffc270',d:'달리다가 아군을 스치면 둘 다 4초 동안 공격력이 30%, 이동 속도가 20% 늘어요. 9초에 한 번이에요.',i:'M4 17c5-1 4-9 9-9 4 0 4 5 1 5-4 0-2-8 6-9M4 17l-1 3M4 17l3 2M2 8h5M3 12h3'},
-  horn:{n:'외치는 나팔',w:1,c:'#ffb09a',d:'말하기가 주문이 돼요. 여기야!는 공격력, 고마워!는 회복, 살려 줘!는 보호막, 궁극기 쓴다!는 게이지를 주변 모두에게 줘요. 12초에 한 번이에요.',i:'M3 10v4l4 1 9 5V4L7 9zM7 15l1 5h3l-1-4M19 9a4 4 0 0 1 0 6'},
-  needle:{n:'엮는 바늘',w:1,c:'#d0acff',d:'내가 연계를 터뜨리면 그 적에게 내 자국이 바로 다시 남고, 다음 연계까지 기다리는 시간이 절반이 돼요. 연계를 주고받아 보세요.',i:'M20 4L9 15M20 4c1 2 0 4-2 4s-3-2-2-4 3-1 4 0M9 15c-3 3-6 1-5-1s4-1 4 2-3 5-5 4'},
-  wick:{n:'옮겨붙는 심지',w:1,c:'#ffd569',d:'내가 궁극기를 쓰면 같은 방의 모든 아군의 궁극기 게이지가 10 차요. 차례를 맞추면 합동 궁극기로 이어져요.',i:'M7 21v-7h3v7M14 21v-7h3v7M8.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M15.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M5 21h14M10.500 5c1-2 2-2 3 0'},
-  bell:{n:'답하는 종',w:1,c:'#c3dcd6',d:'다른 아군이 궁극기를 쓰면 내 액티브 쿨타임이 모두 끝나요. 10초에 한 번이에요. 언제 쓸지 서로 말해 주세요.',i:'M6 16c1-2 1-4 1-6a5 5 0 0 1 10 0c0 2 0 4 1 6zM10 19a2 2 0 0 0 4 0M12 5V3M3 7l2 1M21 7l-2 1'},
-  fruit:{n:'빛 열매 가지',w:1,c:'#b9f29a',d:'내가 싸운 적이 셋 쓰러질 때마다 열매가 떨어져요. 누구든 주우면 체력을 8 회복하고 궁극기 게이지가 4 차요. 14초 뒤에 시들어요.',i:'M4 5c6 0 10 2 13 6M12 7l1-4M15 14a3.500 3.500 0 1 0 .1 0M8 11a3 3 0 1 0 .1 0M8 11V7M15.500 14l-1-5'},
-  giant:{n:'거인의 씨앗',w:1,c:'#8fdf9b',d:'몸이 커져요. 내 등 바로 뒤에 숨은 아군은 받는 피해가 35% 감소해요. 앞을 보고 막아 주세요.',i:'M12 21V10M12 14c-5 0-7-3-7-8 5 0 7 3 7 8M12 11c0-5 2-8 7-8 0 5-2 8-7 8M7 21h10'},
-  alone:{n:'홀로 가는 등불',c:'#9fc2ff',d:'가까이에 아군이 없으면 내 피해가 30% 늘어요. 흩어져서 싸울 때 좋아요.',i:'M9 9h6v7H9zM10 9V7h4v2M12 7V4M10 16v2h4v-2M4 20h16M4 12h2M18 12h2'},
-  cinder:{n:'불길 발자국',c:'#ff9477',d:'구르면 지나간 자리에 2.6초 동안 불길이 남아 적에게 0.5초마다 9의 피해를 줘요. 두 줄까지 남아요.',i:'M3 20h18M6 17c-2-1-1-4 0-6 1 2 3 5 0 6M12 17c-3-1-2-6 0-9 2 3 4 8 0 9M18 17c-2-1-1-4 0-6 1 2 3 5 0 6'},
-  mirror:{n:'깨지는 거울',c:'#c9f4ff',d:'공격을 딱 맞게 구르면 거울이 깨져 주변 적에게 55의 피해를 줘요. 나와 곁의 아군은 20짜리 보호막을 받아요.',i:'M12 3a6 7 0 1 0 .1 0M12 17v5M9 22h6M12 5l-2 5 4 2-3 4M8 8l2 2'},
-  boots:{n:'떨어지는 별 신발',c:'#ffe98a',d:'높은 곳에서 떨어져 내려앉으면 주변 적이 다쳐요. 높을수록 아프고, 발판에서 뛰면 50쯤이에요.',i:'M7 3h5v9l7 3v3H7zM3 21h18M16 4l1 3M20 6l-1 3'},
-  breath:{n:'참은 숨',c:'#e6ddff',d:'1.5초 동안 아무 공격도 하지 않으면 다음 기본 공격의 피해가 4배가 돼요. 피하다가 한 방을 노려요.',i:'M5 9h9a2.500 2.500 0 1 0-2.500-2.500M4 13h14a3 3 0 1 1-3 3M7 17h4'},
-  pet:{n:'주머니 속 통통이',c:'#8fe6bd',d:'작은 통통이가 따라다니며 적을 들이받아 20의 피해를 줘요. 14초마다 다친 아군에게 약초를 물어다 줘서 12 회복시켜요.',i:'M4 18c-1-7 3-11 8-11s9 4 8 11c-4 2-12 2-16 0M9 13v1M15 13v1M12 7c0-2 1-4 3-4M10 16h4'},
-  blade:{n:'바람 칼집',c:'#7fdcff',d:'공중에서 기본 공격을 하면 빛 칼날이 앞으로 날아가 닿는 적마다 26의 피해를 줘요. 1초에 한 번이에요.',i:'M3 14C8 4 16 3 21 8c-5-2-10 0-13 7M3 14l5 1M5 19h6M14 17h5M12 21h4'},
-  dusk:{n:'그림자 단추',c:'#c7a6ff',d:'적의 등 뒤에서 때리면 피해가 30% 늘어요. 누군가 앞에서 봐 주면 더 쉬워요.',i:'M12 4a8 8 0 1 0 .1 0M9 9h.1M15 9h.1M9 15h.1M15 15h.1M12 4v16'}};
+  thread:{n:'이어진 실',w:1,c:'#97fadf',d:'가장 가까운 아군과 빛의 실로 이어집니다. 실에 닿은 적은 0.5초마다 12의 피해를 받습니다. 적을 사이에 두고 서 보세요.',i:'M5 5a2 2 0 1 0 .1 0M19 15a2 2 0 1 0 .1 0M6.500 7.500c5 0 1 8 6 8 2 0 3 1 4.500 1.500M9 18l1 2M14 9l2-1'},
+  heart:{n:'대신 뛰는 심장',w:1,c:'#ffb7c5',d:'가까운 아군이 받는 피해의 35%를 내가 대신 받습니다. 나는 그 절반만 피해를 입고, 대신 받을 때마다 궁극기 게이지가 찹니다.',i:'M12 20C5 15 3 11 4 8c1-3 5-4 8 0 3-4 7-3 8 0 1 3-1 7-8 12M12 8v5l3 2'},
+  step:{n:'디딤돌 모자',w:1,c:'#ffd569',d:'아군의 머리를 밟고 높이 뛸 수 있습니다. 뛴 뒤 3초 동안 내 피해가 35% 증가하고, 밟힌 아군은 15의 보호막을 얻습니다.',i:'M3 18h18M6 18c0-5 2-8 6-8s6 3 6 8M12 7V2M9 4l3-2 3 2'},
+  hand:{n:'맞잡은 손',w:1,c:'#ffe2a0',d:'쓰러진 아군을 3배 빨리 부활시킵니다. 부활시키면 둘 다 6초 동안 공격력이 30%, 이동 속도가 20% 증가합니다.',i:'M3 9l5-3 4 3 4-3 5 3M3 9v6l5 1M21 9v6l-5 1M8 16l3 3c1 1 2 0 2-1l3-2M12 9l-3 4c1 1 3 1 4-1'},
+  wisp:{n:'도깨비불 심지',w:1,c:'#7fdcff',d:'쓰러져도 불씨가 되어 뛰어다닙니다. 주변 적에게 0.5초마다 14의 피해를 주고, 피해를 주는 동안 부활이 빨라집니다. 전멸하면 효과가 없습니다.',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M4 6l1 2M20 5l-1 3M3 13h1'},
+  baton:{n:'이어달리기 끈',w:1,c:'#ffc270',d:'달리다가 아군을 스치면 둘 다 4초 동안 공격력이 30%, 이동 속도가 20% 증가합니다. 9초마다 발동합니다.',i:'M4 17c5-1 4-9 9-9 4 0 4 5 1 5-4 0-2-8 6-9M4 17l-1 3M4 17l3 2M2 8h5M3 12h3'},
+  horn:{n:'외치는 나팔',w:1,c:'#ffb09a',d:'말하기에 효과가 생깁니다. 여기야!는 공격력, 고마워!는 회복, 살려 줘!는 보호막, 궁극기 쓴다!는 게이지를 주변 모두에게 줍니다. 12초마다 발동합니다.',i:'M3 10v4l4 1 9 5V4L7 9zM7 15l1 5h3l-1-4M19 9a4 4 0 0 1 0 6'},
+  needle:{n:'엮는 바늘',w:1,c:'#d0acff',d:'내가 연계를 발동하면 그 적에게 내 표식이 바로 다시 남고, 다음 연계까지의 대기 시간이 절반이 됩니다. 연계를 주고받아 보세요.',i:'M20 4L9 15M20 4c1 2 0 4-2 4s-3-2-2-4 3-1 4 0M9 15c-3 3-6 1-5-1s4-1 4 2-3 5-5 4'},
+  wick:{n:'옮겨붙는 심지',w:1,c:'#ffd569',d:'내가 궁극기를 쓰면 같은 방의 모든 아군의 궁극기 게이지가 10 찹니다. 순서를 맞추면 합동 궁극기로 이어집니다.',i:'M7 21v-7h3v7M14 21v-7h3v7M8.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M15.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M5 21h14M10.500 5c1-2 2-2 3 0'},
+  bell:{n:'답하는 종',w:1,c:'#c3dcd6',d:'다른 아군이 궁극기를 쓰면 내 스킬 쿨타임이 모두 초기화됩니다. 10초마다 발동합니다. 궁극기를 쓸 때 서로 알려 주세요.',i:'M6 16c1-2 1-4 1-6a5 5 0 0 1 10 0c0 2 0 4 1 6zM10 19a2 2 0 0 0 4 0M12 5V3M3 7l2 1M21 7l-2 1'},
+  fruit:{n:'빛 열매 가지',w:1,c:'#b9f29a',d:'내가 싸운 적이 셋 쓰러질 때마다 열매가 떨어집니다. 누구든 주우면 체력을 8 회복하고 궁극기 게이지가 4 찹니다. 14초 뒤에 사라집니다.',i:'M4 5c6 0 10 2 13 6M12 7l1-4M15 14a3.500 3.500 0 1 0 .1 0M8 11a3 3 0 1 0 .1 0M8 11V7M15.500 14l-1-5'},
+  giant:{n:'거인의 씨앗',w:1,c:'#8fdf9b',d:'몸이 커집니다. 내 등 바로 뒤에 숨은 아군은 받는 피해가 35% 감소합니다. 앞에서 공격을 막아 주세요.',i:'M12 21V10M12 14c-5 0-7-3-7-8 5 0 7 3 7 8M12 11c0-5 2-8 7-8 0 5-2 8-7 8M7 21h10'},
+  alone:{n:'홀로 가는 등불',c:'#9fc2ff',d:'가까이에 아군이 없으면 내 피해가 30% 증가합니다. 흩어져서 싸울 때 유리합니다.',i:'M9 9h6v7H9zM10 9V7h4v2M12 7V4M10 16v2h4v-2M4 20h16M4 12h2M18 12h2'},
+  cinder:{n:'불길 발자국',c:'#ff9477',d:'구르면 지나간 자리에 2.6초 동안 불길이 남아 적에게 0.5초마다 9의 피해를 줍니다. 두 줄까지 남습니다.',i:'M3 20h18M6 17c-2-1-1-4 0-6 1 2 3 5 0 6M12 17c-3-1-2-6 0-9 2 3 4 8 0 9M18 17c-2-1-1-4 0-6 1 2 3 5 0 6'},
+  mirror:{n:'깨지는 거울',c:'#c9f4ff',d:'저스트 회피에 성공하면 거울이 깨져 주변 적에게 55의 피해를 줍니다. 나와 주변 아군은 20의 보호막을 얻습니다.',i:'M12 3a6 7 0 1 0 .1 0M12 17v5M9 22h6M12 5l-2 5 4 2-3 4M8 8l2 2'},
+  boots:{n:'떨어지는 별 신발',c:'#ffe98a',d:'높은 곳에서 떨어져 착지하면 주변 적에게 피해를 줍니다. 높을수록 피해가 커지며, 발판에서 뛰면 50 정도입니다.',i:'M7 3h5v9l7 3v3H7zM3 21h18M16 4l1 3M20 6l-1 3'},
+  breath:{n:'참은 숨',c:'#e6ddff',d:'1.5초 동안 공격하지 않으면 다음 기본 공격의 피해가 4배가 됩니다. 피하면서 결정적인 한 방을 노리세요.',i:'M5 9h9a2.500 2.500 0 1 0-2.500-2.500M4 13h14a3 3 0 1 1-3 3M7 17h4'},
+  pet:{n:'주머니 속 통통이',c:'#8fe6bd',d:'작은 통통이가 따라다니며 적을 들이받아 20의 피해를 줍니다. 14초마다 다친 아군에게 약초를 물어다 줘 12 회복시킵니다.',i:'M4 18c-1-7 3-11 8-11s9 4 8 11c-4 2-12 2-16 0M9 13v1M15 13v1M12 7c0-2 1-4 3-4M10 16h4'},
+  blade:{n:'바람 칼집',c:'#7fdcff',d:'공중에서 기본 공격을 하면 빛의 칼날이 앞으로 날아가 닿는 적마다 26의 피해를 줍니다. 1초마다 발동합니다.',i:'M3 14C8 4 16 3 21 8c-5-2-10 0-13 7M3 14l5 1M5 19h6M14 17h5M12 21h4'},
+  dusk:{n:'그림자 단추',c:'#c7a6ff',d:'적의 등 뒤에서 공격하면 피해가 30% 증가합니다. 누군가 앞에서 시선을 끌어 주면 더 쉽습니다.',i:'M12 4a8 8 0 1 0 .1 0M9 9h.1M15 9h.1M9 15h.1M15 15h.1M12 4v16'}};
 const REL_KEYS=Object.keys(RELIC);
 me.rel={};me.relOffer=null;S.rx=[];S.rxN=0;SLOW.push('rl','rx');
 const rel=(e,k)=>e.rel?.[k]?1:0; // 연습 친구는 유물이 없어요
@@ -38,11 +38,11 @@ function relicOffer(){const n=Object.keys(me.rel).length;if(me.relOffer?.n===n&&
   const r=rngOf(R.seed*31+n*7919+Object.keys(JOBS).indexOf(me.r)*104729+(me.c|0)*1299709),pool=REL_KEYS.filter(k=>!me.rel[k]),L=[],take=P=>{if(P.length)L.push(...pool.splice(pool.indexOf(P[r()*P.length|0]),1))};
   take(pool.filter(k=>RELIC[k].w));take(pool.filter(k=>!RELIC[k].w));take(pool);me.relOffer={n,s:R.seed,L};return L}
 function showRelics(){const L=relicOffer(),n=Object.keys(me.rel).length+1,pals=k=>allies().filter(e=>rel(e,k)).map(e=>e.name);
-  $('blessN').textContent=`${MOBS[bossOf(n*PER)].n}의 유물`;$('blessL').textContent='하나를 골라요. 이번 판이 끝날 때까지 이어져요';
+  $('blessN').textContent=`${MOBS[bossOf(n*PER)].n}의 유물`;$('blessL').textContent='하나를 선택하세요. 이번 모험이 끝날 때까지 유지됩니다';
   $('cards').replaceChildren(...L.map((k,i)=>{const q=RELIC[k],P=pals(k),b=document.createElement('button');b.type='button';b.style.setProperty('--h',q.c);b.className='relic';
-    b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.w?'함께 쓰는 유물':'혼자 쓰는 유물'}</i><span>${q.d}</span>${P.length?`<em></em>`:''}${touch?'':`<kbd>${i+1}</kbd>`}`;if(P.length)b.querySelector('em').textContent=`${P[0]}님${P.length>1?` 말고 ${P.length-1}명 더`:'도'} 가지고 있어요`;b.onclick=()=>takeBless(i);return b}));
+    b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.w?'협동 유물':'개인 유물'}</i><span>${q.d}</span>${P.length?`<em></em>`:''}${touch?'':`<kbd>${i+1}</kbd>`}`;if(P.length)b.querySelector('em').textContent=`${P[0]}님${P.length>1?` 외 ${P.length-1}명`:'도'} 보유 중`;b.onclick=()=>takeBless(i);return b}));
   $('bless').hidden=false}
-function takeRelic(i){const k=relicOffer()[i];if(!k)return;me.rel[k]=1;me.relOffer=null;me.acted=1;const q=RELIC[k];toast(`유물을 받았어요: ${q.n}`);
+function takeRelic(i){const k=relicOffer()[i];if(!k)return;me.rel[k]=1;me.relOffer=null;me.acted=1;const q=RELIC[k];toast(`유물 획득: ${q.n}`);
   [0,2,4].forEach((n,i)=>soon(i*.09,()=>chime(n,.9)));ring(me.x,me.y-36,220,q.c,.8,9);burst(me.x,me.y-40,q.c,26);askBless()}
 function clearRelics(){me.rel={};me.relOffer=null;S.rx=[];Object.assign(me,{stompT:0,breathT:0,restT:0,batonT:0,hornT:0,bellT:0,bladeT:0,bootT:0,wickT:0,fruitN:0});relLeft.cinder.length=relLeft.fruit.length=0;pets.clear()}
 /* 저장(base.js의 keepRun): 이름 목록 하나. 옛 저장처럼 없으면 relicDue가 밀린 만큼 다시 고르게 해 줘요 */
@@ -79,7 +79,7 @@ const relShout=(k,...a)=>{relAll[k](me,...a);tellRel(k,...a)};
 const relLeft={cinder:[],fruit:[]},pets=new Map(); // 땅에 남은 것, 통통이(주인 이름표마다 하나)
 function hearRelic(o,p){
   const was=o.rel,L=Array.isArray(p.rl)?p.rl.filter(i=>REL_KEYS[i]).slice(0,REL_KEYS.length):[];o.rel=Object.fromEntries(L.map(i=>[REL_KEYS[i],1]));
-  if(was&&o.heard&&me.in&&!camp()&&R.clear&&o.ep===R.ep){const k=Object.keys(o.rel).find(k=>!was[k]);if(k&&L.length===Object.keys(was).length+1)toast(`${o.name}님이 고른 유물: ${RELIC[k].n}`)}
+  if(was&&o.heard&&me.in&&!camp()&&R.clear&&o.ep===R.ep){const k=Object.keys(o.rel).find(k=>!was[k]);if(k&&L.length===Object.keys(was).length+1)toast(`${o.name}님의 유물: ${RELIC[k].n}`)}
   if(!Array.isArray(p.rx))return;let top=o.rxN??-1;
   for(const s of p.rx.slice(-8)){if(!Array.isArray(s)||!(s[0]>top))continue;top=num(s[0],0,1e9);const k=REL_KEYS[s[1]];if(!o.heard||!k||o.ep!==R.ep||camp()||!me.in)continue;
     const n=i=>num(s[i],0,W);
@@ -104,7 +104,7 @@ function relTake(e,n,drip){if(camp())return n;
   return n}
 /* perform: 누가 무엇을 쓸 때마다, 모두의 화면에서 */
 function relUse(e,id,own){if(camp())return;const t=now();
-  if(id===4&&e!==me&&me.rel.bell&&me.in&&!me.down&&t>(me.bellT||0)&&[1,2].some(i=>me.cd[i]>t)){me.bellT=t+REL.bell.cd;me.cd[1]=me.cd[2]=0;me.twice=0;pop(me.x,me.y-176,'종이 답했어요','#c3dcd6',1);chime(4);soon(.1,()=>chime(2))}
+  if(id===4&&e!==me&&me.rel.bell&&me.in&&!me.down&&t>(me.bellT||0)&&[1,2].some(i=>me.cd[i]>t)){me.bellT=t+REL.bell.cd;me.cd[1]=me.cd[2]=0;me.twice=0;pop(me.x,me.y-176,'종의 응답!','#c3dcd6',1);chime(4);soon(.1,()=>chime(2))}
   if(id===0&&rel(e,'blade')&&!e.g&&t>(e.bladeT||0)){e.bladeT=t+REL.blade.cd;after(e,.08,()=>shoot(e,e.f,{k:'windblade',vx:e.f*760,r:26,own,n:REL.blade.n,life:.62,pierce:1}))}
   if(e!==me)return;if(id===4&&me.rel.wick)relShout('wick');
   if(id===0&&me.rel.breath&&t-(me.restT||t)>REL.breath.s)me.breathT=t+1.2;
@@ -158,6 +158,6 @@ function petTick(t,dt){
 /* ----- 메뉴와 결과 화면 ----- */
 const relNames=e=>Object.keys(e.rel||{}).map(k=>RELIC[k].n);
 function relicSheet(){let e=$('relics');if(!e){e=document.createElement('dl');e.id='relics';const h=document.createElement('h3');h.textContent='유물';$('blessed').after(h,e)}
-  e.innerHTML=dl(Object.keys(me.rel).map(k=>[RELIC[k].w?'함께':'혼자',RELIC[k].n,RELIC[k].d]))||'<dd>보스를 이기면 하나씩 받아요.</dd>';
+  e.innerHTML=dl(Object.keys(me.rel).map(k=>[RELIC[k].w?'협동':'개인',RELIC[k].n,RELIC[k].d]))||'<dd>보스를 처치하면 하나씩 얻습니다.</dd>';
   for(const o of S.others.values())if(relNames(o).length){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=o.name;b.textContent=relNames(o).join(', ');e.append(a,b)}}
 function relicEnd(){const L=relNames(me);if(L.length)$('endB').textContent=`유물: ${L.join(', ')} · ${$('endB').textContent}`}

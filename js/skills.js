@@ -33,7 +33,7 @@ function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 
   if(n>0&&e===me){force(n);mixHurt(e,n)}
   if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
   if(e.hp<=0&&bl(e,'last')&&e.saved!==R.ep+1){e.saved=R.ep+1;e.hp=1;e.inv=now()+2;pop(e.x,e.y-176,'마지막 불씨','#ffd569',1);ring(e.x,e.y-34,120,'#ffd569',.6,7)}
-  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(e===me)toast('쓰러졌어요. 아군이 곁에 오면 빨리 일어나요')}
+  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(e===me)toast('쓰러졌습니다! 아군이 곁에 오면 부활이 빨라집니다')}
 }
 /* 함께 때리기: 1.5초 안에 다른 아군도 때린 적은 피해를 15% 더 받아요 */
 function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w).some(u=>u!==e.u&&t-w[u]<1.5);if(duo&&!(t-m.duoAt<6)){m.duoAt=t;if(e===me)pop(m.x,m.y-m.h-34,'함께 공격','#97fadf')}return duo}
@@ -58,7 +58,7 @@ const ULTS={
     if(o){e.y=gy;e.vy=0;e.g=true;e.on=null;swing(e,120,360,360,1,1)}stunAll(e.x,360,3);lure(e,e.x,360);if(Math.abs(me.x-e.x)<700)quake=.7})},
   hunter:(e,o,x,y,f,a)=>{const c=a||x+f*300;ring(c,ground(c)-6,170,'#ffe2a0',.6,6);for(let i=0;i<16;i++)after(e,.35+i*.13,()=>{const X=c+((i*7)%16-7.5)*13;shots.push({k:'star',x:X-90,y:ground(X)-620,vx:128,vy:900,g:0,r:16,life:1.4,f:1,e,own:o,n:19,seen:new Set(),big:1})})},
   shade:(e,o,x,y)=>{fx.push({k:'moon',x,y,d:1.4,t0:now()});if(o)e.inv=now()+1.4;for(let i=0;i<8;i++)after(e,.18+i*.13,()=>{const L=foes().filter(q=>Math.abs(q.x-x)<430);for(const q of L){fx.push({k:'cut',x:q.x,y:q.y-q.h*.5,a:i*2.3+.4,d:.3,t0:now()});if(o)wound(q,20,e,i%2,1);else q.d.hit=now()}if(!L.length)fx.push({k:'cut',x:x+Math.cos(i*2.4)*110,y:y-50+Math.sin(i*2.4)*40,a:i*2.3,d:.3,t0:now()})})},
-  herb:(e,o,x,y)=>{fx.push({k:'tree',x,y,d:2.2,t0:now()});ring(x,y-30,520,'#b9f29a',1,8);for(const q of mineL())if(Math.hypot(q.x-x,q.y-y)<700){if(q.down){q.down=0;q.hp=1;q.inv=now()+1.5;if(q===me){me.acted=1;toast(`${e===me?'나':e.name}의 세계수로 부활했어요`)}}heal(q,60);q.bloom=now()+8}},
+  herb:(e,o,x,y)=>{fx.push({k:'tree',x,y,d:2.2,t0:now()});ring(x,y-30,520,'#b9f29a',1,8);for(const q of mineL())if(Math.hypot(q.x-x,q.y-y)<700){if(q.down){q.down=0;q.hp=1;q.inv=now()+1.5;if(q===me){me.acted=1;toast(`${e===me?'나':e.name}의 세계수로 부활!`)}}heal(q,60);q.bloom=now()+8}},
   bard:(e,o,x,y)=>{for(let i=0;i<4;i++)after(e,i*.2,()=>ring(e.x,e.y-36,520,['#ffb09a','#ffe2a0','#b9f29a','#d0acff'][i],.8,6));for(const c of['#ffd569','#ffb09a'])fx.push({k:'notes',x,y,c,d:1.7,t0:now()});near(x,y,700,q=>{q.chorus=now()+10;pop(q.x,q.y-158,'쿨타임 단축','#ffd569')})}};
 const after=(e,s,fn)=>soon(s,()=>{if(!e.down)fn()}); // 그 사이 쓰러졌으면 취소
 const DO={

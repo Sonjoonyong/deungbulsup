@@ -7,8 +7,8 @@
 const QUIZZER={k:'modori',n:'헌책 장수 모도리',a:['책은 무겁고 답은 가볍지. 문제 둘만 풀고 가지 않겠나?','답이라고 생각하는 자리에 서면 돼. 여럿이 맞히면 선물이 있고, 여럿이 틀리면 책 먼지를 좀 마실 거야.','절반 넘게 내 곁에 모이면 시작하지.'],idle:'모르면 물어봐. 나 말고, 옆 사람한테.'};
 const QUIZ={ask:22,hurry:3.2,show:7.5,gather:4,near:330,n:2};
 /* 맞히면 받는 것과 틀리면 받는 벌. 문제마다 하나씩 정해져 있어요 */
-const PRIZE=[{d:'빛조각을 15개 받았어요',go(){coins(15)}},{d:'체력을 30% 회복했어요',go(){gainHp(maxHp(me)*.3)}},{d:'궁극기 게이지가 30 찼어요',go(){me.ult=Math.min(100,(me.ult||0)+30)}},{d:'피해 40을 막는 보호막을 받았어요',go(){me.sh=Math.max(me.shT>now()?me.sh:0,40);me.shT=now()+90}}];
-const FINE=[{d:'책 먼지를 마셔 체력이 8% 줄었어요',go(){lose(.08)}},{d:'김이 빠져 궁극기 게이지가 15 줄었어요',go(){me.ult=Math.max(0,(me.ult||0)-15)}},{d:'책값으로 빛조각 5를 냈어요',go(){coins(-5)}}];
+const PRIZE=[{d:'빛조각 +15',go(){coins(15)}},{d:'체력 30% 회복',go(){gainHp(maxHp(me)*.3)}},{d:'궁극기 게이지 +30',go(){me.ult=Math.min(100,(me.ult||0)+30)}},{d:'피해를 40까지 막는 보호막 획득',go(){me.sh=Math.max(me.shT>now()?me.sh:0,40);me.shT=now()+90}}];
+const FINE=[{d:'책 먼지를 마셔 체력 8% 감소',go(){lose(.08)}},{d:'김이 빠져 궁극기 게이지 -15',go(){me.ult=Math.max(0,(me.ult||0)-15)}},{d:'책값으로 빛조각 -5',go(){coins(-5)}}];
 let quiz={ep:-1,seq:0,ph:'',j:0,res:0,t0:0,h:0,at:[],of:0,say:0,only:0};
 /* 이 방의 j번째 문제: 씨앗 숫자로 섞은 차례에서 지역마다 둘씩 */
 const quizMemo={s:-1,L:[]},quizAt=(d,j)=>{if(quizMemo.s!==R.seed){const r=rngOf(R.seed*13+5),L=BANK.map((_,i)=>i);for(let i=L.length;--i>0;){const k=r()*(i+1)|0;[L[i],L[k]]=[L[k],L[i]]}Object.assign(quizMemo,{s:R.seed,L})}return BANK[quizMemo.L[((partOf(d)-1)*QUIZ.n+j)%BANK.length]]};
@@ -24,12 +24,12 @@ function quizTick(dt){
   for(const o of S.others.values())if(o.qz&&o.ep===R.ep){if(leader()===o.u)hearQuiz(o.qz);o.qz=null}
   const t=now(),P=crewP(),X=quizX(),near=P.filter(e=>Math.abs(e.x-X)<QUIZ.near),q=quiz,age=t-q.t0;q.of=P.length;
   if(!q.ph||q.ph==='wait'){const on=near.length*2>P.length&&(P.length>1||chat.id==='quiz'&&chat.i>=chat.L.length-1);q.near=near.length;q.h=on?q.h+dt:Math.max(0,q.h-dt*2);
-    if(near.length&&!q.say&&P.length>1){q.say=1;if(!near.includes(me))toast(`${QUIZZER.n}가 퀴즈를 내려고 해요. 절반 넘게 모이면 시작해요`)}
+    if(near.length&&!q.say&&P.length>1){q.say=1;if(!near.includes(me))toast(`${QUIZZER.n}가 퀴즈를 준비합니다. 과반수가 모이면 시작합니다`)}
     if(leads()&&q.h>=QUIZ.gather)quizGo('ask',q.j);return}
   if(q.ph==='ask'){const at=[0,0,0,0];for(const e of P){let i=-1;for(let k=0;k<4;k++)if(Math.abs(ansX(k)-e.x)<SPOT&&e.y>ground(e.x)-70)i=k;e.ans=i;if(i>=0)at[i]++}q.at=at;const n=at.reduce((a,b)=>a+b,0);
     if(n===P.length){if(!q.all)q.all=t}else q.all=0;
     if(leads()&&(age>QUIZ.ask||q.all&&t-q.all>QUIZ.hurry&&age>5)){const right=at[quizAt(R.d,q.j).a];quizGo('show',q.j,!n?0:right*2>n?1:(n-right)*2>n?2:0)}return}
-  if(q.ph==='show'){const mark=R.d*4+q.j+1;if(me.fd[4]<mark){me.fd[4]=mark;const L=q.res===1?PRIZE:q.res===2?FINE:null;q.got='';if(L){const z=L[(R.seed+R.d+q.j)%L.length];z.go();q.got=z.d;if(q.res===1)gain('quiz')}else q.got=q.at.some(Boolean)?'의견이 반으로 갈려서 아무 일도 없었어요':'아무도 답하지 않았어요';stash()}
+  if(q.ph==='show'){const mark=R.d*4+q.j+1;if(me.fd[4]<mark){me.fd[4]=mark;const L=q.res===1?PRIZE:q.res===2?FINE:null;q.got='';if(L){const z=L[(R.seed+R.d+q.j)%L.length];z.go();q.got=z.d;if(q.res===1)gain('quiz')}else q.got=q.at.some(Boolean)?'의견이 갈려 아무 일도 일어나지 않았습니다':'아무도 답하지 않았습니다';stash()}
     if(leads()&&age>QUIZ.show){if(q.j+1<QUIZ.n)quizGo(near.length*2>P.length?'ask':'wait',q.j+1);else quizGo('done',q.j)}}}
 function hearQuiz(v){if(!Array.isArray(v)||v[0]!==R.ep||!(v[1]>quiz.seq)||!['ask','show','wait','done'].includes(v[2]))return;const seen=quiz.ph+quiz.j;Object.assign(quiz,{seq:num(v[1],0,1e6),ph:v[2],j:num(v[3],0,QUIZ.n-1)|0,res:num(v[4],0,2)|0,t0:now(),h:0,all:0});if(Array.isArray(v[5]))quiz.at=[0,1,2,3].map(i=>num(v[5][i],0,8)|0);if(quiz.ph+quiz.j!==seen)quizSound(quiz.ph,quiz.res)}
 /* 귀띔: 문제마다 두 사람에게 틀린 보기 하나씩 */
@@ -39,9 +39,9 @@ function drawQuiz(n,vis,lights){
 function labelQuiz(vis,F){
   if(!quizRoom()||sceneOn())return;const X=quizX();if(!vis(X,520))return;const q=quiz,t=now(),y=ground(X);g.textAlign='center';
   const text=(s,x,y,c)=>{g.lineWidth=4;g.strokeStyle='#04060ad9';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
-  if(!q.ph||q.ph==='wait'){if(q.near&&q.of>1||q.h>.1){g.font=F(14);const Y=y-(chat.id==='quiz'?250:182);text(q.of>1?`퀴즈까지 ${q.near}/${halfUp(q.of)}명`:'곧 퀴즈를 시작해요',X,Y,'#ffe2a0');if(q.h>0)bar(X,Y+8,110,Math.min(1,q.h/QUIZ.gather),0,'#ffd569')}return}
+  if(!q.ph||q.ph==='wait'){if(q.near&&q.of>1||q.h>.1){g.font=F(14);const Y=y-(chat.id==='quiz'?250:182);text(q.of>1?`퀴즈까지 ${q.near}/${halfUp(q.of)}명`:'곧 퀴즈 시작',X,Y,'#ffe2a0');if(q.h>0)bar(X,Y+8,110,Math.min(1,q.h/QUIZ.gather),0,'#ffd569')}return}
   if(q.ph==='done')return;const z=quizAt(R.d,q.j),show=q.ph==='show',f=fz(18),w=Math.min(620,vw*.72);g.font=`700 ${f}px "Gowun Batang",serif`;
-  const A=wrapText(show?`정답은 ${z.a+1}번, ${z.o[z.a]}`:z.q,w-44);g.font=F(14);const B=show?wrapText(z.e,w-44).concat(q.got||[]):[],hint=show?-1:quizHint(z);if(hint>=0)B.push(`나만 들은 귀띔: ${hint+1}번은 아니에요`);
+  const A=wrapText(show?`정답은 ${z.a+1}번, ${z.o[z.a]}`:z.q,w-44);g.font=F(14);const B=show?wrapText(z.e,w-44).concat(q.got||[]):[],hint=show?-1:quizHint(z);if(hint>=0)B.push(`나만 아는 힌트: ${hint+1}번은 오답`);
   const h=22+A.length*(f+7)+B.length*(fz(14)+7)+8,px=clamp(X,cam.x-vw/2+w/2+8,cam.x+vw/2-w/2-8),py=y-196-h;
   g.fillStyle='#07090df0';g.fillRect(px-w/2,py,w,h);g.strokeStyle=show?q.res===1?'#ffd569':q.res===2?'#c8584a':'#c9a96a99':'#c9a96a99';g.lineWidth=1.4;g.strokeRect(px-w/2,py,w,h);
   g.font=`700 ${f}px "Gowun Batang",serif`;g.fillStyle='#f6e7c0';A.forEach((s,i)=>g.fillText(s,px,py+14+f*.9+i*(f+7)));g.font=F(14);B.forEach((s,i)=>{g.fillStyle=!show?'#aab4ff':i===B.length-1&&q.got?q.res===2?'#ff9a86':'#ffd98a':'#d8d2c2';g.fillText(s,px,py+14+A.length*(f+7)+fz(14)+i*(fz(14)+7))});
