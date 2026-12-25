@@ -12,10 +12,10 @@ function golemTick(t){
 function rise(n){G.life=n;G.mine=0;G.by.clear();G.dead=0;G.act=null;G.stun=0;G.taunt=null;G.next=now()+2}
 
 function fight(dt){
-  if(cineTick())return;
+  if(cineTick()||miniFight(dt))return;
   const t=now();
   for(let i=tasks.length;i--;)if(t>=tasks[i][0]){const f=tasks[i][1];tasks.splice(i,1);f()}
-  if(K.a)cast(me,0);
+  if(me.r==='sword')swordPress(dt);else if(K.a)cast(me,0);
   const F=fighters();
   for(const e of F)if(e.an&&(e.down||t>e.an.t0+e.an.d))e.an=null; // 끝난 동작은 지워야 원래 자세로 돌아와요
   for(const e of mineL()){

@@ -9,8 +9,8 @@ module.exports=skill=>{
 window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
-  if(sceneOn()){skipScene();return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(typeof voteOpen==='function'&&voteOpen()?window.__vote??Math.random()*4|0:__choose());if(R.clear&&Math.random()<.01)meltAny();
-  const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive().filter(q=>q.k!=='bell'&&!veiled(q)&&!(q.k==='stake'&&shut(q))&&!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
+  if(sceneOn()){skipScene();return}if(miniPlay()){if(!document.querySelector('#bless').hidden&&me.picks>0)takeBless(__choose());miniPress(me,K,skill,.05);return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(typeof voteOpen==='function'&&voteOpen()?window.__vote??Math.random()*4|0:__choose());if(R.clear&&Math.random()<.01)meltAny();
+  const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62,sword:84}[me.r],L=alive().filter(q=>q.k!=='bell'&&!veiled(q)&&!(q.k==='stake'&&shut(q))&&!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
   /* 숨은 문의 흔적을 풀어요(SECRET=1). 25초 안에 못 풀면 그냥 가요 */
   const Q=window.__seek&&traceReady()&&t-trace.t<25&&me.picks<=0&&!formDue()?trace:null;
   if(Q){const near=L=>L.sort((a,b)=>Math.abs(a[0]-me.x)-Math.abs(b[0]-me.x))[0],F=fighters().filter(e=>e!==bot).sort((a,b)=>a.u<b.u?-1:1),no=F.indexOf(me);let q=[Q.x,0];
@@ -26,7 +26,7 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
   else if(R.k==='walk'&&!R.turn&&!L.some(q=>Math.abs(q.x-me.x)<range+q.w+90&&Math.abs(q.x-R.wx)<520)){if(Math.abs(R.wx-me.x)>110)go=R.wx+(me.x<R.wx?-60:60)}
   else{const N=R.k==='nest'&&!L.some(q=>q.k!=='nest'&&Math.abs(q.x-me.x)<150)?L.filter(q=>q.k==='nest'):[],T=(N.length?N:prey2(L)).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];
    if(T){const s=me.x<T.x?-1:1,want=T.x+s*(range+T.w*.6);go=Math.abs(want-me.x)>24?want:null;if(want<100||want>__t.W-100)go=T.x-s*(range+T.w*.6);if(go===null)me.f=T.x>me.x?1:-1;if(Math.abs(T.x-me.x)<range+T.w+70){K.a=1;if(go!==null&&Math.sign(go-me.x)!==Math.sign(T.x-me.x)&&Math.random()<.5){go=null;me.f=T.x>me.x?1:-1}
-     if(Math.random()<.1){const hurtA=me.hp/__t.maxHp(me)<.75;if(JOBS[me.r].t!=='healer'||hurtA||me.r==='bard'){const i=1+(Math.random()*2|0);if(!evoHold(me,i)&&!(me.r==='stone'&&i===1&&vr(me,1)===3&&me.g&&Math.random()<skill))cast(me,i)}if((me.ult||0)>=100)cast(me,4)}}}
+     if(Math.random()<.1){const hurtA=me.hp/__t.maxHp(me)<.75;if(JOBS[me.r].t!=='healer'||hurtA||me.r==='bard'){const i=1+(Math.random()*2|0);if(!(me.r==='sword'&&i===2&&(vr(me,2)===0||vr(me,2)===3))&&!evoHold(me,i)&&!(me.r==='stone'&&i===1&&vr(me,1)===3&&me.g&&Math.random()<skill))cast(me,i)}if((me.ult||0)>=100)cast(me,4)}}}
    if(T&&T.y<me.y-90&&T.k==='bat'&&range<100){}
    {const z=turnWish(me);if(z&&(z.now||!L.some(q=>!rooted(q)&&Math.abs(q.x-me.x)<range*.8))){go=z.go;if(z.jump)jump=1}if(z?.hit&&Math.abs(z.hit.x-me.x)<Math.min(range,140)+50){me.f=z.hit.x>me.x?1:-1;K.a=1;if(Math.abs(z.hit.x-me.x)>40)go=null}}
    if(typeof blueWish==='function'){const x=blueWish(me,skill*600);if(x!==null&&!(R.turn&&R.tk==='chase'))go=x} // 떨어진 불씨를 주우러 가요. 아래의 피하기가 먼저예요
@@ -56,4 +56,6 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
     if(E.length&&calm0&&me.g&&(me.rel.blade&&now()>(me.bladeT||0)||me.rel.boots)&&Math.random()<.25)jump=1;
     if(me.rel.cinder&&rollLeft()<=0&&E.some(q=>Math.abs(q.x-me.x)<130)&&Math.random()<.05)roll();
     if(me.rel.breath&&E.some(q=>q.act&&MOBS[q.k].boss)&&now()-(me.restT||0)<1.5&&now()-(me.restT||0)>.3)K.a=0}
+  /* 대검: 짧게 이어 누르다가, 적이 공격을 준비하거나 멈춰 있을 때는 길게 눌러 모아 베어요. 모으는 동안 예고에 걸리면 놓아요 */
+  if(me.r==='sword'){const near=alive().some(q=>Math.abs(q.x-me.x)<190+q.w);if(!K.a&&!(near&&me.__hold>t))me.__hold=0;else{if(!(me.__hold>t)&&!me.hv?.on&&Math.random()<(alive().some(q=>q.stun>t+.6)?.12:.02))me.__hold=t+HEAVE.full+.45;K.a=me.__hold>t?1:t%.26<.11?1:0}}
   if(jump&&me.g){K.jp=true;K.j=1}if(!me.g&&me.vy<0)K.j=1;if(me.on&&!jump&&Math.random()<.02)K.d=1}}

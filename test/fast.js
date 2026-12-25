@@ -2,13 +2,13 @@
 // crew.js와 같은 자동 플레이(pilot.js)를 쓰고 환경값도 같아요: TIER GIFTS NEW VR ONLY DAY FROM BOSSK RELIT SEC LAG LOG.
 // 더 있는 것: SECRET=1(숨은 문을 찾아 들어가요), SEED=7(똑같은 판을 다시), PAUSE=8(방을 깰 때마다 사람이 고르고 걷는 초를 더해 어림), TO=16(그 방까지만), PACE=1(지역별 걸린 시간과 쓰러짐), RELIC=0(유물 없이) RELIC=2(유물을 일부러 쓰는 자동 플레이), PATHWAY=0(길 없이) PATHWAY=fire+ice(모두 그 길과 곁길로), MELT=0(합치기 없이), WHO=1(축복과 길이 준 피해의 몫, 색으로)
 // BUILD=1(축복, 유물, 큰 등불의 타는 불을 사람처럼 잘 쌓기), FOE=1(보스마다 쓰러지는 데 걸린 시간과 보여 준 공격)
-// QUIZ=up(퀴즈를 늘 맞힘) QUIZ=down(늘 틀림) QUIZ=pow,soft(그 효과들만)
+// KEEP=.85(전멸기를 알아채고 지키는 몫, 없으면 .98). QUIZ=up(퀴즈를 늘 맞힘) QUIZ=down(늘 틀림) QUIZ=pow,soft(그 효과들만)
 // LAMP=0(큰 등불 없이), VOTE=0~3(모두 그 갈래에만 투표), EVO=0(2차 진화 없이) EVO=1(진화는 고르되 때를 못 맞추는 사람)
 const path=require('path'),{fork}=require('child_process'),E=process.env;
 const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELIT.start=RELIT.max=RELIT.deep=+o.RELIT;if(o.CURVE)Object.assign(CURVE,JSON.parse(o.CURVE));runHud=tipTick=warmTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);save.n.t_pro=1;save.n.t_end=1;if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
   if(o.ONLY){const g=gatesFor;gatesFor=(s,d)=>g(s,d).map(q=>['boss','rest','chief'].includes(q.k)?q:{...q,k:o.ONLY})}
-  if(o.LAMP==='0')lampIn=()=>{TL.slots=[]};if(o.VOTE)window.__vote=+o.VOTE;
+  if(o.LAMP==='0')lampIn=()=>{TL.slots=[]};if(o.VOTE)window.__vote=+o.VOTE;if(o.KEEP)window.__wipe=+o.KEEP;
   if(o.DAY)window.__day=1;if(o.SECRET)window.__seek=1;if(o.VR)Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1],...(o.VR[2]?{4:+o.VR[2]}:{})},set(){}});
   if(o.HITS){window.__h={};window.__a={};const h=hurt;hurt=(e,n,q,drip)=>{const b=e.hp,s0=e.sh>0?e.sh:0,iv=(e.inv||0)>now();h(e,n,q,drip);if(camp())return;const k=(q?.k?(q.act?.k||q.k):'땅'),z=window.__h[k]??=[0,0,0,0];if(iv)z[3]++;else{z[0]++;z[1]+=Math.max(0,b-e.hp)/maxHp(e);z[2]+=Math.max(0,s0-(e.sh||0))/maxHp(e)}};const m=mobDo;mobDo=(q,k,...a)=>{const z=window.__a[k]??=[0,0];z[0]++;const r=m(q,k,...a);const A=q.act;soon(ACT[k].w+.05,()=>{if(q.act===A&&!q.dead)z[1]++});return r}}
   if(o.EVO==='0')EVO_AT=()=>[0,999,999];if(o.EVO==='1')window.__plain=1;
@@ -26,7 +26,7 @@ const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELI
 const PILOT=()=>{const s=String(require('./pilot')),names=[...new Set(s.match(/\b__\w+/g))];return`((skill,__w)=>{var ${names.map(n=>`${n}=__w.${n}`).join()};(${s.replace(/window\.(__\w+)/g,'$1')})(skill);return{pilot:__pilot,note:__note,sum:__sum}})`};
 function play({team,n,skill}){
   const stage=require('./stage'),pilot=PILOT(),seed=(+E.SEED||(Math.random()*1e9|0))+n*977,random=rngOf(seed),DAY=E.DAY?20800+n:0;
-  const o={QUIZ:E.QUIZ,BUILD:E.BUILD,HITS:E.HITS,RELIT:E.RELIT,CURVE:E.CURVE,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,RELIC:E.RELIC,EVO:E.EVO,PATHWAY:E.PATHWAY,MELT:E.MELT,LAMP:E.LAMP,VOTE:E.VOTE,RELIC:E.RELIC,DAY,SECRET:E.SECRET,WHO:E.WHO},Q=[];let now=5000;
+  const o={KEEP:E.KEEP,QUIZ:E.QUIZ,BUILD:E.BUILD,HITS:E.HITS,RELIT:E.RELIT,CURVE:E.CURVE,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,RELIC:E.RELIC,EVO:E.EVO,PATHWAY:E.PATHWAY,MELT:E.MELT,LAMP:E.LAMP,VOTE:E.VOTE,RELIC:E.RELIC,DAY,SECRET:E.SECRET,WHO:E.WHO},Q=[];let now=5000;
   const W=team.map((r,i)=>{const w=stage({random,date:DAY?DAY*864e5-now:undefined});w.join({r,name:'P'+i,c:i});return w}),send=(i,s)=>Q.push([now+(+E.LAG||50),i,s]);
   const F=W.map((w,i)=>w.run(SETUP)({r:team[i],i,o,skill,pilot,send}));let from=+E.FROM||0,to=+E.TO||99,L,hold=0,stuck='';
   const rooms=[];let cur=null;const STEP=25;

@@ -48,7 +48,7 @@ function saved(a,by){relSaved(a,by);if(flameLv(1)&&(a===me||a===bot))lampSay(1,a
 const twinX=()=>(R.n>=4?[.24,.5,.76]:[.32,.68]).map(k=>Math.round(W*k)),atLamp=(e,x)=>!e.down&&Math.abs(e.x-x)<125&&e.y>ground(x)-210;
 function twinGoal(dt,t){const X=twinX(),F=fighters(),c=X.map(x=>F.filter(e=>atLamp(e,x)).length),open=X.map((x,i)=>i).filter(i=>R.lit[i]<1),all=open.length>1&&open.every(i=>c[i]);
   for(const i of open)R.lit[i]=clamp(R.lit[i]+dt*(c[i]?(1+.3*(c[i]-1))*(all?1.4:1)/17:-1/50),0,1);R.both=all;
-  const n=alive().length,big=more();if(!R.next)R.next=t+1.2;if(t>R.next&&n<5+big*1.6){R.next=t+Math.max(2,4-rank()*.1-big*.4);const i=open[Math.random()*open.length|0]??0;spawn(dice(Math.random,POOL[zoneOf(R.d)].filter(q=>q[0]!=='bloom')),X[i]+(Math.random()<.5?-1:1)*(300+Math.random()*120))}
+  const n=alive().length,big=more();if(!R.next)R.next=t+1.2;if(t>R.next&&n<5+big*1.3){R.next=t+Math.max(2,4-rank()*.1-big*.4);const i=open[Math.random()*open.length|0]??0;spawn(dice(Math.random,POOL[zoneOf(R.d)].filter(q=>(MOBS[q[0]].as||q[0])!=='bloom')),X[i]+(Math.random()<.5?-1:1)*(300+Math.random()*120))}
   if(R.lit.every(v=>v>=1))actDone(t)}
 function drawTwin(n,lights){twinX().forEach((x,i)=>{if(R.turn&&R.tk==='carry'&&Math.abs(x-W/2)<90)return;const y=ground(x),k=R.lit[i]||0,on=k>=1,t=calm?0:n,here=fighters().some(e=>atLamp(e,x));
   if(!on&&!R.clear){g.save();g.strokeStyle=here?'#ffe2a0':'#ffe2a066';g.lineWidth=3;g.setLineDash([10,9]);g.lineDashOffset=here?-t*40:0;g.beginPath();g.ellipse(x,y-2,125,15,0,0,TAU);g.stroke();g.restore()}

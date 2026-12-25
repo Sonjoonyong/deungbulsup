@@ -132,7 +132,7 @@ function lobEnter(g){
 /* 여기 모인 사람들의 저장. 같은 판이면 가장 멀리 간 것 */
 function lobRuns(){const M=new Map;for(const[seed,d,bk,clear,at]of[...LOB.runs.map(z=>[z.seed,z.d,z.bk,z.clear,z.at]),...[...LOB.ppl.values()].flatMap(e=>e.v)]){const w=M.get(seed);if(!w||farOf(bk,d)>farOf(w.bk,w.d))M.set(seed,{seed,d,bk,clear,at:Math.max(at,w?.at||0)})}return[...M.values()].sort((a,b)=>b.at-a.at).slice(0,2)}
 function lobChoose(p){if(!lobMine()||p===LOB.pick)return;LOB.pick=p;LOB.seq++;lobWear();lobPoke();lobDraw()}
-function lobSet(r,c){if(r&&r!==me.r){me.r=r;LOB.wore=1}else if(c!==undefined&&c!==me.c){if([...LOB.ppl.values()].some(e=>e.c===c))return;me.c=c}else return;LOB.rd=0;try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lobPoke();lobDraw()}
+function lobSet(r,c){if(r&&jobShut(r)){lobNote(SHUT_TEXT);lobDraw();return}if(r&&r!==me.r){me.r=r;LOB.wore=1}else if(c!==undefined&&c!==me.c){if([...LOB.ppl.values()].some(e=>e.c===c))return;me.c=c}else return;LOB.rd=0;try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lobPoke();lobDraw()}
 function lobReadyGo(){enableAudio();wide();if(lobMine()){lobStart();return}if(LOB.ph!=='room')return;LOB.rd=LOB.rd===LOB.seq?0:LOB.seq;chime(LOB.rd?4:1,.6);lobPoke();lobDraw()}
 const lobNote=s=>{LOB.note=s;LOB.noteAt=performance.now()};
 async function lobShare(){
@@ -145,7 +145,7 @@ $('giftX').addEventListener('click',()=>lobGift(false));
 /* ----- 화면 ----- */
 const lobEl=(t,c,s)=>{const e=el(t,s);if(c)e.className=c;return e},lobRow=[];
 {const J=$('lobJ'),K=$('lobK'),S0=$('lobS'),col={tank:[],dealer:[],healer:[]};for(const[k,v]of Object.entries(JOBS))col[v.t].push(k);
-  const C=Object.values(col);for(let i=0;C.some(c=>c[i]);i++)C.forEach((c,x)=>{if(!c[i])return;const b=lobEl('button','',JOBS[c[i]].n);b.type='button';b.dataset.r=c[i];b.style.gridColumn=x+1;b.onclick=()=>lobSet(c[i]);J.append(b)}); // 세로줄이 역할이에요. 직업이 늘면 그 줄 아래에 붙어요
+  const C=Object.values(col);for(let i=0;C.some(c=>c[i]);i++)C.forEach((c,x)=>{if(!c[i])return;const b=lobEl('button');jobText(b,c[i]);b.type='button';b.dataset.r=c[i];b.style.gridColumn=x+1;b.onclick=()=>lobSet(c[i]);J.append(b)}); // 세로줄이 역할이에요. 직업이 늘면 그 줄 아래에 붙어요
   COLORS.forEach((c,i)=>{const b=lobEl('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',LIGHTS[i]);b.onclick=()=>lobSet('',i);K.append(b)});
   for(let i=0;i<LOBR.max;i++){const e=lobEl('div','seat'),c=lobEl('canvas'),t=lobEl('div','who'),n=lobEl('b'),j=lobEl('span'),s=lobEl('i'),x=lobEl('button','out','×'),a=lobEl('div','ask'),q=lobEl('p');c.width=220;c.height=168;x.type='button';t.append(n,j,s);
     const y=btn('내보내기',()=>lobKick(e.dataset.s)),z=btn('취소',()=>{LOB.ask='';lobDraw()},1);x.onclick=()=>{LOB.ask=e.dataset.s;lobDraw()};a.append(q,y,z);a.hidden=true;e.append(c,t,x,a);S0.append(e);lobRow.push({e,c,n,j,s,x,a,q,key:''})}}
@@ -165,7 +165,7 @@ function lobDraw(){
     put1(q.n,e?e.name:'빈 자리');put1(q.j,e?`${JOBS[e.job].n} · ${TYPES[JOBS[e.job].t]}`:'');put1(q.s,e?v||st+(e.me?' · 나':''):'');const sc=v?'old':/^방장/.test(st)?'own':'';if(q.s.className!==sc)q.s.className=sc;hide1(q.x,!mine||!e||e.me);if(!q.x.hidden)q.x.setAttribute('aria-label',`${e.name} 내보내기`);
     const ask=!!e&&LOB.ask===e.s;hide1(q.a,!ask);if(ask)put1(q.q,`${e.name}님을 내보낼까요?`);
     const k=e?[e.job,e.c,e.hat|0].join():'';if(k!==q.key){q.key=k;const g=q.c.getContext('2d');q.c.width=220;q.c.height=168;q.e.style.setProperty('--c',e?COLORS[e.c]:'transparent');if(e){g.translate(105,160);g.scale(1.42,1.42);hero(g,{r:e.job,c:e.c,hat:e.hat|0,vx:0,vy:0,f:1,g:true,seed:1},.5)}}});
-  for(const b of $('lobJ').children){const v=String(b.dataset.r===me.r);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}
+  for(const b of $('lobJ').children){jobText(b,b.dataset.r);const v=String(b.dataset.r===me.r);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}
   [...$('lobK').children].forEach((b,i)=>{const v=String(i===me.c),off=i!==me.c&&[...LOB.ppl.values()].some(e=>e.c===i);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v);if(b.disabled!==off)b.disabled=off});
   /* 모험: 방장은 고르고, 친구는 무엇을 고른지 봐요 */
   const P=mine?[...lobRuns().map(q=>q.seed),'new',...(LOB.runs.length||lobRuns().length>1?[]:['day'])]:[LOB.pick],pk=mine+'|'+LOB.pick+'|'+P.map(lobPickText).join('|');

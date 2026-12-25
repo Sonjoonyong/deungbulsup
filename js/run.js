@@ -125,7 +125,7 @@ const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now
 
 /* 화면 위쪽 안내 */
 {const e=document.createElement('span');e.id='bits';$('goal').after(e)}
-function runHud(){
+function runHud(){miniHud();
   $('giftB').hidden=$('pas').hidden=!camp();const a=alive(),el=$('goal');let s='';
   const flat=document.body.classList.contains('flat'),lean=flat&&(!R.clear||vw*sc<760);let bit=''; // 휴대폰에서는 싸우는 동안 꼭 필요한 것만 한 줄로 보여요
   if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${me.gate===1?'오늘의 숲':'큰 나무'} 앞에 ${R.sum}/${R.of}명 모임`:touch?'나무 앞에 모여 출발':'큰 나무 앞에 모두 모이면 출발합니다';const t=tierPick();if(t&&!slimNow())s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}

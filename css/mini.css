@@ -1,0 +1,4 @@
+/* 미니게임 동안에는 이동과 점프만 남겨요 (js/mini.js) */
+#hud.mini :is(#acts,#tip,#bless,#boss){visibility:hidden}
+#hud.mini :is(#acts,#acts *){pointer-events:none}
+.touch #hud.mini #pJ{right:14px;width:96px;height:96px;font-size:17px}

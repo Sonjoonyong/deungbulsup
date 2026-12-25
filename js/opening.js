@@ -69,7 +69,7 @@ function chooseHero(){
   bakeUp(1);
   contButtons();
   clearIntro();opening.hidden=true;$('start').hidden=false;$('lobby').hidden=true;$('card').hidden=false;
-  $('start').scrollTop=0;
+  $('start').scrollTop=0;openShow(()=>pick());
   if(!muted)enableAudio();
   if(!touch)$('name').focus({preventScroll:true})
 }

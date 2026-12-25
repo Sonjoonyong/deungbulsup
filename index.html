@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#062630">
 <meta property="og:title" content="등불숲">
 <meta property="og:description" content="친구와 직업을 나눠 함께 싸우는 협동 로그라이크. 링크를 누르면 바로 입장합니다.">
-<link rel="stylesheet" href="css/font.css?v=10">
-<link rel="stylesheet" href="css/base.css?v=10">
-<link rel="stylesheet" href="css/hud.css?v=10">
-<link rel="stylesheet" href="css/run.css?v=10">
-<link rel="stylesheet" href="css/start.css?v=10">
-<link rel="stylesheet" href="css/title.css?v=10">
-<link rel="stylesheet" href="css/phone.css?v=10">
-<link rel="stylesheet" href="css/look.css?v=10">
-<link rel="stylesheet" href="css/map.css?v=10">
-<link rel="stylesheet" href="css/teamlamp.css?v=10">
-<link rel="stylesheet" href="css/awards.css?v=10">
-<link rel="stylesheet" href="css/tidy.css?v=10"><link rel="stylesheet" href="css/wipe.css?v=10"><link rel="stylesheet" href="css/again.css?v=10"><link rel="stylesheet" href="css/menu.css?v=10"><link rel="stylesheet" href="css/lobby.css?v=10">
+<link rel="stylesheet" href="css/font.css?v=11">
+<link rel="stylesheet" href="css/base.css?v=11">
+<link rel="stylesheet" href="css/hud.css?v=11">
+<link rel="stylesheet" href="css/run.css?v=11">
+<link rel="stylesheet" href="css/start.css?v=11">
+<link rel="stylesheet" href="css/title.css?v=11">
+<link rel="stylesheet" href="css/phone.css?v=11">
+<link rel="stylesheet" href="css/look.css?v=11">
+<link rel="stylesheet" href="css/map.css?v=11">
+<link rel="stylesheet" href="css/teamlamp.css?v=11">
+<link rel="stylesheet" href="css/awards.css?v=11">
+<link rel="stylesheet" href="css/tidy.css?v=11"><link rel="stylesheet" href="css/wipe.css?v=11"><link rel="stylesheet" href="css/mini.css?v=11"><link rel="stylesheet" href="css/again.css?v=11"><link rel="stylesheet" href="css/menu.css?v=11"><link rel="stylesheet" href="css/lobby.css?v=11">
 <!-- 두 번 누르거나 두 손가락으로 벌려도 화면이 커지지 않게. 이미 커져 있으면(zoomed) 오므려서 되돌릴 수 있게 둬요 -->
 <style>html,:where(body *){touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}html.zoomed,html.zoomed *{touch-action:pan-x pan-y pinch-zoom!important}</style>
 <script>(()=>{const V=window.visualViewport,big=()=>!!V&&V.scale>1.02,no=e=>{if(!big()&&e.cancelable)e.preventDefault()},o={passive:false};let t=0,x=0,y=0,X=0,Y=0;
@@ -210,82 +210,83 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="js/base.js?v=10"></script><script src="js/bake.js?v=10"></script>
-<script src="js/jobs.js?v=10"></script>
-<script src="js/world.js?v=10"></script>
-<script src="js/art-tools.js?v=10"></script>
-<script src="js/art-fx.js?v=10"></script><script src="js/art-zones.js?v=10"></script><script src="js/art-soil.js?v=10"></script>
-<script src="js/art-forest.js?v=10"></script>
-<script src="js/art-wear.js?v=10"></script>
-<script src="js/art-grow.js?v=10"></script>
-<script src="js/art-looks.js?v=10"></script>
-<script src="js/art-form.js?v=10"></script>
-<script src="js/art-hero.js?v=10"></script>
-<script src="js/players.js?v=10"></script>
-<script src="js/net-state.js?v=10"></script>
-<script src="js/net-link.js?v=10"></script>
-<script src="js/ver.js?v=10"></script><script src="js/landing.js?v=10"></script>
-<script src="js/skills.js?v=10"></script>
-<script src="js/foes.js?v=10"></script>
-<script src="js/dodge.js?v=10"></script>
-<script src="js/bot.js?v=10"></script>
-<script src="js/bless.js?v=10"></script>
-<script src="js/forms.js?v=10"></script>
-<script src="js/relic.js?v=10"></script>
-<script src="js/paths.js?v=10"></script><script src="js/melt.js?v=10"></script>
-<script src="js/oath.js?v=10"></script><script src="js/gamble.js?v=10"></script>
-<script src="js/route.js?v=10"></script><script src="js/run.js?v=10"></script>
-<script src="js/gifts.js?v=10"></script>
-<script src="js/acts.js?v=10"></script>
-<script src="js/mobs.js?v=10"></script>
-<script src="js/advance.js?v=10"></script>
-<script src="js/grit.js?v=10"></script>
-<script src="js/net-mobs.js?v=10"></script>
-<script src="js/links.js?v=10"></script>
-<script src="js/teamlamp.js?v=10"></script><script src="js/art-teamlamp.js?v=10"></script>
-<script src="js/terrain.js?v=10"></script>
-<script src="js/feats.js?v=10"></script>
-<script src="js/bits.js?v=10"></script>
-<script src="js/clay.js?v=10"></script>
-<script src="js/sound.js?v=10"></script>
-<script src="js/sfx.js?v=10"></script>
-<script src="js/music.js?v=10"></script>
-<script src="js/art-fight.js?v=10"></script><script src="js/art-blows.js?v=10"></script><script src="js/art-links.js?v=10"></script>
-<script src="js/art-skills.js?v=10"></script>
-<script src="js/evolve.js?v=10"></script><script src="js/art-evolve.js?v=10"></script><script src="js/art-cast.js?v=10"></script>
-<script src="js/fx-guard.js?v=10"></script><script src="js/fx-stone.js?v=10"></script><script src="js/fx-hunter.js?v=10"></script><script src="js/fx-shade.js?v=10"></script><script src="js/fx-herb.js?v=10"></script><script src="js/fx-bard.js?v=10"></script>
-<script src="js/art-beasts.js?v=10"></script>
-<script src="js/art-bosses.js?v=10"></script>
-<script src="js/art-small.js?v=10"></script>
-<script src="js/art-rooms.js?v=10"></script>
-<script src="js/art-arena.js?v=10"></script>
-<script src="js/art-mobs.js?v=10"></script>
-<script src="js/art-relic.js?v=10"></script>
-<script src="js/art-paths.js?v=10"></script>
-<script src="js/art-foes.js?v=10"></script><script src="js/art-wild.js?v=10"></script>
-<script src="js/lands.js?v=10"></script><script src="js/last.js?v=10"></script>
-<script src="js/scene.js?v=10"></script><script src="js/surprise.js?v=10"></script><script src="js/choice.js?v=10"></script><script src="js/art-choice.js?v=10"></script>
-<script src="js/folk.js?v=10"></script><script src="js/art-folk.js?v=10"></script><script src="js/quiz-bank.js?v=10"></script><script src="js/quiz.js?v=10"></script>
-<script src="js/ways.js?v=10"></script>
-<script src="js/turn.js?v=10"></script>
-<script src="js/horde.js?v=10"></script>
-<script src="js/art-ways.js?v=10"></script><script src="js/art-horde.js?v=10"></script><script src="js/art-dice.js?v=10"></script>
-<script src="js/art-turn.js?v=10"></script>
-<script src="js/secret.js?v=10"></script><script src="js/art-secret.js?v=10"></script>
-<script src="js/daily.js?v=10"></script><script src="js/art-day.js?v=10"></script>
-<script src="js/keep.js?v=10"></script><script src="js/mates.js?v=10"></script><script src="js/again.js?v=10"></script>
-<script src="js/art-title.js?v=10"></script>
-<script src="js/art-front.js?v=10"></script><script src="js/art-lands.js?v=10"></script><script src="js/art-lords.js?v=10"></script><script src="js/me.js?v=10"></script><script src="js/screen.js?v=10"></script>
-<script src="js/controls.js?v=10"></script><script src="js/menu.js?v=10"></script>
-<script src="js/story.js?v=10"></script><script src="js/road.js?v=10"></script>
-<script src="js/bosses2.js?v=10"></script><script src="js/bosses3.js?v=10"></script><script src="js/moth.js?v=10"></script><script src="js/pattern.js?v=10"></script><script src="js/wipe.js?v=10"></script><script src="js/art-wipe.js?v=10"></script>
-<script src="js/tips.js?v=10"></script>
-<script src="js/map.js?v=10"></script>
-<script src="js/awards.js?v=10"></script><script src="js/art-awards.js?v=10"></script>
-<script src="js/warm.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
-<script src="js/pace.js?v=10"></script>
-<script src="js/opening.js?v=10"></script>
-<script src="js/lobby.js?v=10"></script><script src="js/start.js?v=10"></script>
+<script src="js/base.js?v=11"></script><script src="js/bake.js?v=11"></script>
+<script src="js/jobs.js?v=11"></script>
+<script src="js/world.js?v=11"></script>
+<script src="js/art-tools.js?v=11"></script>
+<script src="js/art-fx.js?v=11"></script><script src="js/art-zones.js?v=11"></script><script src="js/art-soil.js?v=11"></script>
+<script src="js/art-forest.js?v=11"></script>
+<script src="js/art-wear.js?v=11"></script>
+<script src="js/art-grow.js?v=11"></script>
+<script src="js/art-looks.js?v=11"></script>
+<script src="js/art-form.js?v=11"></script>
+<script src="js/art-hero.js?v=11"></script><script src="js/art-sword.js?v=11"></script>
+<script src="js/players.js?v=11"></script>
+<script src="js/net-state.js?v=11"></script>
+<script src="js/net-link.js?v=11"></script>
+<script src="js/ver.js?v=11"></script><script src="js/landing.js?v=11"></script>
+<script src="js/skills.js?v=11"></script>
+<script src="js/foes.js?v=11"></script>
+<script src="js/dodge.js?v=11"></script>
+<script src="js/bot.js?v=11"></script>
+<script src="js/bless.js?v=11"></script>
+<script src="js/forms.js?v=11"></script>
+<script src="js/relic.js?v=11"></script>
+<script src="js/paths.js?v=11"></script><script src="js/melt.js?v=11"></script>
+<script src="js/oath.js?v=11"></script><script src="js/gamble.js?v=11"></script>
+<script src="js/route.js?v=11"></script><script src="js/run.js?v=11"></script>
+<script src="js/gifts.js?v=11"></script>
+<script src="js/acts.js?v=11"></script>
+<script src="js/mobs.js?v=11"></script>
+<script src="js/advance.js?v=11"></script>
+<script src="js/grit.js?v=11"></script>
+<script src="js/net-mobs.js?v=11"></script>
+<script src="js/links.js?v=11"></script>
+<script src="js/teamlamp.js?v=11"></script><script src="js/art-teamlamp.js?v=11"></script>
+<script src="js/terrain.js?v=11"></script>
+<script src="js/feats.js?v=11"></script>
+<script src="js/bits.js?v=11"></script>
+<script src="js/clay.js?v=11"></script>
+<script src="js/sound.js?v=11"></script>
+<script src="js/sfx.js?v=11"></script>
+<script src="js/music.js?v=11"></script>
+<script src="js/art-fight.js?v=11"></script><script src="js/art-blows.js?v=11"></script><script src="js/art-links.js?v=11"></script>
+<script src="js/art-skills.js?v=11"></script>
+<script src="js/evolve.js?v=11"></script><script src="js/sword.js?v=11"></script><script src="js/art-evolve.js?v=11"></script><script src="js/art-cast.js?v=11"></script>
+<script src="js/fx-guard.js?v=11"></script><script src="js/fx-stone.js?v=11"></script><script src="js/fx-hunter.js?v=11"></script><script src="js/fx-shade.js?v=11"></script><script src="js/fx-herb.js?v=11"></script><script src="js/fx-bard.js?v=11"></script><script src="js/fx-sword.js?v=11"></script>
+<script src="js/art-beasts.js?v=11"></script>
+<script src="js/art-bosses.js?v=11"></script>
+<script src="js/art-small.js?v=11"></script>
+<script src="js/art-rooms.js?v=11"></script>
+<script src="js/art-arena.js?v=11"></script>
+<script src="js/art-mobs.js?v=11"></script>
+<script src="js/art-relic.js?v=11"></script>
+<script src="js/art-paths.js?v=11"></script>
+<script src="js/art-foes.js?v=11"></script><script src="js/art-wild.js?v=11"></script>
+<script src="js/lands.js?v=11"></script><script src="js/last.js?v=11"></script>
+<script src="js/scene.js?v=11"></script><script src="js/surprise.js?v=11"></script><script src="js/choice.js?v=11"></script><script src="js/art-choice.js?v=11"></script>
+<script src="js/folk.js?v=11"></script><script src="js/art-folk.js?v=11"></script><script src="js/quiz-bank.js?v=11"></script><script src="js/quiz.js?v=11"></script>
+<script src="js/ways.js?v=11"></script>
+<script src="js/turn.js?v=11"></script>
+<script src="js/horde.js?v=11"></script>
+<script src="js/art-ways.js?v=11"></script><script src="js/art-horde.js?v=11"></script><script src="js/art-dice.js?v=11"></script>
+<script src="js/art-turn.js?v=11"></script>
+<script src="js/secret.js?v=11"></script><script src="js/art-secret.js?v=11"></script>
+<script src="js/daily.js?v=11"></script><script src="js/art-day.js?v=11"></script>
+<script src="js/keep.js?v=11"></script><script src="js/mates.js?v=11"></script><script src="js/again.js?v=11"></script>
+<script src="js/art-title.js?v=11"></script>
+<script src="js/art-front.js?v=11"></script><script src="js/art-lands.js?v=11"></script><script src="js/art-lords.js?v=11"></script><script src="js/me.js?v=11"></script><script src="js/screen.js?v=11"></script>
+<script src="js/controls.js?v=11"></script><script src="js/menu.js?v=11"></script>
+<script src="js/story.js?v=11"></script><script src="js/road.js?v=11"></script>
+<script src="js/mini.js?v=11"></script><script src="js/art-mini.js?v=11"></script><script src="js/mini-swim.js?v=11"></script><script src="js/art-swim.js?v=11"></script><script src="js/mini-rock.js?v=11"></script><script src="js/mini-climb.js?v=11"></script><script src="js/mini-lamp.js?v=11"></script><script src="js/mini-thorn.js?v=11"></script><script src="js/mini-kit.js?v=11"></script><script src="js/mini-sled.js?v=11"></script><script src="js/art-sled.js?v=11"></script><script src="js/mini-star.js?v=11"></script><script src="js/art-star.js?v=11"></script><script src="js/mini-ice.js?v=11"></script><script src="js/art-ice.js?v=11"></script>
+<script src="js/bosses2.js?v=11"></script><script src="js/bosses3.js?v=11"></script><script src="js/moth.js?v=11"></script><script src="js/pattern.js?v=11"></script><script src="js/wipe.js?v=11"></script><script src="js/art-wipe.js?v=11"></script>
+<script src="js/tips.js?v=11"></script>
+<script src="js/map.js?v=11"></script>
+<script src="js/awards.js?v=11"></script><script src="js/art-awards.js?v=11"></script>
+<script src="js/warm.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
+<script src="js/pace.js?v=11"></script>
+<script src="js/opening.js?v=11"></script>
+<script src="js/sword-open.js?v=11"></script><script src="js/lobby.js?v=11"></script><script src="js/start.js?v=11"></script>
 </body>
 </html>

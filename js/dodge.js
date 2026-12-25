@@ -4,7 +4,7 @@
 const ROLL={cd:1.6,d:.2,inv:.28,least:6,ult:7,prey:3,wedge:7,cool:.6}; // least=이보다 약한 공격은 셈하지 않아요, cool=액티브 쿨타임이 줄어드는 초
 const rollLeft=()=>Math.max(0,(me.rollT||0)-now());
 function roll(){
-  const t=now();if(!me.in||me.down||rollLeft()>0||me.dash>0||(me.slam||0)>t)return false;
+  const t=now();if(!me.in||me.down||miniPlay()||rollLeft()>0||me.dash>0||(me.slam||0)>t||me.chg)return false; // 모아 베기 중에는 구르지 못해요(js/sword.js)
   const s=(K.r?1:0)-(K.l?1:0)||me.f;me.f=s;me.df=0;me.dash=ROLL.d;me.rollAt=t;me.rollOk=0;me.rollT=t+ROLL.cd+bl(me,'oEdge');me.inv=Math.max(me.inv||0,t+ROLL.inv);me.acted=1;
   fx.push({k:'trail',e:me,x:me.x,y:me.y,X:me.x,d:.36,t0:t});burst(me.x,me.y-6,'#d9fff2',5);sound('tumble');tally.rolls=(tally.rolls|0)+1;me.held=0;relRoll();mixRoll();pwRoll();return true}
 /* hurt에서 불러요. 구르는 동안 닿은 공격 하나에 한 번만 */

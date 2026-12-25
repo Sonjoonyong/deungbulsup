@@ -27,7 +27,7 @@ const FEATS={
   dare:{n:'솜씨로 이기기',d:'솜씨 내기에서 3번 승리',c:3,at:()=>cnt('dare'),l:50},
   oath:{n:'가벼운 목숨',d:'맹세를 5단계 이상 지닌 채 모험 클리어',c:1,at:()=>cnt('oath'),l:120},
   forms1:{n:'다른 길로',d:'스킬 변형 6가지 사용',c:6,at:formCount,l:40},
-  forms2:{n:'모든 길로',d:'스킬 변형 24가지 모두 사용',c:24,at:formCount,l:150},
+  forms2:{n:'모든 길로',d:'스킬 변형 24가지 사용',c:24,at:formCount,l:150},
   kill2:{n:'숲의 전설',d:'적 1500마리 처치',c:1500,at:()=>cnt('kill'),l:100},
   jobwin:{n:'모두의 등불',d:'여섯 직업으로 각각 모험 클리어',c:6,at:()=>jobCount('win'),l:150},
   deep3:{n:'더 깊은 곳',d:'숲의 깊이 3 클리어',c:3,at:()=>cnt('deep'),l:100,hat:9},
@@ -47,7 +47,7 @@ function runFeats(end,d,sec,len=lastOf(tally.seed)){
   if(end===2){j.win=(j.win|0)+1;j.fast=Math.min(j.fast||1e9,Math.round(sec));if(tally.pals)cntAdd('party');if(!tally.downs)cntAdd('safe');if(tally.oath>=5)cntAdd('oath');if(sec<4200&&!dayOf(tally.seed))cntAdd('fast');save.n.deep=Math.max(cnt('deep'),R.t0)}
   checkFeats()}
 const cntAdd=k=>{save.n[k]=cnt(k)+1};
-function bossFeats(){const b=bossOf(R.d),j=save.job[me.r]??={};j.boss=(j.boss|0)+1;cntAdd('b_'+b);if(!tally.hitHere&&me.in)cntAdd('clean');if([...S.others.values()].some(o=>o.r&&o.ep===R.ep))tally.pals=1;checkFeats()}
+function bossFeats(){openMark();const b=bossOf(R.d),j=save.job[me.r]??={};j.boss=(j.boss|0)+1;cntAdd('b_'+b);if(!tally.hitHere&&me.in)cntAdd('clean');if([...S.others.values()].some(o=>o.r&&o.ep===R.ep))tally.pals=1;checkFeats()}
 /* 아직 못 이룬 것 가운데 가장 가까운 것 */
 const nextFeats=n=>Object.keys(FEATS).filter(k=>!save.feats[k]).sort((a,b)=>FEATS[b].at()/FEATS[b].c-FEATS[a].at()/FEATS[a].c).slice(0,n);
 const featRow=k=>{const q=FEATS[k],v=Math.min(q.c,q.at()),ok=save.feats[k];return`<div class="${ok?'ok':''}"><b>${q.n}</b><u>${ok?'달성':q.c>1?`${v}/${q.c}`:''}</u><span>${q.d}</span><i>${prize(k)}</i>${q.c>1&&!ok?`<s style="--p:${v/q.c}"></s>`:''}</div>`};
@@ -61,7 +61,7 @@ function showPage(k=page){page=k;for(const b of $('tabs').children){b.setAttribu
       const f=Object.values(FEATS).find(q=>q.hat===i);b.append(c,Object.assign(document.createElement('b'),{textContent:h.n}),Object.assign(document.createElement('span'),{textContent:open?(save.hat|0)===i?'장착 중':'눌러서 장착':f.d}));b.onclick=()=>{save.hat=me.hat=i;keep();me.acted=1;chime(4);showPage()};box.append(b)});
     $('p_hat').replaceChildren(Object.assign(document.createElement('p'),{textContent:'도전 과제를 달성하면 머리 장식이 열립니다. 친구 화면에도 표시됩니다.'}),box)}
   if(k==='tale')talePage();
-  if(k==='log')$('p_log').innerHTML=`<p>총 모험 ${cnt('run')}번 · 클리어 ${save.wins}번</p><div class="logs"><div><b>직업</b><i>모험</i><i>클리어</i><i>최고 도달</i><i>최단 시간</i></div>${Object.keys(JOBS).map(r=>{const j=save.job[r]||{};return`<div><b>${JOBS[r].n}</b><span>${j.run|0}</span><span>${j.win|0}</span><span>${j.best?`${partOf(j.best)}-${stepOf(j.best)}`:'-'}</span><span>${j.fast?`${j.fast/60|0}분 ${j.fast%60}초`:'-'}</span></div>`}).join('')}</div><h3>처치한 보스</h3><p>${Object.values(BOSSES).flat().map(b=>cnt('b_'+b)?`${MOBS[b].n} ${cnt('b_'+b)}번`:'미발견').join(' · ')}</p>`;if(k==='log')$('p_log').append(carryBox())}
+  if(k==='log')$('p_log').innerHTML=`<p>총 모험 ${cnt('run')}번 · 클리어 ${save.wins}번</p><div class="logs"><div><b>직업</b><i>모험</i><i>클리어</i><i>최고 도달</i><i>최단 시간</i></div>${Object.keys(JOBS).filter(r=>!jobShut(r)).map(r=>{const j=save.job[r]||{};return`<div><b>${JOBS[r].n}</b><span>${j.run|0}</span><span>${j.win|0}</span><span>${j.best?`${partOf(j.best)}-${stepOf(j.best)}`:'-'}</span><span>${j.fast?`${j.fast/60|0}분 ${j.fast%60}초`:'-'}</span></div>`}).join('')}</div><h3>처치한 보스</h3><p>${Object.values(BOSSES).flat().map(b=>cnt('b_'+b)?`${MOBS[b].n} ${cnt('b_'+b)}번`:'미발견').join(' · ')}</p>`;if(k==='log')$('p_log').append(carryBox())}
 for(const b of $('tabs').children)b.onclick=()=>showPage(b.dataset.k);
 me.hat=hatOpen(save.hat|0)?save.hat|0:0;
 /* 머리 장식: (x, y)는 새싹 끝, 머리는 (4, -64) 근처 */

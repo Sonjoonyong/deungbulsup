@@ -121,7 +121,7 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
   #roles{gap:5px}
   #roles h2{font-size:13.5px}
   #roles button{padding:0 2px 4px;font-size:14px}
-  #roles canvas{height:clamp(34px,15vh,56px)}
+  #roles canvas{height:clamp(28px,10.5vh,48px)}
   #setup .lab{display:none}#cols{margin-top:6px;justify-content:space-between}
   #cols button{width:44px;height:44px;border-width:4px;border-radius:19px}
   #detail{padding:7px 12px 9px}
@@ -129,9 +129,9 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
   #card #info{gap:3px 10px;font-size:13.5px;line-height:1.38}
 }
 @media(max-height:500px) and (min-width:500px) and (max-width:700px){#prep{grid-template:"top top" auto "pick detail" 1fr/minmax(0,1fr) minmax(0,1fr)}}
-@media(max-height:335px) and (min-width:500px){#top label{position:absolute;opacity:0;pointer-events:none}#top{margin-bottom:3px}#roles canvas{height:30px!important}#roles button{line-height:1.1;padding-bottom:3px}#cols{margin-top:4px}#card #cols{flex-wrap:nowrap;gap:3px}#card #cols button{height:34px;border-width:3px}}
+@media(max-height:335px) and (min-width:500px){#top label{position:absolute;opacity:0;pointer-events:none}#top{margin-bottom:3px}#roles canvas{height:22px!important}#roles button{line-height:1.1;padding-bottom:3px}#cols{margin-top:4px}#card #cols{flex-wrap:nowrap;gap:3px}#card #cols button{height:34px;border-width:3px}}
 /* 낮은 화면에서는 빛 색깔까지 한눈에 보이게 역할 줄을 숨겨요. 역할은 옆의 설명에 나와요 */
-@media(max-height:375px) and (min-width:500px){#roles h2{position:absolute;opacity:0}#roles canvas{height:42px}#cols{margin-top:4px}}
+@media(max-height:375px) and (min-width:500px){#roles h2{position:absolute;opacity:0}#roles canvas{height:31px}#cols{margin-top:4px}}
 @media(max-height:500px){#skip,#replay,#hear{font-size:13px}#testBuild{font-size:10.5px}#forestName span{font-size:11px;white-space:nowrap}#forestName span:before,#forestName span:after{width:2.4em}}
 
 /* 좁은 화면: 궁극기 버튼이 내 캐릭터를 가리지 않게 오른쪽으로 모아요 */
