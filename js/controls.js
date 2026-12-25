@@ -59,7 +59,9 @@ $('bigB').hidden=!touch;$('bigB').onclick=()=>{big=!big;try{localStorage.dbs_big
 const slimNow=()=>vw*sc<660;
 /* 화면 밖을 가리키는 화살표의 자리. 낮은 터치 화면에서는 버튼과 조이스틱에 가리지 않게 위쪽 빈 곳에 둬요 */
 let guideBox=null,guideT=0;
-function guideAt(s,L){
-  if(!touch||vh*sc>480)return[s>0?L+vw-46:L+46,me.y-90];
-  if(now()>guideT){guideT=now()+1;const h=$('hud'),p=$('party'),w=$('who');guideBox=[h.offsetLeft+p.offsetLeft+p.offsetWidth+26,h.offsetLeft+w.offsetLeft+w.offsetWidth-28,h.offsetTop+w.offsetTop+w.offsetHeight+20]}
-  const m=g.getTransform();return[L+guideBox[s>0?1:0]/sc,(guideBox[2]*dpr-m.f)/m.d]}
+function hudBox(){
+  if(now()>guideT){guideT=now()+1;const h=$('hud'),p=$('party'),w=$('who');guideBox=[h.offsetLeft+p.offsetLeft+p.offsetWidth+26,h.offsetLeft+w.offsetLeft+w.offsetWidth-28,h.offsetTop+w.offsetTop+w.offsetHeight+20]}return guideBox}
+const lowTouch=()=>touch&&vh*sc<=480,yOf=px=>{const m=g.getTransform();return(px*dpr-m.f)/m.d}; // 화면 위에서 px만큼 내려온 곳의 숲 좌표
+const guideAt=(s,L)=>lowTouch()?[L+hudBox()[s>0?1:0]/sc,yOf(hudBox()[2])]:[s>0?L+vw-46:L+46,me.y-90];
+/* 문 이름이 위쪽 버튼 뒤로 숨지 않는 가장 높은 자리 */
+const underTop=()=>lowTouch()?yOf(hudBox()[2]-2):-1e9;
