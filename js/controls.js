@@ -26,7 +26,7 @@ let sting={at:0,down:false};function buzzTick(){const n=now(),d=!!me.down;if(d&&
 /* 쿨타임이 끝나기 직전(0.35초)에 누른 스킬은 끝나는 순간 나가요 */
 const EARLY=.35;let early=0;
 const use=i=>{clearTimeout(early);const left=i<4?me.cd[i]-now():0;if(!me.down&&left>0&&left<EARLY){early=setTimeout(()=>{if(me.in&&!me.down&&$('bless').hidden)cast(me,i)},left*1000+8);return}
-  if(!me.down&&!cast(me,i))toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`);else if(i===4&&!me.down)buzz([20,30,60])};
+  if(!me.down&&!cast(me,i)){sfx('nope');toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`)}else if(i===4&&!me.down)buzz([20,30,60])};
 press('a1',()=>use(1));press('a2',()=>use(2));press('a4',()=>use(4));
 function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.acted=1;chime(i);$('says').hidden=true}
 SAYS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=touch?s:`${i+1} ${s}`;b.onclick=()=>{speak(i);b.blur()};$('says').append(b)});

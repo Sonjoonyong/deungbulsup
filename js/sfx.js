@@ -10,10 +10,29 @@ const brass=(c,t,f,d,v,a=.05,to=0)=>[1,.6,.42,.26,.15,.08].forEach((k,h)=>c.tone
 const beats=(c,w,L,i)=>[0,.42,.74].forEach((k,j)=>{const f=midi(L[j]+i);c.tone(k*w,f,.2,.5,'triangle',.004);c.tone(k*w,f*2,.13,.2,'sine',.003);c.tone(k*w,f/2,.18,.22,'triangle',.004)});
 const SFX={
   /* 때리고 맞기 */
-  hit:{len:.14,lv:-22,pri:0,gap:.045,max:3,n:3,f(c,w,i){c.puff(0,1100+i*160,.9,.08,.5,'bandpass',320);c.tone(0,205+i*14,.09,.5,'triangle',.002,92);c.puff(0,4200,.8,.018,.35,'highpass')}},
+/* 맞는 소리는 맞는 쪽의 몸을 따라가요(BODY): 말랑한 것, 돌, 나무, 털, 그림자. 세 가지씩 있어서 연달아 때려도 기계 같지 않아요 */
+  hit_soft:{len:.15,f(c,w,i){c.tone(0,300+i*34,.11,.7,'sine',.002,120);c.puff(0,700+i*120,1,.07,.5,'bandpass',260);c.puff(0,3200,.8,.014,.25)}},
+  hit_rock:{len:.16,f(c,w,i){c.puff(0,3400+i*350,2.2,.035,.8,'bandpass',2000);c.tone(0,1720+i*130,.06,.45,'triangle',.001,1500);c.tone(0,2650+i*170,.04,.2,'sine',.001);c.tone(0,150,.07,.4,'triangle',.002,85);c.puff(.05,2600,2.6,.05,.35,'bandpass',1500)}},
+  hit_wood:{len:.15,f(c,w,i){c.tone(0,430+i*38,.075,.7,'triangle',.001,330);c.tone(0,1010+i*70,.035,.3,'sine',.001,900);c.puff(0,1300,1.4,.04,.45,'bandpass',500)}},
+  hit_fur:{len:.14,f(c,w,i){c.puff(0,520+i*70,.8,.1,.9,'bandpass',230,.004);c.tone(0,150+i*12,.09,.5,'sine',.002,68);c.puff(0,1500,1,.03,.3)}},
+  hit_dark:{len:.22,f(c,w,i){c.tone(0,300+i*30,.19,.7,'sine',.004,690+i*50,{glide:.8});c.tone(.01,455+i*42,.15,.3,'sine',.004,1010);c.puff(0,700,2,.1,.3,'bandpass',1500,.01)}},
   big:{len:.32,lv:-17,pri:1,gap:.09,max:2,n:2,wet:.12,f(c,w,i){c.puff(0,1700,.7,.15,.6,'bandpass',230);c.tone(0,165+i*12,.24,.8,'triangle',.002,52);c.puff(0,5200,.8,.03,.4,'highpass');c.tone(.01,midi(81),.26,.09,'sine',.003)}},
   block:{len:.26,lv:-23,pri:0,gap:.09,max:2,f(c){c.tone(0,1250,.16,.3,'square',.002,1170);c.tone(0,1873,.22,.3,'sine',.002);c.tone(0,2790,.12,.16,'sine',.002);c.puff(0,3000,1,.03,.4)}},
-  hurt:{len:.34,lv:-14,pri:3,gap:.12,max:2,duck:.35,dl:.12,f(c){c.tone(0,250,.28,.5,'sawtooth',.003,82);c.puff(0,620,.8,.18,.7);thud(c,0,.5,140,60,.24)}},
+  /* 내가 맞는 소리는 때리는 소리와 헷갈리면 안 돼요: 어긋난 두 음이 함께 뚝 떨어져요 */
+  hurt:{len:.4,lv:-14,pri:3,gap:.12,max:2,duck:.35,dl:.14,f(c){c.tone(0,740,.34,.5,'triangle',.002,310,{glide:.7});c.tone(0,1046,.26,.32,'triangle',.002,440,{glide:.7});c.tone(0,250,.3,.4,'sawtooth',.003,82);c.puff(0,900,.8,.09,.6);thud(c,0,.4,140,60,.22)}},
+  soak:{len:.5,lv:-20,pri:2,gap:.15,max:2,wet:.25,f(c){c.tone(0,990,.4,.4,'sine',.003,930);c.tone(0,1485,.26,.22,'sine',.003,1400);c.tone(0,330,.16,.4,'triangle',.002,250);c.puff(0,2400,1.6,.08,.35)}},
+  /* 아군이 쓰러지면 그쪽에서 두 번 부르고, 일어나면 올라가요 */
+  fallen:{len:1.2,lv:-16,pri:3,gap:.5,max:2,wet:.4,key:1,duck:.35,dl:.8,f(c){for(const[t,v]of[[0,1],[.42,.75]]){c.tone(t,midi(81),.2,.5*v,'triangle',.005);c.tone(t+.15,midi(74),.5,.55*v,'triangle',.008,midi(74)*.965);c.tone(t+.15,midi(62),.45,.25*v,'triangle',.01)}}},
+  risen:{len:.9,lv:-20,pri:2,gap:.4,max:2,wet:.4,key:1,f(c){bells(c,[69,74,81],.075,.6,.4,'triangle')}},
+  /* 큰 적이 쓰러짐 */
+  trophy:{len:1.1,lv:-17,pri:2,gap:.3,max:2,wet:.4,key:1,duck:.25,dl:.5,f(c){thud(c,0,.8,130,46,.45);c.puff(0,900,1.2,.5,.4,'bandpass',4200,.03);bells(c,[74,81,86],.06,.7,.3,'triangle',.08)}},
+  bossfall:{len:2.8,sr:24000,lv:-14,pri:3,gap:1,max:1,wet:.6,duck:.6,dl:1,f(c){thud(c,0,1.1,110,28,1.1);c.tone(0,210,1.7,.4,'sawtooth',.02,44,{trem:.5,tr:15});for(let i=0;i<14;i++){const t=.12+i*.11+c.r()*.04;c.puff(t,600+i*260,2,.12,.4*(1-i/20),'bandpass',1500+i*300);c.tone(t,500+i*130+c.r()*60,.3,.12,'sine',.01,700+i*170)}c.puff(.3,500,.8,2.2,.35,'bandpass',5000,1.1)}},
+  /* 버튼과 알림: 아주 작게 */
+  tap:{len:.07,lv:-29,pri:1,gap:.04,max:2,f(c){c.tone(0,880,.05,.5,'triangle',.001,660);c.puff(0,2600,1.2,.02,.3)}},
+  nope:{len:.18,lv:-27,pri:1,gap:.3,max:1,f(c){for(const t of[0,.08])c.tone(t,233,.07,.5,'triangle',.003,208);c.tone(0,466,.05,.2,'triangle',.003,415)}},
+  cards:{len:.6,lv:-25,pri:1,gap:.4,max:1,wet:.25,f(c){for(let i=0;i<3;i++){c.puff(i*.11,1500+i*350,1.2,.12,.6,'bandpass',4200,.03);c.tone(i*.11+.03,midi(74+i*[0,5,6][i]),.2,.12,'sine',.004)}}},
+  again1:{len:.22,lv:-30,pri:0,gap:.2,max:1,key:1,f(c){c.tone(0,midi(81),.18,.5,'sine',.004);c.puff(0,3500,1.5,.04,.2)}},
+  again2:{len:.22,lv:-30,pri:0,gap:.2,max:1,key:1,f(c){c.tone(0,midi(86),.18,.5,'sine',.004);c.puff(0,3500,1.5,.04,.2)}},
   down:{len:1.3,lv:-15,pri:3,wet:.4,key:1,duck:.6,dl:1.2,f(c){bells(c,[69,67,62],.17,.75,.5,'triangle');thud(c,.36,.6,90,36,.7)}},
   pop:{len:.32,lv:-21,pri:1,gap:.08,max:3,n:2,wet:.15,f(c,w,i){c.tone(0,330+i*40,.2,.5,'sine',.004,790+i*60);c.puff(.02,2500,1,.2,.4,'bandpass',5600);c.tone(.09,1180+i*150,.16,.12,'sine',.004)}},
   boom:{len:.8,lv:-15,pri:1,gap:.09,max:2,wet:.15,duck:.25,f(c){thud(c,0,1,104,33,.7);c.puff(0,520,.6,.5,.7,'lowpass',90);c.puff(0,1900,.7,.09,.35)}},
@@ -27,7 +46,6 @@ const SFX={
   ready:{len:1.1,lv:-19,pri:2,gap:2,wet:.5,key:1,f(c){bells(c,[74,81],.09,.8,.4);c.puff(0,1800,1.4,.35,.12,'bandpass',7000,.12)}},
   revive:{len:1.4,lv:-17,pri:2,wet:.5,key:1,f(c){bells(c,[57,62,69,74],.07,1,.4,'triangle')}},
   heart:{len:.42,lv:-20,pri:2,gap:.6,max:1,f(c){for(const[t,v]of[[0,1],[.17,.7]]){c.tone(t,78,.17,v,'sine',.008,48);c.tone(t,156,.1,v*.5,'triangle',.008,90)}}},
-  form:{len:.4,lv:-28,pri:0,wet:.4,key:1,f(c){bells(c,[86,93],.05,.3,.3)}},
   up:{len:.14,lv:-31,pri:0,gap:.06,max:1,f(c){c.tone(0,250,.13,.5,'sine',.005,440);c.puff(0,900,.8,.07,.1,'bandpass',1800)}},
   land:{len:.1,lv:-28,pri:0,gap:.06,max:1,f(c){c.puff(0,420,.8,.09,.6,'lowpass',130);c.tone(0,120,.07,.3,'sine',.002,70)}},
   /* 보스의 예고: 두두둥 세 번 뒤에 공격이 와요. 음이 올라가면 뛰기, 내려가면 비키기, 길게 차오르면 자리 찾기.
@@ -42,7 +60,7 @@ const SFX={
   w_shroom:{len:.62,f(c){c.tone(0,130,.6,.5,'sine',.35,240,{vib:.03,rate:7});c.puff(0,500,1.2,.6,.5,'bandpass',1300,.45)}},
   w_bat:{len:.34,f(c){for(let i=0;i<3;i++)c.tone(i*.09,1500-i*110,.08,.4,'triangle',.004,1950)}},
   w_bloom:{len:.4,f(c){c.tone(0,300,.34,.4,'triangle',.2,560);c.puff(.05,900,2,.3,.25,'bandpass',2200,.2)}},
-  w_wolf:{len:.36,f(c){c.tone(0,130,.34,.5,'sawtooth',.04,108,{trem:.7,tr:34});c.puff(0,700,1.4,.3,.5,'bandpass',480,.03)}},
+  w_wolf:{len:.42,f(c){c.tone(0,118,.4,.5,'sawtooth',.2,168,{trem:.7,tr:30});c.puff(0,480,1.4,.38,.5,'bandpass',900,.2)}},
   w_guardian:{len:.5,f(c){c.puff(0,2200,3,.4,.4,'bandpass',4600,.3);c.tone(0,740,.45,.2,'sine',.2,1100);c.tone(0,1113,.4,.12,'sine',.2,1660)}},
   w_ember:{len:.76,lv:-20,pri:2,f(c){for(let i=0,t=0;i<9;i++){c.tone(t,780+i*70,.06,.5,'square',.003);t+=.125*(1-i*.09)}c.puff(0,2400,1,.75,.35,'highpass',5000,.6)}},
   /* 공격이 터지는 순간 */
@@ -111,10 +129,41 @@ const SKILLS={
   bard:[(c,w,i)=>{const n=[62,67,69,74,64][i];c.tone(.06,midi(n),.45,.5,'triangle',.003);c.tone(.06,midi(n+12),.24,.16,'sawtooth',.002);c.tone(.06,midi(n)*3.01,.12,.1,'sine',.002)},
     c=>bells(c,[74,69,67,62],.06,.8,.4,'triangle'),
     c=>bells(c,[62,67,69,74,81],.08,.7,.4,'triangle')]};
-for(const k in SFX){const s=SFX[k];s.id=k;if(!['hit','big','block'].includes(k))s.sr??=32000; // 아주 날카로운 소리만 그대로 담고 나머지는 작게
+for(const k in SFX){const s=SFX[k];s.id=k;if(k.startsWith('hit_'))Object.assign(s,{lv:-22,pri:0,gap:.045,max:3,n:3});if(!['big','block'].includes(k))s.sr??=/^(ult_|(roll|ash|creak|sweep|gate|bless|nova|crumble|wave|dim|revive)$)/.test(k)?24000:32000; // 길고 낮은 것은 더 작게
+   // 아주 날카로운 소리만 그대로 담고 나머지는 작게
   if(k[0]==='w'&&k[1]==='_')Object.assign(s,{lv:-25,pri:1,gap:.12,max:2},s);if(k.startsWith('ult_'))Object.assign(s,{len:2.3,lv:-15,pri:2,gap:.3,max:2,wet:.4,duck:.3,dl:1,key:1},s)}
 for(let i=0;i<6;i++)Object.assign(SFX['link'+i],{len:.9,lv:-18.5,pri:2,gap:.12,max:2,wet:.35,key:i!==3});
 for(const r in SKILLS)SKILLS[r].forEach((f,i)=>{const tuned=r==='bard'||r==='herb'||r==='guard'&&i===1;SFX[r+i]={id:r+i,sr:32000,f,len:i?1.35:r==='bard'?.62:r==='stone'?.6:.42,lv:i?-19:-24,pri:1,gap:.08,max:2,wet:i?.25:.08,n:r==='bard'&&!i?5:1,key:tuned}});
+/* 기술 변형(forms.js): 직업마다 [액티브 1의 변형 둘], [액티브 2의 변형 둘]. [길이, 조에 맞출지, 빚는 법]
+   모두 만들어 두면 무거워서, 함께하는 직업의 것만 그때그때 만들어요(bakeForms) */
+const FORM_SOUND={
+  guard:[[[1.1,0,c=>{for(let i=0;i<7;i++)c.puff(.02+i*.13,1500+(i<4?i:7-i)*320,2.2,.11,.7*(1-i*.07),'bandpass',2600,.04);c.tone(0,784,.3,.25,'sine',.003,760);c.tone(0,1175,.2,.14,'sine',.003)}],
+      [1.2,1,c=>{thud(c,0,.5,130,60,.3);[62,69,74,81].forEach((n,i)=>c.tone(.03+i*.03,midi(n),1.05,.28,'triangle',.05));c.puff(0,1200,1.2,.5,.3,'bandpass',4800,.2)}]],
+    [[.9,0,c=>{c.puff(0,4200,1.1,.42,.8,'bandpass',420,.3);c.tone(0,620,.42,.4,'triangle',.1,150,{glide:.9});thud(c,.42,.9,120,48,.35)}],
+      [.9,0,c=>{c.puff(0,2600,1.8,.2,.4,'bandpass',4600,.1);for(const f of[1240,1866,2790])c.tone(.12,f,.7,.22,'sine',.002,f*.99);c.tone(.12,310,.14,.4,'triangle',.002,220)}]]],
+  stone:[[[1.3,0,c=>{thud(c,.3,.9,120,44,.35);for(let i=0;i<7;i++){const t=.32+i*.075;c.tone(t,150+i*16,.16,.6,'triangle',.002,60);c.puff(t,1500+i*200,1.7,.1,.7,'bandpass',420)}}],
+      [1.5,0,c=>{thud(c,0,.7,100,38,.4);c.tone(0,86,1.45,.6,'triangle',.08,70,{trem:.8,tr:9});c.puff(0,420,1.1,1.4,.7,'bandpass',300,.1);for(let i=0;i<9;i++)c.puff(.1+i*.14,1100+c.r()*900,2.6,.05,.4)}]],
+    [[1.2,0,c=>{for(let i=0;i<4;i++)c.tone(i*.07,240+i*70,.2,.4,'triangle',.004,250+i*80);c.puff(0,300,1.4,1.1,.6,'bandpass',1500,.9);c.tone(.2,110,.95,.35,'sawtooth',.8,230,{glide:.95,trem:.4,tr:16})}],
+      [1.1,0,c=>{for(let i=0;i<5;i++){c.puff(i*.09,1900-i*120,2.6,.06,.7);c.tone(i*.09,[392,440,523,587,659][i],.5,.3,'triangle',.003);c.tone(i*.09,130,.1,.4,'triangle',.003,80)}}]]],
+  hunter:[[[.7,0,c=>{c.puff(0,3200,1,.24,.7,'bandpass',700,.02);for(let i=0;i<3;i++){c.tone(.05+i*.02,600+i*70,.1,.5,'triangle',.002,280);c.puff(.055+i*.02,3000,1.6,.12,.4,'bandpass',6000)}}],
+      [1.1,0,c=>{[0,.13,.25,.36,.46].forEach((t,i)=>{c.tone(.1+t,880+i*190,.22,.45-.05*i,'triangle',.002,820+i*190);c.puff(.1+t,3200,2,.06,.4,'bandpass',6000)})}]],
+    [[.8,0,c=>{for(let i=0;i<5;i++){c.tone(i*.055,260+(i%2)*90,.06,.5,'triangle',.002,200);c.puff(i*.055,1500,2.6,.04,.4)}c.tone(.33,1250,.05,.5,'triangle',.001,900);c.puff(.33,3600,2,.05,.7)}],
+      [1,0,c=>{c.tone(0,1320,.09,.4,'sine',.003);c.tone(.12,1320,.09,.4,'sine',.003);c.tone(.24,1980,.5,.45,'sine',.003,1960);c.puff(.22,5600,1.2,.2,.7,'bandpass',1400);c.tone(.22,620,.16,.4,'triangle',.002,220)}]]],
+  shade:[[[.5,0,c=>{for(const t of[0,.16]){c.puff(t,900,1.3,.15,.8,'bandpass',5200,.05);c.tone(t,300,.14,.3,'sine',.01,880)}}],
+      [.8,0,c=>{c.puff(0,4800,1.4,.12,.6,'bandpass',500,.01);c.tone(0,900,.12,.35,'sine',.004,130);c.tone(.1,180,.08,.4,'sine',.01,620);c.puff(.13,5600,2,.16,.9,'bandpass',1300);c.tone(.13,2100,.3,.16,'sine',.002,1980)}]],
+    [[2.2,0,c=>{for(let i=0;i<10;i++){c.puff(.04+i*.2,2300+(i%2)*900,2.4,.17,.6*(1-i*.04),'bandpass',1200,.06);c.tone(.04+i*.2,1175,.16,.1,'sine',.02,1100)}}],
+      [1.1,0,c=>{c.puff(0,3600,1,.85,.7,'bandpass',260,.03);c.tone(0,587,1,.3,'sine',.03,196,{glide:.9});c.tone(0,880,.6,.12,'sine',.03,294)}]]],
+  herb:[[[1.4,1,c=>{bells(c,[74,79,81,86,81,86],.12,.6,.32);c.puff(0,2600,.9,1.1,.12,'bandpass',5600,.4)}],
+      [2.1,1,c=>{for(let i=0,t=0;i<7;i++){c.tone(t,midi(62+[0,2,5,7,12,14,17][i]),.14,.22+.03*i,'sine',.006);t+=.28*.86**i}c.puff(.3,600,1.3,1.08,.25,'bandpass',3600,.95);c.tone(1.4,midi(62),.6,.7,'sine',.002,midi(50));c.puff(1.4,2600,.8,.3,.7,'bandpass',500);bells(c,[74,81,86],.04,.6,.3,'sine',1.42)}]],
+    [[1.4,1,c=>{[62,69,74,76,81].forEach((n,i)=>c.tone(i*.09,midi(n),.9,.32,'triangle',.06,0,{vib:.004}));c.puff(0,900,1.2,.6,.2,'bandpass',3200,.3)}],
+      [1.1,1,c=>{for(let i=0;i<5;i++)c.puff(i*.05,500+i*120,2.4,.09,.6,'bandpass',900,.02);c.tone(.16,midi(50),.3,.5,'triangle',.01,midi(62));bells(c,[69,74],.13,.6,.35,'sine',.42)}]]],
+  bard:[[[1.7,1,c=>{[[0,81],[.22,79],[.44,74],[.72,69]].forEach(([t,n])=>{c.tone(t,midi(n),.95,.4,'sine',.02,0,{vib:.005,rate:4});c.tone(t,midi(n-12),.7,.16,'triangle',.03)})}],
+      [2.9,1,c=>{for(let i=0;i<4;i++)[62,69,74,81].forEach((n,j)=>{c.tone(.1+i*.75+j*.09,midi(j===0?62:[67,69,74,79][(i+j)%4]),.42,.34,'triangle',.004)})}]],
+    [[1,1,c=>{[74,81,74,86,81,86].forEach((n,i)=>{c.tone(i*.09,midi(n),.16,.4,'triangle',.003);c.puff(i*.09,4800,1.4,.03,.4)});c.tone(.54,midi(86),.4,.3,'triangle',.004)}],
+      [1.6,1,c=>{thud(c,0,.5,140,70,.2);thud(c,.16,.6,140,70,.2);for(const[t,L]of[[.34,[62,69,74]],[.6,[67,74,79]],[.86,[69,74,81]]])for(const n of L)c.tone(t,midi(n),t>.8?.7:.24,.25,'triangle',.006);c.puff(.86,3800,.8,.5,.2,'bandpass',7000,.1)}]]]};
+for(const r in FORM_SOUND)FORM_SOUND[r].forEach((P,a)=>P.forEach(([len,key,f],b)=>{const id='form_'+r+(a+1)+(b+1);SFX[id]={id,f,len,key,sr:24000,lv:-19,pri:1,gap:.08,max:2,wet:.25,late:1}}));
+const formsBaked=new Set();
+function bakeForms(){if(!baking||R.d<2)return;for(const e of fighters())if(FORM_SOUND[e.r]&&!formsBaked.has(e.r)){formsBaked.add(e.r);for(const k in SFX)if(k.startsWith('form_'+e.r))baking.push(()=>mix1().buf(k+'/0/0',bake(SFX[k]),SFX[k].sr));bakeOn()}}
 /* 등불 종소리: 다섯 음. 지금 음악의 조를 따라가요 */
 const FIVE={maj:[0,2,4,7,9,12],min:[0,3,5,7,10,12]};
 SFX.chime={id:'chime',len:1.3,lv:-24,pri:1,gap:.04,max:4,wet:.5,f(c){c.tone(0,midi(72),1.25,.6,'sine',.01);c.tone(0,midi(72)*2.01,.9,.18,'sine',.008);c.tone(0,midi(72)*5.2,.08,.05,'sine',.002)}};
@@ -135,12 +184,12 @@ const rung=[]; // 같은 음이 연달아 울리면(회복이 이어질 때) 한
 function chime(i,v=1){if(!soundOn()||ac.currentTime-(rung[i]??-9)<.4)return;rung[i]=ac.currentTime;const{root,mode}=keyNow();sound('chime',{v,rate:2**((2+shiftOf(root)+FIVE[mode][clamp(i,0,5)])/12)})}
 const hopSound=up=>sound(up?'up':'land');
 /* 기술 소리. 친구 것은 작게, 있는 쪽에서 들려요 */
-function voice(e,id){const own=e===me,x=own?null:e.x;if(id===4)sound('ult_'+e.r,{v:own?1:.7,x});else if(SFX[e.r+id]){sound(e.r+id,{v:own?1:.45,x});if(own&&id&&vr(e,id))sound('form')}}
+function voice(e,id,v=0){const own=e===me,x=own?null:e.x;if(id===4)sound('ult_'+e.r,{v:own?1:.7,x});else{const k='form_'+e.r+id+v;sound(v&&SFX[k]?k:e.r+id,{v:own?1:.45,x})}}
 
 /* 처음 들어오면 틈틈이 하나씩 미리 만들어 둬요. 한꺼번에 만들면 화면이 멈칫해요. 악기 음은 readySongs가 뒤에 이어 넣어요 */
 let baking=null,bakeOnT=0;
 function bakeOn(){if(bakeOnT)return;const step=()=>{const f=baking.shift();if(!f){bakeOnT=0;return}try{f()}catch{}bakeOnT=setTimeout(step,30)};bakeOnT=setTimeout(step,60)}
-function bakeAll(){if(baking)return;const m=mix1();baking=[];for(const S of Object.values(SFX))if(S.len)for(let i=0;i<(S.n||1);i++)baking.push(()=>m.buf(S.id+'/'+i+'/0',bake(S,0,i),S.sr));bakeOn()}
+function bakeAll(){if(baking)return;const m=mix1();baking=[];for(const S of Object.values(SFX))if(S.len&&!S.late)for(let i=0;i<(S.n||1);i++)baking.push(()=>m.buf(S.id+'/'+i+'/0',bake(S,0,i),S.sr));bakeOn()}
 
 /* 보스 방에 들어서면 그 보스의 예고를 지금 조와 막판 조(온음 위)로 만들어 둬요. 앞 보스의 것은 비워요 */
 function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss);if(!B.length)return;for(const k of m.bufs.keys())if(/^(jump|move|gather)\//.test(k))m.bufs.delete(k);
@@ -153,6 +202,10 @@ const FOE_WARN={jump:['roots','spikes','charge','roll','swoop'],gather:['nova','
   FOE_HIT={dash:'whoosh',orb:'orb',puff:'gas',dive:'whoosh',lob:'lob',bite:'bite',cleave:'cleave',slam:'thump',roots:'creak',acorn:'lob',call:'call',dust:'spray',swoop:'whoosh',pillar:'beam',charge:'hooves',spikes:'shards',rain:'ash',nova:'nova',roll:'roll',leap:'leap',bounce:'leap',burst:'lob',clouds:'gas',ringshot:'spray',sweep:'sweep',eclipse:'nova'};
 /* 큰 공격 앞의 울음: 보스마다 높이가 달라요 */
 const FOE_ROAR=['call','nova','charge','roll','eclipse'],ROAR={oldroot:.86,turtle:.76,queen:1.6,king:1.15,stag:1,owl:1.4};
+/* 맞는 쪽의 몸 */
+const BODY={thorn:'rock',turtle:'rock',oldroot:'wood',nest:'wood',bat:'fur',wolf:'fur',owl:'fur',wisp:'dark',guardian:'dark',ember:'dark',stag:'dark'},bodyOf=m=>'hit_'+(m===G?'rock':m.k?BODY[m.k]||'soft':'wood');
+/* 때린 순간: 내 것은 또렷하게, 아군 것은 작게 그쪽에서. 센 한 방에는 묵직한 소리를 얹어요 */
+function struck(m,own,big,block){if(!own)return sound(bodyOf(m),{v:.35,x:m.x});if(block)return sound('block');sound(bodyOf(m),{v:big?.8:1});if(big)sound('big')}
 /* 작은 적의 예고는 적이 아니라 공격을 따라가요. 같은 소리면 같은 공격이에요 */
 const FOE_SMALL={hop:'moss',dash:'thorn',orb:'wisp',puff:'shroom',dive:'bat',lob:'bloom',bite:'wolf',cleave:'guardian',boom:'ember'};
 const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'gather':'move';
@@ -167,6 +220,7 @@ const ears={};
 function otherSounds(t){
   const s=ears,same=s.ep===R.ep&&!R.clear,go=R.k==='walk'&&!!R.go,cold=!me.down&&chilled(me);
   if(same&&R.k==='walk'&&go!==s.go)sound(go?'ember_go':'ember_stop',{x:R.wx});if(same&&cold&&!s.cold)sound('chill');
+  bakeForms();
   for(const q of coals)if(!q.rang){q.rang=1;if(t-q.t<.6&&Math.abs(q.x-me.x)<600)sound('fuse',{x:q.x,off:Math.max(0,t-q.t)})}
   for(const q of mobs){const boss=MOBS[q.k].boss,x=q.x,near=Math.abs(x-me.x)<1000;
     if(boss){if(q.sayAt&&q.sayAt!==q.sayRang){q.sayRang=q.sayAt;if(near)sound('crack',{x})}
@@ -174,7 +228,16 @@ function otherSounds(t){
     if(q.k==='nest'){if(q.anRang===undefined)q.anRang=q.an;if(q.an>q.anRang){q.anRang=q.an;sound('hatch',{x})}if(q.dead&&!q.fell){q.fell=1;if(!R.clear||t-q.dead<.3)sound('nestfall',{x})}}
     if(q.el){if(q.again&&!q.againRang){q.againRang=1;sound('again',{x})}if(q.dead&&!q.fell){q.fell=1;if(isT(q,6)&&!R.clear)sound('split',{x})}}
     if(!q.dead&&q.hit!==q.hitRang){q.hitRang=q.hit;if(t-q.hit<.2&&near&&warded(q))sound('ward',{x})}}
-  Object.assign(s,{ep:R.ep,go,cold})}
+  for(const q of mobs)if(q.dead&&!q.heardDead){q.heardDead=1;const boss=MOBS[q.k].boss,v=t-q.dead<.4&&q.gone;if(v&&boss)sound('bossfall');else if(v&&q.el&&!R.clear)sound('trophy',{x:q.x});else if(v&&q.k!=='nest')sound(bodyOf(q),{x:q.x,v:.7,rate:.72})}
+  /* 아군이 쓰러지고 일어남. 방을 옮길 때 한꺼번에 일어나는 것은 조용히 */
+  for(const e of fighters())if(e!==me){const d=e.down?1:0;if(e.downWas!==undefined&&d!==e.downWas&&!camp()&&s.ep===R.ep&&!R.clear&&t-R.at>1)sound(d?'fallen':'risen',{x:clamp(e.x,me.x-500,me.x+500)});e.downWas=d}
+  /* 보호막이 다 막아 줌, 기술이 다시 준비됨 */
+  const sh=me.shT>t?me.sh:0;if(sh<s.sh-.5&&me.shT>t&&me.hp>=s.hp)sound('soak');
+  for(const i of[1,2]){const c=me.cd[i]>t;if(!c&&s['c'+i]&&!me.down&&!camp())sound('again'+i);s['c'+i]=c}
+  Object.assign(s,{ep:R.ep,go,cold,sh,hp:me.hp})}
+/* 버튼. 싸울 때 누르는 다섯 개는 기술 소리가 따로 있어요 */
+document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!/^(pJ|a\d)$/.test(b.id)&&!b.closest('#cards'))sound('tap')});
+new MutationObserver(()=>{if(!$('bless').hidden)sound('cards')}).observe($('bless'),{attributes:true,attributeFilter:['hidden']});
 setInterval(foeSounds,30);
 
 /* ===== 숲의 배경 소리 =====
