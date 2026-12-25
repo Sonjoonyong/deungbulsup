@@ -13,7 +13,7 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
   else if(R.k==='walk'&&!R.turn&&!L.some(q=>Math.abs(q.x-me.x)<range+q.w+90&&Math.abs(q.x-R.wx)<520)){if(Math.abs(R.wx-me.x)>110)go=R.wx+(me.x<R.wx?-60:60)}
   else{const N=R.k==='nest'&&!L.some(q=>q.k!=='nest'&&Math.abs(q.x-me.x)<150)?L.filter(q=>q.k==='nest'):[],T=(N.length?N:prey2(L)).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];
    if(T){const s=me.x<T.x?-1:1,want=T.x+s*(range+T.w*.6);go=Math.abs(want-me.x)>24?want:null;if(want<100||want>__t.W-100)go=T.x-s*(range+T.w*.6);if(go===null)me.f=T.x>me.x?1:-1;if(Math.abs(T.x-me.x)<range+T.w+70){K.a=1;if(go!==null&&Math.sign(go-me.x)!==Math.sign(T.x-me.x)&&Math.random()<.5){go=null;me.f=T.x>me.x?1:-1}
-     if(Math.random()<.1){const hurtA=me.hp/__t.maxHp(me)<.75;if(JOBS[me.r].t!=='healer'||hurtA||me.r==='bard')cast(me,1+(Math.random()*2|0));if((me.ult||0)>=100)cast(me,4)}}}
+     if(Math.random()<.1){const hurtA=me.hp/__t.maxHp(me)<.75;if(JOBS[me.r].t!=='healer'||hurtA||me.r==='bard'){const i=1+(Math.random()*2|0);if(!evoHold(me,i)&&!(me.r==='stone'&&i===1&&vr(me,1)===3&&me.g&&Math.random()<skill))cast(me,i)}if((me.ult||0)>=100)cast(me,4)}}}
    if(T&&T.y<me.y-90&&T.k==='bat'&&range<100){}
    {const z=turnWish(me);if(z&&(z.now||!L.some(q=>!rooted(q)&&Math.abs(q.x-me.x)<range*.8))){go=z.go;if(z.jump)jump=1}if(z?.hit&&Math.abs(z.hit.x-me.x)<Math.min(range,140)+50){me.f=z.hit.x>me.x?1:-1;K.a=1;if(Math.abs(z.hit.x-me.x)>40)go=null}}
    if(typeof blueWish==='function'&&!window.__noblue){const x=blueWish(me,skill*600);if(x!==null&&!(R.turn&&R.tk==='chase'))go=x} // 떨어진 불씨를 주우러 가요. 아래의 피하기가 먼저예요
@@ -36,6 +36,8 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
   /* 쓰러진 친구가 있으면 일으키러 가요 */
   if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
+  /* 진화한 기술: 다시 누를 때와 되받을 때를 실력만큼 맞춰요 */
+  if(!window.__plain){const i=evoCue(me);if(i&&!R.clear&&!camp()&&Math.random()<skill*.45)cast(me,i);if(me.r==='stone'&&vr(me,1)===3&&me.g&&me.cd[1]<=now()&&!R.clear&&!camp()&&Math.random()<skill*.1&&alive().some(q=>Math.abs(q.x-me.x)<170))jump=1}
   /* RELIC=2: 유물을 알고 쓰는 사람처럼 */
   if(window.__use&&!camp()&&!R.clear){const E=alive().filter(q=>Math.abs(q.x-me.x)<430),calm0=!E.some(q=>q.act);if(me.rel.horn&&E.length&&now()>(me.hornT||0))speak(me.hp<maxHp(me)*.5?2:0);
     if(E.length&&calm0&&me.g&&(me.rel.blade&&now()>(me.bladeT||0)||me.rel.boots)&&Math.random()<.25)jump=1;
