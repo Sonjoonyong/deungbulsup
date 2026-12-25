@@ -12,6 +12,7 @@ function easeUp(raw){const p=pace0;p.sum+=Math.min(raw,.25);if(++p.n<50)return f
   return quality!==q}
 const REST={l:0,r:0,j:0,d:0};let prev=0,hudT=0;
 function tick(ms){
+  if(touch&&ms/1000-prev<.01&&ms/1000>prev){requestAnimationFrame(tick);return} // 초당 120장 휴대폰은 한 장씩 걸러 60장으로: 덜 뜨거워지고 배터리도 덜 써요
   const raw=ms/1000-prev;if(opening.hidden&&prev&&raw<1&&!document.hidden&&!window.__solo&&easeUp(raw))size();
   const t=ms/1000,dt=Math.min(.033,Math.max(.001,t-prev));prev=t;
   if(me.in){const kd=K.d;K.d=dropping();step(me,me.down?{...REST}:K,dt);K.d=kd;runBot(dt)}
@@ -22,7 +23,7 @@ function tick(ms){
   if(NET.kind==='code')for(const[id,o]of S.others)if(performance.now()-o.at>8000){gone(id);NET.drop?.(id)} // 8초 동안 소식이 없으면 나간 것으로 봐요
   if(me.in){fight(dt);buzzTick()}
   quake=Math.max(0,quake-dt);
-  const star=me.in?introBoss():null;if($('bars').classList.contains('on')!==!!star)$('bars').classList.toggle('on',!!star);
+  const star=me.in?introBoss():null;if($('bars').classList.contains('on')!==!!star){$('bars').classList.toggle('on',!!star);$('hud').classList.toggle('cine',!!star)}
   const tx=star?star.x:me.in?me.x+me.f*50:TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
   if(tale)drawTale(t);else if(me.in)draw(t,dt);else if(!cover.hidden||!$('start').hidden)drawTitle(t);
   share(t);viaRelay(t);
