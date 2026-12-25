@@ -48,7 +48,7 @@
 | 한 판의 진행, 방 종류, 빛조각과 저장 | `js/run.js` |
 | 이야기 장면, 등불지기 | `js/story.js` |
 | 직업 연계, 합동 궁극기, 떨어진 등불 | `js/links.js` |
-| 기술 변형 24가지 | `js/forms.js` |
+| 기술 변형 28가지 | `js/forms.js`, `js/sword.js` |
 | 축복, 쉼터와 샘의 선택 / 나무의 선물 | `js/bless.js` / `js/gifts.js` |
 | 적과 보스의 능력치와 움직임 / 공격 / 멀티 소식 | `js/mobs.js` / `js/acts.js` / `js/net-mobs.js` |
 | 적과 보스 그림 / 다리와 팔이 움직이는 큰 적 | `js/art-mobs.js` / `js/art-beasts.js` |
