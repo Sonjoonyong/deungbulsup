@@ -9,19 +9,19 @@ const REL={
   alone:{r:320,dmg:1.3},cinder:{n:9,s:2.6,w:70},mirror:{n:55,r:190,sh:20,R:260},boots:{from:760,r:135},breath:{s:1.5,k:4},pet:{n:20,cd:1.8,bring:14,heal:12},blade:{n:26,cd:1},dusk:{dmg:1.3}};
 const RELIC={
   thread:{n:'이어진 실',w:1,c:'#97fadf',d:'가장 가까운 아군과 빛의 실로 이어져요. 실에 닿은 적은 0.5초마다 12의 피해를 받아요. 적을 사이에 두고 서 보세요.',i:'M5 5a2 2 0 1 0 .1 0M19 15a2 2 0 1 0 .1 0M6.500 7.500c5 0 1 8 6 8 2 0 3 1 4.500 1.500M9 18l1 2M14 9l2-1'},
-  heart:{n:'대신 뛰는 심장',w:1,c:'#ffb7c5',d:'가까운 아군이 맞으면 피해의 35%를 내가 나눠 받아요. 나는 그 절반만 다치고, 받을 때마다 궁극기 게이지가 차요.',i:'M12 20C5 15 3 11 4 8c1-3 5-4 8 0 3-4 7-3 8 0 1 3-1 7-8 12M12 8v5l3 2'},
+  heart:{n:'대신 뛰는 심장',w:1,c:'#d9c2ff',d:'가까운 아군이 맞으면 피해의 35%를 내가 나눠 받아요. 나는 그 절반만 다치고, 받을 때마다 궁극기 게이지가 차요.',i:'M12 20C5 15 3 11 4 8c1-3 5-4 8 0 3-4 7-3 8 0 1 3-1 7-8 12M12 8v5l3 2'},
   step:{n:'디딤돌 모자',w:1,c:'#ffd569',d:'아군의 머리를 밟고 높이 뛸 수 있어요. 뛴 뒤 3초 동안 내 피해가 35% 늘고, 밟힌 아군은 15짜리 보호막을 받아요.',i:'M3 18h18M6 18c0-5 2-8 6-8s6 3 6 8M12 7V2M9 4l3-2 3 2'},
   hand:{n:'맞잡은 손',w:1,c:'#ffe2a0',d:'쓰러진 아군을 3배 빨리 일으켜요. 일으키면 둘 다 6초 동안 공격력이 30%, 이동 속도가 20% 늘어요.',i:'M3 9l5-3 4 3 4-3 5 3M3 9v6l5 1M21 9v6l-5 1M8 16l3 3c1 1 2 0 2-1l3-2M12 9l-3 4c1 1 3 1 4-1'},
   wisp:{n:'도깨비불 심지',w:1,c:'#7fdcff',d:'쓰러져도 불씨가 되어 뛰어다녀요. 곁의 적을 0.5초마다 14씩 태우고, 태우는 동안 더 빨리 일어나요. 모두 쓰러지면 소용없어요.',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M4 6l1 2M20 5l-1 3M3 13h1'},
   baton:{n:'이어달리기 끈',w:1,c:'#ffc270',d:'달리다가 아군을 스치면 둘 다 4초 동안 공격력이 30%, 이동 속도가 20% 늘어요. 9초에 한 번이에요.',i:'M4 17c5-1 4-9 9-9 4 0 4 5 1 5-4 0-2-8 6-9M4 17l-1 3M4 17l3 2M2 8h5M3 12h3'},
-  horn:{n:'외치는 나팔',w:1,c:'#ffb09a',d:'말하기가 주문이 돼요. 여기야!는 공격력, 고마워!는 회복, 살려 줘!는 보호막, 궁극기 쓴다!는 게이지를 주변 모두에게 줘요. 12초에 한 번이에요.',i:'M3 10v4l4 1 9 5V4L7 9zM7 15l1 5h3l-1-4M19 9a4 4 0 0 1 0 6'},
+  horn:{n:'외치는 나팔',w:1,c:'#9fe8ff',d:'말하기가 주문이 돼요. 여기야!는 공격력, 고마워!는 회복, 살려 줘!는 보호막, 궁극기 쓴다!는 게이지를 주변 모두에게 줘요. 12초에 한 번이에요.',i:'M3 10v4l4 1 9 5V4L7 9zM7 15l1 5h3l-1-4M19 9a4 4 0 0 1 0 6'},
   needle:{n:'엮는 바늘',w:1,c:'#d0acff',d:'내가 연계를 터뜨리면 그 적에게 내 자국이 바로 다시 남고, 다음 연계까지 기다리는 시간이 절반이 돼요. 연계를 주고받아 보세요.',i:'M20 4L9 15M20 4c1 2 0 4-2 4s-3-2-2-4 3-1 4 0M9 15c-3 3-6 1-5-1s4-1 4 2-3 5-5 4'},
   wick:{n:'옮겨붙는 심지',w:1,c:'#ffd569',d:'내가 궁극기를 쓰면 같은 방의 모든 아군의 궁극기 게이지가 10 차요. 차례를 맞추면 합동 궁극기로 이어져요.',i:'M7 21v-7h3v7M14 21v-7h3v7M8.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M15.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M5 21h14M10.500 5c1-2 2-2 3 0'},
   bell:{n:'답하는 종',w:1,c:'#c3dcd6',d:'다른 아군이 궁극기를 쓰면 내 액티브 쿨타임이 모두 끝나요. 10초에 한 번이에요. 언제 쓸지 서로 말해 주세요.',i:'M6 16c1-2 1-4 1-6a5 5 0 0 1 10 0c0 2 0 4 1 6zM10 19a2 2 0 0 0 4 0M12 5V3M3 7l2 1M21 7l-2 1'},
   fruit:{n:'빛 열매 가지',w:1,c:'#b9f29a',d:'내가 싸운 적이 셋 쓰러질 때마다 열매가 떨어져요. 누구든 주우면 체력을 8 회복하고 궁극기 게이지가 4 차요. 14초 뒤에 시들어요.',i:'M4 5c6 0 10 2 13 6M12 7l1-4M15 14a3.500 3.500 0 1 0 .1 0M8 11a3 3 0 1 0 .1 0M8 11V7M15.500 14l-1-5'},
   giant:{n:'거인의 씨앗',w:1,c:'#8fdf9b',d:'몸이 커져요. 내 등 바로 뒤에 숨은 아군은 받는 피해가 35% 감소해요. 앞을 보고 막아 주세요.',i:'M12 21V10M12 14c-5 0-7-3-7-8 5 0 7 3 7 8M12 11c0-5 2-8 7-8 0 5-2 8-7 8M7 21h10'},
   alone:{n:'홀로 가는 등불',c:'#9fc2ff',d:'가까이에 아군이 없으면 내 피해가 30% 늘어요. 흩어져서 싸울 때 좋아요.',i:'M9 9h6v7H9zM10 9V7h4v2M12 7V4M10 16v2h4v-2M4 20h16M4 12h2M18 12h2'},
-  cinder:{n:'불길 발자국',c:'#ff9477',d:'구르면 지나간 자리에 2.6초 동안 불길이 남아 적에게 0.5초마다 9의 피해를 줘요. 두 줄까지 남아요.',i:'M3 20h18M6 17c-2-1-1-4 0-6 1 2 3 5 0 6M12 17c-3-1-2-6 0-9 2 3 4 8 0 9M18 17c-2-1-1-4 0-6 1 2 3 5 0 6'},
+  cinder:{n:'불길 발자국',c:'#ffc46b',d:'구르면 지나간 자리에 2.6초 동안 불길이 남아 적에게 0.5초마다 9의 피해를 줘요. 두 줄까지 남아요.',i:'M3 20h18M6 17c-2-1-1-4 0-6 1 2 3 5 0 6M12 17c-3-1-2-6 0-9 2 3 4 8 0 9M18 17c-2-1-1-4 0-6 1 2 3 5 0 6'},
   mirror:{n:'깨지는 거울',c:'#c9f4ff',d:'공격을 딱 맞게 구르면 거울이 깨져 주변 적에게 55의 피해를 줘요. 나와 곁의 아군은 20짜리 보호막을 받아요.',i:'M12 3a6 7 0 1 0 .1 0M12 17v5M9 22h6M12 5l-2 5 4 2-3 4M8 8l2 2'},
   boots:{n:'떨어지는 별 신발',c:'#ffe98a',d:'높은 곳에서 떨어져 내려앉으면 주변 적이 다쳐요. 높을수록 아프고, 발판에서 뛰면 50쯤이에요.',i:'M7 3h5v9l7 3v3H7zM3 21h18M16 4l1 3M20 6l-1 3'},
   breath:{n:'참은 숨',c:'#e6ddff',d:'1.5초 동안 아무 공격도 하지 않으면 다음 기본 공격의 피해가 4배가 돼요. 피하다가 한 방을 노려요.',i:'M5 9h9a2.500 2.500 0 1 0-2.500-2.500M4 13h14a3 3 0 1 1-3 3M7 17h4'},
@@ -61,13 +61,13 @@ const relShield=(e,n,s=6)=>{e.sh=Math.max(e.shT>now()?e.sh:0,n);e.shT=now()+s},r
 const relGive=(k,o,...a)=>{if(o===bot)relGot[k](bot,...a);else tellRel(k,o.u,...a)};
 /* 받은 사람의 몸에 일어나는 일 */
 const relGot={
-  heart(e,n){n=Math.round(n*REL.heart.cost);charge(e,n*REL.heart.ult*2);if(n<1||e.down)return;e.hp=Math.max(1,e.hp-n);pop(e.x,e.y-158,'대신 '+n,'#ffb7c5');burst(e.x,e.y-40,'#ffb7c5',5)},
+  heart(e,n){n=Math.round(n*REL.heart.cost);charge(e,n*REL.heart.ult*2);if(n<1||e.down)return;e.hp=Math.max(1,e.hp-n);pop(e.x,e.y-158,'대신 '+n,'#d9c2ff');burst(e.x,e.y-40,'#d9c2ff',5)},
   step(e){if(now()-(e.trodT||-9)<3)return;e.trodT=now();relShield(e,REL.step.sh);pop(e.x,e.y-158,'디딤돌','#ffd569')},
   hand(e){relCheer(e,REL.hand.s,'#ffe2a0')},baton(e){relCheer(e,REL.baton.s,'#ffc270');pop(e.x,e.y-158,'이어달리기','#ffc270')},
   pet(e){heal(e,REL.pet.heal)}};
 /* 여럿에게 한꺼번에 일어나는 일. mine=내가 일으킨 것 */
 const relAll={
-  horn(o,i,x,y){const Q=REL.horn,c=['#ffd569','#b9f29a','#7fdcff','#ffb09a'][i];for(let j=0;j<2;j++)soon(j*.12,()=>ring(x,y-36,Q.r*(.6+.4*j),c,.6,7));sfx('link'+[0,5,1,2][i],.6);
+  horn(o,i,x,y){const Q=REL.horn,c=['#ffd569','#b9f29a','#7fdcff','#9fe8ff'][i];for(let j=0;j<2;j++)soon(j*.12,()=>ring(x,y-36,Q.r*(.6+.4*j),c,.6,7));sfx('link'+[0,5,1,2][i],.6);
     near(x,y,Q.r,e=>{if(i===0)relCheer(e,Q.s,c);if(i===1)heal(e,Q.heal);if(i===2)relShield(e,Q.sh);if(i===3)charge(e,Q.ult)})},
   wick(o){for(const e of mineL())if(e!==o&&!(now()<(e.wickT||0))){e.wickT=now()+REL.wick.cd;charge(e,REL.wick.ult);fx.push({k:'vine',e:o,z:e,d:.6,t0:now()});pop(e.x,e.y-158,'게이지 +'+REL.wick.ult,'#ffd569')}},
   mirror(o,x,y){ring(x,y-36,REL.mirror.r,'#c9f4ff',.45,9);for(let i=0;i<10;i++)burst(x+Math.cos(i)*60,y-36+Math.sin(i)*46,'#c9f4ff',2);near(x,y,REL.mirror.R,e=>relShield(e,REL.mirror.sh))},
@@ -134,7 +134,7 @@ let relBeat=0;
 function relicTick(t,dt){
   for(const k in relLeft)for(let L=relLeft[k],i=L.length;i--;){const q=L[i];if(q.ep!==R.ep||t>(q.till||q.t0+REL.fruit.s))L.splice(i,1)}
   if(camp()||!me.in)return;
-  for(const q of relLeft.cinder)if(q.own&&t>q.tick){q.tick=t+.5;for(const z of alive())if(z.x+z.w>q.a&&z.x-z.w<q.b&&z.y>ground(z.x)-REL.cinder.w)harm(z,REL.cinder.n,'#ff9477')}
+  for(const q of relLeft.cinder)if(q.own&&t>q.tick){q.tick=t+.5;for(const z of alive())if(z.x+z.w>q.a&&z.x-z.w<q.b&&z.y>ground(z.x)-REL.cinder.w)harm(z,REL.cinder.n,'#ffc46b')}
   for(let L=relLeft.fruit,i=L.length;i--;){const q=L[i],y=ground(q.x);if(t-q.t0<.5)continue;for(const e of mineL())if(!e.down&&Math.abs(e.x-q.x)<44&&e.y>y-76){L.splice(i,1);heal(e,REL.fruit.heal);charge(e,REL.fruit.ult);burst(q.x,y-24,'#b9f29a',10);if(e===me)sfx('dew');break}}
   petTick(t,dt);
   if(me.rel.baton&&!me.down&&!R.clear&&t>(me.batonT||0)&&Math.abs(me.vx)>200){const o=allies().find(o=>!o.down&&Math.abs(o.x-me.x)<44&&Math.abs(o.y-me.y)<70);if(o){me.batonT=t+REL.baton.cd;relGot.baton(me);relGive('baton',o);sfx('link0',.5)}}

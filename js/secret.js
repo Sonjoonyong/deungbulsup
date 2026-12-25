@@ -92,7 +92,7 @@ const NOOKS={
     land(P,r){let x=900;for(let i=0;i<MOONUP.rows;i++){const s=x>1060?-1:x<740?1:r()<.5?-1:1;x+=s*(130+r()*55);const y=-100-i*MOONUP.gap;P.push([x,y,176,'b']);if(i%3===1)P.push([clamp(x+(x>900?-1:1)*400,470,1190),y+12,132,'m'])}P.push([900,-100-MOONUP.rows*MOONUP.gap,460,'b'])},
     goal(dt,t,F){const y=topPlat().y,on=F.filter(e=>e.y<y+30).length;R.ns.a=on;R.ns.b=on===F.length?R.ns.b+dt:0;if(R.ns.b>.5||on&&moonDark()<y-10)win(t)},
     half:F=>F.some(e=>e.y<topPlat().y+30),
-    tick(t){const y=moonDark(t-R.at);if(t-R.at>MOONUP.wait)for(const e of mineL())if(!e.down&&e.y>y){if(nookHurt(e,7)){burst(e.x,y,'#b48cff',16);sound('gas',{x:e.x,v:.6})}e.vy=-1080;e.y=Math.min(e.y,y);e.g=false;e.on=null;e.hop=0;e.dj=0}},
+    tick(t){const y=moonDark(t-R.at);if(t-R.at>MOONUP.wait)for(const e of mineL())if(!e.down&&e.y>y){if(nookHurt(e,7)){burst(e.x,y,DNG,16);sound('gas',{x:e.x,v:.6})}e.vy=-1080;e.y=Math.min(e.y,y);e.g=false;e.on=null;e.hop=0;e.dj=0}},
     text:()=>{const n=fighters().filter(e=>!e.down).length;return n<2?`꼭대기까지 ${Math.max(0,Math.round((me.y-topPlat().y)/50))}걸음`:`꼭대기에 ${R.ns.a}/${n}명`},
     wish(e){const T=topPlat();if(e.y<T.y+30)return Math.abs(e.x-T.x)>150?{go:T.x,now:1}:{go:e.x,now:1};
       const y=e.on?e.on.y:e.g?ground(e.x):e.aim?.y+100||e.y,L=plats.filter(p=>p.y<y-20&&p.y>y-(e.on||e.g?140:240)&&p.k==='b');const p=!e.g&&e.aim||L.sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];e.aim=p;if(!p)return{go:T.x,now:1};const D=Math.abs(p.x-e.x);return{go:p.x,now:1,jump:e.g&&D<205}},
@@ -100,7 +100,7 @@ const NOOKS={
   statue:{n:'돌아보는 장승',d:'장승이 돌아볼 때는 꼼짝 마요',w:3400,T:90,pure:'안 들켰어요',
     set(r){const tl=[];let a=1.2;while(a<110){const s=.9+r()*1.7,k=1.2+r()*.8;tl.push([a,a+s,a+s+.32,a+s+.32+k]);a+=s+.32+k}return{tl}},
     goal(dt,t,F){const x=W-GLARE.x-70,n=F.filter(e=>e.x>x).length;R.ns.a=n;if(n===F.length)win(t)},half:F=>F.some(e=>e.x>W-GLARE.x-70),
-    tick(t){const z=glare(t-R.at);if(z.k!=='look'||z.p<GLARE.still)return;for(const e of mineL())if(!e.down&&e.x<W-GLARE.x-70&&e.seen!==z.i&&(Math.abs(e.vx)>45||!e.g)){e.seen=z.i;if((e.nookT||0)>t)continue;nookHurt(e,8);e.vx=-760;e.vy=-430;e.g=false;e.on=null;e.dash=0;e.knockT=t+.5;pop(e.x,e.y-190,'들켰다!','#ff9477',1);fx.push({k:'glare',x:W-GLARE.x,X:e.x,Y:e.y-40,y:0,d:.35,t0:t})}
+    tick(t){const z=glare(t-R.at);if(z.k!=='look'||z.p<GLARE.still)return;for(const e of mineL())if(!e.down&&e.x<W-GLARE.x-70&&e.seen!==z.i&&(Math.abs(e.vx)>45||!e.g)){e.seen=z.i;if((e.nookT||0)>t)continue;nookHurt(e,8);e.vx=-760;e.vy=-430;e.g=false;e.on=null;e.dash=0;e.knockT=t+.5;pop(e.x,e.y-190,'들켰다!',DNG,1);fx.push({k:'glare',x:W-GLARE.x,X:e.x,Y:e.y-40,y:0,d:.35,t0:t})}
       for(const e of mineL())if((e.knockT||0)>t)e.vx=Math.min(e.vx,-420)},
     text:()=>{const n=fighters().filter(e=>!e.down).length,z=glare(now()-R.at);return`${z.k==='look'?'멈춰요!':'지금 달려요'}${n>1?` · 도착 ${R.ns.a}/${n}명`:''}`},
     wish(e){const z=glare(now()-R.at),x=W-GLARE.x-20;return{go:e.x>x||z.k!=='sing'||z.p>z.d-.3?e.x:x+30,now:1}},mark:seen=>seen(W-GLARE.x)?null:{x:W-GLARE.x}},
@@ -142,7 +142,7 @@ const NOOKS={
         else if(s.heat>=1){s.had=z.u;s.pops++;s.who='';s.heat=0;s.cool[z.u]=t+(F1?1:2.4);me.acted=1}
         else if(z.x>hotEnd()-46)return win(t)}
       if(t>s.next&&alive().length<2+R.n){s.next=t+Math.max(1.8,3.6-.3*R.n);const L=POOL[zoneOf(R.d)].filter(q=>q[0]!=='bloom');spawn(dice(Math.random,L),clamp(s.x+(Math.random()<.65?1:-1)*(430+Math.random()*180),130,W-130)).awake=true}},
-    tick(t){const s=R.ns;if(s.pops>(s.popped|0)){s.popped=s.pops;const e=mineL().find(e=>e.u===s.had);ring(s.x,ground(s.x)-60,130,'#ff9477',.4,8);burst(s.x,ground(s.x)-60,'#ff9477',18);if(e){e.nookT=0;nookHurt(e,6);pop(e.x,e.y-184,'앗, 뜨거!','#ff9477',1)}}
+    tick(t){const s=R.ns;if(s.pops>(s.popped|0)){s.popped=s.pops;const e=mineL().find(e=>e.u===s.had);ring(s.x,ground(s.x)-60,130,DNG,.4,8);burst(s.x,ground(s.x)-60,DNG,18);if(e){e.nookT=0;nookHurt(e,6);pop(e.x,e.y-184,'앗, 뜨거!',DNG,1)}}
       if(s.who!==s.old){if(s.who&&s.old!==undefined){const e=fighters().find(e=>e.u===s.who);if(e){chime(s.old?4:2,.9);ring(e.x,e.y-90,70,'#ffc270',.35,5);if(e===me)toast('불씨를 들었어요. 뜨거워지기 전에 넘겨요')}}s.old=s.who}
       for(const e of mineL())if(e.u===s.who)e.vx=clamp(e.vx,-170,170);if(!leads()&&s.who){const e=fighters().find(e=>e.u===s.who);if(e)s.x=e.x;s.heat=Math.min(1,s.heat+(t-(s.tt||t))/hotT())}s.tt=t},
     news:()=>{const s=R.ns;return[Math.round(s.x),Math.round(s.heat*100),s.cup,s.pops,s.who||0,s.had||0]},
