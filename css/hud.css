@@ -63,3 +63,9 @@ body:not(.touch) #acts kbd{display:block}body:not(.touch) #acts button{padding-t
 
 /* 친구의 빛 자국과 이어질 수 있을 때 */
 #acts button.link{box-shadow:0 0 0 3px #ffe2a0,0 0 18px 4px #ffd569b0!important}
+/* 버전 안내 띠(js/ver.js). 게임 밖에서는 맨 위, 게임 안에서는 알림 글 아래 */
+#ver{position:absolute;z-index:30;left:50%;top:calc(6px + var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 124px);padding:5px 6px 5px 16px;border:1px solid var(--gold);border-radius:14px;background:#062630f2;color:var(--ink);font-size:15px;line-height:1.35;word-break:keep-all;pointer-events:none}
+#ver.in{z-index:4;top:30%}
+#ver span{padding:6px 10px 6px 0}
+#ver button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#12525c;pointer-events:auto;touch-action:manipulation}
+#ver button:nth-of-type(1){background:var(--gold);color:#3a2503}

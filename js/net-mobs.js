@@ -5,14 +5,16 @@ function mobNews(){ // 길잡이가 1초에 약 10번 만들어요
   return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.half?2:q.chief?3:q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar,R.k==='twin'?R.lit.map(v=>I(v*100)):undefined,gritNews(),wayNews(),turnNews()]]}
 function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
 /* 연결이 끊긴 사이 혼자 쓰러진 친구의 "졌어요"는 따르지 않아요. 우리는 아직 싸우고 있으니 이 방을 다시 열어 친구를 데려와요 */
-function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[2]===R.d&&v[7]<R.fl; // 혼자 다시 켠 것도 마찬가지예요. 내가 혼자 이어하기로 막 연 방이면(woke) 친구들 쪽이 맞아요
+function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[9]>R.bk; // 혼자 다시 켠 것도 마찬가지예요. 내가 혼자 이어하기로 막 연 방이면(woke) 친구들 쪽이 맞아요
   if(v[0]<=R.ep||R.woke||!end&&!relit||v[1]!==R.seed||camp()||now()-(R.downAt??-9)<4||!fighters().some(e=>!e.down))return false;
   const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000);return 1+L.filter(o=>o.ep===R.ep).length>=L.filter(o=>o.ep===v[0]).length}
 function hearRoom(o,p){
   if(Array.isArray(p.rn)){const q=p.rn,ok=[0,1,2,4,5].every(i=>Number.isFinite(q[i]))&&Object.hasOwn(ROOMS,q[3]);
-    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,MAXD)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0];o.ep=v[0];o.own=1;
-      if(lostAlone(v)){if(leads())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
-      else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom())))enterRoom(v,false)}}
+    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,MAXD)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0,q[3]!=='halt'?'':Object.hasOwn(ROOMS,q[8])&&q[8]!=='halt'&&q[8]!=='camp'?q[8]:'hunt',num(q[9],0,999)|0];o.ep=v[0];o.own=1;
+      if(meetHalt(v));
+      else if(lostAlone(v)){if(leads())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
+      else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom()))){const z=R.seed===v[1]?null:savedOf(v[1]);if(!z||!farther(z,v))enterRoom(v,false);else if(me.in){openRun(z,v[0]+1);toast('내 저장이 더 멀리 가 있어서 친구들을 데려왔어요')}else S.met=v}}}
+  hearMate(o,p);
   if(o.ep!==R.ep||camp()){o.load=-1;return}
   hearLoad(o,p.fg);
   if(Array.isArray(p.en)&&p.en[0]===R.ep&&leader()===o.u&&!(o.enN>=p.en[1]&&o.enE===R.ep)){o.enN=num(p.en[1],0,1e9);o.enE=R.ep;const see=new Set(),lag=clamp((o.rtt??60)/2000,0,.25);
@@ -27,6 +29,6 @@ function hearRoom(o,p){
   if(Array.isArray(p.dm)&&p.dm[0]===R.ep){const put=(u,L)=>{if(L&&typeof L==='object')for(const q of mobs){const v=L[q.id];if(Number.isFinite(v)){const was=q.by.get(u)||0,is=Math.max(was,num(v,0,1e6));q.by.set(u,is);if(is>was&&!q.dead){(q.who??={})[u]=now();q.hit=now();jolt(q,o.x,is-was)}}}};put(o.u,p.dm[1]);
     if(p.dm[2]&&typeof p.dm[2]==='object')for(const u of Object.keys(p.dm[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(u)&&u!==uid&&!S.others.has(u))put(u,p.dm[2][u])}
   hearLinks(o,p.lk);
-  hearSecret(o,p.sk);
+  hearSecret(o,p.nk);
   if(Array.isArray(p.st)){let top=o.stN??-1;for(const s of p.st.slice(-5))if(Array.isArray(s)&&s[0]>top){top=s[0];const q=alive().find(z=>z.id===s[1]);if(q&&o.heard)bindMob(q,num(s[2],0,30)/10)}o.stN=top}
 }

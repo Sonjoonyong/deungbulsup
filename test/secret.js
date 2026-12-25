@@ -14,7 +14,7 @@ function world(n,seed=7,o={}){
   z.go(3);return z}
 /* 그 흔적과 그 방이 나오는 판의 숫자를 찾아요 */
 const PEEK=stage({}),find=(f)=>PEEK.run(`(()=>{for(let s=1;s<99999;s++)for(let d=1;d<64;d++)if(secretAt(d,s)&&(${f})(d,s))return[s,d]})()`);
-const enter=(z,[s,d],k='hunt',n)=>{const L=z.lead();L.run(`enterRoom([R.ep+1,${s},${d},'${k}',${n||z.W.filter(w=>w.on).length},0,0,1],true)`);z.go(.6);for(const w of z.W)if(w.on)w.run('me.picks=0;me.vr={1:0,2:0};me.bl={ring:1,edge:2,bark:1};me.mh=extraHp();me.hp=maxHp(me);askBless()');z.go(.3)};
+const enter=(z,[s,d],k='hunt',n)=>{const L=z.lead();L.run(`enterRoom([R.ep+1,${s},${d},'${k}',${n||z.W.filter(w=>w.on).length},0,0,1],true)`);z.go(.6);for(const w of z.W)if(w.on)w.run('me.picks=0;me.vr={1:0,2:0};me.bl={ring:1,edge:2,bark:1};me.mh=extraHp();me.hp=maxHp(me);relicTo(R.d-1);askBless()');z.go(.3)};
 const same=L=>L.every(v=>JSON.stringify(v)===JSON.stringify(L[0]));
 const want=n=>!ONLY||new RegExp(ONLY).test(n);
 const TR=PEEK.run('Object.keys(TRACE)'),NK=PEEK.run('Object.keys(NOOKS)');
@@ -45,10 +45,13 @@ if(want('case')){
   /* 문을 열어 둔 방에 늦게 온 친구 */
   z=world(2,9,{drive:0});q=find('(d,s)=>traceOf(d,s)==="crack"');enter(z,q);z.lead().run('win(now())');z.go(1);z.W[0].run('trace.mine=99');z.go(1);ok('한 사람이 풀면 모두에게 열림',z.all('R.gates.some(q=>q.k==="nook")').every(Boolean));z.add(2);z.go(2);ok('늦게 와도 열린 문이 보임',z.W[2].run('R.gates.filter(q=>q.k==="nook").length')===1);
   z.all('me.picks=0;me.vr={1:0,2:0};askBless();me.x=R.gates[0].x;me.y=ground(me.x)');ok('안 들어가면 하던 길 그대로',z.go(12,()=>z.all('R.d').every(d=>d===q[1]+1)),z.all('[R.d,R.k]')[0]);
+  /* 싸우던 방에서 끊겼는데, 그 사이 친구들은 그 방을 깨고 숨은 방에 들어가 있음 */
+  z=world(1,12,{drive:0,kind:'solo'});q=find('(d,s)=>nookOf(d,s)==="coins"');enter(z,q,'hunt',1);z.W[0].run('me.picks=0;stash()');const v0=z.W[0].run(`(()=>{const n=tally.rooms,e=R.ep;R.seed=0;R.d=0;R.k='camp';enterRoom([e+3,${q[0]},${q[1]},'nook',2,0,0,1,'',0],false);const a=[R.k,R.d,me.picks,tally.rooms-n];enterRoom([e+4,${q[0]},${q[1]}+1,'hunt',2,0,0,1,'',0],false);return[...a,me.picks,tally.rooms-n]})()`);
+  ok('끊긴 사이 친구들이 숨은 방에 갔어도 그 방의 보상은 받고, 못 푼 숨은 방의 몫은 없음',v0.join()==='nook,'+q[1]+',1,1,1,1',v0);
   /* 혼자 닫았다가 이어하기: 숨은 방 안에서, 다 푼 뒤에 */
   z=world(1,10,{drive:0,kind:'solo'});q=find('(d,s)=>nookOf(d,s)==="odd"');enter(z,q,'hunt',1);z.W[0].run('win(now())');z.go(1);z.W[0].run('me.picks=0;me.vr={1:0,2:0}');const rooms=z.W[0].run('tally.rooms');z.W[0].run('openNook()');z.go(1);z.W[0].run('me.hp=60;stash()');
-  const again=st=>{const w=stage({store:Object.fromEntries(Object.entries(st)),t0:z.T});w.run('draw=drawTitle=()=>{};runHud=tipTick=warmTick=()=>{}');w.go(.2);w.run('resumeRun()');w.go(2.5);return w};
-  let w=again(z.W[0].store);let v=w.run('[me.in,R.k,R.d,R.nk,R.clear,tally.rooms,R.seed]');ok('숨은 방에서 닫으면 그 방의 처음부터',v[0]&&v[1]==='nook'&&v[2]===q[1]&&v[3]==='odd'&&!v[4]&&v[5]===rooms&&v[6]===q[0],v);
-  w.run('win(now())');w.go(2);const p=w.run('[me.picks,tally.bonus]');w.run('stash()');w=again(w.store);v=w.run('[me.in,R.k,R.d,R.clear,me.picks,tally.bonus,R.gates.map(q=>q.k),R.gates.length]');ok('다 푼 뒤에 닫으면 갈림길 앞에서, 보상은 한 번만',v[0]&&v[1]==='nook'&&v[2]===q[1]&&v[3]===1&&v[4]===p[0]&&v[5]===p[1]&&v[7]>0,[v,p]);
+  const again=st=>{const w=stage({store:Object.fromEntries(Object.entries(st)),t0:z.T});w.run('draw=drawTitle=()=>{};runHud=tipTick=warmTick=()=>{}');w.go(.2);w.run('resumeRun()');w.go(2.5);const halt=w.run('R.k==="halt"&&R.after');if(halt){w.run('me.x=R.gates[0].x;me.y=ground(me.x)');w.go(3)}w.halt=halt;return w};
+  let w=again(z.W[0].store);let v=w.run('[me.in,R.k,R.d,R.nk,R.clear,tally.rooms,R.seed]');ok('숨은 방에서 닫으면 모닥불을 지나 그 방의 처음부터',w.halt==='nook'&&v[0]&&v[1]==='nook'&&v[2]===q[1]&&v[3]==='odd'&&!v[4]&&v[5]===rooms&&v[6]===q[0],v);
+  w.run('win(now())');w.go(2);const p=w.run('[me.picks,tally.bonus]');w.run('stash()');w=again(w.store);v=w.run('[me.in,R.k,R.d,R.clear,me.picks,tally.bonus,R.gates.map(q=>q.k),R.gates.length]');ok('다 푼 뒤에 닫으면 갈림길 앞에서, 보상은 한 번만',!w.halt&&v[0]&&v[1]==='nook'&&v[2]===q[1]&&v[3]===1&&v[4]===p[0]&&v[5]===p[1]&&v[7]>0,[v,p]);
   w.run('me.picks=0;me.vr={1:0,2:0};askBless();me.x=R.gates[0].x;me.y=ground(me.x)');w.go(4);ok('이어서 다음 방으로',w.run('R.d')===q[1]+1,w.run('[R.d,R.k]'));for(const e of w.errs.slice(0,2))ok(e.message,0)}
 console.log(bad?`FAIL ${bad}개`:'모두 OK');process.exit(bad?1:0);

@@ -9,6 +9,8 @@ const B2={
   knight:{pow:1.15,scene:'bramble',say:['가시 울타리가 자라요','장미를 베면 울타리가 시들어요'],half:'가시 기사가 투구를 벗어 던졌어요'}};
 /* 장면에서 부수거나 돌보는 것들. calm이면 때릴 수 없어요 */
 const PROP2={bulb:{},rose:{}};
+/* 수정 거미, 서리 곰, 별 먹는 나방은 bosses3.js에서 이 표들에 더해요. DODGE2[공격]=피하는 법, DRAW2[보스]=그림, THINK2[물건]=움직임 */
+const DODGE2={},DRAW2={},THINK2={};
 const isScene=k=>!!k&&Object.values(B2).some(b=>b.scene===k),half2=q=>mobHp(q)<q.max*.5,boss2=()=>R.k==='boss'&&!R.clear?mobs.find(q=>!q.dead&&B2[q.k]):undefined;
 const each2=fn=>{for(const e of mineL())if(!e.down)fn(e)},once=(a,id)=>!a.seen.has(id)&&!!a.seen.add(id);
 /* 한 번에 하나씩: id마다 한 사람은 한 번만 맞아요 */
@@ -32,14 +34,15 @@ function sceneTick(q,a,p,k,after=1.2){
   else if(left<.1){a.end=1;for(const z of L)z.mine+=mobHp(z);q.next=now()+1.4;me.acted=1}}
 function winScene(q,s=SCENE_DOWN){crumble(q,s);q.next=q.stun+.7;me.acted=1}
 /* 장면의 물건은 스스로 생각하지 않아요. 보스가 쓰러지면 함께 사라져요. 길잡이만 */
-function propThink(q,t){q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q);me.acted=1;return}
-  if(q.k==='bulb'&&t>q.next){q.next=t+2.5+Math.random()*1.1;q.an++;me.acted=1;mobDo(q,'gnaw',Math.round(q.x),0,q.an)}}
+function propThink(q,t){if(PROP2[q.k].own)return PROP2[q.k].own(q,t);q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q);me.acted=1;return}
+  if(q.k==='bulb'&&t>q.next){q.next=t+2.5+Math.random()*1.1;q.an++;me.acted=1;mobDo(q,'gnaw',Math.round(q.x),0,q.an)}
+  THINK2[q.k]?.(q,t)}
 const sceneWard=m=>B2[m.k]&&!(m.stun>now())&&(m.sig||isScene(m.act?.k))?SCENE_WARD:1;
 /* 보스가 받는 피해의 배수. 장면이면 조금만, 방패 자세면 앞에서는 하나도 */
 function ward2(m,e,from){
   if(!B2[m.k])return 1;const k=m.act?.k,w=sceneWard(m);if(w<1)return w;if(m.stun>now())return SOFT;
   if(k==='guardup'&&guarding(m)){if((from-m.x)*m.f>0){if(e&&!((e.pricked||0)>now())){e.pricked=now()+.45;hurt(e,5*m.pow,null,1);pop(m.x+m.f*46,m.y-m.h-10,'가시 방패','#c3dcd6',1)}return 0}wedge(m,3.5);return 1}
-  return HARD}
+  return B2[m.k].hard??HARD}
 /* 체력이 내려가는 동안 한 번씩 일어나는 일. 모두의 화면에서 */
 function boss2Tick(q,t){const B=B2[q.k];if(!B)return;const p=mobHp(q)/q.max,s=SCENE_AT.filter(v=>p<=v).length;
   if(s>(q.stage|0)){q.stage=s;q.sig=B.scene;ring(q.x,q.y-q.h*.5,240,'#ff9477',.8,10);quake=Math.max(quake,.4);if(me.in&&Math.abs(me.x-q.x)<1600){sfx('roar',1.3);title(B.say[0],B.say[1],2600)}}
@@ -118,8 +121,9 @@ function dodge2(e,react,z){
     if(isScene(a.k)&&ACT[a.k].d-p<FAIL2+.4){const pl=[...plats].sort((u,v)=>Math.abs(u.x-e.x)-Math.abs(v.x-e.x))[0];if(pl){go=pl.x;if(Math.abs(pl.x-e.x)<pl.w/2)jump=1}}
     if(a.k==='bramble'){const k=Math.max(0,Math.floor((p-THICK.from)/THICK.every)),u=p-THICK.from-k*THICK.every;if(u>react*.6&&u<THICK.warn)go=lane(LANCE.gap,LANCE.r,i=>thickAt(a,k,i))??go;
       for(const x of wallX(roseN(q)).slice(0,Math.max(0,propsOf('rose').length-1)))if(Math.abs(x-e.x)<95&&(x-e.x)*(e.vx||e.f)>0)jump=1}}
+  let still=0;const zz=a&&p>react&&DODGE2[a.k]?.(e,q,a,p,react,{go,jump});if(zz){go=zz.go??go;jump=zz.jump??jump;still=zz.still||0}const own=DODGE2[q.k]?.(e,q,a,p,react,{go,jump});if(own){go=own.go??go;jump=own.jump??jump}
   for(const b of alive())if(b.k==='bulb'&&b.act?.k==='gnaw'&&t-b.act.t0>react&&t-b.act.t0<1&&Math.abs(b.x-e.x)<106)go=b.x+(e.x<b.x?-124:124);
-  return{go,jump:jump<0?0:jump,duck:jump<0,hold:hold2(e)}}
+  return{go,jump:jump<0?0:jump,duck:jump<0,still,hold:hold2(e)}}
 
 /* ===== 그림: 예고와 움직이는 것 ===== */
 const arrowRow=(x,f,p)=>arrows(x,ground(clamp(x,0,W))-22,f,p);
@@ -139,7 +143,7 @@ function waveArt(x,s,n){const y=ground(clamp(x,0,W));g.save();g.translate(x,y+4)
 function drawB2(n){
   const L=cam.x-vw,Rt=cam.x+vw,q=boss2();
   for(const b of brier){if(b.x<L||b.x>Rt)continue;const k=clamp((n-b.t0)/.35,0,1)*clamp((b.till-n)/.4,0,1);for(const d of[-18,0,18])spike(b.x+d,(d?26:38)*k,'#c8707a','#3a1626')}
-  if(!q)return;const a=q.act,p=a?n-a.t0:0;
+  if(!q)return;const a=q.act,p=a?n-a.t0:0;DRAW2[q.k+0]?.(q,n,L,Rt);
   if(q.k==='angler'&&half2(q)){g.save();g.globalAlpha=.3;g.fillStyle='#3f9ad0';g.beginPath();g.moveTo(L,400);for(let x=Math.max(0,L);x<=Math.min(W,Rt);x+=24)g.lineTo(x,ground(x)-15-(calm?0:3*Math.sin(x*.02+n*2)));g.lineTo(Math.min(W,Rt),400);g.fill();g.restore()}
   if(!a||q.stun>n)return;
   if(a.k==='tide')for(let i=0;i<(a.two?2:1);i++){const x=tideX(a,i,p);if(x!==null&&x>L&&x<Rt)waveArt(x,(a.n+i)%2?1:-1,n)}
@@ -154,7 +158,7 @@ function drawB2(n){
   if(guarding(q)){g.save();g.globalAlpha=.85;g.strokeStyle='#c3dcd6';g.lineWidth=8;g.beginPath();g.arc(q.x,q.y-q.h*.5,92,q.f>0?-1.1:Math.PI-1.1,q.f>0?1.1:Math.PI+1.1);g.stroke();g.strokeStyle='#ff8a90';g.lineWidth=2.5;for(let i=-3;i<=3;i++){const v=(q.f>0?0:Math.PI)+i*.34;g.beginPath();g.moveTo(q.x+Math.cos(v)*94,q.y-q.h*.5+Math.sin(v)*94);g.lineTo(q.x+Math.cos(v)*112,q.y-q.h*.5+Math.sin(v)*112);g.stroke()}g.restore();safeSpot(q.x-q.f*120,60,.6);const u=(p-GUARD.off+.65)/.65;if(u>0)band(q.x,q.x+q.f*GUARD.r,u,30)}
   if(a.k==='bramble'&&p>ACT.bramble.w){const h=clamp((p-1.4)/.6,0,1);for(const x of wallX(roseN(q)).slice(0,Math.max(0,propsOf('rose').length-1)))if(x>L&&x<Rt)for(const d of[-20,-7,7,20])spike(x+d,(94-Math.abs(d)*.8)*h,'#c8707a','#3a1626');
     const k=Math.floor((p-THICK.from)/THICK.every),u=(p-THICK.from-k*THICK.every)/THICK.warn;if(k>=0&&u<1&&ACT.bramble.d-p>FAIL2)for(let i=0;i<=lanes2(LANCE.gap);i++){const x=laneOf(a,i,LANCE.gap);if(thickAt(a,k,i)&&x>L&&x<Rt)beamV(x,LANCE.r-4,u)}}
-  if(isScene(a.k))failTell(q,p)}
+  DRAW2[q.k]?.(q,a,p,n,L,Rt);if(isScene(a.k))failTell(q,p)}
 MOBFX.jaw=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W)),h=130*Math.sin(Math.min(1,p*1.5)*Math.PI*.62);g.globalCompositeOperation='source-over';g.globalAlpha=a;for(const f of[-1,1]){g.save();g.translate(s.x+f*(74-34*Math.min(1,p*2.4)),y+6);g.scale(f,1);ink(g,`M-34 0Q-30 ${-h*.7} 12 ${-h}L2 ${-h*.72} 14 ${-h*.6} 0 ${-h*.44} 12 ${-h*.3} -2 ${-h*.18} 8 0Z`,'#1d4a60','#c9f4ff',3);g.restore()}for(let i=0;i<8;i++){const v=i/8*Math.PI;oval(g,s.x-Math.cos(v)*110*o,y-Math.sin(v)*90*o,7*a+1,7*a+1,'#c9f4ffcc')}};
 MOBFX.splash=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W));g.globalCompositeOperation='source-over';g.globalAlpha=a;for(let i=0;i<13;i++){const v=(i+.5)/13*Math.PI,r=s.r*(.5+.6*o);oval(g,s.x-Math.cos(v)*r,y-Math.sin(v)*r*.95+p*p*70,11*a+3,15*a+3,i%2?'#7fc8eacc':'#dff8ffcc')}g.strokeStyle='#dff8ff';g.lineWidth=6*a+1;g.beginPath();g.ellipse(s.x,y,s.r*o,14*o,0,0,TAU);g.stroke()};
 MOBFX.lance=(s,p,o,a)=>{const y=ground(clamp(s.x,0,W)),d=p<.12?(1-p/.12)*-420:0;g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a*2);for(const k of[-30,0,30]){const X=s.x+k,Y=y+d+8;ink(g,`M${X-6} ${Y-150}L${X} ${Y} ${X+6} ${Y-150}Z`,'#8a4a5c','#2a0f1c',2);ink(g,`M${X-13} ${Y-96}L${X} ${Y-84} ${X+13} ${Y-104}`,null,'#e8a0a8',3)}};
@@ -165,7 +169,6 @@ const SHOT2={bub(s,t){shine(g,'#8fe8ff',0,0,34,.5);oval(g,0,0,s.r,s.r,'#7fd0f055
 MART.bulb=art2(90,150,45,120,q=>{ink(q,'M0 -118Q-14 -86 2 -58',null,'#2b5a6a',6);ink(q,'M0 -118Q-14 -86 2 -58',null,'#7fb8c8',2.5);ink(q,'M-24 -34C-26 -58 -12 -66 0 -66C12 -66 26 -58 24 -34C22 -12 12 0 0 2C-12 0 -22 -12 -24 -34Z',grad(q,-66,2,'#fff2b8','#ffb84a','#a85a1c'),'#4a2410',3);ink(q,'M-12 -64Q0 -76 12 -64L9 -56H-9Z','#3f7484','#12303a',2);oval(q,0,-32,11,16,'#fff8dc');ink(q,'M-18 -12L-10 4 -4 -8 2 6 8 -8 14 2 18 -14',null,'#4a2410',2.5)});
 MART.rose=art2(150,130,75,118,q=>{for(const[x,b]of[[-52,-.5],[-30,.3],[34,-.2],[56,.6]])ink(q,`M${x} 6Q${x+b*40} -26 ${x*.4} -52`,null,'#2f4a34',7);for(const[x,y,v]of[[-46,-12,-1],[-34,-30,-.6],[42,-16,.9],[36,-34,.6]]){q.save();q.translate(x,y);q.rotate(v);ink(q,'M-4 2L0 -15 4 2Z','#c9b48a','#2a1b14',1.4);q.restore()}
   for(let i=0;i<7;i++){const v=i/7*TAU;q.save();q.translate(0,-62);q.rotate(v);ink(q,'M0 0C-20 -10 -18 -38 0 -44C18 -38 20 -10 0 0Z',i%2?'#b02a48':'#d8486a','#4a0f22',2);q.restore()}for(let i=0;i<5;i++){q.save();q.translate(0,-62);q.rotate(i/5*TAU+.4);ink(q,'M0 0C-11 -6 -10 -20 0 -24C10 -20 11 -6 0 0Z','#f07a92','#7a1a34',1.6);q.restore()}oval(q,0,-62,8,8,'#ffd9a0')});
-for(const k in PROP2)if(MART[k])MART[k].lit=null;
 Object.assign(RIM,{bulb:'#ffe2a0',rose:'#ff9ab0'});
 /* 몸, 무대, 노래가 아직 없으면 as에 적힌 옛 보스의 것을 빌려요. 생기면 저절로 그것을 써요 */
-for(const k in B2){const o=MOBS[k].as;for(const T of[ARENA,FIRE,SONGS,RIM])T[k]??=T[o]}
+const borrow2=()=>{for(const k in PROP2)if(MART[k])MART[k].lit=null;for(const k in B2){const o=MOBS[k].as;for(const T of[ARENA,FIRE,SONGS,RIM])T[k]??=T[o]}};borrow2();

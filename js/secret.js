@@ -3,7 +3,7 @@
    방을 깬 뒤에 흔적을 풀면 갈림길에 문이 하나 늘어요(R.gates의 nook). 못 찾거나 안 들어가도 잃는 것은 없어요.
    너머는 방 종류 nook이에요. 방 번호 d는 그대로라서 64방의 순서와 체크포인트가 흔들리지 않고, 끝나면 원래의 갈림길이 나와요.
    모두 쓰러지거나 시간이 다 되면 보상 없이 갈림길로 나와요. 다시 켜기를 쓰지 않아요.
-   소식은 sk로 알려요: 흔적은 [ep, 내가 푼 만큼, 열렸는지], 너머는 [ep, 내 실수, 모은 것들, 길잡이의 셈]. 그림은 art-secret.js */
+   소식은 nk로 알려요: 흔적은 [ep, 내가 푼 만큼, 열렸는지], 너머는 [ep, 내 실수, 모은 것들, 길잡이의 셈]. 그림은 art-secret.js */
 ROOMS.nook={n:'숨은 문',d:'너머에 무엇이 있을까요',w:0};calmSong.nook='dusk';run0.nooks=0;
 const SECRET={steps:[2,3,6],p:.62},BLESS_IN=1,LIGHT_IN=15;
 
@@ -24,9 +24,13 @@ const traceOf=(d=R.d,s=R.seed)=>shuffled(Object.keys(TRACE),s*3+5)[partOf(d)%6],
 const secretN=()=>fighters().filter(e=>e!==bot).length;
 /* 넉넉히 뛰어오를 수 있는 발판 */
 const easyUp=p=>ground(p.x)-p.y<=124||plats.some(o=>o!==p&&ground(o.x)-o.y<=124&&o.y>p.y&&o.y-p.y<=122&&Math.abs(o.x-p.x)<(o.w+p.w)/2+50);
+/* 문, 가운데 물건, 함께 고르는 일, 모도리의 퀴즈와 겹치지 않는 자리 */
+function traceX(r){
+  const e=evX(),no=[W/2,...(choiceKey()?[e-270,e,e+270]:[]),...(stepOf(R.d)===3&&!dayOf(R.seed)?[-1,0,1,2,3,4].map(ansX):[]),...(R.k==='twin'?twinX():[]),...(R.k==='walk'?[walkEnd()]:[]),...(R.ev==='altar'?[altarX()]:[])];
+  let best=0,x=0;for(let i=0;i<16&&best<260;i++){const c=Math.round(320+r()*(W-900)),v=Math.min(260,...no.map(b=>Math.abs(b-c)));if(v>best){best=v;x=c}}return x}
 let trace=null; // 이 방의 흔적 {k, x, mine, by, open, pts}
 function setTrace(){
-  trace=null;if(!secretHere())return;const k=traceOf(),r=rngOf(R.seed*23+R.d*61);let x=W*(.3+r()*.34);if(Math.abs(x-W/2)<240)x=W/2+(x<W/2?-250:250);x=Math.round(x);
+  trace=null;if(!secretHere())return;const k=traceOf(),r=rngOf(R.seed*23+R.d*61);const x=traceX(r);
   const q=trace={ep:R.ep,k,x,mine:0,by:new Map(),open:0,pts:[],on:[],hop:[],air:{},hitAt:0,quiet:0,said:0,t:0};
   if(k==='fly'){const s=x-240>W-600-x?-1:1,X=clamp(x+s*(900+r()*300),240,W-600);for(let i=0;i<5;i++){const u=i/5,p=lerp(X,x,u)+(i?(r()-.5)*110:0);q.pts.push([p,ground(p)-(i%2?125:66)-r()*20])}}
   if(k==='steps'){const n=clamp(secretN(),3,5);for(let i=0;i<n;i++)q.pts.push([clamp(x+(i-(n-1)/2)*(230+r()*50),220,W-620),0]);q.on=q.pts.map(()=>-99)}
@@ -118,7 +122,7 @@ const NOOKS={
     goal(dt,t){if(shadeWave()>3)win(t)},
     tick(t){const s=R.ns;for(const e of fighters()){let L=s.trail.get(e.u);if(!L)s.trail.set(e.u,L=[]);if(e.down)L.length=0;else L.push([t,e.x,e.y,e.f,e.vx]);while(L.length&&t-L[0][0]>LATE+.4)L.shift()}
       const w=shadeWave();s.pts.forEach(([x,y],i)=>{if((i/s.n|0)!==w||s.bits>>i&1)return;if(mineL().some(e=>!e.down&&Math.hypot(e.x-x,e.y-34-y)<50)){s.bits|=1<<i;me.acted=1;chime(i%s.n,.9);burst(x,y,'#ffe98a',12);ring(x,y,60,'#ffe98a',.4,5)}});
-      if(t-R.at>3)for(const e of mineL()){const L=s.trail.get(e.u),z=L&&shadeOf(L,t);if(z&&!e.down&&Math.abs(e.x-z[1])<27&&Math.abs(e.y-z[2])<52&&nookHurt(e,6)){burst(z[1],z[2]-34,'#8a6bd8',14);L.length=0}}},
+      if(t-R.at>3)for(const e of mineL()){const L=s.trail.get(e.u),z=L&&lateOf(L,t);if(z&&!e.down&&Math.abs(e.x-z[1])<27&&Math.abs(e.y-z[2])<52&&nookHurt(e,6)){burst(z[1],z[2]-34,'#8a6bd8',14);L.length=0}}},
     text:()=>{const s=R.ns,w=Math.min(3,shadeWave()),n=s.pts.filter((_,i)=>(i/s.n|0)===w&&s.bits>>i&1).length;return`빛 ${n}/${s.n} · ${w+1}/4번째`},
     wish(e){const s=R.ns,w=shadeWave(),L=s.pts.filter((_,i)=>(i/s.n|0)===w&&!(s.bits>>i&1)).sort((a,b)=>Math.hypot(a[0]-e.x,a[1]-e.y)-Math.hypot(b[0]-e.x,b[1]-e.y))[0];if(!L)return null;if(!e.g&&e.aimX!==undefined)return{go:e.aimX,now:1};let x=L[0];if(L[1]<e.y-170){const p=plats.filter(p=>p.y>L[1]+60&&p.y<e.y-20&&p.y>(e.on?e.on.y:ground(p.x))-134).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(p)x=p.x}e.aimX=x;return{go:x,now:1,jump:L[1]<e.y-80&&Math.abs(x-e.x)<(e.on?172:130),drop:L[1]>e.y+20}},
     mark:seen=>{const s=R.ns,w=shadeWave(),L=s.pts.filter((_,i)=>(i/s.n|0)===w&&!(s.bits>>i&1));return!L.length||L.some(q=>seen(q[0]))?null:{x:L.reduce((a,b)=>Math.abs(b[0]-me.x)<Math.abs(a[0]-me.x)?b:a)[0]}}},
@@ -156,7 +160,7 @@ const NOOKS={
 /* 장승의 때: sing=등을 돌리고 노래하는 동안, turn=돌아서는 순간, look=보고 있는 동안. p=그때부터 흐른 초, d=모두 걸리는 초 */
 function glare(a){const L=R.ns.tl;for(let i=0;i<L.length;i++){const[s,b,c,e]=L[i];if(a<s)return{k:'sing',p:0,d:9,i,wait:1};if(a<b)return{k:'sing',p:a-s,d:b-s,i};if(a<c)return{k:'turn',p:a-b,d:c-b,i};if(a<e)return{k:'look',p:a-c,d:e-c,i}}return{k:'sing',p:0,d:9,i:99}}
 const stoneOf=e=>{if(!e.g||e.y>ground(e.x)-60)return-1;for(let i=0;i<5;i++)if(Math.abs(e.x-songAt(i))<74)return i;return-1},showT=r=>.7+SONGLEN[r]*.62+.25;
-const shadeWave=()=>{const s=R.ns;for(let g=0;g<4;g++)for(let i=0;i<s.n;i++)if(!(s.bits>>(g*s.n+i)&1))return g;return 4},shadeOf=(L,t)=>{if(!L.length||t-L[0][0]<LATE)return null;let z=L[0];for(const q of L)if(t-q[0]>=LATE)z=q;else break;return z};
+const shadeWave=()=>{const s=R.ns;for(let g=0;g<4;g++)for(let i=0;i<s.n;i++)if(!(s.bits>>(g*s.n+i)&1))return g;return 4},lateOf=(L,t)=>{if(!L.length||t-L[0][0]<LATE)return null;let z=L[0];for(const q of L)if(t-q[0]>=LATE)z=q;else break;return z};
 const hotEnd=()=>W-GLARE.x,hotT=()=>Math.max(2.6,4.6-.35*Math.max(0,R.n-1)),cups=()=>R.n>2?[]:[1,2,3].map(i=>HOT.x0+i*(hotEnd()-HOT.x0)/4); // 둘까지는 불씨를 식히는 물그릇이 있어요
 /* 잔치의 금빛 꼬마: 금빛 통통이처럼 도망 다녀요 */
 MOBS.coin={n:'금빛 꼬마',as:'goldy',hp:15,w:21,h:36,sp:0,acts:[],far:0,see:0,gap:[9,9]};KIND.push('coin');

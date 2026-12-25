@@ -17,9 +17,9 @@ const turnInfo=(k=R.tk)=>{const a=TURN_AS[zoneOf(R.d)+k];return a?{n:a[0],d:a[1]
 function turnsOf(d=R.d,k=R.k){
   if(d<2||k==='boss'||k==='chief'||k==='camp'||calmRoom(k))return[];
   const L=[...TURNS_IN[zoneOf(d)]],r=rngOf(R.seed*5+partOf(d)*613);for(let i=L.length;--i>0;){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
-  const i=stepOf(d)-1,n=partOf(d)>1&&stepOf(d)>=5?2:1;return Array.from({length:n},(_,j)=>L[(i+j*2)%L.length])}
+  const i=stepOf(d)-1,p=partOf(d),s=stepOf(d),n=dayOf(R.seed)?s>=5?2:1:p<2&&s<4?1:p>4&&s>4?3:2;return Array.from({length:n},(_,j)=>L[(i+[0,2,1][j])%L.length])}
 const TWIN_BACK=9,BELL_ON=5.5,RING_R=170,LOAD_R=52,turnBase=()=>1.75*(1+.1*(rank()-1)); // 어둠과 물의 아픈 정도
-const rooted=q=>!!MOBS[q.k].still,movers=()=>alive().filter(q=>!rooted(q)),crowdCap=()=>4+more()*1.7;
+const rooted=q=>!!MOBS[q.k].still,movers=()=>alive().filter(q=>!rooted(q)),crowdCap=()=>4+more()*(1.7+deepOf());
 /* 방의 목표를 이뤘을 때 여기로 와요. 다음 막이 있으면 열고, 없으면 방을 깨요 */
 function actDone(t){if(R.turn>=turnsOf().length)return win(t);R.turn++;setTurn();me.acted=1}
 const turnOff=()=>{Object.assign(R,{turn:0,tk:'',tp:0,tx:W/2,tf:1,tb:0,tn:0,tw:0,tl:0,tAt:0,spots:[]});me.load=-1};
@@ -41,8 +41,8 @@ function carrySpots(){const r=rngOf(R.seed*7+R.d*131+R.turn),n=clamp(4+R.n,5,10)
 const spotsLeft=()=>R.spots.filter((q,i)=>!(R.tb>>i&1)).length,carried=i=>me.load===i||[...S.others.values()].some(o=>o.r&&o.ep===R.ep&&o.load===i&&!o.down);
 
 /* ----- 길잡이의 셈 ----- */
-const stream=(t,k=1)=>{if(t<R.tn||movers().length>=crowdCap()*k)return;R.tn=t+Math.max(1.3,3.8-rank()*.11-more()*.45);const L=POOL[zoneOf(R.d)],e=F1();if(e)spawnT(dice(Math.random,L),clamp(e.x+(Math.random()<.5?-1:1)*(420+Math.random()*220),130,W-130))};
-const wave=(n,el)=>{const L=POOL[zoneOf(R.d)];for(let i=0;i<n;i++)spawnT(dice(Math.random,L),i%2?W-140-Math.random()*170:140+Math.random()*170,el&&i===0?1:0)};
+const stream=(t,k=1)=>{if(t<R.tn||movers().length>=crowdCap()*k)return;R.tn=t+Math.max(1.3,3.8-rank()*.11-more()*.45);const L=POOL[zoneOf(R.d)],e=F1();if(e)spawnT(dice(Math.random,L),clamp(e.x+(Math.random()<.5?-1:1)*(420+Math.random()*220),130,W-130),Math.random()<goldChance()*.5?1:0)};
+const wave=(n,el)=>{const L=POOL[zoneOf(R.d)];for(let i=0;i<n;i++)spawnT(dice(Math.random,L),i%2?W-140-Math.random()*170:140+Math.random()*170,el&&i===0||Math.random()<goldChance()?1:0)};
 function turnGoal(dt,t){
   const k=R.tk,big=more(),n=movers().length,age=t-R.tAt,F=fighters().filter(e=>!e.down);if(age<1.2)return;
   if(k==='ambush'){const N=R.n>2?3:2;if(n){R.tw=0;return}if(R.tb>=N)return actDone(t);if(!R.tw)R.tw=t;if(t-R.tw>(R.tb?1.1:.2)){R.tw=0;R.tb++;R.tp=R.tb/N;wave(Math.round(3+rank()*.3+big*1.5),R.tb===N)}return}
@@ -61,8 +61,11 @@ function bellRing(){for(const q of alive())if(q.k==='bell'){ring(q.x,q.y-60,240,
 
 /* ----- 모두의 화면에서 ----- */
 const inDark=e=>R.tk==='chase'&&!R.clear&&(e.x-R.tx)*R.tf<0;
+/* 어둠비: 지역 둘부터, 막이 이어지는 동안 발밑으로 어둠이 떨어져요. 뭉쳐 있으면 함께 맞아요. 각자 자기 것만 떨어뜨리고, 친구 것도 보여요 */
+function gloom(t){if(partOf(R.d)<2||dayOf(R.seed)&&partOf(R.d)<3)return;if(!R.rainAt||R.rainAt>t+30)R.rainAt=t+3+Math.random()*3;if(t<R.rainAt)return;R.rainAt=t+lerp(...CURVE.rain,deepOf())*(R.n>2?1:1.6)*(.8+Math.random()*.4);
+  if(!me.down&&!((me.hide||0)>t)){const n=partOf(R.d)>=6?3:partOf(R.d)>=4?2:1;for(let i=0;i<n;i++)coals.push({x:clamp(me.x+me.vx*.35*i,90,W-90),y:ground(me.x),t:t+i*.55,ep:R.ep,n:15*turnBase()*(1+deepOf())})}}
 function turnTick(dt){
-  if(!R.turn||R.clear)return;const t=now(),k=R.tk;
+  if(!R.turn||R.clear)return;gloom(now());const t=now(),k=R.tk;
   if(k==='chase'){if(!leads()&&R.tp<1)R.tx+=R.tf*dt*(R.n<2?72:84);if(t-R.tAt>1.5){const b=(t/.5|0);if(b!==R.beat){R.beat=b;for(const e of mineL())if(!e.down&&inDark(e))hurt(e,3.4*turnBase(),null,1)}}}
   if(k==='ring'&&!leads())R.tx+=R.tf*dt*(34+10*more());
   if(k==='ring')for(const e of mineL())if(inRing(e))heal(e,1.2*dt,1);
@@ -92,7 +95,7 @@ const shut=m=>m.k==='stake'&&mobs.some(q=>!q.dead&&q.el&&!rooted(q)&&q.stun<now(
 const tough=m=>m===G||!m.k?1:m.k==='bell'?0:m.k==='stake'&&shut(m)?.12:veiled(m)?0:1;
 function stillThink(q,t){q.vx=0;if(q.k==='bell'||t<q.next)return;q.next=t+(q.k==='knot'?4.6:5.4)+Math.random()*2;q.an++;me.acted=1;mobDo(q,'pulse',Math.round(q.x),Math.round(q.y),q.an)}
 /* 보스와 우두머리: 체력이 어느 만큼 줄면 어둠의 매듭 뒤로 숨어요. 매듭을 모두 풀면 무너져서 크게 때릴 틈이 나요 */
-const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.5]:R.d>=lastOf()?[.5]:[.7,.35];
+const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.66,.33]:R.d>=lastOf()?[.5]:[.7,.35];
 function knotTick(q,t){
   if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q);
   if(v){q.act=null;q.next=Math.max(q.next,t+1);if(!q.veilAt){q.veilAt=t;q.dropAt=t+1.6;if(Math.abs(me.x-q.x)<1600){title('어둠의 매듭','매듭을 모두 풀면 다시 때릴 수 있어요. 발밑을 봐요',2600);sound('surge',{x:q.x})}}
@@ -102,6 +105,8 @@ function knotTick(q,t){
   if(leads()&&!v&&!q.dead){const s=KNOT_AT(q).filter(p=>mobHp(q)<q.max*p).length;if(s>(q.kn|0)&&alive().filter(z=>MOBS[z.k].boss).length<2){q.kn=s;const n=R.n>=5?4:R.n>=3?3:2;for(let i=0;i<n;i++)spawnT('knot',W*(i+.7)/(n+.4)).next=t+2+i*.7;if(R.n>2)wave(Math.round(1+more()*.7));me.acted=1}}}
 
 /* ----- 막에서 어디로 갈지: 연습 친구와 자동 시험이 함께 써요 ----- */
+/* 떨어지는 어둠에서 가장 가까운 빈자리 */
+const coalWish=(e,late=.3)=>{const t=now(),L=coals.filter(q=>q.ep===R.ep&&t-q.t>late&&Math.abs(q.x-e.x)<420),bad=x=>L.some(q=>Math.abs(q.x-x)<108);if(!bad(e.x))return null;for(let i=1;i<13;i++)for(const s of e.vx<0?[-1,1]:[1,-1]){const x=e.x+s*i*30;if(x>90&&x<W-90&&!bad(x))return x+s*14}return null};
 function turnWish(e){
   if(R.k==='nook')return nookWish(e);
   if(!R.turn||R.clear||e.down)return null;const k=R.tk;

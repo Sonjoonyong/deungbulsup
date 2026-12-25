@@ -53,12 +53,15 @@ function drawMood(){const m=ROOMLIGHT[land.zone]?.[(stepOf(R.d)-1)%3];if(!m)retu
 /* ----- 보스가 나타나는 순간: 저마다 다르게. 자리와 판정은 처음부터 그대로고 보이는 것만 달라요 ----- */
 const ENTER=1.35;
 function bossEnter(q,n){const u=(n-R.at)/ENTER;if(calm||R.k!=='boss'||R.clear||q.act||u<0||u>=1.5)return false;const p=clamp(u,0,1),e=1-(1-p)**3,k=q.k,y=q.y+2,c=FIRE[k][1];
-  if(k==='queen'||k==='owl'){ // 하늘에서 빛가루를 뿌리며 내려와요
+  if(k==='queen'||k==='owl'||k==='moth'){ // 하늘에서 빛가루를 뿌리며 내려와요
     if(p<1){g.save();g.globalCompositeOperation='lighter';const y1=ground(q.x),m=g.createLinearGradient(0,y1-620,0,y1);m.addColorStop(0,c+'00');m.addColorStop(.6,c);m.addColorStop(1,c+'00');g.globalAlpha=.4*Math.sin(p*Math.PI);g.fillStyle=m;g.beginPath();g.moveTo(q.x-50,y1-620);g.lineTo(q.x+50,y1-620);g.lineTo(q.x+190,y1);g.lineTo(q.x-190,y1);g.fill();g.restore()}
     g.save();g.translate(0,-430*(1-e));drawMob(q,n);g.restore();
     for(let i=0;i<14;i++){const v=u*1.1-i*.05;if(v<=0||v>=1)continue;g.globalAlpha=1-v;glint(g,q.x+Math.sin(i*2.4+v*3)*(60+i*9),y-440*(1-e)-20+v*150,16*(1-v)+4)}g.globalAlpha=1}
   else if(k==='stag'){ // 불길 속에서 걸어 나와요
     g.save();g.translate(-q.f*150*(1-e),0);drawMob(q,n);g.restore();const w=Math.sin(Math.min(1,u/1.3)*Math.PI);if(w>0){g.save();g.translate(q.x-q.f*70*(1-e),y);shine(g,'#ff7a3a',0,-90,260,.8*w);g.beginPath();g.moveTo(-190,-420);g.lineTo(190,-420);g.lineTo(190,-6);for(let i=19;i>=-19;i--)g.lineTo(i*10,ground(q.x-q.f*70*(1-e)+i*10)-y+(i%2?1:-9));g.lineTo(-190,-420);g.clip();g.scale(3.2,1);g.globalAlpha=.92;flames([[-52,4],[-37,8],[-21,4],[-5,9],[10,5],[26,8],[42,4]],n,24+170*w*(1-p*.55),0);g.restore()}}
+  else if(k==='spider'){ // 거미줄 한 가닥에 매달려 내려와요
+    const d=-560*(1-e);g.save();g.globalAlpha=clamp((1.5-u)*3,0,1);ink(g,`M${q.x} ${y-900}V${y+d-120}`,null,'#c9f4ff',2.6);shine(g,c,q.x,y+d-140,60,.7);g.restore();g.save();g.translate(0,d);drawMob(q,n);g.restore();
+    if(u>.8){const v=(u-.8)/.7;for(let i=0;i<12;i++){g.globalAlpha=1-v;glint(g,q.x+(i-5.5)*46*(.6+v),y-10-Math.sin(v*Math.PI)*(40+i*7%50),14*(1-v)+3)}g.globalAlpha=1}}
   else{ // 땅을 가르고 솟아올라요
     const G=ground(q.x),H=q.h+190;g.save();if(p<1){g.beginPath();g.rect(q.x-420,G-900,840,906);g.clip()}g.translate(Math.sin(n*52)*5*(1-p),H*(1-e));drawMob(q,n);g.restore();
     const a=clamp(1.5-u,0,1)*Math.min(1,u*6);for(let i=0;i<13;i++){const s=(i-6)/6,X=q.x+s*(q.w+70);puff(k==='king'?'#b58ae0':'#8fb0a0',X,ground(clamp(X,0,W))-8-16*Math.sin(p*3+i),(26+(i*7%5)*7)*(.6+u*.6),a*.75)}
