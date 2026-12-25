@@ -64,8 +64,8 @@ function drawAngler(q,n,a,wind,go,p,h,tint,hot){
   g.restore();dizzy(40,-196,50,n,s)}
 
 /* ----- 가시 기사: 빈 갑옷에 가시가 자랐어요. 가슴 안에 등불이 있어요 ----- */
-const KNL='#0d120d',iron=(q,a,b)=>grad(q,a,b,'#c9c6a4','#8a8c72','#4c5444','#20281f');
-const cloakN=art2(230,210,120,196,q=>{ink(q,'M-30 -184C-60 -150 -84 -90 -104 4L-88 -14 -78 6 -62 -12 -48 8 -34 -10 -18 8 -4 -8 14 8 30 -10 46 6 56 -20C52 -90 44 -150 26 -184Z',grad(q,-184,8,'#5a5a34','#33391f','#141a10'),KNL,3);ink(q,'M-34 -160Q-62 -80 -74 -16M-14 -160Q-30 -70 -34 -20M10 -160Q12 -70 10 -10M-54 -120Q-74 -60 -90 -10',null,'#a89e5a55',2.6);ink(q,'M-70 -60l8 14 -4 12M20 -70l-6 16 8 10',null,'#0d120d',3)});
+const KNL='#0d120d',iron=(q,a,b)=>grad(q,a,b,'#fff6d2','#c6c29a','#7d8468','#363f30');
+const cloakN=art2(230,210,120,196,q=>{ink(q,'M-30 -184C-60 -150 -84 -90 -104 4L-88 -14 -78 6 -62 -12 -48 8 -34 -10 -18 8 -4 -8 14 8 30 -10 46 6 56 -20C52 -90 44 -150 26 -184Z',grad(q,-184,8,'#a8924a','#6c6234','#2c2f1a'),KNL,3);ink(q,'M-34 -160Q-62 -80 -74 -16M-14 -160Q-30 -70 -34 -20M10 -160Q12 -70 10 -10M-54 -120Q-74 -60 -90 -10',null,'#e6d08a66',2.6);ink(q,'M-70 -60l8 14 -4 12M20 -70l-6 16 8 10',null,'#0d120d',3)});
 function paintKnight(q){
   for(const s of[-1,1]){ink(q,`M${s*20-17} -78L${s*22-15} -36H${s*22+15}L${s*20+17} -78Z`,iron(q,-78,-36),KNL,2.8);ink(q,`M${s*22-17} -38L${s*24-15} -4H${s*24+17}L${s*22+17} -38Z`,iron(q,-40,0),KNL,2.8);ink(q,`M${s*24-16} -10Q${s*24+8} -18 ${s*24+30} 2H${s*24-18}Z`,iron(q,-16,3),KNL,2.6);ink(q,`M${s*22-18} -42Q${s*22} -58 ${s*22+18} -42Q${s*22+8} -28 ${s*22} -26Q${s*22-8} -28 ${s*22-18} -42Z`,iron(q,-56,-26),KNL,2.4);ink(q,`M${s*22} -56V-28`,null,'#f0e8c077',1.8)}
   ink(q,'M-44 -92L-52 -52 -34 -60 -24 -44 -8 -58 0 -40 10 -58 26 -44 36 -60 54 -52 44 -92Z',iron(q,-92,-40),KNL,2.8);ink(q,'M-40 -78H40',null,'#e0d49a88',2);
@@ -175,8 +175,8 @@ function drawBear(q,n,a,wind,go,p,h,tint,hot){
   if(G.k==='roar'){roar=G.w*.6+G.s;head-=.4*roar;jaw=.12+.44*(G.go?G.s:G.w*.4);up=.12*roar;glow+=.5*roar}
   if(G.k==='charge'){head+=.34*(G.go?1:G.w);y+=G.go?0:10*G.w;jaw=.1}
   if(G.k==='roll'){head+=.5*(G.go?1:G.w)}
-  if(s){up=0;y=30*s;head=.34*s;jaw=.2*s;glow=.15}
-  const leg=(x,o,far,front)=>{const k=run*Math.sin(v+o),lift=Math.max(0,run*Math.cos(v+o))*12+(air?14:0);g.save();g.translate(x+(s?Math.sign(x)*18*s:0),-104-lift+(s?26*s:0)+(front?0:4));g.rotate(-k*.42+(front?-up*.5+(far?-.1:0)*up+(!far?sw*-.8:0):0));g.scale(far?.92:1,(far?.95:1)*(s?1-.2*s:1));if(far)put2(shadeOf(armB));else part(armB,RIM.bear,h);g.restore()};
+  if(s){up=0;y=50*s;head=.44*s;jaw=.2*s;glow=.15}
+  const leg=(x,o,far,front)=>{const k=run*Math.sin(v+o),lift=Math.max(0,run*Math.cos(v+o))*12+(air?14:0);g.save();g.translate(x+(s?Math.sign(x)*18*s:0),-104-lift+(s?26*s:0)+(front?0:4));g.rotate(-k*.42+(front?-up*.5+(far?-.1:0)*up+(!far?sw*-.8:0):0));g.scale(far?.92:1,(far?.95:1)*(s?1-.42*s:1));if(far)put2(shadeOf(armB));else part(armB,RIM.bear,h);g.restore()};
   g.save();g.translate(0,y);leg(-92,1.6,1,0);leg(-70,0,0,0);
   turn(-78,-40,-up*.62,()=>{leg(52,.5,1,1);
     put2(rimOf(spikesB,RIM.bear));put2(spikesB);shine(g,'#cfeeff',-12,-196,90+50*(glow-.4),clamp(glow,0,1));part(bearBody,RIM.bear,h);shine(g,'#ffcf7a',-14,-184,46,.8*(1-s*.6));g.globalAlpha=.9;g.drawImage(lanternArt,-31,-212,34,49);g.globalAlpha=.45;ink(g,'M-34 -222L-14 -236 8 -220 10 -166 -12 -156 -36 -168Z','#cfeeff');g.globalAlpha=1;ink(g,'M-34 -222L-14 -236 8 -220M-28 -210L-28 -176',null,'#ffffffcc',2);
@@ -204,7 +204,7 @@ function paintMoth(q){ // 가슴 털과 머리
 const mothBody=art2(220,170,110,150,paintMoth);
 function drawMoth(q,n,a,wind,go,p,h,tint,hot){
   const t=calm?0:n,s=slumpOf(q,n),G=gest(q,a,wind,go,p,1.6),rush=G.k==='swoop'&&G.go,b=calm?.3:Math.sin(n*(rush?15:4.4));
-  let open=.9+.12*b,rot=-.02+.13*b,lag=.88+.14*Math.sin(t*4.4-.9),lean=clamp(q.vx*q.f/1600,-.42,.42),y=-58+s*clamp(ground(q.x)-q.y-20,-10,64)+b*4,eat=0,glow=.55+.25*Math.sin(t*1.8),bel=Math.sin(t*1.6)*.05;
+  let open=.9+.12*b,rot=-.02+.13*b,lag=.88+.14*Math.sin(t*4.4-.9),lean=clamp(q.vx*q.f/1600,-.42,.42),y=-58+s*clamp(ground(q.x)-q.y-44,-30,40)+b*4,eat=0,glow=.55+.25*Math.sin(t*1.8),bel=Math.sin(t*1.6)*.05;
   if(G.k==='any'||G.k==='dust'){rot+=G.go?.5*G.s:-.46*G.w;open=G.go?1.06:.92-.2*G.w;glow+=.4*(G.w+G.s)}
   if(rush){open=.6;rot=.32+.05*b;lean=.46}else if(G.k==='swoop'){rot-=.44*G.w;open-=.24*G.w;y-=14*G.w}
   if(G.k==='stars'){open=1.08;rot=-.3*(G.w+G.s);glow+=.7*(G.w+G.s);y-=16*G.w}
