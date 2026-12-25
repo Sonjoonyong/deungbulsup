@@ -15,6 +15,7 @@ function warmPlan(){
   const J=[],d=camp()?1:R.d+1,Z=zoneOf(d),z=likeOf(Z);if(d>lastOf())return J;
   /* 큰 나무에서는 지난 판의 지역 배경이 안 보이니 그 캔버스를 다시 써요 */
   if(zoneArt.zone!==z&&SKIES[z]){const s=zoneArt.soon?.zone===z?zoneArt.soon:zoneArt.soon={zone:z,backs:[]};for(let i=0;i<4;i++)if(!s.backs[i])J.push(()=>{if(zoneArt.soon!==s)return;let c;if(camp()){c=zoneArt.backs[i];zoneArt.backs[i]=null;zoneArt.zone=0}s.backs[i]=settle(zoneBack(z,i,c||undefined))})}
+  if(R.gates?.some(q=>q.k==='boss'))J.push(...growParts(d).map(a=>()=>settle(a.c))); // 보스를 이기면 바뀔 모습
   if(R.gates?.some(q=>q.k==='boss')){const k=bossOf(d);if(R.k!=='boss')J.push(()=>{setArena(k);settle(arena.c)},()=>bowlArt.c);warmMob(J,k)}
   /* 그 지역에 나오는 적과 맨 앞의 그림자 */
   J.push(()=>frontArt(z),...PROPS[z].map(a=>()=>settle(a.c)));for(const[k]of POOL[Z])warmMob(J,k);if(d>1)warmMob(J,'nest')
