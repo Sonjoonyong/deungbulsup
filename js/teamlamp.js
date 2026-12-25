@@ -45,7 +45,8 @@ function blueTick(t,dt){
 function blueWish(e,far=420){if(camp()||e.down)return null;const b=blues.filter(b=>Math.abs(b.x-e.x)<far&&!fighters().some(o=>o!==e&&!o.down&&Math.abs(o.x-b.x)<Math.abs(e.x-b.x)-30)).sort((a,c)=>Math.abs(a.x-e.x)-Math.abs(c.x-e.x))[0];return b?b.x:null}
 
 /* ----- 투표: 다른 투표가 생기면 voters와 countVotes만 바꿔요 ----- */
-const lampX2=()=>stepOf(R.d)===7?W-500:stepOf(R.d)===PER?165:null,lampHere=()=>!camp()&&R.k!=='halt'&&lampX2()!==null;
+/* 7번째 방은 순찰꾼과 문 사이, 보스 방은 들머리 */
+const lampX2=()=>stepOf(R.d)===7?W-395:stepOf(R.d)===PER?165:null,lampHere=()=>!camp()&&R.k!=='halt'&&lampX2()!==null;
 const flameFull=i=>TL.p[i]>=LAMPR.need.at(-1),voteDue=()=>me.in&&!camp()&&!!R.clear&&R.k!=='halt'&&stepOf(R.d)===7&&TL.fed<R.d&&(blueN()>0||blues.length>0)&&!FLAMES.every((q,i)=>flameFull(i));
 const voters=()=>[me,...[...S.others.values()].filter(o=>o.r&&!o.away&&o.ep===R.ep&&performance.now()-o.at<4000)],voteOf=e=>e===me?TL.vote:e.lampV?.[0]===R.ep?e.lampV[1]:-1;
 const countVotes=()=>{const n=FLAMES.map(()=>0);for(const e of voters()){const v=voteOf(e);if(v>=0)n[v]++}return n};
