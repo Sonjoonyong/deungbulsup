@@ -20,7 +20,8 @@ const readyLead=()=>!document.hidden&&(R.own||now()-R.at>2.5);
 function leader(){const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0).map(o=>[o.ld,o.u]);if(me.in)L.push([readyLead()?2:1,uid]);
   L.sort((a,b)=>b[0]-a[0]||(a[1]<b[1]?-1:1));return L[0]?.[1]}
 const leads=()=>me.in&&leader()===uid;
-const partyN=()=>{const T=performance.now();return 1+[...S.others.values()].filter(o=>o.r&&T-o.at<4000).length+(bot?1:0)};
+/* 아직 대기방에 있는 사람은 세지 않아요. 막 함께 시작한 8초 동안은 들어오는 중이니 세요 */
+const partyN=()=>{const T=performance.now(),went=now()-(LOB.went??-99)<8;return 1+[...S.others.values()].filter(o=>o.r&&T-o.at<4000&&(!o.lob||went)).length+(bot?1:0)};
 /* R.n은 사람 수. 연습 친구와 하는 혼자는 1이에요. more=둘보다 많은 만큼, heft=적이 얼마나 세지는지 */
 const more=()=>Math.max(0,R.n-2),heft=()=>R.n===2?Math.min(.6,.1+.11*R.t):more(); // 둘이면 얕은 곳은 혼자와 비슷하고 깊을수록 세져요
 /* 모자란 역할은 숲이 조금 거들어요. 힐러가 없으면 조금씩 회복하고, 딜러가 없으면 피해가 늘어요 */

@@ -24,6 +24,7 @@ const txt=(e,s)=>{if(e.textContent!==s)e.textContent=s},cdEl={},cdWas={};
 const REST={l:0,r:0,j:0,d:0};let spent=0,prev=0,hudT=0;
 function tick(ms){
   if(touch&&ms/1000-prev<.01&&ms/1000>prev){requestAnimationFrame(tick);return} // 초당 120장 휴대폰은 한 장씩 걸러 60장으로: 덜 뜨거워지고 배터리도 덜 써요
+  if(LOB.on){lobRest(ms);return}
   const raw=ms/1000-prev;if(opening.hidden&&prev&&raw<1&&!document.hidden&&!window.__solo&&easeUp(raw,spent))size();const t0=performance.now();
   const t=ms/1000,dt=Math.min(.033,Math.max(.001,t-prev));prev=t;
   if(me.in){const kd=K.d;K.d=dropping();step(me,me.down&&!relWalks()?{...REST}:K,dt);K.d=kd;if(!sceneOn())runBot(dt)}

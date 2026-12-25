@@ -52,7 +52,7 @@ function verTick(){const T=performance.now(),k=NET.nv?'new':behind()?'patch':T<o
   if(k!==verKey){verKey=k;verAt=T;if(!k)verShut=''}
   verPals();const stay=k==='patch';verBar.hidden=!k||verShut===k||run&&!stay&&T-verAt>10000;if(verBar.hidden)return;
   const home=me.in?$('stage'):document.body;if(verBar.parentNode!==home)home.append(verBar);verBar.classList.toggle('in',me.in);verBar.classList.toggle('run',run);verBar.classList.toggle('stay',stay);
-  const say=stay?run?`새 버전 ${VER}.${topPatch}`:`새 버전(${VER}.${topPatch})이 나왔습니다. 새로고침하면 하던 모험이 이어집니다`:k==='old'?'이전 버전으로 접속한 친구가 있습니다. 친구가 새로고침하면 만날 수 있습니다':run?'새 버전이 나왔습니다. 이번 모험이 끝나면 새로고침해 주세요':'새 버전이 나왔습니다. 새로고침해야 친구와 만날 수 있습니다';
+  const say=stay?run?`새 버전 ${VER}.${topPatch}`:`새 버전(${VER}.${topPatch})이 나왔습니다. 새로고침하면 ${LOB.on?'이 대기방으로 돌아옵니다':'하던 모험이 이어집니다'}`:k==='old'?'이전 버전으로 접속한 친구가 있습니다. 친구가 새로고침하면 만날 수 있습니다':run?'새 버전이 나왔습니다. 이번 모험이 끝나면 새로고침해 주세요':'새 버전이 나왔습니다. 새로고침해야 친구와 만날 수 있습니다';
   if(s.textContent!==say)s.textContent=say;go.hidden=k==='old'||run&&!stay;no.hidden=run||stay;const b=run&&T<verSure?'한 번 더':'새로고침';if(go.textContent!==b)go.textContent=b}
 {const[,go,no]=verBar.children;go.onclick=()=>{const T=performance.now();if(me.in&&!camp()&&T>verSure){verSure=T+3000;verTick();go.blur();return}freshen()}; // 싸우다 잘못 눌러도 괜찮게 두 번 눌러요
   no.onclick=()=>{verShut=verKey;verTick();no.blur()}}

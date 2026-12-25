@@ -43,7 +43,7 @@ function nextTale(){if(tale?.shared){tapScene();return}if(!tale||now()-tale.t0<.
 function stopTale(){const d=tale?.done;tale=null;$('tale').hidden=true;$('stage').classList.remove('telling');d?.()}
 function drawTale(t){if(R.ep!==tale.ep){stopTale();return}
   const q=now()-tale.t0;if(q>4.8&&!tale.shared){nextTale();if(!tale)return}
-  if(camp())drawTitle(t);const k=cv.height/640,w=cv.width/k;g.save();g.setTransform(k,0,0,k,0,0);tale.L[tale.i].go(now()-tale.t0,w);const f=clamp(1-(now()-tale.t0)/.5,0,1);if(f)dusk(w,f);g.restore()}
+  if(camp()||tale.k==='pro')drawTitle(t);const k=cv.height/640,w=cv.width/k;g.save();g.setTransform(k,0,0,k,0,0);tale.L[tale.i].go(now()-tale.t0,w);const f=clamp(1-(now()-tale.t0)/.5,0,1);if(f)dusk(w,f);g.restore()}
 $('tale').addEventListener('click',nextTale);$('taleX').onclick=e=>{e.stopPropagation();tale?.shared?skipScene():stopTale()};
 addEventListener('keydown',e=>{if(!tale||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')tale.shared?skipScene():stopTale();else if(['Space','Enter','ArrowRight','KeyZ'].includes(e.code))nextTale()},true);
 const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>{if(camp())title('큰 나무','큰 나무 앞에 모두 모이면 출발합니다')})}};
