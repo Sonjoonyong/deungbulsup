@@ -5,8 +5,8 @@
    여기 적힌 때(초)를 바꾸면 docs/DESIGN.md의 표도 고쳐요. */
 const SCENE_AT=[.7,.35],SCENE_WARD=.12,HARD=.62,SOFT=1.45,SCENE_DOWN=5.6;
 const B2={
-  angler:{tough:1,pow:3.3,rest:.36,scene:'deep',say:['물 밑으로 숨었어요','매달린 초롱을 모두 부숴요'],half:'물이 차올라요. 발판 위가 빨라요'},
-  knight:{tough:1,pow:2.5,rest:.42,scene:'bramble',say:['가시 울타리가 자라요','장미를 베면 울타리가 시들어요'],half:'가시 기사가 투구를 벗어 던졌어요'}};
+  angler:{tough:1,pow:2.8,rest:.45,scene:'deep',say:['물 밑으로 숨었어요','매달린 초롱을 모두 부숴요'],half:'물이 차올라요. 발판 위가 빨라요'},
+  knight:{tough:1,pow:2.1,rest:.5,scene:'bramble',say:['가시 울타리가 자라요','장미를 베면 울타리가 시들어요'],half:'가시 기사가 투구를 벗어 던졌어요'}};
 /* 장면에서 부수거나 돌보는 것들. calm이면 때릴 수 없어요 */
 const PROP2={bulb:{},rose:{}};
 /* 수정 거미, 서리 곰, 별 먹는 나방은 bosses3.js에서 이 표들에 더해요. DODGE2[공격]=피하는 법, DRAW2[보스]=그림, THINK2[물건]=움직임 */
@@ -16,12 +16,12 @@ const each2=fn=>{for(const e of mineL())if(!e.down)fn(e)},once=(a,id)=>!a.seen.h
 /* 한 번에 하나씩: id마다 한 사람은 한 번만 맞아요 */
 const hit2=(q,a,id,n,test)=>each2(e=>{if(!a.seen.has(e.u+id)&&test(e)){a.seen.add(e.u+id);hurt(e,n*q.pow,q)}});
 /* tough가 적힌 보스에만 있는 규칙: 흔들림, 오래 걸리는 일으키기, 세 번 쓰러지기, 화 */
-/* 흔들림: 새 보스에게 맞고 9초 안에 또 맞으면 점점 더 아파요(셋까지). 9초를 피하면 풀려요. 한 번은 괜찮지만 거듭 맞으면 쓰러져요 */
-const SHAKE2={add:.5,max:3,sec:9,mend:.45,cap:.2};
+/* 흔들림: 새 보스에게 맞고 12초 안에 또 맞으면 점점 더 아파요(셋까지). 12초를 피하면 풀려요. 한 번은 괜찮지만 거듭 맞으면 쓰러져요 */
+const SHAKE2={add:.5,max:3,sec:12,mend:.45,cap:.2};
 const cap2=(e,q)=>.6+(q&&B2[q.k]?.tough&&(e.shkT||0)>now()?SHAKE2.cap*(e.shk-1):0); // 한 방에 6할까지. 흔들릴수록 늘어서 세 번 내리 맞으면 쓰러져요
 const mend2=e=>(e.shkT||0)>now()?Math.max(.05,1-SHAKE2.mend*e.shk):1; // 흔들리는 동안에는 회복도 덜 돼요
 function shake2(e,q){if(!q||!B2[q.k]?.tough||camp())return 1;const t=now(),n=(e.shkT||0)>t?e.shk:0;e.shk=Math.min(SHAKE2.max,n+1);e.shkT=t+SHAKE2.sec;
-  if(n)pop(e.x,e.y-178,'흔들림 '+'·'.repeat(n),'#ffb09a',1);if(e===me&&n&&!save.n.shakeSay){save.n.shakeSay=1;keep();toast('연달아 맞으면 점점 더 아파요. 잠깐 물러나 9초를 피하면 풀려요')}return 1+SHAKE2.add*n}
+  if(n)pop(e.x,e.y-178,'흔들림 '+'·'.repeat(n),'#ffb09a',1);if(e===me&&n&&!save.n.shakeSay){save.n.shakeSay=1;keep();toast('연달아 맞으면 점점 더 아파요. 잠깐 물러나 12초를 피하면 풀려요')}return 1+SHAKE2.add*n}
 /* 보스 방에서 쓰러진 친구를 일으키는 빠르기(보통 방은 5). 곁에 오래 서 있어야 해서 누가 갈지 정해야 해요 */
 /* 혼자(연습 친구와 둘)일 때는 나눠 맡을 사람이 없어서 조금 덜 아프고 덜 몰아쳐요 */
 const lone2=v=>R.n<2?v:1;
