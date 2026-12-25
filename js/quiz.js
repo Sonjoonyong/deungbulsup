@@ -59,13 +59,16 @@ function hearQuiz(v){if(!Array.isArray(v)||v[0]!==R.ep||!(v[1]>quiz.seq)||!['ask
 function quizHint(z){const L=crewP().map(e=>e.u).sort(),n=L.length;if(n<2)return-1;const k=(R.seed+R.d+quiz.j)%n,i=L[k]===uid?0:L[(k+1)%n]===uid?1:-1;if(i<0)return-1;const bad=[0,1,2,3].filter(v=>v!==z.a);return bad[(R.seed+quiz.j+i)%3]}
 function drawQuiz(n,vis,lights){
   if(!quizRoom()||quiz.ph!=='ask'&&quiz.ph!=='show')return;const z=quizAt(R.d,quiz.j);for(let i=0;i<4;i++){const X=ansX(i);if(!vis(X,120))continue;const show=quiz.ph==='show',ok=show&&i===z.a,on=!show&&me.ans===i;spotRing(X,ground(X),on||ok,ok?1:0,show&&!ok,n);lights.push([X,ground(X)-30,130,on||ok?'#ffd569':'#9fc2ff',ok?.95:.55])}}
+/* 휴대폰: 문제 상자를 윗줄 버튼 아래에 둬요 */
+const quizLow=()=>document.body.classList.contains('flat'),quizSeen=()=>me.in&&quizRoom()&&!sceneOn()&&(quiz.ph==='ask'||quiz.ph==='show')&&Math.abs(cam.x-quizX())<vw/2+520;
 function labelQuiz(vis,F){
   if(!quizRoom()||sceneOn())return;const X=quizX();if(!vis(X,520))return;const q=quiz,t=now(),y=ground(X);g.textAlign='center';
   const text=(s,x,y,c)=>{g.lineWidth=4;g.strokeStyle='#04060ad9';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
   if(!q.ph||q.ph==='wait'){if(q.near&&q.of>1||q.h>.1){g.font=F(14);const Y=y-(chat.id==='quiz'?250:182);text(q.of>1?`퀴즈까지 ${q.near}/${halfUp(q.of)}명`:'곧 퀴즈를 시작해요',X,Y,'#ffe2a0');if(q.h>0)bar(X,Y+8,110,Math.min(1,q.h/QUIZ.gather),0,'#ffd569')}return}
-  if(q.ph==='done')return;const z=quizAt(R.d,q.j),show=q.ph==='show',f=fz(18),w=Math.min(620,vw*.72);g.font=`700 ${f}px "Gowun Batang",serif`;
+  if(q.ph==='done')return;const z=quizAt(R.d,q.j),show=q.ph==='show',f=fz(18),w=Math.min(620,vw*.72,quizLow()?vw-180/sc:9e3);g.font=`700 ${f}px "Gowun Batang",serif`;
   const A=wrapText(show?`정답은 ${z.a+1}번, ${z.o[z.a]}`:z.q,w-44);g.font=F(14);const B=show?wrapText(z.e,w-44).concat(q.got||[]):[],hint=show?-1:quizHint(z);if(hint>=0)B.push(`나만 들은 귀띔: ${hint+1}번은 아니에요`);
-  const h=22+A.length*(f+7)+B.length*(fz(14)+7)+8,px=clamp(X,cam.x-vw/2+w/2+8,cam.x+vw/2-w/2-8),py=y-196-h;
+  const h=22+A.length*(f+7)+B.length*(fz(14)+7)+8,side=quizLow()?164/sc:0,px=clamp(X,cam.x-vw/2+w/2+8+side,cam.x+vw/2-w/2-8);let py=y-196-h;
+  if(quizLow())py=Math.max(py,yOf(74)) // 휴대폰에서는 윗줄 버튼과 친구 목록을 피해서
   g.fillStyle='#07090df0';g.fillRect(px-w/2,py,w,h);g.strokeStyle=show?q.res===1?'#ffd569':q.res===2?'#c8584a':'#c9a96a99':'#c9a96a99';g.lineWidth=1.4;g.strokeRect(px-w/2,py,w,h);
   g.font=`700 ${f}px "Gowun Batang",serif`;g.fillStyle='#f6e7c0';A.forEach((s,i)=>g.fillText(s,px,py+14+f*.9+i*(f+7)));g.font=F(14);B.forEach((s,i)=>{g.fillStyle=!show?'#aab4ff':i===B.length-1&&q.got?q.res===2?'#ff9a86':'#ffd98a':'#d8d2c2';g.fillText(s,px,py+14+A.length*(f+7)+fz(14)+i*(fz(14)+7))});
   if(!show){const u=clamp(1-(t-q.t0)/QUIZ.ask,0,1);g.fillStyle='#ffd569';g.fillRect(px-w/2,py+h-3,w*u,3)}

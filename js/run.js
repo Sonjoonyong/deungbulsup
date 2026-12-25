@@ -122,15 +122,19 @@ function reward(end,d,len=lastOf(tally.seed),per=PER){let got=Math.round((tally.
 const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now();for(const o of S.others.values())if(o.r&&T-o.at<4000)t=Math.max(t,o.tr|0);return t};
 
 /* 화면 위쪽 안내 */
+{const e=document.createElement('span');e.id='bits';$('goal').after(e)}
 function runHud(){
   $('giftB').hidden=$('pas').hidden=!camp();const a=alive(),el=$('goal');let s='';
+  const flat=document.body.classList.contains('flat'),lean=flat&&(!R.clear||vw*sc<760);let bit=''; // 휴대폰에서는 싸우는 동안 꼭 필요한 것만 한 줄로 보여요
   if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${me.gate===1?'오늘의 숲':'큰 나무'} 앞에 ${R.sum}/${R.of}명 모였어요`:touch?'나무 앞에 모여 출발':'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t&&!slimNow())s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}
-  else{const h=`${partOf(R.d)}-${stepOf(R.d)}`+(R.t&&!slimNow()?` · 깊이 ${R.t}`:'');s=R.k==='halt'?haltGoal():R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=lastOf()?`${h} · 숲이 깨어나요`:`${h} · ${slimNow()?'오른쪽 문으로':'오른쪽 갈림길로 가요'}`)
+  else{const h=`${partOf(R.d)}-${stepOf(R.d)}`+(R.t&&!slimNow()&&!lean?` · 깊이 ${R.t}`:'');s=R.k==='halt'?haltGoal():R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=lastOf()?`${h} · 숲이 깨어나요`:`${h} · ${slimNow()?'오른쪽 문으로':'오른쪽 갈림길로 가요'}`)
     :R.turn?turnGoalText(h):R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='twin'?`${h} · 밝힌 등불 ${R.lit.filter(v=>v>=1).length}/${R.lit.length}${R.lit.filter(v=>v<1).length>1&&!slimNow()?' · 나눠 서면 더 빨라요':''}`:R.k==='walk'||R.k==='nest'?wayGoal(h):R.k==='boss'?h:`${h} · 남은 적 ${movers().length}`}
-  if(voteDue()&&TL.woke&&!(R.hold>0))s=voteText();else if(!camp()&&blueN()&&!slimNow())s+=` · 푸른 불씨 ${blueN()}`;
-  if(!camp()&&!R.clear&&!slimNow()&&counted())s+=` · 돌아가기 ${relits()}`;s+=dareSay();
+  if(voteDue()&&TL.woke&&!(R.hold>0))s=voteText();else if(!camp()&&!flat&&blueN())s+=` · 푸른 불씨 ${blueN()}`;
+  if(!camp()&&!flat&&!R.clear&&counted())s+=` · 돌아가기 ${relits()}`;
+  if(!flat||R.k==='boss'&&!slimNow())s+=dareSay();else bit=R.clear&&!camp()?[blueN()&&`푸른 불씨 ${blueN()}`,counted()&&`돌아가기 ${relits()}`].filter(Boolean).join(' · '):dareSay().slice(3); // 휴대폰에서 나머지는 아랫줄에. 불씨와 돌아가기는 방을 깬 뒤에 보여요
   if(R.k==='nook'&&!R.clear&&R.ns)s=nookGoalText();
-  if(el.textContent!==s)el.textContent=s;
+  if(el.textContent!==s)el.textContent=s;if($('bits').textContent!==bit)$('bits').textContent=bit;
+  $('hud').classList.toggle('pick',quizSeen()||choiceSeen());$('hud').classList.toggle('talk',!!chat.id);
   $('hud').classList.toggle('doors',!camp()&&!!R.clear&&R.gates.some(q=>Math.abs(q.x-me.x)<460));
   const B=a.filter(q=>MOBS[q.k].boss||q.chief),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=lampRoom()&&!R.clear;$('boss').hidden=!b&&!lamp;
   if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?b.chief?`우두머리 ${traitOf(b).n} ${MOBS[b.k].n}`:bossName(b):R.k==='walk'?'길 잃은 불씨':'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b);gritHud(b?.chief?null:b)}}

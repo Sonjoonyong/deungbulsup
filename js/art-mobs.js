@@ -155,7 +155,8 @@ function drawScenery(n,vis){
   for(const q of scene){if(!vis(q.x,170))continue;g.save();g.translate(q.x,ground(q.x)+4);g.scale(q.s*q.f,q.s);g.globalAlpha=.92;put2(q.a);if(PROPGLOW[land.zone])PROPGLOW[land.zone](q,n,q.a===L[0]);else if(land.zone===1)shine(g,q.a===L[0]?'#a9ffd8':'#3fd6a0',0,-q.a.ay*.58,q.a===L[0]?64:80,q.a===L[0]?.6+.12*Math.sin(n*1.7+q.x):.2);else if(land.zone===2)shine(g,'#7fb4ff',0,-q.a.ay*.78,110,.3+.1*Math.sin(n+q.x));else shine(g,'#ff6a2a',0,-q.a.ay*.3,70,.25+.12*Math.sin(n*2+q.x));g.restore()}}
 
 /* 쓰러진 아군을 일으키는 고리, 화면 밖을 가리키는 화살표 */
-function drawGuides(n,L,F){
+function drawGuides(n,L,F){if(quizLow()&&quizSeen())return; // 휴대폰에서 퀴즈 상자와 겹치지 않게
+ 
   for(const e of fighters())if(e.down){const near=fighters().some(o=>o!==e&&!o.down&&Math.hypot(o.x-e.x,o.y-e.y)<110),p=e===me||e===bot?1-clamp(e.down/(camp()?RULE.getUp:12),0,1):0;g.save();g.translate(e.x,e.y-14);g.globalAlpha=near?.95:.6;g.strokeStyle='#04222b';g.lineWidth=7;g.beginPath();g.arc(0,0,30,0,TAU);g.stroke();g.strokeStyle=near?'#ffe2a0':'#8fb5ad';g.lineWidth=4;g.beginPath();if(p)g.arc(0,0,30,-1.57,-1.57+p*TAU);else g.arc(0,0,30,n*3,n*3+(near?4:2));g.stroke();g.restore();
     if(e!==me&&!me.down){const s=near?'일으키는 중':'곁에 서면 일으켜요';g.font=F(14);g.lineWidth=4;g.strokeStyle='#04060acc';g.strokeText(s,e.x,e.y+34);g.fillStyle='#ffe2a0';g.fillText(s,e.x,e.y+34)}}
   if(camp()||introBoss())return;const seen=x=>x>L-10&&x<L+vw+10,A=alive();let T=null,c='#ff9477';
