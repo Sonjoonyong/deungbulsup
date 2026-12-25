@@ -26,6 +26,8 @@ const FEATS={
   kill2:{n:'숲의 전설',d:'적을 1500마리 쓰러뜨려요',c:1500,at:()=>cnt('kill'),l:100},
   jobwin:{n:'모두의 등불',d:'여섯 직업으로 한 번씩 끝까지 깨요',c:6,at:()=>jobCount('win'),l:150},
   deep3:{n:'더 깊은 곳',d:'숲의 깊이 3을 깨요',c:3,at:()=>cnt('deep'),l:100,hat:9},
+  day3:{n:'아침마다 숲으로',d:'서로 다른 날 오늘의 숲을 세 번 떠나요',c:3,at:()=>save.day.n,l:60},
+  day10:{n:'숲의 달력',d:'서로 다른 날 오늘의 숲을 열 번 떠나요',c:10,at:()=>save.day.n,l:200},
   deep6:{n:'가장 깊은 곳',d:'숲의 깊이 6을 깨요',c:6,at:()=>cnt('deep'),l:300}};
 const featLocks=k=>Object.values(BLESS).filter(q=>q.lock===k);
 const prize=k=>[`빛조각 ${FEATS[k].l}`,...(FEATS[k].hat?[`장식 '${HATS[FEATS[k].hat].n}'`]:[]),...featLocks(k).map(q=>`새 축복 '${q.n}'`)].join(', ');

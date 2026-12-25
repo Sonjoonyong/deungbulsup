@@ -86,7 +86,7 @@ function spotSounds(t){
     if(R.ev==='altar'){const on=!R.altar&&fighters().some(e=>!e.down&&Math.abs(e.x-altarX())<58&&e.y>ground(altarX())-70);s.pray=on?s.pray+Math.min(.1,t-(s.t||t)):0;const n=on?1+(s.pray/.36|0):0;if(n>s.step&&n<6)sound('pray',{x:altarX(),rate:2**([0,2,5,7,12][n-1]/12)});s.step=n;if(R.altar&&!s.altar)sound('altar',{x:altarX()});s.altar=R.altar}
     if(R.k==='twin')R.lit.forEach((v,i)=>{if(v>=1&&s.lit[i]<1)sound('lit',{x:twinX()[i]});s.lit[i]=v})}
   for(const q of dews){if(q.got&&!q.rang)sound('dew',{x:q.x});q.rang=q.got}
-  const left=R.hold>0?Math.ceil(R.want-R.hold):0;if(left&&left!==s.hold&&left<4)sound('leave',{rate:2**([7,5,0][left-1]/12)});s.hold=left;s.t=t}
+  const left=R.hold>0?Math.max(0,Math.ceil(R.want-R.hold)):0;if(left&&left!==s.hold&&left<4)sound('leave',{rate:2**([7,5,0][left-1]/12)});s.hold=left;s.t=t}
 /* 버튼. 싸울 때 누르는 다섯 개는 기술 소리가 따로 있어요 */
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!/^(pJ|a\d)$/.test(b.id)&&!b.closest('#cards'))sound('tap')});
 new MutationObserver(()=>{if(!$('bless').hidden)sound('cards')}).observe($('bless'),{attributes:true,attributeFilter:['hidden']});

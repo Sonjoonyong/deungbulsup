@@ -25,8 +25,9 @@ function gatesFor(seed,d){const x=W-215,n=d+1;if(d>=LAST)return[];if(n%4===0)ret
   return[{x:x-250,k:pick()},{x,k:n%4===3?'rest':pick()}]}
 /* 방장이 나가 모두의 연결이 잠깐 끊긴 사이에 다음 방으로 가면, 서로 혼자인 줄 알고 다른 방을 열지 않게 둘로 셈해요 */
 const headN=()=>{const n=Math.max(1,partyN()-(bot?1:0));return n<2&&now()-palAt<15?2:n};
+const campGates=()=>[{x:TX,k:'hunt'},{x:DAYX,k:'day'}];
 function goRoom(k,end=0){ // 길잡이만 불러요
-  const start=camp(),d=k==='camp'?0:R.d+1;enterRoom([R.ep+1,start&&k!=='camp'?1+Math.random()*1e6|0:R.seed,d,k,headN(),end,start&&k!=='camp'?tierPick():R.t],true)}
+  const start=camp(),d=k==='camp'?0:R.d+1,day=k==='day';if(day)k='hunt';enterRoom([R.ep+1,start&&k!=='camp'?day?DAY0+today():1+Math.random()*1e6|0:R.seed,d,k,headN(),end,start&&k!=='camp'?tierPick():R.t],true)}
 /* 방 종류와 번호로 정해지는 숲길의 모양. 미리 그려 둘 때도 써요 */
 const pathOf=(k,d)=>{const small=['boss','wave','guard','twin'].includes(k),quiet=calmRoom(k);return[R.seed+d*37,quiet?1800:small?2100:2700+(R.seed+d*53)%5*120,zoneOf(d),small||quiet]};
 function enterRoom(q,own){
@@ -37,15 +38,15 @@ function enterRoom(q,own){
   if(camp())shapeCamp();else shapePath(...pathOf(R.k,R.d));
   paintLand();plantFlowers();fillRoom();setTerrain();setSurprise();
   tasks.length=shots.length=fx.length=fields.length=nums.length=bits.length=0;G.act=null;G.next=now()+3;
-  R.gates=camp()?[{x:TX,k:'hunt'}]:gatesFor(R.seed,R.d);
+  R.gates=camp()?campGates():gatesFor(R.seed,R.d);
   if(camp()&&was>0)finish(R.end,was);
-  if(!camp()&&!sameRun){tally={...run0,t0:now(),seed:R.seed};clearBless();me.picks=Math.max(0,R.d-1)+gift('first')+(omen('seed')?1:0);news=[];me.ult=0;me.cut=me.fury=me.debt=0;me.deals=null}
+  if(!camp()&&!sameRun){tally={...run0,t0:now(),seed:R.seed,late:R.d>1};clearBless();me.picks=Math.max(0,R.d-1)+gift('first')+(omen('seed')?1:0);news=[];me.ult=0;me.cut=me.fury=me.debt=0;me.deals=null}
   if(camp()||!calmRoom())me.deals=null;if(!camp())$('end').hidden=true;
   for(const e of mineL()){const h=maxHp(e);if(e.down||camp()){e.down=0;e.hp=camp()?h:h*.5}if(!camp()&&R.d%4===1&&R.d>1)e.hp=Math.min(h,e.hp+h*.5);
     e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
   cam.x=clamp(me.x,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2));cam.y=me.y-70;me.acted=1;lastStr='';
-  if(me.in){veil();const z=zoneOf(R.d);if(!camp())tally.hitHere=0,(R.d===1&&R.n>1&&soon(3.4,()=>{const s=lackSay();if(s)toast(s)})),title(R.k==='boss'?bossName(mobs[0]):`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?LORE[mobs[0].k].who:R.d===1&&!novice()?`${omenOf(R.seed).n} · ${omenOf(R.seed).d}`:EVENTS[R.ev]?`${ROOMS[R.k].d} · ${EVENTS[R.ev]}`:ROOMS[R.k].d);askBless()}
+  if(me.in){veil();const z=zoneOf(R.d);if(!camp())tally.hitHere=0,(R.d===1&&R.n>1&&soon(3.4,()=>{const s=lackSay();if(s)toast(s)})),title(R.k==='boss'?bossName(mobs[0]):`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?LORE[mobs[0].k].who:R.d===1&&!novice()?omenSay(R.seed):EVENTS[R.ev]?`${ROOMS[R.k].d} · ${EVENTS[R.ev]}`:ROOMS[R.k].d);askBless()}
 }
 /* 화면을 잠깐 덮고 방 이름을 보여 줘요 */
 function veil(){const v=$('veil');v.style.transition='none';v.style.opacity=1;void v.offsetWidth;v.style.transition='opacity .7s .12s';v.style.opacity=0}
@@ -72,7 +73,7 @@ function runTick(dt){
   if(camp()||R.clear){
     const T=performance.now(),P=[me,...[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0&&o.ep===R.ep)].filter(e=>!e.down),at=R.gates.map(()=>0);let busy=0;
     for(const e of P){const i=R.gates.findIndex(q=>Math.abs(q.x-e.x)<62&&e.y>ground(q.x)-(camp()?60:320));e.gate=i;if(i>=0)at[i]++;if(e===me?me.picks>0||me.deals||formDue():e.pk)busy++}
-    const sum=at.reduce((a,b)=>a+b,0),all=sum===P.length&&!busy,want=all?(camp()?2.6:1.3):sum*2>P.length?9:0;R.sum=sum;R.of=P.length;
+    const sum=at.reduce((a,b)=>a+b,0),all=sum===P.length&&!busy&&(!camp()||Math.max(...at)===sum),want=all?(camp()?2.6:1.3):sum*2>P.length?9:0;R.sum=sum;R.of=P.length;
     if(want&&sum){R.hold+=dt;R.want=want;if(lead&&R.hold>=want)goRoom(R.gates[at.indexOf(Math.max(...at))].k)}else R.hold=0}
 }
 function cleared(){
@@ -82,8 +83,8 @@ function cleared(){
   if(R.k==='boss'){flash();const n=Math.ceil(R.d/4),b=mobs.find(q=>MOBS[q.k].boss),x=b?b.x:W/2;title(R.d>=LAST?'숲이 깨어나요':`${['첫','두','세'][n-1]} 번째 큰 등불을 되찾았어요`,b?`${MOBS[b.k].n}: ${LORE[b.k].bye}`:'어둠이 한 겹 걷혔어요',3300);fx.push({k:'dawn',x,y:ground(x),d:4.5,t0:now()})}
   soon(calmRoom()?.6:R.k==='boss'?3.6:1.1,()=>{$('toast').classList.remove('on');askBless()})}
 function finish(end,d){ // 결과 화면
-  const m=Math.max(0,now()-tally.t0),got=reward(end,d);if(me.in)runFeats(end,d,m);endFeats();$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';
-  $('endS').textContent=end===2?'큰 등불 셋을 모두 되찾았어요.':`${ZONES[zoneOf(d)].n} ${d}번째 방까지 갔어요.`;$('endS').textContent+=` ${omenOf(tally.seed).n}이었어요.`;
+  const m=Math.max(0,now()-tally.t0),got=reward(end,d);dayPanel(me.in?dayEnd(end,d,m,tally.seed,R.t0):null);if(me.in)runFeats(end,d,m);endFeats();$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';
+  $('endS').textContent=end===2?'큰 등불 셋을 모두 되찾았어요.':`${ZONES[zoneOf(d)].n} ${d}번째 방까지 갔어요.`;$('endS').textContent+=` ${omensOf(tally.seed).map(o=>o.n).join('과 ')}이었어요.`;
   $('endL').innerHTML=[['걸린 시간',`${m/60|0}분 ${m%60|0}초`],['깬 방',tally.rooms],['쓰러뜨린 적',tally.kills],['준 피해',Math.round(tally.dmg)],['함께 이은 기술',tally.links|0],['받은 빛조각',got]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   const crew=[...S.others.values()].filter(o=>o.r&&o.ty),row=(n,r,c,t)=>{const e=document.createElement('div');for(const s of[n,JOBS[r].n,...t.map((v,i)=>`${['피해','처치','회복'][i]} ${Math.round(v)}`)])e.append(Object.assign(document.createElement('span'),{textContent:s}));e.firstChild.style.color=mix(COLORS[c],'#ffffff',.35);return e};
   $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[tally.dmg,tally.kills,tally.heal]),...crew.map(o=>row(o.name,o.r,o.c,o.ty.slice(0,3))));[...$('crew').children].forEach((r,i,A)=>{for(let j=2;j<5;j++){const v=q=>+q.children[j].textContent.split(' ').at(-1);if(v(r)>0&&A.every(q=>v(q)<=v(r)))r.children[j].className='top'}});for(const o of crew)o.ty=null;
@@ -95,14 +96,14 @@ for(const k of['up','n','job','feats'])if(!save[k]||typeof save[k]!=='object'||A
 for(const k of['lamps','deep','tier','light','best','wins','hat']){const v=Math.floor(+save[k]);save[k]=Number.isFinite(v)?Math.max(0,v):0} // 깨진 기록이 있어도 열려요
 save.deep=Math.min(save.deep,TIERS);save.tier=Math.min(save.tier,save.deep);
 const keep=()=>{try{localStorage.dbs_save=JSON.stringify(save)}catch{}};
-function reward(end,d){let got=Math.round((tally.rooms*10+Math.min(40,tally.kills)+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard'))*(1+.2*R.t0)*(omenOf(tally.seed).k==='gold'?1.4:1))+tally.bonus-(me.debt||0);got=Math.max(0,got);save.light+=got;save.lamps=Math.max(save.lamps|0,end===2?3:Math.floor((d-1)/4));save.best=Math.max(save.best,end===2?LAST:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep}이 열렸어요. ${DEPTH[save.deep]}`))}}keep();return got}
+function reward(end,d){let got=Math.round((tally.rooms*10+Math.min(40,tally.kills)+Math.floor((end===2?LAST:d-1)/4)*30+(end===2?60:0))*(1+.2*gift('hoard'))*(1+.2*R.t0)*(omensOf(tally.seed).some(o=>o.k==='gold')?1.4:1))+tally.bonus-(me.debt||0);got=Math.max(0,got);save.light+=got;save.lamps=Math.max(save.lamps|0,end===2?3:Math.floor((d-1)/4));save.best=Math.max(save.best,end===2?LAST:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep}이 열렸어요. ${DEPTH[save.deep]}`))}}keep();return got}
 
 const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now();for(const o of S.others.values())if(o.r&&T-o.at<4000)t=Math.max(t,o.tr|0);return t};
 
 /* 화면 위쪽 안내 */
 function runHud(){
   $('giftB').hidden=$('pas').hidden=!camp();const a=alive(),el=$('goal');let s='';
-  if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`큰 나무 앞에 ${R.sum}/${R.of}명 모였어요`:touch?'나무 앞에 모여 출발':'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t&&!slimNow())s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}
+  if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${me.gate===1?'오늘의 숲':'큰 나무'} 앞에 ${R.sum}/${R.of}명 모였어요`:touch?'나무 앞에 모여 출발':'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t&&!slimNow())s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}
   else{const h=`${R.d}/${LAST}`+(R.t&&!slimNow()?` · 깊이 ${R.t}`:'');s=R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=LAST?`${h} · 숲이 깨어나요`:`${h} · ${slimNow()?'오른쪽 문으로':'오른쪽 갈림길로 가요'}`)
     :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='twin'?`${h} · 밝힌 등불 ${R.lit.filter(v=>v>=1).length}/${R.lit.length}${R.lit.filter(v=>v<1).length>1&&!slimNow()?' · 나눠 서면 더 빨라요':''}`:R.k==='walk'||R.k==='nest'?wayGoal(h):R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
   if(el.textContent!==s)el.textContent=s;

@@ -2,7 +2,7 @@
    밤의 기운(omen)은 한 판 내내, 뜻밖의 일(ev)은 방 하나에서만 이어져요. 판의 숫자로 정해서 모두에게 같아요. */
 const OMENS=[{k:'moon',n:'보름달 밤',d:'궁극기 게이지가 1.5배 빨리 차요'},{k:'wind',n:'바람 부는 밤',d:'모두 더 높이 뛰어요'},{k:'dewy',n:'이슬 맺힌 밤',d:'이슬꽃이 두 배로 피어요'},
   {k:'gold',n:'금빛 밤',d:'빛조각을 40% 더 받고, 적이 10% 더 아파요'},{k:'rush',n:'들뜬 밤',d:'우리도 적도 더 빨라요'},{k:'seed',n:'축복의 밤',d:'축복 하나를 더 받고 시작해요'},{k:'storm',n:'별이 지는 밤',d:'별똥별이 떨어져 적과 우리를 모두 때려요'}];
-const omenOf=s=>OMENS[(s*2654435761>>>8)%OMENS.length],omen=k=>!camp()&&R.seed>0&&omenOf(R.seed).k===k;
+const omenOf=s=>OMENS[(s*2654435761>>>8)%OMENS.length],omen=k=>!camp()&&R.seed>0&&omensOf(R.seed).some(o=>o.k===k);
 const EVENTS={runner:'금빛 통통이가 숨어 있어요',stars:'별똥별이 떨어져요',altar:'그림자 제단이 있어요'};
 function eventFor(){if(camp()||calmRoom()||R.k==='boss'||R.d<2)return'';const r=rngOf(R.seed+R.d*177),L=['hunt','wave','elite'].includes(R.k)?['runner','altar','stars']:['runner','stars'];return r()<.5?L[r()*L.length|0]:''}
 const altarX=()=>W*.5;
