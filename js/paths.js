@@ -165,7 +165,8 @@ function frost(m,w){const Q=PW.ice,t=now(),f=m.frost??={n:0,till:0,rest:0,say:0}
 
 /* ----- 싸움에 끼어드는 곳: 기존 코드가 불러요 ----- */
 /* 때리는 빠르기가 직업마다 달라서, 느린 직업은 한 번에 더 많이 쌓여요 */
-const pwBeat=e=>JOBS[e.r].a.cd/.5;
+/* 대검은 한 번이 느려도 여러 적을 함께 베니 그만큼만 쳐요(test/rotate.js로 맞춘 값) */
+const pwBeat=e=>e.r==='sword'?1.2:JOBS[e.r].a.cd/.5;
 /* wound: 피해에 더하는 몫 */
 function pwAdd(e,m){if(camp()||e!==me)return 0;let k=0;if(pwLeft.flowers.some(q=>q.kind&4&&Math.hypot(q.x-me.x,q.y-me.y)<PW.leaf.r+20))k+=PW.leaf.dmg-1;
   if(pw('dark2a')&&pwLeft.shades.some(q=>q.own&&(q.x-m.x)*(me.x-m.x)<0&&Math.abs(q.x-m.x)<600))k+=PW.dark.both-1;return k}
