@@ -14,8 +14,8 @@ const foes=()=>{const a=camp()?dolls.map(d=>({d,x:d.x,y:ground(d.x),w:26,h:92}))
 const charge=(e,n)=>{if(e&&(e===me||e===bot))e.ult=Math.min(100,(e.ult||0)+n*(1+.2*bl(e,'wick'))*(omen('moon')?1.5:1))};
 const inDome=e=>fields.some(q=>q.dome&&now()<q.till&&Math.hypot(e.x-q.x,e.y-q.y)<q.dome);
 function heal(e,n,quiet){if(e.down)return;const v=Math.min(n,maxHp(e)-e.hp);if(n>v&&bl(e,'xRoot')&&!camp()){const s=e.shT>now()?e.sh:0;if(s<50){e.sh=Math.min(50,s+n-Math.max(0,v));e.shT=now()+12}}if(e===me&&v>0)tally.heal+=v;if(v<=0)return;e.hp+=v;if(!quiet&&v>=1){pop(e.x,e.y-158,'+'+Math.round(v),'#b9f29a');burst(e.x,e.y-40,'#b9f29a',5);if(e===me)chime(3,.6)}}
-function hurt(e,n,q){ // q=때린 적
-  if(e.down)return;if((e.inv||0)>now()){justDodge(e,n,q);return}
+function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 피해라서 딱 맞게 피하기로 셈하지 않아요
+  if(e.down)return;if((e.inv||0)>now()){if(!drip)justDodge(e,n,q);return}
   if(inDome(e)){pop(e.x,e.y-158,'무적','#ffe2a0');return}
   charge(e,n*ULT.hurt);
   if(e.r==='guard'&&e.g&&Math.abs(e.vx)<20)n*=.6;

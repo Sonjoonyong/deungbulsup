@@ -118,7 +118,7 @@ function mobTick(dt){
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     if(m.boss){lastStand(q);lastTick(q,t);if(lead)gritTick(q,t,dt)}
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2*(q.root>t&&me.bl.xVine?4:1),'#ff9477')}}
-    if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow)}
+    if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow,null,1)}
     if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}
     const stun=t<q.stun,root=t<q.root;
     if(stun){q.act=null;q.vx=0}

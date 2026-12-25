@@ -48,7 +48,7 @@ function enterRoom(q,own){
   if(camp()&&was>0)finish(R.end,was);
   if(!camp()&&!sameRun){tally={...run0,t0:now(),seed:R.seed,late:R.d>1};clearBless();me.picks=Math.max(0,R.d-1)+gift('first')+(omen('seed')?1:0);news=[];me.ult=0;me.cut=me.fury=me.debt=0;me.deals=null}
   if(camp()||!calmRoom())me.deals=null;if(!camp())$('end').hidden=true;
-  for(const e of mineL()){const h=maxHp(e);if(again){e.down=0;e.hp=h;e.cd=[0,0,0]}else if(e.down||camp()){e.down=0;e.hp=camp()?h:h*.5}if(!camp()&&R.d%4===1&&R.d>1)e.hp=Math.min(h,e.hp+h*.5);
+  for(const e of me.in?mineL():[me]){const h=!me.in&&me.maxWas||maxHp(e);if(again){e.down=0;e.hp=h;e.cd=[0,0,0]}else if(e.down||camp()){e.down=0;e.hp=camp()?h:h*.5}if(!camp()&&R.d%4===1&&R.d>1)e.hp=Math.min(h,e.hp+h*.5);
     e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
   if(me.in&&me.back)wearBack();cam.x=clamp(me.x,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2));cam.y=me.y-70;me.acted=1;lastStr='';

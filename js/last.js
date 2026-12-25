@@ -27,7 +27,7 @@ Object.assign(ACT,{
   curtain:{w:1.25,d:4.5,run(q,a,p){DROP.forEach((T,w)=>{if(p<T||a.seen.has('w'+w))return;a.seen.add('w'+w);shake(me.x,.2);if(w)sound('beam',{x:me.x});for(let i=0;i<=lanes();i++){if(gapLane(a,w,i))continue;const x=laneX(a,i);if(Math.abs(x-me.x)<vw)fx.push({k:'quill',x,d:.45,t0:now()});for(const e of mineL())if(!e.down&&Math.abs(e.x-x)<LANE/2)hurt(e,15*q.pow,q)}})}},
   moonwalk:{w:MOON.w,d:MOON.w+MOON.go+.7,run(q,a,p){if(p>MOON.w+MOON.go)return;const x=moonAt(a,p);
     QUILL.forEach((T,i)=>{if(p<T||a.seen.has('q'+i))return;a.seen.add('q'+i);const X=quillX(a,i);fx.push({k:'pillar',x:X,d:.4,t0:now()});sound('beam',{x:X,v:.6});for(const e of mineL())if(!e.down&&Math.abs(e.x-X)<38)hurt(e,11*q.pow,q)});
-    const k=(p-MOON.w)/.5|0;if(k!==a.beat){a.beat=k;for(const e of mineL())if(!e.down&&Math.abs(e.x-x)>MOON.r)hurt(e,3.4*q.pow)}}}});
+    const k=(p-MOON.w)/.5|0;if(k!==a.beat){a.beat=k;for(const e of mineL())if(!e.down&&Math.abs(e.x-x)>MOON.r)hurt(e,3.4*q.pow,null,1)}}}});
 ACTS.push('gallop','gulp','curtain','moonwalk');
 Object.assign(DODGE,{gallop:'세 번 달려와요. 그때마다 뛰어넘어요',gulp:'멀리 달아나거나 기절로 끊어요',curtain:'빈자리를 따라 옮겨 가요',moonwalk:'달빛을 따라 걸어요'});
 FOE_WARN.jump.push('gallop');FOE_WARN.gather.push('moonwalk');FOE_ROAR.push('gallop','gulp','moonwalk');Object.assign(FOE_HIT,{gallop:'hooves',gulp:'nova',curtain:'beam',moonwalk:'nova'});
@@ -45,7 +45,7 @@ function lastTick(q,t){if(!finale(q))return;const s=stageOf(q),B=LASTB[q.k];
   if(q!==lastBosses()[0])return;
   /* 발밑 불씨: 서 있던 자리에 0.8초 뒤 불이 솟아요. 큰 공격과는 겹치지 않아요 */
   const two=(q.stage|0)>1;if((q.stage|0)&&t>brandAt&&!(q.stun>t)&&!R.clear){if(lastBosses().some(z=>z.act&&BUSY.test(z.act.k)))brandAt=t+1.2;else{brandAt=t+(two?6.5:8.5);for(let i=0;i<(two?4:3);i++)soon(i*.5,()=>{if(q.dead||q.stun>now()||R.clear)return;for(const e of mineL())if(!e.down)brands.push({e,x:e.x,t:now(),ep:R.ep})})}}
-  const h=rimHalf();if(h&&t>(q.rimT||0)){q.rimT=t+.6;for(const e of mineL())if(!e.down&&Math.abs(e.x-W/2)>h)hurt(e,3*q.pow)}}
+  const h=rimHalf();if(h&&t>(q.rimT||0)){q.rimT=t+.6;for(const e of mineL())if(!e.down&&Math.abs(e.x-W/2)>h)hurt(e,3*q.pow,null,1)}}
 const BRAND=.8;
 function brandTick(t){for(let i=brands.length;i--;){const b=brands[i];if(b.ep!==R.ep||R.clear){brands.splice(i,1);continue}if(t-b.t<BRAND)continue;brands.splice(i,1);const y=ground(b.x);fx.push({k:'spore',x:b.x,y:y-24,r:70,d:.45,t0:t,c:1});if(b.e===me)sfx('boom',.35);const q=lastBosses()[0];if(!q)continue;for(const e of mineL())if(!e.down&&Math.abs(e.x-b.x)<62&&low(e,120))hurt(e,11*q.pow)}}
 /* 이번에 고를 수 있는 공격에 더하기 */
