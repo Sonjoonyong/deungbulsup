@@ -54,7 +54,7 @@ const flyY=q=>ground(q.x)-(q.lift??MOBS[q.k].fly??0);
 const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['ringshot','dust','pillar']};
 /* 깊이의 셈: 처음 방은 0, 64번째 방은 1. 축복이 쌓이는 만큼 적도 자라요. 오늘의 숲은 짧아서 덜 자라고, 둘과 혼자는 덜 세져요
    hp=[보통, 우두머리, 옛 보스, 마지막 보스, 새 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
-const CURVE={hp:[[1.2,2.3],[4,8],[2.4,4.5],[6,8],[1.25,.4]],pow:[[1,5],[1.2,6.5],[1.2,4.5],[2,6.5],[1.1,2.2]],up:24,few:{hp:[.35,.6],pow:[1.1,.75]},haste:.6,gold:.4,rain:[13,4.5]};
+const CURVE={hp:[[1.25,2.5],[4,8.5],[2.4,4.8],[6.4,8.5],[1.3,.5]],pow:[[1,5.2],[1.2,7],[1.3,5],[2.4,8],[1.3,3.4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5]};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.few[w][R.n-1]??1;
 const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*deepOf()-1)*crewK(w)},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
 /* 깊을수록 적이 덜 쉬고, 무리에 정예가 섞이고, 어둠비가 자주 와요 */
