@@ -10,7 +10,8 @@ function bossParts(k){
   return L}
 function warmPlan(){
   const J=[],d=camp()?1:R.d+1,z=zoneOf(d);if(d>LAST)return J;
-  if(zoneArt.zone!==z&&SKIES[z]){const s=zoneArt.soon?.zone===z?zoneArt.soon:zoneArt.soon={zone:z,backs:[]};for(let i=0;i<4;i++)if(!s.backs[i])J.push(()=>{if(zoneArt.soon===s)s.backs[i]=zoneBack(z,i)})}
+  /* 큰 나무에서는 지난 판의 지역 배경이 안 보이니 그 캔버스를 다시 써요 */
+  if(zoneArt.zone!==z&&SKIES[z]){const s=zoneArt.soon?.zone===z?zoneArt.soon:zoneArt.soon={zone:z,backs:[]};for(let i=0;i<4;i++)if(!s.backs[i])J.push(()=>{if(zoneArt.soon!==s)return;let c;if(camp()){c=zoneArt.backs[i];zoneArt.backs[i]=null;zoneArt.zone=0}s.backs[i]=zoneBack(z,i,c||undefined)})}
   if(R.gates?.some(q=>q.k==='boss')){const k=bossOf(d);if(R.k!=='boss')J.push(()=>setArena(k));J.push(()=>J.push(...bossParts(k)))}
   return J}
 function warmTick(){
