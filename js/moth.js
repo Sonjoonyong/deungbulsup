@@ -39,7 +39,7 @@ function plumb(q,a,p){a.two??=half2(q);a.X??=[];a.B??=[];const n=plumbN(a),i=PLU
   if(a.X[i]===undefined){a.X[i]=q.x;a.B[i]=baitOf(q)}
   if(u>0){q.vx=(a.X[i]-q.x)*9;q.vy=u>.17?-26:(ground(q.x)-8-q.y)/Math.max(u,.02);return}
   q.vx=0;q.vy=0;q.y=ground(q.x)-8;if(!once(a,'d'+i))return;
-  const X=a.X[i],B=a.B[i];fx.push({k:'crack',x:X,y:ground(X),r:PLUMB.r,d:.7,t0:now()});fx.push({k:'nebula',x:X,y:ground(X)-30,r:PLUMB.r*.8,d:.45,t0:now()});shake(X,.4);if(i)sound('thump',{x:X});
+  const X=a.X[i],B=a.B[i];fx.push({foe:1,k:'crack',x:X,y:ground(X),r:PLUMB.r,d:.7,t0:now()});fx.push({k:'nebula',x:X,y:ground(X)-30,r:PLUMB.r*.8,d:.45,t0:now()});shake(X,.4);if(i)sound('thump',{x:X});
   const caught=e=>Math.abs(e.x-X)<PLUMB.r&&low(e,110);hit2(q,a,'p'+i,22,e=>{const c=caught(e);if(c&&!safe2(e))rob2(e);return c});
   if(!B||B.down)return;if(caught(B)&&!(B.dash>0)){const z=starOf(B);if(z&&leads())dropLode(z,B.x<X?-1:1)}
   else{pop(X,ground(X)-170,'땅에 박혔다!','#ffd569',1);ring(X,ground(X)-40,190,'#ffd569',.5,8);if(leads())wedge(q,gritMax(q)*.27)}}
