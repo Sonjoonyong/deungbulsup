@@ -1,7 +1,7 @@
 /* ===== 나, 연습 친구, 다른 사람 ===== */
 const uid='u'+Math.random().toString(36).slice(2,9);
 const body=(x,o)=>({x,y:ground(x),vx:0,vy:0,f:1,g:true,walk:0,coy:0,buf:0,dj:false,seed:Math.random()*9,hp:JOBS[o.r].hp,mh:0,sh:0,shT:0,cd:[0,0,0],down:0,hurtT:-99,...o});
-const me=body(TX-260,{u:uid,name:'',r:'hunter',c:1,in:false});
+const me=body(TX-330+Math.random()*180,{u:uid,name:'',r:'hunter',c:1,in:false});
 let bot=null;
 const S={say:null,cs:[],csN:0,others:new Map()};
 // 직업을 바꾸는 중인 친구(away)는 숲에 서 있지 않은 것으로 봐요

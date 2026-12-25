@@ -63,7 +63,7 @@ function draw(t,dt){
   for(const e of folk)if(vis(e.x,70)&&!e.down){
     const floor=e.g?e.y:ground(e.x),k=clamp(1-(floor-e.y)/265,0,1);
     if(k>0)oval(g,e.x,floor+1,12+15*k,2+3*k,'#042d38a6');
-    if(e===me&&folk.length>2&&!camp()){shine(g,'#ffe2a0',e.x,e.y-34,58,.5);g.strokeStyle='#ffd569';g.lineWidth=2.6;g.beginPath();g.ellipse(e.x,floor+2,30,6.5,0,0,TAU);g.stroke()} // 붐빌 때 내 발밑의 금빛 고리
+    if(e===me&&folk.length>1&&!e.down){meRing(n,0);meRing(n,1)}
     if(e.an?.id===4) sigil(e.x,e.y,88,n*.9,.68*Math.sin(clamp((n-e.an.t0)/e.an.d,0,1)*Math.PI))
   }
   for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);relScale(e);if((e.hide||0)>n)g.globalAlpha=e===me?.38:.22;else if(ghostly(e,n))g.globalAlpha=e.an.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n);drawOrbs(e,n,lights)}
@@ -95,16 +95,14 @@ function draw(t,dt){
   if(camp()&&vis(G.x,210))impactSpark(n);
   g.globalCompositeOperation='source-over';drawTraits(n);
   drawFx(n,1);drawTells(n); // 적의 예고는 우리 편 이펙트보다 위에
-  /* 이펙트가 겹쳐도 내 캐릭터는 그 위에 한 번 더 비쳐요 */
-  if(!camp()&&me.in&&!me.down&&vis(me.x,80)&&!((me.hide||0)>n)&&!ghostly(me,n)){g.save();g.globalAlpha=folk.length>2?.88:fx.length?.62:.4;g.translate(me.x,me.y+2);relScale(me);hero(g,me,t);g.restore()}
+  if(me.in&&vis(me.x,80))drawMeUp(n,t,K,folk.length>1); // 이펙트가 겹쳐도 내 캐릭터는 그 위에(js/me.js)
   g.setTransform(K,0,0,K,0,0);g.globalCompositeOperation='source-over';drawFront(L,T);g.globalCompositeOperation='lighter';
   for(let i=0,N=trim?spores.length>>1:spores.length;i<N;i++){const s=spores[i],x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh+t*(Z.fall||-1)*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,Z.mote[s.s>.6?0:1],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
   g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
   g.textAlign='center';
   const put=[],F=s=>`${fz(s)}px "Forest Sans",sans-serif`;g.lineJoin='round';
-  for(const[e]of caps.sort((a,b)=>(b[0]===me)-(a[0]===me))){let y=e.y-(e.down?62:JOBS[e.r].t==='tank'?126:114)-relTall(e);while(put.some(q=>Math.abs(q[0]-e.x)<120&&Math.abs(q[1]-y)<fz(15)+14))y-=fz(15)+15;put.push([e.x,y]);
-    const mine=e===me,busy=!mine&&!camp();g.font=F(busy?12.5:15);g.strokeStyle='#04060ab8';g.lineWidth=3;g.globalAlpha=busy?.72:1;g.strokeText(e.name,e.x,y-9);g.fillStyle=mine?'#fff6dc':mix(COLORS[e.c],'#ffffff',.45);g.fillText(e.name,e.x,y-9);g.globalAlpha=1;
-    if(mine&&!e.down){const Y=y-fz(15)-13+(calm?0:Math.sin(n*4)*2);path(g,`M${e.x-6} ${Y-6}h12l-6 9Z`,'#f0cf8a','#04060a',2)}
+  for(const[e]of caps.sort((a,b)=>(b[0]===me)-(a[0]===me))){let y=e.y-(e.down?62:JOBS[e.r].t==='tank'?126:114)-relTall(e);const pal=e!==me&&!camp(),hw=pal?fz(11.5)*e.name.length*.5+5:60,hh=pal?fz(11.5)+3:fz(15)+14;while(put.some(q=>Math.abs(q[0]-e.x)<q[2]+hw&&y-hh<q[1]&&y>q[1]-q[3]))y-=pal?4:fz(15)+15;put.push([e.x,y,hw,e===me?fz(16)+34:hh]);
+    const mine=e===me,busy=!mine&&!camp();if(mine){ME1.top=y}g.font=F(busy?11.5:15);g.strokeStyle='#04060ab8';g.lineWidth=3;g.globalAlpha=busy?.62:1;if(!mine||me.down)g.strokeText(e.name,e.x,y-9);g.fillStyle=mine?'#fff6dc':mix(COLORS[e.c],'#ffffff',.45);if(!mine||me.down)g.fillText(e.name,e.x,y-9);g.globalAlpha=1;
     if(!e.down&&(!busy||e.hp<maxHp(e)*.95||e.shT>n))bar(e.x,y-3,64,e.hp/maxHp(e),e.shT>n?e.sh/60:0,e.hp/maxHp(e)<.35?'#d9694f':JOBS[e.r].t==='healer'?'#b5d08a':'#93b99a');
     if(e.saying&&e.saying[1]>n){g.font=F(17);const w=g.measureText(e.saying[0]).width+26,h=fz(17)+15,Y=y-fz(15)-22-h;g.fillStyle='#07090de6';g.beginPath();g.roundRect(e.x-w/2,Y,w,h,2);g.moveTo(e.x-6,Y+h-1);g.lineTo(e.x+6,Y+h-1);g.lineTo(e.x,Y+h+8);g.fill();g.strokeStyle='#c9a96a80';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d0';g.fillText(e.saying[0],e.x,Y+h/2+fz(17)*.36)}}
   if(camp())labelHome(n,F);
@@ -115,6 +113,7 @@ function draw(t,dt){
   drawFrontWall(n,L,T);drawBlow(n,L,T);drawGuides(n,L,F);
   drawFx(n,2);
   for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Batang",serif`;g.lineWidth=3.5;g.strokeStyle='#04060ad0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
+  if(me.in)drawMeTop(n,L,T,F);
 }
 
 

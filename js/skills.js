@@ -38,7 +38,7 @@ n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
   if(n>0&&e===me){force(n);mixHurt(e,n)}
   if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){if(q||n>=12)dareHit();tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
   if(e.hp<=0&&bl(e,'last')&&e.saved!==R.ep+1){e.saved=R.ep+1;e.hp=1;e.inv=now()+2;pop(e.x,e.y-176,'마지막 불씨','#ffd569',1);ring(e.x,e.y-34,120,'#ffd569',.6,7)}
-  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;fellHere(e);e.fell++;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(tough2())fall2(e);else if(e===me)toast('쓰러졌습니다! 아군이 곁에 오면 부활이 빨라집니다')}
+  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;fellHere(e);e.fellN++;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(tough2())fall2(e);else if(e===me)toast('쓰러졌습니다! 아군이 곁에 오면 부활이 빨라집니다')}
 }
 /* 함께 때리기: 1.5초 안에 다른 아군도 때린 적은 피해를 15% 더 받아요 */
 function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w).some(u=>u!==e.u&&t-w[u]<1.5);if(duo&&!(t-m.duoAt<6)){m.duoAt=t;if(e===me)pop(m.x,m.y-m.h-34,'함께 공격','#97fadf')}return duo}
@@ -51,7 +51,7 @@ function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;const T=tough(q.d);if(
     if(big&&bl(e,'bind')&&now()-m.bindAt>5){m.bindAt=now();bindMob(m,bl(e,'bind')>1?1.6:1,true)}
     if(bl(e,'xWick')&&!ult&&n<60)charge(e,.8);
     if(bl(e,'spark')&&(Math.random()<.25||lucky&&bl(e,'xStorm'))){const L=alive().filter(z=>z!==m&&Math.hypot(z.x-m.x,z.y-m.y)<300).slice(0,bl(e,'spark')+1);for(const z of L){fx.push({k:'bolt',x:q.x,y:q.y-q.h/2,X:z.x,Y:z.y-z.h/2,d:.3,t0:now()});harm(z,bl(e,'xStorm')?40:20,'#7fdcff')}}}
-  if(bl(e,'feast')&&mob)heal(e,n*.09,1);tally.dmg+=n;q.d.hit=now();pop(q.x,q.y-q.h-4,n,big?'#ffd569':'#ffffff',big);burst(q.x+(e.x<q.x?-1:1)*q.w*.6,q.y-q.h*.5,big?'#ffd569':'#eafff4',big?12:6);struck(m,e===me,big,block);if(e===me&&big)chime(4,.25);if(mob)jolt(m,from,n);if(e===me&&big&&!ult)quake=Math.max(quake,.1);if(big)fx.push({k:'hit',x:q.x+(from<q.x?-1:1)*q.w*.4,y:q.y-q.h*.5,a:Math.random()*3,d:.2,t0:now()});if('mine'in m){m.mine+=n;if(e===me)me.acted=1}if(mob){pwHit(e,m,ult);mixHit(e,m,ult)}}
+  if(bl(e,'feast')&&mob)heal(e,n*.09,1);tally.dmg+=n;q.d.hit=now();pop(q.x,q.y-q.h-4,n,big?'#ffd569':'#ffffff',big);burst(q.x+(e.x<q.x?-1:1)*q.w*.6,q.y-q.h*.5,big?'#ffd569':'#eafff4',big?12:6);struck(m,e===me,big,block);if(e===me&&big)chime(4,.25);if(mob)jolt(m,from,n);if(e===me&&big&&!ult)quake=Math.max(quake,.1);if(big)fx.push({k:'hit',x:q.x+(from<q.x?-1:1)*q.w*.4,y:q.y-q.h*.5,a:Math.random()*3,d:.2,t0:now()});if('mine'in m){m.mine+=Math.round(n*frail(m));if(e===me)me.acted=1}if(mob){pwHit(e,m,ult);mixHit(e,m,ult)}}
 function swing(e,n,reach,back,big,ult){let c=0;const a=e.x-(e.f>0?back:reach),b=e.x+(e.f>0?reach:back);for(const q of foes())if(q.x+q.w>a&&q.x-q.w<b&&q.y>e.y-110&&q.y-q.h<e.y+12){wound(q,n,e,big,ult);c++}return c}
 const shoot=(e,f,o)=>shots.push({x:e.x+f*24,y:e.y-38,vx:0,vy:0,g:0,r:8,life:1.6,f,e,seen:new Set(),...o});
 const slash=(e,f,c,big,kind=0)=>fx.push({k:'slash',e,f,c,big,kind,d:.2,t0:now()});

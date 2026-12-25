@@ -56,7 +56,7 @@ function enterRoom(q,own){
   if(!camp()&&!sameRun){S.cp=null;tally={...run0,t0:now(),seed:R.seed,late:R.d>1};clearBless();me.picks=picksTo(R.d-1)+gift('first')+(omen('seed')?1:0);news=[];me.ult=0;me.cut=me.fury=me.debt=0;me.deals=null;putExtras();newMate(own)}
   if(camp()||!calmRoom())me.deals=null;if(!camp())$('end').hidden=true;
   for(const e of me.in?mineL():[me]){const h=!me.in&&me.maxWas||maxHp(e);if(again){e.down=0;e.hp=h;e.cd=[0,0,0]}else if(e.down||camp()){e.down=0;e.hp=camp()?h:h*.5}if(!camp()&&R.d!==was&&stepOf(R.d)===1&&R.d>1)e.hp=Math.min(h,e.hp+h*.5);
-    e.x=camp()?TX-260+(e===bot?-70:0):(R.k==='halt'?W*.36:150)+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
+    e.x=camp()?TX-260+(e===bot?-70:standAt()*52):(R.k==='halt'?W*.36:120)+(e===bot?0:standAt()*50)+Math.random()*16;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
   if(me.in&&me.back)wearBack();cam.x=clamp(me.x,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2));cam.y=me.y-70;me.acted=1;lastStr='';
   if(me.in){veil();const z=zoneOf(R.d);if(!camp())tally.hitHere=0,(R.d===1&&R.n>1&&soon(3.4,()=>{const s=lackSay();if(s)toast(s)})),shown?againTitle():R.k==='halt'?haltTitle():title(R.k==='boss'?bossName(mobs[0]):`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?LORE[mobs[0].k].who:R.d===1&&!novice()?omenSay(R.seed):stepOf(R.d)===1?ZONES[z].d:EVENTS[R.ev]?`${ROOMS[R.k].d} · ${EVENTS[R.ev]}`:ROOMS[R.k].d);askBless();if(!own&&!z&&!was&&R.d>1)soon(3.2,()=>toast('친구의 모험에 합류했습니다'))}

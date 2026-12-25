@@ -2,7 +2,7 @@
 //   node tools/pack.js        묶어요: pack/game.js, pack/index.src.html(묶기 전 index.html)을 만들고 index.html을 바꿔요
 //   node tools/pack.js undo   묶기 전으로 그대로 되돌려요
 //   node tools/pack.js check  묶은 것이 지금의 js, css와 맞는지만 봐요(test/names.js도 이것을 불러요)
-// 개발은 늘 풀어 둔 채로 해요. main에 올릴 때: undo → 갈래 합치기 → node tools/ver.js → node tools/pack.js → 커밋.
+// 개발은 늘 풀어 둔 채로 해요. main에 올릴 때: undo → 갈래 합치기 → node tools/ver.js(작은 고침이면 files) → node tools/pack.js → 커밋.
 // 주석과 들여쓰기만 빼고 이름과 코드는 그대로예요. 빼고 나서 문법이 이상하면 그 파일은 원본 그대로 넣어요.
 const fs=require('fs'),path=require('path'),vm=require('vm'),ROOT=path.join(__dirname,'..'),at=f=>path.join(ROOT,f),read=f=>fs.readFileSync(at(f),'utf8');
 const HTML='index.html',SRC='pack/index.src.html',GAME='pack/game.js',packed=()=>fs.existsSync(at(SRC));
@@ -35,7 +35,7 @@ const leanCss=s=>s.replace(/("[^"]*"|'[^']*')|\/\*[\s\S]*?\*\//g,(m,q)=>q||'').r
 /* 한 파일로 이으면 함수가 처음부터 다 보여요. 같은 이름의 함수가 두 파일에 있으면 따로 읽을 때와 달라질 수 있어서 막아요 */
 function twins(L){const seen=new Map();for(const f of L)for(const[,n]of read(f).matchAll(/^(?:async )?function\*?\s*([\w$]+)/gm)){if(seen.has(n))throw Error(`함수 ${n}이 ${seen.get(n)}과 ${f} 두 곳에 있어요`);seen.set(n,f)}}
 function build(src){
-  const js=[...src.matchAll(JS)].map(m=>m[1]),css=[...src.matchAll(CSS)].map(m=>m[1]),v=/const VER=(\d+)/.exec(read('js/ver.js'))[1];if(!js.length||!css.length)throw Error('index.html에서 파일 목록을 못 찾았어요');twins(js);
+  const js=[...src.matchAll(JS)].map(m=>m[1]),css=[...src.matchAll(CSS)].map(m=>m[1]),v=/const PATCH='([\d.]+)'/.exec(read('js/ver.js'))[1].replace(/\.0$/,'');if(!js.length||!css.length)throw Error('index.html에서 파일 목록을 못 찾았어요');twins(js);
   const game=`/* tools/pack.js가 묶은 파일이에요. 고치지 마세요. 원본은 js/ 폴더 */\n`+js.map(lean).join(';\n');new vm.Script(game,{filename:GAME});
   let a=0,b=0;
   /* 이미 올라간 버전들은 index.html에서 js/ver.js?v=번호 를 찾아 새 버전을 알아채요. 그래서 그 글자를 꼭 남겨요 */
@@ -44,7 +44,7 @@ function build(src){
   if(/(src|href)="(js|css)\//.test(html)||!/js\/ver\.js\?v=\d/.test(html))throw Error('index.html을 다 바꾸지 못했어요');return{html,game,n:js.length+css.length}}
 function pack(){const src=read(packed()?SRC:HTML);if(packed()){const e=edited();if(e)throw Error(e)}const r=build(src);fs.mkdirSync(at('pack'),{recursive:true});fs.writeFileSync(at(SRC),src);fs.writeFileSync(at(GAME),r.game);fs.writeFileSync(at(HTML),r.html);return r}
 /* 묶은 뒤에 index.html을 손으로 고쳤으면 되돌릴 때 사라지니 알려요. css 부분은 원본에서 오니 빼고 봐요 */
-const bare=s=>s.replace(/<style>[\s\S]*?<\/style>/,'').replace(/\?v=\d+/g,'');
+const bare=s=>s.replace(/<style>[\s\S]*?<\/style>/,'').replace(/\?v=[\d.]+/g,'');
 const edited=()=>bare(read(HTML))===bare(build(read(SRC)).html)?'':`묶은 뒤에 index.html이 바뀌었어요. 그 고침을 ${SRC}에 옮기고 다시 해 주세요`;
 function undo(){if(!packed())return false;const e=edited();if(e)throw Error(e);fs.writeFileSync(at(HTML),read(SRC));fs.rmSync(at('pack'),{recursive:true});return true}
 function check(){if(!packed())return'';const r=build(read(SRC));return r.html===read(HTML)&&fs.existsSync(at(GAME))&&r.game===read(GAME)?'':'묶은 파일이 지금의 js, css와 달라요. node tools/pack.js 를 다시 돌려 주세요'}

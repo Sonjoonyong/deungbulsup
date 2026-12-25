@@ -61,7 +61,7 @@ function endPause(){S.wish=S.rest=S.quit=0;hidePause()}
 function askStop(){S.wish=S.rest=R.seed;me.acted=1;mateTick()}
 function crewRows(){
   const P=nearby().filter(o=>o.ep===R.ep),out=missing().filter(z=>z.d===R.d&&(R.k==='halt'||z.clear));
-  return[[me.name,savedNow()?'저장 완료':savedAt<0?'이 브라우저에는 저장할 수 없습니다':'저장 중'],...P.map(o=>[o.name,o.sv?'저장 완료':'저장 중']),...(R.k==='halt'?[]:out.map(z=>[z.name||'나그네','저장 후 퇴장']))]}
+  return[[me.name,(savedNow()?'저장 완료':savedAt<0?'이 브라우저에는 저장할 수 없습니다':'저장 중')+` · 버전 ${PATCH}`],...P.map(o=>[o.name,(o.sv?'저장 완료':'저장 중')+` · ${verSay(o)}`]),...(R.k==='halt'?[]:out.map(z=>[z.name||'나그네','저장 후 퇴장']))]}
 function showPause(){
   const box=$('pause').firstElementChild,L=crewRows(),kind='rest'+(R.clear?1:0),key=kind+JSON.stringify(L);if(box.dataset.k===key)return;const web=NET.code&&/^http/.test(location.protocol),at=runText({d:R.d,seed:R.seed});
   if(!box.dataset.k.startsWith(kind)){
