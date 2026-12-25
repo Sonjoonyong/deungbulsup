@@ -16,7 +16,7 @@ function leader(){const T=performance.now(),L=[...S.others.values()].filter(o=>o
 const leads=()=>me.in&&leader()===uid;
 const partyN=()=>{const T=performance.now();return 1+[...S.others.values()].filter(o=>o.r&&T-o.at<4000).length+(bot?1:0)};
 /* R.n은 사람 수. 연습 친구와 하는 혼자는 1이에요. more=둘보다 많은 만큼, heft=적이 얼마나 세지는지 */
-const more=()=>Math.max(0,R.n-2),heft=()=>R.n===2?Math.min(.8,.1+.15*R.t):more(); // 둘이면 얕은 곳은 혼자와 비슷하고 깊을수록 세져요
+const more=()=>Math.max(0,R.n-2),heft=()=>R.n===2?Math.min(.6,.1+.11*R.t):more(); // 둘이면 얕은 곳은 혼자와 비슷하고 깊을수록 세져요
 /* 모자란 역할은 숲이 조금 거들어요. 힐러가 없으면 조금씩 회복하고, 딜러가 없으면 피해가 늘어요 */
 const LACK={healer:'숲이 체력을 조금씩 채워 줘요',tank:'숲이 받는 피해를 줄여 줘요',dealer:'숲이 주는 피해를 늘려 줘요'},lackSay=()=>{const L=Object.keys(LACK).filter(lack);return L.length>1?`${L.map(t=>TYPES[t]).join('와 ')}가 없어서 숲이 대신 도와줘요`:L.length?`${TYPES[L[0]]}가 없어서 ${LACK[L[0]]}`:''};
 const lack=t=>R.n>1&&!camp()&&!fighters().some(e=>JOBS[e.r].t===t);
