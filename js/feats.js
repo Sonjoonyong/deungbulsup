@@ -27,7 +27,7 @@ const FEATS={
   dare:{n:'솜씨로 이기기',d:'솜씨 내기에서 3번 승리',c:3,at:()=>cnt('dare'),l:50},
   oath:{n:'가벼운 목숨',d:'맹세를 5단계 이상 지닌 채 모험 클리어',c:1,at:()=>cnt('oath'),l:120},
   forms1:{n:'다른 길로',d:'스킬 변형 6가지 사용',c:6,at:formCount,l:40},
-  forms2:{n:'모든 길로',d:'스킬 변형 24가지 모두 사용',c:24,at:formCount,l:150},
+  forms2:{n:'모든 길로',d:'스킬 변형 24가지 사용',c:24,at:formCount,l:150},
   kill2:{n:'숲의 전설',d:'적 1500마리 처치',c:1500,at:()=>cnt('kill'),l:100},
   jobwin:{n:'모두의 등불',d:'여섯 직업으로 각각 모험 클리어',c:6,at:()=>jobCount('win'),l:150},
   deep3:{n:'더 깊은 곳',d:'숲의 깊이 3 클리어',c:3,at:()=>cnt('deep'),l:100,hat:9},
