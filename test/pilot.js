@@ -1,11 +1,14 @@
 module.exports=skill=>{
+ /* 축복을 고르는 버릇(STYLE): 없으면 카드만, bet은 내기만, oath는 맹세가 나오면 맹세, mix는 섞어서 */
+ window.__choose=()=>{const s=window.__style,r=Math.random();if(formDue()||me.deals&&me.picks<=0&&!me.pot)return r*3|0;if(me.pot)return r<.5?0:1;
+  if((s==='oath'||s==='mix'&&r<.33)&&me.oath)return 4;if((s==='bet'||s==='mix'&&r>.66)&&me.bet)return 3;return Math.random()*3|0};
  /* crew.js용: 어디까지 갔는지 적어 두기 */
  let lastD='',t0=0,over=0,endK=0,keepT={},line='',at=0;window.__note=()=>{if(over)return;const k=R.d+(R.k==='boss'?bossOf(R.d):R.k[0]);if(!camp()){if(k!==lastD){if(!lastD)t0=now();else line+=Math.round(now()-at)+' ';line+=k;at=now();lastD=k}keepT={downs:tally.downs|0,dmg:tally.dmg|0,links:tally.links|0,broke:save.n.broke|0}}else if(lastD&&!over){over=1;endK=R.end;keepT.min=(now()-t0)/60}};
  window.__sum=()=>({over,end:endK,last:lastD,line,...keepT});
 window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
-  if(sceneOn()){skipScene();return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(typeof voteOpen==='function'&&voteOpen()?window.__vote??Math.random()*4|0:Math.random()*3|0);if(R.clear&&Math.random()<.01)meltAny();
+  if(sceneOn()){skipScene();return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(typeof voteOpen==='function'&&voteOpen()?window.__vote??Math.random()*4|0:__choose());if(R.clear&&Math.random()<.01)meltAny();
   const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive().filter(q=>q.k!=='bell'&&!veiled(q)&&!(q.k==='stake'&&shut(q))&&!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
   /* 숨은 문의 흔적을 풀어요(SECRET=1). 25초 안에 못 풀면 그냥 가요 */
   const Q=window.__seek&&traceReady()&&t-trace.t<25&&me.picks<=0&&!formDue()?trace:null;

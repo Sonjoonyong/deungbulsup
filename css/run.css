@@ -86,7 +86,7 @@
 #hud #cards.melt .pot .no{background:none;box-shadow:none}#hud #cards.melt .pot button::before{display:none}
 body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-template-columns:repeat(2,minmax(0,262px));justify-content:center}
 /* 내기: 축복 카드 아래 한 줄, 도는 동전 */
-#hud #cards button.bet{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr);align-items:center;justify-items:start;text-align:left;gap:2px 14px;min-height:0;padding:9px 18px 9px 34px}
+#hud #cards button.bet{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr);align-items:center;justify-items:start;text-align:left;gap:2px 14px;align-content:center;min-height:0;padding:9px 18px 9px 34px}
 #hud #cards .bet svg{width:28px;height:28px;margin:0;grid-row:auto}#cards .bet b{white-space:nowrap;color:var(--h)}#hud #cards .bet span{grid-column:auto;margin:0}#cards .bet u{text-decoration:none;color:var(--h)}
 #cards .toss{grid-column:1/-1;justify-self:center;display:grid;place-items:center;width:112px;height:112px;margin:18px 0;border-radius:50%;--h:#ffd24a;background:radial-gradient(circle at 36% 30%,#6a4a18,#1c1208 72%);box-shadow:inset 0 0 0 2px var(--h),0 0 44px #ffd24a55;animation:toss .34s linear infinite}
 #cards .toss svg{width:56px;height:56px;margin:0}#cards .toss.won{animation:none;box-shadow:inset 0 0 0 3px var(--h),0 0 80px #ffd24aa0}#cards .toss.lost{--h:#8a8fa0;animation:none;background:#12141c;box-shadow:inset 0 0 0 2px #8a8fa0}
