@@ -10,7 +10,7 @@ const only=new RegExp(process.argv[2]||'.'),mode=process.argv[3]||'js',N=+(proce
 const stage=require(path.join(base,'stage')),{SETUP,PILOT,rngOf}=require('./fast');
 const TEAM=['guard','stone','hunter','shade','herb','bard'];
 /* [이름, 방, 종류, 몇 초 뒤부터] */
-const SCENES=[['큰 나무',0,'camp',2],['사냥 3',3,'hunt',5],['버섯 14',14,'wave',7],['안개 22',22,'hunt',6],['가시 30',30,'wave',7],['수정 38',38,'hunt',6],['서리 46',46,'wave',7],['별 54',54,'hunt',6],['마지막 숲 62',62,'wave',8],['보스 8',8,'boss',6],['보스 32',32,'boss',6],['보스 48',48,'boss',6],['보스 56',56,'boss',6],['마지막 보스 64',64,'boss',8]];
+const SCENES=[['큰 나무',0,'camp',2],['사냥 3',3,'hunt',5],['버섯 14',14,'wave',7],['안개 22',22,'hunt',6],['가시 30',30,'wave',7],['수정 38',38,'hunt',6],['서리 46',46,'wave',7],['별 54',54,'hunt',6],['마지막 숲 62',62,'wave',8],['무리 22',22,'horde',30],['무리 30',30,'horde',30],['무리 54',54,'horde',30],['무리 62',62,'horde',30],['보스 8',8,'boss',6],['보스 32',32,'boss',6],['보스 48',48,'boss',6],['보스 56',56,'boss',6],['마지막 보스 64',64,'boss',8]];
 const q=(L,p)=>L.slice().sort((a,b)=>a-b)[Math.min(L.length-1,L.length*p|0)],f1=v=>v.toFixed(v<10?2:1);
 const ops={};let OP=null;
 function count(real){{const P=real.Path2D;real.Path2D=class extends P{constructor(...a){super(...a);if(OP)OP['새 길']=(OP['새 길']||0)+1}}}const P=Object.getPrototypeOf(real.createCanvas(1,1).getContext('2d')),bump=(k,n=1)=>{if(!OP)return;OP[k]=(OP[k]||0)+n;if(OP.who&&k!=='save'){const w=new Error().stack.split('\n').slice(2).map(l=>/at (?:Object\.)?(?:new )?([\w$.]+)/.exec(l)?.[1]).filter(f=>f&&!/^(P\.|bump|eval|window|proto|CanvasRendering|Array\.|Map\.|Path)/.test(f)).slice(0,4).join('<');const z=OP.who[k]??={};z[w]=(z[w]||0)+n}};

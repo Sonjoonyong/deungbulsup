@@ -46,6 +46,8 @@ function campMark(q,x,y,s,k){q.save();q.translate(x,y);q.scale(s,s);if(k)shine(q
   if(k){ink(q,'M0 1C-5.600 0 -5 -5 -2.600 -7.200C-2.400 -5.600 -1.500 -5.200 -1 -5.600C-1.600 -8.600 .4 -11 2 -12C1.700 -9.400 5.200 -7 4.400 -3C4 -.6 2.400 .8 0 1Z','#ff9a3f');ink(q,'M.2 .6C-2.500 .2 -2.400 -2.800 -.8 -4.200C-.2 -3 .8 -3.600 1 -5.400C2.800 -3.600 3 .2 .2 .6Z','#ffe9a8')}
   else ink(q,'M0 -1C-4.600 -1.800 -4 -6 -2 -7.600C-1.800 -6.400 -1 -6 -.6 -6.400C-1 -8.800 .6 -10.600 1.800 -11.400C1.600 -9.200 4.400 -7.200 3.700 -4C3.300 -2.200 2 -1.200 0 -1Z','#05070ab0','#9c9682',1.5);
   q.restore()}
+/* 두 문 가운데 하나가 끝없는 무리인 방: 어둠에 모인 눈 세 쌍 */
+function herdMark(q,x,y,u){oval(q,x,y+.4*u,8.6*u,4.6*u,'#05070ad0');for(const[a,b]of[[-4.6,1.2],[0,-1.2],[4.6,1.2]])for(const s of[-1,1])oval(q,x+(a+s*1.15)*u,y+b*u,.8*u,.95*u,'#dfe6f5')}
 /* 방 하나. st: 0 아직, 1 깬 방, 2 지금 있는 방 */
 function roomMark(q,p,u,st,z){const r=4.1*u,gold='#e6cb8f';
   if(p.s===PER){const s=u*.62;shine(q,st===1?'#ffc270':'#e0604a',p.x,p.y-5*u,(st===1?25:22)*u,st===1?.95:.75);q.save();q.translate(p.x,p.y-5*u);q.scale(s,s);if(st!==1){ink(q,'M-5 -15Q-6 -26 0 -26Q6 -26 5 -15M-13 -11L-6 -17H6L13 -11Q16 -2 9 12L5 17 0 27 -5 17 -9 12Q-16 -2 -13 -11Z',null,'#05070a',7);q.drawImage(deadLamp,-20,-29,40,58);ink(q,'M-5 -15Q-6 -26 0 -26Q6 -26 5 -15M-13 -11L-6 -17H6L13 -11ZM-9 -12Q-16 -2 -8 12L-5 17H5L8 12Q16 -2 9 -12M0 17V23',null,st===2?'#ffe2a0':'#e58a6c',2)}else q.drawImage(lanternArt,-20,-29,40,58);q.restore();return}
@@ -65,7 +67,7 @@ function paintAtlas(q,P){
   const S=P.spots,all=roadOf(S),now0=S.findIndex(p=>p.d===D);q.lineCap=q.lineJoin='round';
   q.strokeStyle='#04050799';q.lineWidth=8*u;q.stroke(all);q.strokeStyle='#8f866c';q.lineWidth=1.5*u;q.setLineDash([.1,5.2*u]);q.stroke(all);q.setLineDash([]);
   if(now0>0){const p=roadOf(S,now0);q.strokeStyle='#e2a94a55';q.lineWidth=6.4*u;q.stroke(p);q.strokeStyle='#f0d08a';q.lineWidth=1.9*u;q.stroke(p)}
-  for(const p of S){roomMark(q,p,u,p.d<=done?1:p.d===D?2:0);if(C.includes(p.s))campMark(q,p.x,p.y+(p.s===PER?19:15)*u,u*.92,p.d===back?2:p.d<=D?1:0)}
+  for(const p of S){roomMark(q,p,u,p.d<=done?1:p.d===D?2:0);if(p.d>D&&hordeAt(R.seed,partOf(p.d))===p.s)herdMark(q,p.x,p.y-10.5*u,u);if(C.includes(p.s))campMark(q,p.x,p.y+(p.s===PER?19:15)*u,u*.92,p.d===back?2:p.d<=D?1:0)}
   /* 지역 이름 */
   q.textAlign='center';q.textBaseline='alphabetic';q.lineWidth=4;q.strokeStyle='#05070ae0';
   for(const c of P.cells){const st=c.i+1<part?1:c.i+1===part?2:0,f=low?Math.max(14,Math.min(17,cw*.082)):Math.min(24,cw*.078),x=c.x+cw/2,y=c.y+ch*(low?.955:.94),s=`${c.i+1}  ${ZONES[c.z].n}`;q.font=serif(st===2?f*1.1:f);q.strokeText(s,x,y);q.fillStyle=st===2?'#ffe9b4':st?'#d8bd84':'#8b9391';q.fillText(s,x,y)}
@@ -78,7 +80,7 @@ function paintAtlas(q,P){
   const y=P.h-(low?14:30),fs=low?14:17;q.font=sans(fs);campMark(q,X+9,y-3,low?1:1.25,2);q.fillStyle='#ece4cf';const s=fallText(),next=S.find(p=>p.d>D&&C.includes(p.s));q.fillText(s,X+(low?24:32),y);
   if(next&&P.w>=700){const w=q.measureText(s).width;q.fillStyle='#9aa8a6';q.fillText(`다음 체크포인트까지 방 ${next.d-D}개`,X+w+(low?42:62),y)}
   if(P.w>=760){q.textAlign='right';let x=P.w-P.px-4;const lab=(t,f)=>{q.fillStyle='#9aa8a6';q.fillText(t,x,y);x-=q.measureText(t).width+(low?12:16);f(x);x-=low?22:30};const m=low?.9:1.2;
-    lab('보스',x=>roomMark(q,{x,y:y-2,s:PER},m*.86,0));lab('중간 보스',x=>roomMark(q,{x,y:y-5,s:4},m*.9,0));lab('체크포인트',x=>campMark(q,x,y-3,m,1))}}
+    lab('보스',x=>roomMark(q,{x,y:y-2,s:PER},m*.86,0));lab('중간 보스',x=>roomMark(q,{x,y:y-5,s:4},m*.9,0));lab('체크포인트',x=>campMark(q,x,y-3,m,1));if(P.w>=820)lab('끝없는 무리',x=>herdMark(q,x-2,y-4,m*1.1))}}
 
 /* ----- 여닫기 ----- */
 const atlas=document.createElement('div'),atlasCv=document.createElement('canvas'),atlasX=document.createElement('button'),mapB=document.createElement('button'),trek=document.createElement('div'),trekCv=document.createElement('canvas');
