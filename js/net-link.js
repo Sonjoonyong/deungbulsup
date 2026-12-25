@@ -11,6 +11,8 @@ async function viaClaude(){ // 길 1: Claude 링크. 서버 없음
 }
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
 let tries=0;
+/* 되돌려 주는 시각(e)은 받을 사람 것만 남겨요 */
+const echoFor=(p,u)=>p.e?{...p,e:p.e[u]&&{[u]:p.e[u]}}:p;
 async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장이고, 방장이 나가면 남은 사람이 방장을 이어받아요
   NET.kind='code';NET.code=code;NET.put=()=>{};NET.drop=null;if(!NET.msg)NET.msg=`방 코드 ${code} · 연결하는 중이에요`;
   try{await lib()}catch{NET.msg='인터넷에 연결되지 않아 혼자 하는 중이에요';return}
@@ -18,18 +20,19 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
   const again=()=>{if(over)return;over=true;NET.put=()=>{};NET.drop=null;NET.peer?.destroy(); // 다시 잇는 동안 친구는 그대로 두고, 8초 넘게 소식이 없을 때만 나간 것으로 봐요
     NET.msg=tries>=3?'친구와 연결이 안 돼요. 한 명이 와이파이와 데이터를 바꿔서 다시 열어 보세요':`방 코드 ${code} · 다시 연결하는 중이에요`;setTimeout(()=>viaCode(code),tries>=3?45000:tries?900+Math.random()*1600:250+Math.random()*700)};
   NET.again=again;const host=NET.peer=new Peer(hostId,opt);
-  host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map(),seen=new Map();tries=0;NET.role='host';knock(code,host);
+  host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map(),seen=new Map();let hidAt=-1e9;tries=0;NET.role='host';knock(code,host);
     NET.msg=`방 코드 ${code} · 친구를 기다리는 중이에요`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     host.on('connection',c=>{if(c.metadata?.nv){newer(c.metadata.nv);return} // 새 버전이 알려 주러 왔어요. 자리는 안 차지해요
       if(conns.size>=5){c.on('open',()=>c.close());return}
-      c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(d?.p){seen.set(c.peer,performance.now());const u=d.p.u;if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요
-        if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
+      c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(d?.p){seen.set(c.peer,performance.now());const p=fat(d.p),u=p.u,was=last.get(c.peer);if(was&&was.u===u&&p.q<=was.q&&was.q-p.q<500)return; // 차례가 뒤바뀐 옛 소식
+        if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요
+        if(hear(p)||last.has(c.peer))last.set(c.peer,p.r===undefined?{...last.get(c.peer),e:undefined,nk:undefined,...p}:{en:was?.en,rk:was?.rk,cr:was?.cr,...p});lastStr='';const T=performance.now();if(document.hidden&&T-hidAt>30){hidAt=T;NET.put()}}}); // 화면이 꺼져 있으면 소식이 올 때 전해 줘요
       const bye=()=>{const u=last.get(c.peer)?.u;conns.delete(c.peer);last.delete(c.peer);if(u)gone(u,'p2p')};c.on('close',bye);c.on('error',bye)});
     const sent=new Map();let lastWho=0;
     NET.put=()=>{if(!conns.size)return;const T=performance.now();for(const[id,q]of[...last])if(T-(seen.get(id)??T)>9000){conns.get(id)?.close();conns.delete(id);last.delete(id);seen.delete(id)} // 소식이 끊긴 친구를 다른 친구들에게 계속 전하지 않아요
       const out=[[null,pack(mine(true))]],who=T-lastWho>700?[uid,...[...last.values()].map(q=>q.u)]:undefined;if(who)lastWho=T;
       for(const[id,q]of last)if(sent.get(id)!==q.q||who){sent.set(id,q.q);out.push([id,pack(q)])}
-      for(const[id,c]of conns)if(c.open)c.send({all:out.filter(q=>q[0]!==id).map(q=>q[1]),who,nv:NET.nv})};NET.put.on=1});
+      for(const[id,c]of conns)if(c.open){const u=last.get(id)?.u;c.send({all:out.filter(q=>q[0]!==id).map(q=>echoFor(q[1],u)),who,nv:NET.nv})}};NET.put.on=1});
   host.on('error',er=>{if(over)return;if(er.type==='unavailable-id'){NET.put=()=>{};host.destroy();guest()}
     else if(er.type!=='peer-unavailable'&&er.type!=='network'&&er.type!=='disconnected'&&er.type!=='webrtc'){tries++;again()}});
   function guest(){const p=NET.peer=new Peer(opt);NET.role='guest';let up=0,heard=0,beat=0,boss=null;
@@ -72,9 +75,8 @@ document.addEventListener('visibilitychange',wakeNet);setInterval(wakeNet2,2000)
 function wakeNet2(){if(!document.hidden&&NET.kind==='code'&&NET.peer?.destroyed)NET.again?.();else if(!document.hidden&&NET.kind==='code'&&NET.peer?.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}}
 addEventListener('pagehide',()=>NET.kind==='code'&&NET.peer?.destroy());
 addEventListener('pageshow',e=>{if(e.persisted&&NET.kind==='code'){viaCode(NET.code);relay(NET.code)}});
-let lastPut=0,lastStr='';
+let lastPut=0,lastStr='',lastM=null; // 움직이는 중이면 견줄 것도 없이 보내요
 let lastKeys=0;
 /* 하던 판에서 직업을 바꾸는 동안(me.out)에도 보내요. 방장이 멈추면 친구들끼리도 끊겨요 */
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
-  const s=JSON.stringify(core());if(!now2&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;NET.put()}
-
+  const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
