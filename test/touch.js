@@ -11,8 +11,9 @@ const run=(vp,ins,turned)=>page(async(p,b,c)=>{const n=turned?'세로: ':'가로
   const a=await box('#a0');await T('touchStart',[[200,250,1],[...a,2]]);await w(250);const k=await p.evaluate(()=>[K.a,K.r,me.cd[0]>0]);ok(n+'움직이면서 공격',k.every(Boolean),k);
   const j=await box('#pJ');await T('touchStart',[[200,250,1],[...a,2],[...j,3]]);await w(120);ok(n+'셋째 손가락으로 점프',await p.evaluate(()=>!me.g||me.vy<0));await T('touchEnd',[]);await w(150);ok(n+'손을 떼면 멈춤',await p.evaluate(()=>!K.r&&!K.a&&!K.j));
   await p.evaluate(()=>{me.picks=2;me.offer=['edge','haste','ring'];askBless(true)});const q=await box('#cards button:nth-child(3)'),tap=async L=>{await T('touchStart',[[...L,5]]);await w(30);await T('touchEnd',[]);await w(60)};
-  await tap(q);ok(n+'막 뜬 카드는 안 골라짐',await p.evaluate(()=>me.picks===2));await w(700);await tap(q);ok(n+'조금 뒤에는 골라짐',await p.evaluate(()=>me.picks===1&&me.bl.ring===1));await tap(q);ok(n+'두 번 눌러도 하나만',await p.evaluate(()=>me.picks===1));
+  await p.evaluate(()=>askBless(true));await tap(q);ok(n+'막 뜬 카드는 안 골라짐',await p.evaluate(()=>me.picks===2));await w(700);await tap(q);ok(n+'조금 뒤에는 골라짐',await p.evaluate(()=>me.picks===1&&me.bl.ring===1));await tap(q);ok(n+'두 번 눌러도 하나만',await p.evaluate(()=>me.picks===1));
   await p.evaluate(()=>{me.picks=0;askBless();showPage('feat');$('gift').hidden=false});await w(200);await T('touchStart',[[400,300,1]]);for(let i=1;i<9;i++){await T('touchMove',[[400,300-i*20,1]]);await w(20)}await T('touchEnd',[]);await w(300);ok(n+'수첩을 밀어서 보기',await p.evaluate(()=>$('p_feat').scrollTop>60),await p.evaluate(()=>$('p_feat').scrollTop));
+  await p.evaluate(()=>{$('gift').hidden=true;menu(true)});await w(150);await tap(await box('#bigB'));ok(n+'버튼 크게',await p.evaluate(()=>$('a0').offsetWidth>90&&localStorage.dbs_big==='1'&&$('menu').hidden===false));await p.evaluate(()=>{menu(false);$('gift').hidden=false});await w(150);
   await tap(await box('#giftX'));ok(n+'닫기',await p.evaluate(()=>$('gift').hidden));
 },{touch:true,vp});
 Promise.all([run({width:844,height:390},[0,47,21,47],false),run({width:390,height:844},[47,0,34,0],true)]).then(()=>{console.log(bad?`실패 ${bad}`:'모두 OK');process.exit(bad?1:0)});

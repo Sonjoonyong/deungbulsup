@@ -1,9 +1,18 @@
 /* ===== 매 순간 ===== */
 const pingText=()=>{const T=performance.now(),L=[...S.others.values()].filter(o=>o.rtt!=null);if(!L.length)return'';const w=L.reduce((a,b)=>a.rtt>b.rtt?a:b),far=NET.kind==='code'&&T-(w.p2p??-1e9)>1500;
   return` · ${far?'우회 연결':NET.kind==='code'?'직접 연결':'연결'} ${Math.round(w.rtt)}ms`};
+/* 느린 기기: 50장마다 평균을 재서 느리면 그림을 작게 그려요. 두 번 줄여도 빨라지지 않으면(절전 모드의 초당 30장 같은 것) 원래 크기로 되돌려요 */
+const pace0={sum:0,n:0,first:0,stuck:0};
+function easeUp(raw){const p=pace0;p.sum+=Math.min(raw,.25);if(++p.n<50)return false;const a=p.sum/50,q=quality;p.sum=p.n=0;
+  if(a<.027){p.first=0;return false}
+  if(p.stuck){if(a<p.stuck*1.25)return false;p.stuck=0}
+  if(q>.68){if(!p.first)p.first=a;quality*=.82}
+  else if(p.first&&a>p.first*.9){quality=1;p.stuck=a;p.first=0}
+  else{p.first=0;if(q>.5)quality=Math.max(.5,q*.82)}
+  return quality!==q}
 const REST={l:0,r:0,j:0,d:0};let prev=0,hudT=0;
 function tick(ms){
-  const raw=ms/1000-prev;if(opening.hidden&&prev&&raw<.12&&!document.hidden&&!window.__solo){slow+=raw;if(++seenF>=50){if(slow/seenF>.027&&quality>.5){quality*=.82;size()}slow=seenF=0}}
+  const raw=ms/1000-prev;if(opening.hidden&&prev&&raw<1&&!document.hidden&&!window.__solo&&easeUp(raw))size();
   const t=ms/1000,dt=Math.min(.033,Math.max(.001,t-prev));prev=t;
   if(me.in){const kd=K.d;K.d=dropping();step(me,me.down?{...REST}:K,dt);K.d=kd;runBot(dt)}
   for(const o of S.others.values()){const h=o.sd;if(!h)continue;const late=performance.now()-o.at>450;

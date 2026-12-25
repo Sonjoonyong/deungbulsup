@@ -15,6 +15,8 @@ function crumble(q,s,no=(q.broke|0)+1){ // 무너짐. 모두의 화면에서 똑
 function gritTick(q,t,dt){ // 길잡이만: 받은 피해만큼 조금씩 벌어지고, 가만히 두면 다시 아물어요
   const h=mobHp(q),was=q.hpWas??h;q.hpWas=h;if(h<was)wedge(q,(was-h)/q.max*GRIT.hp);
   if(q.grit&&t-(q.gritAt||0)>4)q.grit=Math.max(0,q.grit-GRIT.drop*dt)}
+/* 체력이 20% 남으면 마지막 힘을 짜내요. 세 공격을 잇달아 쓴 뒤 크게 지쳐요. 알림은 각자 화면에서 */
+function lastStand(q){if(q.finSay||mobHp(q)>q.max*.2)return;q.finSay=1;if(!me.in||Math.abs(me.x-q.x)>1500)return;toast(`${MOBS[q.k].n}: 마지막 힘을 짜내요!`);sfx('roar',1.4);quake=Math.max(quake,.4);ring(q.x,q.y-q.h*.5,220,'#ff9477',.7,9)}
 /* 소식: [번호, 벌어진 정도 %, 무너진 횟수, 남은 시간] */
 const gritNews=()=>{const L=mobs.filter(q=>!q.dead&&MOBS[q.k].boss);return L.length?L.map(q=>[q.id,Math.round((q.grit||0)/gritMax(q)*100),q.broke|0,Math.max(0,Math.round((q.stun-now())*10))]):undefined};
 function hearGrit(L,lag){for(const r of L.slice(0,4)){if(!Array.isArray(r)||!r.every(Number.isFinite))continue;const q=mobs.find(z=>z.id===r[0]&&!z.dead);if(!q||!MOBS[q.k].boss)continue;
