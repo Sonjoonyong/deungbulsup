@@ -112,7 +112,6 @@ function drawMobs(n,vis,lights){
   if(R.k==='spring'){const x=W/2,y=ground(x);oval(g,x,y+3,92,15,'#0b2338');oval(g,x,y+1,84,11,'#6f8dff');for(let i=0;i<3;i++){const u=(n*.4+i/3)%1;g.globalAlpha=(1-u)*.8;g.strokeStyle='#e4ebff';g.lineWidth=1.6;g.beginPath();g.ellipse(x,y+1,80*u,10*u,0,0,TAU);g.stroke()}g.globalAlpha=1;for(let i=0;i<9;i++){const a=i/9*TAU;oval(g,x+Math.cos(a)*92,y+4+Math.sin(a)*13,13,8,i%2?'#41576b':'#5c7385')}lights.push([x,y-20,260,'#8fa6ff',.95])}
   if(R.k==='glow'&&!R.clear)R.flies.forEach((q,i)=>{if(R.fire>>i&1||!vis(q[0],80))return;const t=calm?0:n,x=q[0]+Math.sin(t*1.3+i)*7,y=flyLow(q)+Math.sin(t*2.1+i*2)*6;shine(g,'#ffe98a',x,y,46+7*Math.sin(t*4+i),.95);g.save();g.translate(x,y);g.scale(1.4,1.4);const w=.5+.5*Math.abs(Math.sin(t*16+i));for(const s of[-1,1])oval(g,s*8*w,-6,8*w,5,'#eafff4cc',s*.5);oval(g,0,0,6.5,8,'#3b4a2c');oval(g,0,4,6,6,'#fff6c0');g.restore();glint(g,x,y,9+3*Math.sin(t*5+i));lights.push([x,y,150,'#ffe98a',.95])});
   for(const q of mobs)if(q.dead&&q.gone&&vis(q.x,200))drawFall(q,n);
-  for(const q of mobs)if(!q.dead&&q.act&&n-q.act.t0<ACT[q.act.k].w)TELL[q.act.k]?.(q,q.act,clamp((n-q.act.t0)/ACT[q.act.k].w,0,1));
   for(const q of mobs){if(q.dead||!vis(q.x,MOBS[q.k].boss?460:120))continue;const a=q.act,p=a?n-a.t0:0;
     if(a?.k==='roots'||a?.k==='spikes'){const T=ACT[a.k].w,sp=a.k==='roots'?430:620,o=a.k==='roots'?60:50,L=a.k==='roots'&&mobHp(q)<q.max*.3?[T,1.5]:[T],col=a.k==='spikes'?['#ff9a6a','#2a1b33']:[];for(const t0 of L){const r=(p-t0)*sp;if(r>0)for(let d=0;d<Math.min(r,a.k==='roots'?760:900);d+=46){const h=clamp(1-(r-d)/210,0,1);if(h>0)for(const s of[-1,1])if(q.x+s*(d+o)>20&&q.x+s*(d+o)<W-20)spike(q.x+s*(d+o),96*Math.sin(h*Math.PI*.9+.2),...col)}}}
     if(a?.k==='rain')for(let i=0;i<13;i++){const k=(p-.7-i*.14+.55)/1.300;if(k>0&&k<1)spot(rainX(a,i),ground(rainX(a,i)),k)}
@@ -120,12 +119,16 @@ function drawMobs(n,vis,lights){
     if(a?.k==='eclipse'&&p<2.5)for(const i of[0,1])lights.push([moonX(a,i),ground(moonX(a,i))-60,230,'#fff2c4',1]);
     drawMob(q,n);lights.push([q.x,q.y-q.h*.5,MOBS[q.k].boss?270:q.k==='wisp'?140:92,a?'#ff9477':q.el?'#ffd569':COOL[zoneOf(R.d)],a?.85:.5])}
 }
+/* 예고는 어둠과 사람보다 위에 그려요. 붐벼도 안 가려져요 */
+function drawTells(n){
+  for(const q of mobs)if(!q.dead&&q.act&&n-q.act.t0<ACT[q.act.k].w)TELL[q.act.k]?.(q,q.act,clamp((n-q.act.t0)/ACT[q.act.k].w,0,1));
+}
 function labelMobs(n,vis,F){
   for(const q of mobs){if(q.dead||!vis(q.x,150))continue;const m=MOBS[q.k],y=q.y-q.h-(m.boss?({oldroot:92,stag:150,king:104}[q.k]||60):q.k==='guardian'?46:20),hp=mobHp(q),L=[];
     if(!m.boss&&(hp<q.max||q.el||q.act))bar(q.x,y,q.el?92:50,hp/q.max,0,q.el?'#ffd569':'#ff9477');
     if(q.el){g.font=F(14);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=`${traitOf(q).n} ${m.n}`;g.strokeText(s,q.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,q.x,y-8)}
     if(q.act&&n-q.act.t0<ACT[q.act.k].w&&!m.boss){const u=clamp((n-q.act.t0)/.14,0,1),z=26*(1.5-.5*u);g.font=`900 ${fz(z)}px sans-serif`;g.lineWidth=6;g.strokeStyle='#2a0d08';const Y=y-(q.el?fz(14)+16:10);g.strokeText('!',q.x,Y);g.fillStyle='#ffcf5a';g.fillText('!',q.x,Y)}
-    if(q.prey>n)L.push(['사냥감','#ffd569']);if(q.stun>n)L.push(['기절','#ffe2a0']);if(q.root>n)L.push(['속박','#b9f29a']);if(q.taunt?.[1]>n)L.push(['도발','#ff9477']);
+    if(q.stun>n)L.push(['기절','#ffe2a0']);else if(q.root>n)L.push(['속박','#b9f29a']);else if(q.taunt?.[1]>n&&q.taunt[0]===uid)L.push(['도발','#ff9477']); // 가장 센 것 하나만
     if(L.length){g.font=F(12.5);const h=fz(12.5)+7,Y=y-(q.el?fz(14)+14:6)-h,ws=L.map(z=>g.measureText(z[0]).width+14);let X=q.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*4)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(12.5)*.35);X+=ws[i]+4})}}
   if(!camp()&&R.clear||camp())for(const q of R.gates){if(!vis(q.x,170))continue;const y=ground(q.x)-(camp()?226:196),r=ROOMS[q.k],here=me.gate>=0&&R.gates[me.gate]===q;g.lineWidth=5;g.strokeStyle='#04222bdd';g.font=`700 ${fz(20)}px "Gowun Batang",serif`;const s=camp()?'숲으로 출발':r.n;g.strokeText(s,q.x,y);g.fillStyle=here?'#ffd569':'#fff2c4';g.fillText(s,q.x,y);
     if(!camp()){g.font=F(13);g.strokeText(r.d,q.x,y+fz(13)+7);g.fillStyle='#d9fff2';g.fillText(r.d,q.x,y+fz(13)+7)}if(here&&R.hold>0)bar(q.x,y-fz(20)-12,90,R.hold/R.want,0,'#ffd569')}

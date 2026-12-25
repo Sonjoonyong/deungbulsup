@@ -2,7 +2,8 @@
    두 번째 방을 깨면 액티브 1, 첫 보스를 깨면 액티브 2를 골라요. me.vr[번호] = 0 그대로, 1·2 변형.
    n=이름, k=버튼 이름, cd·an=쿨타임과 동작 시간, d=설명, i=그림, link=효과를 키우는 축복,
    aim=쓸 때 정하는 값(적 번호), go(누가, 내 것인지, x, y, 방향, 세기, 정한 값). 세기는 축복 단계마다 30% 늘어요. */
-const FORM_AT=[0,2,4];me.vr={};
+/* 액티브 1, 2를 바꾸는 때(깬 방 수). 첫 판에서는 하나씩 익히도록 보스 뒤로 미뤄요 */
+const FORM_AT=[0,2,4],FORM_NEW=[0,4,8],novice=()=>!cnt('run');me.vr={};
 const foeNear=(x,y,r,e)=>alive().filter(q=>Math.hypot(q.x-x,(q.y-q.h/2)-y)<r+q.w).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
 const strike=(o,e,x,y,r,n,big,seen)=>{if(o)for(const q of foes())if(!seen?.has(q.d)&&Math.hypot(q.x-x,(q.y-Math.min(q.h/2,60))-y)<r+q.w*.7){seen?.add(q.d);wound(q,n,e,big,0,x)}};
 const crack=(x,r)=>fx.push({k:'crack',x,y:ground(x),r,d:.6,t0:now()});
@@ -70,7 +71,7 @@ const formOf=(r,id,v)=>v?FORMS[r]?.[id-1]?.[v-1]:null,vr=(e,id)=>e===me&&me.vr[i
 const linked=k=>{for(const id of[1,2]){const q=formOf(me.r,id,me.vr[id]);if(q?.link===k)return q}return null};
 const linkText=(k,l)=>{const q=linked(k);return q?`${q.n}의 효과가 ${30*l}% 강해져요.`:BLESS[k].d(l)};
 /* 지금 골라야 하는 액티브 번호. 늦게 들어왔거나 방을 놓쳤어도 깬 방 수로 셈해서 빠지지 않아요 */
-const formDue=()=>{if(camp()||!me.in)return 0;const n=R.clear?R.d:R.d-1;return[1,2].find(id=>n>=FORM_AT[id]&&me.vr[id]===undefined)||0};
+const formDue=()=>{if(camp()||!me.in)return 0;const n=R.clear?R.d:R.d-1;return[1,2].find(id=>n>=(novice()?FORM_NEW:FORM_AT)[id]&&me.vr[id]===undefined)||0};
 function showForms(id){const j=JOBS[me.r],s=j.s[id-1],L=[...FORMS[me.r][id-1],{n:'그대로 쓰기',i:s.i,d:`${s.n}을 그대로 써요. 대신 쿨타임이 20% 줄어요.`.replace(/을 /,josa(s.n)),cd:s.cd*.8}];
   $('blessN').textContent=`${s.n}, 어떻게 바꿀까요?`;$('blessL').textContent='이번 판 동안 이어지는 기술 변형이에요';
   $('cards').replaceChildren(...L.map((q,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--h',i<2?'#97fadf':'#c3dcd6');b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>쿨타임 ${+q.cd.toFixed(1)}초</i><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeForm(i);return b}));$('bless').hidden=false}

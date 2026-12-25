@@ -9,7 +9,7 @@ function lostAlone(v){if(v[0]<=R.ep||v[3]!=='camp'||v[5]!==1||v[1]!==R.seed||cam
   const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000);return 1+L.filter(o=>o.ep===R.ep).length>=L.filter(o=>o.ep===v[0]).length}
 function hearRoom(o,p){
   if(Array.isArray(p.rn)){const q=p.rn,ok=[0,1,2,4,5].every(i=>Number.isFinite(q[i]))&&Object.hasOwn(ROOMS,q[3]);
-    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,LAST)|0,q[3],num(q[4],2,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0];o.ep=v[0];o.own=1;
+    if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,LAST)|0,q[3],num(q[4],1,8)|0,num(q[5],0,2)|0,num(q[6],0,TIERS)|0];o.ep=v[0];o.own=1;
       if(lostAlone(v)){if(leads())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
       else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom())))enterRoom(v,false)}}
   if(o.ep!==R.ep||camp())return;

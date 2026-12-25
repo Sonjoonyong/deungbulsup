@@ -12,7 +12,7 @@ S.lk=[];S.lkN=0;
 const tellLink=(...a)=>{S.lk=[...S.lk,[++S.lkN,...a]].slice(-6);me.acted=1};
 /* 액티브가 닿는 곳: 사냥꾼은 앞으로 길게, 나머지는 둘레 */
 const inReach=(e,q)=>e.r==='hunter'?(q.x-e.x)*e.f>-90&&Math.abs(q.x-e.x)<640+q.w&&Math.abs(q.y-e.y)<230:Math.hypot(q.x-e.x,q.y-e.y)<(JOBS[e.r].t==='dealer'?270:310)+q.w;
-const linkOf=(q,u)=>q.link&&q.link.till>now()&&q.link.u!==u&&now()-(q.linkAt||-9)>3.4+.8*(R.n-2)?q.link:null;
+const linkOf=(q,u)=>q.link&&q.link.till>now()&&q.link.u!==u&&now()-(q.linkAt||-9)>3.4+.8*more()?q.link:null;
 function linkCast(e){if(camp()||R.clear)return;soon(.3,()=>{if(e.down)return;
   const L=alive().filter(q=>inReach(e,q)).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x)),f=L.find(q=>linkOf(q,e.u)),t=f&&linkOf(f,e.u).t;let hit=[];
   if(f){hit=L.filter(q=>linkOf(q,e.u)?.t===t).slice(0,3);const k=LINK_KEYS.indexOf([JOBS[e.r].t,t].sort().join(''));tellLink(2,k,hit.map(q=>q.id));burstLink(k,hit,e)}
@@ -47,14 +47,14 @@ function saved(a,by){for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.sh
 const twinX=()=>(R.n>=4?[.24,.5,.76]:[.32,.68]).map(k=>Math.round(W*k)),atLamp=(e,x)=>!e.down&&Math.abs(e.x-x)<125&&e.y>ground(x)-210;
 function twinGoal(dt,t){const X=twinX(),F=fighters(),c=X.map(x=>F.filter(e=>atLamp(e,x)).length),open=X.map((x,i)=>i).filter(i=>R.lit[i]<1),all=open.length>1&&open.every(i=>c[i]);
   for(const i of open)R.lit[i]=clamp(R.lit[i]+dt*(c[i]?(1+.3*(c[i]-1))*(all?1.4:1)/17:-1/50),0,1);R.both=all;
-  const n=alive().length,big=R.n-2;if(!R.next)R.next=t+1.2;if(t>R.next&&n<5+big*1.6){R.next=t+Math.max(2,4-R.d*.1-big*.4);const i=open[Math.random()*open.length|0]??0;spawn(dice(Math.random,POOL[zoneOf(R.d)].filter(q=>q[0]!=='bloom')),X[i]+(Math.random()<.5?-1:1)*(300+Math.random()*120))}
+  const n=alive().length,big=more();if(!R.next)R.next=t+1.2;if(t>R.next&&n<5+big*1.6){R.next=t+Math.max(2,4-R.d*.1-big*.4);const i=open[Math.random()*open.length|0]??0;spawn(dice(Math.random,POOL[zoneOf(R.d)].filter(q=>q[0]!=='bloom')),X[i]+(Math.random()<.5?-1:1)*(300+Math.random()*120))}
   if(R.lit.every(v=>v>=1))win(t)}
 function drawTwin(n,lights){twinX().forEach((x,i)=>{const y=ground(x),k=R.lit[i]||0,on=k>=1,t=calm?0:n,here=fighters().some(e=>atLamp(e,x));
   if(!on&&!R.clear){g.save();g.strokeStyle=here?'#ffe2a0':'#ffe2a066';g.lineWidth=3;g.setLineDash([10,9]);g.lineDashOffset=here?-t*40:0;g.beginPath();g.ellipse(x,y-2,125,15,0,0,TAU);g.stroke();g.restore()}
   path(g,`M${x-26} ${y+4}L${x-7} ${y-10}V${y-78}H${x+7}V${y-10}L${x+26} ${y+4}Z`,'#3c5d5b','#a9c9a8',2);g.save();g.translate(x,y-112);g.scale(2.3,2.3);g.globalAlpha=.35+.65*k;g.drawImage(lanternArt,-11,-16,22,32);g.restore();lights.push([x,y-110,70+230*k,on?'#ffe2a0':'#ffc270',.35+.6*k]);
   if(on)for(let j=0;j<4;j++)glint(g,x+Math.cos(t*1.4+j*1.6)*44,y-112+Math.sin(t*1.4+j*1.6)*30,8);else if(!R.clear){g.fillStyle='#04222bd0';g.fillRect(x-55,y-168,110,9);g.fillStyle=here?'#ffd569':'#a98f52';g.fillRect(x-54,y-167,108*k,7)}})}
 /* 자국: 역할 색의 빛 셋이 적 둘레를 돌아요. 내가 터뜨릴 수 있으면 더 밝아요 */
-function drawLink(q,n){if(!(q.link?.till>n))return;const c=LHUE[q.link.t],me2=q.link.u!==uid&&now()-(q.linkAt||-9)>3.4+.8*(R.n-2),a=clamp((q.link.till-n)*2,0,1)*(me2?1:.45),y=q.y-q.h*.5,t=calm?0:n;for(let i=0;i<3;i++){const b=t*3+i*TAU/3,X=q.x+Math.cos(b)*(q.w+16),Y=y+Math.sin(b)*(q.h*.22+6);shine(g,c,X,Y,me2?26:15,a);g.globalAlpha=a;path(g,`M${X} ${Y-9}l6 9-6 9-6-9Z`,'#fffdf2',c,2);g.globalAlpha=1}
+function drawLink(q,n){if(!(q.link?.till>n))return;const c=LHUE[q.link.t],me2=q.link.u!==uid&&now()-(q.linkAt||-9)>3.4+.8*more(),a=clamp((q.link.till-n)*2,0,1)*(me2?1:.45),y=q.y-q.h*.5,t=calm?0:n;for(let i=0;i<3;i++){const b=t*3+i*TAU/3,X=q.x+Math.cos(b)*(q.w+16),Y=y+Math.sin(b)*(q.h*.22+6);shine(g,c,X,Y,me2?26:15,a);g.globalAlpha=a;path(g,`M${X} ${Y-9}l6 9-6 9-6-9Z`,'#fffdf2',c,2);g.globalAlpha=1}
   const X=q.x,Y=q.y-q.h-30+(calm?0:Math.sin(n*6)*3),s=me2?1:.7;g.save();g.translate(X,Y);g.scale(s,s);shine(g,c,0,0,30,a*.8);g.globalAlpha=a;path(g,'M0 -15l11 15-11 15-11-15Z',c,'#04222b',3.5);path(g,'M0 -8l5 8-5 8-5-8Z','#fffdf2');g.restore()}
 /* 지금 액티브를 쓰면 이어지는지: 버튼이 빛나요 */
 const linkReady=()=>me.in&&!camp()&&!R.clear&&!me.down&&alive().some(q=>linkOf(q,uid)&&inReach(me,q));

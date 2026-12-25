@@ -43,6 +43,7 @@ function draw(t,dt){
   for(const e of folk)if(vis(e.x,70)&&!e.down){
     const floor=e.g?e.y:ground(e.x),k=clamp(1-(floor-e.y)/265,0,1);
     if(k>0)oval(g,e.x,floor+1,12+15*k,2+3*k,'#042d38a6');
+    if(e===me&&folk.length>2&&!camp())shine(g,'#fff6dc',e.x,e.y-34,62,.95);
     if(e.an?.id===4) sigil(e.x,e.y,88,n*.9,.68*Math.sin(clamp((n-e.an.t0)/e.an.d,0,1)*Math.PI))
   }
   for(const e of folk){if(!vis(e.x,80))continue;if(e.down)drawEmber(e,n);const s={lx:0,ly:-20};if(!e.down){g.save();g.translate(e.x,e.y+2);if((e.hide||0)>n)g.globalAlpha=e===me?.38:.22;else if((e.inv||0)>n&&e.r==='shade')g.globalAlpha=e.an?.id===4?.12:.55;Object.assign(s,hero(g,e,t));g.restore();drawAura(e,n);drawOrbs(e,n,lights)}
@@ -64,6 +65,7 @@ function draw(t,dt){
   for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
   for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
   if(camp()&&vis(G.x,210))impactSpark(n);
+  g.globalCompositeOperation='source-over';drawTells(n);
   drawFx(n,1);
   g.setTransform(K,0,0,K,0,0);
   for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?['#fff2c4','#fff2c4','#ffc4f0','#ffb45a'][land.zone]:['#a9ecd9','#a9ecd9','#c4b0ff','#ff6a3a'][land.zone],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
@@ -71,8 +73,9 @@ function draw(t,dt){
   g.textAlign='center';
   const put=[],F=s=>`${fz(s)}px "Gowun Dodum",sans-serif`;g.lineJoin='round';
   for(const[e]of caps.sort((a,b)=>(b[0]===me)-(a[0]===me))){let y=e.y-(e.down?62:JOBS[e.r].t==='tank'?126:114);while(put.some(q=>Math.abs(q[0]-e.x)<120&&Math.abs(q[1]-y)<fz(15)+14))y-=fz(15)+15;put.push([e.x,y]);
-    g.font=F(15);g.strokeStyle='#04222bcc';g.lineWidth=4;const s=e===me?`${e.name} (나)`:e.name;g.strokeText(s,e.x,y-9);g.fillStyle=mix(COLORS[e.c],'#ffffff',.45);g.fillText(s,e.x,y-9);
-    if(!e.down)bar(e.x,y-3,64,e.hp/maxHp(e),e.shT>n?e.sh/60:0,e.hp/maxHp(e)<.35?'#ff9477':JOBS[e.r].t==='healer'?'#b9f29a':'#8fe6bd');
+    const mine=e===me,busy=!mine&&!camp();g.font=F(busy?12.5:15);g.strokeStyle='#04222bcc';g.lineWidth=4;g.globalAlpha=busy?.72:1;g.strokeText(e.name,e.x,y-9);g.fillStyle=mine?'#fff6dc':mix(COLORS[e.c],'#ffffff',.45);g.fillText(e.name,e.x,y-9);g.globalAlpha=1;
+    if(mine&&!e.down){const Y=y-fz(15)-13+(calm?0:Math.sin(n*4)*2);path(g,`M${e.x-10} ${Y-10}h20l-10 13Z`,'#ffd569','#04222b',3)}
+    if(!e.down&&(!busy||e.hp<maxHp(e)*.95||e.shT>n))bar(e.x,y-3,64,e.hp/maxHp(e),e.shT>n?e.sh/60:0,e.hp/maxHp(e)<.35?'#ff9477':JOBS[e.r].t==='healer'?'#b9f29a':'#8fe6bd');
     if(e.saying&&e.saying[1]>n){g.font=F(17);const w=g.measureText(e.saying[0]).width+26,h=fz(17)+15,Y=y-fz(15)-22-h;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(e.x-w/2,Y,w,h,16);g.moveTo(e.x-6,Y+h-1);g.lineTo(e.x+6,Y+h-1);g.lineTo(e.x,Y+h+8);g.fill();g.fillStyle='#062630';g.fillText(e.saying[0],e.x,Y+h/2+fz(17)*.36)}}
   labelMobs(n,vis,F);labelSurprise(vis,F);
   if(camp()&&vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');

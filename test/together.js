@@ -1,4 +1,4 @@
-// 여러 명이 자동으로 한 판을 끝까지: node together.js 4 [실력]. 게임 시간을 3배로 돌려요. TIER, GIFTS는 sim.js와 같아요
+// 여러 명이 자동으로 한 판을 끝까지: node together.js 4 [실력]. 게임 시간을 3배로 돌려요. TIER, GIFTS는 sim.js와 같고, PORT를 다르게 주면 여러 개를 한꺼번에 돌릴 수 있어요
 process.env.FAST=1;const skill=+(process.argv[3]||.7),N=+(process.argv[2]||4),pilot=require('./pilot');
 require('./party')().then(async({b,P,join,all,w})=>{
   for(let i=0;i<N;i++){await join(i);await w(400)}
