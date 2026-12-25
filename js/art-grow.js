@@ -1,12 +1,12 @@
-/* ===== 자라는 모습: 그림책 속 꼬마로 시작해서, 큰 등불을 되찾을 때마다 정갈한 장비를 갖춘 어른으로 =====
+/* ===== 자라는 모습: 같은 아이가 큰 등불을 되찾을 때마다 조금씩 크고, 장비를 하나씩 갖춰요 =====
    처음 모양과 마지막 모양을 같은 점의 수로 적어 두고(js/art-looks.js), 단계마다 그 사이를 이어서 구워요.
-   그래서 비율, 선의 굵기, 재질(부드러운 천 → 또렷한 금속)이 함께 조금씩 바뀌고, 한 번에 튀지 않아요.
+   그리는 법(부드러운 빛과 그늘, 테두리 없음)은 여덟 단계가 모두 같아요. 키, 색의 깊이, 장비만 고르게 자라요.
    모습은 지금 방 번호로만 정해요(lookN). 따로 저장하거나 알리는 값이 없어서 다시 켜기, 이어하기, 중간에 들어온 친구도 저절로 맞아요.
    보스를 이긴 방에서는 GROWAT초 뒤에 모두 함께 바뀌어요. 그때의 연출은 growing, 쓰는 곳은 art-hero.js의 hero와 gear예요.
    다른 화면에서 다 자란 모습을 그리려면 hero(g,{...,gw:7})처럼 gw에 단계를 적어요 */
-const LOOKTOP=7,GROWSIZE=.92; // GROWSIZE=다 자란 모습을 그리는 크기. 더 크면 여섯이 뒤엉킬 때 적을 많이 가려요
-/* a=자란 정도(비율), m=재질과 선(뒤로 갈수록 빨리 또렷해져요) */
-const LOOKS=Array.from({length:LOOKTOP+1},(_,n)=>{const a=n/LOOKTOP;return{n,a,m:a**1.25}});
+const LOOKTOP=7,GROWTALL=.42,GROWSIZE=1.06; // GROWTALL=마지막 비율. art-hero.js의 자리 값은 [0=꼬마, 1=어른]인데 여기까지만 자라요. 그래서 끝까지 같은 그림체의 같은 아이로 보여요
+/* a=비율(art-hero.js가 써요), u=모양과 장비가 자란 정도(0~1), m=색이 깊어진 정도 */
+const LOOKS=Array.from({length:LOOKTOP+1},(_,n)=>{const u=n/LOOKTOP;return{n,u,a:u*GROWTALL,m:u}});
 const GROWAT=1.5,GROWLEN=1.5;
 /* d번째 방의 모습. won이면 그 방의 보스를 이긴 뒤. 길이가 다른 오늘의 숲도 끝에는 다 자라요 */
 const lookN=(d,won=0,s=R.seed)=>{const n=routeOf(s).length;return clamp(Math.round((partOf(d)-1+won)*LOOKTOP/(n-1)),0,LOOKTOP)};
@@ -16,7 +16,7 @@ const lookOf=e=>LOOKS[e.gw!=null?clamp(e.gw|0,0,LOOKTOP):camp()?tale?.k==='end'&
 let LK=LOOKS[0]; // 지금 그리는(굽는) 사람의 모습
 
 /* ----- 굽는 도구 ----- */
-const GWK=2.4,GWOUT='#101a2a',GOLDLINE='#dcb05a',NUM=/-?\d*\.?\d+/g; // GWK=그림 1칸의 점 수
+const GWK=2.4,GWOUT='#22305a3d',GOLDLINE='#d9a650',NUM=/-?\d*\.?\d+/g; // GWK=그림 1칸의 점 수, GWOUT=팔과 손 둘레의 옅은 그늘(검은 테두리는 쓰지 않아요)
 const gwPath=(A,B,t)=>{if(t<=0)return A;const b=B.match(NUM);let i=0;return A.replace(NUM,v=>(+v+(b[i++]-v)*t).toFixed(2))};
 const gwMix=(a,b,t)=>{a=hex(a);b=hex(b);return'#'+a.map((v,i)=>Math.round(lerp(v,b[i],t)).toString(16).padStart(2,'0')).join('')};
 /* 색의 줄에서 u(0~1) 자리의 색 */
@@ -24,41 +24,49 @@ const gwAt=(L,u)=>{const k=u*(L.length-1),i=Math.min(k|0,L.length-2);return gwMi
 const gwBox=d=>{const n=d.match(NUM);let a=1e9,b=1e9,c=-1e9,e=-1e9;for(let i=0;i<n.length;i+=2){a=Math.min(a,n[i]);c=Math.max(c,n[i]);b=Math.min(b,n[i+1]);e=Math.max(e,n[i+1])}return[a,b,c,e]};
 const gwPads=[mk(1,1),mk(1,1),mk(1,1)];let gwT={w:1,h:1};
 const gwClean=(p,f)=>{const{w,h}=gwT;if(p.width<w||p.height<h){p.width=Math.max(p.width,w);p.height=Math.max(p.height,h)}const z=p.getContext('2d');z.save();z.setTransform(1,0,0,1,0,0);z.beginPath();z.rect(0,0,w,h);z.clip();z.clearRect(0,0,w,h);f(z);z.restore()};
-/* 조각 하나: 따로 칠한 뒤 가장자리에만 빛과 그늘을 얹어요. 빛은 늘 왼쪽 위에서 와요. edges=[옮김x, 옮김y, 색, 세기, 번짐] */
-function gwPart(q,paint,edges){
-  const[P,M,N]=gwPads,{w,h}=gwT;
-  gwClean(P,z=>{z.setTransform(q.getTransform());z.lineCap=z.lineJoin='round';paint(z)});
+/* 조각 하나: 따로 칠한 뒤 가장자리에만 빛과 그늘을 얹어요. 빛은 늘 왼쪽 위에서 와요. edges=[옮김x, 옮김y, 색, 세기, 번짐].
+   b=[왼쪽, 위, 오른쪽, 아래]를 알면 그 자리만 오려서 칠해요. 큰 그림 속 작은 조각을 구울 때 훨씬 빨라요 */
+function gwPart(q,paint,edges,b){
+  const[P,M,N]=gwPads,W=gwT,T=q.getTransform();let X=0,Y=0;
+  if(b){const L=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(([x,y])=>[T.a*x+T.c*y+T.e,T.b*x+T.d*y+T.f]),x=L.map(v=>v[0]),y=L.map(v=>v[1]);X=Math.max(0,Math.floor(Math.min(...x))-2);Y=Math.max(0,Math.floor(Math.min(...y))-2);
+    const w=Math.min(W.w,Math.ceil(Math.max(...x))+2)-X,h=Math.min(W.h,Math.ceil(Math.max(...y))+2)-Y;if(w<=0||h<=0)return;gwT={w,h}}
+  const{w,h}=gwT;
+  gwClean(P,z=>{z.setTransform(T.a,T.b,T.c,T.d,T.e-X,T.f-Y);z.lineCap=z.lineJoin='round';paint(z)});
   for(const[dx,dy,col,al,bl]of edges){
     /* 번짐은 조금씩 더 옮긴 모양을 겹쳐서 내요. 사파리에는 번지게 하는 filter가 없어요 */
     const n=bl>1.8?8:bl>.6?5:bl>.25?3:1,L=Math.hypot(dx,dy)||1;
     gwClean(N,z=>{z.globalCompositeOperation='lighter';z.globalAlpha=1/n;for(let i=0;i<n;i++){const k=(1+(n>1?(i/(n-1)-.5)*2*Math.min(.92,bl/L):0))*GWK;z.drawImage(P,0,0,w,h,dx*k,dy*k,w,h)}});
     gwClean(M,z=>{z.drawImage(P,0,0,w,h,0,0,w,h);z.globalCompositeOperation='source-in';z.fillStyle=col;z.fillRect(0,0,w,h);z.globalCompositeOperation='destination-out';z.drawImage(N,0,0,w,h,0,0,w,h)});
     const z=P.getContext('2d');z.save();z.setTransform(1,0,0,1,0,0);z.globalCompositeOperation='source-atop';z.globalAlpha=al;z.drawImage(M,0,0,w,h,0,0,w,h);z.restore()}
-  q.save();q.setTransform(1,0,0,1,0,0);q.drawImage(P,0,0,w,h,0,0,w,h);q.restore()}
+  q.save();q.setTransform(1,0,0,1,0,0);q.drawImage(P,0,0,w,h,X,Y,w,h);q.restore();gwT=W}
 const gwTile=(x,y,w,h,f)=>{const c=mk(w*GWK,h*GWK),q=c.getContext('2d');gwT={w:c.width,h:c.height};q.scale(GWK,GWK);q.translate(-x,-y);q.lineCap=q.lineJoin='round';f(q);return{c,x,y,w:c.width/GWK,h:c.height/GWK}};
-/* 재질. 천은 위에서 아래로, 금속은 옆으로 여러 번 꺾이는 빛 */
-const STEEL=['#7d92a5','#e8f1f6','#fbfeff','#b3c4d0','#74899c','#a9bbc8','#5a6f84'],IRON=['#4f5a5e','#a9b4b2','#cfd8d2','#87938f','#525e60','#7c8884','#3c474b'],GILT=['#fff4c4','#e6bd68','#a87a34'];
-/* 처음(A)과 마지막(B) 사이의 모양을 칠해요. C=[처음 색들, 마지막 색들], o.metal=마지막이 금속, o.line=선 굵기 배, o.more=모양 안에만 덧그리기, o.t=이어 가는 정도를 따로 */
+/* 조각 하나를 칠해요. 여덟 단계 모두 같은 붓: 위에서 아래로 깊어지는 색, 왼쪽 위의 빛, 오른쪽 아래의 그늘. 테두리 선은 없어요.
+   A, B=처음과 마지막 모양, C=[처음 색들, 마지막 색들], o.metal=은은한 윤기(0~1), o.more=모양 안에만 덧그리기, o.t=이어 가는 정도를 따로, o.lit·o.dim=빛과 그늘의 세기 */
 function gwShape(q,A,B,C,o={}){
-  const t=o.t??LK.a,m=o.t??LK.m,d=gwPath(A,B,t),p=new Path2D(d),[x0,y0,x1,y1]=gwBox(d),w=x1-x0,k=o.metal?m:0,lw=.95*(o.line??1)*clamp((m-.06)*1.5,0,1);
-  if(lw>.05){q.globalAlpha=clamp(m*2.4,0,1);q.strokeStyle=GWOUT;q.lineWidth=lw*2;q.stroke(p);q.globalAlpha=1}
-  gwPart(q,z=>{const f=z.createLinearGradient(x0+w*lerp(.28,0,k),lerp(y0,(y0+y1)/2,k),x0+w*lerp(.72,1,k),lerp(y1,(y0+y1)/2+w*.08,k));for(let i=0;i<7;i++)f.addColorStop(i/6,gwMix(gwAt(C[0],i/6),gwAt(C[1],i/6),m));z.fillStyle=f;z.fill(p);if(o.more){z.save();z.clip(p);o.more(z);z.restore()}},
-    [[lerp(1.4,.8,m),lerp(1.7,.85,m),o.lit||'#fffdf2',lerp(.85,.8,m),lerp(1.3,.35,m)],[lerp(-3.2,-2,m),lerp(-2.9,-1.4,m),o.dim||'#33486e',lerp(.46,o.metal?.25:.42,m),lerp(3.6,2,m)]].slice(0,o.flat?1:2))}
+  const t=o.t??LK.u,m=o.t??LK.m,d=gwPath(A,B,t),p=new Path2D(d),[x0,y0,x1,y1]=gwBox(d),w=x1-x0,h=y1-y0;
+  /* 아래에 이미 그린 조각 위에만 지는 옅은 그늘. 바깥으로는 번지지 않아서 테두리처럼 보이지 않아요 */
+  if(!o.flat){q.save();q.globalCompositeOperation='source-atop';q.translate(.4,1.1);q.strokeStyle='#1d2a50';for(const[k,a]of[[5.5,.07],[3.4,.1],[1.6,.13]]){q.lineWidth=k;q.globalAlpha=a;q.stroke(p)}q.restore()}
+  gwPart(q,z=>{const f=z.createLinearGradient(x0+w*.28,y0,x0+w*.72,y1);for(let i=0;i<7;i++)f.addColorStop(i/6,gwMix(gwAt(C[0],i/6),gwAt(C[1],i/6),m));z.fillStyle=f;z.fill(p);z.save();z.clip(p);
+      const k=(o.metal||0)*t;if(k>.02){const s=z.createLinearGradient(x0,y0,x0+w,y0+h*.35);for(const[u,c]of[[.08,'#ffffff00'],[.27,'#ffffffb0'],[.42,'#ffffff20'],[.6,'#ffffff00'],[.78,'#dff0ff5c'],[.95,'#dff0ff00']])s.addColorStop(u,c);z.globalAlpha=k;z.fillStyle=s;z.fillRect(x0,y0,w,h);z.globalAlpha=1}
+      o.more?.(z);z.restore()},
+    [[1.3,1.6,'#fffdf2',o.lit??.8,1.2],[-3,-2.8,'#33486e',o.dim??.5,3.4]].slice(0,o.flat?1:2),[x0,y0,x1,y1])}
 const gwLn=(q,d,c,w)=>{q.strokeStyle=c;q.lineWidth=w;q.stroke(new Path2D(d))},gwFl=(q,d,c)=>{q.fillStyle=c;q.fill(new Path2D(d))};
-/* 가는 금빛 선. 마지막에 가까울수록 또렷해요 */
-const gwTrim=(q,A,B,w=1.4,c=GOLDLINE)=>{const u=clamp((LK.a-.3)/.5,0,1);if(!u)return;q.globalAlpha=u;gwLn(q,gwPath(A,B,LK.a),c,w*lerp(.7,1,u));q.globalAlpha=1};
+/* 몇 단계부터 나타나는지. 나타난 단계에는 조금 옅고 작게, 다음 단계에 다 갖춰져요 */
+const gwIn=(n0,first=.7)=>LK.n<n0?0:LK.n===n0?first:1;
+/* 금빛 선: 깊은 금색 위에 밝은 금색을 가늘게. C=[깊은 색, 밝은 색] */
+const GILD=[GOLDLINE,'#ffe9b0'],BRONZE=['#b9773f','#f3c48a'],SILVERLINE=['#a9b4d6','#f6f8ff'];
+const gwTrim=(q,A,B,w=1.6,C=GILD,k=1)=>{if(k<=0)return;const d=gwPath(A,B,LK.u);q.save();q.globalAlpha*=k;gwLn(q,d,C[0],w);q.translate(-.25,-.35);gwLn(q,d,C[1],w*.42);q.restore()};
 /* 천의 주름: 번진 선 대신 옅은 선을 겹쳐요 */
-const gwFold=(q,A,B,c,w=2.2)=>{const d=gwPath(A,B,LK.a);q.save();for(const[k,a]of[[1.5,.1],[1,.13],[.5,.17]]){q.globalAlpha=a*lerp(.6,1.5,LK.m);gwLn(q,d,c,w*k)}q.restore()};
+const gwFold=(q,A,B,c,w=2.2)=>{const d=gwPath(A,B,LK.u);q.save();for(const[k,a]of[[1.6,.07],[1,.09],[.5,.11]]){q.globalAlpha=a;gwLn(q,d,c,w*k)}q.restore()};
 const gwStar=(q,x,y,r,r2,c,n=4,sy=1)=>{let s='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,v=i%2?r2:r;s+=(i?'L':'M')+(x+Math.cos(a)*v).toFixed(1)+' '+(y+Math.sin(a)*v*sy).toFixed(1)}gwFl(q,s+'Z',c)};
-/* 다 자란 머리와 가슴에 맞춰 적은 그림을 지금 단계의 자리와 크기로 옮겨요 */
-const gwHead=(q,f)=>{const a=LK.a;q.save();q.translate(lerp(1.5,8,a),lerp(-49.2,-89.5,a));q.scale(lerp(1.573,1,a),lerp(1.37,1,a));q.translate(-8,89.5);f(q);q.restore()};
-const gwChest=(q,f)=>{const a=LK.a;q.save();q.translate(3,lerp(-22,-49,a));q.scale(lerp(1.4,1,a),lerp(.42,1,a));q.translate(-3,49);f(q);q.restore()};
+/* 빛나는 보석과 구슬 */
+const gwGem=(q,x,y,r,c,ry=r)=>{q.save();q.shadowColor=c;q.shadowBlur=r*1.3*GWK;oval(q,x,y,r,ry,gwMix(c,'#ffffff',.3));q.restore();oval(q,x,y,r,ry,gwMix(c,'#ffffff',.3));oval(q,x-r*.3,y-ry*.32,r*.45,ry*.4,'#ffffff')};
 
 /* ----- 구운 그림. 직업, 단계, 빛 색마다 한 벌이고 오래 안 쓴 것부터 버려요 ----- */
 const GROWN=new Map(),growKey=(r,n,c)=>r+n+'/'+c;
 function growSet(r,n,c){
   const k=growKey(r,n,c);let s=GROWN.get(k);if(s){if(GROWN.size>12){GROWN.delete(k);GROWN.set(k,s)}return s}
-  const keep=LK;LK=LOOKS[n];s={};try{for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p],b=A.map((v,i)=>lerp(v,B[i],LK.a));if(p==='tail'&&!GWTAILS[r]||p==='bud'&&n>4)continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
+  const keep=LK;LK=LOOKS[n];s={};try{for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p],b=A.map((v,i)=>lerp(v,B[i],LK.u));if(p==='tail'&&!GWTAILS[r])continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
   GROWN.set(k,s);growTrim(28);return s}
 /* 오래 안 쓴 것부터 n벌만 남겨요 */
 function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;for(const p in s)freeArt(s[p].c);GROWN.delete(k)}}
