@@ -20,6 +20,7 @@ function runBot(dt){
     {const z=lastDodge(b,.3);if(z.duck)bk.jp=false;if(z.go!==null){bk.l=z.go<b.x-14?1:0;bk.r=z.go>b.x+14?1:0}if(z.jump&&b.g&&Math.random()<dt*14){bk.jp=true;bk.j=1}}
     {const x=R.clear?null:blueWish(b,240);if(x!==null&&!T?.act){bk.l=x<b.x-14?1:0;bk.r=x>b.x+14?1:0}}
     if(b.g&&!q&&(bk.l||bk.r)&&Math.random()<dt*.35){bk.jp=true;bk.j=1}}
+  if(g&&!b.down){const i=evoCue(b);if(i&&Math.random()<dt*14)cast(b,i)}
   step(b,bk,dt);
 }
 

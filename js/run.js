@@ -105,7 +105,7 @@ function finish(end,d){ // 결과 화면
   $('endL').innerHTML=[['걸린 시간',timeText(m)],['깬 방',tally.rooms],['쓰러뜨린 적',tally.kills],['준 피해',Math.round(tally.dmg)],R.n>1?['함께 이은 기술',tally.links|0]:['딱 맞게 피함',tally.just|0],...(tally.relit?[['체크포인트로 돌아감',tally.relit]]:[]),['받은 빛조각',got]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   const crew=[...S.others.values()].filter(o=>o.r&&o.ty),row=(n,r,c,t)=>{const e=document.createElement('div');for(const s of[n,JOBS[r].n,...t.map((v,i)=>`${['피해','처치','회복'][i]} ${Math.round(v)}`)])e.append(Object.assign(document.createElement('span'),{textContent:s}));e.firstChild.style.color=mix(COLORS[c],'#ffffff',.35);return e};
   $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[tally.dmg,tally.kills,tally.heal]),...crew.map(o=>row(o.name,o.r,o.c,o.ty.slice(0,3))));[...$('crew').children].forEach((r,i,A)=>{for(let j=2;j<5;j++){const v=q=>+q.children[j].textContent.split(' ').at(-1);if(v(r)>0&&A.every(q=>v(q)<=v(r)))r.children[j].className='top'}});for(const o of crew)o.ty=null;
-  $('endB').textContent=[1,2].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(pathNames(),Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'받은 축복이 없어요';if(lampLine())$('endB').textContent+=` / 큰 등불: ${lampLine()}`;
+  $('endB').textContent=[1,2,4].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(pathNames(),Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'받은 축복이 없어요';if(lampLine())$('endB').textContent+=` / 큰 등불: ${lampLine()}`;
   relicEnd();
   clearBless();if(waking)$('end').hidden=false;else if(me.in)end===2?endTale(()=>{$('end').hidden=!camp()}):$('end').hidden=false}
 /* 판 사이에 남는 것 */

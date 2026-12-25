@@ -82,9 +82,9 @@ const DO={
     (e,o,x,y,f,l)=>{ring(x,y-36,300,'#ffd569',.6,7);fx.push({k:'notes',x,y,c:'#ffd569',d:1.1,t0:now()});near(x,y,300,a=>{a.cheer=now()+6+3*num(l,0,3);pop(a.x,a.y-158,'공격력 증가','#ffd569')})},
     (e,o,x,y)=>{fx.push({k:'notes',x,y,c:'#ffb09a',d:.7,t0:now(),few:1});near(x,y,260,a=>heal(a,3))}]};
 for(const k in ULTS)DO[k][4]=ULTS[k];
-const infoOf=(r,id,v)=>id===4?JOBS[r].u:id?formOf(r,id,v)||JOBS[r].s[id-1]:JOBS[r].a;
+const infoOf=(r,id,v)=>id===4?{...JOBS[r].u,...formOf(r,4,v)}:id?formOf(r,id,v)||JOBS[r].s[id-1]:JOBS[r].a;
 function perform(e,id,x,y,f,own,arg){ // 번호의 십의 자리는 변형
-  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:JOBS[e.r].u.n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v,arg);if(id===4)linkUlt(e,own);relUse(e,id,own);pwUse(e,id,own);if(own)mixUse(e,id)}
+  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t,num(+l,0,3),t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:infoOf(e.r,4,v).n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v,arg);if(id===4)linkUlt(e,own);relUse(e,id,own);pwUse(e,id,own);if(own)mixUse(e,id)}
 function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·2 액티브, 3 패시브, 4 궁극기
   if(e.down)return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);if(id<3){if(t<e.cd[id])return false;e.cd[id]=t+infoOf(e.r,id,v).cd*(e===me&&me.vr[id]===0?.8:1)*(id?1-.1*bl(e,'clear'):1/(1+.15*bl(e,'haste')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal)}
   if(id===4){if((e.ult||0)<100)return false;e.ult=0}
@@ -93,7 +93,7 @@ function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·
   if(e===me||e===bot){if(id===1&&e.r==='guard')arg=bl(e,'gWall');if(id===1&&e.r==='herb')arg=bl(e,'bBloom');if(id===2&&e.r==='bard')arg=bl(e,'cBeat');if(id===2&&e.r==='herb'&&bl(e,'bCare'))arg+='*'+bl(e,'bCare')}
   if(F)arg=`${F.aim?.(e)||0}*${bl(e,F.link)}`;
   if(F?.k==='두 번'&&!e.echo){if(e.twice>t)e.twice=0;else{const back=e.cd[1];e.twice=t+1.6;e.cd[1]=t+.24;soon(1.6,()=>{if(e.twice){e.twice=0;e.cd[1]=back}})}}
-  if((id===1||id===2)&&reso(e,'바람')&&Math.random()<.2){e.cd[id]=now()+.3;if(id===1)e.twice=0;pop(e.x,e.y-176,'한 번 더!','#7fdcff',1)}
+  if((id===1||id===2)&&reso(e,'바람')&&Math.random()<.2){e.cd[id]=now()+.3;if(id===1)e.twice=0;if(e.re)e.re[id]=null;pop(e.x,e.y-176,'한 번 더!','#7fdcff',1)}
   if(id===4&&reso(e,'직업'))e.ult=25;
   const x=Math.round(e.x),y=Math.round(e.y);
   if(id===4&&e.r==='hunter'){const q=foes().filter(q=>(q.x-e.x)*e.f>-40&&Math.abs(q.x-e.x)<640).sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];arg=Math.round(q?q.x:clamp(e.x+e.f*300,90,W-90))}

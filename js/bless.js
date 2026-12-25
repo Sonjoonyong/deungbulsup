@@ -75,7 +75,7 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
     const k=pool.splice(i,1)[0];if(out.filter(q=>BLESS[q].g===BLESS[k].g).length<2||pool.length<2)out.push(k)}
   return out}
 function askBless(force){
-  const box=$('bless');$('cards').className='';$('meltB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot;$('blessB').textContent=due?'기술 변형':me.picks>0?`축복 ${me.picks}`:'축복 녹이기';
+  const box=$('bless');$('cards').className='';$('meltB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot;$('blessB').textContent=due>9?'기술 진화':due?'기술 변형':me.picks>0?`축복 ${me.picks}`:'축복 녹이기';
   if(relicDue()){$('blessB').hidden=false;$('blessB').textContent='유물 고르기';if(R.clear||force){showRelics();return}}
   if(pwDue()){$('blessB').hidden=false;$('blessB').textContent='큰 축복';if(R.clear||force){showPaths();return}}
   const F=me.in&&(R.clear||force||R.d===1)?formDue():0;if(F){showForms(F);return}
