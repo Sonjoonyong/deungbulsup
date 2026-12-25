@@ -237,19 +237,42 @@ function drawShots(t){for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save
   else if(s.k==='beam'){g.rotate(a);path(g,'M-87 0Q-66 -20 -38 0T10 0M-87 0Q-66 20 -38 0T10 0',null,'#87e4ff',2.5);path(g,'M-120 -5Q-20 -13 34 0Q-20 13 -120 5Z','#fff2c4');path(g,'M12 -17L48 0L12 17L22 0Z','#ffd569')}
   else{g.rotate(a);path(g,'M-22 0H14',null,'#f4e3c4',2.6);path(g,'M11 -5L22 0L11 5Z','#fffdf2');path(g,'M-22 0l-7 -5M-22 0l-7 5',null,'#ff9477',2)}
   g.restore()}}
+/* 부드러운 연기 한 덩이. 색마다 한 번만 그려 두고 크기만 바꿔 써요 */
+const puffs={};
+const puffOf=c=>puffs[c]??=tile(96,96,q=>{const r=rngOf(9),[R,G,B]=hex(c);for(let i=0;i<13;i++){const v=i*2.4,d=i?13+r()*13:0,x=48+Math.cos(v)*d,y=48+Math.sin(v)*d,k=12+r()*9,m=q.createRadialGradient(x-3,y-5,0,x,y,k);m.addColorStop(0,`rgba(${R},${G},${B},.5)`);m.addColorStop(.6,`rgba(${R},${G},${B},.24)`);m.addColorStop(1,`rgba(${R},${G},${B},0)`);q.fillStyle=m;q.fillRect(0,0,96,96)}});
+const puff=(c,x,y,r,a=1)=>{if(a<=0)return;g.globalAlpha=a;g.drawImage(puffOf(c),x-r,y-r,r*2,r*2);g.globalAlpha=1};
+/* 땅 충격: 누가 쳤는지에 따라 솟는 것이 달라요. by는 처음 그릴 때 알아내요 */
+const SHARD={hero:['#fff0b8','#e8a85a','#57483f','#ffd98a','#d9b98a'],root:['#c9c69a','#7f8a66','#2b4a48','#ff9a5a','#8fae8a'],turtle:['#eafff8','#74cdb8','#24565a','#ff9a6a','#9fc4b4'],king:['#ffd6f4','#c45fc0','#4a2370','#ff7ab8','#e0a0e8'],stag:['#ffb27a','#7a3a44','#1a1020','#ff7a35','#a87a78']};
+const shardArt={};
+const shardOf=k=>shardArt[k]??=[0,1,2].map(v=>tile(60,100,q=>{const[c0,c1,c2]=SHARD[k];if(k==='root'){ink(q,'M14 98Q8 52 26 26Q32 12 46 4Q42 22 40 40Q40 70 50 98Z',c1,'#1a2f30',2.4);ink(q,'M22 92Q18 54 32 30',null,c0,3);ink(q,'M36 90Q32 64 37 44',null,c2,3);if(v)ink(q,'M20 60Q6 52 4 38Q16 42 24 48Z',c1,'#1a2f30',2)}
+  else if(k==='king'){ink(q,'M25 98Q22 60 26 40H36Q38 62 38 98Z','#e3c8f4','#30153f',2.2);ink(q,`M4 46Q6 ${10-v*4} 31 ${8-v*3}Q56 ${10-v*4} 58 46Q31 36 4 46Z`,c1,'#30153f',2.4);oval(q,22,26,6,4.5,c0);oval(q,42,30,4,3.4,c0)}
+  else{const x=[30,22,38][v];ink(q,`M6 98L10 46 ${x} 3 ${50-v*3} 40 56 98Z`,c2,'#14242a',2.4);ink(q,`M10 46L${x} 3 ${x-2} 52 14 98H6Z`,c1);ink(q,`M${x} 3L${x-2} 52 ${x+14} 98`,null,c0,2.6);ink(q,`M10 46L${x} 3 ${50-v*3} 40`,null,c0,1.6)}},1.4));
+function drawCrack(s,p,a,t){
+  const foe=s.by??=(()=>{const q=mobs.find(q=>q.act&&/slam|leap|bounce/.test(q.act.k)&&Math.abs(q.x-s.x)<30);return q?{oldroot:'root',turtle:'turtle',king:'king'}[q.k]||'stag':s.foe||camp()&&Math.abs(s.x-G.x)<4?'turtle':'hero'})();
+  const heavy=s.r>135,C=SHARD[foe],n=heavy?s.r>300?11:9:4,rise=Math.min(1,p*9)*(p>.55?Math.max(0,1-((p-.55)/.45)**2):1),L=shardOf(foe),S=heavy?s.r>300?92:66:32;
+  const y=x=>heavy?ground(clamp(x,0,W)):s.y;
+  // 갈라진 틈의 빛
+  g.save();g.globalAlpha=a;for(const[c,w]of[[C[3],heavy?9:5],['#fff6dc',heavy?3:2]]){g.strokeStyle=c;g.lineWidth=w*a+.5;g.beginPath();const R=s.r*Math.min(1,p*6);for(const d of[-1,1])for(let i=0;i<=6;i++){const X=s.x+d*R*i/6,Y=y(X)+(i%2?5:-1);i?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke()}g.restore();
+  for(let i=0;i<n;i++){const u=n>1?i/(n-1)*2-1:0,j=(i*7+3)%5/5,x=s.x+u*s.r*.93+(j-.5)*14,h=S*(1.12-Math.abs(u)*.5)*(.72+j*.5)*rise;if(h<2)continue;
+    g.save();g.translate(x,y(x)+5);g.rotate(u*.62+(j-.5)*.24);g.drawImage(L[i%3],-h*.3,-h,h*.6,h);g.restore()}
+  if(!calm||heavy)for(let i=0;i<(heavy?touch?7:11:3);i++){const u=((i*.618)%1)*2-1,o=1-(1-p)**2,x=s.x+u*s.r*(.75+.45*o);puff(C[4],x,y(x)-8-o*(heavy?34:14)*(1+i%3*.5),(heavy?26:14)*(.6+o),a*.62)}
+  if(heavy&&!calm)for(let i=0;i<8;i++){const u=i/7*2-1,q=p*s.d*1.5,x=s.x+u*s.r*(.3+q*1.05),Y=s.y-(210+i*37%90)*q+430*q*q;if(Y<y(x)){g.save();g.translate(x,Y);g.rotate(q*9+i);ink(g,'M-6 3L-3 -5 5 -4 7 3 0 6Z',C[1],C[2],1.4);g.restore()}}}
 /* 층: 0=인물 뒤(달, 세계수), 1=빛 효과, 2=글자 */
 const LAYER={moon:0,tree:0,crack:0,title:2};
 function drawFx(t,layer){g.lineCap='round';for(let i=fx.length;i--;){const s=fx[i],p=(t-s.t0)/s.d;if(p>=1){fx.splice(i,1);continue}if((LAYER[s.k]??1)!==layer)continue;const o=1-(1-p)**3,a=1-p;g.save();g.globalAlpha=a;
   if(s.k==='ring'){
-    const R=s.r*o;
-    g.globalCompositeOperation='source-over';g.globalAlpha=a*.92;
-    g.strokeStyle=s.c;g.lineWidth=s.w*a*.61+1;g.beginPath();g.ellipse(s.x,s.y,R,R*.62,0,0,TAU);g.stroke();
-    g.globalAlpha=a*.065;g.fillStyle=s.c;g.fill();
-    if(s.r>300||s.r===170||s.r===230)sigil(s.x,s.y+22,R,t*.8,a*.54);
+    // 땅을 친 것은 땅에 붙어 퍼지고, 몸에서 나온 것은 둥글게 퍼진다.
+    const R=s.r*o,low=s.r>110&&Math.abs(ground(s.x)-s.y)<26,ky=low?.13:.62,Y=low?ground(s.x)+1:s.y,W0=s.w*a*.61+1;
+    g.strokeStyle=s.c;g.beginPath();g.ellipse(s.x,Y,R,R*ky,0,0,TAU);
+    g.globalAlpha=a*.055;g.fillStyle=s.c;g.fill();
+    g.globalAlpha=a*.2;g.lineWidth=W0*4.2;g.stroke();
+    g.globalAlpha=a*.95;g.lineWidth=W0;g.stroke();
+    if(s.r>150){g.globalAlpha=a*.4;g.lineWidth=1.4;g.beginPath();g.ellipse(s.x,Y,R*.84,R*.84*ky,0,0,TAU);g.stroke()}
+    if(s.r>300||s.r===170||s.r===230)sigil(s.x,low?Y:s.y+22,R,t*.8,a*.54);
     g.globalAlpha=a*.86;
     for(let i=0;i<(touch?6:10);i++){
       const v=i*2.4+(calm?0:p*.36);
-      glint(g,s.x+Math.cos(v)*R,s.y+Math.sin(v)*R*.62,7+5*(i%3))
+      glint(g,s.x+Math.cos(v)*R,Y+Math.sin(v)*R*ky-(low?14*o*(i%3):0),7+5*(i%3))
     }
   }
   if(s.k==='slash'){
@@ -290,18 +313,7 @@ function drawFx(t,layer){g.lineCap='round';for(let i=fx.length;i--;){const s=fx[
       oval(g,x,s.y-271*u+f*264,8,3.5,k%2?'#ffe29f':'#d9ffa2',k+f*8)
     }
   }
-  if(s.k==='crack'){
-    const heavy=s.r>135;
-    g.globalAlpha=Math.min(1,a*1.8);
-    for(let k=-4;k<=4;k++){
-      const X=s.x+k/4*s.r*o,Y=heavy?ground(X):s.y;
-      const h=(23+19*Math.abs(Math.sin(k*2.3)))*Math.min(1,p*6,a*2.2)*(s.r>220?2.2:heavy?1.5:.74);
-      g.save();g.translate(X,Y);g.rotate(k*.11);
-      g.drawImage(crystalArt,-h*.29,-h,h*.58,h*1.14);
-      if(heavy)glint(g,0,-h,12);
-      g.restore()
-    }
-  }
+  if(s.k==='crack'){g.globalAlpha=1;drawCrack(s,p,a,t)}
   if(s.k==='trail'){
     if(t-s.t0<.24)s.X=s.e.x;
     const L=s.X-s.x;
@@ -330,7 +342,16 @@ function drawFx(t,layer){g.lineCap='round';for(let i=fx.length;i--;){const s=fx[
   if(s.k==='notes')for(let k=0;k<(s.few?3:9);k++){const x=s.x+Math.sin(k*2.4)*(40+k*13)*(.5+o*.6),y=s.y-50-o*(50+k*9)+Math.sin(t*6+k)*5;rock(g,x,y,5.5,4.2,-.3,s.c);path(g,`M${x+5} ${y-1}V${y-18}q6 2 6 8`,null,s.c,2)}
   if(MOBFX[s.k])MOBFX[s.k](s,p,o,a,t);
   g.restore()}}
-function drawAura(e,t){ // 보호막, 돌갑옷, 응원, 도발 표시
+/* 회복: 체력이 눈에 띄게 오른 순간 발밑에서 빛과 잎이 올라와요. 체력 숫자만 보고 그리므로 친구에게도 보여요 */
+const drawMend=(s,p,o,a)=>{const e=s.e;if(e.down)return;g.globalCompositeOperation='lighter';g.globalAlpha=a*.55;const w=34+14*o;g.drawImage(mendArt,e.x-w,e.y-128*Math.min(1,p*3.4)-4,w*2,132*Math.min(1,p*3.4));g.globalCompositeOperation='source-over';g.globalAlpha=a;g.strokeStyle='#d9ffb8';g.lineWidth=3*a+.6;g.beginPath();g.ellipse(e.x,e.y+1,20+34*o,4+6*o,0,0,TAU);g.stroke();for(let i=0;i<6;i++){const u=Math.min(1,p*1.25+i*.07),x=e.x+Math.sin(i*2.4+p*3)*(20+i*3),y=e.y-6-u*(74+i*9);g.globalAlpha=Math.sin(Math.PI*Math.min(1,u))*.95;oval(g,x,y,7,3.2,i%2?'#b9f29a':'#f2ffd0',Math.sin(i+p*9))}};
+const mendArt=tile(64,128,q=>{const m=q.createLinearGradient(0,0,0,128);m.addColorStop(0,'#b9f29a00');m.addColorStop(1,'#d9ffb8');q.fillStyle=m;q.fillRect(0,0,64,128);q.globalCompositeOperation='destination-in';const h=q.createLinearGradient(0,0,64,0);h.addColorStop(0,'#0000');h.addColorStop(.5,'#000');h.addColorStop(1,'#0000');q.fillStyle=h;q.fillRect(0,0,64,128)});
+function sawHeal(e,t){const d=e.hp-(e.hp0??e.hp);e.hp0=e.hp;if(d>=9&&e.hp0>0&&!(t-e.mendT<.45)){e.mendT=t;fx.push({k:'mend',e,d:.8,t0:t})}}
+/* 치유 꽃밭: 큰 꽃과 잎이 한꺼번에 피어나고 꽃잎이 떠올라요 */
+const BLOOMS=[['#ff9fb8','#ffe0e6','#ffd569'],['#fff0b8','#ffffff','#ff9f6a'],['#cfa6ff','#f0e0ff','#ffe98a']].map(([c,l,m])=>tile(60,78,q=>{q.translate(30,28);ink(q,'M0 4Q-3 26 1 50',null,'#2f8f6a',4);ink(q,'M0 26Q14 14 20 22Q14 32 0 32ZM0 36Q-14 24 -20 32Q-14 42 1 42Z','#5cc48a','#1f6a55',1.2);for(let i=0;i<6;i++){q.save();q.rotate(i*TAU/6);ink(q,'M0 -3C-11 -9 -9 -24 0 -25C9 -24 11 -9 0 -3Z',c,'#00000022',1);ink(q,'M0 -8Q-4 -14 0 -21',null,l,2.4);q.restore()}oval(q,0,0,6.5,6.5,m);oval(q,-1.5,-2,2.4,2,'#fffbe8')},1.6));
+function drawBed(q,n,a,on){const t=calm?0:n;g.save();g.globalAlpha=.5*a;g.globalCompositeOperation='lighter';g.drawImage(mendArt,q.x-150,q.y-104*a,300,110*a);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  for(let i=0;i<15;i++){const u=i/14*2-1,x=q.x+u*126,y=(on?q.y:ground(x))+4,k=clamp(a*1.5-Math.abs(u)*.5,0,1),h=(34+(i*37%5)*7)*(1-Math.abs(u)*.28)*k*(1+.04*Math.sin(t*3+i));if(h<2)continue;g.save();g.translate(x,y);g.rotate(Math.sin(t*1.7+i)*.07+u*.12);g.drawImage(BLOOMS[i%3],-h*.385,-h,h*.77,h);g.restore()}
+  if(!calm)for(let i=0;i<7;i++){const u=(n*.32+i/7)%1;g.globalAlpha=Math.sin(u*Math.PI)*.9*a;const r=7;g.drawImage(petal[['#ffb09a','#fff2c4','#e3c8ff'][i%3]],q.x+Math.sin(i*2.6+u*3)*120-r,q.y-14-u*92-r,r*2,r*2)}g.restore()}
+function drawAura(e,t){sawHeal(e,t); // 보호막, 돌갑옷, 응원, 도발 표시
   const y=e.y-38;if(e.sh>0&&e.shT>t){g.fillStyle='rgba(127,220,255,.17)';g.strokeStyle='rgba(197,246,255,.85)';g.lineWidth=2.4;g.beginPath();g.ellipse(e.x,y-4,40,50,0,0,TAU);g.fill();g.stroke();g.save();g.translate(e.x,y-4);g.strokeStyle='#ceffff';g.lineWidth=1;g.beginPath();g.ellipse(0,0,35,45,0,3.58,4.84);g.stroke();glint(g,-21,-37,14);g.restore()}
   if((e.armor||0)>t)for(let i=0;i<6;i++){
     const a=(calm?0:t*1.9)+i*TAU/6;
