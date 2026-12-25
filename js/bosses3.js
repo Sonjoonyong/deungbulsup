@@ -3,7 +3,7 @@
 Object.assign(B2,{
   spider:{pow:1.1,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
   bear:{pow:1.1,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
-  moth:{pow:1.5,hard:.46,day:.33,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
+  moth:{pow:1.5,hard:.43,day:.33,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
 const flip2=x=>W-x; // 절반 아래의 수정 거미는 방 가운데를 사이에 두고 비친 자리에서도 함께 때려요
 
@@ -86,7 +86,7 @@ function field3(t,dt){
   const calmNow=isScene(q.act?.k)||q.stun>t;
   if(q.k==='bear'&&half2(q)&&!calmNow){const s=gust2(t);each2(e=>{if(!inDome(e)&&!(e.dash>0))e.x=clamp(e.x+s*78*dt,70,W-70)})}
   if(q.k==='moth')mothTick(q,t);
-  if(q.k==='moth'){if(t>dropAt2){const busy=q.stun>t||q.sig||/stare|floaty|gale|seed|dusk/.test(q.act?.k||'');dropAt2=t+(busy?.8:half2(q)?2.6:3.6);if(!busy)each2(e=>drops2.push({e,x:e.x,t}))}
+  if(q.k==='moth'){if(t>dropAt2){const busy=q.stun>t||q.sig||/stare|floaty|gale|seed|dusk/.test(q.act?.k||'');dropAt2=t+(busy?.8:(half2(q)?2.6:3.6)-.18*more());if(!busy)each2(e=>drops2.push({e,x:e.x,t}))}
     for(let i=drops2.length;i--;){const b=drops2[i];if(t-b.t<.95)continue;drops2.splice(i,1);fx.push({k:'comet',x:b.x,y:ground(b.x),d:.4,t0:t});if(!b.e.down&&Math.abs(b.e.x-b.x)<54&&low(b.e,120))hurt(b.e,11*q.pow,q)}}}
 const grip2=e=>field2?.k==='bear'&&e.g&&!e.on?half2(field2)?.27:.4:1;
 const light2=e=>{const a=field2?.k==='moth'?field2.act:null;if(a?.k!=='floaty')return 1;const p=now()-a.t0;return p>FLOAT.on&&p<FLOAT.off?.42:1};
