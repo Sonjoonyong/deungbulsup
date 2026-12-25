@@ -49,7 +49,9 @@ function drawSpring(n,lights){const x=W/2,y=ground(x),t=calm?0:n;shine(g,'#8fa6f
   if(!calm)for(let i=0;i<7;i++){const u=(n*.22+i/7)%1;g.globalAlpha=Math.sin(u*Math.PI);glint(g,Math.sin(i*2.7+u*2)*96,-6-u*110,7)}g.restore();g.globalAlpha=1;lights.push([x,y-40,320,'#8fa6ff',.95])}
 function drawRooms(n,lights){
   if(R.k==='guard'){const x=W/2,y=ground(x),k=R.lamp/(R.lampMax||1),off=R.clear===2;lampPost(x,y+4,k,n,off);if(!off)lights.push([x,y-110,150+170*k,'#ffc270',.9]);if(!R.clear)bar(x,y-196,110,k,0,k<.35?'#ff9477':'#ffd569')}
-  if(R.k==='rest'||R.k==='halt')drawRest(n,lights);if(R.k==='spring')drawSpring(n,lights)}
+  if(R.k==='rest'||R.k==='halt')drawRest(n,lights);if(R.k==='spring')drawSpring(n,lights);if(!calmRoom()&&isCheck(R.d))drawCheck(n,lights)}
+/* 체크포인트의 모닥불: 방 들머리에 피어 있어요 */
+function drawCheck(n,lights){const x=CHECKX,y=ground(x);g.save();g.translate(x,y+3);g.scale(.72,.72);put2(pitArt);shine(g,'#ff9a4a',0,-30,130,.6);flames([[-15,-6],[14,-6],[0,-3]],n,40,0);g.restore();lights.push([x,y-40,230,'#ffb45e',.85])}
 /* ----- 갈림길의 문: 틀은 지역을, 꼭대기 장식과 문 너머는 방 종류를 보여 줘요 ----- */
 const ARCH='M-56 4C-62 -56 -58 -118 0 -146C58 -118 62 -56 56 4Z',FRAME=[null,['#0c3338','#2f6f64','#8fd9a8'],['#1c1450','#5a4ab8','#c9b2ff'],['#1a0f14','#4a2a2c','#ff8a4a'],['#1a0c16','#6a4a58','#e8d2b8']];
 const doors={};
