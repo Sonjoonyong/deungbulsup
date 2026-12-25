@@ -4,7 +4,7 @@ const chunks=[],platArt=[];
 /* 땅속은 몇 뼘만 보이고 그 아래는 어둠이에요. 화면의 눈길이 땅 위에 머물러요 */
 const DARK=['#020a0e','#020a0e','#05030f','#070406'];
 function bury(g,x0){const c=DARK[land.zone];g.save();g.globalCompositeOperation='source-atop';for(let x=x0;x<x0+CH;x+=12){const y=ground(x),d=g.createLinearGradient(0,y+6,0,y+165);d.addColorStop(0,c+'00');d.addColorStop(.35,c+'90');d.addColorStop(1,c+'f6');g.fillStyle=d;g.fillRect(x,Math.floor(y),12,GD)}g.restore()}
-const paintChunk=i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r=rngOf(50+i+land.seed%9973),x0=i*CH;g.scale(PX,PX);g.translate(-x0,GT);if(SOIL[land.zone]){g.lineCap=g.lineJoin='round';soilChunk(g,x0,land.zone,50+i+land.seed%9973);return c}
+const paintChunk=i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r=rngOf(50+i+land.seed%9973),x0=i*CH;g.scale(PX,PX);g.translate(-x0,GT);if(SOIL[land.zone]||SOILS[land.zone]){g.lineCap=g.lineJoin='round';(SOILS[land.zone]||soilChunk)(g,x0,land.zone,50+i+land.seed%9973);return c}
   g.beginPath();g.moveTo(x0-10,GD);for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x));g.lineTo(x0+CH+10,GD);g.closePath();
   const d=g.createLinearGradient(0,-40,0,300);d.addColorStop(0,'#1c6a62');d.addColorStop(.16,'#0d4148');d.addColorStop(1,'#052028');g.fillStyle=d;g.fill();
   g.save();g.clip();for(let k=0;k<60;k++){const x=x0+r()*CH,y=ground(x)+30+r()*240;g.fillStyle=r()<.5?'#0a343d':'#11505266';g.beginPath();g.ellipse(x,y,14+r()*46,6+r()*15,(r()-.5)*.5,0,TAU);g.fill()}
@@ -27,7 +27,7 @@ const paintChunk=i=>{const c=mk(CH*PX,(GT+GD)*PX),g=c.getContext('2d'),r=rngOf(5
   for(let x=x0;x<x0+CH;x+=5){const h=5+r()*15,l=(r()-.5)*12;g.strokeStyle=r()<.35?'#9cf0c4':r()<.5?'#3aa889':'#1f7f74';g.lineWidth=1.8;g.beginPath();g.moveTo(x,ground(x)+3);g.quadraticCurveTo(x+l*.3,ground(x)-h*.6,x+l,ground(x)-h);g.stroke()}
   for(let k=0;k<13;k++){const x=x0+r()*CH,y=ground(x)+3,s=16+r()*24;if(land.camp&&Math.abs(x-TX)<230)continue;g.strokeStyle='#2c9583';g.lineWidth=2;for(let j=-3;j<=3;j++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+j*s*.24,y-s,x+j*s*.52,y-s*(.8-Math.abs(j)*.14));g.stroke()}}
   return c};
-const paintPlat=(p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rngOf(90+i),w=p.w;g.scale(PX,PX);g.translate(40+w/2,40);
+const paintPlat=(p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rngOf(90+i),w=p.w;g.scale(PX,PX);g.translate(40+w/2,40);if(PLATS[land.zone]){g.lineCap=g.lineJoin='round';PLATS[land.zone](g,w,p.k,r,i);return relief(c,PX,LANDS[land.zone].plat)}
   if(p.k==='m'){g.fillStyle='#22363a';g.beginPath();g.moveTo(-13,6);g.quadraticCurveTo(-9,60,-20,108);g.lineTo(20,108);g.quadraticCurveTo(9,60,13,6);g.fill();
     const d=g.createLinearGradient(0,-16,0,34);d.addColorStop(0,'#a8604e');d.addColorStop(.5,'#5e2c38');d.addColorStop(1,'#2a1420');g.fillStyle=d;g.beginPath();g.moveTo(-w/2,26);g.bezierCurveTo(-w/2,-12,w/2,-12,w/2,26);g.quadraticCurveTo(0,40,-w/2,26);g.fill();
     g.fillStyle='#e8b89066';for(let k=0;k<17;k++){const u=(r()-.5)*.8;g.beginPath();g.ellipse(u*w,6+Math.abs(u)*20+r()*8,1.4+r()*3.4,.8+r()*1.7,0,0,TAU);g.fill()}g.strokeStyle='#ffd9b0aa';g.lineWidth=1.3;g.beginPath();g.moveTo(-w/2+4,20);g.bezierCurveTo(-w*.42,-10,w*.2,-12,w*.34,2);g.stroke()}

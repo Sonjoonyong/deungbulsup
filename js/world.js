@@ -26,12 +26,12 @@ function shapePath(seed,w,zone,arena){
   const P=[],H=[],M=[];
   if(arena){const m=w/2;P.push([m-430,-126,190,'b'],[m+430,-126,190,'b'],[m-170,-232,150,'b'],[m+170,-232,150,'b'])}
   else for(let x=span(430,560);x<w-560;x+=span(330,470)){const wd=span(150,205);
-      if(r()<(style===3?.62:zone===2?.42:.2)){P.push([x,-94,122,'m']);P.push([x+span(120,170),-span(255,290),wd,'b'])}
+      if(r()<(style===3?.62:zone===2||zone===5||zone===6?.42:.2)){P.push([x,-94,122,'m']);P.push([x+span(120,170),-span(255,290),wd,'b'])}
       else{const y=-span(104,126);P.push([x,y,wd,'b']);if(r()<(style===2?.95:.62)){const s=r()<.5?-1:1,X=x+s*span(150,190),Y=y-span(100,118);P.push([X,Y,span(140,185),'b']);if(style===2&&r()<.7)P.push([X-s*span(130,170),Y-span(98,114),span(130,170),'b'])}}}
   for(const p of P)p[1]=Math.round(p[1]+ground(p[0])*.6);
   for(let x=140;x<w-100;x+=span(120,250))H.push([x]);
   for(const p of P)if(p[3]==='b'&&r()<.4)H.push([p[0]+p[2]*.2,p[1]]);
-  if(zone<3)for(let x=300;x<w-200;x+=span(280,460))M.push([x,-span(250,430)]);
+  if(zone<3||zone===4||zone===5)for(let x=300;x<w-200;x+=span(280,460))M.push([x,-span(250,430)]);
   fillLand(P,H,M);
 }
 shapeCamp();

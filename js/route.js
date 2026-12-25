@@ -4,7 +4,9 @@
 const PER=8,MAXD=64;
 const ZONES=[null,{n:'이끼 숲',d:'등불지기들이 처음 지키던 숲'},{n:'버섯 골짜기',d:'포자가 별처럼 떠다니는 골짜기'},{n:'꺼진 숲',d:'마지막 큰 등불이 삼켜진 곳'},
   {n:'안개 호수',d:'물 밑에서 누군가 등불을 흔들어요'},{n:'가시덤불 성',d:'가시가 자라 스스로 성이 되었어요'},{n:'수정 동굴',d:'빛이 부딪쳐 길을 잃는 동굴'},{n:'서리 숲',d:'숨소리까지 얼어붙는 숲'},{n:'별이 지는 언덕',d:'떨어진 별이 아직 식지 않았어요'}];
-const LONG=[1,2,4,5,6,7,8,3],SKIN={4:1,5:2,6:2,7:1,8:3},likeOf=z=>SKIN[z]||z;
+const LONG=[1,2,4,5,6,7,8,3],SKIN={6:2,7:1,8:3},likeOf=z=>SKIN[z]||z;
+/* 아직 노래와 배경 소리가 없는 지역은 닮은 곳의 소리를 빌려요. 소리가 생기면 저절로 제 것을 써요 */
+const soundLike=z=>({4:1,5:2,6:2,7:1,8:3})[z]||z;
 /* 오늘의 숲은 지역 셋짜리 짧은 길. 가운데 지역은 날마다 달라요 */
 const routeOf=s=>dayOf(s)?[1+dayOf(s)%2,4+dayOf(s)%5,3]:LONG,lastOf=(s=R.seed)=>routeOf(s).length*PER;
 const partOf=d=>Math.max(1,Math.ceil(d/PER)),stepOf=d=>(Math.max(1,d)-1)%PER+1; // 몇 번째 지역, 그 지역의 몇 번째 방

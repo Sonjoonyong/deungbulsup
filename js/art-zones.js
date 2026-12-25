@@ -87,7 +87,9 @@ function mossLayer(q,i){
   if(i===2){ruinGate(q,1310,BASE-38,80,{stone:'#2a7f82',stone2:'#358f8d',line:'#175a63',moss:'#3fae8b',moss2:'#8fe6b0'});for(let j=0;j<12;j++)vineAt(q,60+j*150+r()*60,BASE-560,150+r()*170,'#2b8a80','#8fe6bd')}
   if(i===3){const L='#0a3440';for(const[x,w]of[[420,170],[1330,140]]){const y=BASE-30;ink(q,`M${x-w} ${y-8}Q${x-w*.4} ${y-40} ${x+w} ${y-34}V${y+18}Q${x} ${y+22} ${x-w} ${y+26}Z`,grad(q,y-40,y+24,'#2f7d78','#154f59','#0a3440'),L,3);for(let j=0;j<4;j++)ink(q,`M${x-w*.8+j*w*.4} ${y-12+j%2*14}q${w*.16} -7 ${w*.32} -3`,null,'#0a3440',3);oval(q,x+w,y-8,12,27,'#5fb09a');oval(q,x+w,y-8,8,19,'#2a6d6a');oval(q,x+w,y-8,3.5,9,'#5fb09a');for(let j=0;j<12;j++)oval(q,x-w*.9+j*w*.15,y-14-Math.sin((j+2)/14*Math.PI)*19,16,5.5,j%3?'#3fa384':'#7fd6a0');for(const d of[-.5,-.38,.2])ink(q,`M${x+w*d-4} ${y-30}v-15M${x+w*d-15} ${y-43}Q${x+w*d-4} ${y-64} ${x+w*d+8} ${y-43}Z`,'#66d6d0','#9ff0e8',2),shine(q,'#7ff0e8',x+w*d-4,y-50,30,.5)}
     for(let j=0;j<9;j++){const x=100+j*195+r()*60;vineAt(q,x,BASE-600,170+r()*150,'#114a50','#2f8f7a')}}}
-function zoneBack(z,i,c){const k=touch?.7:1;c??=mk(LW*k,LH*k);const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(k,0,0,k,0,0);q.lineCap=q.lineJoin='round';(z===1?mossLayer:z===2?fungiLayer:ashenLayer)(q,i);return wash(c,z,i)}
+/* 지역마다 층을 그리는 손. late에 담은 빛은 층을 물들인 다음에 얹어서 창문과 등불이 흐려지지 않아요 */
+const LAYERS={1:mossLayer,2:fungiLayer,3:ashenLayer},late=[];
+function zoneBack(z,i,c){const k=touch?.7:1;c??=mk(LW*k,LH*k);const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(k,0,0,k,0,0);q.lineCap=q.lineJoin='round';late.length=0;LAYERS[z](q,i);wash(c,z,i);for(const a of late)typeof a==='function'?a(q):shine(q,...a);return c}
 function zoneForest(z){ // 지역이 바뀔 때 한 번만 그려요
   if(land.camp||!SKIES[z]||zoneArt.zone===z)return;zoneArt.zone=z;
   zoneArt.sky??=mk(8,512);{const q=zoneArt.sky.getContext('2d'),d=q.createLinearGradient(0,0,0,512);SKIES[z].forEach(a=>d.addColorStop(...a));q.fillStyle=d;q.fillRect(0,0,8,512)}
@@ -96,6 +98,7 @@ function zoneForest(z){ // 지역이 바뀔 때 한 번만 그려요
 const own=()=>!land.camp&&SKIES[land.zone],skyNow=()=>own()?zoneArt.sky:SKY,backNow=i=>own()?zoneArt.backs[i]:backs[i][0];
 
 /* ===== 지역마다 다른 땅 ===== */
+const SOILS={},PLATS={}; // 땅과 발판을 따로 그리는 지역 (art-lands.js)
 const SOIL={2:{g:['#5a45ad','#2b1f68','#120c36'],blob:['#20174f','#4a3a9a66'],rock:['#150f3a99','#7a68cc55'],edge:'#8ff0ff',grass:['#9df3ff','#c58cff','#5a4fc0'],moss:['#4a3fa8','#6b52c4','#8fe0f0'],vein:'#6fe3ff'},
   3:{g:['#54404a','#241822','#0d080d'],blob:['#1a1119','#5a3c4455'],rock:['#0f090f99','#8a6a6a44'],edge:'#e0cabb',grass:['#d8c2b4','#8a6a68','#4a343c'],moss:['#46343c','#6a5256','#b09a90'],vein:'#ff6a2a'}};
 function soilChunk(g,x0,z,seed){
