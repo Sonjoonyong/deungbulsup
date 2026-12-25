@@ -39,7 +39,7 @@ const PARRY=.9,parryUp=(e,o,n,v,cd)=>{fx.push({k:'stance',e,d:PARRY,t0:now()});i
 /* 맞기 전에(evolve.js의 evoTake). 참이면 그 공격은 없던 일이 돼요 */
 function swordTake(e,n,drip,t){if(drip||n<ROLL.least)return false;
   if((e.brace||0)>t&&e.braceUp&&t-(e.braceT||0)>.3){e.braceT=t;e.temper=Math.min(4,(e.temper||0)+1);pop(e.x,e.y-190,`벼린 칼날 ${e.temper}`,'#ffd98a');if(e===me)chime(e.temper,.6)}
-  if(!((e.parry||0)>t))return false;e.parry=0;e.inv=t+.5;if(e===me){chime(5,.8);buzz(14)}pop(e.x,e.y-176,'받아쳤다!','#ffd98a',1);tellEvo(e,'parry',e.parryV);if(bl(e,'tParry'))heal(e,8*bl(e,'tParry'));return true}
+  if(!((e.parry||0)>t))return false;e.parry=0;e.inv=t+.5;if(e===me){chime(5,.8);buzz(14)}pop(e.x,e.y-204,'받아쳤다!','#ffd98a',1);tellEvo(e,'parry',e.parryV);if(bl(e,'tParry'))heal(e,8*bl(e,'tParry'));return true}
 Object.assign(SAID,{
   /* 모으기: 1 시작, 2 가득, 0 그만둠 */
   heave(e,o,x,y,f,v){if(v===2){e.chgFull=now();fx.push({k:'brim',e,d:.5,t0:now()});if(e===me){chime(4,.6);buzz(10)}}else setHeave(e,v)},

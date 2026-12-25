@@ -4,9 +4,10 @@
    모습은 지금 방 번호로만 정해요(lookN). 따로 저장하거나 알리는 값이 없어서 다시 켜기, 이어하기, 중간에 들어온 친구도 저절로 맞아요.
    보스를 이긴 방에서는 GROWAT초 뒤에 모두 함께 바뀌어요. 그때의 연출은 growing, 쓰는 곳은 art-hero.js의 hero와 gear예요.
    다른 화면에서 다 자란 모습을 그리려면 hero(g,{...,gw:7})처럼 gw에 단계를 적어요 */
-const LOOKTOP=7,GROWTALL=.42,GROWSIZE=1.06; // GROWTALL=마지막 비율. art-hero.js의 자리 값은 [0=꼬마, 1=어른]인데 여기까지만 자라요. 그래서 끝까지 같은 그림체의 같은 아이로 보여요
-/* a=비율(art-hero.js가 써요), u=모양과 장비가 자란 정도(0~1), m=색이 깊어진 정도 */
-const LOOKS=Array.from({length:LOOKTOP+1},(_,n)=>{const u=n/LOOKTOP;return{n,u,a:u*GROWTALL,m:u}});
+const LOOKTOP=7,GROWSIZE=[1,1.03,.96]; // GROWSIZE=세 모습을 그리는 크기
+/* 크게 세 모습(f)이에요: 0 꼬마(1~3단계), 1 젊은 모험가(4~6단계), 2 완성형(7~8단계). 4단계와 7단계에서 실루엣이 확 바뀌고, 그 안에서는 장비가 나아져요.
+   a=비율(art-hero.js의 자리 값: 0 꼬마, 1 어른), u=모양이 자란 정도, w=멋(망토, 무기, 눈매), m=색이 깊어진 정도, leg=길어진 다리, arm=[위팔, 아래팔] 길이, sh=[앞 어깨, 뒤 어깨] 자리 */
+const LOOKS=[[0,0,0,0,0,0],[0,.05,.14,0,.14,0],[0,.1,.28,0,.28,0],[1,.6,.74,.84,.74,6],[1,.62,.85,.92,.87,6],[1,.64,1,1,1,6],[2,.97,1.05,1.05,1.05,10],[2,1,1.1,1.1,1.1,11]].map(([f,a,u,w,m,leg],n)=>({n,f,a,u:Math.min(1,u),w:Math.min(1,w),m:Math.min(1,m),leg,arm:[[8+4*a,8+3*a],[15.5,14.5],[18.5,17.5]][f],sh:[[[-8.5,-27-20*a],[12,-27-20*a]],[[-9.5,-57],[13.5,-57]],[[-9.5,-69],[14.5,-69]]][f]}));
 const GROWAT=1.5,GROWLEN=1.5;
 /* d번째 방의 모습. won이면 그 방의 보스를 이긴 뒤. 길이가 다른 오늘의 숲도 끝에는 다 자라요 */
 const lookN=(d,won=0,s=R.seed)=>{const n=routeOf(s).length;return clamp(Math.round((partOf(d)-1+won)*LOOKTOP/(n-1)),0,LOOKTOP)};
@@ -19,6 +20,8 @@ let LK=LOOKS[0]; // 지금 그리는(굽는) 사람의 모습
 const GWK=2.4,GWOUT='#22305a3d',GOLDLINE='#d9a650',NUM=/-?\d*\.?\d+/g; // GWK=그림 1칸의 점 수, GWOUT=팔과 손 둘레의 옅은 그늘(검은 테두리는 쓰지 않아요)
 const gwPath=(A,B,t)=>{if(t<=0)return A;const b=B.match(NUM);let i=0;return A.replace(NUM,v=>(+v+(b[i++]-v)*t).toFixed(2))};
 const gwMix=(a,b,t)=>{a=hex(a);b=hex(b);return'#'+a.map((v,i)=>Math.round(lerp(v,b[i],t)).toString(16).padStart(2,'0')).join('')};
+/* 처음 → 마지막 → 멋을 올린 마지막(D). D가 있는 모양은 이것으로 미리 이어서 넘기고 B 자리는 비워요 */
+const gwTri=(A,B,D)=>{const d=gwPath(A,B,LK.u);return LK.w&&D?gwPath(d,D,LK.w):d};
 /* 색의 줄에서 u(0~1) 자리의 색 */
 const gwAt=(L,u)=>{const k=u*(L.length-1),i=Math.min(k|0,L.length-2);return gwMix(L[i],L[i+1],k-i)};
 const gwBox=d=>{const n=d.match(NUM);let a=1e9,b=1e9,c=-1e9,e=-1e9;for(let i=0;i<n.length;i+=2){a=Math.min(a,n[i]);c=Math.max(c,n[i]);b=Math.min(b,n[i+1]);e=Math.max(e,n[i+1])}return[a,b,c,e]};
@@ -43,7 +46,7 @@ const gwTile=(x,y,w,h,f)=>{const c=mk(w*GWK,h*GWK),q=c.getContext('2d');gwT={w:c
 /* 조각 하나를 칠해요. 여덟 단계 모두 같은 붓: 위에서 아래로 깊어지는 색, 왼쪽 위의 빛, 오른쪽 아래의 그늘. 테두리 선은 없어요.
    A, B=처음과 마지막 모양, C=[처음 색들, 마지막 색들], o.metal=은은한 윤기(0~1), o.more=모양 안에만 덧그리기, o.t=이어 가는 정도를 따로, o.lit·o.dim=빛과 그늘의 세기 */
 function gwShape(q,A,B,C,o={}){
-  const t=o.t??LK.u,m=o.t??LK.m,d=gwPath(A,B,t),p=new Path2D(d),[x0,y0,x1,y1]=gwBox(d),w=x1-x0,h=y1-y0;
+  const t=o.t??LK.u,m=o.t??LK.m,d=B?gwPath(A,B,t):A,p=new Path2D(d),[x0,y0,x1,y1]=gwBox(d),w=x1-x0,h=y1-y0;
   /* 아래에 이미 그린 조각 위에만 지는 옅은 그늘. 바깥으로는 번지지 않아서 테두리처럼 보이지 않아요 */
   if(!o.flat){q.save();q.globalCompositeOperation='source-atop';q.translate(.4,1.1);q.strokeStyle='#1d2a50';for(const[k,a]of[[5.5,.07],[3.4,.1],[1.6,.13]]){q.lineWidth=k;q.globalAlpha=a;q.stroke(p)}q.restore()}
   gwPart(q,z=>{const f=z.createLinearGradient(x0+w*.28,y0,x0+w*.72,y1);for(let i=0;i<7;i++)f.addColorStop(i/6,gwMix(gwAt(C[0],i/6),gwAt(C[1],i/6),m));z.fillStyle=f;z.fill(p);z.save();z.clip(p);
@@ -55,10 +58,12 @@ const gwLn=(q,d,c,w)=>{q.strokeStyle=c;q.lineWidth=w;q.stroke(new Path2D(d))},gw
 const gwIn=(n0,first=.7)=>LK.n<n0?0:LK.n===n0?first:1;
 /* 금빛 선: 깊은 금색 위에 밝은 금색을 가늘게. C=[깊은 색, 밝은 색] */
 const GILD=[GOLDLINE,'#ffe9b0'],BRONZE=['#b9773f','#f3c48a'],SILVERLINE=['#a9b4d6','#f6f8ff'];
-const gwTrim=(q,A,B,w=1.6,C=GILD,k=1)=>{if(k<=0)return;const d=gwPath(A,B,LK.u);q.save();q.globalAlpha*=k;gwLn(q,d,C[0],w);q.translate(-.25,-.35);gwLn(q,d,C[1],w*.42);q.restore()};
+const gwTrim=(q,A,B,w=1.6,C=GILD,k=1)=>{if(k<=0)return;const d=B?gwPath(A,B,LK.u):A;q.save();q.globalAlpha*=k;gwLn(q,d,C[0],w);q.translate(-.25,-.35);gwLn(q,d,C[1],w*.42);q.restore()};
 /* 천의 주름: 번진 선 대신 옅은 선을 겹쳐요 */
-const gwFold=(q,A,B,c,w=2.2)=>{const d=gwPath(A,B,LK.u);q.save();for(const[k,a]of[[1.6,.07],[1,.09],[.5,.11]]){q.globalAlpha=a;gwLn(q,d,c,w*k)}q.restore()};
+const gwFold=(q,A,B,c,w=2.2)=>{const d=B?gwPath(A,B,LK.u):A;q.save();for(const[k,a]of[[1.6,.07],[1,.09],[.5,.11]]){q.globalAlpha=a;gwLn(q,d,c,w*k)}q.restore()};
 const gwStar=(q,x,y,r,r2,c,n=4,sy=1)=>{let s='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,v=i%2?r2:r;s+=(i?'L':'M')+(x+Math.cos(a)*v).toFixed(1)+' '+(y+Math.sin(a)*v*sy).toFixed(1)}gwFl(q,s+'Z',c)};
+/* 내 빛 색이 조각의 둘레에 은은하게 감돌아요. 그림에 함께 구워서 그릴 때는 더 들지 않아요 */
+const gwAura=(q,c,k,r=6)=>{k*=clamp((LK.w-.25)/.75,0,1);if(k<=0)return;q.save();q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='destination-over';q.shadowColor=c+Math.round(k*255).toString(16).padStart(2,'0');q.shadowBlur=r*GWK;q.drawImage(q.canvas,0,0);q.restore()};
 /* 빛나는 보석과 구슬 */
 const gwGem=(q,x,y,r,c,ry=r)=>{q.save();q.shadowColor=c;q.shadowBlur=r*1.3*GWK;oval(q,x,y,r,ry,gwMix(c,'#ffffff',.3));q.restore();oval(q,x,y,r,ry,gwMix(c,'#ffffff',.3));oval(q,x-r*.3,y-ry*.32,r*.45,ry*.4,'#ffffff')};
 
@@ -66,7 +71,7 @@ const gwGem=(q,x,y,r,c,ry=r)=>{q.save();q.shadowColor=c;q.shadowBlur=r*1.3*GWK;o
 const GROWN=new Map(),growKey=(r,n,c)=>r+n+'/'+c;
 function growSet(r,n,c){
   const k=growKey(r,n,c);let s=GROWN.get(k);if(s){if(GROWN.size>12){GROWN.delete(k);GROWN.set(k,s)}return s}
-  const keep=LK;LK=LOOKS[n];s={};try{for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p+'_'+r]||GWBOX[p],b=A.map((v,i)=>lerp(v,B[i],LK.u));if(p==='tail'&&!GWTAILS[r])continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
+  const keep=LK;LK=LOOKS[n];s={};const F=LK.f===2&&GWFORM[r];try{if(F)for(const p in F)s[p]=gwTile(...F[p][0],q=>F[p][1](q,COLORS[c]||COLORS[0],n));else for(const p in GWDRAW){const[A,B,D]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p+'_'+r]||GWBOX[p],b=A.map((v,i)=>lerp(lerp(v,B[i],LK.u),D?D[i]:lerp(v,B[i],LK.u),LK.w));if(p==='tail'&&!GWTAILS[r]||p==='pad'&&(n<4||!GWJOB[r].pad)&&!(r==='herb'&&n>1))continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
   GROWN.set(k,s);growTrim(28);return s}
 /* 오래 안 쓴 것부터 n벌만 남겨요 */
 function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;for(const p in s)freeArt(s[p].c);GROWN.delete(k)}}

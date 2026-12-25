@@ -12,7 +12,7 @@ const bladeAt=(s,p)=>{const e=s.e,f=s.f,k=s.kind;if(fxDim<1&&k<4)fxDim*=FXPAL;
   if(k===3||k===5){const x=k===3?92:112,w=k===3?56:92;pool(SUNC,e.x+f*x,floorAt(e.x+f*x,e.y),w*1.5,.5*(1-p));dust(p,s.t0,{n:k===3?5:8,x:e.x+f*x,y:e.y,w,h:k===3?18:34,r:k===3?18:26,a:.5})}
   g.translate(e.x+f*8,e.y-44);g.scale(f,1);
   if(k===1){heavySweep(p,120,-1.55,.42);sparks(p,s.t0,{n:4,x:84,y:44,r:62,a0:.2,a1:1.7,c:STEELC,s:.9})}
-  else if(k===2){g.scale(1,-1);heavySweep(p,120,-1.35,.5);sparks(p,s.t0,{n:4,x:70,y:60,r:58,a0:.6,a1:2,c:STEELC,s:.9})}
+  else if(k===2){g.translate(0,-14);g.scale(1,-.8);heavySweep(p,120,-1.35,.5);sparks(p,s.t0,{n:4,x:70,y:60,r:58,a0:.6,a1:2,c:STEELC,s:.9})}
   else if(k===3){heavySweep(p,132,-2.15,.12,{fat:2,fast:2.1});fxDraw('burst',SUNC,p,86,38,118,84,.75*fadeOut(p,.12),.3,1);sparks(p*1.1,s.t0,{n:9,x:88,y:36,r:84,a0:-2.6,a1:-.4,up:14,g:50,c:SUNC})}
   else if(k===4||k===5||k===7){const R=k===5?182:k===7?178:150;
     if(k===7){g.save();g.scale(1,.62);for(const v of[0,Math.PI])heavySweep(p,R,-1.2+v,1.1+v,{gold:1.2,fat:2,a:v?.75:1});g.restore();fxDraw('burst',SUNC,p,34,0,170,150,.9*fadeOut(p,.15),.2,1);sparks(p,s.t0,{n:14,x:20,r:150,c:SUNC,s:1.2});return}
@@ -41,7 +41,7 @@ Object.assign(FXJOB,{
     fxDraw('wisp',NIGHTC,p*.85,L*.5,-26,L+90,86,.85*k);fxDraw('needle',NIGHTC,clamp(p-.08,0,1),L*.5+10,-34,(L+110)*1.06,46,.8*k,-.03);fxDraw('needle',STEELC,p,L*.5+14,-36,L+120,26,k,-.03);fxDraw('needle',SUNC,p,L*.5+20,-37,L+90,9,.95*k,-.03,1);
     sparks(p,s.t0,{n:8,x:L*.75,y:-30,r:L*.45+30,a0:-.3,a1:.35,c:STEELC})},
   /* 칼을 세운 자세: 칼날에 빛이 맺히고, 남은 때가 가는 고리로 줄어요 */
-  stance(s,p,o,a,t){const e=s.e;if(e.down)return;const k=Math.min(1,p*9,(1-p)*7),x=e.x+e.f*20,y=e.y-56;halo(STEELC,x,y,74,.42*k);fxDraw('needle',STEELC,.05,x,y,150,20,.8*k,1.571,1);fxDraw('shell',STEELC,0,e.x+e.f*8,e.y-42,104,122,.4*k);hoop(e.x,e.y-42,58,SUNC,1.6,.8*k,1-p)},
+  stance(s,p,o,a,t){const e=s.e;if(e.down)return;const k=Math.min(1,p*9,(1-p)*7),x=e.x+e.f*17,y=e.y-92;halo(STEELC,x,y,74,.42*k);fxDraw('needle',STEELC,.05,x,y,138,18,.8*k,1.571,1);fxDraw('shell',STEELC,0,e.x+e.f*8,e.y-42,104,122,.4*k);hoop(e.x,e.y-42,58,SUNC,1.6,.8*k,1-p)},
   /* 버티는 자세: 발밑의 문양과 얇은 빛 */
   brace(s,p,o,a,t){const e=s.e;if(e.down||(mineIs(e)&&!((e.brace||0)>now())))return;const k=Math.min(1,p*10,(1-p)*8),n=s.big&&mineIs(e)?e.temper||0:0,Y=floorAt(e.x,e.y);runeAt('sword',SUNC,e.x,Y+1,78,t*.4,.6*k);pool(SUNC,e.x,Y,96,.4*k);fxDraw('shell',n?SUNC:STEELC,0,e.x,e.y-42,100,118,(.32+.1*n)*k);
     for(let i=0;i<n;i++){const v=-1.571+(i-(n-1)/2)*.42;fxDraw('needle',SUNC,.05,e.x+Math.cos(v)*62,e.y-46+Math.sin(v)*62,34,8,.95*k,v,1)}},
