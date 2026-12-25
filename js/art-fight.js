@@ -6,7 +6,7 @@ function facet(q,d,x,y,w){
   m.addColorStop(0,'#e6e9bc');m.addColorStop(.35,'#91b2a3');m.addColorStop(.78,'#517879');m.addColorStop(1,'#234752');
   ink(q,d,m,'#183d47',2.2)
 }
-const stoneBody=tile(164,144,q=>{
+const stoneBody=relief(tile(164,144,q=>{
   q.translate(82,135);
   facet(q,'M-54 -18L-67 -47-66 -88-45 -117-15 -126 34 -121 59 -101 68 -60 57 -24 30 -12-20 -9Z',-54,-127,109);
   ink(q,'M-66 -88L-54 -56-30 -32 25 -26 66 -61 56 -23 30 -12-20 -10-54 -18-66 -47Z','#24444d66');
@@ -20,8 +20,8 @@ const stoneBody=tile(164,144,q=>{
     oval(q,0,0,24,10,'#216451');moss(q,0,-7,43,rngOf(s+7));
     sprig(q,5,-4,19,.62,'#56bd78','#b4ec99');q.restore()
   }
-},1.6);
-const stoneHead=tile(112,106,q=>{
+},1.6),1.6,{gray:.42});
+const stoneHead=relief(tile(112,106,q=>{
   q.translate(56,69);
   facet(q,'M-36 -4L-26 -25-5 -32 23 -27 37 -12 36 10 23 24-12 25-30 17Z',-26,-28,58);
   ink(q,'M-34 -4L-23 -14 27 -13 36 -3 30 13 16 19-16 17-30 10Z','#254247');
@@ -30,18 +30,18 @@ const stoneHead=tile(112,106,q=>{
   sprig(q,-8,-29,27,-.75,'#74bc64','#b8ef95');sprig(q,7,-27,21,.48,'#438e56','#d3f4a0');
   q.drawImage(herbArt,-42,-58,34,28);
   ink(q,'M0 -26L4 -20 0 -14-4 -20Z','#fff2b8')
-},1.75);
-const fistArt=tile(74,80,q=>{
+},1.75),1.75,{gray:.42});
+const fistArt=relief(tile(74,80,q=>{
   q.translate(37,39);
   facet(q,'M-25 -25L-8 -32 16 -30 28 -17 30 8 22 25 9 30-18 25-29 9Z',-23,-27,52);
   ink(q,'M-26 -12L-12 -22 23 -14 26 -3-9 -9Z','#dfefca88');
   ink(q,'M-28 4L-12 16 26 8M-7 14L-10 25M7 12L5 26M-23 -14L-10 -19 21 -12',null,'#375d5a',2.5);
   ink(q,'M-19 0L-3 6 18 1',null,'#a5e2be',2.6)
-},1.6);
-const jointArt=tile(60,72,q=>{
+},1.6),1.6,{gray:.42});
+const jointArt=relief(tile(60,72,q=>{
   facet(q,'M4 21L18 5 44 7 54 20 50 49 34 64 16 56 4 43Z',9,5,53);
   ink(q,'M7 21L18 8 38 10 48 18 29 15 12 33Z','#edf8cc77')
-},1.5);
+},1.5),1.5,{gray:.42});
 // 골렘의 공격 지점은 고정이므로 지형을 따른 경고 띠도 한 번만 그린다.
 const groundAlert=tile(414,188,q=>{
   q.translate(207,94);const h=x=>ground(G.x+x)-ground(G.x);
@@ -112,15 +112,15 @@ function drawGolem(t){
     g.restore()
   }
 }
-function drawDoll(q,t){const a=t-q.hit,s=a<.8?Math.sin(a*26)*Math.exp(-a*5)*.32:Math.sin(t*1.2+q.x)*.012;g.save();g.translate(q.x,ground(q.x)+3);g.rotate(s);g.lineCap='round';
-  path(g,'M0 0V-60M-34 -54L34 -62',null,'#8a623a',7);path(g,'M-34 -54l-10 -6M-34 -54l-11 3M34 -62l10 -7M34 -62l11 2',null,'#ffe2a0',3);
-  path(g,'M-17 -22Q-22 -50 -14 -66H15Q22 -48 17 -22Q0 -14 -17 -22Z','#c99a63','#e9c79a',2);path(g,'M-15 -42H18',null,'#8a623a',4);
-  rock(g,0,-78,17,16,0,'#e9c79a');path(g,'M-8 -82l5 5M-3 -82l-5 5M4 -82l5 5M9 -82l-5 5M-5 -70Q0 -67 6 -70',null,'#5b3420',2.2);path(g,'M-27 -88Q0 -98 27 -88Q14 -92 8 -108Q0 -114 -8 -108Q-13 -92 -27 -88Z','#d4596a','#ffb09a',1.6);g.restore()}
+/* 허수아비: 자루를 뒤집어쓴 수련용 인형 */
+const dollArt=art2(120,130,60,118,q=>{const L='#17100e';ink(q,'M0 4L-2 -72M-44 -62L42 -68',null,L,8);ink(q,'M0 4L-2 -72M-44 -62L42 -68',null,'#5c4632',5);for(const[x,y,s]of[[-44,-62,-1],[42,-68,1]])for(const d of[-9,-3,4,10])ink(q,`M${x} ${y}l${s*(12+d%4)} ${d}`,null,'#a08a58',1.8);
+  ink(q,'M-20 -20L-24 -44 -15 -72 14 -74 23 -46 19 -18 10 -24 4 -14 -5 -23 -12 -13Z',grad(q,-74,-14,'#8a7352','#54432f','#2a2018'),L,2.6);ink(q,'M-22 -44Q0 -38 22 -46M-20 -40Q0 -33 22 -42',null,'#3a2a1c',3);ink(q,'M-9 -66L-12 -50M6 -68L10 -52M4 -34L-3 -24',null,'#2a1c14',1.6);
+  ink(q,'M-16 -76C-22 -92 -12 -108 1 -108C15 -108 21 -92 15 -76Q0 -68 -16 -76Z',grad(q,-108,-72,'#a48c62','#6a5439'),L,2.4);ink(q,'M-11 -92L-3 -89M12 -93L5 -89',null,L,3);ink(q,'M-8 -80L8 -81M-5 -83V-78M0 -83V-78M5 -84V-78',null,L,1.5);
+  ink(q,'M-28 -98Q-12 -106 -8 -120L6 -128 9 -106Q18 -103 27 -99Q0 -92 -28 -98Z',grad(q,-128,-94,'#4d4036','#2a221f'),L,2)});
+function drawDoll(q,t){const a=t-q.hit,s=a<.8?Math.sin(a*26)*Math.exp(-a*5)*.32:Math.sin(t*1.2+q.x)*.012;g.save();g.translate(q.x,ground(q.x)+3);g.rotate(s);put2(dollArt);g.restore()}
 function drawEmber(e,t){const s=1+Math.sin(t*9)*.12;g.save();g.translate(e.x,e.y-8);g.scale(s,1/s);path(g,'M0 8Q-13 6 -10 -6Q-8 -12 -3 -14Q-4 -22 3 -28Q3 -18 9 -12Q14 2 0 8Z',COLORS[e.c]);path(g,'M0 6Q-6 4 -5 -3Q-2 -8 1 -13Q7 -2 0 6Z','#fffdf2');g.restore()}
 /* 스킬용 작은 그림. 입자 하나마다 경로나 그라데이션을 만들지 않는다. */
-const starArt=tile(56,56,q=>{
-  shine(q,'#ffe6a9',28,28,28,.88);
-  ink(q,'M28 2Q30 26 47 28Q30 30 28 54Q26 30 9 28Q26 26 28 2','#fff8de')
+const starArt=tile(56,56,q=>{shine(q,'#ffe9b8',28,28,24,.8);const w=q.createRadialGradient(28,28,0,28,28,26);w.addColorStop(0,'#fffaf0');w.addColorStop(1,'#ffe9b800');for(const[a,b]of[[26,.9],[.9,14]])oval(q,28,28,a,b,w);oval(q,28,28,3.4,3.4,'#fffaf0')
 });
 const glint=(q,x,y,r)=>q.drawImage(starArt,x-r,y-r,2*r,2*r);
 const trails={};
@@ -356,5 +356,8 @@ function drawDome(q,n){
   g.restore()
 }
 const fz=s=>Math.max(s,s*.88/sc);
-function bar(x,y,w,p,sh,c){g.fillStyle='#04222bd0';g.beginPath();g.roundRect(x-w/2-2,y-2,w+4,10,5);g.fill();g.fillStyle=c;g.beginPath();g.roundRect(x-w/2,y,Math.max(0,w*p),6,3);g.fill();if(sh>0){g.fillStyle='#7fdcff';g.fillRect(x-w/2,y+4,w*Math.min(1,sh),2.4)}}
+/* 머리 위 체력: 가늘고 각진 막대. 방패는 그 위의 푸른 선 */
+function bar(x,y,w,p,sh,c){g.fillStyle='#04060ad9';g.fillRect(x-w/2-1.5,y,w+3,6);g.fillStyle=c;g.fillRect(x-w/2,y+1.5,Math.max(0,w*p),3);if(sh>0){g.fillStyle='#9fd8ee';g.fillRect(x-w/2,y-2.5,w*Math.min(1,sh),2)}}
+/* 상태 이름표: 어두운 띠 위에 색 글자. 가운데 x, 아래 끝 Y */
+function tags(L,x,Y,z){const h=fz(z)+7,ws=L.map(q=>g.measureText(q[0]).width+16);let X=x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*4)/2;L.forEach(([s,c],i)=>{g.fillStyle='#07090ddd';g.fillRect(X,Y-h,ws[i],h);g.fillStyle=c;g.fillRect(X,Y-2,ws[i],2);g.fillText(s,X+ws[i]/2,Y-h/2+fz(z)*.33);X+=ws[i]+4})}
 

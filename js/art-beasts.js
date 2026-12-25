@@ -20,10 +20,14 @@ function paintStagHead(q){const hide=grad(q,-268,-120,'#6d4f7a','#46345f','#2a1f
   oval(q,134,-246,10,8.5,'#160b16',.3);oval(q,177,-231,4,2.6,'#160b16',.5);ink(q,'M144 -256L150 -246 146 -238 152 -230M122 -262L120 -252',null,'#5a3a50',1.6);
   horn(near,14,STAG_LINE);horn(near,8.5,'#c96a48');horn(near,2.4,'#ffc79a');for(const[x,y]of[[38,-338],[46,-278],[22,-304],[74,-348],[106,-322],[164,-330],[188,-320]])shine(q,'#ff8a3c',x,y,13,.95)}
 /* 앞다리는 무릎이 앞으로, 뒷다리는 뒤꿈치가 뒤로 꺾여요 */
-function stagLeg(q,x,k,far,raise=0){const front=x>0,up=Math.max(0,k)+raise,hx=x+k*32+raise*20,hy=-up*(front?26:16),kx=front?x+4+k*18+raise*22:x-17+k*20,ky=(front?-52:-46)-up*15,c=far?'#1a1328':'#3d2e54',w=front?14:19,sx=front?x:x+9+k*8;
+function stagLeg(q,x,k,far,raise=0){const front=x>0,up=Math.max(0,k)+raise,hx=x+k*32+raise*20,hy=-up*(front?26:16),kx=front?x+4+k*18+raise*22:x-17+k*20,ky=(front?-52:-46)-up*15,c=far?'#120f1b':'#2b233a',w=front?14:19,sx=front?x:x+9+k*8;
   ink(q,`M${x-w} -122Q${sx-w} -84 ${kx-6} ${ky}L${hx-5} ${hy-10}H${hx+5}L${kx+6} ${ky+2}Q${sx+w} -78 ${x+w} -118Z`,c,STAG_LINE,2.4);
-  ink(q,`M${hx-6} ${hy-13}H${hx+6}L${hx+11} ${hy+1}H${hx-8}Z`,far?'#8a3f2c':'#ff8a4a',STAG_LINE,1.6);if(!far){ink(q,`M${x+w*.5} -112Q${sx+w*.5} -80 ${kx+3} ${ky}L${hx+2} ${hy-14}`,null,'#a182b2',1.8)}}
-const flames=(L,n,h0,b,cs=['#d2452e','#ff9a4a','#ffe0a0'])=>L.forEach(([x,y],i)=>{const t=calm?i:n*5+i*1.3,h=h0+(i%3)*8+Math.sin(t)*6,B=b+Math.sin(t*.8)*5;for(let j=0;j<3;j++){const f=[1,.62,.3][j];ink(g,`M${x-10*f} ${y+7}Q${x-11*f+B*.3} ${y-h*f*.5} ${x+B*f} ${y-h*f}Q${x+12*f+B*.2} ${y-h*f*.4} ${x+10*f} ${y+7}Z`,cs[j])}});
+  ink(q,`M${hx-6} ${hy-13}H${hx+6}L${hx+11} ${hy+1}H${hx-8}Z`,far?'#593129':'#ff8a4a',STAG_LINE,1.6);if(!far){ink(q,`M${x+w*.5} -112Q${sx+w*.5} -80 ${kx+3} ${ky}L${hx+2} ${hy-14}`,null,'#716081',1.8)}}
+/* 불꽃: 끝이 허공으로 사라지는 빛의 혀. 겹칠수록 밝아져요 */
+const flames=(L,n,h0,b,cs=['#d2452e','#ff9a4a','#ffe0a0'])=>{const a0=g.globalAlpha;g.save();g.globalCompositeOperation='lighter';L.forEach(([x,y],i)=>{const t=calm?i:n*4.2+i*1.3,h=h0+(i%3)*8+Math.sin(t)*6,B=b+Math.sin(t*.8)*5;
+  for(let j=0;j<3;j++){const f=[1.15,.8,.42][j],H=h*f,o=j<2?Math.sin(t*1.3+j*2.4)*4:0,d=g.createLinearGradient(0,y+7,0,y-H);d.addColorStop(0,cs[j]+'00');d.addColorStop(.22,cs[j]+(j?'d8':'b0'));d.addColorStop(.6,cs[j]+'70');d.addColorStop(1,cs[j]+'00');
+    g.globalAlpha=a0*.85;ink(g,`M${x-8*f} ${y+7}C${x-13*f} ${y-H*.3} ${x+B*.2+o-4*f} ${y-H*.55} ${x+B*f+o} ${y-H}C${x+B*.5+o+5*f} ${y-H*.6} ${x+12*f} ${y-H*.3} ${x+8*f} ${y+7}Z`,d)}
+  if(!calm&&!touch){const u=(n*.8+i*.37)%1;g.globalAlpha=a0*(1-u);oval(g,x+b*u+Math.sin(i*4+u*5)*8,y-h*(.6+u),1.3,1.3,cs[2])}});g.restore();g.globalAlpha=a0};
 const stagBody=art2(260,140,130,205,paintStag),stagRibs=art2(120,80,40,170,paintRibs),stagHead=art2(200,270,10,370,paintStagHead);
 function drawStag(q,n,a,wind,go,p,hurtP,tint,hot){
   const k=a?.k,t=calm?0:n,run=Math.min(1,Math.abs(q.vx)/60),v=q.x*(k==='charge'?.017:.03),w=go?Math.max(0,1-(p-ACT[k].w)*3):wind;
@@ -73,8 +77,8 @@ function drawRoot(q,n,a,wind,go,p,hurtP,tint,hot){
   eyes(q,4,-119,20,6.5,tint,hot);
   for(const s of[-1,1]){let up=Math.sin(t*1.4+s)*5,out=0;if(k==='slam')up=(go?-Math.max(0,1-u*2)*.35:wind)*96;if(k==='roots'){up=go?-18*Math.max(0,1-u*.6):-20*wind;out=-14*wind}if(k==='acorn'||k==='call')up=54*(go?Math.max(0,1-u*3):wind);if(s0){up=-38*s0;out=22*s0}
     const X=s*(96+out+up*.12),Y=-70-up*1.25,mx=s*(108+up*.05),my=-126-up*.42;
-    for(const[c,w0,w1]of[['#122c30',32,24],['#5f7560',27,19]]){g.strokeStyle=c;g.lineCap='round';g.lineWidth=w0;g.beginPath();g.moveTo(s*56,-142);g.quadraticCurveTo(s*88,-142-up*.2,mx,my);g.stroke();g.lineWidth=w1;g.beginPath();g.moveTo(mx,my);g.quadraticCurveTo(s*114,(my+Y)/2,X,Y);g.stroke()}
-    g.strokeStyle='#c3c49a';g.lineWidth=3;g.beginPath();g.moveTo(s*58,-151);g.quadraticCurveTo(s*92,-152-up*.2,mx+s*6,my-3);g.stroke();
+    for(const[c,w0,w1]of[['#111f23',32,24],['#49554e',27,19]]){g.strokeStyle=c;g.lineCap='round';g.lineWidth=w0;g.beginPath();g.moveTo(s*56,-142);g.quadraticCurveTo(s*88,-142-up*.2,mx,my);g.stroke();g.lineWidth=w1;g.beginPath();g.moveTo(mx,my);g.quadraticCurveTo(s*114,(my+Y)/2,X,Y);g.stroke()}
+    g.strokeStyle='#909080';g.lineWidth=3;g.beginPath();g.moveTo(s*58,-151);g.quadraticCurveTo(s*92,-152-up*.2,mx+s*6,my-3);g.stroke();
     g.save();g.translate(X,Y+4);g.scale(s,1);g.rotate(up>30?-(up-30)*.022:k==='roots'?.25:0);put2(handArt);g.restore()}
   g.restore();dizzy(0,-196,60,n,s0)}
 /* 재늑대: 다리를 따로 움직여요 */
@@ -82,7 +86,7 @@ function paintWolf(q){const fur=grad(q,-70,-14,'#a8898c','#6a4d57','#3d2a38');
   ink(q,'M-34 -36Q-50 -40 -58 -56Q-62 -70 -52 -80Q-54 -62 -40 -58Q-30 -52 -26 -44Z',grad(q,-80,-34,'#ffd08a','#ff8a4a','#6a3a40'),'#251a26',1.8);
   ink(q,'M-42 -30Q-44 -50 -22 -50Q-4 -48 10 -54Q30 -60 38 -46Q42 -30 26 -20Q8 -18 -6 -26Q-22 -18 -34 -18Q-42 -22 -42 -30Z',fur,'#251a26',2.2);for(let i=0;i<7;i++)ink(q,`M${-30+i*9} ${-48-i*1.2}l${-4+i%2*2} ${-13-i%3*3} 11 9Z`,i%2?'#ffb060':'#ff7a42');
   ink(q,'M20 -48L22 -74 34 -60 42 -76 48 -56Q60 -52 72 -42Q72 -34 60 -33L48 -30Q30 -26 20 -48Z',fur,'#251a26',2.2);ink(q,'M70 -42L64 -44',null,'#251a26',4);ink(q,'M48 -32L52 -27 55 -33 59 -28 62 -34',null,'#fff0dc',2);ink(q,'M38 -55L52 -51',null,'#251a26',2.4);ink(q,'M20 -44Q14 -32 22 -24',null,'#d6b4ae88',2)}
-const wolfLeg=(q,x,k,far)=>{const kx=x+k*9+(x>0?2:-5),fx=x+k*17+(x>0?1:2),ky=-13-Math.max(0,k)*3,fy=-Math.max(0,k)*6;ink(q,`M${x-9} -32Q${x-9} -20 ${kx-4} ${ky}L${fx-4} ${fy}H${fx+8}L${fx+5} ${fy-4}L${kx+4} ${ky}Q${x+10} -20 ${x+9} -32Z`,far?'#38283a':'#6a4d57','#251a26',1.8)};
+const wolfLeg=(q,x,k,far)=>{const kx=x+k*9+(x>0?2:-5),fx=x+k*17+(x>0?1:2),ky=-13-Math.max(0,k)*3,fy=-Math.max(0,k)*6;ink(q,`M${x-9} -32Q${x-9} -20 ${kx-4} ${ky}L${fx-4} ${fy}H${fx+8}L${fx+5} ${fy-4}L${kx+4} ${ky}Q${x+10} -20 ${x+9} -32Z`,far?'#261d29':'#473841','#19131b',1.8)};
 const wolfBody=art2(150,96,72,86,paintWolf);
 const stride=(q,L,f,kick)=>{const run=Math.min(1,Math.abs(q.vx)/40);return far=>{for(const[x,o,b]of L)if(!!b===far)f(g,x,run*Math.sin(q.x*kick+o),b)}};
 function drawBeast(q,n){
