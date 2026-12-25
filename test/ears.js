@@ -18,6 +18,12 @@ process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const w=ms=>p.waitF
   await p.evaluate(()=>{me.x=700;for(const q of mobs)q.dead=q.dead||now()-9});await see('두 번째 공격은 그 공격의 예고로',['w_bloom'],()=>{const q=addMob(390,'shroom',me.x+200,0);q.next=now()+9;mobDo(q,'lob',me.x,me.y,1)},200,['w_shroom']);
   for(let k=0;k<6;k++)await see('연계 '+k,['link'+k],`(()=>{const q=addMob(${400+k},'shroom',me.x+80,0);q.next=now()+9;q.max=1e5;burstLink(${k},[q],me)})()`,200);
   await see('합동 궁극기',['duet'],()=>duet(me.x,me,true));
+  for(const[k,b]of[['moss','soft'],['thorn','rock'],['wolf','fur'],['guardian','dark'],['nest','wood']])await see('맞는 소리: '+b,['hit_'+b],`(()=>{for(const z of mobs)z.dead=z.dead||now()-9;const q=addMob(500+${k.length}*7,'${k}',me.x+80,0);q.next=now()+9;q.stun=now()+3;q.max=1e5;wound({d:q,x:q.x,y:q.y,w:q.w,h:q.h},5,me)})()`,150);
+  await see('정예가 쓰러짐',['trophy'],()=>{const q=addMob(560,'moss',me.x+100,1);q.next=now()+9;q.max=100;setTimeout(()=>q.mine=1e6,50)},500);
+  await see('아군이 쓰러짐',['fallen'],()=>{const e=fighters().find(q=>q!==me);e.inv=0;e.down=12});await see('아군이 일어남',['risen'],()=>{const e=fighters().find(q=>q!==me);e.down=0;e.hp=50},500);
+  await see('보호막이 막음',['soak'],()=>{me.sh=40;me.shT=now()+5;setTimeout(()=>me.sh=20,120)},350,['hurt']);
+  await see('버튼',['tap'],()=>{$('more').click();$('shut').click()});await see('쿨타임에 누름',['nope'],()=>{me.cd[1]=now()+1;use(1)},200);await see('기술이 다시 준비됨',['again1'],()=>{me.cd[1]=now()+.2},600);
   await room('boss',4);await w(3200);
   await see('보스의 틈',['crack'],()=>{const b=alive()[0];me.x=b.x-200;stun(b,.4)});await see('보스가 주저앉음',['crumble'],()=>crumble(alive()[0],1),300);await see('보스가 일어남',['roar'],()=>{},1100);
+  await see('보스가 쓰러짐',['bossfall'],()=>{alive().find(q=>MOBS[q.k].boss).mine=1e7},500);
   console.log(bad?bad+'개 실패':'모두 통과')});

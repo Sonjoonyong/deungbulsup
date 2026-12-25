@@ -17,7 +17,7 @@ for(const[id,k]of[['pJ','j'],['a0','a']])press(id,()=>{if(k==='j')hop();K[k]=1},
   const move=e=>{if(e.pointerId!==id)return;const p=at(e),dx=p.x-o.x,dy=p.y-o.y,m=Math.hypot(dx,dy),k=m>44?44/m:1;kn.transform=`translate(${dx*k}px,${dy*k}px)`;const steep=dy>20&&dy>Math.abs(dx)*2;K.l=dx<-12&&!steep?1:0;K.r=dx>12&&!steep?1:0;K.s=dy>20&&dy>Math.abs(dx)*.6?1:0};
   joy.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{joy.setPointerCapture(id)}catch{}const p=at(e);o={x:Math.max(66,p.x),y:Math.min(high()-66,p.y)};rg.left=o.x+'px';rg.top=o.y+'px';rg.opacity=1;move(e)});
   joy.addEventListener('pointermove',move);for(const w of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(w,e=>{if(e.pointerId===id)rest()});joy.addEventListener('contextmenu',e=>e.preventDefault())}
-const use=i=>{if(!me.down&&!cast(me,i))toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`)};
+const use=i=>{if(!me.down&&!cast(me,i)){sfx('nope');toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`)}};
 press('a1',()=>use(1));press('a2',()=>use(2));press('a4',()=>use(4));
 function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.acted=1;chime(i);$('says').hidden=true}
 SAYS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=touch?s:`${i+1} ${s}`;b.onclick=()=>{speak(i);b.blur()};$('says').append(b)});
