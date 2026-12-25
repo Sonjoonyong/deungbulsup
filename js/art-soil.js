@@ -16,7 +16,7 @@ const BURIED={
   skull(q,c){ink(q,'M-20 6Q-50 -14 -44 -48M-38 -22Q-60 -26 -66 -44M20 6Q50 -14 44 -48M38 -22Q60 -26 66 -44',null,c.hole,11);ink(q,'M-20 6Q-50 -14 -44 -48M-38 -22Q-60 -26 -66 -44M20 6Q50 -14 44 -48M38 -22Q60 -26 66 -44',null,c.bone,5.5);ink(q,'M-24 -6Q0 -22 24 -6L20 14 10 40Q0 48 -10 40L-20 14Z',c.bone,c.hole,3);for(const s of[-1,1]){oval(q,s*12,8,6,7.5,c.hole,s*.4);oval(q,s*12,9,2.4,2.8,c.glow);ink(q,`M${s*4} 34l${s*2} 6`,null,c.hole,2.6)}ink(q,'M0 -8L-3 6 2 18',null,c.hole+'aa',2)},
   roots(q,c){for(const[x,k]of[[-40,1],[-6,-1],[32,1]])for(const[col,w]of[[c.hole,9],[c.dim,5.500]]){ink(q,`M${x} -92C${x+22*k} -50 ${x-26*k} -20 ${x+12*k} 40M${x+4*k} -34Q${x+36*k} -14 ${x+34*k} 18M${x-6*k} -4Q${x-34*k} 8 ${x-30*k} 34`,null,col,w)}for(const[x,k]of[[-40,1],[-6,-1],[32,1]])for(const[X,Y]of[[x+12*k,42],[x+34*k,20],[x-30*k,36]]){shine(q,c.glow,X,Y,17,.6);oval(q,X,Y,3,3,'#f2fff4')}},
 };
-const BURY={1:['lantern','den','shell','roots','jars','ribs'],2:['crystal','cave','shell','cocoon','crystal','den'],3:['magma','skull','ribs','lantern','magma','jars']};
+const BURY={0:['den','lantern','roots','jars','den','shell'],1:['lantern','den','shell','roots','jars','ribs'],2:['crystal','cave','shell','cocoon','crystal','den'],3:['magma','skull','ribs','lantern','magma','jars']};
 function buried(g,x0,z,seed){
   const c=DEEP[z]||DEEP[1],L=BURY[z]||BURY[1],r=rngOf(seed*7+3),i=Math.round(x0/CH);
   // 지층: 옆 땅과 이어지게 자리만으로 정해요
