@@ -50,6 +50,7 @@ function draw(t,dt){
   if(camp())for(const q of dolls)if(vis(q.x,80))drawDoll(q,n);
   drawTerrain(n,vis,lights);drawLands(n,vis,lights);
   drawSurprise(n,vis,lights);drawTurn(n,vis,lights);
+  drawSecret(n,vis,lights);
   drawMobs(n,vis,lights);
   if(camp()&&vis(G.x,220)){drawGolem(n);if(!G.dead)lights.push([G.x,ground(G.x)-140,G.act?230:130,G.act?'#ff9477':'#7fdcff',G.act?.9:.5])}
   drawFx(n,0);
@@ -104,6 +105,7 @@ function draw(t,dt){
   labelMobs(n,vis,F);labelSurprise(vis,F);
   if(camp()&&vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04060acc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
       const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);tags(L,G.x,y-14-fz(15),14)}}
+  drawSecretTop(n,L,T,F);
   drawFrontWall(n,L,T);drawBlow(n,L,T);drawGuides(n,L,F);
   drawFx(n,2);
   for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Batang",serif`;g.lineWidth=3.5;g.strokeStyle='#04060ad0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}

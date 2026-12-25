@@ -61,6 +61,7 @@ const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'걸음도 공격도 빨라요'}
 const traitNo=q=>1+(q.id+R.seed)%(R.t>0||R.d>4?8:4); // 처음에는 쉬운 넷만 나와요
 const traitOf=q=>q.el?TRAITS[traitNo(q)]:null,trait2=q=>q.chief?1+(traitNo(q)+2)%8:0,isT=(q,n)=>q.el&&(traitNo(q)===n||trait2(q)===n);
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
+  if(R.k==='nook'){fillNook();return}
   mobs.length=0;R.fire=0;R.flies=R.k==='glow'?fliesFor():[];if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'||R.k==='twin'){if(R.k==='twin')R.lit=twinX().map(()=>0);if(R.k==='guard')R.lamp=R.lampMax=100+30*more();return}
   if(R.k==='walk'){R.wx=WALK.x0;R.wxT=undefined;R.go=false;R.lamp=R.lampMax=110+32*more();return}if(R.k==='nest'){fillNests();return}
   if(R.k==='chief'){const L=POOL[zoneOf(R.d)];addMob(1,L[(R.seed+R.d)%Math.min(4,L.length)][0],W*.66,3);return}
@@ -74,6 +75,7 @@ const freeId=()=>mobs.reduce((a,q)=>Math.max(a,q.id),0)+1;
 function spawn(k,x,el){const q=addMob(freeId(),k,clamp(x,120,W-120),el);q.next=now()+.9;arrive(q);return q}
 const arrive=q=>{for(let i=0;i<2;i++)burst(q.x,q.y-20,'#ff9477',8);ring(q.x,q.y-q.h*.4,60,'#ff9477',.45,4)};
 function goal(dt,t){
+  if(R.k==='nook'){nookGoal(dt,t);return}
   if(R.turn){turnGoal(dt,t);return}
   const L=POOL[zoneOf(R.d)],n=alive().length,big=more(),age=t-R.at,side=i=>i%2?W-140-Math.random()*170:140+Math.random()*170;
   if(R.k==='wave'){if(!n&&age>1.2){if(!R.quiet)R.quiet=t;if(t-R.quiet>(R.wave?1.3:.3)){R.quiet=0;if(R.wave>=3)return actDone(t);R.wave++;const c=Math.round(4+R.wave+rank()*.25+big*1.1);for(let i=0;i<c;i++)spawn(dice(Math.random,L),side(i))}}return}
@@ -124,6 +126,7 @@ const COMBO={oldroot:['slam','roots'],queen:['swoop','pillar'],stag:['charge','s
 const MORE={moss:['puff',0,110],thorn:['lob',150,430],shroom:['lob',150,460],bat:['orb',90,360],guardian:['dash',120,330],wolf:['hop',60,220],wisp:['puff',0,110]};
 const taught=q=>MORE[q.k]&&(q.el&&rank()>4||rank()>9||R.t>2);
 function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇을 할지
+  if(q.k==='coin'){flee(q,t,dt);return}
   if(q.k==='goldy'){flee(q,t,dt);return}if(q.k==='nest'){nestThink(q,t);return}if(PROP2[q.k]){propThink(q,t);return}if(MOBS[q.k].still){stillThink(q,t);return}
   const m=MOBS[q.k];let F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(F.length>1||!m.boss)F=F.filter(e=>!((e.hide||0)>t));if(!F.length){q.vx=0;return}
   let z=q.taunt&&q.taunt[1]>t&&F.find(e=>e.u===q.taunt[0]);if(!z)z=F.reduce((a,b)=>Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a);

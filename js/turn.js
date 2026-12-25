@@ -103,6 +103,7 @@ function knotTick(q,t){
 
 /* ----- 막에서 어디로 갈지: 연습 친구와 자동 시험이 함께 써요 ----- */
 function turnWish(e){
+  if(R.k==='nook')return nookWish(e);
   if(!R.turn||R.clear||e.down)return null;const k=R.tk;
   if(k==='chase'){const d=(e.x-R.tx)*R.tf;return R.tp<1&&d<430?{go:R.tx+R.tf*560,now:d<300}:null}
   if(k==='ring')return Math.abs(e.x-R.tx)>RING_R*.6?{go:R.tx,now:0}:null;
