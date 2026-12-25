@@ -118,6 +118,17 @@ const SFX={
   dim:{len:1.6,lv:-17,pri:3,gap:1,max:1,wet:.5,key:1,duck:.4,dl:.9,f(c){for(const[t,n]of[[0,69],[.28,67],[.56,62]])c.tone(t,midi(n),.9,.4,'triangle',.02,midi(n)*.97);c.puff(.2,2200,.9,1.1,.3,'bandpass',260,.1)}},
   hatch:{len:.5,lv:-22,pri:1,gap:.3,max:2,wet:.1,f(c){for(let i=0;i<4;i++)c.tone(i*.055,150+i*60,.11,.6,'sine',.012,310+i*70);c.puff(0,700,1.8,.35,.5,'bandpass',1500,.12)}},
   nestfall:{len:1.1,lv:-16,pri:2,gap:.3,max:2,wet:.2,duck:.25,f(c){thud(c,0,.8,120,44,.5);for(let i=0;i<8;i++)c.puff(.02+i*.065+c.r()*.02,900+c.r()*1500,2.4,.06,.7-.06*i,'bandpass',400)}},
+  /* 마지막 보스(last.js): 돌아서기, 불 삼키기(2.3초 뒤 터짐), 떨어질 깃털(0.8초), 발밑 불씨(0.8초), 단계가 바뀜. 12번째 방에서만 만들어요(late) */
+  turnhoof:{len:.42,sr:24000,lv:-19,pri:2,gap:.25,max:2,late:1,f(c){for(const[t,v]of[[0,.7],[.1,1]]){c.tone(t,210,.12,.6*v,'triangle',.002,80);c.puff(t,1400,1.3,.07,.6*v,'bandpass',500)}c.tone(.2,440,.2,.45,'triangle',.01,880,{glide:.9});c.tone(.2,880,.18,.2,'sine',.01,1760,{glide:.9})}},
+  inhale:{len:2.3,sr:24000,lv:-19,pri:2,gap:1,max:2,wet:.2,late:1,f(c){c.puff(0,320,1.2,2.28,1,'bandpass',3600,2.2);c.tone(0,92,2.28,.5,'sawtooth',2,196,{glide:.98,trem:.5,tr:11});for(let i=0,t=.2;t<2.2;i++){c.puff(t,1800+c.r()*2200,2.6,.03,.5);t+=Math.max(.04,.22*.9**i)}}},
+  feather:{len:.82,sr:24000,lv:-23,pri:2,gap:.2,max:2,late:1,f(c){c.tone(0,1480,.8,.4,'sine',.5,740,{glide:.98,hold:.3});c.puff(0,3600,1.8,.8,.5,'bandpass',1200,.6)}},
+  brand:{len:.82,sr:24000,lv:-21,pri:2,gap:.2,max:2,late:1,f(c){for(let i=0;i<4;i++)c.tone(i*.2,midi(76+i*2),.13,.45,'triangle',.003);c.puff(0,1200,1.6,.8,.5,'bandpass',4600,.7)}},
+  surge:{len:1.9,sr:24000,lv:-15,pri:3,gap:1,max:1,wet:.4,late:1,duck:.45,dl:1,f(c){thud(c,0,1,120,36,.55);brass(c,.05,110,1.7,.3,.25,131);brass(c,.05,165,1.6,.2,.3,175);c.puff(0,500,1,1.7,.5,'bandpass',3400,.5);c.puff(.02,4200,.9,.2,.35,'bandpass',1200)}},
+  /* 다시 켜기와 이어하기: 불씨를 두 번 치고 불이 붙어요 */
+  relit:{len:1.9,sr:24000,lv:-17,pri:3,gap:1,max:1,wet:.4,key:1,late:1,duck:.3,dl:.9,f(c){for(const t of[0,.2]){c.puff(t,3800,1.6,.05,.7);c.tone(t,1900,.04,.3,'triangle',.001,1300)}c.puff(.38,500,.9,.8,.7,'bandpass',2600,.06);[62,69,74,77,81].forEach((n,i)=>c.tone(.5+i*.09,midi(n),1.25-i*.05,.32,'triangle',.008));c.tone(.5,midi(50),1,.3,'sine',.02)}},
+  /* 구르기, 그리고 공격이 닿는 순간에 구른 것 */
+  tumble:{len:.3,sr:24000,lv:-23,pri:1,gap:.12,max:3,n:2,f(c,w,i){c.puff(0,900+i*120,1.1,.26,.8,'bandpass',2600+i*200,.07);c.tone(.12,130+i*14,.12,.5,'sine',.004,72);c.puff(.13,600,1.2,.08,.4)}},
+  perfect:{len:.8,sr:32000,lv:-17,pri:3,gap:.2,max:1,wet:.35,key:1,duck:.3,dl:.3,f(c){c.puff(0,5600,1.4,.16,.5,'bandpass',1800,.004);c.tone(0,midi(86),.6,.4,'sine',.002);c.tone(.05,midi(93),.7,.36,'sine',.002);c.tone(0,midi(74),.3,.3,'triangle',.003)}},
   /* 오늘의 숲: 문 곁의 햇살(작게), 떠나는 셈과 떠나는 순간, 오늘 가장 좋은 기록. 야영지 근처에서만 만들어요(late) */
   daynear:{len:1.5,sr:24000,lv:-31,pri:0,gap:1,max:1,n:3,wet:.6,key:1,late:1,f(c,w,i){const L=[[74,81,88],[79,86,81],[81,88,86]][i];L.forEach((n,j)=>{c.tone(j*.17,midi(n),1.1,.32-.05*j,'sine',.05);c.tone(j*.17,midi(n)*1.004,.9,.16,'sine',.09)})}},
   daytick:{len:.5,sr:24000,lv:-23,pri:1,gap:.2,max:1,wet:.35,key:1,late:1,f(c){c.tone(0,midi(81),.45,.45,'sine',.003);c.tone(0,midi(88),.4,.25,'sine',.004);c.tone(0,midi(69),.25,.25,'triangle',.004)}},
@@ -278,7 +289,7 @@ const TONES={
   horn:[3,(c,f)=>{for(const[h,v]of[[1,1],[2,.62],[3,.38],[4,.2],[5,.12],[6,.06]])c.tone(0,f*h,2.9-h*.25,v*.4,'sine',.03+h*.012,0,{hold:.3,vib:.003,rate:5})}],
   pluck:[.9,(c,f)=>{for(let h=1;h<9;h++)c.tone(0,f*h,.85/(1+h*.35),.8/h*(h%2?1:.6),'sine',.002);c.puff(0,1800,1,.015,.3)}],
   bass:[1.1,(c,f)=>{c.tone(0,f,1.05,.8,'triangle',.005);c.tone(0,f*2,.8,.4,'sine',.005);c.tone(0,f*3,.45,.24,'sine',.004);c.tone(0,f*4,.3,.12,'sine',.004)}]};
-const SOFT={kalimba:24000,glass:24000,reed:24000,horn:24000,pluck:24000,bass:16000}; // 높은 소리가 없는 악기는 작게 담아요
+const SOFT={kalimba:16000,glass:16000,reed:16000,horn:16000,pluck:24000,bass:16000}; // 높은 소리가 없는 악기는 작게 담아요
 const DRUMS={kick:[.42,c=>{c.tone(0,150,.4,1,'sine',.002,44,{glide:.22});c.puff(0,1800,.7,.018,.4);c.tone(0,230,.08,.3,'triangle',.002,90)}],
   snare:[.24,c=>{c.puff(0,1900,.8,.2,.8);c.puff(0,5200,.8,.09,.35,'highpass');c.tone(0,215,.09,.5,'triangle',.002,160)}],
   hat:[.07,c=>c.puff(0,7600,.9,.065,1,'highpass')],tom:[.42,c=>{c.tone(0,175,.4,1,'sine',.003,82,{glide:.3});c.puff(0,700,.9,.06,.4)}],
@@ -296,7 +307,7 @@ function shape(key,sr){
   if(key.includes('/')){const[id,i,w]=key.split('/');return bake(SFX[id],+w,+i)(sr)}
   const[k,n]=partOf(key),T=TONES[k]||DRUMS[k];if(LOOPS[k])return makeLoop(k,midi(+n),sr);
   const c=new Clay(sr,T[0],n?+n:5);T[1](c,n&&midi(+n));return c.level(-14)}
-/* 담는 촘촘함. 0이면 스피커에 맞춰요 */
-function rateOf(key){if(key.startsWith('air/'))return AIR[key.slice(4)]?16000:24000;if(key.includes('/'))return SFX[key.split('/')[0]].sr||0;const k=partOf(key)[0];return LOOPS[k]?24000:SOFT[k]||0}
+/* 담는 촘촘함. 0이면 스피커에 맞춰요. 효과음은 16kHz까지면 충분해서 32000으로 담아요(메모리 3분의 1을 아껴요) */
+function rateOf(key){if(key.startsWith('air/'))return AIR[key.slice(4)]?16000:24000;if(key.includes('/')){const S=SFX[key.split('/')[0]];return S.sr||(S.cue?24000:32000)}const k=partOf(key)[0];return LOOPS[k]?16000:SOFT[k]||0}
 return{Clay,midi,SFX,SKILLS,FORM_SOUND,FIVE,lenOf,bake,AIR,BITS,bedOf,TONES,DRUMS,LOOPS,makeLoop,shape,rateOf}}
 const{Clay,midi,SFX,SKILLS,FORM_SOUND,FIVE,lenOf,bake,AIR,BITS,bedOf,TONES,DRUMS,LOOPS,makeLoop,shape,rateOf}=claySet(TAU,rngOf);
