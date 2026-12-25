@@ -15,7 +15,7 @@ const charge=(e,n)=>{if(e&&(e===me||e===bot))e.ult=Math.min(100,(e.ult||0)+n*(1+
 const inDome=e=>fields.some(q=>q.dome&&now()<q.till&&Math.hypot(e.x-q.x,e.y-q.y)<q.dome);
 function heal(e,n,quiet){if(e.down)return;const v=Math.min(n,maxHp(e)-e.hp);if(n>v&&bl(e,'xRoot')&&!camp()){const s=e.shT>now()?e.sh:0;if(s<50){e.sh=Math.min(50,s+n-Math.max(0,v));e.shT=now()+12}}if(e===me&&v>0)tally.heal+=v;if(v<=0)return;e.hp+=v;if(!quiet&&v>=1){pop(e.x,e.y-158,'+'+Math.round(v),'#b9f29a');burst(e.x,e.y-40,'#b9f29a',5);if(e===me)chime(3,.6)}}
 function hurt(e,n,q){ // q=때린 적
-  if(e.down||(e.inv||0)>now())return;
+  if(e.down)return;if((e.inv||0)>now()){justDodge(e,n,q);return}
   if(inDome(e)){pop(e.x,e.y-158,'무적','#ffe2a0');return}
   charge(e,n*ULT.hurt);
   if(e.r==='guard'&&e.g&&Math.abs(e.vx)<20)n*=.6;
@@ -89,8 +89,8 @@ function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·
   if(id===2&&e.r==='herb')arg=fighters().filter(q=>!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<460).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0]?.u||e.u;
   if(e===me||e===bot){if(id===1&&e.r==='guard')arg=bl(e,'gWall');if(id===1&&e.r==='herb')arg=bl(e,'bBloom');if(id===2&&e.r==='bard')arg=bl(e,'cBeat');if(id===2&&e.r==='herb'&&bl(e,'bCare'))arg+='*'+bl(e,'bCare')}
   if(F)arg=`${F.aim?.(e)||0}*${bl(e,F.link)}`;
-  if(F?.k==='두 번'){if(e.twice>t)e.twice=0;else{const back=e.cd[1];e.twice=t+1.6;e.cd[1]=t+.24;soon(1.6,()=>{if(e.twice){e.twice=0;e.cd[1]=back}})}}
-  if((id===1||id===2)&&reso(e,'바람')&&Math.random()<.2){e.cd[id]=now()+.3;pop(e.x,e.y-176,'한 번 더!','#7fdcff',1)}
+  if(F?.k==='두 번'&&!e.echo){if(e.twice>t)e.twice=0;else{const back=e.cd[1];e.twice=t+1.6;e.cd[1]=t+.24;soon(1.6,()=>{if(e.twice){e.twice=0;e.cd[1]=back}})}}
+  if((id===1||id===2)&&reso(e,'바람')&&Math.random()<.2){e.cd[id]=now()+.3;if(id===1)e.twice=0;pop(e.x,e.y-176,'한 번 더!','#7fdcff',1)}
   if(id===4&&reso(e,'직업'))e.ult=25;
   const x=Math.round(e.x),y=Math.round(e.y);
   if(id===4&&e.r==='hunter'){const q=foes().filter(q=>(q.x-e.x)*e.f>-40&&Math.abs(q.x-e.x)<640).sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];arg=Math.round(q?q.x:clamp(e.x+e.f*300,90,W-90))}

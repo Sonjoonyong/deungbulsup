@@ -132,7 +132,9 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
   #card #info{gap:3px 10px;font-size:13.5px;line-height:1.38}
 }
 @media(max-height:500px) and (min-width:500px) and (max-width:700px){#prep{grid-template:"top top" auto "pick detail" 1fr/minmax(0,1fr) minmax(0,1fr)}}
-@media(max-height:335px) and (min-width:500px){#top label{position:absolute;opacity:0;pointer-events:none}#top{margin-bottom:3px}#roles canvas{height:34px}#roles button{line-height:1.1;padding-bottom:3px}#card #cols button{height:38px}}
+@media(max-height:335px) and (min-width:500px){#top label{position:absolute;opacity:0;pointer-events:none}#top{margin-bottom:3px}#roles canvas{height:30px!important}#roles button{line-height:1.1;padding-bottom:3px}#cols{margin-top:4px}#card #cols{flex-wrap:nowrap;gap:3px}#card #cols button{height:34px;border-width:3px}}
+/* 낮은 화면에서는 빛 색깔까지 한눈에 보이게 역할 줄을 숨겨요. 역할은 옆의 설명에 나와요 */
+@media(max-height:375px) and (min-width:500px){#roles h2{position:absolute;opacity:0}#roles canvas{height:42px}#cols{margin-top:4px}}
 @media(max-height:500px){#skip,#replay,#hear{font-size:13px}#testBuild{font-size:10.5px}#forestName span{font-size:11px;white-space:nowrap}#forestName span:before,#forestName span:after{width:2.4em}}
 
 /* 좁은 화면: 궁극기 버튼이 내 캐릭터를 가리지 않게 오른쪽으로 모아요 */
@@ -155,3 +157,8 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .flat #endD{margin:0 0 8px;padding:8px 12px}.flat #endD:not([hidden]){grid-area:3/1}.flat #endD:not([hidden])~#endL{grid-area:4/1}.flat #endD:not([hidden])~h3{grid-area:5/1}.flat #endD:not([hidden])~#endB{grid-area:6/1}
 .flat #endD:not([hidden])~#crew,.flat #endD:not([hidden])~#crew[hidden]+#endF{grid-area:3/2/span 4}.flat #endD:not([hidden])~#crew:not([hidden])+#endF{grid-area:7/1/auto/-1}
 .slim #endD:not([hidden]){grid-area:3/1/auto/-1}.slim #endD:not([hidden])~#endL{grid-area:4/1/auto/-1}.slim #endD:not([hidden])~#crew{grid-area:5/1/auto/-1}.slim #endD:not([hidden])~h3{grid-area:6/1}.slim #endD:not([hidden])~#endB{grid-area:7/1/auto/-1}.slim #endD:not([hidden])~#crew+#endF,.slim #endD:not([hidden])~#crew[hidden]+#endF{grid-area:8/1/auto/-1}
+/* 구르기 버튼: 점프의 왼쪽, 궁극기 아래 */
+.touch #acts #a3{bottom:calc(10px + var(--up))}.slim.touch #acts #a3{width:48px;height:48px;right:163px;bottom:calc(1px + var(--up));font-size:13px}.slim.touch #acts #a3 svg{width:15px;height:15px}
+.big.touch #acts #a3{width:64px;height:64px;right:221px;bottom:calc(8px + var(--up));font-size:13px}.big.slim.touch #acts #a3{width:52px;height:52px;right:186px;bottom:calc(1px + var(--up));font-size:13px}
+#acts #a3 em{font-size:18px}
+.flat.touch:not(.slim) #me{width:min(320px,calc(100% - 524px))} /* 구르기 버튼과 겹치지 않게 */

@@ -3,8 +3,8 @@
    힘으로 버티기보다 보고 피하는 싸움이라서, 모든 공격에 피할 자리와 때가 하나씩 있어요.
    단계는 체력으로 각자 셈하고, 맞았는지도 각자 화면에서 정해요. */
 const LASTB={ // hp=체력 배수, pow=피해 배수, rest=공격 사이 쉬는 시간 배수, sig=단계가 바뀔 때마다 배우는 공격
-  stag:{hp:2,pow:1.42,rest:.75,sig:['gulp','gallop'],say:['삼킨 불이 넘쳐흘러요','숲이 타들어 가요. 가운데로 모여요!']},
-  owl:{hp:2.15,pow:1.25,rest:.75,sig:['curtain','moonwalk'],say:['깃털이 하늘을 덮어요','어둠이 조여 와요. 가운데로 모여요!']}};
+  stag:{hp:2,pow:1.3,rest:.75,sig:['gulp','gallop'],say:['삼킨 불이 넘쳐흘러요','숲이 타들어 가요. 가운데로 모여요!']},
+  owl:{hp:2.15,pow:1.15,rest:.75,sig:['curtain','moonwalk'],say:['깃털이 하늘을 덮어요','어둠이 조여 와요. 가운데로 모여요!']}};
 const finale=q=>R.k==='boss'&&R.d>=LAST&&!!LASTB[q.k],stageOf=q=>{const p=mobHp(q)/q.max;return p<=.33?2:p<=.66?1:0};
 const lastBosses=()=>alive().filter(finale);
 

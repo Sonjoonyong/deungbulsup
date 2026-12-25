@@ -7,6 +7,28 @@ const glow=col=>glowCache[col]??=(()=>{const c=mk(128,128),g=c.getContext('2d'),
   [[0,.95],[.12,.6],[.35,.2],[.7,.045],[1,0]].forEach(([s,a])=>d.addColorStop(s,`rgba(${r},${gg},${b},${a})`));g.fillStyle=d;g.fillRect(0,0,128,128);return c})();
 const shine=(g,col,x,y,r,a=1)=>{g.globalAlpha=a;g.drawImage(glow(col),x-r,y-r,r*2,r*2);g.globalAlpha=1};
 
+/* ----- 입체감: 납작한 칠 위에 빛과 그늘, 붓 자국을 한 번만 입혀요. 빛은 늘 왼쪽 위에서 와요 ----- */
+/* 붓 자국. 이어 붙일 수 있는 무늬예요 */
+const GRAIN=(()=>{const c=mk(256,256),q=c.getContext('2d'),r=rngOf(4);q.lineCap='round';for(let i=0;i<1500;i++){const x=r()*256,y=r()*256,l=2+r()*9,a=(r()<.6?-.5:1.1)+(r()-.5)*1.2;q.strokeStyle=r()<.5?`rgba(0,4,14,${.03+r()*.1})`:`rgba(255,250,232,${.02+r()*.06})`;q.lineWidth=2+r()*7;for(const X of[-256,0,256])for(const Y of[-256,0,256]){if(x+X<-30||x+X>286||y+Y<-30||y+Y>286)continue;q.beginPath();q.moveTo(x+X,y+Y);q.lineTo(x+X+Math.cos(a)*l,y+Y+Math.sin(a)*l);q.stroke()}}return c})();
+const brush=(q,w,h,a,s=1)=>{q.save();q.setTransform(s,0,0,s,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=a;q.fillStyle=q.createPattern(GRAIN,'repeat');q.fillRect(0,0,w/s,h/s);q.restore()};
+const reliefPad=[mk(1,1),mk(1,1)];
+/* k=그림 1칸의 점 수, o.lit=빛 받는 가장자리, o.dark=그늘, o.gray=빼는 채도 */
+function relief(c,k,o={}){
+  const w=c.width,h=c.height,q=c.getContext('2d'),[A,B]=reliefPad;
+  /* 밑판은 가장 큰 그림만 하니, 쓰는 만큼만 잘라서 칠해요 */
+  const clean=p=>{if(p.width<w||p.height<h){p.width=Math.max(p.width,w);p.height=Math.max(p.height,h)}const z=p.getContext('2d');z.save();z.beginPath();z.rect(0,0,w,h);z.clip();z.clearRect(0,0,w,h);return z};
+  const a=clean(A);a.drawImage(c,0,0);a.restore();
+  const edge=(dx,dy,col)=>{const b=clean(B);b.drawImage(A,0,0,w,h,0,0,w,h);b.globalCompositeOperation='destination-out';b.drawImage(A,0,0,w,h,dx*k,dy*k,w,h);b.globalCompositeOperation='source-in';b.fillStyle=col;b.fillRect(0,0,w,h);b.restore()};
+  q.save();q.setTransform(1,0,0,1,0,0);
+  /* 채도를 조금 빼고 아래로 갈수록 어둡게 */
+  q.globalCompositeOperation='saturation';q.globalAlpha=o.gray??.26;q.fillStyle='#808080';q.fillRect(0,0,w,h);
+  q.globalAlpha=1;q.globalCompositeOperation='multiply';const d=q.createLinearGradient(0,0,w*.12,h);d.addColorStop(0,'#fff6e6');d.addColorStop(.45,'#cfd0dc');d.addColorStop(1,o.dark||'#5f6684');q.fillStyle=d;q.fillRect(0,0,w,h);
+  q.globalCompositeOperation='destination-in';q.drawImage(A,0,0,w,h,0,0,w,h);
+  q.globalCompositeOperation='source-atop';
+  const S=(n,al,col)=>{edge(-n,-n*1.25,col);q.globalAlpha=al;q.drawImage(B,0,0,w,h,0,0,w,h)};S(7,.2,'#050a1c');S(3,.3,'#050a1c');
+  edge(1.5,1.9,o.lit||'#fff1cf');q.globalAlpha=.5;q.drawImage(B,0,0,w,h,0,0,w,h);
+  q.restore();brush(q,w,h,.8,k*.42);return c}
+
 /* 배경과 장식은 기존 캔버스에 구워 두고, 움직이는 부분은 조각 그림으로 합성한다. */
 function tile(w,h,paint,scale=1){
   const img=mk(w*scale,h*scale),q=img.getContext('2d');
@@ -15,10 +37,12 @@ function tile(w,h,paint,scale=1){
 function oval(q,x,y,rx,ry,c,a=0){
   q.fillStyle=c;q.beginPath();q.ellipse(x,y,rx,ry,a,0,TAU);q.fill()
 }
+/* 테두리: 칠이 있는 모양의 바깥선은 가늘게. 굵은 검은 선은 만화처럼 보여요 */
+const THIN=.34;
 function ink(q,d,fill,line,w=1){
   const p=new Path2D(d);
   if(fill){q.fillStyle=fill;q.fill(p)}
-  if(line){q.strokeStyle=line;q.lineWidth=w;q.stroke(p)}
+  if(line){q.strokeStyle=line;q.lineWidth=fill&&w>1?1+(w-1)*THIN:w;q.stroke(p)}
 }
 function sprig(q,x,y,h,a,col,lit){
   q.save();q.translate(x,y);q.rotate(a);q.scale(h/42,h/42);
@@ -106,12 +130,18 @@ function layer(seed,n,w0,w1,fill,rim,hill,hillTop){const scale=touch ? .7 : 1,c=
   g.fillStyle=hill;g.beginPath();g.moveTo(0,LH);for(let x=0;x<=LW;x+=20)g.lineTo(x,BASE-hillTop-Math.sin(x/LW*TAU*2+seed)*hillTop*.35-Math.sin(x/LW*TAU*5)*hillTop*.14);g.lineTo(LW,LH);g.fill();
   paintUndergrowth(g,seed,hill,rim,hillTop);
   return c}
+/* 먼 곳은 안개에 잠기고 가까울수록 어두운 그림자가 돼요. [위쪽 색, 땅 가까운 색, 세기] */
+const WASH={1:[['#2a6670','#8fc9b8',.75],['#15444f','#3f8a88',.74],['#0b2c38','#1a5560',.72],['#051720','#0a2832',.76]],
+  2:[['#5a3f86','#c88ab0',.7],['#37266e','#7a4f98',.7],['#1f174e','#43307e',.68],['#0e0a2b','#1d164a',.74]],
+  3:[['#6e2c2c','#d0683e',.6],['#451c28','#7c3434',.68],['#25121e','#48202a',.7],['#0e070e','#1e0f18',.74]]};
+function wash(c,z,i){const q=c.getContext('2d'),k=c.width/LW,[a,b,s]=WASH[z][i];q.save();q.setTransform(k,0,0,k,0,0);const d=q.createLinearGradient(0,BASE-760,0,BASE-20);d.addColorStop(0,a);d.addColorStop(.45,a);d.addColorStop(1,b);q.globalCompositeOperation='source-atop';q.globalAlpha=s;q.fillStyle=d;q.fillRect(0,0,LW,LH);q.restore();brush(q,c.width,c.height,.62-i*.06,k*(.9+i*.3));return c}
 
 const backs=[
   [layer(3,11,13,26,'#7dcfc3',null,'#83d3c4',150),.12],
   [layer(8,8,24,44,'#3f9d9c','#7fd6c6','#4aa7a2',105),.28],
   [layer(21,6,42,72,'#1d6c77','#4fb3aa','#226f78',62),.5],
   [layer(34,3,50,78,'#103c4b','#307d81','#0d424d',26),.74]];
+backs.forEach((b,i)=>wash(b[0],1,i));
 
 /* 발판은 같은 그림에 지역 색만 입혀요. [색, 세기, 어둡게] 배경과 땅은 art-zones.js */
 const TINTS=[null,null,['#7a55e0',.6,'#d9c9ff'],['#8a5a60',.86,'#a8959c']];
@@ -121,11 +151,13 @@ function dye(c,zone,out){
   q.globalCompositeOperation='multiply';q.globalAlpha=1;q.fillStyle=z[2];q.fillRect(0,0,o.width,o.height);
   q.globalCompositeOperation='destination-in';q.drawImage(c,0,0,o.width,o.height);return o}
 const SKY=(()=>{const c=mk(8,512),g=c.getContext('2d'),d=g.createLinearGradient(0,0,0,512);
-  [[0,'#0c3454'],[.35,'#167483'],[.68,'#80d7be'],[.82,'#d3f7dc'],[1,'#7accbd']].forEach(([s,k])=>d.addColorStop(s,k));g.fillStyle=d;g.fillRect(0,0,8,512);return c})();
+  [[0,'#061a2a'],[.35,'#0f4656'],[.66,'#4c9a92'],[.82,'#b4d8ba'],[1,'#5f9c94']].forEach(([s,k])=>d.addColorStop(s,k));g.fillStyle=d;g.fillRect(0,0,8,512);return c})();
 /* 기준점이 있는 그림(art2)과 그리기(put2), 위아래로 번지는 색(grad) */
 /* art2의 그림(.c)은 처음 쓸 때 그려요. 만나지 않은 보스와 적의 그림은 메모리를 쓰지 않아요 */
 /* artWait가 배열이면 그리지 않고 무엇이 필요한지만 적어 둬요 (js/warm.js) */
 let artWait=null;const BLANK=mk(1,1);
-const art2=(w,h,ax,ay,paint)=>({w,h,ax,ay,get c(){if(artWait){artWait.push(()=>this.c);return BLANK}const v=tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7);Object.defineProperty(this,'c',{value:v,writable:true,enumerable:true});return v}});
+/* fxArt는 빛과 이펙트용. 입체감을 입히지 않아요 */
+const art2=(w,h,ax,ay,paint,o)=>({w,h,ax,ay,get c(){if(artWait){artWait.push(()=>this.c);return BLANK}const t=tile(w,h,q=>{q.translate(ax,ay);paint(q)},1.7),v=o===0?t:relief(t,1.7,o);Object.defineProperty(this,'c',{value:v,writable:true,enumerable:true});return v}});
+const fxArt=(w,h,ax,ay,paint)=>art2(w,h,ax,ay,paint,0);
 const put2=a=>g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h);
 const grad=(q,y0,y1,...L)=>{const d=q.createLinearGradient(0,y0,0,y1);L.forEach((c,i)=>d.addColorStop(i/(L.length-1),c));return d};

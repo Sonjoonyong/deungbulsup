@@ -3,13 +3,13 @@
    지역에 들어갈 때 한 번만 그려 두고, 캔버스는 다음 지역에서 다시 써요. */
 /* sun=뒤에서 비치는 빛, ray=빛줄기, fog=층 사이 안개, mote=떠다니는 가루 [큰 것, 작은 것] */
 const SCENE=[
-  {sun:'#f4ffe0',ray:'230,255,214',fog:'#c9f7de',fogA:1,mote:['#fff2c4','#a9ecd9']},
-  {sun:'#f4ffe0',ray:'230,255,214',fog:'#c9f7de',fogA:1,mote:['#fff2c4','#a9ecd9']},
-  {sun:'#ffc9dc',ray:'255,214,240',fog:'#f3a6d8',fogA:.85,mote:['#ffc4f0','#9fe8ff']},
-  {sun:'#ff8a4a',ray:'255,150,90',fog:'#ff7a45',fogA:.8,mote:['#ffb45a','#ff6a3a']}];
-const SKIES={1:[[0,'#0c2f55'],[.17,'#136a80'],[.33,'#4fbfae'],[.46,'#b5f0c8'],[.58,'#f2ffd8'],[1,'#f2ffd8']],
-  2:[[0,'#1d1650'],[.17,'#43309a'],[.34,'#9457bd'],[.46,'#ec90bd'],[.58,'#ffd2b8'],[1,'#ffd2b8']],
-  3:[[0,'#160e20'],[.16,'#3b172c'],[.32,'#8a2d2e'],[.45,'#e2633a'],[.57,'#ffb868'],[1,'#ffb868']]};
+  {sun:'#f4ffe0',ray:'230,255,214',fog:'#8fc4b4',fogA:.8,mote:['#fff2c4','#a9ecd9']},
+  {sun:'#f4ffe0',ray:'230,255,214',fog:'#8fc4b4',fogA:.8,mote:['#fff2c4','#a9ecd9']},
+  {sun:'#ffc9dc',ray:'255,214,240',fog:'#b878b0',fogA:.7,mote:['#ffc4f0','#9fe8ff']},
+  {sun:'#ff8a4a',ray:'255,150,90',fog:'#c85a38',fogA:.7,mote:['#ffb45a','#ff6a3a']}];
+const SKIES={1:[[0,'#051522'],[.17,'#0c3a4a'],[.33,'#2f7f80'],[.46,'#93cbb0'],[.58,'#dcedc6'],[1,'#dcedc6']],
+  2:[[0,'#0c0926'],[.17,'#281b5c'],[.34,'#663d8e'],[.46,'#b56c9c'],[.58,'#e6ae9e'],[1,'#e6ae9e']],
+  3:[[0,'#08050c'],[.16,'#240e1a'],[.32,'#5e1e20'],[.45,'#b4472a'],[.57,'#ee9a52'],[1,'#ee9a52']]};
 const wrap=(x,f)=>{for(const o of[-LW,0,LW])f(x+o)};
 /* 언덕: 이음매가 없도록 한 칸에 딱 맞는 물결만 써요 */
 const hillAt=(x,h,s)=>BASE-h*(1+.42*Math.sin(x/LW*TAU*2+s)+.2*Math.sin(x/LW*TAU*5+s*2));
@@ -87,7 +87,7 @@ function mossLayer(q,i){
   if(i===2){ruinGate(q,1310,BASE-38,80,{stone:'#2a7f82',stone2:'#358f8d',line:'#175a63',moss:'#3fae8b',moss2:'#8fe6b0'});for(let j=0;j<12;j++)vineAt(q,60+j*150+r()*60,BASE-560,150+r()*170,'#2b8a80','#8fe6bd')}
   if(i===3){const L='#0a3440';for(const[x,w]of[[420,170],[1330,140]]){const y=BASE-30;ink(q,`M${x-w} ${y-8}Q${x-w*.4} ${y-40} ${x+w} ${y-34}V${y+18}Q${x} ${y+22} ${x-w} ${y+26}Z`,grad(q,y-40,y+24,'#2f7d78','#154f59','#0a3440'),L,3);for(let j=0;j<4;j++)ink(q,`M${x-w*.8+j*w*.4} ${y-12+j%2*14}q${w*.16} -7 ${w*.32} -3`,null,'#0a3440',3);oval(q,x+w,y-8,12,27,'#5fb09a');oval(q,x+w,y-8,8,19,'#2a6d6a');oval(q,x+w,y-8,3.5,9,'#5fb09a');for(let j=0;j<12;j++)oval(q,x-w*.9+j*w*.15,y-14-Math.sin((j+2)/14*Math.PI)*19,16,5.5,j%3?'#3fa384':'#7fd6a0');for(const d of[-.5,-.38,.2])ink(q,`M${x+w*d-4} ${y-30}v-15M${x+w*d-15} ${y-43}Q${x+w*d-4} ${y-64} ${x+w*d+8} ${y-43}Z`,'#66d6d0','#9ff0e8',2),shine(q,'#7ff0e8',x+w*d-4,y-50,30,.5)}
     for(let j=0;j<9;j++){const x=100+j*195+r()*60;vineAt(q,x,BASE-600,170+r()*150,'#114a50','#2f8f7a')}}}
-function zoneBack(z,i,c){const k=touch?.7:1;c??=mk(LW*k,LH*k);const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(k,0,0,k,0,0);q.lineCap=q.lineJoin='round';(z===1?mossLayer:z===2?fungiLayer:ashenLayer)(q,i);return c}
+function zoneBack(z,i,c){const k=touch?.7:1;c??=mk(LW*k,LH*k);const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(k,0,0,k,0,0);q.lineCap=q.lineJoin='round';(z===1?mossLayer:z===2?fungiLayer:ashenLayer)(q,i);return wash(c,z,i)}
 function zoneForest(z){ // 지역이 바뀔 때 한 번만 그려요
   if(land.camp||!SKIES[z]||zoneArt.zone===z)return;zoneArt.zone=z;
   zoneArt.sky??=mk(8,512);{const q=zoneArt.sky.getContext('2d'),d=q.createLinearGradient(0,0,0,512);SKIES[z].forEach(a=>d.addColorStop(...a));q.fillStyle=d;q.fillRect(0,0,8,512)}
@@ -111,5 +111,5 @@ function soilChunk(g,x0,z,seed){
   for(let k=0;k<48;k++){const x=x0+16+r()*(CH-32),y=ground(x);for(let i=0;i<9;i++)oval(g,x+(r()-.5)*28,y+5+r()*5,2+r()*6,2+r()*3,s.moss[r()<.5?0:1]);if(z===2&&k%4===0){const h=7+r()*9;giant(g,x,y+2,h*1.3,h*.8,r,{stem:'#a99be8',lit:'#d9d0ff',cap:'#6b4fd0',top:'#b48cf5',under:'#8fe0f0'})}
     if(z===3&&k%5===0){const h=8+r()*13;ink(g,`M${x-4} ${y+3}L${x-1+(r()-.5)*7} ${y-h}L${x+4} ${y+3}Z`,'#1a1018','#5a3c44',1);if(k%10===0)shine(g,'#ff6a2a',x,y+2,18,.6)}
     if(k%3===0){const Y=y+18+r()*22;shine(g,s.vein,x,Y,15,.34)}}
-  g.strokeStyle=s.edge;g.lineWidth=3;g.beginPath();for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x)+1);g.stroke();
+  bury(g,x0);g.strokeStyle=s.edge+'90';g.lineWidth=1.8;g.beginPath();for(let x=x0-10;x<=x0+CH+10;x+=8)g.lineTo(x,ground(x)+1);g.stroke();
   for(let x=x0;x<x0+CH;x+=z===2?6:7){const h=(z===2?5:4)+r()*(z===2?14:10),l=(r()-.5)*(z===2?12:16);g.strokeStyle=s.grass[r()<.3?0:r()<.5?1:2];g.lineWidth=1.7;g.beginPath();g.moveTo(x,ground(x)+3);g.quadraticCurveTo(x+l*.3,ground(x)-h*.6,x+l,ground(x)-h);g.stroke();if(z===2&&r()<.12)oval(g,x+l,ground(x)-h,1.9,1.9,'#d9fbff')}}

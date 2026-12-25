@@ -41,8 +41,8 @@ function stopTale(){const d=tale?.done;tale=null;$('tale').hidden=true;$('stage'
 function drawTale(t){if(!camp()){stopTale();return}const q=now()-tale.t0;if(q>4.8){nextTale();if(!tale)return}
   drawTitle(t);const k=cv.height/640,w=cv.width/k;g.save();g.setTransform(k,0,0,k,0,0);tale.L[tale.i].go(now()-tale.t0,w);const f=clamp(1-(now()-tale.t0)/.5,0,1);if(f)dusk(w,f);g.restore()}
 $('tale').addEventListener('click',nextTale);$('taleX').onclick=e=>{e.stopPropagation();stopTale()};
-addEventListener('keydown',e=>{if(!tale)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')stopTale();else if(['Space','Enter','ArrowRight','KeyZ'].includes(e.code))nextTale()},true);
-const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>title('큰 나무','모두 나무 앞에 서면 출발해요'))}};
+addEventListener('keydown',e=>{if(!tale||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')stopTale();else if(['Space','Enter','ArrowRight','KeyZ'].includes(e.code))nextTale()},true);
+const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>{if(camp())title('큰 나무','모두 나무 앞에 서면 출발해요')})}};
 /* 끝까지 깬 뒤: 처음이면 마지막 장면, 가장 깊은 숲을 처음 깼으면 밤의 이야기 */
 function endTale(then){const k=!cnt('t_end')?'end':R.t0>=TIERS&&!nightHome()?'night':'';if(!k){then();return}save.n['t_'+k]=1;keep();playTale(k,then)}
 
@@ -50,7 +50,7 @@ function endTale(then){const k=!cnt('t_end')?'end':R.t0>=TIERS&&!nightHome()?'ni
 const homes=()=>[...Object.keys(LORE).filter(freed).map(k=>({k,...LORE[k]})),...(nightHome()?[{k:'night',...NIGHT}]:[])];
 const nearHome=()=>homes().find(q=>Math.abs(q.at-me.x)<105&&Math.abs(me.y-ground(q.at))<90);
 function drawHomes(n,vis,lights){for(const q of homes()){if(!vis(q.at,130))continue;const y=ground(q.at)-(q.fly?q.fly+(calm?0:Math.sin(n*1.6)*6):0);if(q.k==='night')nightArt(q.at,y-26,.62,1,n);else actor(q.k,q.at,y,q.s,me.x<q.at?-1:1,n);lights.push([q.at,y-50,150,q.k==='night'?'#a9b8ff':'#ffd98a',.75])}}
-function labelHome(n,F){const q=nearHome();if(!q||$('gift').hidden===false)return;const s=q.say[Math.floor(n/4)%q.say.length],y=ground(q.at)-(q.k==='night'?86:MOBS[q.k].h*q.s+(q.fly||0)+52);g.font=F(14);const w=g.measureText(s).width+26,h=fz(14)+15,name=q.n||MOBS[q.k].n;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(q.at-w/2,y-h,w,h,15);g.moveTo(q.at-6,y-1);g.lineTo(q.at+6,y-1);g.lineTo(q.at,y+8);g.fill();g.fillStyle='#062630';g.fillText(s,q.at,y-h/2+fz(14)*.36);g.font=F(13);g.lineWidth=4;g.strokeStyle='#04222bcc';g.strokeText(name,q.at,y-h-8);g.fillStyle='#ffe2a0';g.fillText(name,q.at,y-h-8)}
+function labelHome(n,F){const q=nearHome();if(!q||$('gift').hidden===false)return;const s=q.say[Math.floor(n/4)%q.say.length],y=ground(q.at)-(q.k==='night'?86:MOBS[q.k].h*q.s+(q.fly||0)+52);g.font=F(14);const w=g.measureText(s).width+26,h=fz(14)+15,name=q.n||MOBS[q.k].n;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(q.at-w/2,y-h,w,h,15);g.moveTo(q.at-6,y-1);g.lineTo(q.at+6,y-1);g.lineTo(q.at,y+8);g.fill();g.fillStyle='#062630';g.fillText(s,q.at,y-h/2+fz(14)*.36);g.font=F(13);g.lineWidth=4;g.strokeStyle='#04060acc';g.strokeText(name,q.at,y-h-8);g.fillStyle='#ffe2a0';g.fillText(name,q.at,y-h-8)}
 
 /* 수첩의 이야기 쪽 */
 function talePage(){const box=$('p_tale'),n=Object.keys(LORE).filter(freed).length,p=document.createElement('p');p.textContent=`큰 나무로 돌아온 등불지기 ${n}/6`;

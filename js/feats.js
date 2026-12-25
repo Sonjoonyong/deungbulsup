@@ -15,6 +15,7 @@ const FEATS={
   boss6:{n:'여섯 주인',d:'여섯 보스를 모두 만나 쓰러뜨려요',c:6,at:bossCount,l:60,hat:6},
   jobs:{n:'여섯 빛',d:'여섯 직업으로 한 번씩 보스를 쓰러뜨려요',c:6,at:()=>jobCount('boss'),l:60,hat:7},
   party:{n:'함께라면',d:'친구와 함께 끝까지 깨요',c:1,at:()=>cnt('party'),l:60},
+  just:{n:'한 뼘 차이',d:'공격을 딱 맞게 50번 피해요',c:50,at:()=>cnt('just'),l:60},
   safe:{n:'꺼지지 않는 불',d:'한 번도 쓰러지지 않고 끝까지 깨요',c:1,at:()=>cnt('safe'),l:60,hat:2},
   fast:{n:'달리는 등불',d:'10분 안에 끝까지 깨요',c:1,at:()=>cnt('fast'),l:60},
   link1:{n:'손발이 척척',d:'다른 사람과 기술을 50번 이어요',c:50,at:()=>cnt('link'),l:40},
@@ -56,7 +57,7 @@ function showPage(k=page){page=k;for(const b of $('tabs').children){b.setAttribu
       const f=Object.values(FEATS).find(q=>q.hat===i);b.append(c,Object.assign(document.createElement('b'),{textContent:h.n}),Object.assign(document.createElement('span'),{textContent:open?(save.hat|0)===i?'달고 있어요':'누르면 달아요':f.d}));b.onclick=()=>{save.hat=me.hat=i;keep();me.acted=1;chime(4);showPage()};box.append(b)});
     $('p_hat').replaceChildren(Object.assign(document.createElement('p'),{textContent:'도전 과제를 이루면 머리 장식이 열려요. 친구 화면에도 보여요.'}),box)}
   if(k==='tale')talePage();
-  if(k==='log')$('p_log').innerHTML=`<p>지금까지 ${cnt('run')}번 떠나 ${save.wins}번 끝까지 깼어요.</p><div class="logs"><div><b>직업</b><i>떠난 판</i><i>깬 판</i><i>가장 멀리</i><i>가장 빨리</i></div>${Object.keys(JOBS).map(r=>{const j=save.job[r]||{};return`<div><b>${JOBS[r].n}</b><span>${j.run|0}</span><span>${j.win|0}</span><span>${j.best?`${j.best}/${LAST}`:'-'}</span><span>${j.fast?`${j.fast/60|0}분 ${j.fast%60}초`:'-'}</span></div>`}).join('')}</div><h3>쓰러뜨린 보스</h3><p>${BOSSES.flat().map(b=>cnt('b_'+b)?`${MOBS[b].n} ${cnt('b_'+b)}번`:'아직 못 만난 보스').join(' · ')}</p>`}
+  if(k==='log')$('p_log').innerHTML=`<p>지금까지 ${cnt('run')}번 떠나 ${save.wins}번 끝까지 깼어요.</p><div class="logs"><div><b>직업</b><i>떠난 판</i><i>깬 판</i><i>가장 멀리</i><i>가장 빨리</i></div>${Object.keys(JOBS).map(r=>{const j=save.job[r]||{};return`<div><b>${JOBS[r].n}</b><span>${j.run|0}</span><span>${j.win|0}</span><span>${j.best?`${j.best}/${LAST}`:'-'}</span><span>${j.fast?`${j.fast/60|0}분 ${j.fast%60}초`:'-'}</span></div>`}).join('')}</div><h3>쓰러뜨린 보스</h3><p>${BOSSES.flat().map(b=>cnt('b_'+b)?`${MOBS[b].n} ${cnt('b_'+b)}번`:'아직 못 만난 보스').join(' · ')}</p>`;if(k==='log')$('p_log').append(carryBox())}
 for(const b of $('tabs').children)b.onclick=()=>showPage(b.dataset.k);
 me.hat=hatOpen(save.hat|0)?save.hat|0:0;
 /* 머리 장식: (x, y)는 새싹 끝, 머리는 (4, -64) 근처 */

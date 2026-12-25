@@ -1,0 +1,130 @@
+/* ===== 화면의 모습 =====
+   색, 선, 모서리는 여기서 정해요. 자리와 크기는 hud, run, start, phone.css에 있어요.
+   판은 거의 검은 유리, 선은 한 줄짜리 옛 금색, 모서리는 각지게. 글자가 주인공이고 장식은 가는 선과 마름모뿐이에요. */
+:root{--deep:#07090d;--ink:#e9e4d6;--mist:#9aa8a6;--gold:#d8bd84;--coral:#d9785c;--line:#c9a96a4d;--line2:#c9a96aa6;--glass:#07090dd9;--pane:linear-gradient(180deg,#0b0e14f2,#06080cf7);--serif:"Gowun Batang","Nanum Myeongjo",serif}
+body{background:#05070a;letter-spacing:-.005em}
+#hud{text-shadow:0 1px 3px #000,0 0 8px #000c}
+
+/* 글자 버튼: 판 없이 글자와 밑줄만 */
+#hud #who button,#hud #says button,#taleX,#sheet button,#hud .panel button,#rooms button{border-radius:2px;background:#07090d99;color:var(--ink);border:1px solid var(--line);font-size:14px;letter-spacing:.02em;transition:border-color .15s,background .15s,color .15s}
+#hud #who button{border-color:transparent;background:none}
+.flat #hud #who button{background:#07090d8c}
+:is(#hud #who button,#hud #says button,#taleX,#sheet button,#hud .panel button,#rooms button):is(:hover,:focus-visible){border-color:var(--line2);background:#1a1710e6;color:#fff3d6}
+#hud #blessB,#sheet #inv,#hud #endGo,#hud #who #blessB{border:1px solid var(--line2);background:#241c0ee6;color:#f3dca6}
+:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+
+/* 왼쪽 위 아군 */
+#party,.flat #party{background:none;border-radius:0;padding:0}
+#party{left:28px;top:calc(24px + var(--st))}.flat #party{left:12px;top:calc(10px + var(--st))}
+#net{font-size:12.5px;color:#8b9795}
+#allies i{height:4px;border-radius:0;background:#000a;box-shadow:0 0 0 1px #ffffff1f}#allies i::before{background:var(--c,#b9c7a4)}
+#allies b{color:#b7a67e}
+#who{right:24px;top:calc(18px + var(--st))}
+
+/* 목표와 보스 */
+#goal,.flat #goal{background:none;border-radius:0;font-family:var(--serif);font-weight:700;font-size:15px;color:#e2d2a8;letter-spacing:.04em}.flat #goal{font-size:13.5px}
+#boss b{font-size:20px;letter-spacing:.08em;color:#f0e6cf}
+#boss div,.flat #boss div{height:7px;border-radius:0;background:#000c;box-shadow:0 0 0 1px #000,0 0 0 2px var(--line)}
+#boss i{background:linear-gradient(#b8453a,#7c1f22)}
+#boss #grit,.flat #boss #grit{height:3px;border-radius:0;margin-top:6px;box-shadow:0 0 0 1px #000a}#grit i{background:#e2c98e}#boss #grit.down{box-shadow:0 0 0 1px #e2c98e,0 0 14px #e2c98e}
+#boss.lamp i{background:linear-gradient(#e2c98e,#9c7432)}
+#bossH{background:none;font-family:var(--serif);font-weight:700;letter-spacing:.03em;color:#f0c98a}
+
+/* 방 이름: 가는 선 사이의 큰 글씨 */
+#zone b{letter-spacing:.2em;text-indent:.2em;color:#f3ead4;text-shadow:0 0 26px #000,0 2px 5px #000}
+#zone b::after{content:"";display:block;width:min(420px,56%);height:1px;margin:10px auto 8px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)}
+.flat #zone b::after{margin:5px auto 4px}
+#zone span{color:#c4c2b4;letter-spacing:.05em}
+
+/* 알림과 도움말: 양쪽으로 사라지는 어두운 띠 */
+#toast,#tip,.slim #tip,.slim #toast{border-radius:0;background:linear-gradient(90deg,transparent,#05070ad9 18%,#05070ad9 82%,transparent);color:#ece4cf;padding-left:44px;padding-right:44px;text-shadow:0 1px 3px #000}
+#tip,.slim #tip{color:#dcc896}
+
+/* 내 체력과 기술 */
+#line b{letter-spacing:.06em;color:#efe6d0}#line{color:#b7a67e;font-size:13px}
+#bar{height:12px;border-radius:0;background:#000b;box-shadow:0 0 0 1px #000,0 0 0 2px var(--line)}
+#fill{background:linear-gradient(#c9d6a6,#7d9a68)}#guard{top:9px;background:#9cc4d6}.low #fill{background:linear-gradient(#d56a50,#8c2a24)}
+#hpn{line-height:12px;font-size:12px;letter-spacing:.04em}
+#hud #acts button,#hud #a0,#hud #a4{background:radial-gradient(circle at 50% 30%,#1b2028e6,#080a0ef0);box-shadow:inset 0 0 0 1px var(--line);color:#d9d2be}
+#hud #a0{color:#f0d9b4}
+#acts svg{stroke-width:1.5}
+#acts em{font-family:var(--serif)}
+#acts button::after{background:conic-gradient(#04060ae0 calc(var(--cd,0)*360deg),transparent 0)}
+#hud #a4.ready{background:radial-gradient(circle at 50% 35%,#6a4d1c,#1c1408);color:#ffe9b4;box-shadow:inset 0 0 0 1px #f0d08a,0 0 22px #e2b35a80}#a4.ready kbd{color:#ffe9b4!important}
+#acts button.link{box-shadow:inset 0 0 0 1px #ffe9b4,0 0 18px #e2b35ab0!important}
+.touch #acts button,.touch #hud #pJ{background:radial-gradient(circle at 50% 30%,#1b2028b8,#080a0ecc);box-shadow:inset 0 0 0 1px var(--line2);color:#e6dfcc}
+#ring{background:#080a0e66;box-shadow:inset 0 0 0 1px var(--line2)}#ring::after{border-top-color:var(--line2)}#knob{background:radial-gradient(circle at 40% 32%,#d8cfb8d9,#7d745fd9);box-shadow:0 2px 12px #000}
+
+/* 넓은 화면: 내 정보는 왼쪽 아래 구석에, 보스 체력은 화면 아래에 길게 */
+body:not(.touch):not(.flat) #me{left:32px;bottom:82px;transform:none;width:300px}
+body:not(.touch):not(.flat) #acts{left:32px;bottom:23px;transform:none;gap:10px}
+body:not(.touch):not(.flat) #acts button{width:48px;height:48px;border-radius:2px;padding:0;overflow:visible;font-size:0}
+body:not(.touch):not(.flat) #acts #a4{width:48px;height:48px}
+body:not(.touch):not(.flat) #acts svg{width:26px;height:26px}
+body:not(.touch):not(.flat) #acts button::after{border-radius:2px}
+body:not(.touch):not(.flat) #acts kbd{top:auto;bottom:-17px;font-size:12px;color:#b7a67e}
+body:not(.touch):not(.flat) #top0{transform:none;left:0;right:0;width:100%;top:calc(22px + var(--st))}
+body:not(.touch):not(.flat) #boss{position:fixed;left:400px;right:60px;bottom:40px;max-width:760px;margin:0 auto}
+body:not(.touch):not(.flat) #boss b{text-align:left;margin:0 0 7px}
+body:not(.touch):not(.flat) #boss #grit{width:100%}
+body:not(.touch):not(.flat) #bossH{top:auto;bottom:100%;margin:0 0 6px}
+body:not(.touch):not(.flat) #hud:has(#boss:not([hidden])) #tip{top:11%}
+
+/* 축복 카드 */
+#bless h2{font-size:26px;letter-spacing:.16em;text-indent:.16em;color:#f3ead4}.flat #bless h2{font-size:20px}
+#hud #cards button{border-radius:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--h) 13%,#0b0e14f5),#07090df7 46%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 34%,#c9a96a66),0 14px 40px #000a;transition:transform .16s,box-shadow .16s,opacity .2s}
+#hud #cards button::before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--h) 26%,transparent);pointer-events:none}
+#hud #cards button:is(:hover,:focus-visible){background:linear-gradient(180deg,color-mix(in srgb,var(--h) 26%,#0b0e14),#0a0c11 60%)!important;box-shadow:inset 0 0 0 1px var(--h),0 0 34px color-mix(in srgb,var(--h) 38%,transparent);transform:translateY(-5px)}
+#cards svg{stroke-width:1.3;filter:drop-shadow(0 0 8px var(--h))}#cards b{letter-spacing:.04em;color:#f3ead4}#cards i{letter-spacing:.04em}#cards span{color:#c9c5b6}
+#cards em{background:none;color:#e2c98e;border-top:1px solid var(--line);border-radius:0;padding:6px 4px 0;margin-top:6px}
+body:not(.touch):not(.flat) #hud #bless{width:min(820px,94%)}
+body:not(.touch):not(.flat) #hud #cards{gap:20px}
+body:not(.touch):not(.flat) #hud #cards button{min-height:268px;padding:34px 20px 22px;gap:8px}
+body:not(.touch):not(.flat) #cards svg{width:52px;height:52px;margin-bottom:8px}
+
+/* 창과 표 */
+#hud .panel,#hud #menu{background:radial-gradient(ellipse at 50% 40%,#05070aa6,#020305e6)}
+.panel .box,.flat .panel .box,#sheet{border-radius:2px;background:var(--pane);box-shadow:0 0 0 1px var(--line),0 30px 90px #000}
+#mtop{background:#0b0e14}
+.panel h2,#mtop h2{letter-spacing:.12em;color:#f3ead4}
+#sheet h3,.panel h3{font-family:var(--serif);font-weight:700;color:var(--gold);letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:4px}
+#crew div,.feats div,.logs div,.lore div,#endD{background:#ffffff08;border-radius:0;border:0;border-left:2px solid var(--line)}
+#hud #gifts button,#hud .hats button,#hud #tiers button,#hud .replay button{border-radius:2px;background:#ffffff08;border:1px solid var(--line);color:var(--ink)}
+#hud #tabs{border-bottom:1px solid var(--line)}
+#hud #tabs button{border:0;background:none;color:#8f978f;font-family:var(--serif);font-weight:700}#hud #tabs button[aria-pressed=true]{background:none;color:#f3dca6;box-shadow:inset 0 -2px var(--gold)}
+#hud #tiers button[aria-pressed=true],#hud .hats button[aria-pressed=true]{background:#241c0e;color:#f3dca6;border-color:var(--gold);box-shadow:none}
+.feats s{height:3px;border-radius:0;background:linear-gradient(90deg,var(--gold) calc(var(--p)*100%),#ffffff14 0)}
+#endF .ok{box-shadow:inset 0 0 0 1px var(--line2)}
+dd b{border-bottom-color:var(--line2);color:#f3ead4}dd u{background:none;color:var(--gold);border:1px solid var(--line);border-radius:1px}
+
+/* 시작 화면 */
+#start{background:radial-gradient(ellipse at 50% 45%,#05070a8c,#020305e0)}
+#card{background:var(--pane);border:0;box-shadow:0 0 0 1px var(--line),0 30px 90px #000;border-radius:2px}
+#card h1{letter-spacing:.14em;color:#f3ead4}
+#name,#code{border-radius:0;border:0;border-bottom:1px solid var(--line2);background:#ffffff08}
+#card input::placeholder{color:#7f8a86}
+#roles h2{color:#a89a78;letter-spacing:.12em}
+#roles button{border-radius:2px;border:1px solid #ffffff14;background:linear-gradient(180deg,#ffffff05,#ffffff0d);color:#bcb8a8}
+#roles [aria-pressed=true]{border-color:var(--gold);background:radial-gradient(ellipse at 50% 100%,#5a431c99,#0d0f14 78%);color:#f3dca6;box-shadow:0 0 24px #c9a96a26}
+#detail{border-radius:0;border:0;border-left:1px solid var(--line);background:none}#detail h2{letter-spacing:.06em;color:#f3dca6}
+#cols button,#card #cols button{border-radius:50%;border-color:#0b0e14}
+#goBox{background:linear-gradient(transparent,#07090d 22%);border-radius:0}@media(max-height:500px) and (min-width:500px){#goBox{background:none}}
+#go{border-radius:2px;border:1px solid var(--gold);background:linear-gradient(180deg,#3a2c12,#1c1408);color:#f6e3b4;letter-spacing:.18em;text-indent:.18em;box-shadow:0 0 26px #c9a96a2e}
+#go:hover{filter:none;background:linear-gradient(180deg,#5c451b,#2a1e0b)}
+#ouch{background:radial-gradient(ellipse at center,#7a120a00 52%,#5e0d0ac9)}
+#bars i{background:#000;height:12%}
+#veil{background:#000}
+#opening #openingSound{border-radius:2px}
+#opening #play{color:#f6e3b4;text-shadow:0 0 18px #ffb64a99,0 2px 4px #000;font-size:clamp(20px,3.5vh,34px);filter:none;letter-spacing:.3em;text-indent:.3em}
+#opening #play svg{display:none}
+#opening #play::before,#opening #play::after{content:"";width:clamp(34px,7vw,92px);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}#opening #play::after{transform:scaleX(-1)}
+#opening #play:is(:hover,:focus-visible){filter:none;text-shadow:0 0 26px #ffc55b,0 2px 4px #000}
+/* 손가락 화면: 공격 단추도 어두운 유리, 테두리만 붉은 금색 */
+.touch #hud #acts #a0{background:radial-gradient(circle at 50% 30%,#5a2a20d9,#1c0d0ae0);box-shadow:inset 0 0 0 1.5px #d9966e;color:#f6dcc0}
+.flat #hud:has(#boss:not([hidden])) #zone{top:30%}
+.touch #bar{height:15px}.touch #hpn{font-size:13px;line-height:15px}.touch #guard{top:12px}
+.flat #party{background:linear-gradient(90deg,#05070ab3,#05070a66 70%,transparent);padding:2px 18px 4px 6px;margin-left:-6px}
+/* 작은 화면: 숲속 이름표가 친구 목록 글자와 섞이지 않게 바탕을 더 짙게, 알림은 옆 여백을 줄여 덜 접히게 */
+.touch.flat #party{background:linear-gradient(90deg,#05070ae0,#05070ad0 82%,transparent)}
+.slim #tip,.slim #toast{padding-left:18px;padding-right:18px;background:linear-gradient(90deg,transparent,#05070ad9 9%,#05070ad9 91%,transparent)}
+.slim #bless h2{letter-spacing:.05em;text-indent:0}

@@ -11,19 +11,19 @@ const NIGHTMARK={
   rush:q=>{for(const x of[-12,-1,10])ink(q,`M${x-3} -11L${x+7} 0L${x-3} 11`,null,'#fbffe0',4.2)},
   seed:q=>{ink(q,'M0 16V-2',null,'#fff2d8',3.4);ink(q,'M0 0Q-15 1 -15 -13Q0 -13 0 0ZM0 4Q14 4 15 -9Q1 -9 0 4Z','#fff2d8')},
   storm:q=>{q.save();q.translate(-3,4);q.rotate(.2);ink(q,star(5,12,5.2),'#f3f0ff');q.restore();for(const[x,y]of[[5,-5],[9,1],[1,-9]])ink(q,`M${x} ${y}l8 -8`,null,'#d8d4ff',2.6)}};
-const markArt={};for(const k in NIGHTMARK)markArt[k]=art2(44,44,22,22,q=>{q.lineCap=q.lineJoin='round';NIGHTMARK[k](q)});
+const markArt={};for(const k in NIGHTMARK)markArt[k]=fxArt(44,44,22,22,q=>{q.lineCap=q.lineJoin='round';NIGHTMARK[k](q)});
 /* ----- 하늘과 공기 ----- */
 let fullMoon;const moonTile=()=>fullMoon??=tile(320,320,q=>{q.translate(160,160);shine(q,'#dfe9ff',0,0,150,1);const d=q.createRadialGradient(-24,-28,8,0,0,86);d.addColorStop(0,'#ffffff');d.addColorStop(.6,'#e6eeff');d.addColorStop(1,'#a9bff0');oval(q,0,0,92,92,'#cfe0ff44');oval(q,0,0,82,82,d);const r=rngOf(12);for(let i=0;i<14;i++){const a=r()*TAU,e=62*Math.sqrt(r()),s=5+r()*14;oval(q,Math.cos(a)*e,Math.sin(a)*e,s,s*.86,'#8fa8dc3c')}q.strokeStyle='#e6eeff66';q.lineWidth=2;for(const R of[106,128]){q.beginPath();q.arc(0,0,R,0,TAU);q.stroke()}});
 /* 하늘의 달은 screen.js가 orbArt에서 꺼내 그려요. 보름달 밤에는 어느 지역에서나 큰 보름달이 떠요 */
 for(const z of[1,2,3]){const o=orbArt[z];Object.defineProperty(orbArt,z,{get:()=>omen('moon')?moonTile():o})}
-const gustArt=art2(260,70,130,35,q=>{q.lineCap='round';for(const[d,w]of[['M-120 6Q-40 -14 40 2T96 -4Q118 -10 112 -22Q104 -32 94 -22',3.4],['M-80 20Q-10 4 60 16T104 18',2.2],['M-100 -10Q-50 -24 10 -14',1.8]]){const m=q.createLinearGradient(-120,0,120,0);m.addColorStop(0,'#dffff000');m.addColorStop(.5,'#dffff0');m.addColorStop(1,'#ffffff');q.strokeStyle=m;q.lineWidth=w;q.stroke(new Path2D(d))}});
-const leafBit=art2(26,16,13,8,q=>{ink(q,'M-11 0Q-3 -9 11 0Q-2 8 -11 0Z','#bff2a0','#2c7a5c',1.4);ink(q,'M-9 0H8',null,'#2c7a5c',1)});
-const dewBit=art2(20,26,10,14,q=>{shine(q,'#9fe8ff',0,2,10,.9);ink(q,'M0 -10C4 -4 6 0 6 3A6 5.6 0 0 1 -6 3C-6 0 -4 -4 0 -10Z','#c9f4ff','#4aa8d0',1);oval(q,-2,3,1.5,2,'#fff')});
-const goldBit=art2(28,28,14,14,q=>{shine(q,'#ffb020',0,0,14,1);shine(q,'#ffb020',0,0,11,1);ink(q,'M0 -7.5L5 0 0 7.5 -5 0Z','#ffe06a','#fff8d0',1)});
+const gustArt=fxArt(260,70,130,35,q=>{q.lineCap='round';for(const[d,w]of[['M-120 6Q-40 -14 40 2T96 -4Q118 -10 112 -22Q104 -32 94 -22',3.4],['M-80 20Q-10 4 60 16T104 18',2.2],['M-100 -10Q-50 -24 10 -14',1.8]]){const m=q.createLinearGradient(-120,0,120,0);m.addColorStop(0,'#dffff000');m.addColorStop(.5,'#dffff0');m.addColorStop(1,'#ffffff');q.strokeStyle=m;q.lineWidth=w;q.stroke(new Path2D(d))}});
+const leafBit=fxArt(26,16,13,8,q=>{ink(q,'M-11 0Q-3 -9 11 0Q-2 8 -11 0Z','#bff2a0','#2c7a5c',1.4);ink(q,'M-9 0H8',null,'#2c7a5c',1)});
+const dewBit=fxArt(20,26,10,14,q=>{shine(q,'#9fe8ff',0,2,10,.9);ink(q,'M0 -10C4 -4 6 0 6 3A6 5.6 0 0 1 -6 3C-6 0 -4 -4 0 -10Z','#c9f4ff','#4aa8d0',1);oval(q,-2,3,1.5,2,'#fff')});
+const goldBit=fxArt(28,28,14,14,q=>{shine(q,'#ffb020',0,0,14,1);shine(q,'#ffb020',0,0,11,1);ink(q,'M0 -7.5L5 0 0 7.5 -5 0Z','#ffe06a','#fff8d0',1)});
 /* 분홍과 빨강은 적의 공격 색이라 쓰지 않아요 */
-const dashBit=art2(84,20,70,10,q=>{const m=q.createLinearGradient(-68,0,4,0);m.addColorStop(0,'#9be04000');m.addColorStop(1,'#d6f58a');ink(q,'M-68 0Q-20 -6 2 -4.4V4.4Q-20 6 -68 0Z',m);shine(q,'#a8e04a',0,0,10,1);shine(q,'#a8e04a',0,0,10,1);oval(q,0,0,3,3,'#fff')});
-const wishArt=art2(64,72,32,38,q=>{shine(q,'#ffa84a',0,2,32,.9);ink(q,'M-13 14Q-19 -8 -11 -19Q0 -25 11 -19Q19 -8 13 14Q0 18 -13 14Z',grad(q,-22,16,'#ff9a5a','#ffc46a','#fff2b8'),'#8a4a2a',1.4);ink(q,'M-5 15Q-8 -6 -4 -21M5 15Q8 -6 4 -21',null,'#c9743a88',1.2);oval(q,0,15,10,2.6,'#fffbe0')});
-const farStar=art2(120,16,112,8,q=>{const m=q.createLinearGradient(-110,0,0,0);m.addColorStop(0,'#c9c4ff00');m.addColorStop(1,'#ffffff');ink(q,'M-110 0Q-30 -2.4 0 -1.8V1.8Q-30 2.4 -110 0Z',m);shine(q,'#d8d4ff',0,0,7,1)});
+const dashBit=fxArt(84,20,70,10,q=>{const m=q.createLinearGradient(-68,0,4,0);m.addColorStop(0,'#9be04000');m.addColorStop(1,'#d6f58a');ink(q,'M-68 0Q-20 -6 2 -4.4V4.4Q-20 6 -68 0Z',m);shine(q,'#a8e04a',0,0,10,1);shine(q,'#a8e04a',0,0,10,1);oval(q,0,0,3,3,'#fff')});
+const wishArt=fxArt(64,72,32,38,q=>{shine(q,'#ffa84a',0,2,32,.9);ink(q,'M-13 14Q-19 -8 -11 -19Q0 -25 11 -19Q19 -8 13 14Q0 18 -13 14Z',grad(q,-22,16,'#ff9a5a','#ffc46a','#fff2b8'),'#8a4a2a',1.4);ink(q,'M-5 15Q-8 -6 -4 -21M5 15Q8 -6 4 -21',null,'#c9743a88',1.2);oval(q,0,15,10,2.6,'#fffbe0')});
+const farStar=fxArt(120,16,112,8,q=>{const m=q.createLinearGradient(-110,0,0,0);m.addColorStop(0,'#c9c4ff00');m.addColorStop(1,'#ffffff');ink(q,'M-110 0Q-30 -2.4 0 -1.8V1.8Q-30 2.4 -110 0Z',m);shine(q,'#d8d4ff',0,0,7,1)});
 /* 빛나는 것은 숲에 어둠이 깔린 다음(late)에 그려야 또렷해요. 그때는 땅에 가려지지 않으니 땅속은 건너뛰어요 */
 const aloft=(x,y,L,T)=>y+T<ground(clamp(x+L,0,W))-8;
 /* 화면 너비 안에서 끝없이 도는 자리. p는 멀수록 작아요 */

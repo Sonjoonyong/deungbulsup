@@ -13,16 +13,8 @@ function swingOf(e){
   const u=(dt-hit)/(d-hit);
   return (1-ease(u))*(1-.16*Math.sin(u*Math.PI*2))
 }
-// 캐릭터 장식은 색마다 한 번, 장비는 종류마다 한 번만 그린다.
-const collars=COLORS.map(c=>tile(52,37,q=>{
-  q.translate(26,1);
-  ink(q,'M-19 0Q-8 8 18 6L16 15Q6 21 -18 10Z',mix(c,'#092b3e',.47),'#093540',1.3);
-  ink(q,'M-18 2Q-7 12 17 8M-16 7Q-8 14 14 14',null,'#fff1c6',1.25);
-  ink(q,'M-2 8L3 14-2 21-7 14Z','#efb861','#745030',1);
-  ink(q,'M-2 10L1 14-2 18-5 14Z','#ffffdd');
-  ink(q,'M-4 21L-8 28M-1 21L0 26',null,'#fff0ae',1.35)
-},2));
-const shieldArt=tile(46,68,q=>{
+// 장비는 종류마다 한 번만 그린다.
+const shieldArt=relief(tile(46,68,q=>{
   q.translate(23,33);
   ink(q,'M-17 -25L0 -31 17 -25V-1Q15 19 0 31Q-15 19-17-1Z','#165466','#fff2d7',2.7);
   ink(q,'M-13 -22L0 -27 13 -22V-1Q11 15 0 25Q-11 15-13-1Z','#277e8a','#8affea',1.6);
@@ -30,8 +22,8 @@ const shieldArt=tile(46,68,q=>{
   ink(q,'M0 -18Q2 -5 10 -3Q3 -2 0 15Q-3 -2 -10 -3Q-2 -5 0 -18Z','#ffda83');
   ink(q,'M0 -10L3 -3 0 6-3-3Z','#fffde0');
   oval(q,0,18,2,2,'#ffe99e')
-},2);
-const hammerArt=tile(60,88,q=>{
+},2),2);
+const hammerArt=relief(tile(60,88,q=>{
   q.translate(30,75);
   ink(q,'M0 4V-47',null,'#402d2f',8);ink(q,'M0 4V-47',null,'#c98c4b',4);
   ink(q,'M-21 -67H21L25 -62V-46L20 -40H-20L-25 -45V-62Z','#3a545f','#d2ece8',2.2);
@@ -40,15 +32,15 @@ const hammerArt=tile(60,88,q=>{
   ink(q,'M0 -64L8 -54 0 -44-8 -54Z','#ffdd91','#25464d',1.4);
   ink(q,'M0 -59L4 -54 0 -49-4 -54Z','#fff7d4');
   for(let k=0;k<3;k++)ink(q,'M-3 '+(-21+k*5)+'l6 -2',null,'#774832',2)
-},2);
-const luteArt=tile(68,38,q=>{
+},2),2);
+const luteArt=relief(tile(68,38,q=>{
   q.translate(21,21);
   ink(q,'M4 -4L34 -12L36 -7L6 5Z','#96552e','#ffdfa1',1.4);
   oval(q,-1,0,16,13,'#965531');oval(q,0,-2,15,11.5,'#f5ad64');
   oval(q,2,-2,6.2,6.2,'#ffdf8a');oval(q,2,-2,4.7,4.7,'#412d2b');
   ink(q,'M-10 -3L33 -11M-10 0L34 -9M-10 3L34 -7',null,'#fff4d5',.9);
   ink(q,'M-10 -5V5M29 -13L31 -5',null,'#714433',2.5)
-},2);
+},2),2);
 const path=(g,s,fill,stroke,w)=>{const p=new Path2D(s);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}};
 function gear(g,e,sw,back){ // 직업마다 다른 장비
   const r=e.r,on=!!e.an,id=e.an?.id,age=on?now()-e.an.t0:0,lift=on&&id>0?Math.sin(Math.PI*clamp(age/e.an.d,0,1)):0;
@@ -92,27 +84,32 @@ function hero(g,e,t){
   const lean=e.r==='shade'&&e.an?.id===1?.42*pulse:e.r==='hunter'?-.095*sw:e.r==='bard'?-.12*pulse:sw*(e.r==='stone'?.215:.14);
   if(turn!==1)g.scale((turn<0?-1:1)*(.5+.5*Math.abs(turn)),1);
   const sq=clamp(e.vy/1700,-.16,.12);g.scale(1-sq*.5,1+Math.abs(sq)*.6);g.rotate(lean+run*.08-recoil*.15);
-  g.strokeStyle='#0a2f38';g.lineWidth=5;g.lineCap='round'; // 다리
-  g.beginPath();g.moveTo(-5,-15);g.lineTo(-5+st*9*run,-1-(st>0?st*5*run:0));g.moveTo(6,-15);g.lineTo(6-st*9*run,-1-(st<0?-st*5*run:0));g.stroke();
+  /* 몸은 길고 머리는 작게. 옷은 어둡고, 사람마다 다른 색은 목도리와 옷단, 등불에만 써요 */
+  const cloth=mix(c,'#101a28',.74),deep=mix(c,'#070c16',.88),trim=mix(c,'#d8c7a0',.22);
+  g.lineCap=g.lineJoin='round';
+  for(const[i,x]of[[1,5],[-1,-4]]){const w=st*i*-1*run,fx=x-w*12,fy=-Math.max(0,w)*7,kx=x-w*4+4*run+1,ky=-16-Math.max(0,w)*4; // 다리: 무릎이 굽어요
+    g.strokeStyle=i>0?'#0d1521':'#131e2c';g.lineWidth=5.2;g.beginPath();g.moveTo(x*.7,-32);g.lineTo(kx,ky);g.lineTo(fx,fy-4);g.stroke();
+    path(g,`M${fx-3.6} ${fy-9}L${fx+3} ${fy-9}L${fx+4} ${fy-4}Q${fx+9} ${fy-3} ${fx+8.6} ${fy}H${fx-4}Z`,i>0?'#1a1d26':'#2a2a30');path(g,`M${fx-3.6} ${fy-9}L${fx+3} ${fy-9}`,null,'#7a6a50',1.4)}
   g.translate(sw*4-recoil*3,-bob+Math.max(0,-sw)*4+(e.r==='shade'?pulse*6:0));
-  wear(g,e,'back',t,run);gear(g,e,sw,true);
-  const sway=-run*13+Math.sin(t*6+(e.seed||0))*(run*2+(calm?0:1.5))-sw*6; // 망토
-  const cl=g.createLinearGradient(14,-60,-20,-8);cl.addColorStop(0,c);cl.addColorStop(.5,mix(c,'#1d6c77',.42));cl.addColorStop(1,mix(c,'#0a2f38',.72));
-  g.fillStyle=cl;g.beginPath();g.moveTo(3,-66);g.bezierCurveTo(24,-64,24,-42,17,-32);g.quadraticCurveTo(21,-18,18,-9);g.quadraticCurveTo(4,-5,-8,-9);g.quadraticCurveTo(-18+sway*.5,-6,-25+sway,-11);g.bezierCurveTo(-19+sway*.4,-26,-21,-36,-19,-46);g.bezierCurveTo(-18,-60,-8,-66,3,-66);g.fill();
-  g.strokeStyle=mix(c,'#ffffff',.6);g.lineWidth=1.8;g.beginPath();g.moveTo(3,-66);g.bezierCurveTo(24,-64,24,-42,17,-32);g.quadraticCurveTo(21,-18,18,-9);g.stroke();
-  // 망토 가장자리의 두 겹 자수와 작은 등불 브로치
-  g.strokeStyle=mix(c,'#fff3ce',.58);g.lineWidth=1.4;g.beginPath();g.moveTo(-22+sway,-16);
-  g.quadraticCurveTo(-9+sway*.35,-12,1,-15);g.quadraticCurveTo(9,-12,18,-15);g.stroke();
-  g.drawImage(collars[e.c]||collars[0],-26,-36,52,37);
-  g.beginPath();g.ellipse(8,-46,14,13.4,.07,0,TAU);g.fillStyle=mix(c,'#041b2d',.68);g.fill();
-  g.fillStyle='#0a2830';g.beginPath();g.ellipse(9,-46,12,11.5,0,0,TAU);g.fill(); // 얼굴
-  const bl=(t*.31+(e.seed||0)*.17)%1<.03?.15:1;g.fillStyle='#fffbe6';g.beginPath();g.ellipse(6,-46,2.5,4*bl,0,0,TAU);g.ellipse(14.5,-46,2.3,3.8*bl,0,0,TAU);g.fill();
-  const sx=-6-run*9-sw*4+(calm?0:Math.sin(t*2.1+(e.seed||0))*1.8)-clamp(e.vy/120,-6,6)*.4,sy=-86+clamp(e.vy/90,-7,9)*-.6; // 머리 위 새싹 등
-  g.strokeStyle=mix(c,'#1d6c77',.35);g.lineWidth=2.6;g.beginPath();g.moveTo(1,-65);g.quadraticCurveTo(3,-78,sx,sy);g.stroke();
-  g.fillStyle=mix(c,'#3aa889',.55);g.beginPath();g.ellipse(6,-74,7,3,-.6,0,TAU);g.fill();
-  wear(g,e,'front',t,run);const hat=e.hat|0;oval(g,sx,sy,7.5,7.5,'#fff6bf4d');oval(g,sx,sy+5,3.2,1.4,'#e5ad60');
-  g.fillStyle='#fffdf2';g.beginPath();g.arc(sx,sy,4.8,0,TAU);g.fill();if(hat)drawHat(g,hat,sx,sy,c,t);
-  gear(g,e,sw,false);
+  const up=fn=>{g.save();g.translate(-1.5,-29);g.scale(.76,.76);fn();g.restore()}; // 모자와 어깨는 작아진 머리에 맞춰요
+  up(()=>wear(g,e,'back',t,run));g.save();g.translate(-2,-10);gear(g,e,sw,true);g.restore();
+  const sway=-run*17+Math.sin(t*5+(e.seed||0))*(run*2.4+(calm?0:1.3))-sw*7,lift=clamp((e.vy||0)/60,-6,14); // 망토
+  const back=`M-3 -57C-13 -52 -14 -40 ${-15+sway*.35} -28L${-23+sway} ${-9-lift}L${-17+sway*.9} ${-12-lift*.8}L${-15+sway*.8} ${-5-lift*.7}L${-9+sway*.55} ${-11-lift*.4}L${-5+sway*.4} ${-6-lift*.3}L4 -13L9 -30L8 -54Z`;
+  const cl=g.createLinearGradient(-8,-58,-14,-4);cl.addColorStop(0,mix(c,'#141d2c',.6));cl.addColorStop(.55,cloth);cl.addColorStop(1,deep);
+  path(g,back,cl);path(g,`M-5 -50Q-11 -34 ${-14+sway*.75} -12M1 -48Q-3 -30 ${-6+sway*.4} -11`,null,'#04080f88',1.6);path(g,`M-4 -57C-13.500 -52 -14.500 -40 ${-15.5+sway*.35} -28L${-23.5+sway} ${-9-lift}`,null,mix(c,'#fff4dc',.5),1.3);
+  /* 앞섶과 허리띠 */
+  path(g,'M-6 -56C4 -60 12 -56 12.500 -47L11 -32L13 -17Q6 -14 -1 -16L-5 -33Z',mix(c,'#1a2230',.78));path(g,'M12.500 -47L11 -32L13 -17',null,mix(c,'#fff4dc',.42),1.2);
+  path(g,'M-5 -34Q4 -31 11.500 -34L11.500 -30.500Q4 -27.500 -5 -30.500Z','#4a3524');path(g,'M4 -34.500h5v5.500h-5Z','#c9a35c');path(g,'M-1 -17Q6 -15 13 -18L13.300 -15.500Q6 -12.500 -1.500 -14Z',trim);
+  /* 두건과 얼굴의 그늘 */
+  path(g,'M-8 -60C-11 -74 -2 -79 6 -78C16 -77 18 -67 15 -58Q12 -52 3 -52Q-6 -53 -8 -60Z',mix(c,'#141d2c',.66));path(g,'M-1 -62C-2 -72 4 -74 8.500 -73.500C15 -73 16.500 -66 14 -59Q10 -55 5 -55.500Q0 -57 -1 -62Z','#05080e');
+  path(g,'M-8.500 -61C-11 -74 -2 -79 6 -78',null,mix(c,'#fff4dc',.55),1.2);
+  const bl=(t*.31+(e.seed||0)*.17)%1<.03?.15:1;shine(g,c,8,-64.500,11,.35);path(g,`M4.200 ${-64.5-2.4*bl}Q6.600 ${-64.5-.8*bl} 6.400 ${-64.5+2.2*bl}Q3.900 ${-64.5+1.6*bl} 4.200 ${-64.5-2.4*bl}ZM12.600 ${-64.5-2.2*bl}Q10.400 ${-64.5-.8*bl} 10.400 ${-64.5+2.1*bl}Q12.700 ${-64.5+1.500*bl} 12.600 ${-64.5-2.2*bl}Z`,'#fff6dc');
+  /* 목도리: 멀리서도 누구인지 알아보는 색 */
+  const sc=Math.sin(t*6+(e.seed||0))*(calm?0:2.4);path(g,`M-5 -55Q${-18+sway*.5} ${-55+sc} ${-25+sway*1.1} ${-47-lift*.8-sc}L${-22+sway*1.05} ${-42-lift*.8-sc}Q${-14+sway*.4} ${-49+sc} -4 -49Z`,mix(c,'#1a1420',.36));path(g,'M-9 -57Q3 -50 15 -57L14.500 -51Q4 -44 -8 -51Z',mix(c,'#20161c',.16));path(g,'M-8.500 -55.500Q3 -49 14.500 -55.500',null,mix(c,'#ffffff',.45),1);
+  const sx=-7-run*9-sw*4+(calm?0:Math.sin(t*2.1+(e.seed||0))*1.8)-clamp(e.vy/120,-6,6)*.4,sy=-93+clamp(e.vy/90,-7,9)*-.6; // 머리 위 새싹 등
+  g.strokeStyle='#4a5a48';g.lineWidth=1.7;g.beginPath();g.moveTo(1,-77);g.quadraticCurveTo(3,-87,sx,sy);g.stroke();
+  up(()=>wear(g,e,'front',t,run));const hat=e.hat|0;shine(g,c,sx,sy,15,.75);g.fillStyle='#fffdf2';g.beginPath();g.arc(sx,sy,2.7,0,TAU);g.fill();if(hat)drawHat(g,hat,sx,sy,c,t);
+  g.save();g.translate(-2,-10);gear(g,e,sw,false);g.restore();
   g.restore();
   return{lx:f*sx,ly:(sy-bob)*(tank?1.12:1)}
 }
