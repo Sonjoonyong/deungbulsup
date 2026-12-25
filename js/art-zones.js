@@ -105,7 +105,7 @@ function soilChunk(g,x0,z,seed){
   // 2지역은 빛나는 균사, 3지역은 식지 않은 틈
   for(let k=0;k<(z===2?13:9);k++){let x=x0+60+r()*(CH-120),y=ground(x)+(z===2?6:16+r()*30),a=1.57+(r()-.5)*1.2,p=`M${x} ${y}`;const n=5+r()*5|0;for(let i=0;i<n;i++){a+=(r()-.5)*1.1;x+=Math.cos(a)*20;y+=Math.max(4,Math.sin(a)*20);const X=x,Y=y;x+=Math.cos(a)*11;y+=Math.max(3,Math.sin(a)*11);p+=z===2?`Q${X} ${Y} ${x} ${y}`:`L${X} ${Y}`}if(z===2)oval(g,x,y,2.2,2.2,'#d9fbff')
     g.globalAlpha=z===2?.42:.75;ink(g,p,null,z===2?'#3f6fd0':'#7a2418',z===2?4:7);ink(g,p,null,s.vein,z===2?1.4:2.6);if(z===3)ink(g,p,null,'#ffd08a',.9);g.globalAlpha=1;shine(g,s.vein,x,y-20,46,.3)}
-  g.restore();
+  buried(g,x0,z,seed);g.restore();
   for(let k=0;k<48;k++){const x=x0+16+r()*(CH-32),y=ground(x);for(let i=0;i<9;i++)oval(g,x+(r()-.5)*28,y+5+r()*5,2+r()*6,2+r()*3,s.moss[r()<.5?0:1]);if(z===2&&k%4===0){const h=7+r()*9;giant(g,x,y+2,h*1.3,h*.8,r,{stem:'#a99be8',lit:'#d9d0ff',cap:'#6b4fd0',top:'#b48cf5',under:'#8fe0f0'})}
     if(z===3&&k%5===0){const h=8+r()*13;ink(g,`M${x-4} ${y+3}L${x-1+(r()-.5)*7} ${y-h}L${x+4} ${y+3}Z`,'#1a1018','#5a3c44',1);if(k%10===0)shine(g,'#ff6a2a',x,y+2,18,.6)}
     if(k%3===0){const Y=y+18+r()*22;shine(g,s.vein,x,Y,15,.34)}}

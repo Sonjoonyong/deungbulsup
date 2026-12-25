@@ -29,6 +29,7 @@ const SCREENS=[
  ['rest',async p=>{await p.evaluate(room(11,'rest',"me.vr={1:0,2:0};me.picks=0;me.offer=null;$('bless').hidden=true;"));await p.waitForTimeout(3300);await p.evaluate(()=>{me.x=W/2-150;me.y=ground(me.x)});await p.waitForTimeout(700)}],
  ['spring',async p=>{await p.evaluate(room(6,'spring',"me.vr={1:0,2:0};me.picks=0;me.offer=null;$('bless').hidden=true;"));await p.waitForTimeout(3300);await p.evaluate(()=>{me.x=W/2-150;me.y=ground(me.x)});await p.waitForTimeout(700)}],
  ['gates',async p=>{await p.evaluate(()=>{R.d=5;goRoom('hunt');me.inv=1e9;me.vr={1:0,2:0}});await p.waitForTimeout(2600);await p.evaluate(()=>{me.picks=0;win(now(),1)});await p.waitForTimeout(400);await p.evaluate(()=>{R.paid=1;me.picks=0;me.offer=null;$('bless').hidden=true;me.x=(R.gates[0]?.x||W-300)-90;me.y=ground(me.x)});await p.waitForTimeout(900)}],
+ ['enter-boss',async p=>{await p.evaluate(room(8,'boss'));await p.waitForTimeout(1200)}],
  ['boss',async p=>{await p.evaluate(room(12,'boss'));await p.waitForTimeout(3600);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on');toast('서늘한 정예: 곁에 가면 걸음이 느려져요. 멀리서 싸우거나 기절시켜요')});await p.waitForTimeout(250)}],
  ['grit',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');for(const q of mobs)if(MOBS[q.k].boss){q.grit=gritMax(q)*.6;q.gritAt=now()+9}});await p.waitForTimeout(300)}],
  ['broken',async p=>{await p.evaluate(()=>{for(const q of mobs)if(MOBS[q.k].boss)crumble(q,GRIT.down)});await p.waitForTimeout(400)}],

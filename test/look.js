@@ -22,7 +22,13 @@ for(const[z,ks]of[[1,['moss','thorn','wisp','moss']],[3,['wolf','guardian','embe
 /* 직업 여섯이 나란히: 서 있기, 달리기 */
 for(const[n,v]of[['stand',0],['run',1]])add(`team-${n}`,({v})=>{__room(1,'hunt');mobs.length=0;me.r='shade';__put(W/2+190);__pals();for(const o of S.others.values()){o.vx=v*260;o.walk=o.c*1.3+1}__run(.05);for(const o of S.others.values()){o.vx=v*260;o.walk=o.c*1.3+1}},{v});
 /* 직업: 서 있기, 달리기, 기술 넷 */
-for(const r of JOB){for(const[id,t]of[[0,.16],[0,.3],[1,.3],[1,.6],[2,.3],[2,.6],[4,.5],[4,1.1],[4,1.7]])add(`job-${r}-${id}-${t}`,({r,id,t})=>{__room(1,'hunt');mobs.length=0;me.r=r;__put(900);const q=__mob('thorn',980);q.max=9999;__mob('moss',1090).max=9999;__run(.2);me.ult=100;me.cd=[0,0,0];cast(me,id);__run(t)},{r,id,t})}
+for(const d of[1,5,9])add(`blows-${d}`,({d})=>{__room(d,'hunt');mobs.length=0;__put(900);['moss','thorn','puff','bat','shroom'].map((k,i)=>MOBS[k]&&__mob(k,760+i*120)).filter(Boolean);__run(.1);const t=now();mobs.forEach((q,i)=>{q.jolt=[t-.08,1,1];q.blow=[t-.08,['guard','stone','hunter','shade','herb','bard'][(i+d)%6],i,0]});me.r='stone';me.an={id:0,t0:t-.31,d:.62};__run(.02)},{d});
+/* 함께: 자국, 이어짐 여섯 가지, 합동 궁극기 */
+add('link-mark',()=>{__room(5,'hunt');mobs.length=0;__put(900);const L=['shroom','bloom','moss'].map((k,i)=>__mob(k,1000+i*110));L.forEach((q,i)=>q.link={u:'x',t:['tank','dealer','healer'][i],till:now()+3});__run(.3)});
+for(let k=0;k<6;k++)for(const t of[.12,.4])add(`link-${k}-${t}`,({k,t})=>{__room(5,'hunt');mobs.length=0;__put(900);const L=['shroom','bloom'].map((n,i)=>__mob(n,1010+i*120));for(const q of L){q.max=9999;q.link={u:'x',t:'tank',till:now()+3}}__run(.2);burstLink(k,L,me);__run(t)},{k,t});
+for(const t of[.25,.5])add(`tell-${t}`,({t})=>{__room(9,'hunt');mobs.length=0;__put(900);const L=['ember','guardian','shroom'].map((k,i)=>__mob(k,960+i*120));for(const q of L){q.max=9999;q.link={u:'x',t:'tank',till:now()+3}}__run(.2);burstLink(3,L.slice(0,3),me);duet(980,me,true);L.forEach(q=>{q.stun=0;mobDo(q,MOBS[q.k].acts[0],me.x,me.y,1)});__run(t)},{t});
+for(const t of[.15,.6,1.2])add(`duet-${t}`,({t})=>{__room(9,'hunt');mobs.length=0;__put(900);__mob('wolf',1100).max=9999;__run(.2);duet(980,me,true);__run(t)},{t});
+for(const r of JOB){for(const[id,t]of[[0,.12],[0,.2],[0,.3],[0,.38],[1,.3],[1,.6],[2,.3],[2,.6],[4,.5],[4,1.1],[4,1.7]])add(`job-${r}-${id}-${t}`,({r,id,t})=>{__room(1,'hunt');mobs.length=0;me.r=r;__put(900);const q=__mob('thorn',980);q.max=9999;__mob('moss',1090).max=9999;__run(.2);me.armor=0;me.ult=100;me.cd=[0,0,0];cast(me,id);__run(t)},{r,id,t})}
 /* 기술 변형: 직업마다 액티브 1, 2의 변형 둘씩 */
 for(const r of JOB)for(const id of[1,2])for(const v of[1,2])for(const t of[.35,.9])add(`form-${r}-${id}${v}-${t}`,({r,id,v,t})=>{__room(1,'hunt');mobs.length=0;me.r=r;__put(900);__mob('thorn',1010).max=9999;__mob('moss',1120).max=9999;__run(.2);me.vr={1:0,2:0};me.vr[id]=v;me.cd=[0,0,0];cast(me,id);__run(t);me.vr={}},{r,id,v,t});
 /* 보통 적의 두 번째 공격 */
