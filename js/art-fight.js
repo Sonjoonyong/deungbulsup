@@ -221,7 +221,7 @@ function drawShots(t){for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save
   g.drawImage(streak(tint),-len,-h*.5,len,h);
   if(s.k==='star'||s.k==='beam'){glint(g,0,0,20);glint(g,-len*.52,6,9)}
   g.restore();
-  if(s.k==='orb'||s.k==='pod'||s.k==='ash')drawFoeShot(s,t,a);
+  if(s.k==='orb'||s.k==='pod'||s.k==='ash'||SHOT2[s.k])drawFoeShot(s,t,a);
   else if(s.k==='windblade')relBlade(s,a);
   else if(s.k==='rock'){g.rotate(t*7);g.drawImage(fistArt,-21,-23,42,46);ink(g,'M-10 0L-2 4 10 1',null,'#ffb17a',1.8)}
   else if(s.k==='star'){g.rotate(a);g.drawImage(streak('#ffce62'),-190,-17,206,34);shine(g,'#fff2c4',0,0,34,.9);g.scale(1.7,1.7);path(g,'M-107 -2Q-67 -17 -17 0Q-48 15 -90 3',null,'#ffe39aa1',1.45);path(g,'M-74 0L4 -5V5Z','rgba(255,226,160,.38)');path(g,'M-6 -9L4 -4L18 0L4 4L-6 9L-1 0Z','#fffdf2','#ffd569',2)}

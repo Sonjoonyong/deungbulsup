@@ -21,16 +21,16 @@ function tick(ms){
     const q=Math.exp(-13*dt);o.ex*=q;o.ey*=q;if(h.g&&Math.abs(o.ey)<2)o.ey=0;
     o.x=h.x+o.ex;o.y=h.y+o.ey;o.vx=h.vx;o.vy=h.vy;o.f=h.f;o.g=h.g&&Math.abs(o.ey)<9;o.walk+=Math.abs(o.vx)*dt*.052}
   if(NET.kind==='code')for(const[id,o]of S.others)if(performance.now()-o.at>8000){gone(id);NET.drop?.(id)} // 8초 동안 소식이 없으면 나간 것으로 봐요
-  if(me.in){fight(dt);buzzTick()}
+  if(me.in){fight(dt);buzzTick();awardTick(dt)}
   quake=Math.max(0,quake-dt);
   const star=me.in?introBoss():null;if($('bars').classList.contains('on')!==!!star){$('bars').classList.toggle('on',!!star);$('hud').classList.toggle('cine',!!star)}
   const tx=star?star.x:me.in?me.x+leadX(dt):TX+Math.sin(t*.12)*130,ty=me.in?me.y-70:-150;cam.x+=(clamp(tx,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2))-cam.x)*(1-Math.exp(-4*dt));cam.y+=(ty-cam.y)*(1-Math.exp(-3.4*dt));
-  if(tale)drawTale(t);else if(me.in){draw(t,dt);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t);
+  if(tale)drawTale(t);else if(gala?.on)drawGala(t);else if(me.in){draw(t,dt);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t);
   share(t);viaRelay(t);
   if(me.in){const n=now(),show=(id,cd,txt)=>{const b=$(id),em=b.querySelector('em');b.style.setProperty('--cd',cd);if(em&&em.textContent!==txt){em.textContent=txt;b.classList.toggle('cool',!!txt)}};
     for(const i of[1,2]){const left=Math.max(0,me.cd[i]-n);show('a'+i,left/infoOf(me.r,i,me.vr[i]).cd,left?String(Math.ceil(left)):'')}
     {const l=rollLeft();show('a3',l/ROLL.cd,l>.05?l.toFixed(1):'')}
-    const u=me.ult||0;show('a4',1-u/100,u<100?Math.floor(u)+'%':'');if($('a4').classList.contains('ready')!==u>=100){$('a4').classList.toggle('ready',u>=100);if(u>=100){if(tipped.includes('ult'))toast(`궁극기 ${JOBS[me.r].u.n} 준비됐어요`);chime(5,.7)}}}
+    const u=me.ult||0;show('a4',1-u/100,u<100?Math.floor(u)+'%':'');if($('a4').classList.contains('ready')!==u>=100){$('a4').classList.toggle('ready',u>=100);if(u>=100){if(tipped.includes('ult'))toast(`궁극기 ${infoOf(me.r,4,me.vr[4]).n} 준비됐어요`);chime(5,.7)}}}
   {const o=$('ouch').classList,h=me.in&&now()-me.hurtT<.12,w=me.in&&!me.down&&me.hp/maxHp(me)<.3;if(o.contains('on')!==h)o.toggle('on',h);if(o.contains('low')!==w)o.toggle('low',w)}
   if(t-hudT>.1){hudT=t;{const on=linkReady();for(const i of[1,2]){const c=$('a'+i).classList,v=on&&me.cd[i]<=now();if(c.contains('link')!==v)c.toggle('link',v)}}if(me.in){runHud();tipTick()}const m=maxHp(me),L=allies();$('fill').style.transform=`scaleX(${me.hp/m})`;$('me').classList.toggle('low',me.hp/m<.35);$('guard').style.transform=`scaleX(${me.shT>now()?Math.min(1,me.sh/m):0})`;$('hpn').textContent=me.down?`부활까지 ${Math.ceil(me.down)}`:`${Math.ceil(me.hp)} / ${m}${me.sh>=1&&me.shT>now()?` +${Math.round(me.sh)}`:''}`;
     const n=[...S.others.values()].filter(o=>o.r).length;$('net').textContent=n?`${n+1}명${NET.code?` · 방 코드 ${NET.code}`:''}${pingText()}`:NET.msg||(NET.kind==='claude'?'친구를 기다리는 중이에요':'혼자 하는 중이에요');

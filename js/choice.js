@@ -6,7 +6,7 @@
    o=고를 것들: n=이름, d=무엇이 일어나는지, r=고른 뒤 한마디
      go(mine)=각자에게 바로 일어나는 일. one이면 그 자리에 선 한 사람에게만 mine이 참이에요
      one=한 사람만 서야 해요, kind=발자국의 주인을 생각해 준 만큼(끝에서 돌려받아요), ok=고를 수 있는지, need=이 일이 있었을 때만 보여요
-     warm=이 지역 끝까지 방에 들어갈 때마다 회복하는 만큼, relit=다시 켜기 하나
+     warm=이 지역 끝까지 방에 들어갈 때마다 회복하는 만큼, relit=체크포인트로 돌아갈 횟수 하나(깊이 5부터 세요)
      due=나중에 일어나는 일: guest(다음 싸움에 정예. gift면 이기고 축복 하나), weak(다음 싸움의 적이 다친 채 시작), boss(이 지역 보스가 다친 채 시작) */
 const lose=p=>{const n=Math.round(Math.min(me.hp-1,maxHp(me)*p));if(n>0){me.hp-=n;pop(me.x,me.y-158,'-'+n,'#ff9477',1)}},gainHp=n=>{const v=Math.min(n,maxHp(me)-me.hp);if(v>=1){me.hp+=v;pop(me.x,me.y-158,'+'+Math.round(v),'#b9f29a',1)}};
 const grow=n=>{me.cut=(me.cut||0)-n;me.mh=extraHp();if(bot)bot.mh=me.mh;me.hp=n>0?me.hp+n:Math.min(me.hp,maxHp(me));pop(me.x,me.y-176,`최대 체력 ${n>0?'+':''}${n}`,n>0?'#b9f29a':'#ff9477',1)};
@@ -40,8 +40,9 @@ const CHOICES={
     {n:'자루만 꺼내요',d:'각자 빛조각 50. 다음 싸움에 정예가 따라와요',r:'자루는 가벼웠어요. 뒤에서 얼음 깨지는 소리가 나요',due:'guest',go(){coins(50)}}]},
   wish:{n:'식지 않은 별',s:'아직 따뜻한 별이 하나 있어요. 소원은 하나만 들어준대요',o:[
     {n:'강해지게 해 줘',d:'각자 축복 하나',r:'별이 천천히 식으면서 빛을 나눠 줬어요',go(){me.picks++}},
-    {n:'함께 돌아가게 해 줘',d:'다시 켜기를 하나 더 받아요',r:'별이 등불 심지에 앉았어요. 한 번 더 켤 수 있어요',relit:1,ok:()=>relits()<relitMax(R.t),no:'다시 켜기가 이미 가득해요'},
-    {n:'그 아이에게 남겨 둘게',d:'우리는 받지 않아요. 발자국의 주인 몫으로 둬요',r:'별을 발자국 옆에 두고 가요. 뒤에서 누가 작게 웃었어요',kind:2}]},
+    {n:'함께 돌아가게 해 줘',d:'체크포인트로 돌아갈 수 있는 횟수를 하나 더 받아요',r:'별이 등불 심지에 앉았어요. 한 번 더 돌아올 수 있어요',relit:1,need:()=>counted(),ok:()=>relits()<relitMax(R.t),no:'돌아갈 횟수가 이미 가득해요'},
+    {n:'그 아이에게 남겨 둘게',d:'우리는 받지 않아요. 발자국의 주인 몫으로 둬요',r:'별을 발자국 옆에 두고 가요. 뒤에서 누가 작게 웃었어요',kind:2},
+    {n:'함께 돌아가게 해 줘',d:'모두 최대 체력이 25 늘어요',r:'별이 등불 심지에 앉았어요. 돌아가는 길까지 환해요',need:()=>!counted(),go(){grow(25)}}]},
   burden:{n:'너무 뜨거운 별',s:'지고 가면 힘이 되지만, 한 사람밖에 못 들어요',o:[
     {n:'한 명이 지고 가요',d:'그 사람만 이번 판 동안 주는 피해 30%, 받는 피해 18% 증가',r:'별을 진 사람의 발밑이 환해요',one:1,go(mine){if(mine){sharp(.3);ring(me.x,me.y-36,190,'#ffd569',.8,9)}}},
     {n:'보스 앞에 묻어 둬요',d:'이 지역 보스가 12% 다친 채로 시작해요',r:'별을 묻었어요. 이 지역의 보스가 밟을 거예요',due:'boss'}]}};
@@ -58,17 +59,17 @@ const fateDays=()=>fates.seed===R.seed?Object.keys(fates.m).map(Number):[];
 const chose=(k,i)=>fateDays().some(d=>choiceKey(d)===k&&fates.m[d][0]+1===i),kindness=()=>fateDays().reduce((a,d)=>a+(optAt(d)?.kind||0),0);
 const relitGift=()=>optAt(R.d)?.relit?1:0; // run.js의 relits가 더해요
 let endKind=0;const warmEnd=()=>endKind>=4; // 마지막 이야기의 한 줄이 달라져요
-const packFates=()=>fates.seed===R.seed&&fateDays().length?[fates.seed,fateDays().map(d=>[d,...fates.m[d]]),Object.entries(fates.b).map(([p,b])=>[+p,b])]:undefined;
+const packFates=()=>fates.seed===R.seed&&(fateDays().length||Object.keys(fates.b).length)?[fates.seed,fateDays().map(d=>[d,...fates.m[d]]),Object.entries(fates.b).map(([p,b])=>[+p,b])]:undefined;
 /* 친구나 저장에서 온 것은 범위를 확인하고 합쳐요 */
 function mergeFates(q,lead){if(!Array.isArray(q)||q[0]!==R.seed||!Array.isArray(q[1]))return;if(fates.seed!==R.seed)fates={seed:R.seed,m:{},b:{}};
   for(const v of q[1].slice(0,32)){if(!Array.isArray(v))continue;const d=num(v[0],0,MAXD)|0,k=choiceKey(d);if(!k||d>R.d||!optsOf(k)[v[1]|0])continue;const who=/^u[a-z0-9]{1,9}$/.test(v[2])?v[2]:'',used=num(v[3],0,MAXD)|0,f=fates.m[d];
     if(!f)fates.m[d]=[v[1]|0,who,used];else if(f[0]!==(v[1]|0)){if(lead)fates.m[d]=[v[1]|0,who,used]}else if(used>f[2])f[2]=used}
   if(Array.isArray(q[2]))for(const v of q[2].slice(0,8))if(Array.isArray(v)&&v[0]>=1&&v[0]<=8){const p=v[0]|0;fates.b[p]=fates.b[p]|num(v[1],0,2**21-1)|0}}
-/* 판에 남는 값. 체크포인트로 돌아가면 그때의 선택과 받은 표시로 돌아가요 */
-keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
+/* 판에 남는 값. 체크포인트로 돌아가면 그때의 선택과 받은 표시로 돌아가요. 푼 퀴즈(fd[4])만 그대로 남아요 */
+keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),back:(was,cur)=>({ch:was.ch,fd:[...was.fd.slice(0,4),cur.fd[4]]}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
 
 /* ----- 자리 ----- */
-const choiceOpen=()=>!camp()&&!!R.clear&&!!choiceKey()&&!fateAt(R.d)&&now()-R.clearAt>.9;
+const choiceOpen=()=>!camp()&&R.k!=='halt'&&!!R.clear&&!!choiceKey()&&!fateAt(R.d)&&now()-R.clearAt>.9;
 /* 등불, 문, 길 끝의 큰 등불과 겹치지 않는 곳에 놓아요 */
 const evX=()=>{if(evX.ep===R.ep)return evX.x;const busy=[...R.gates.map(q=>q.x),...(R.k==='guard'?[W/2]:[]),...(R.k==='twin'?twinX():[]),...(R.k==='walk'?[walkEnd()]:[]),...(calmRoom()?[W/2]:[]),...(R.ev==='altar'?[altarX()]:[])],room=x=>Math.min(...busy.map(b=>Math.abs(b-x)),900);evX.ep=R.ep;
   return evX.x=[W-1040,W-1180,W-1320,W*.36,W*.3].reduce((a,b)=>room(b)>Math.max(room(a),a===W-1040&&room(a)>540?9e9:0)?b:a)};
@@ -79,7 +80,7 @@ function choiceTick(dt){
   if(fates.seed!==R.seed){fates={seed:R.seed,m:{},b:{}};me.fd=[0,0,0,0,0]}
   for(const o of S.others.values())if(o.ch&&o.ep===R.ep){mergeFates(o.ch,leader()===o.u);o.ch=null}
   const t=now(),age=t-R.at,c=pick2;if(c.ep!==R.ep)pick2={i:-1,h:0,want:0,at:[],of:0,ep:R.ep,met:0,say:0};
-  if(!me.in)return;fateTick(t,age);rewardTick();
+  if(!me.in||R.k==='halt')return;fateTick(t,age);rewardTick();
   /* 이 방에서 고른 것을 각자 한 번씩 받아요 */
   if(fateAt(R.d)&&me.fd[2]<R.d){me.fd[2]=R.d;takeFate(R.d)}
   if(!choiceOpen())return;const k=choiceKey(),L=shownOpts(k),X=spotsX(k),T=performance.now();

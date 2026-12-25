@@ -3,7 +3,7 @@
 Object.assign(B2,{
   spider:{pow:1.1,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
   bear:{pow:1.1,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
-  moth:{pow:1.5,hard:.5,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
+  moth:{pow:1.5,hard:.46,day:.33,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
 const flip2=x=>W-x; // 절반 아래의 수정 거미는 방 가운데를 사이에 두고 비친 자리에서도 함께 때려요
 
@@ -123,7 +123,7 @@ Object.assign(DODGE2,{
   bear(e,q,a,p,react,z){if(half2(q)&&z.go===null&&Math.random()<.5)return{go:e.x-gust2(now())*30}},
   spider(e){if(e.g&&webs.some(b=>(b.x-e.x)*(e.vx||0)>0&&Math.abs(b.x-e.x)<82))return{jump:1};for(const s of shots)if(s.k==='glass'&&s.way&&Math.abs(s.x-e.x)<105&&(e.x-s.x)*s.way>0&&s.y>ground(s.x)-60)return{jump:1}},
   moth(e,q,a,p,react){const b=react<9&&drops2.find(b=>b.e===e&&now()-b.t>.3&&Math.abs(b.x-e.x)<74);const r={};if(b)r.go=b.x+(e.x<b.x?-96:96);if(e.g&&alive().some(z=>z.k==='starlet'&&z.act&&now()-z.act.t0>.62))r.jump=1;if(r.go===undefined&&!p2busy(q))r.go=DODGE2.lodestar(e,react)??undefined;return r}});
-const p2busy=q=>!!q.act&&/plunge|dusk|stare|gale|floaty|seed/.test(q.act.k);
+const p2busy=q=>!!q.act&&/plunge|dusk|stare/.test(q.act.k);
 
 /* ===== 그림: 예고 ===== */
 const poly2=(L,w,c,al,dash)=>{g.save();g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';if(dash)g.setLineDash(dash);g.beginPath();L.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.restore()};
