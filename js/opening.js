@@ -68,7 +68,7 @@ function showTitle(fade){
 function chooseHero(){
   bakeUp(1);
   contButtons();
-  clearIntro();opening.hidden=true;$('start').hidden=false;
+  clearIntro();opening.hidden=true;$('start').hidden=false;$('lobby').hidden=true;$('card').hidden=false;
   $('start').scrollTop=0;
   if(!muted)enableAudio();
   if(!touch)$('name').focus({preventScroll:true})

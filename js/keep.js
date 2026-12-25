@@ -99,7 +99,7 @@ const runText=z=>`${ZONES[zoneOf(z.d,z.seed)].n} ${stepOf(z.d)}번째 방`,runMo
 const byLink=z=>!!z.code&&z.code===location.hash.slice(1),runsFor=()=>{const L=runsNow().filter(z=>!z.over),H=L.filter(byLink);return[...H,...L.filter(z=>!H.includes(z))]};
 /* 한 링크로 하던 판이 하나뿐일 때만 바로 열어요. 처음부터 다시 한 판과 그 전의 판이 같은 방 코드에 함께 있을 수 있어요 */
 const oneOf=L=>L.length<2||byLink(L[0])&&!byLink(L[1]);
-function contButtons(){const L=me.in||R.d>0?[]:runsFor(),z=L[0],many=!oneOf(L);for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구 접속 확인 중</b>':many?`<b>이어하기<i> · 진행 중인 모험 ${L.length}개</i></b><span>${runText(z)} 외 ${L.length-1}개 중에서 선택</span>`:`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;$('go').textContent=z?'새로 시작하기':'숲으로 들어가기'}
+function contButtons(){const L=me.in||R.d>0?[]:runsFor(),z=L[0],many=!oneOf(L);for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구 접속 확인 중</b>':many?`<b>이어하기<i> · 진행 중인 모험 ${L.length}개</i></b><span>${runText(z)} 외 ${L.length-1}개 중에서 선택</span>`:`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;goText()}
 /* 하던 판이 여럿이면 고르는 창을 띄워요 */
 function askRuns(L){
   $('carry')?.remove();const e=document.createElement('div'),box=document.createElement('div');e.id='carry';e.setAttribute('role','dialog');box.append(Object.assign(document.createElement('h2'),{textContent:'어떤 모험을 이어서 할까요?'}));
@@ -112,9 +112,11 @@ function resumeRun(z){
   if(!z.code&&!inClaude){backIn(z);return}
   waking=true;contButtons();if(z.code&&NET.kind!=='code'){$('code').value=z.code;freshRoom();viaCode(z.code);relay(z.code);try{history.replaceState(null,'','#'+z.code)}catch{}}
   /* 친구가 보이면 방 소식까지 듣고, 내가 방장인데 조용하면 혼자인 것으로 봐요 */
-  const t0=performance.now();let heard=0,host=0;const go=setInterval(()=>{const T=performance.now();
+  const t0=performance.now();let heard=0,host=0,seen=0;const go=setInterval(()=>{const T=performance.now();
     if([...S.others.values()].some(o=>o.r&&o.ep!==undefined))heard||=T;if(NET.role==='host'&&NET.put.on)host||=T;else host=0;
-    if(heard&&T-heard>900||host&&T-host>(Date.now()-z.at<6e4?6000:3000)||T-t0>(z.code?10000:1500)){clearInterval(go);backIn(z)}},150)}
+    /* 오래전에 하던 판이거나 친구들이 대기방에 있으면 대기방에서 만나요. 막 새로고침한 판은 바로 이어요 */
+    const pals=!heard&&lobbyOk()&&z.code&&[...S.others.values()].some(o=>o.lob);if(pals)seen||=T;else seen=0;if(seen&&T-seen>1200){clearInterval(go);lobOpen(z.code,{run:z});return}
+    if(heard&&T-heard>900||host&&T-host>(Date.now()-z.at<6e4?6000:3000)||T-t0>(z.code?10000:1500)){clearInterval(go);if(!heard&&lobbyOk()&&z.code&&Date.now()-z.at>LOBR.fresh)lobOpen(z.code,{run:z});else backIn(z)}},150)}
 function backIn(z){
   waking=false;opening.hidden=true;clearIntro();
   if(!camp()){const mine=R.seed===z.seed;enter();toast(mine?'친구들과 다시 합류했습니다':'친구들은 다른 모험을 진행 중입니다. 내 모험은 그대로 저장되어 있습니다');return}
