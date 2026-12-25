@@ -29,12 +29,12 @@ function burstLink(k,L,e,own=true){const q0=L[0],w=LINKS[LINK_KEYS[k]];if(!q0||!
   if(k===5)cared(x,620,a=>heal(a,18));
   nums.push({x,y:q0.y-q0.h-74,s:w.n,c:w.c,big:1,t0:now()});
   const mineIn=own||by===uid||by===bot?.u;if(mineIn){tally.links=(tally.links|0)+1;gain('link');charge(own?e:by===uid?me:bot,5);if(own&&by===uid)charge(me,5)}
-  if(Math.abs(me.x-x)<900){const v=mineIn?.8:.35;chime(1+k%3,v);soon(.07,()=>chime(3+k%3,v));if(mineIn)quake=Math.max(quake,.18)}}
+  if(Math.abs(me.x-x)<900){const v=mineIn?.8:.35;sfx('link'+k,v);if(mineIn)quake=Math.max(quake,.18)}}
 /* 합동 궁극기: 5초 안에 다른 사람이 궁극기를 이어 쓰면 모두에게 큰 힘이 돼요 */
 let lastUlt=null,duetAt=-99; // 모두의 합동 궁극기는 40초에 한 번
 function linkUlt(e,own){const p=lastUlt,t=now();if(!camp()&&!R.clear&&own&&now()-duetAt>40&&p&&p.u!==e.u&&p.ep===R.ep&&t-p.t<5){lastUlt=null;const x=Math.round(e.x);tellLink(3,0,[x]);soon(.7,()=>duet(x,e,true))}else lastUlt={u:e.u,t,ep:R.ep}}
 function duet(x,e,own){if(R.clear||camp())return;duetAt=now();if($('toast').textContent.startsWith('궁극기'))$('toast').classList.remove('on');const y=ground(x);for(let i=0;i<4;i++)soon(i*.11,()=>ring(x,y-60,260+i*210,['#ffe2a0','#97fadf','#ffb09a','#d0acff'][i],.8,10));
-  fx.push({k:'dawn',x,y,d:2.2,t0:now()});title('합동 궁극기','두 사람의 빛이 하나가 됐어요');quake=Math.max(quake,.55);sfx('boom',.8);[0,2,4,5].forEach((n,i)=>soon(i*.08,()=>chime(n)));
+  fx.push({k:'dawn',x,y,d:2.2,t0:now()});title('합동 궁극기','두 사람의 빛이 하나가 됐어요');quake=Math.max(quake,.55);sfx('duet');
   if(own)for(const z of foes())if('by'in z.d&&z.d!==G&&Math.abs(z.x-x)<900)wound(z,85,e,1,1,x);
   cared(x,1200,a=>{heal(a,25);a.sh=Math.max(a.shT>now()?a.sh:0,30);a.shT=now()+6});for(const q of alive())if(Math.abs(q.x-x)<900)wedge(q,GRIT.duet);gain('duet');lastUlt=null}
 function hearLinks(o,L){if(!Array.isArray(L))return;let top=o.lkN??-1;for(const s of L.slice(-6)){if(!Array.isArray(s)||!(s[0]>top)||!Array.isArray(s[3]))continue;top=num(s[0],0,1e9);if(!o.heard)continue;
