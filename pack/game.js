@@ -1033,7 +1033,7 @@ n*=shake2(e,q);charge(e,n*ULT.hurt);
 if(e.r==='guard'&&e.g&&Math.abs(e.vx)<20)n*=.6;
 if((e.armor||0)>now()){e.kept=(e.kept||0)+n*.7;n*=.3}
 if((e.ripo||0)>now()&&!(now()-(e.ripoT||0)<.3)){e.ripoT=now();ring(e.x,e.y-36,175,'#ffd569',.35,8);strike(true,e,e.x,e.y-36,175,e.ripoN,1)}
-if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK())*(1+rough('dmg'));
+if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK())*(1+rough('dmg'))*MILD;
 n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
 if(bl(e,'hearth')&&cosy(e))n*=1-.09*bl(e,'hearth');
 n*=(1-.1*bl(e,'bark'))*quizSoft(e);if(reso(e,'덩굴')&&e.hp<maxHp(e)*.5)n*=.7;if(e===me&&me.fury)n*=1+me.fury*.6;
@@ -2122,7 +2122,8 @@ const CURVE={hp:[[1.35,3],[3.2,9.6],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1,
 rough:{by:[.15,.3,.7,.8,.85,.9,.95,1],dmg:[0,0,.2,.25,.6,.65],gap:[0,0,.05,.06,.15,.16],fall:[0,0,.3,.35,.5,.5]}};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.few[w][R.n-1]??1;
 const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.rough.by[clamp(partOf(R.d),1,8)-1]*(R.d===56?.5:1)*(R.k==='boss'||R.k==='chief'?.85:1);
-const frail=q=>MOBS[q.k]?.boss||q.chief?1.25:1;
+const MILD=.8;
+const frail=q=>MOBS[q.k]?.boss?1.25:q.chief||q.el===1?1.4:1.2;
 const fellHere=e=>{if(e.fellIn!==R.ep){e.fellIn=R.ep;e.fellN=0}return e.fellN},hardLift=e=>1/(1+rough('fall')*Math.min(4,Math.max(0,fellHere(e)-1)));
 const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();
 const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*steep()-1)*crewK(w)},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
@@ -7919,7 +7920,7 @@ const e=fighters().find(e=>!e.down&&Math.abs(e.x-z.x)<LODE.near&&e.y>z.y-130&&!s
 if(t-(z.since||z.at)>LODE.cold&&!b.act&&!b.chain?.length&&!(b.stun>t))b.chain=['gobble']}};
 const rob2=e=>{e.dimT=now()+DIM.d;e.dimAt=now();e.sh=0;pop(e.x,e.y-176,'빛을 잃음','#a99cff',1)},safe2=e=>(e.inv||0)>now()||inDome(e);
 const DIM={d:12,near:135},dim2=e=>(e.dimT||0)>now(),undim=(e,say)=>{e.dimT=0;if(say){pop(e.x,e.y-150,'빛 회복!','#bff4ff',1);ring(e.x,e.y-34,90,'#bff4ff',.5,6)}};
-const SEAR=[.48,.04],FEWSEAR=[.5,.7,.72],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:FEWSEAR[R.n-1]??1)*(1-aidK()))):n;
+const SEAR=[.48,.04],FEWSEAR=[.5,.7,.72],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:FEWSEAR[R.n-1]??1)*(1-aidK())*MILD)):n;
 const dark2=()=>field2?.k==='moth'&&R.n>2&&!dayOf(R.seed),liftBy=(h,e)=>!dark2()?5:(starOf(h)?5:1.2)/(1+.5*Math.max(0,(e.falls|0)-1)),selfUp=()=>dark2()?.3:.6;
 const PLUMB={T:[1.7,2.95,4.2],lock:.55,r:155,up:290,rest:1.5},plumbN=a=>a.two?3:2;
 const DUSK={T:[2.3,3.7],r:[165,120],cut:.5},duskN=a=>a.two?2:1,lit2=(x,r)=>lodes().some(z=>Math.abs(lodeX(z)-x)<r);
