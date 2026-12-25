@@ -68,10 +68,10 @@ function hero(g,e,t){
   body(()=>gear(g,e,sw,S,true));
   const hy=lerp(-10,-30,a),long=e.r==='herb'?lerp(1,.45,a):1;
   for(const[i,x]of[[1,lerp(8,7,a)],[-1,lerp(-7,-4,a)]]){const w=st*i*-1*run*lerp(.6,1.05,a)*long,fx=x-w*12,fy=-Math.max(0,w)*7,kx=x-w*4+4*run,ky=lerp(-7,-17,a)-Math.max(0,w)*4; // 다리: 무릎이 굽어요
-    if(a>.08){const d=new Path2D(`M${x*.8} ${hy}L${kx} ${ky}L${fx} ${fy-lerp(4,9,a)}`),lw=lerp(6,6.4,a);g.strokeStyle=GWOUT;g.lineWidth=lw+1.6*clamp(m*2,0,1);g.stroke(d);g.strokeStyle=gwMix(gwMix(J.leg[0],J.leg[1],m),'#0c1220',i>0?.08:.34);g.lineWidth=lw;g.stroke(d)}
+    if(a>.08){const d=new Path2D(`M${x*.8} ${hy}L${kx} ${ky}L${fx} ${fy-lerp(4,9,a)}`),lw=lerp(6,6.4,a);g.strokeStyle=gwMix(gwMix(J.leg[0],J.leg[1],m),'#0c1220',i>0?.08:.34);g.lineWidth=lw;g.stroke(d)}
     g.save();g.translate(fx,fy);g.rotate(clamp(-w*.35,-.4,.5)*run);gwPut(g,S.boot);g.restore()}
   body(()=>gwPut(g,S.body));
-  if(LK.n>1)body(()=>{g.translate(lerp(-7,-5.5,a)+sway*.1,lerp(-17,-45,a));g.rotate(calm?0:Math.sin(t*2.6+seed)*.1+run*.22);const s=lerp(.7,.95,a);g.scale(s,s);gwPut(g,S.lamp);gwShine(g,c,0,6,lerp(12,20,a),.6)});
+  if(LK.n>1)body(()=>{g.translate(lerp(-7,-5.5,a)+sway*.1,lerp(-17,-45,a));g.rotate(calm?0:Math.sin(t*2.6+seed)*.1+run*.22);const s=lerp(.7,.95,a);g.scale(s,s);gwPut(g,S.lamp)});
   /* 머리는 몸보다 조금 늦게 따라와요 */
   const nx=3,ny=lerp(-31,-76,a),tilt=calm?0:Math.sin(t*1.7+seed)*.018*(1-run)-run*.05+sw*.04;let lx=lerp(3,8,a),ly=lerp(-86,-98,a);
   body(()=>{g.translate(nx,ny+bob*.25);g.rotate(tilt);g.translate(-nx,-ny);
