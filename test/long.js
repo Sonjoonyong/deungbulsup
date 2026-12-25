@@ -65,10 +65,10 @@ async function play({team,n,skill}){
     /* 조용한 지 20초가 지났으면 모두 같아야 해요. 3초 넘게 다르면 적어요 */
     if(calm>20000&&L.length===team.length){const same=(n,f)=>{const v=L.map(f),ok=new Set(v.map(String)).size===1;if(ok)off[n]=0;else{off[n]||=now;if(now-off[n]>3500)say('서로 다름: '+n,`${lead.d}${lead.k} ${lead.tk} `+JSON.stringify(v))}};
       if(L.filter(q=>q.ld).length!==1){off.ld||=now;if(now-off.ld>3500)say('길잡이 수',JSON.stringify(L.map(q=>q.ld)))}else off.ld=0;
-      same('보이는 사람 수',q=>q.oth===team.length-1?'다 보임':q.oth);same('방',q=>[q.ep,q.k,q.d,q.seed]);same('깼는지',q=>q.clr);same('막',q=>[q.tn,q.tk]);same('남은 다시 켜기',q=>q.fl);same('적',q=>q.mobs);if(!lead.clr)same('깬 방 수',q=>q.rooms);same('받은 축복 수(고른 것+남은 것)',q=>q.d>0?q.bl+q.picks:0)}
+      same('보이는 사람 수',q=>q.oth===team.length-1?'다 보임':q.oth);same('방',q=>[q.ep,q.k,q.d,q.seed]);same('깼는지',q=>q.clr);same('막',q=>[q.tn,q.tk]);same('남은 다시 켜기',q=>q.fl);same('적',q=>q.mobs);if(!lead.clr)same('깬 방 수',q=>q.rooms);{const v=L.map(q=>q.d>0?q.bl+q.picks:0),a=Math.max(...v)-Math.min(...v);if(a>2+2*rooms.filter(r=>['rest','spring','trade'].includes(r.k)).length+(E.CHAOS?3:0)){off.pk||=now;if(now-off.pk>8000)say('축복 수가 많이 다름',`${lead.d}${lead.k} `+JSON.stringify(L.map(q=>[q.bl,q.picks,q.rooms])))}else off.pk=0}}
     if(now-lastSize>60000){lastSize=now;const z=L.map(q=>q.c.F.size()).reduce((a,b)=>{for(const k in b)a[k]=Math.max(a[k]||0,b[k]);return a},{});for(const k in z)maxS[k]=Math.max(maxS[k]||0,z[k]);sizes.push({...z,heap:Math.round(process.memoryUsage().heapUsed/1048576)})}
     if(E.LOG&&now%120000===0)process.send?.({note:`  … SEED=${seed} ${now/60000}분 ${lead.d}${lead.k}`});if(lead.d>TO){over='TO';break}
-    if(lead.k==='camp'&&lead.end){ends||=now;if(now-ends>4000&&L.every(q=>q.k==='camp')){over=lead.end===2?'이김':'짐';break}}
+    if(lead.k==='camp'&&lead.end){ends||=now;if(now-ends>1500){if(L.some(q=>q.k!=='camp'))say('함께 큰 나무로 못 옴',JSON.stringify(L.map(q=>[q.ep,q.k,q.d])));over=lead.end===2?'이김':'짐';break}}
     /* 들락날락 */
     if(E.CHAOS&&now>nextC&&lead.k!=='camp'){const S=+E.CHAOS;nextC=now+S*(8000+dice()*50000);const live=C.filter(c=>c&&!c.frozen&&!c.cut);if(live.length<2)continue;const v=E.LEAD?lead.c:live[dice()*live.length|0],i=v.i,r=dice(),ms=2000+dice()*(dice()<.3?60000:9000),tell=s=>log.push(`${(now/60000).toFixed(1)}분 ${lead.d}${lead.k} P${i}${v===lead.c?'*':''} ${s} ${(ms/1000).toFixed(0)}초`);calmAt=now+ms;
       if(E.PARTY&&r<.12){tell('모두 끔');for(let j=0;j<C.length;j++)if(C[j]){close(j,dice()<.7);back[j]=now+ms+dice()*15000}day+=dice()*5*864e5;calmAt=now+ms+15000;continue}
