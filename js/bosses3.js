@@ -1,35 +1,35 @@
 /* ===== 수정 거미, 서리 곰, 별 먹는 나방 =====
    틀(장면, 단단한 몸, 피하는 법을 부르는 곳)은 bosses2.js에 있어요. 여기는 세 보스의 공격과 그림만 있어요. */
 Object.assign(B2,{
-  spider:{pow:1.1,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
-  bear:{pow:1.1,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
+  spider:{tough:1,pow:3.6,rest:.35,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
+  bear:{tough:1,pow:1.85,rest:.55,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
   moth:{pow:1.1,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'별이 발밑으로 떨어져요'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
 const flip2=x=>W-x; // 절반 아래의 수정 거미는 방 가운데를 사이에 두고 비친 자리에서도 함께 때려요
 
 /* ===== 수정 거미 (수정 동굴) ===== */
 /* 부딪히는 빛: 바닥과 천장을 오가는 꺾인 선. 바닥에 닿는 곳만 비키면 돼요. 쏠 때마다 반 칸 옮겨요 */
-const ZIG={step:115,top:330,r:25,T:[1.25,1.95,2.65,3.35]},zigN=q=>half2(q)?4:3;
+const ZIG={step:98,top:330,r:32,T:[1.2,1.85,2.5,3.1,3.7]},zigN=q=>half2(q)?5:4;
 const zigPts=(a,i)=>{const L=[],o=a.tx%(ZIG.step*2)+((a.n+i)%2)*ZIG.step-ZIG.step*2;for(let j=0;o+j*ZIG.step<W+ZIG.step*2;j++){const x=o+j*ZIG.step,y=ground(clamp(x,0,W));L.push([x,j%2?y-ZIG.top:y-4])}return L};
 const segHit=(A,B,x,y,r)=>{const dx=B[0]-A[0],dy=B[1]-A[1],u=clamp(((x-A[0])*dx+(y-A[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(A[0]+dx*u-x,A[1]+dy*u-y)<r},lineHit=(L,x,y,r)=>L.some((B,i)=>i&&Math.abs((L[i-1][0]+B[0])/2-x)<Math.abs(L[i-1][0]-B[0])/2+r+4&&segHit(L[i-1],B,x,y,r));
 /* 거미줄: 겨눈 곳 둘레 네 곳에 줄을 깔고 덮쳐요. 줄을 뛰어넘어 달아나요 */
 let webs=[];const WEB={at:[-265,-95,95,265],stay:5,r:185,land:1.95};
-/* 떨어지기: 천장에서 세 번. 실이 먼저 내려와요 */
-const PLUNGE={T:[1.6,2.4,3.2],r:145,warn:.8},plungeX=(a,i)=>{const s=a.n%2?1:-1;return clamp(a.tx+[0,s*205,-s*115][i],150,W-150)};
+/* 떨어지기: 천장에서 네 번. 실이 먼저 내려와요 */
+const PLUNGE={T:[1.6,2.3,3,3.7],r:185,warn:.7},plungeX=(a,i)=>{const s=a.n%2?1:-1;return clamp(a.tx+[0,s*215,-s*120,s*60][i],150,W-150)};
 /* 되돌아오는 조각: 멀리 갔다가 거미에게 돌아와요. 한쪽에 넷, 그 가운데 하나만 높게 날아요 */
 const GLASS={T:2.7,R:[270,450,640,830]};
 /* 장면: 살아 있는 수정을 차례로 잇는 빛 */
 const HALL={from:2.9,every:2.5,warn:1.2,r:24},hallPts=()=>[[W/2,ground(W/2)-330],...propsOf('gem').sort((a,b)=>a.id-b.id).map(q=>[q.x,q.y-32])],hallK=p=>{const k=Math.floor((p-HALL.from)/HALL.every);return[k,p-HALL.from-k*HALL.every]};
 Object.assign(ACT,{
-  zig:{w:ZIG.T[0],d:3.9,run(q,a,p){const n=zigN(q);ZIG.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'z'+i))return;const L=zigPts(a,i);fx.push({k:'prism2',L,x:me.x,y:me.y,d:.32,t0:now()});if(i)sound('beam',{x:me.x,v:.8});hit2(q,a,'h'+i,16,e=>lineHit(L,e.x,e.y-34,ZIG.r))});if(p>ZIG.T[n-1]+.4)done2(q)}},
+  zig:{w:ZIG.T[0],d:4.2,run(q,a,p){const n=zigN(q);ZIG.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'z'+i))return;const L=zigPts(a,i);fx.push({k:'prism2',L,x:me.x,y:me.y,d:.32,t0:now()});if(i)sound('beam',{x:me.x,v:.8});hit2(q,a,'h'+i,16,e=>lineHit(L,e.x,e.y-34,ZIG.r))});if(p>ZIG.T[n-1]+.4)done2(q)}},
   web:{w:.9,d:3.1,free:1,go(q,a){a.two=half2(q);const till=now()+WEB.stay;for(const o of WEB.at)for(const x of a.two?[a.tx+o,flip2(a.tx+o)]:[a.tx+o])if(x>110&&x<W-110&&!webs.some(b=>Math.abs(b.x-x)<44))webs.push({x,ep:R.ep,t0:now(),till});
       const T=WEB.land-.95;q.vy=-1700*T/2;q.g=false;q.vx=clamp((a.tx-q.x)/T,-1500,1500)},
     run(q,a,p){if(!a.land&&(q.g&&p>1.4||p>WEB.land+.1)){a.land=1;q.vx=0;fx.push({k:'crack',x:q.x,y:ground(q.x),r:WEB.r,d:.7,t0:now()});shake(q.x,.4);if(a.two)fx.push({k:'crack',x:flip2(a.tx),y:ground(flip2(a.tx)),r:WEB.r,d:.7,t0:now()});hit2(q,a,'w',20,e=>low(e,80)&&(Math.abs(e.x-a.tx)<WEB.r||a.two&&Math.abs(e.x-flip2(a.tx))<WEB.r))}else if(a.land)q.vx=0}},
-  drops:{w:.9,d:4.1,free:1,prep(q,a,p){q.vx=0;if(p>.35){q.g=false;q.vy=-1500;q.hid=p>.6}},go(q,a){a.two=half2(q)},
+  drops:{w:.9,d:4.6,free:1,prep(q,a,p){q.vx=0;if(p>.35){q.g=false;q.vy=-1500;q.hid=p>.6}},go(q,a){a.two=half2(q)},
     run(q,a,p){q.vx=0;q.vy=0;const i=PLUNGE.T.findIndex(T=>p<T+.38);if(i<0){q.hid=false;if(q.y<ground(q.x)-4&&!q.g)q.vy=600;return}const T=PLUNGE.T[i],X=plungeX(a,i),y=ground(X);
       if(p<T-.2){if(p>(i?PLUNGE.T[i-1]+.38:0)){q.hid=true;q.x=X;q.y=y-700;q.g=false}}else if(p<T){q.hid=false;q.x=X;q.y=y-560*(T-p)/.2;q.g=false}
       else{q.x=X;q.y=y;q.g=true;if(once(a,'d'+i)){for(const x of a.two?[X,flip2(X)]:[X]){fx.push({k:'crack',x,y:ground(x),r:PLUNGE.r,d:.55,t0:now()});shake(x,.35)}if(i)sound('thump',{x:X});hit2(q,a,'p'+i,18,e=>low(e,90)&&(Math.abs(e.x-X)<PLUNGE.r||a.two&&Math.abs(e.x-flip2(X))<PLUNGE.r))}}}},
-  glass:{w:.8,d:3.8,go(q,a){const x0=q.x;for(const s of[-1,1])GLASS.R.forEach((r,i)=>{const hi=i===(a.n+(s>0?1:0))%4;foeShot(q,{k:'glass',x:x0,y:q.y-40,r:13,life:GLASS.T,n:12*q.pow,t0:now(),mv(z){const u=(now()-z.t0)/GLASS.T;z.x=clamp(x0+s*r*Math.sin(u*Math.PI),30,W-30);z.way=Math.cos(u*Math.PI)*s;z.y=ground(z.x)-lerp(44,hi?126:24,Math.min(1,u*7))}})})}},
+  glass:{w:.8,d:3.8,go(q,a){const x0=q.x;for(const s of[-1,1])GLASS.R.forEach((r,i)=>{const hi=i===(a.n+(s>0?1:0))%4;foeShot(q,{k:'glass',x:x0,y:q.y-40,r:13,life:GLASS.T,n:16*q.pow,t0:now(),mv(z){const u=(now()-z.t0)/GLASS.T;z.x=clamp(x0+s*r*Math.sin(u*Math.PI),30,W-30);z.way=Math.cos(u*Math.PI)*s;z.y=ground(z.x)-lerp(44,hi?126:24,Math.min(1,u*7))}})})}},
   hall:{w:1.5,d:27,free:1,prep(q,a,p){q.sig='';q.g=false;q.vx=(W/2-q.x)*3;q.vy=(ground(W/2)-330-q.y)*4},go(q){openScene(q,'gem',crowd2(3,1)+again2(q))},run(q,a,p){q.vx=q.vy=0;q.g=false;q.x=W/2;q.y=ground(q.x)-330;sceneTick(q,a,p,'gem');
     const[k,u]=hallK(p);if(k>=0&&u>HALL.warn&&ACT.hall.d-p>FAIL2&&once(a,'b'+k)&&propsOf('gem').length){const L=hallPts();fx.push({k:'prism2',L,x:me.x,y:me.y,d:.4,t0:now()});sound('beam',{x:me.x,v:.7});hit2(q,a,'h'+k,14,e=>lineHit(L,e.x,e.y-34,HALL.r))}}}});
 
