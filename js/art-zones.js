@@ -1,5 +1,5 @@
 /* ===== 지역마다 다른 배경 =====
-   1지역과 큰 나무는 art-tools.js의 숲(backs)을 그대로 쓰고, 2지역은 버섯 골짜기, 3지역은 불탄 숲을 따로 그려요.
+   큰 나무는 art-tools.js의 숲(backs)을 그대로 쓰고, 1지역은 그 위에 폭포와 돌문을 얹고, 2지역은 버섯 골짜기, 3지역은 불탄 숲을 따로 그려요.
    지역에 들어갈 때 한 번만 그려 두고, 캔버스는 다음 지역에서 다시 써요. */
 /* sun=뒤에서 비치는 빛, ray=빛줄기, fog=층 사이 안개, mote=떠다니는 가루 [큰 것, 작은 것] */
 const SCENE=[
@@ -7,7 +7,8 @@ const SCENE=[
   {sun:'#f4ffe0',ray:'230,255,214',fog:'#c9f7de',fogA:1,mote:['#fff2c4','#a9ecd9']},
   {sun:'#ffc9dc',ray:'255,214,240',fog:'#f3a6d8',fogA:.85,mote:['#ffc4f0','#9fe8ff']},
   {sun:'#ff8a4a',ray:'255,150,90',fog:'#ff7a45',fogA:.8,mote:['#ffb45a','#ff6a3a']}];
-const SKIES={2:[[0,'#1d1650'],[.17,'#43309a'],[.34,'#9457bd'],[.46,'#ec90bd'],[.58,'#ffd2b8'],[1,'#ffd2b8']],
+const SKIES={1:[[0,'#0c2f55'],[.17,'#136a80'],[.33,'#4fbfae'],[.46,'#b5f0c8'],[.58,'#f2ffd8'],[1,'#f2ffd8']],
+  2:[[0,'#1d1650'],[.17,'#43309a'],[.34,'#9457bd'],[.46,'#ec90bd'],[.58,'#ffd2b8'],[1,'#ffd2b8']],
   3:[[0,'#160e20'],[.16,'#3b172c'],[.32,'#8a2d2e'],[.45,'#e2633a'],[.57,'#ffb868'],[1,'#ffb868']]};
 const wrap=(x,f)=>{for(const o of[-LW,0,LW])f(x+o)};
 /* 언덕: 이음매가 없도록 한 칸에 딱 맞는 물결만 써요 */
@@ -71,11 +72,26 @@ function ashenLayer(q,i){
 const orbArt={2:tile(300,300,q=>{q.translate(150,150);shine(q,'#ffd9ec',0,0,150,.9);const d=q.createRadialGradient(-22,-26,8,0,0,82);d.addColorStop(0,'#fffaf2');d.addColorStop(.75,'#ffe3ea');d.addColorStop(1,'#f3b6dc');oval(q,0,0,78,78,d);const r=rngOf(31);for(let i=0;i<13;i++){const a=r()*TAU,e=62*Math.sqrt(r()),s=5+r()*13;oval(q,Math.cos(a)*e,Math.sin(a)*e,s,s*.86,'#e39cc638')}q.strokeStyle='#ffe3f255';q.lineWidth=1.5;for(const R of[100,122]){q.beginPath();q.arc(0,0,R,0,TAU);q.stroke()}}),
   3:tile(340,340,q=>{q.translate(170,170);shine(q,'#ff6a2a',0,0,170,1);shine(q,'#ffc27a',0,0,118,.95);for(let i=0;i<26;i++){q.save();q.rotate(i*TAU/26+(i%3)*.07);const h=88+(i*37%5)*11;ink(q,`M-7 -58Q-2 ${-h*.85} 3 ${-h}Q5 ${-h*.8} 7 -58Z`,'#ffb45a77');q.restore()}oval(q,0,0,63,63,'#ffe2a8');oval(q,1.5,1.5,60,60,'#1b0e18');oval(q,8,9,47,47,'#130912')})};
 const zoneArt={zone:0,sky:null,backs:[]};
+/* 1지역 이끼 숲: 늘 쓰던 숲 위에 폭포, 무너진 돌문, 이끼 폭포, 쓰러진 통나무를 얹어요 */
+const vineAt=(q,x,y,L,c,lit)=>{q.strokeStyle=c;q.lineWidth=2;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+9,y+L*.5,x,y+L);q.stroke();for(let k=14;k<L;k+=13)oval(q,x+9*4*(k/L)*(1-k/L)*.5+(k%26<13?5:-5),y+k,6,2.8,k%3?c:lit,k%26<13?.7:-.7)};
+/* 돌을 쌓은 둥근 문. 한쪽이 무너져 있어요 */
+function ruinGate(q,x,y,R,c){const n=15;for(let i=0;i<n;i++){if(i===10||i===11)continue;const a=Math.PI+i/(n-1)*Math.PI,X=x+Math.cos(a)*R,Y=y-R*.9+Math.sin(a)*R;q.save();q.translate(X,Y);q.rotate(a+Math.PI/2);ink(q,`M${-R*.12} ${-R*.13}L${R*.12} ${-R*.15}L${R*.1} ${R*.13}L${-R*.1} ${R*.12}Z`,i%3?c.stone:c.stone2,c.line,2);q.restore()}
+  for(const s of[-1,1])for(let j=0;j<6;j++){const Y=y-R*.9+j*R*.19,w=R*(.13+.012*j);if(s>0&&j===0)continue;ink(q,`M${x+s*R-w} ${Y}H${x+s*R+w}L${x+s*R+w*1.06} ${Y+R*.17}H${x+s*R-w*1.04}Z`,j%2?c.stone:c.stone2,c.line,2)}
+  for(let i=0;i<9;i++){const a=Math.PI+i/8*Math.PI*.62;oval(q,x+Math.cos(a)*R*1.02,y-R*.9+Math.sin(a)*R*1.1,R*.16,R*.07,i%2?c.moss:c.moss2,a+Math.PI/2);if(i%2)vineAt(q,x+Math.cos(a)*R,y-R*.85+Math.sin(a)*R,R*(.35+i%3*.16),c.moss,c.moss2)}
+  ink(q,`M${x+R*.35} ${y+4}l${R*.05} ${-R*.17} ${R*.24} ${-R*.03} ${R*.08} ${R*.2}Z`,c.stone2,c.line,2)}
+function fallAt(q,x,y0,y1,w){const d=q.createLinearGradient(0,y0,0,y1);d.addColorStop(0,'#eafff400');d.addColorStop(.18,'#dffff0cc');d.addColorStop(1,'#f4fff8');ink(q,`M${x-w*.42} ${y0}C${x-w*.5} ${y0+90} ${x-w*.62} ${y1-60} ${x-w*.7} ${y1}H${x+w*.7}C${x+w*.6} ${y1-60} ${x+w*.5} ${y0+90} ${x+w*.42} ${y0}Z`,d);for(let i=-3;i<=3;i++)ink(q,`M${x+i*w*.12} ${y0+40+i*i*6}Q${x+i*w*.15} ${(y0+y1)/2} ${x+i*w*.19} ${y1-8}`,null,i%2?'#8fd8cc88':'#ffffffaa',2.4);for(let i=0;i<9;i++)oval(q,x+(i-4)*w*.24,y1+(i%2)*6,w*.3,w*.13,'#f4fff877')}
+function mossLayer(q,i){
+  q.drawImage(backs[i][0],0,0,LW,LH);const r=rngOf(900+i);
+  if(i===0){for(const[x,w]of[[430,46],[1290,34]]){ink(q,`M${x-w*3.4} ${BASE+10}C${x-w*3} ${BASE-120} ${x-w*2} ${BASE-215} ${x-w*.9} ${BASE-232}Q${x} ${BASE-214} ${x+w*1.1} ${BASE-236}C${x+w*2.2} ${BASE-210} ${x+w*3} ${BASE-110} ${x+w*3.6} ${BASE+10}Z`,grad(q,BASE-236,BASE,'#5fb5ab','#8fdcc6'));for(let j=0;j<12;j++){const u=r()*2-1;oval(q,x+u*w*2.4,BASE-215+Math.abs(u)*110+r()*40,18+r()*16,6+r()*5,j%2?'#a5e8cc':'#7fd0bb')}fallAt(q,x,BASE-228,BASE-26,w);shine(q,'#f4fff8',x,BASE-34,w*2.4,.6)}}
+  if(i===1){const c={stone:'#5fb0a6',stone2:'#74c2b3',line:'#3c918d',moss:'#4fae93',moss2:'#a5e6c0'};ruinGate(q,930,BASE-62,88,c);ink(q,`M250 ${BASE-68}V${BASE-206}L260 ${BASE-216} 280 ${BASE-210}V${BASE-68}ZM326 ${BASE-68}V${BASE-140}L340 ${BASE-151} 358 ${BASE-144}V${BASE-68}Z`,c.stone,c.line,2);for(const[x,y,w]of[[265,-212,34],[342,-148,30]])for(let j=0;j<6;j++)oval(q,x+(r()-.5)*w,BASE+y+r()*8,12,5,j%2?c.moss:c.moss2)}
+  if(i===2){ruinGate(q,1310,BASE-38,80,{stone:'#2a7f82',stone2:'#358f8d',line:'#175a63',moss:'#3fae8b',moss2:'#8fe6b0'});for(let j=0;j<12;j++)vineAt(q,60+j*150+r()*60,BASE-560,150+r()*170,'#2b8a80','#8fe6bd')}
+  if(i===3){const L='#0a3440';for(const[x,w]of[[420,170],[1330,140]]){const y=BASE-30;ink(q,`M${x-w} ${y-8}Q${x-w*.4} ${y-40} ${x+w} ${y-34}V${y+18}Q${x} ${y+22} ${x-w} ${y+26}Z`,grad(q,y-40,y+24,'#2f7d78','#154f59','#0a3440'),L,3);for(let j=0;j<4;j++)ink(q,`M${x-w*.8+j*w*.4} ${y-12+j%2*14}q${w*.16} -7 ${w*.32} -3`,null,'#0a3440',3);oval(q,x+w,y-8,12,27,'#5fb09a');oval(q,x+w,y-8,8,19,'#2a6d6a');oval(q,x+w,y-8,3.5,9,'#5fb09a');for(let j=0;j<12;j++)oval(q,x-w*.9+j*w*.15,y-14-Math.sin((j+2)/14*Math.PI)*19,16,5.5,j%3?'#3fa384':'#7fd6a0');for(const d of[-.5,-.38,.2])ink(q,`M${x+w*d-4} ${y-30}v-15M${x+w*d-15} ${y-43}Q${x+w*d-4} ${y-64} ${x+w*d+8} ${y-43}Z`,'#66d6d0','#9ff0e8',2),shine(q,'#7ff0e8',x+w*d-4,y-50,30,.5)}
+    for(let j=0;j<9;j++){const x=100+j*195+r()*60;vineAt(q,x,BASE-600,170+r()*150,'#114a50','#2f8f7a')}}}
 function zoneForest(z){ // 지역이 바뀔 때 한 번만 그려요
-  if(!SKIES[z]||zoneArt.zone===z)return;zoneArt.zone=z;const k=touch?.7:1;
+  if(land.camp||!SKIES[z]||zoneArt.zone===z)return;zoneArt.zone=z;const k=touch?.7:1;
   zoneArt.sky??=mk(8,512);{const q=zoneArt.sky.getContext('2d'),d=q.createLinearGradient(0,0,0,512);SKIES[z].forEach(a=>d.addColorStop(...a));q.fillStyle=d;q.fillRect(0,0,8,512)}
-  for(let i=0;i<4;i++){const c=zoneArt.backs[i]??=mk(LW*k,LH*k),q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(k,0,0,k,0,0);q.lineCap=q.lineJoin='round';(z===2?fungiLayer:ashenLayer)(q,i)}}
-const skyNow=()=>SKIES[land.zone]?zoneArt.sky:SKY,backNow=i=>SKIES[land.zone]?zoneArt.backs[i]:backs[i][0];
+  for(let i=0;i<4;i++){const c=zoneArt.backs[i]??=mk(LW*k,LH*k),q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,c.height);q.setTransform(k,0,0,k,0,0);q.lineCap=q.lineJoin='round';(z===1?mossLayer:z===2?fungiLayer:ashenLayer)(q,i)}}
+const own=()=>!land.camp&&SKIES[land.zone],skyNow=()=>own()?zoneArt.sky:SKY,backNow=i=>own()?zoneArt.backs[i]:backs[i][0];
 
 /* ===== 지역마다 다른 땅 ===== */
 const SOIL={2:{g:['#5a45ad','#2b1f68','#120c36'],blob:['#20174f','#4a3a9a66'],rock:['#150f3a99','#7a68cc55'],edge:'#8ff0ff',grass:['#9df3ff','#c58cff','#5a4fc0'],moss:['#4a3fa8','#6b52c4','#8fe0f0'],vein:'#6fe3ff'},

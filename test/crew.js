@@ -1,6 +1,6 @@
 // 여러 명 판을 화면과 인터넷 없이 빠르게 여러 판: node crew.js guard,hunter [판수] [실력]
 // 한 쪽에 게임을 사람 수만큼 띄우고 시계 하나로 함께 돌려요. 소식은 50ms 늦게 건네요. LAG로 바꿀 수 있어요
-// 조합을 띄어 쓰면 한꺼번에 재요: node crew.js "guard,hunter bard,shade" 6. TIER, GIFTS, NEW, VR은 sim.js와 같아요. SEC=60이면 60초 뒤로는 새 판을 시작하지 않아요
+// 조합을 띄어 쓰면 한꺼번에 재요: node crew.js "guard,hunter bard,shade" 6. TIER, GIFTS, NEW, VR은 sim.js와 같아요. ONLY=walk면 싸우는 방이 모두 그 방이에요. SEC=60이면 60초 뒤로는 새 판을 시작하지 않아요
 const {chromium}=require('./need')('playwright'),fs=require('fs'),http=require('http'),path=require('path'),pilot=require('./pilot');
 const teams=process.argv[2].split(/\s+/).map(s=>s.split(',')),N=+(process.argv[3]||4),skill=+(process.argv[4]||.7),E=process.env,ROOT=path.join(__dirname,'..');
 const srv=http.createServer((q,r)=>{const u=q.url.split(/[?#]/)[0];if(u==='/crew'){r.setHeader('content-type','text/html');r.end('<!doctype html><body></body>');return}
@@ -15,8 +15,9 @@ srv.listen(0,'127.0.0.1',async()=>{
     const F=p.frames().filter(f=>f!==p.mainFrame());
     for(const[i,f]of F.entries()){await f.evaluate(({r,i,o})=>{const $=s=>document.querySelector(s);$('#opening').hidden=true;$('#start').hidden=false;$(`[data-r=${r}]`).click();$('#name').value='P'+i;$('#card').requestSubmit();
         draw=drawTitle=()=>{};runHud=tipTick=()=>{};save.n.run=+!o.NEW;save.deep=save.tier=+(o.TIER||0);if(o.GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;
+        if(o.ONLY){const g=gatesFor;gatesFor=(s,d)=>g(s,d).map(q=>q.k==='boss'||q.k==='rest'?q:{...q,k:o.ONLY})}
         if(o.VR){Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1]},set(){}})}
-        NET.kind='test';NET.put=()=>top.__send(i,JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s))},{r:team[i],i,o:{NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR}});await f.evaluate(pilot,skill)}
+        NET.kind='test';NET.put=()=>top.__send(i,JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s))},{r:team[i],i,o:{NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY}});await f.evaluate(pilot,skill)}
     let out;for(let k=0;k<400&&!out;k++)out=await p.evaluate(lag=>{const W=Array.from(frames),Q=window.__Q??=[];window.__send??=(i,s)=>Q.push([__T+lag,i,s]);
       for(let i=0;i<300;i++){__T+=1000/40;while(Q.length&&Q[0][0]<=__T){const[,i,s]=Q.shift();W.forEach((w,j)=>j!==i&&w.__hear(s))}for(const w of W){if(i%2===0)w.__pilot();w.__frame()}if(i%6===0)for(const w of W)w.__note()}
       const L=W.map(w=>w.__sum());return L.every(q=>q.over)?L:null},+(E.LAG||50));
