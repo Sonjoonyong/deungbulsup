@@ -45,15 +45,15 @@ function drawGala(t){
   const q=gala,k=cv.height/640,w=cv.width/k,mid=w/2,u=now()-q.t0,L=q.res?.who;galaStage(t,w);
   const base=x=>GROUND+4-26*(1-((x-mid)/mid)**2)*.5;
   if(!L){beam(mid,GROUND,1);put3(stump,mid,GROUND-STAND,1);g.setTransform(1,0,0,1,0,0);return}
-  const n=L.length,gap=Math.min(118,(w-120)/Math.max(1,n)),last=q.step===galaLast();
+  const big=1-.02*(q.look||0),n=L.length,gap=Math.min(118,(w-120)/Math.max(1,n)),last=q.step===galaLast();
   if(last){ // 다 함께
-    const G=w/n,s=Math.min(2.05,G/84);petals(w,u,q.end===2?46:0);beam(mid,GROUND,.8,mid*.8);
+    const G=w/n,s=Math.min(2.05,G/84)*big;petals(w,u,q.end===2?46:0);beam(mid,GROUND,.8,mid*.8);
     L.forEach((p,i)=>{const x=(i+.5)*G,h=calm?0:Math.max(0,Math.sin(u*4.2-i*.7))*(q.end===2?26:7);oval(g,x,base(x)+4,36*s*.7,6,'#0006');shine(g,COLORS[p.c],x,base(x)-46*s,110*s*.8,.45);actorOf(p,i,x,base(x)+4-h,s,{f:i<n/2?1:-1,g:h<2,vy:0});put3(medalArt,x+18*s,base(x)-54*s-h,.62*s*.7,calm?0:Math.sin(t*2+i)*.12)})}
   else{
-    const A=q.step>0?q.res.L[q.step-1]:null,W=A?A[0]:-1,open=u-GALA_OPEN,up=A?clamp(open/.5,0,1):0,s=2.35;
+    const A=q.step>0?q.res.L[q.step-1]:null,W=A?A[0]:-1,open=u-GALA_OPEN,up=A?clamp(open/.5,0,1):0,s=2.35*big; // 다 자란 모습은 장식이 커서 조금 작게
     /* 시상대 양옆에 나눠 서요. 이름이 불릴 때까지 빛이 이리저리 옮겨 다녀요 */
     const spot=i=>{const half=Math.ceil(n/2),left=i<half,c=left?half:n-half,j=left?i:i-half,room=(mid-170)/Math.max(1,c),st=Math.min(gap,room);return left?mid-150-(c-j-.5)*st:mid+150+(j+.5)*st};
-    const S1=Math.min(1.35,Math.max(.8,(mid-170)/Math.max(1,Math.ceil(n/2))/62));
+    const S1=Math.min(1.35,Math.max(.8,(mid-170)/Math.max(1,Math.ceil(n/2))/62))*big;
     let bx=mid;if(A&&open<0){const j=Math.min(7,Math.floor(u/GALA_OPEN*8));bx=j>=7?spot(W):spot((W+[2,4,1,3,5,2,4][j])%n);if(n===1)bx=spot(0)}
     if(A&&open>0)petals(w,open,26);
     beam(A&&open<0?bx:mid,A&&open<0?base(bx)+4:GROUND-STAND+4,A?1:.7);put3(stump,mid,GROUND-STAND,1.15);
