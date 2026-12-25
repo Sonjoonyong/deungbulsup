@@ -145,7 +145,7 @@ $('giftX').addEventListener('click',()=>lobGift(false));
 /* ----- 화면 ----- */
 const lobEl=(t,c,s)=>{const e=el(t,s);if(c)e.className=c;return e},lobRow=[];
 {const J=$('lobJ'),K=$('lobK'),S0=$('lobS'),col={tank:[],dealer:[],healer:[]};for(const[k,v]of Object.entries(JOBS))col[v.t].push(k);
-  for(const i of[0,1])for(const c of Object.values(col)){const b=lobEl('button','',JOBS[c[i]].n);b.type='button';b.dataset.r=c[i];b.onclick=()=>lobSet(c[i]);J.append(b)}
+  const C=Object.values(col);for(let i=0;C.some(c=>c[i]);i++)C.forEach((c,x)=>{if(!c[i])return;const b=lobEl('button','',JOBS[c[i]].n);b.type='button';b.dataset.r=c[i];b.style.gridColumn=x+1;b.onclick=()=>lobSet(c[i]);J.append(b)}); // 세로줄이 역할이에요. 직업이 늘면 그 줄 아래에 붙어요
   COLORS.forEach((c,i)=>{const b=lobEl('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',LIGHTS[i]);b.onclick=()=>lobSet('',i);K.append(b)});
   for(let i=0;i<LOBR.max;i++){const e=lobEl('div','seat'),c=lobEl('canvas'),t=lobEl('div','who'),n=lobEl('b'),j=lobEl('span'),s=lobEl('i'),x=lobEl('button','out','×'),a=lobEl('div','ask'),q=lobEl('p');c.width=220;c.height=168;x.type='button';t.append(n,j,s);
     const y=btn('내보내기',()=>lobKick(e.dataset.s)),z=btn('취소',()=>{LOB.ask='';lobDraw()},1);x.onclick=()=>{LOB.ask=e.dataset.s;lobDraw()};a.append(q,y,z);a.hidden=true;e.append(c,t,x,a);S0.append(e);lobRow.push({e,c,n,j,s,x,a,q,key:''})}}
