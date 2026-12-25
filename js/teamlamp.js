@@ -104,7 +104,7 @@ function shineAll(c,s){for(const e of fighters()){ring(e.x,e.y-36,120,c,.7,7);if
 function lampTick(dt){
   if(camp()||TL.ep!==R.ep)return;const t=now();if(R.clear)TL.done=1;blueTick(t,dt);voteTick(t);if(R.clear)return;
   if(flameLv(1)>2&&!(TL.used&1)&&mineL().some(e=>!e.down&&e.hp<maxHp(e)*.3))lampSay(2,me.x);
-  if(flameLv(1)>4&&!(TL.used&2)&&leads()){const F=fighters(),n=F.filter(e=>e.down&&!e.spare).length;if(n>=(F.length>2?2:1))lampSay(3,me.x)}
+  if(flameLv(1)>4&&!(TL.used&2)&&leads()&&!lostNow()){const F=fighters(),n=F.filter(e=>e.down&&!e.spare).length;if(n>=(F.length>2?2:1))lampSay(3,me.x)}
   {const s=surge();if(s&&!TL.fire){shineAll('#ffc46b','등불이 타오릅니다!');sound('surge',{v:.5})}TL.fire=s?1:0}}
 /* tl=[방, 주운 것, 모아 둔 것, 갈래 넷, 넣은 방, 내 표], te=일어난 일 */
 const lampNews=()=>camp()?{}:{tl:[R.ep,TL.mask,TL.e,...TL.p,TL.fed,TL.vote],te:TL.evs.length?TL.evs:undefined};

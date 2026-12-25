@@ -9,7 +9,7 @@ const GEST={
   bear:{maul:'swipe',belly:'slide',snow:'slam',breath:'breath',den:'roar',call:'roar'},
   moth:{seed:'stars',floaty:'dust',stare:'stare',gale:'gale',feast:'eat',gobble:'eat',plunge:'plunge',dusk:'dusk',call:'stars'}};
 /* 한 공격 안에서 여러 번 때리는 때(초)와, 절반 아래가 아닐 때의 횟수. bosses2.js의 때와 같아요 */
-const BEATS={tide:[[1,2.3],1],lamps:[[2.1,2.76,3.42,4.08],4],lances:[[1.05,2,2.95],2],whip:[[.85,1.6,2.35,3.1],3],zig:[[1.2,1.85,2.5,3.1,3.7],4],maul:[[.75,1.45,2.15,2.85],3]};
+const BEATS={tide:[[1,2.3],1],lamps:[[2.1,2.76,3.42,4.08],4],lances:[[1.05,2,2.95],2],whip:[[.85,1.6,2.35,3.1],3],zig:[[1.2,1.95,2.7,3.45,4.2],4],maul:[[.9,1.75,2.6,3.45],3]};
 /* 몸짓의 세기: 예고 동안 0→1(w), 나간 뒤 빠르게 1→0(s), 나간 뒤 지난 시간(u) */
 const gest=(q,a,wind,go,p,fade=2)=>{let u=go?p-ACT[a.k].w:0;const B=go&&BEATS[a.k];if(B){const L=mobHp(q)<q.max*.5?B[0]:B[0].slice(0,B[1]),i=L.findIndex(T=>p<T);if(i>0&&L[i]-p<.42){go=false;wind=1-(L[i]-p)/.42}else u=p-L.at(i<0?-1:Math.max(0,i-1))}return{k:a?GEST[q.k][a.k]||'any':'',w:a&&!go?wind:0,s:go?Math.max(0,1-u*fade):0,u,go}};
 Object.assign(RIM,{angler:'#9fe0ff',knight:'#efe2a0',spider:'#8ff6ff',bear:'#eaf8ff',moth:'#ffd98a'});

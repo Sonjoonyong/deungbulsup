@@ -104,7 +104,7 @@ function knotTick(q,t){
     /* 숨어 있는 동안 어둠이 발밑에 떨어져요. 각자 자기 것만 */
     if(t>q.dropAt){q.dropAt=t+3;for(const e of mineL())if(!e.down&&coals.length<8)coals.push({x:e.x,y:ground(e.x),t,ep:R.ep})}}
   else if(q.veilAt){q.veilAt=0;if(MOBS[q.k].boss){if(leads()){crumble(q,GRIT.down);me.acted=1}}else q.stun=Math.max(q.stun,t+3)}
-  if(leads()&&!v&&!q.dead){if(s>(q.kn|0)&&alive().filter(z=>MOBS[z.k].boss).length<2){q.kn=s;const n=R.n>=5?4:R.n>=3?3:2;for(let i=0;i<n;i++)spawnT('knot',W*(i+.7)/(n+.4)).next=t+2+i*.7;if(R.n>2)wave(Math.round(1+more()*.7));me.acted=1}}}
+  if(leads()&&!v&&!q.dead&&!wiping(q)){if(s>(q.kn|0)&&alive().filter(z=>MOBS[z.k].boss).length<2){q.kn=s;const n=R.n>=5?4:R.n>=3?3:2;for(let i=0;i<n;i++)spawnT('knot',W*(i+.7)/(n+.4)).next=t+2+i*.7;if(R.n>2)wave(Math.round(1+more()*.7));me.acted=1}}}
 
 /* ----- 막에서 어디로 갈지: 연습 친구와 자동 시험이 함께 써요 ----- */
 /* 떨어지는 어둠에서 가장 가까운 빈자리 */

@@ -1,5 +1,6 @@
 module.exports=skill=>{
  /* 축복을 고르는 버릇(STYLE): 없으면 카드만, bet은 내기만, oath는 맹세가 나오면 맹세, mix는 섞어서 */
+ /* 전멸기를 알아채고 지키는 몫: window.__wipe(없으면 .98). 0이면 늘 못 지켜요 */
  window.__choose=()=>{const s=window.__style,r=Math.random();if(formDue()||me.deals&&me.picks<=0&&!me.pot)return r*3|0;if(me.pot)return r<.5?0:1;
   if((s==='oath'||s==='mix'&&r<.33)&&me.oath)return 4;if((s==='bet'||s==='mix'&&r>.66)&&me.bet)return 3;return Math.random()*3|0};
  /* crew.js용: 어디까지 갔는지 적어 두기 */
@@ -42,11 +43,11 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
      if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
    /* 닿기 직전에 구르기: 실력만큼 알아채요 */
    if(!window.__noroll)for(const q of L){const a=q.act;if(!a)continue;const A=__t.ACT[a.k],p=t-a.t0,D=Math.abs(me.x-q.x);if(D<260+q.w&&p>A.w-.1&&p<A.w+.05&&react.get(q.id+'/'+a.t0)<9&&rollLeft()<=0&&Math.random()<skill*.3){if(go!==null){K.r=go>me.x?1:0;K.l=go<me.x?1:0}roll();break}}
-   {const a=L.find(q=>q.act&&(finale(q)||B2[q.k]))?.act,key='last'+(a?.t0||(now()/4|0));if(!react.has(key))react.set(key,Math.random()<skill?.2+Math.random()*.25:99);const z=lastDodge(me,react.get(key));if(z.go!==null)go=z.go;if(z.jump)jump=1;if(z.duck)jump=0;if(z.still){go=null;jump=0;K.jp=false;window.__still=1}else window.__still=0;if(z.hold)K.a=0}
+   {const a=L.find(q=>q.act&&(finale(q)||B2[q.k]))?.act,key='last'+(a?.t0||(now()/4|0));if(!react.has(key))react.set(key,Math.random()<(typeof WACT==='object'&&WACT[a?.k]?window.__wipe??.98:skill)?.2+Math.random()*.25:99);const z=lastDodge(me,react.get(key));if(z.go!==null)go=z.go;if(z.jump)jump=1;if(z.duck)jump=0;if(z.still){go=null;jump=0;K.jp=false;window.__still=1}else window.__still=0;if(z.hold)K.a=0}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
   {const c=coals.find(q=>q.ep===R.ep&&Math.abs(q.x-me.x)<108),key='c'+(c?Math.round(c.t*10):0);if(c&&!react.has(key))react.set(key,Math.random()<skill?.25+Math.random()*.3:99);const x=c?coalWish(me,react.get(key)):null;if(x!==null)go=x}
   /* 쓰러진 친구가 있으면 일으키러 가요 */
-  if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
+  if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&!(typeof wishW==='function'&&wishW(me)?.go!=null)&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
   /* 진화한 기술: 다시 누를 때와 되받을 때를 실력만큼 맞춰요 */
   if(!window.__plain){const i=evoCue(me);if(i&&!R.clear&&!camp()&&Math.random()<skill*.45)cast(me,i);if(me.r==='stone'&&vr(me,1)===3&&me.g&&me.cd[1]<=now()&&!R.clear&&!camp()&&Math.random()<skill*.1&&alive().some(q=>Math.abs(q.x-me.x)<170))jump=1}

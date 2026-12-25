@@ -78,15 +78,15 @@ const OWNCUE=new Set(['lamps','whip','drops','floaty','stare','guardup','plunge'
 const failBeat=q=>[ACT[q.act.k].d,'gather',FAIL2],thickBeats=(q,a,from,every,warn)=>{const k=Math.max(0,Math.floor((now()-a.t0-from)/every)),T=from+k*every+warn;return T<ACT[a.k].d-FAIL2?[[T,'move',warn,.55]]:[]};
 const TOLL={
   breach:()=>[[ACT.breach.w+BREACH.T,'move',.95]],lances:q=>LANCE.T.slice(1,half2(q)?3:2).map(T=>[T,'move',.95]),
-  whip:(q,a)=>WHIP.T.slice(0,half2(q)?4:3).map((T,i)=>[T,whipHi(a,i)?'stay':'jump',.75]),guardup:()=>[[GUARD.off,'move',.65]],joust:(q,a)=>!a.run&&a.no>0&&a.at?[[a.at+.62,'jump',.6]]:[],
+  whip:(q,a)=>WHIP.T.slice(0,half2(q)?4:3).map((T,i)=>[T,whipHi(a,i)?'stay':'jump',.75]),guardup:()=>[[GUARD.off,'move',.95]],joust:(q,a)=>!a.run&&a.no>0&&a.at?[[a.at+.62,'jump',.6]]:[],
   deep:q=>[failBeat(q)],bramble:(q,a)=>[...propsOf('rose').length?thickBeats(q,a,THICK.from,THICK.every,THICK.warn):[],failBeat(q)],
   zig:q=>ZIG.T.slice(1,zigN(q)).map(T=>[T,'move',.7]),web:()=>[[WEB.land,'move',1.05]],drops:(q,a)=>PLUNGE.T.map((T,i)=>[T,'move',.8,1,plungeX(a,i)]),
   hall:(q,a)=>[...propsOf('gem').length?thickBeats(q,a,HALL.from,HALL.every,HALL.warn):[],failBeat(q)],
-  maul:q=>MAUL.T.slice(1,half2(q)?4:3).map(T=>[T,'move',.7]),belly:(q,a)=>(a.ice||[]).map(T=>[T+.8,'move',.8]),breath:(q,a)=>a.two?[[2.35,'move',.6]]:[],den:q=>[failBeat(q)],
+  maul:q=>MAUL.T.slice(1,half2(q)?4:3).map(T=>[T,'move',.7]),belly:(q,a)=>(a.ice||[]).map(T=>[T+.8,'move',.8]),breath:(q,a)=>a.two?[[2.45,'move',.7]]:[],den:q=>[failBeat(q)],
   seed:()=>[[SEED.burst,'move',1.2]],floaty:()=>FLOAT.T.map(T=>[T,'jump',.85]),stare:q=>STARE.open.slice(0,stareN(q)).map(z=>[z[0],'freeze',.8]),feast:q=>[failBeat(q)],
   /* 별 놀이(moth.js): 내리꽂기는 매번, 별 없는 밤은 모이라고 한 번, 더 작아지는 두 번째 밤에 한 번 더 */
   plunge:q=>PLUMB.T.slice(0,plumbN({two:half2(q)})).map(T=>[T,'move',1.2]),dusk:q=>[[DUSK.T[0],'gather',1.7],...half2(q)?[[DUSK.T[1],'move',1.2]]:[]],gobble:()=>[[GOB.ring[0],'move',1.2]]};
-const CUES2={angler:'move/0.95 gather/1.7',knight:'move/0.95 jump/0.75 stay/0.75 move/0.65 jump/0.6 move/1.05 gather/1.7',spider:'move/0.7 move/1.05 move/0.8 move/1.2 gather/1.7',bear:'move/0.7 move/0.8 move/0.6 gather/1.7',moth:'move/1.2 jump/0.85 freeze/0 gather/1.7'};
+const CUES2={angler:'move/0.95 gather/1.7',knight:'move/0.95 jump/0.75 stay/0.75 move/0.65 jump/0.6 move/1.05 gather/1.7',spider:'move/0.7 move/1.05 move/0.8 move/1.2 gather/1.7',bear:'move/0.7 move/0.8 gather/1.7',moth:'move/1.2 jump/0.85 freeze/0 gather/1.7'};
 /* 그 보스가 쓰지만 acts에는 없는 공격: 장면과 장면의 작은 것 */
 const KIN={angler:['deep','gnaw'],knight:['bramble'],spider:['hall','plunge'],bear:['den','icefall'],moth:['feast','swallow','plumb']};
 /* 보스 파일이 옛 이름으로 부르는 소리를 그 보스의 것으로 바꿔요 */

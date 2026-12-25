@@ -25,9 +25,9 @@ class El{
   addEventListener(k,f){(this.on[k]??=[]).push(f)}removeEventListener(){}dispatch(k,e={}){const v={preventDefault:nop,stopPropagation:nop,stopImmediatePropagation:nop,target:this,...e};this['on'+k]?.(v);for(const f of this.on[k]||[])f(v)}click(){this.dispatch('click')}requestSubmit(){this.dispatch('submit')}
   getContext(){return this.ctx??=ctxOf(this)}getBoundingClientRect(){return{x:0,y:0,left:0,top:0,width:100,height:40}}animate(){return{cancel:nop,finished:Promise.resolve(),onfinish:null}}getAnimations(){return[]}focus(){}blur(){}scrollIntoView(){}setPointerCapture(){}toDataURL(){return''}cloneNode(){return new El(this.tagName)}
 }
-const src=files.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')+`\n//# ${f}\n`).join('');
+const load=root=>[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>fs.readFileSync(path.join(root,m[1]),'utf8')+`\n//# ${m[1]}\n`).join(''),src=load(ROOT);
 module.exports=({paint,width=900,height=500}={})=>{
-  const S={T:5000,wins:[],Path2D:null,open(){
+  const S={T:5000,wins:[],Path2D:null,open(code=src){
     const ids=new Map(),body=new El('body'),store=new Map();let raf=[];
     const get=id=>{let e=ids.get(id);if(!e){e=paint&&id==='view'?paint(width,height):new El(/^(name|code)$/.test(id)?'input':'div');if(paint&&id==='view'){e.style={};e.addEventListener=nop}e.id=id;e.hidden=hiddenIds.has(id);e.parentNode??=new El();ids.set(id,e)}return e};
     const make=t=>t==='canvas'&&paint?Object.assign(paint(300,150),{style:{},dataset:{}}):new El(t);
@@ -35,6 +35,6 @@ module.exports=({paint,width=900,height=500}={})=>{
     const localStorage=new Proxy({getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},{get:(o,k)=>k in o?o[k]:store.get(k),set:(o,k,v)=>(store.set(k,String(v)),true),deleteProperty:(o,k)=>(store.delete(k),true)});
     const window={PEER_OPTS:{},document,innerWidth:width,innerHeight:height,devicePixelRatio:1,__draw:!!paint},performance={now:()=>S.T};
     const env={window,document,localStorage,sessionStorage:{},performance,navigator:{userAgent:'node',maxTouchPoints:0,clipboard:{}},location:{hash:'',href:'http://x/',pathname:'/',search:'',protocol:'http:',reload:nop},history:{replaceState:nop},screen:{},matchMedia:()=>({matches:false,addEventListener:nop}),addEventListener:nop,removeEventListener:nop,requestAnimationFrame:f=>raf.push(f),cancelAnimationFrame:nop,setTimeout:()=>0,clearTimeout:nop,setInterval:()=>0,clearInterval:nop,innerWidth:width,innerHeight:height,devicePixelRatio:1,scrollTo:nop,getComputedStyle:()=>({}),fetch:()=>Promise.reject(Error('no net')),MutationObserver:class{observe(){}disconnect(){}},Worker:undefined,Path2D:S.Path2D||NoPath,Image:class{},AudioContext:undefined,confirm:()=>true,alert:nop};
-    env.globalThis=env.self=env.top=window;const f=new Function(...Object.keys(env),'__OUT',src+'\n__OUT.run=(s,a)=>eval(s);');
+    env.globalThis=env.self=env.top=window;const f=new Function(...Object.keys(env),'__OUT',code+'\n__OUT.run=(s,a)=>eval(s);');
     const w={window,get,tick(){const L=raf;raf=[];for(const f of L)f(S.T)}};f(...Object.values(env),w);S.wins.push(w);return w}};return S};
-module.exports.El=El;
+module.exports.El=El;module.exports.load=load; // load(다른 폴더)로 옛 버전의 글을 읽어 open에 주면 섞어서 시험할 수 있어요
