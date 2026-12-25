@@ -47,3 +47,26 @@ function drawArena(n,vis){const x=W/2;if(arena.at!==land){arena.at=land;arena.ne
 /* 같은 지역이라도 방마다 빛이 조금씩 달라요: 둘째 방은 따뜻한 햇무리, 셋째 방은 낮게 깔린 안개 */
 const ROOMLIGHT=[null,[null,['#c98a3a',.42,0],['#0b3a7a',.62,1]],[null,['#c04a80',.4,0],['#1a5ab8',.55,1]],[null,['#a86a20',.4,0],['#6a1438',.6,1]]];
 function drawMood(){const m=ROOMLIGHT[land.zone]?.[(R.d-1)%4];if(!m)return;const h=cv.height,[c,a,low]=m;g.save();g.setTransform(1,0,0,1,0,0);const d=g.createLinearGradient(0,low?h*.75:0,0,low?h*.1:h*.7);d.addColorStop(0,c);d.addColorStop(1,c+'00');g.globalAlpha=low?a:a*1.25;if(!low)g.globalCompositeOperation='lighter';g.fillStyle=d;g.fillRect(0,0,cv.width,h);g.restore()}
+/* ----- 보스가 나타나는 순간: 저마다 다르게. 자리와 판정은 처음부터 그대로고 보이는 것만 달라요 ----- */
+const ENTER=1.35;
+function bossEnter(q,n){const u=(n-R.at)/ENTER;if(calm||R.k!=='boss'||R.clear||q.act||u<0||u>=1.5)return false;const p=clamp(u,0,1),e=1-(1-p)**3,k=q.k,y=q.y+2,c=FIRE[k][1];
+  if(k==='queen'||k==='owl'){ // 하늘에서 빛가루를 뿌리며 내려와요
+    if(p<1){g.save();g.globalCompositeOperation='lighter';const y1=ground(q.x),m=g.createLinearGradient(0,y1-620,0,y1);m.addColorStop(0,c+'00');m.addColorStop(.6,c);m.addColorStop(1,c+'00');g.globalAlpha=.4*Math.sin(p*Math.PI);g.fillStyle=m;g.beginPath();g.moveTo(q.x-50,y1-620);g.lineTo(q.x+50,y1-620);g.lineTo(q.x+190,y1);g.lineTo(q.x-190,y1);g.fill();g.restore()}
+    g.save();g.translate(0,-430*(1-e));drawMob(q,n);g.restore();
+    for(let i=0;i<14;i++){const v=u*1.1-i*.05;if(v<=0||v>=1)continue;g.globalAlpha=1-v;glint(g,q.x+Math.sin(i*2.4+v*3)*(60+i*9),y-440*(1-e)-20+v*150,16*(1-v)+4)}g.globalAlpha=1}
+  else if(k==='stag'){ // 불길 속에서 걸어 나와요
+    g.save();g.translate(-q.f*150*(1-e),0);drawMob(q,n);g.restore();const w=Math.sin(Math.min(1,u/1.3)*Math.PI);if(w>0){g.save();g.translate(q.x-q.f*70*(1-e),y);shine(g,'#ff7a3a',0,-90,260,.8*w);g.scale(3.2,1);g.globalAlpha=.92;flames([[-52,4],[-37,8],[-21,4],[-5,9],[10,5],[26,8],[42,4]],n,24+170*w*(1-p*.55),0);g.restore()}}
+  else{ // 땅을 가르고 솟아올라요
+    const G=ground(q.x),H=q.h+190;g.save();if(p<1){g.beginPath();g.rect(q.x-420,G-900,840,906);g.clip()}g.translate(Math.sin(n*52)*5*(1-p),H*(1-e));drawMob(q,n);g.restore();
+    const a=clamp(1.5-u,0,1)*Math.min(1,u*6);for(let i=0;i<13;i++){const s=(i-6)/6,X=q.x+s*(q.w+70);puff(k==='king'?'#b58ae0':'#8fb0a0',X,ground(clamp(X,0,W))-8-16*Math.sin(p*3+i),(26+(i*7%5)*7)*(.6+u*.6),a*.75)}
+    if(p<1)for(let i=0;i<10;i++){const v=(u*1.5+i*.17)%1,s=(i%2?1:-1)*(.4+i*.07);g.save();g.translate(q.x+s*(q.w*.7+v*120),G-Math.sin(v*Math.PI)*(90+i*9));g.rotate(v*7+i);g.drawImage(jointArt,-9,-11,18,22);g.restore()}}
+  return true}
+/* ----- 쓰러지는 순간: 무릎을 꿇고 몸에서 빛이 새어 나오다가, 빛가루가 되어 올라가요 ----- */
+const FALL=2.6;
+function bossFall(q,n){const s=n-q.dead;if(s<0||s>=FALL)return;const k=q.k,c=FIRE[k]?.[1]||'#fff2c4',a=MART[k],x=q.x,y=q.y+2,my=y-q.h*.42,t=calm?0:n,A=clamp(s/.95,0,1),B=clamp((s-.85)/(FALL-.85),0,1);
+  if(s<.95){q.ghost??={...q,act:null,vx:0,vy:0,hit:-9,jolt:null,mine:0,by:new Map(),sl0:0,stun:1e12,el:0};g.save();if(!calm)g.translate(Math.sin(n*64)*4*A,0);drawMob(q.ghost,n);g.restore()}
+  g.save();g.globalCompositeOperation='lighter';const R1=q.h*(.6+2.1*A)*(1-B*.3);for(let i=0;i<11;i++){const on=clamp(A*13-i,0,1)*(1-B)**1.5;if(!on)continue;g.save();g.translate(x,my);g.rotate(i*2.4+t*.25);const m=g.createLinearGradient(0,0,R1,0);m.addColorStop(0,'#fffbe6');m.addColorStop(.35,c);m.addColorStop(1,c+'00');g.globalAlpha=on*.62;g.fillStyle=m;g.beginPath();g.moveTo(0,0);g.lineTo(R1,-9-i%3*9);g.lineTo(R1,9+i%3*9);g.fill();g.restore()}g.restore();
+  shine(g,'#fff2c4',x,my,q.h*(.35+1.5*A*A),(.25+.75*A)*(1-B));
+  if(B>0){const z=q.s;if(a&&B<.8){g.save();g.globalAlpha=(1-B/.8)**1.4*.95;g.translate(x,y-40*B*B);g.scale(q.f*z*(1+.05*B),z*(.86+.14*B));g.drawImage(whiteOf(a),-a.ax,-a.ay,a.w,a.h);g.restore()}
+    const N=touch?26:42;for(let i=0;i<N;i++){const d=(i*.618)%1*.35,v=clamp((B-d*.6)/(1-d*.6),0,1);if(!v||v>=1)continue;const X=x+((i*.381)%1-.5)*q.w*2.6+Math.sin(v*5+i)*22,Y=y-((i*.733)%1)*q.h-v*v*300-v*50;g.globalAlpha=Math.sin(Math.min(1,v*1.15)*Math.PI)**.7||0;i%3?oval(g,X,Y,5.4-3*v,5.4-3*v,i%2?c:'#fffbe6'):glint(g,X,Y,20*(1-v)+6)}g.globalAlpha=1;
+    const w=clamp(B*2.4,0,1);if(w<1){g.strokeStyle=c;g.globalAlpha=1-w;g.lineWidth=10*(1-w)+1;g.beginPath();g.ellipse(x,y-4,60+520*w,8+44*w,0,0,TAU);g.stroke();g.globalAlpha=1}}}
