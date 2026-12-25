@@ -48,6 +48,8 @@ function clearRelics(){me.rel={};me.relOffer=null;S.rx=[];Object.assign(me,{stom
 /* 저장(base.js의 keepRun): 이름 목록 하나. 옛 저장처럼 없으면 relicDue가 밀린 만큼 다시 고르게 해 줘요 */
 const cleanRelics=q=>[...new Set((Array.isArray(q)?q:[]).filter(k=>Object.hasOwn(RELIC,k)))];
 keepRun('rel',{get:()=>Object.keys(me.rel),set:v=>{me.rel=Object.fromEntries(v.map(k=>[k,1]));me.relOffer=null},clean:cleanRelics});
+/* 유물이 쌓인 만큼 보스와 우두머리가 단단해져요. 잘 쓰면 앞서고, 그냥 들고만 있으면 전과 같아요. 실제로 고른 것이 아니라 방 번호로 정해서 모두에게 같아요 */
+function relicHeft(q){return MOBS[q.k].boss||q.chief?1+.02*(partOf(R.d)-1):1}
 /* 시험용: d번째 방까지 깬 것처럼 아무거나 골라요 */
 function relicTo(){for(let i=0;i<30&&relicDue();i++)takeRelic(Math.random()*3|0)}
 

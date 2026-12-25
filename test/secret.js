@@ -14,7 +14,7 @@ function world(n,seed=7,o={}){
   z.go(3);return z}
 /* 그 흔적과 그 방이 나오는 판의 숫자를 찾아요 */
 const PEEK=stage({}),find=(f)=>PEEK.run(`(()=>{for(let s=1;s<99999;s++)for(let d=1;d<64;d++)if(secretAt(d,s)&&(${f})(d,s))return[s,d]})()`);
-const enter=(z,[s,d],k='hunt',n)=>{const L=z.lead();L.run(`enterRoom([R.ep+1,${s},${d},'${k}',${n||z.W.filter(w=>w.on).length},0,0,1],true)`);z.go(.6);for(const w of z.W)if(w.on)w.run('me.picks=0;me.vr={1:0,2:0};me.bl={ring:1,edge:2,bark:1};me.mh=extraHp();me.hp=maxHp(me);relicTo(R.d-1);askBless()');z.go(.3)};
+const enter=(z,[s,d],k='hunt',n)=>{const L=z.lead();L.run(`enterRoom([R.ep+1,${s},${d},'${k}',${n||z.W.filter(w=>w.on).length},0,0,1],true)`);z.go(.6);for(const w of z.W)if(w.on)w.run('me.picks=0;me.vr={1:0,2:0};me.bl={ring:1,edge:2,bark:1};me.mh=extraHp();me.hp=maxHp(me);relicTo(R.d-1);pathTo();askBless()');z.go(.3)};
 const same=L=>L.every(v=>JSON.stringify(v)===JSON.stringify(L[0]));
 const want=n=>!ONLY||new RegExp(ONLY).test(n);
 const TR=PEEK.run('Object.keys(TRACE)'),NK=PEEK.run('Object.keys(NOOKS)');
@@ -41,7 +41,7 @@ if(want('case')){
   ok('길잡이가 나가도 이어짐',z.go(110,()=>z.all('R.clear').every(Boolean)),z.all('[R.clear,R.k,R.ns.x|0]'));for(const e of z.errs().slice(0,2))ok(e,0);
   /* 늦게 온 친구 */
   z=world(3,8);q=find('(d,s)=>nookOf(d,s)==="song"&&stepOf(d)===3');enter(z,q);z.lead().run('win(now())');z.go(1);z.all('me.picks=0');z.lead().run('openNook()');z.go(5);z.add(3);z.go(2);
-  const a=z.all('[R.k,R.d,R.nk,R.ns.r,R.ns.i,R.ns.b]');ok('늦게 온 친구도 같은 숨은 방에서 같은 것을 봄',same(a),a[3]);ok('늦게 온 친구의 축복은 그 번호의 방까지',z.W[3].run('me.picks===picksTo(R.d)+(omen("seed")?1:0)+gift("first")'),z.W[3].run('[me.picks,picksTo(R.d)]'));ok('늦게 온 친구와 함께 끝남',z.go(110,()=>z.all('R.clear').every(Boolean)));
+  let a;z.go(3,()=>same(a=z.all('[R.k,R.d,R.nk,R.ns.r,R.ns.i,R.ns.b]')));ok('늦게 온 친구도 같은 숨은 방에서 같은 것을 봄',same(a),a);ok('늦게 온 친구의 축복은 그 번호의 방까지',z.W[3].run('me.picks===picksTo(R.d)+(omen("seed")?1:0)+gift("first")'),z.W[3].run('[me.picks,picksTo(R.d)]'));ok('늦게 온 친구와 함께 끝남',z.go(110,()=>z.all('R.clear').every(Boolean)));
   /* 문을 열어 둔 방에 늦게 온 친구 */
   z=world(2,9,{drive:0});q=find('(d,s)=>traceOf(d,s)==="crack"');enter(z,q);z.lead().run('win(now())');z.go(1);z.W[0].run('trace.mine=99');z.go(1);ok('한 사람이 풀면 모두에게 열림',z.all('R.gates.some(q=>q.k==="nook")').every(Boolean));z.add(2);z.go(2);ok('늦게 와도 열린 문이 보임',z.W[2].run('R.gates.filter(q=>q.k==="nook").length')===1);
   z.all('me.picks=0;me.vr={1:0,2:0};askBless();me.x=R.gates[0].x;me.y=ground(me.x)');ok('안 들어가면 하던 길 그대로',z.go(12,()=>z.all('R.d').every(d=>d===q[1]+1)),z.all('[R.d,R.k]')[0]);
