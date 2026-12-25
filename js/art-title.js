@@ -21,7 +21,7 @@ function titleForest(w,k){
       q.lineTo(x-160,-10);q.lineTo(x-176-r()*72,-10);q.fill()
     }
     q.drawImage(treeArt,-480,-860,960,900);
-    chunks.forEach((c,i)=>q.drawImage(c,i*CH-TX,-GT,CH+.6,GT+GD));
+    chunks.forEach((_,i)=>q.drawImage(chunkAt(i),i*CH-TX,-GT,CH+.6,GT+GD));
     for(const h of herbs)if(h.y>-75&&Math.abs(h.x-TX)<w/2+60){
       q.drawImage(herbArt,h.x-TX-24*h.s,h.y+1-38*h.s,48*h.s,40*h.s);
       shine(q,'#00d8ec',h.x-TX,h.y-15,90,.42)

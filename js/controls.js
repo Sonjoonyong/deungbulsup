@@ -59,6 +59,8 @@ let awake=null;async function stayAwake(){if(!touch||!me.in||document.hidden||aw
 document.addEventListener('visibilitychange',stayAwake);addEventListener('pointerup',stayAwake);
 /* 글자판이 닫힌 뒤 화면이 밀려 있지 않게 되돌려요(아이폰) */
 for(const id of['name','code'])$(id).addEventListener('blur',()=>setTimeout(()=>scrollTo(0,0),60));
+/* 이름을 쓰고 글자판의 완료를 누르면 글자판만 닫아요. 직업을 고르기 전에 게임이 시작되지 않게 */
+$('name').addEventListener('keydown',e=>{if(touch&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur()}});
 /* 버튼 크기: 손이 크거나 자주 빗나가면 크게 */
 let big=false;try{big=localStorage.dbs_big==='1'}catch{}
 const bigButtons=()=>{document.body.classList.toggle('big',big);$('bigB').textContent=big?'버튼 보통으로':'버튼 크게'};

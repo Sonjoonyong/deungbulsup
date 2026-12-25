@@ -32,9 +32,9 @@ function draw(t,dt){
   g.setTransform(K,0,0,K,-L*K,-T*K);
   const vis=(x,m)=>x>L-m&&x<L+vw+m;
   if(land.camp&&vis(TX,560))g.drawImage(treeArt,TX-480,-860,960,900);
-  for(let i=0;i<plats.length;i++){const p=plats[i];if(!vis(p.x,p.w))continue;p.sq=Math.max(0,p.sq-dt*3);const s=Math.sin(p.sq*Math.PI)*.22*(p.k==='m');g.save();g.translate(p.x,p.y+(p.k==='m'?-2:0));g.scale(1+s*.5,1-s);g.drawImage(platArt[i],-p.w/2-40,-40,p.w+80,150);g.restore()}
+  for(let i=0;i<plats.length;i++){const p=plats[i];if(!vis(p.x,p.w))continue;p.sq=Math.max(0,p.sq-dt*3);const s=Math.sin(p.sq*Math.PI)*.22*(p.k==='m');g.save();g.translate(p.x,p.y+(p.k==='m'?-2:0));g.scale(1+s*.5,1-s);g.drawImage(platAt(i),-p.w/2-40,-40,p.w+80,150);g.restore()}
   drawScenery(n,vis);
-  chunks.forEach((c,i)=>{if(vis(i*CH+CH/2,CH/2+10))g.drawImage(c,i*CH,-GT,CH+.6,GT+GD)});
+  chunks.forEach((c,i)=>{if(vis(i*CH+CH/2,CH/2+10))g.drawImage(chunkAt(i),i*CH,-GT,CH+.6,GT+GD)});
   const folk=[...allies(),...(me.in?[me]:[])];
   for(const f of flowers){if(!vis(f.x,30))continue;let near=bright*.9;for(const e of folk)if(Math.abs(e.x-f.x)<95&&e.y>f.y-120)near=1;f.b+=clamp(near-f.b,-dt*.05,dt*1.6);const b=f.b;if(b<.03)continue;
     g.strokeStyle='#4fc09a';g.lineWidth=1.8;const sx=f.x+Math.sin(t*1.6+f.x)*2*b;g.beginPath();g.moveTo(f.x,f.y);g.quadraticCurveTo(f.x,f.y-f.h*b*.6,sx,f.y-f.h*b);g.stroke();g.drawImage(petal[f.c],sx-6.67*b,f.y-f.h*b-6.67*b,13.33*b,13.33*b)}

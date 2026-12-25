@@ -4,7 +4,7 @@ const MOOD=[[1,1,1],[1,1,1],[1.08,.92,1.1],[1.16,.88,.84]]; // 지역마다 숲�
 const COOL={1:'#97fadf',2:'#e0b8ff',3:'#ffb27a'};
 /* 어두운 적 둘레의 얇은 빛: 어두운 숲에서도 윤곽이 보여요 */
 const RIM={oldroot:'#8fe6bd',turtle:'#7dffd8',queen:'#e6ccff',king:'#ff9ae0',wolf:'#ff9a5e',guardian:'#ff8f6a',ember:'#ffb060',stag:'#ff7a4a',owl:'#b79cff'};
-const rimOf=(a,c)=>a.rim??=(()=>{const p=14,k=a.c.width/a.w,o=mk(a.c.width+p*2*k,a.c.height+p*2*k),q=o.getContext('2d');q.shadowColor=c;q.shadowBlur=9*k;for(let i=0;i<2;i++)q.drawImage(a.c,p*k,p*k);return{c:o,w:a.w+p*2,h:a.h+p*2,ax:a.ax+p,ay:a.ay+p}})();
+const rimOf=(a,c)=>a.rim??(artWait?(artWait.push(()=>a.c,()=>rimOf(a,c)),{c:BLANK,w:a.w,h:a.h,ax:a.ax,ay:a.ay}):a.rim=(()=>{const p=14,k=a.c.width/a.w,o=mk(a.c.width+p*2*k,a.c.height+p*2*k),q=o.getContext('2d');q.shadowColor=c;q.shadowBlur=9*k;for(let i=0;i<2;i++)q.drawImage(a.c,p*k,p*k);return{c:o,w:a.w+p*2,h:a.h+p*2,ax:a.ax+p,ay:a.ay+p}})());
 const MART={
   moss:art2(76,72,38,62,q=>{ink(q,'M-27 -4C-33 -26 -20 -44 0 -44C20 -44 33 -26 27 -4Q14 3 0 2Q-14 3 -27 -4Z',grad(q,-44,2,'#a8e58a','#3f9a6c','#1c5a55'),'#123f40',2);oval(q,0,-9,19,7,'#d9f5c2aa');for(let i=0;i<9;i++)oval(q,-22+i*5.5,-37+Math.abs(i-4)*3.4,6.5,4.2,i%2?'#c9f59a':'#7fce7c',(i-4)*.2);sprig(q,2,-42,17,.3,'#4aa863','#d5ff9f')}),
   thorn:art2(124,92,60,80,q=>{for(let i=0;i<9;i++){q.save();q.translate(-4,-26);q.rotate(-1.95+i*.33);ink(q,'M-7 -20L0 -47 7 -20Z',grad(q,-47,-18,'#ffb09a','#8a4a66'),'#3a2540',1.5);q.restore()}
@@ -35,7 +35,7 @@ const traderArt=art2(210,190,100,178,q=>{ink(q,'M-8 -8C-14 -60 -4 -112 40 -118C8
   for(const s of[-1,1])oval(q,-24+s*24,0,12,6,'#ff9ab0');ink(q,'M-54 -24L-76 -16M-76 -16v-12',null,'#3c4270',7);for(const[x,c]of[[-108+18,'#7fe0ff'],[-74,'#ffd569']]){ink(q,`M${x-6} -2v-9h-3v-5h18v5h-3v9q-6 4 -12 0Z`,c,'#16324a',1.500)}});
 for(const k in MART)MART[k].lit=null;
 /* 맞는 순간 하얗게 보이는 그림 */
-const whiteOf=a=>a.lit??=(()=>{const c=mk(a.c.width,a.c.height),q=c.getContext('2d');q.drawImage(a.c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);return c})();
+const whiteOf=a=>a.lit??(artWait?(artWait.push(()=>a.c,()=>whiteOf(a)),BLANK):a.lit=(()=>{const c=mk(a.c.width,a.c.height),q=c.getContext('2d');q.drawImage(a.c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);return c})());
 function wing(x,y,w,h,flap,c1,c2,back){for(const s of[-1,1]){g.save();g.translate(x,y);g.scale(s*flap,1);ink(g,`M4 0C${w*.3} ${-h} ${w} ${-h*.95} ${w} ${-h*.5}C${w} ${-h*.1} ${w*.7} ${h*.1} ${w*.45} ${h*.1}C${w*.7} ${h*.3} ${w*.5} ${h*.7} ${w*.25} ${h*.55}Q8 ${h*.3} 4 0Z`,c1,c2,2);oval(g,w*.68,-h*.5,w*.13,h*.13,back);oval(g,w*.68,-h*.5,w*.06,h*.06,c2);g.restore()}}
 function eyes(q,x,y,gap,r,c,hot){for(const s of[-1,1]){shine(g,c,x+s*gap,y,r*3.600,.7);oval(g,x+s*gap,y,r,q.stun>now()?r*.3:r*(hot?.8:1.150),hot?'#fff0e0':'#fdfff4')}}
 /* 쓰러지는 모습: 하얗게 빛나며 튕겨 나가 흩어져요 */
