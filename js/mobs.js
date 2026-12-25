@@ -190,7 +190,7 @@ const targets=()=>[...(camp()&&!G.dead?[G]:[]),...alive()];
 const topOf=q=>q===G?ground(G.x)-292:q.y-q.h-52;
 const mark=(q,s,c,up)=>pop(q.x+up*46,topOf(q),s,c,1);
 function stun(q,s){if(MOBS[q.k]?.boss){wedge(q,s*GRIT.sec,1);return}q.stun=Math.max(q.stun,now()+s);q.act=null}
-const lureOne=(q,e,say=1)=>{q.taunt=[e.u,now()+5];if(say&&MOBS[q.k]?.boss)mark(q,'도발','#ff9477',1)};
+const lureOne=(q,e,say=1)=>{q.taunt=[e.u,now()+5];if(say&&MOBS[q.k]?.boss)mark(q,'도발','#ffc46b',1)};
 function lure(e,x,r){let n=0;for(const q of targets())if(Math.abs(q.x-x)<r+(q.w||0)){lureOne(q,e,n<2);n++}e.mark=now()+(n?5:1)}
 function stunAll(x,r,s){for(const q of targets())if(Math.abs(q.x-x)<r+(q.w||0)&&(q===G||q.y>ground(q.x)-160))stun(q,s)}
 /* 내 축복이 건 속박은 따로 알려서 모두의 화면에서 멈추게 해요 */
