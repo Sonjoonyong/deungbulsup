@@ -66,7 +66,7 @@ function draw(t,dt){
   for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
   for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
   if(camp()&&vis(G.x,210))impactSpark(n);
-  g.globalCompositeOperation='source-over';drawTells(n);
+  g.globalCompositeOperation='source-over';drawTraits(n);drawTells(n);
   drawFx(n,1);
   g.setTransform(K,0,0,K,0,0);
   for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?['#fff2c4','#fff2c4','#ffc4f0','#ffb45a'][land.zone]:['#a9ecd9','#a9ecd9','#c4b0ff','#ff6a3a'][land.zone],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
