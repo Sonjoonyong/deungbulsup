@@ -126,7 +126,7 @@ function fall(q,quiet){ // 쓰러짐
   if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))]||COOL[likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
   if(quiet)return;leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
-  relFall(q);
+  relFall(q);pwFall(q);
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
   if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0)me.cd[1]=me.twice=0;
@@ -146,6 +146,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   let z=q.taunt&&q.taunt[1]>t&&F.find(e=>e.u===q.taunt[0]);if(!z)z=F.reduce((a,b)=>Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a);
   let tx=z.x,ty=z.y;const D=Math.abs(tx-q.x);
   if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'||R.k==='twin'||R.k==='walk'||R.turn){q.awake=true;q.next=Math.max(q.next,t+.35+Math.random()*.5)}else{q.vx=0;return}}
+  {const s=pwDecoy(q);if(s){tx=s.x;ty=s.y}}
   if(lampRoom()&&D>190&&!(q.taunt?.[1]>t)){tx=lampX();ty=ground(tx)} // 가까이에 막는 사람이 없으면 등불로 가요
   if(m.boss&&t>q.next&&F.length>1&&!(q.taunt?.[1]>t)&&Math.random()<.45){const L=F.filter(e=>Math.abs(e.x-q.x)<760),v=L[Math.random()*L.length|0];if(v){tx=v.x;ty=v.y}} // 보스는 가끔 뒤에 있는 사람도 노려요
   const dx=tx-q.x,dist=Math.abs(dx),lamp=lampRoom()&&tx===lampX();

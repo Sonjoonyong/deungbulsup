@@ -36,6 +36,6 @@ function fight(dt){
     if(s.k!=='beam'&&s.y>ground(s.x)+2){end=true;burst(s.x,s.y,s.foe?'#ffb09a':'#a9ecd9',s.foe?10:3)}
     if(end)shots.splice(i,1)}
   golemTick(t);mobTick(dt);surpriseTick(dt);altarNews();legendTick(t);runTick(dt);eliteTick(t);wayTick(dt);turnTick(dt);
-  relicTick(t,dt);
+  relicTick(t,dt);pathTick(t,dt);mixTick(t,dt);
 }
 
