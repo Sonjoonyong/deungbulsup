@@ -65,6 +65,28 @@ Object.assign(SONGS,{
   z3b:{...SONGS.z3,vol:0.76,lead:'glass',shift:-2,bpm:90,form:'B B2 ~A A A2 ~B2',arp:['0.2.1.2.','02120.12'],low:'0..00...',kick:'x.o.x..o',snare:'..x...x.',hat:'xo.xxo.x'},
   z3c:{...SONGS.z3,lead:'horn',shift:2,bpm:82,form:'A2 B2 A B ~A2',arp:['0..1..2.','012.012.'],low:'0.00..0.',kick:'x..xo...',snare:'....x...',hat:'x.o.x.ox'}});
 
+/* 이야기와 끝맺음, 쉬어 가는 방. pro=처음 이야기, dawn=숲이 깨어남, dusk=밤의 이야기, ashes=졌을 때 결과 화면, rest·trade·spring=쉼터·상인·샘 */
+Object.assign(SONGS,{
+  pro:{root:62,mode:'min',U:8,beat:2,bpm:60,lead:'glass',vol:0.8,form:'A B ~A',arp:['0...1.2.','0.2.1.2.'],
+    A:{ch:'Dm Bbmaj7 Gm A',tune:'a4:1 d5:1 e5:1 f5:5 | d5:3 c5:1 a4:4 | bb4:2 d5:2 g5:3 f5:1 | e5:6 -:2'},
+    B:{ch:'Bbmaj7 F Gm A',tune:'d5:3 f5:1 a5:4 | g5:3 f5:1 c5:4 | bb4:3 a4:1 g4:4 | a4:8'}},
+  dawn:{root:62,mode:'maj',U:8,beat:2,bpm:88,lead:'horn',vol:0.56,form:'A A2 B A2 ~A B B2',arp:['0.2.1.2.','02120212'],low:'0...0.2.',kick:'x...x...',snare:'....x..o',hat:'x.o.x.oo',
+    A:{ch:'D A Bm G',tune:'a4:1 d5:1 e5:1 f#5:3 e5:1 d5:1 | c#5:3 e5:1 a5:4 | b5:3 a5:1 f#5:2 d5:2 | g5:3 f#5:1 e5:2 d5:2'},
+    A2:{ch:'D A G D',tune:'a4:1 d5:1 e5:1 f#5:3 a5:2 | a5:3 g5:1 e5:4 | g5:2 b5:2 a5:2 g5:2 | f#5:6 -:2'},
+    B:{ch:'G A F#m Bm',tune:'b4:2 d5:2 g5:4 | e5:3 f#5:1 a5:4 | a5:2 f#5:2 c#5:4 | d5:6 -:2'},
+    B2:{ch:'G A D D',tune:'b4:2 d5:2 g5:2 b5:2 | a5:3 g5:1 e5:2 c#5:2 | d5:8 | -:8'}},
+  dusk:{root:57,mode:'maj',U:8,beat:2,bpm:58,lead:'glass',vol:0.8,form:'A B ~A',arp:['0..1..2.','0.1.2.1.'],
+    A:{ch:'Amaj7 F#m7 Dmaj7 E',tune:'e4:1 a4:1 b4:1 c#5:5 | a4:3 g#4:1 e4:4 | f#4:2 a4:2 c#5:4 | b4:6 -:2'},
+    B:{ch:'Dmaj7 E C#m7 F#m7',tune:'f#4:2 a4:2 d5:4 | b4:3 c#5:1 e5:4 | g#4:3 b4:1 e5:4 | c#5:6 -:2'}},
+  ashes:{root:62,mode:'min',U:8,beat:2,bpm:62,lead:'reed',vol:0.7,form:'A B ~A',arp:['0..2..1.','0.2.1.2.'],
+    A:{ch:'Dm C Bb F',tune:'f5:3 e5:1 d5:4 | e5:3 d5:1 c5:4 | d5:3 c5:1 bb4:2 a4:2 | a4:6 -:2'},
+    B:{ch:'Gm Dm Bb D',tune:'bb4:2 d5:2 g5:4 | f5:3 e5:1 d5:4 | d5:2 f5:2 bb5:4 | a5:3 f#5:1 d5:4'}},
+  rest:{...SONGS.camp,lead:'reed',shift:-4,bpm:62,vol:0.7,form:'B B2 A A2 ~B',arp:['0...2.1.','0.2.1.2.']},
+  trade:{...SONGS.camp,lead:'pluck',shift:3,bpm:98,form:'A2 B A B2 ~A',arp:['0.12.1.2','01210121']},
+  spring:{root:64,mode:'min',U:8,beat:2,bpm:56,lead:'glass',vol:0.8,form:'A B ~A',arp:['0..2..1.','0.2.1.2.'],
+    A:{ch:'Em7 Cmaj7 Am7 Bm7',tune:'b4:1 e5:1 f#5:1 g5:5 | e5:3 b4:1 g4:4 | c5:2 e5:2 a5:4 | f#5:6 -:2'},
+    B:{ch:'Cmaj7 D Em7 Em7',tune:'g5:3 e5:1 c5:4 | a4:2 d5:2 f#5:4 | e5:8 | -:8'}}});
+
 /* ===== 악보 읽기 ===== */
 const PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},QUAL={'':[0,4,7],m:[0,3,7],maj7:[0,4,7,11],m7:[0,3,7,10],7:[0,4,7,10],add9:[0,4,7,14],sus4:[0,5,7],m7b5:[0,3,6,10]};
 const acc=s=>s==='#'?1:s==='b'?-1:0,readNote=s=>{const m=/^([a-g])([#b]?)(\d)$/.exec(s);return 12*(+m[3]+1)+PC[m[1]]+acc(m[2])},readChord=s=>{const m=/^([A-G])([#b]?)(.*)$/.exec(s);return{pc:(PC[m[1].toLowerCase()]+acc(m[2])+12)%12,q:QUAL[m[3]]}};
@@ -144,12 +166,13 @@ function songParts(name){const got=new Map(),no=()=>{},g={gain:{setValueAtTime:n
 
 /* ===== 지금 무엇을 연주할지 ===== */
 let tune=null,songOn=true;try{songOn=localStorage.dbs_song!=='0'}catch{}
-const songNow=()=>{if(!me.in)return'title';if(camp()||calmRoom())return'camp';if(R.k==='boss'&&!R.clear)return R.d>=LAST&&R.t>=6?'stag':bossOf(R.d);return'z'+zoneOf(R.d)+['','b','c',''][(R.d-1)%4]};
+const taleSong={pro:'pro',end:'dawn',night:'dusk'},calmSong={rest:'rest',trade:'trade',spring:'spring'};
+const songNow=()=>{if(!me.in)return'title';if(typeof tale!=='undefined'&&tale)return taleSong[tale.k]||'camp';if(camp())return $('end').hidden?'camp':R.end===2?'dawn':'ashes';if(calmRoom())return calmSong[R.k]||'camp';if(R.k==='boss'&&R.clear&&R.d>=LAST)return'dawn';if(R.k==='boss'&&!R.clear)return R.d>=LAST&&R.t>=6?'stag':bossOf(R.d);return'z'+zoneOf(R.d)+['','b','c',''][(R.d-1)%4]};
 /* 다음에 나올 만한 곡 */
-const songNext=()=>{if(!me.in)return'camp';if(camp())return'z1';const d=R.d+1;return d>LAST?'camp':d%4?'z'+zoneOf(d)+['','b','c'][d%4-1]:bossOf(d)};
+const songNext=()=>{if(!me.in)return'camp';if(camp())return'z1';const d=R.d+1;return d>LAST?'dawn':d%4?'z'+zoneOf(d)+['','b','c'][d%4-1]:bossOf(d)};
 /* 싸움이 얼마나 급한지 */
 function moodNow(){
-  const st={heat:0,up:0,fast:1,bright:0};if(!me.in){st.bright=0;return st}if(camp()||calmRoom()){st.bright=camp()?save.lamps:0;return st}if(R.clear)return st;const L=alive();
+  const st={heat:0,up:0,fast:1,bright:0};if(!me.in){st.bright=0;return st}if(songNow()==='dawn'){st.heat=2;return st}if(camp()||calmRoom()){st.bright=camp()?save.lamps:0;return st}if(R.clear)return st;const L=alive();
   if(R.k==='boss'){if(now()-R.at<1.6)return st;const B=L.filter(q=>MOBS[q.k].boss),p=B.reduce((a,q)=>a+mobHp(q),0)/Math.max(1,B.reduce((a,q)=>a+q.max,0));st.heat=p>.66?1:p>.33?2:3;if(st.heat>2){st.up=2;st.fast=1.05}return st}
   const n=L.filter(q=>(q.awake||q.act||now()-q.hit<4)&&Math.abs(q.x-me.x)<1100).length,busy=['wave','guard','twin','walk'].includes(R.k);
   if(n||busy)st.heat=1;if(n>=5+R.n||R.k==='wave'&&R.wave>=3&&n||lampRoom()&&R.lamp<R.lampMax*.4||R.k==='guard'&&R.left>0&&R.left<10||R.k==='nest'&&n&&nests().length===1||L.some(q=>q.el&&(q.awake||q.act)&&Math.abs(q.x-me.x)<900))st.heat=2;return st}
