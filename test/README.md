@@ -9,6 +9,8 @@
 - `node relic.js [이름]`: 셋을 이어 놓고 유물 20개를 하나씩 확인해요. 고르기, 늦게 온 사람, 메뉴와 결과 화면도 봐요. 2초쯤.
 - `stage.js`: 위의 둘이 쓰는 무대예요. `const w=require('./stage')({art:1,w:1280,h:720});w.join({r:'hunter'});w.run("goRoom('hunt')");w.go(4);w.shot('/tmp/a.png')`처럼 쓰면 게임 화면을 그림 파일로 볼 수 있어요. 켤 때 `node --expose-gc --max-old-space-size=2000`을 붙이고, 글꼴만 실제와 달라요. `w.run('게임 안의 코드')`로 무엇이든 볼 수 있어요. 소리와 실제 연결은 확인하지 못해요.
 
+- `paths.js [이름]`: 큰 축복 36가지와 합친 축복 15가지가 셋의 화면에서 맞게 일어나는지. 이름은 pick fire ice bolt rock leaf dark melt mix, 하나에 10초쯤이에요. 세기는 `fast.js`에 `PATHWAY=fire+ice`, `MELT=0`, `WHO=1`을 붙여 재요.
+
 **브라우저로**
 
 - `node sim.js hunter,shade 2 .7`: 화면 없이 빠르게 여러 판을 돌려 난이도를 봅니다. (직업, 판 수, 실력 0~1. `TIER=3`을 앞에 붙이면 숲의 깊이 3)
