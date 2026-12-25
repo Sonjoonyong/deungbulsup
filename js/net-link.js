@@ -15,26 +15,30 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
   NET.kind='code';NET.code=code;NET.put=()=>{};NET.drop=null;if(!NET.msg)NET.msg=`방 코드 ${code} · 연결하는 중이에요`;
   try{await lib()}catch{NET.msg='인터넷에 연결되지 않아 혼자 하는 중이에요';return}
   const opt=window.PEER_OPTS||{config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}},hostId='deungbulsup3-'+code;let over=false;
-  const again=()=>{if(over)return;over=true;NET.put=()=>{};NET.drop=null;for(const id of[...S.others.keys()])gone(id,'p2p');NET.peer?.destroy();
-    NET.msg=tries>=3?'친구와 연결이 안 돼요. 한 명이 와이파이와 데이터를 바꿔서 다시 열어 보세요':`방 코드 ${code} · 다시 연결하는 중이에요`;setTimeout(()=>viaCode(code),tries>=3?45000:900+Math.random()*1600)};
+  const again=()=>{if(over)return;over=true;NET.put=()=>{};NET.drop=null;NET.peer?.destroy(); // 다시 잇는 동안 친구는 그대로 두고, 8초 넘게 소식이 없을 때만 나간 것으로 봐요
+    NET.msg=tries>=3?'친구와 연결이 안 돼요. 한 명이 와이파이와 데이터를 바꿔서 다시 열어 보세요':`방 코드 ${code} · 다시 연결하는 중이에요`;setTimeout(()=>viaCode(code),tries>=3?45000:tries?900+Math.random()*1600:250+Math.random()*700)};
   NET.again=again;const host=NET.peer=new Peer(hostId,opt);
-  host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map();tries=0;NET.role='host';
+  host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map(),seen=new Map();tries=0;NET.role='host';
     NET.msg=`방 코드 ${code} · 친구를 기다리는 중이에요`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     host.on('connection',c=>{if(conns.size>=5){c.on('open',()=>c.close());return}
-      c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear())});c.on('data',d=>{if(d?.p){if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
+      c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear())});c.on('data',d=>{if(d?.p){seen.set(c.peer,performance.now());const u=d.p.u;if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요
+        if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
       const bye=()=>{const u=last.get(c.peer)?.u;conns.delete(c.peer);last.delete(c.peer);if(u)gone(u,'p2p')};c.on('close',bye);c.on('error',bye)});
     const sent=new Map();let lastWho=0;
-    NET.put=()=>{if(!conns.size)return;const T=performance.now(),out=[[null,pack(mine(true))]],who=T-lastWho>700?[uid,...[...last.values()].map(q=>q.u)]:undefined;if(who)lastWho=T;
+    NET.put=()=>{if(!conns.size)return;const T=performance.now();for(const[id,q]of[...last])if(T-(seen.get(id)??T)>9000){conns.get(id)?.close();conns.delete(id);last.delete(id);seen.delete(id)} // 소식이 끊긴 친구를 다른 친구들에게 계속 전하지 않아요
+      const out=[[null,pack(mine(true))]],who=T-lastWho>700?[uid,...[...last.values()].map(q=>q.u)]:undefined;if(who)lastWho=T;
       for(const[id,q]of last)if(sent.get(id)!==q.q||who){sent.set(id,q.q);out.push([id,pack(q)])}
       for(const[id,c]of conns)if(c.open)c.send({all:out.filter(q=>q[0]!==id).map(q=>q[1]),who})};NET.put.on=1});
-  host.on('error',er=>{if(over)return;if(er.type==='unavailable-id'){NET.put=()=>{};for(const id of[...S.others.keys()])gone(id,'p2p');host.destroy();guest()}
+  host.on('error',er=>{if(over)return;if(er.type==='unavailable-id'){NET.put=()=>{};host.destroy();guest()}
     else if(er.type!=='network'&&er.type!=='disconnected'&&er.type!=='webrtc'){tries++;again()}});
-  function guest(){const p=NET.peer=new Peer(opt);NET.role='guest';let up=false;
+  function guest(){const p=NET.peer=new Peer(opt);NET.role='guest';let up=0,heard=0,beat=0,boss=null;
+    /* 방장의 화면이 갑자기 꺼지면 끊겼다는 소식도 안 와요. 4.5초 조용하면 스스로 다시 이어요 */
+    const watch=setInterval(()=>{if(over){clearInterval(watch);return}const T=performance.now();if(document.hidden||T-beat>2500)heard=T;beat=T;if(up&&T-heard>4500)again()},500);
     p.on('open',()=>{const c=p.connect(hostId,{serialization:'json'});
       setTimeout(()=>{if(!up){tries++;again()}},15000);
-      c.on('open',()=>{up=true;tries=0;NET.msg=`방 코드 ${code}`;(packed.clear(),sentEn.clear());NET.put=()=>c.open&&c.send({p:pack(mine(true))});NET.put()});
-      c.on('data',d=>{if(!Array.isArray(d?.all))return;for(const q of d.all.slice(0,8))hear(q);if(Array.isArray(d.who))for(const[id,o]of[...S.others])if(o.p2p&&!d.who.includes(id))gone(id,'p2p')});
-      c.on('close',again)});
+      c.on('open',()=>{up=heard=performance.now();tries=0;NET.msg=`방 코드 ${code}`;(packed.clear(),sentEn.clear());NET.put=()=>c.open&&c.send({p:pack(mine(true))});NET.put()});
+      c.on('data',d=>{if(!Array.isArray(d?.all))return;heard=performance.now();for(const q of d.all.slice(0,8))hear(q);if(Array.isArray(d.who)){boss=d.who[0];if(heard-up>4000)for(const[id,o]of[...S.others])if(o.p2p&&!d.who.includes(id))gone(id,'p2p')}});
+      c.on('close',()=>{if(over)return;if(boss)gone(boss,'p2p');again()})});
     p.on('error',e2=>{if(e2.type==='network'&&up)return;if(e2.type!=='peer-unavailable')tries++;again()})}
 }
 /* 우회로: 직접 연결이 막힌 사이에서만 공용 MQTT 시험 서버를 거쳐요. 내용은 방 코드로 잠가서 보내요 */
@@ -48,7 +52,9 @@ async function relay(code){
   const me2=room+'/'+uid,c=mqtt.connect(window.RELAY_URL||'wss://broker.emqx.io:8084/mqtt',{clientId:'db'+uid+Math.random().toString(36).slice(2,7),clean:true,keepalive:25,reconnectPeriod:4000,will:{topic:me2,payload:await seal({bye:uid}),qos:0}});
   let since=performance.now(),busy=false;
   c.on('error',()=>{});c.on('connect',()=>{since=performance.now();c.subscribe(room+'/+')});
-  c.on('message',async(t,b)=>{if(b.length>9000||t===me2)return;try{const o=await unseal(new Uint8Array(b));if(o.bye){if(t===room+'/'+o.bye)gone(o.bye)}else{const u=hear(o,'relay');if(u&&Array.isArray(o.h))S.others.get(u).sees=o.h.includes(uid)}}catch{}});
+  c.on('message',async(t,b)=>{if(b.length>9000||t===me2)return;try{const o=await unseal(new Uint8Array(b));if(o.bye){if(t===room+'/'+o.bye)left(o.bye)}else{const u=hear(o,'relay');if(u&&Array.isArray(o.h))S.others.get(u).sees=o.h.includes(uid)}}catch{}});
+  /* 우회로에서 나갔다고 해도 직접 연결로 소식이 오고 있으면 우회로만 끊긴 거예요. 잠깐 보고 정해요 */
+  const left=id=>{const q=S.others.get(id);if(!q){NET.drop?.(id);return}q.relay=-1e9;const T=performance.now(),off=()=>{gone(id);NET.drop?.(id)};if(T-(q.p2p??-1e9)>1500)off();else setTimeout(()=>{const z=S.others.get(id);if(z&&performance.now()-Math.max(z.at,z.relay)>1500)off()},2000)};
   const viaR=()=>[...S.others.values()].filter(o=>performance.now()-(o.relay??-1e9)<6000);
   NET.relay=async()=>{if(c.connected)c.publish(me2,await seal({...mine(),h:viaR().map(o=>o.u)}))};
   /* 나는 상대가 보이는데 상대는 나를 못 보면(공용 서버끼리 소식이 늦을 때) 다시 접속해서 다른 서버로 옮겨 가요 */
@@ -61,7 +67,7 @@ function viaRelay(t){if(!me.in||!NET.relay)return;const T=performance.now();let 
   if(t-lastRelay>(need?(NET.hurry?.03:.1):2)){lastRelay=t;NET.hurry=0;NET.relay().catch(()=>{})}}
 /* 다른 앱을 보고 돌아오면 연결을 되살려요 */
 const wakeNet=()=>{if(document.hidden||NET.kind!=='code'||!NET.peer)return;for(const o of S.others.values())o.at=performance.now();if(NET.peer.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}};
-document.addEventListener('visibilitychange',wakeNet);setInterval(wakeNet2,5000);
+document.addEventListener('visibilitychange',wakeNet);setInterval(wakeNet2,2000);
 function wakeNet2(){if(!document.hidden&&NET.kind==='code'&&NET.peer?.destroyed)NET.again?.();else if(!document.hidden&&NET.kind==='code'&&NET.peer?.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}}
 addEventListener('pagehide',()=>NET.kind==='code'&&NET.peer?.destroy());
 addEventListener('pageshow',e=>{if(e.persisted&&NET.kind==='code'){viaCode(NET.code);relay(NET.code)}});
