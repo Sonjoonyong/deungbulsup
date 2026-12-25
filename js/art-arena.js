@@ -55,7 +55,7 @@ function bossEnter(q,n){const u=(n-R.at)/ENTER;if(calm||R.k!=='boss'||R.clear||q
     g.save();g.translate(0,-430*(1-e));drawMob(q,n);g.restore();
     for(let i=0;i<14;i++){const v=u*1.1-i*.05;if(v<=0||v>=1)continue;g.globalAlpha=1-v;glint(g,q.x+Math.sin(i*2.4+v*3)*(60+i*9),y-440*(1-e)-20+v*150,16*(1-v)+4)}g.globalAlpha=1}
   else if(k==='stag'){ // 불길 속에서 걸어 나와요
-    g.save();g.translate(-q.f*150*(1-e),0);drawMob(q,n);g.restore();const w=Math.sin(Math.min(1,u/1.3)*Math.PI);if(w>0){g.save();g.translate(q.x-q.f*70*(1-e),y);shine(g,'#ff7a3a',0,-90,260,.8*w);g.scale(3.2,1);g.globalAlpha=.92;flames([[-52,4],[-37,8],[-21,4],[-5,9],[10,5],[26,8],[42,4]],n,24+170*w*(1-p*.55),0);g.restore()}}
+    g.save();g.translate(-q.f*150*(1-e),0);drawMob(q,n);g.restore();const w=Math.sin(Math.min(1,u/1.3)*Math.PI);if(w>0){g.save();g.translate(q.x-q.f*70*(1-e),y);shine(g,'#ff7a3a',0,-90,260,.8*w);g.beginPath();g.moveTo(-190,-420);g.lineTo(190,-420);g.lineTo(190,-6);for(let i=19;i>=-19;i--)g.lineTo(i*10,ground(q.x-q.f*70*(1-e)+i*10)-y+(i%2?1:-9));g.lineTo(-190,-420);g.clip();g.scale(3.2,1);g.globalAlpha=.92;flames([[-52,4],[-37,8],[-21,4],[-5,9],[10,5],[26,8],[42,4]],n,24+170*w*(1-p*.55),0);g.restore()}}
   else{ // 땅을 가르고 솟아올라요
     const G=ground(q.x),H=q.h+190;g.save();if(p<1){g.beginPath();g.rect(q.x-420,G-900,840,906);g.clip()}g.translate(Math.sin(n*52)*5*(1-p),H*(1-e));drawMob(q,n);g.restore();
     const a=clamp(1.5-u,0,1)*Math.min(1,u*6);for(let i=0;i<13;i++){const s=(i-6)/6,X=q.x+s*(q.w+70);puff(k==='king'?'#b58ae0':'#8fb0a0',X,ground(clamp(X,0,W))-8-16*Math.sin(p*3+i),(26+(i*7%5)*7)*(.6+u*.6),a*.75)}
