@@ -162,7 +162,7 @@ function moments(t){const s=heard,ult=me.ult>=100,room=R.ep===s.ep;
   if(ult&&!s.ult&&room)sound('ready');if(room&&R.k==='wave'&&R.wave>s.wave)sound('wave');if(room&&me.picks<s.picks&&!me.down)sound('bless');if(room&&s.down&&!me.down&&!camp())sound('revive');
   if(lampRoom()&&!R.clear&&R.lampMax&&R.lamp<R.lampMax*.35&&t>(s.alarm||0)){s.alarm=t+4;sound('alarm')}
   if(!me.down&&!camp()&&me.hp<maxHp(me)*.28&&t>(s.beat||0)){s.beat=t+1.1;sound('heart')}
-  if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&tune.sting(R.k==='boss'?'boss':'win',t+.05);if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)tune.sting('lose',t+.05);
+  if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&tune.sting(R.k==='boss'?'boss':'win',t+(R.k==='boss'?.92:.05));if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)tune.sting('lose',t+.05);
   if(!room&&R.k==='boss')bakeBoss();
   Object.assign(s,{ult,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
 /* 지금 곡과 다음 곡의 악기 음만 들고 있어요. 나머지는 비워서 휴대폰 메모리를 아껴요 */
@@ -170,10 +170,10 @@ function readySongs(...L){const want=new Map(L.flatMap(songParts).map(q=>[q[0],q
   baking=baking.filter(f=>!f.song);for(const[k,make,sr]of want.values())if(!mixer.bufs.has(k))baking.push(Object.assign(()=>mixer.buf(k,make,sr),{song:1}));bakeOn()}
 let quietAt=0;
 setInterval(()=>{
-  if(!ac||ac.state!=='running')return;const t=ac.currentTime;airTick(t);const on=(me.in||!cover.hidden)&&songOn&&soundOn();
+  if(!ac||ac.state!=='running')return;const t=ac.currentTime;if(soundOn())bakeAll();airTick(t);const on=(me.in||!cover.hidden)&&songOn&&soundOn();
   if(!on){if(tune?.name)tune.hush(t);if(me.in&&soundOn())moments(t);return}
-  bakeAll();tune??=new Band(mix1());const next=songNow();
-  if(tune.name&&tune.name!==next&&!quietAt){quietAt=t+(me.in&&R.clear&&!camp()&&!calmRoom()?3.2:me.in&&camp()&&R.end===1?2.2:.5);tune.hush(t)}
+  tune??=new Band(mix1());const next=songNow();
+  if(tune.name&&tune.name!==next&&!quietAt){quietAt=t+(me.in&&R.clear&&!camp()&&!calmRoom()?R.k==='boss'?4:3.2:me.in&&camp()&&R.end===1?2.2:.5);tune.hush(t)}
   if(me.in)moments(t);
   if(quietAt>t)return;
   if(tune.name!==next){quietAt=0;readySongs(next,songNext());tune.start(next,t+.08);mood={heat:0}}
