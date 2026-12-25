@@ -82,7 +82,7 @@ function fall(q,quiet){ // 쓰러짐
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
   if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
-  const b=me.bl.blast;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,120,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<130)harm(z,24*b,'#ffd569')})}}
+  const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
 /* 축복처럼 덤으로 주는 피해 */
 function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}
 
@@ -117,7 +117,7 @@ function mobTick(dt){
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     if(m.boss){lastStand(q);if(lead)gritTick(q,t,dt)}
-    if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2,'#ff9477')}}
+    if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2*(q.root>t&&me.bl.xVine?4:1),'#ff9477')}}
     if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow)}
     if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}
     const stun=t<q.stun,root=t<q.root;
