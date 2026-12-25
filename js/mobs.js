@@ -56,7 +56,9 @@ const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['r
    hp=[보통, 우두머리, 옛 보스, 마지막 보스, 새 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
 const CURVE={hp:[[1.35,3],[4,9],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1.2,7],[1.4,6],[2.8,10],[1.5,4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5]};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.few[w][R.n-1]??1;
-const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*deepOf()-1)*crewK(w)},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
+/* 축복, 유물, 진화가 다 모이는 마지막 두 지역에서 한 번 더 가팔라져요. 저마다 따로 맞춘 새 보스는 lateK만 곱해요 */
+const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();
+const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*steep()-1)*crewK(w)},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
 /* 깊을수록 적이 덜 쉬고, 무리에 정예가 섞이고, 어둠비가 자주 와요 */
 const eager=()=>1-CURVE.haste*deepOf()*Math.min(1,crewK()),goldChance=()=>CURVE.gold*deepOf()*Math.min(1,crewK());
 const downTime=()=>R.n===2?8:12+(R.n>2?CURVE.up*deepOf():0);
@@ -66,7 +68,7 @@ function addMob(id,k,x,el){
   const chief=el===3;if(chief)el=1;
   const m=MOBS[k],d=rank(),n=heft(),q={id,k,el:el===1?1:0,half:el===2?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:chief?CHIEF.s:el===1?1.32:1,chief:chief?1:0,
     max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(chief?CHIEF.hp:el===1?2.7:el===2?.7:1)*(1+.14*R.t)),pow:(1.75+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.09:.1)*(d-1))*(1+(.02+.013*R.t+.05*n)*R.t)*(chief?CHIEF.pow:el===1?1.25:1)};
-  if(k!=='moth'&&!B2[k]?.tough&&!/^(bulb|rose|gem|pyre)$/.test(k)){const i=B2[k]?4:kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)} // 나방은 moth.js에서, tough인 보스와 그 장면의 물건은 bosses2.js와 bosses3.js에서 따로 맞췄어요
+  if(k!=='moth'&&!B2[k]?.tough&&!/^(bulb|rose|gem|pyre)$/.test(k)){const i=B2[k]?4:kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)}else if(k==='moth'||B2[k]?.tough){q.max=Math.round(q.max*lateK(.6));q.pow*=lateK(.25)} // 나방은 moth.js에서, tough인 보스와 그 장면의 물건은 bosses2.js와 bosses3.js에서 따로 맞췄어요
   q.max=Math.round(q.max*relicHeft(q));
   if(chief){const L=m.fly?CHIEF.air:CHIEF.ground,i=R.seed+R.d;q.extra=L[i%L.length];q.extra2=L[(i+1)%L.length]}
   if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k]){q.pow*=B2[k].pow*(B2[k].tough?lone2(.52)*few2(k):1);if(dayOf(R.seed))q.max=Math.round(q.max*(B2[k].day||1))}q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
