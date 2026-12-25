@@ -21,7 +21,7 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
   host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map(),seen=new Map();tries=0;NET.role='host';
     NET.msg=`방 코드 ${code} · 친구를 기다리는 중이에요`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     host.on('connection',c=>{if(conns.size>=5){c.on('open',()=>c.close());return}
-      c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear())});c.on('data',d=>{if(d?.p){seen.set(c.peer,performance.now());const u=d.p.u;if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요
+      c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(d?.p){seen.set(c.peer,performance.now());const u=d.p.u;if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요
         if(hear(d.p)||last.has(c.peer))last.set(c.peer,{...last.get(c.peer),e:undefined,...d.p});lastStr='';if(document.hidden)NET.put()}});
       const bye=()=>{const u=last.get(c.peer)?.u;conns.delete(c.peer);last.delete(c.peer);if(u)gone(u,'p2p')};c.on('close',bye);c.on('error',bye)});
     const sent=new Map();let lastWho=0;
@@ -36,7 +36,7 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
     const watch=setInterval(()=>{if(over){clearInterval(watch);return}const T=performance.now();if(document.hidden||T-beat>2500)heard=T;beat=T;if(up&&T-heard>4500)again()},500);
     p.on('open',()=>{const c=p.connect(hostId,{serialization:'json'});
       setTimeout(()=>{if(!up){tries++;again()}},15000);
-      c.on('open',()=>{up=heard=performance.now();tries=0;NET.msg=`방 코드 ${code}`;(packed.clear(),sentEn.clear());NET.put=()=>c.open&&c.send({p:pack(mine(true))});NET.put()});
+      c.on('open',()=>{up=heard=performance.now();tries=0;NET.msg=`방 코드 ${code}`;(packed.clear(),sentEn.clear(),sentMate.clear());NET.put=()=>c.open&&c.send({p:pack(mine(true))});NET.put()});
       c.on('data',d=>{if(!Array.isArray(d?.all))return;heard=performance.now();for(const q of d.all.slice(0,8))hear(q);if(Array.isArray(d.who)){boss=d.who[0];if(heard-up>4000)for(const[id,o]of[...S.others])if(o.p2p&&!d.who.includes(id))gone(id,'p2p')}});
       c.on('close',()=>{if(over)return;if(boss)gone(boss,'p2p');again()})});
     p.on('error',e2=>{if(e2.type==='network'&&up)return;if(e2.type!=='peer-unavailable')tries++;again()})}

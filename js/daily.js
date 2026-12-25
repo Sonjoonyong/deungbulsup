@@ -10,9 +10,9 @@ const myDay=()=>save.day.d===today()?save.day.s:0;
 /* 점수: 깬 방마다 50, 끝까지 깨면 500에 60분에서 남은 초를 더하고, 다시 켤 때마다 200을 빼고, 깊이마다 25%씩 더해요. 중간에 들어왔으면 시간 점수는 없어요 */
 const dayScore=(end,rooms,sec,deep,late,relit=0)=>Math.round(Math.max(0,rooms*50+(end===2?500+(late?0:Math.max(0,3600-Math.floor(sec))):0)-200*relit)*(1+.25*deep));
 /* 판이 끝날 때. 결과 화면에 보여 줄 말을 돌려줘요 */
-function dayEnd(end,d,sec,seed,deep){
+function dayEnd(end,d,sec,seed,deep,len=lastOf(seed)){
   const D=dayOf(seed),q=save.day;if(!D||!d)return null;
-  const rooms=end===2?lastOf(seed):d-1,s=dayScore(end,rooms,sec,deep,tally.late,tally.relit),first=q.last!==D,best=q.d!==D||s>q.s;let got=0;
+  const rooms=end===2?len:d-1,s=dayScore(end,rooms,sec,deep,tally.late,tally.relit),first=q.last!==D,best=q.d!==D||s>q.s;let got=0;
   if(first&&D>q.last){q.row=q.last===D-1?q.row+1:1;q.last=D;q.n++;got=DAYGIFT;save.light+=got}
   if(best&&D>=q.d)Object.assign(q,{d:D,s,r:rooms,t:deep});
   keep();return{D,s,best:q.d===D?q.s:s,fresh:best,rooms,got,row:q.row,deep,win:end===2,sec}}
