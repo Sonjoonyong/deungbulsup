@@ -12,6 +12,7 @@ let lead=0;
 function leadX(dt){const b=R.k==='boss'&&mobs.find(q=>MOBS[q.k].boss&&!q.dead),to=clamp(me.f*46+me.vx*.16+(b?clamp((b.x-me.x)*.24,-130,130):0),-vw*.2,vw*.2);return lead+=(to-lead)*(1-Math.exp(-2.2*dt))}
 const bright=.3,ghostly=(e,n)=>(e.inv||0)>n&&e.r==='shade'&&(e.an?.id===1||e.an?.id===4); // 그림자 걸음과 보름달 춤 동안만 비쳐 보여요
 const fogHue={},rayHue={}; // 안개와 빛줄기의 색. 지역마다 한 번만 만들고 자리만 옮겨 써요
+const farAt={x:1e9,y:1e9,t:-9,low:0,land:null,trim:0};
 const FAR=.8; // 먼 배경을 모아 그리는 크기(숲 1칸에 몇 점). 휴대폰의 배경 그림이 .7이라 더 커도 선명해지지 않아요
 function drawFar(g,t,K,L,T,low){ // 하늘, 배경 네 겹, 안개, 빛줄기. low 아래는 땅에 가려져요
   g.save();g.setTransform(K,0,0,K,0,0);g.beginPath();g.rect(0,0,vw+2,low);g.clip();g.drawImage(skyNow(),0,0,vw,vh);
@@ -31,9 +32,11 @@ function draw(t,dt){
   /* 먼 배경: 땅에 가려질 아래쪽은 그리지 않고, 선명한 화면에서는 배경 그림의 해상도에 맞춘 작은 캔버스에 모아 그린 뒤 한 번에 펼쳐요 */
   let low=vh;if(L>=0&&L+vw<=chunks.length*CH){low=0;for(let x=L;x<L+vw+24;x+=24)low=Math.max(low,ground(x));low=Math.min(vh,low+14-T)}
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  const B=touch&&K>1?FAR:K;
-  if(B<K){const w=Math.ceil(vw*B),h=Math.ceil(vh*B);if(far.width!==w||far.height!==h){far.width=w;far.height=h}drawFar(fg,t,B,L,T,low);const H=Math.min(h,Math.ceil(low*B));g.drawImage(far,0,0,w,H,0,0,w/B*K,H/B*K)}
-  else drawFar(g,t,K,L,T,low);
+  /* 화면이 멈춰 있으면(반 화소도 안 움직였으면) 먼 배경은 0.1초까지 그대로 다시 써요. 안개와 빛줄기는 아주 천천히 움직여서 눈에 띄지 않아요 */
+  const held=touch&&Math.abs(L-farAt.x)<.4&&Math.abs(T-farAt.y)<.4,B=touch&&K>1?FAR:K;
+  if(B<K||held){const w=Math.ceil(vw*B),h=Math.ceil(vh*B);if(far.width!==w||far.height!==h){far.width=w;far.height=h;farAt.t=-9}
+    if(!held||t-farAt.t>.09||t<farAt.t||farAt.land!==land||farAt.low<low||farAt.trim!==trim){farAt.t=t;farAt.land=land;farAt.low=low+2;farAt.trim=trim;drawFar(fg,t,B,farAt.x=L,farAt.y=T,low+2)}const H=Math.min(h,Math.ceil(low*B));g.drawImage(far,0,0,w,H,0,0,w/B*K,H/B*K)}
+  else{farAt.x=L;farAt.y=T;farAt.t=-9;drawFar(g,t,K,L,T,low)}
   g.setTransform(K,0,0,K,-L*K,-T*K);
   const vis=(x,m)=>x>L-m&&x<L+vw+m;
   if(land.camp&&vis(TX,560))g.drawImage(treeArt,TX-480,-860,960,900);

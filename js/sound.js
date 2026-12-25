@@ -5,9 +5,13 @@ let ac=null,muted=false;try{muted=localStorage.dbs_mute==='1'}catch{}
 function enableAudio(){
   try{
     ac??=new (window.AudioContext||window.webkitAudioContext)();
-    if(ac.state!=='running')ac.resume().catch(()=>{})
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+    if(muted)napAudio()
   }catch{}
 }
+/* 소리를 끄면 울림과 누르개도 셈을 멈춰요. 켜 두면 조용해도 계속 돌아서 배터리를 써요 */
+let nap=0;
+function napAudio(){clearTimeout(nap);nap=setTimeout(()=>{if(muted&&ac?.state==='running')ac.suspend?.().catch(()=>{})},900)}
 /* 전화가 오거나 화면을 껐다 켜면 휴대폰이 소리를 멈춰요. 돌아와서 처음 누를 때 다시 켜요 */
 const wakeSound=()=>{if(ac&&!muted&&!document.hidden&&ac.state!=='running')enableAudio()};
 for(const k of['pointerdown','touchend','keydown','visibilitychange'])document.addEventListener(k,wakeSound,{passive:true,capture:true});
@@ -20,7 +24,7 @@ function soundLabels(){
 }
 function setMute(off){
   muted=off;
-  if(muted)stopPops();else enableAudio();
+  if(muted){stopPops();napAudio()}else enableAudio();
   try{localStorage.dbs_mute=muted?'1':'0'}catch{}
   soundLabels()
 }

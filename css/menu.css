@@ -84,6 +84,7 @@
 #m_set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-content:start}
 #mbtn{display:grid;margin-top:8px}
 #hud #mbtn button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 6px;border:0;border-bottom:1px solid #ffffff12;background:none;text-align:left}
+#mbtn small{display:block;font-size:13px;line-height:1.35;color:#8b9795}
 #mbtn button::after{content:attr(data-on);color:var(--gold)}#mbtn [data-on=꺼짐]::after{color:#7f8a86}
 #mrun{display:grid;gap:12px;margin-top:14px}
 #sheet #autoSave,#sheet #verL{margin-top:16px;font-size:13.5px;line-height:1.5;color:#8b9795}
