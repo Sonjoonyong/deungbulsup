@@ -8,16 +8,25 @@ addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrl
   else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-4]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){if(+e.code[5]<4)takeBless(+e.code[5]-1)}else speak(+e.code[5]-1)});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
 const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
-const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,up);b.addEventListener('contextmenu',e=>e.preventDefault())};
+const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('hold');dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,()=>{b.classList.remove('hold');up()});b.addEventListener('contextmenu',e=>e.preventDefault())};
 for(const[id,k]of[['pJ','j'],['a0','a']])press(id,()=>{if(k==='j')hop();K[k]=1},()=>{K[k]=0});
 /* 휴대폰 조이스틱: 왼쪽 아무 데나 누르면 그 자리에 생겨요 */
 {const joy=$('joy'),rg=$('ring').style,kn=$('knob').style;let id=null,o={x:0,y:0};
   const at=e=>{const x=$('hud').offsetLeft;return turned?{x:e.clientY-x,y:innerWidth-e.clientX}:{x:e.clientX-x,y:e.clientY}},high=()=>turned?innerWidth:innerHeight;
   const rest=()=>{id=null;K.l=K.r=K.s=0;rg.left='88px';rg.top='calc(100% - 82px)';rg.opacity=.75;kn.transform=''};rest();
-  const move=e=>{if(e.pointerId!==id)return;const p=at(e),dx=p.x-o.x,dy=p.y-o.y,m=Math.hypot(dx,dy),k=m>44?44/m:1;kn.transform=`translate(${dx*k}px,${dy*k}px)`;const steep=dy>20&&dy>Math.abs(dx)*2;K.l=dx<-12&&!steep?1:0;K.r=dx>12&&!steep?1:0;K.s=dy>20&&dy>Math.abs(dx)*.6?1:0};
+  const FAR_THUMB=60; // 손가락이 이보다 멀어지면 조이스틱이 끌려와서, 어디서든 조금만 되돌려도 방향이 바뀌어요
+  const move=e=>{if(e.pointerId!==id)return;const p=at(e),m0=Math.hypot(p.x-o.x,p.y-o.y);if(m0>FAR_THUMB){const u=1-FAR_THUMB/m0;o.x+=(p.x-o.x)*u;o.y=Math.min(high()-40,o.y+(p.y-o.y)*u);rg.left=o.x+'px';rg.top=o.y+'px'}
+    const dx=p.x-o.x,dy=p.y-o.y,m=Math.hypot(dx,dy),k=m>44?44/m:1;kn.transform=`translate(${dx*k}px,${dy*k}px)`;const steep=dy>20&&dy>Math.abs(dx)*2;K.l=dx<-12&&!steep?1:0;K.r=dx>12&&!steep?1:0;K.s=dy>20&&dy>Math.abs(dx)*.6?1:0};
   joy.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{joy.setPointerCapture(id)}catch{}const p=at(e);o={x:Math.max(66,p.x),y:Math.min(high()-66,p.y)};rg.left=o.x+'px';rg.top=o.y+'px';rg.opacity=1;move(e)});
   joy.addEventListener('pointermove',move);for(const w of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(w,e=>{if(e.pointerId===id)rest()});joy.addEventListener('contextmenu',e=>e.preventDefault())}
-const use=i=>{if(!me.down&&!cast(me,i))toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`)};
+/* 진동: 맞을 때, 쓰러질 때, 궁극기를 쓸 때. 되는 휴대폰에서만 (아이폰은 안 돼요) */
+let buzzOn=true;try{buzzOn=localStorage.dbs_buzz!=='0'}catch{}
+const canBuzz=touch&&typeof navigator.vibrate==='function',buzz=p=>{if(canBuzz&&buzzOn)try{navigator.vibrate(p)}catch{}};
+let sting={at:0,down:false};function buzzTick(){const n=now(),d=!!me.down;if(d&&!sting.down)buzz([40,50,90]);else if(!d&&me.hurtT>n-.1&&n-sting.at>.4){sting.at=n;buzz(18)}sting.down=d}
+/* 쿨타임이 끝나기 직전(0.35초)에 누른 스킬은 끝나는 순간 나가요 */
+const EARLY=.35;let early=0;
+const use=i=>{clearTimeout(early);const left=i<4?me.cd[i]-now():0;if(!me.down&&left>0&&left<EARLY){early=setTimeout(()=>{if(me.in&&!me.down&&$('bless').hidden)cast(me,i)},left*1000+8);return}
+  if(!me.down&&!cast(me,i))toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`);else if(i===4&&!me.down)buzz([20,30,60])};
 press('a1',()=>use(1));press('a2',()=>use(2));press('a4',()=>use(4));
 function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.acted=1;chime(i);$('says').hidden=true}
 SAYS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=touch?s:`${i+1} ${s}`;b.onclick=()=>{speak(i);b.blur()};$('says').append(b)});
@@ -54,6 +63,8 @@ for(const id of['name','code'])$(id).addEventListener('blur',()=>setTimeout(()=>
 let big=false;try{big=localStorage.dbs_big==='1'}catch{}
 const bigButtons=()=>{document.body.classList.toggle('big',big);$('bigB').textContent=big?'버튼 보통으로':'버튼 크게'};
 $('bigB').hidden=!touch;$('bigB').onclick=()=>{big=!big;try{localStorage.dbs_big=big?'1':'0'}catch{}bigButtons();$('bigB').blur()};bigButtons();
+const buzzText=()=>{$('buzzB').textContent=buzzOn?'진동 끄기':'진동 켜기'};
+$('buzzB').hidden=!canBuzz;$('buzzB').onclick=()=>{buzzOn=!buzzOn;try{localStorage.dbs_buzz=buzzOn?'1':'0'}catch{}buzzText();buzz(30);$('buzzB').blur()};buzzText();
 
 /* 좁은 화면이면 위쪽 안내를 짧게 써요 */
 const slimNow=()=>vw*sc<660;
