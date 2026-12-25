@@ -11,13 +11,21 @@ process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const w=ms=>p.waitF
   await p.evaluate(()=>{for(const z of alive())if(z.k!=='nest')z.mine=1e6});await w(400);
   await see('둥지에서 적이 나옴',['hatch'],()=>{const q=nests()[0];me.x=q.x-90;me.y=ground(me.x);for(const z of alive())if(z.k!=='nest')z.mine=1e6;q.awake=true;q.next=now()+.4},1000);
   await see('둥지가 부서짐',['nestfall'],()=>{nests().sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0].mine=1e6});
-  await room('hunt',6);await w(1500);const elite=n=>`(()=>{const id=[...Array(40).keys()].map(i=>i+200).find(i=>1+(i+R.seed)%TRAITS.slice(1).length===${n}||0);const q=addMob(id,'shroom',me.x+130,1);q.awake=true;q.next=now()+9;window.__q=q;return isT(q,${n})})()`;
+  await room('hunt',6);await w(1500);await p.evaluate(()=>{window.__win=win;win=()=>{}}); // 적을 다 치워도 방이 안 끝나게
+  const elite=n=>`(()=>{const id=[...Array(40).keys()].map(i=>i+200).find(i=>1+(i+R.seed)%TRAITS.slice(1).length===${n}||0);const q=addMob(id,'shroom',me.x+130,1);q.awake=true;q.next=now()+9;window.__q=q;return isT(q,${n})})()`;
   for(const[n,name,want,fn]of[[4,'되살아나는',['again'],()=>{__q.mine=1e6}],[5,'지키는: 곁의 적을 때림',['ward'],()=>{const z=addMob(300,'shroom',__q.x+40,0);z.next=now()+9;z.hit=now()}],[6,'갈라지는',['split'],()=>{__q.mine=1e6}],[7,'터지는 불씨를 남김',['fuse'],()=>{__q.mine=1e6}],[8,'서늘한: 곁에 다가감',['chill'],()=>{}]]){
     await p.evaluate(()=>{for(const q of mobs)if(q.el)q.dead=q.dead||now()-9;me.x=700;me.y=ground(700)});await w(120);if(n===8){await see('정예 '+name,want,elite(n),500);continue}
     if(!await p.evaluate(elite(n)))console.log('     성질 번호가 안 맞음',n);await w(150);await see('정예 '+name,want,fn,500)}
   await p.evaluate(()=>{me.x=700;for(const q of mobs)q.dead=q.dead||now()-9});await see('두 번째 공격은 그 공격의 예고로',['w_bloom'],()=>{const q=addMob(390,'shroom',me.x+200,0);q.next=now()+9;mobDo(q,'lob',me.x,me.y,1)},200,['w_shroom']);
   for(let k=0;k<6;k++)await see('연계 '+k,['link'+k],`(()=>{const q=addMob(${400+k},'shroom',me.x+80,0);q.next=now()+9;q.max=1e5;burstLink(${k},[q],me)})()`,200);
   await see('합동 궁극기',['duet'],()=>duet(me.x,me,true));
-  await room('boss',4);await w(3200);
+  for(const[k,b]of[['moss','soft'],['thorn','rock'],['wolf','fur'],['guardian','dark'],['nest','wood']])await see('맞는 소리: '+b,['hit_'+b],`(()=>{for(const z of mobs)z.dead=z.dead||now()-9;const q=addMob(500+${k.length}*7,'${k}',me.x+80,0);q.next=now()+9;q.stun=now()+3;q.max=1e5;wound({d:q,x:q.x,y:q.y,w:q.w,h:q.h},5,me)})()`,150);
+  await see('정예가 쓰러짐',['trophy'],()=>{const q=addMob(560,'moss',me.x+100,1);q.next=now()+9;q.max=100;setTimeout(()=>q.mine=1e6,50)},500);
+  await see('아군이 쓰러짐',['fallen'],()=>{const e=fighters().find(q=>q!==me);e.inv=0;e.down=12});await see('아군이 일어남',['risen'],()=>{const e=fighters().find(q=>q!==me);e.down=0;e.hp=50},500);
+  await see('보호막이 막음',['soak'],()=>{me.sh=40;me.shT=now()+5;setTimeout(()=>me.sh=20,120)},350,['hurt']);
+  await see('버튼',['tap'],()=>{$('more').click();$('shut').click()});await see('쿨타임에 누름',['nope'],()=>{me.cd[1]=now()+1;use(1)},200);await see('기술이 다시 준비됨',['again1'],()=>{me.cd[1]=now()+.2},600);
+  const job=await p.evaluate(()=>me.r);for(const r of['guard','stone','hunter','shade','herb','bard'])for(const a of[1,2])for(const b of[1,2])await see(`변형 ${r} ${a}-${b}`,[`form_${r}${a}${b}`],`(()=>{me.r='${r}';me.down=0;me.x=700;perform(me,${b*10+a},me.x,me.y,1,true,'0*0')})()`,90);await p.evaluate(r=>{me.r=r},job);
+  await p.evaluate(()=>{win=__win});await room('boss',4);await w(3200);
   await see('보스의 틈',['crack'],()=>{const b=alive()[0];me.x=b.x-200;stun(b,.4)});await see('보스가 주저앉음',['crumble'],()=>crumble(alive()[0],1),300);await see('보스가 일어남',['roar'],()=>{},1100);
+  await see('보스가 쓰러짐',['bossfall'],()=>{alive().find(q=>MOBS[q.k].boss).mine=1e7},500);
   console.log(bad?bad+'개 실패':'모두 통과')});

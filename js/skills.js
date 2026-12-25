@@ -43,7 +43,7 @@ function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;if(!ult)charge(e,n*ULT
     if(big&&bl(e,'bind')&&now()-m.bindAt>5){m.bindAt=now();bindMob(m,bl(e,'bind')>1?1.6:1,true)}
     if(bl(e,'xWick')&&!ult&&n<60)charge(e,.8);
     if(bl(e,'spark')&&(Math.random()<.25||lucky&&bl(e,'xStorm'))){const L=alive().filter(z=>z!==m&&Math.hypot(z.x-m.x,z.y-m.y)<300).slice(0,bl(e,'spark')+1);for(const z of L){fx.push({k:'bolt',x:q.x,y:q.y-q.h/2,X:z.x,Y:z.y-z.h/2,d:.3,t0:now()});harm(z,bl(e,'xStorm')?40:20,'#7fdcff')}}}
-  if(bl(e,'feast')&&mob)heal(e,n*.09,1);tally.dmg+=n;q.d.hit=now();pop(q.x,q.y-q.h-4,n,big?'#ffd569':'#ffffff',big);burst(q.x+(e.x<q.x?-1:1)*q.w*.6,q.y-q.h*.5,big?'#ffd569':'#eafff4',big?12:6);if(e===me){sfx(block?'block':big?'big':'hit');if(big)chime(4,.25)}else sfx('hit',.35);if(mob)jolt(m,from,n);if(e===me&&big&&!ult)quake=Math.max(quake,.1);if(big)fx.push({k:'hit',x:q.x+(from<q.x?-1:1)*q.w*.4,y:q.y-q.h*.5,a:Math.random()*3,d:.2,t0:now()});if('mine'in m){m.mine+=n;if(e===me)me.acted=1}}
+  if(bl(e,'feast')&&mob)heal(e,n*.09,1);tally.dmg+=n;q.d.hit=now();pop(q.x,q.y-q.h-4,n,big?'#ffd569':'#ffffff',big);burst(q.x+(e.x<q.x?-1:1)*q.w*.6,q.y-q.h*.5,big?'#ffd569':'#eafff4',big?12:6);struck(m,e===me,big,block);if(e===me&&big)chime(4,.25);if(mob)jolt(m,from,n);if(e===me&&big&&!ult)quake=Math.max(quake,.1);if(big)fx.push({k:'hit',x:q.x+(from<q.x?-1:1)*q.w*.4,y:q.y-q.h*.5,a:Math.random()*3,d:.2,t0:now()});if('mine'in m){m.mine+=n;if(e===me)me.acted=1}}
 function swing(e,n,reach,back,big,ult){let c=0;const a=e.x-(e.f>0?back:reach),b=e.x+(e.f>0?reach:back);for(const q of foes())if(q.x+q.w>a&&q.x-q.w<b&&q.y>e.y-110&&q.y-q.h<e.y+12){wound(q,n,e,big,ult);c++}return c}
 const shoot=(e,f,o)=>shots.push({x:e.x+f*24,y:e.y-38,vx:0,vy:0,g:0,r:8,life:1.6,f,e,seen:new Set(),...o});
 const slash=(e,f,c,big,kind=0)=>fx.push({k:'slash',e,f,c,big,kind,d:.2,t0:now()});
@@ -81,7 +81,7 @@ const DO={
 for(const k in ULTS)DO[k][4]=ULTS[k];
 const infoOf=(r,id,v)=>id===4?JOBS[r].u:id?formOf(r,id,v)||JOBS[r].s[id-1]:JOBS[r].a;
 function perform(e,id,x,y,f,own,arg){ // 번호의 십의 자리는 변형
-  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:JOBS[e.r].u.n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id);if(id===4)linkUlt(e,own)}
+  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t)}:DO[e.r]?.[id];if(!w)return;if(id!==3)e.an={id,t0:now(),d:infoOf(e.r,id,v).an};if(id===4)fx.push({k:'title',e,s:JOBS[e.r].u.n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v);if(id===4)linkUlt(e,own)}
 function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·2 액티브, 3 패시브, 4 궁극기
   if(e.down)return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);if(id<3){if(t<e.cd[id])return false;e.cd[id]=t+infoOf(e.r,id,v).cd*(e===me&&me.vr[id]===0?.8:1)*(id?1-.1*bl(e,'clear'):1/(1+.15*bl(e,'haste')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal)}
   if(id===4){if((e.ult||0)<100)return false;e.ult=0}
