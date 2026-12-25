@@ -11,7 +11,7 @@ process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const w=ms=>p.waitF
   await p.evaluate(()=>{for(const z of alive())if(z.k!=='nest')z.mine=1e6});await w(400);
   await see('둥지에서 적이 나옴',['hatch'],()=>{const q=nests()[0];me.x=q.x-90;me.y=ground(me.x);for(const z of alive())if(z.k!=='nest')z.mine=1e6;q.awake=true;q.next=now()+.4},1000);
   await see('둥지가 부서짐',['nestfall'],()=>{nests().sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0].mine=1e6});
-  await room('hunt',6);await w(1500);await p.evaluate(()=>{window.__win=win;win=()=>{}}); // 적을 다 치워도 방이 안 끝나게
+  await room('hunt',6);await w(1500);await p.evaluate(()=>{window.__win=win;win=()=>{};runBot=()=>{}}); // 적을 다 치워도 방이 안 끝나고, 친구가 먼저 쓰러뜨리지 않게
   const elite=n=>`(()=>{const id=[...Array(40).keys()].map(i=>i+200).find(i=>1+(i+R.seed)%TRAITS.slice(1).length===${n}||0);const q=addMob(id,'shroom',me.x+130,1);q.awake=true;q.next=now()+9;window.__q=q;return isT(q,${n})})()`;
   for(const[n,name,want,fn]of[[4,'되살아나는',['again'],()=>{__q.mine=1e6}],[5,'지키는: 곁의 적을 때림',['ward'],()=>{const z=addMob(300,'shroom',__q.x+40,0);z.next=now()+9;z.hit=now()}],[6,'갈라지는',['split'],()=>{__q.mine=1e6}],[7,'터지는 불씨를 남김',['fuse'],()=>{__q.mine=1e6}],[8,'서늘한: 곁에 다가감',['chill'],()=>{}]]){
     await p.evaluate(()=>{for(const q of mobs)if(q.el)q.dead=q.dead||now()-9;me.x=700;me.y=ground(700)});await w(120);if(n===8){await see('정예 '+name,want,elite(n),500);continue}
