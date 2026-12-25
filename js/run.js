@@ -18,6 +18,7 @@ const partyN=()=>{const T=performance.now();return 1+[...S.others.values()].filt
 /* R.n은 사람 수. 연습 친구와 하는 혼자는 1이에요. more=둘보다 많은 만큼, heft=적이 얼마나 세지는지 */
 const more=()=>Math.max(0,R.n-2),heft=()=>R.n===2?Math.min(.8,.1+.15*R.t):more(); // 둘이면 얕은 곳은 혼자와 비슷하고 깊을수록 세져요
 /* 모자란 역할은 숲이 조금 거들어요. 힐러가 없으면 조금씩 회복하고, 딜러가 없으면 피해가 늘어요 */
+const LACK={healer:'숲이 체력을 조금씩 채워 줘요',tank:'숲이 받는 피해를 줄여 줘요',dealer:'숲이 주는 피해를 늘려 줘요'},lackSay=()=>{const L=Object.keys(LACK).filter(lack);return L.length>1?`${L.map(t=>TYPES[t]).join('와 ')}가 없어서 숲이 대신 도와줘요`:L.length?`${TYPES[L[0]]}가 없어서 ${LACK[L[0]]}`:''};
 const lack=t=>R.n>1&&!camp()&&!fighters().some(e=>JOBS[e.r].t===t);
 function gatesFor(seed,d){const x=W-215,n=d+1;if(d>=LAST)return[];if(n%4===0)return[{x,k:'boss'}];
   const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>1?['glow','twin']:[]),...(n>2?['elite']:[]),...(n>1?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
@@ -43,7 +44,7 @@ function enterRoom(q,own){
     e.x=camp()?TX-260+(e===bot?-70:0):150+Math.random()*90;e.y=ground(e.x);e.vx=e.vy=0;e.g=true;e.on=null;e.an=null;e.dash=0;e.slam=0;e.inv=now()+(R.k==='boss'?3:1.5);e.saved=0;
     if(bl(e,'veil')&&!camp()){e.sh=30*bl(e,'veil');e.shT=now()+25}}
   cam.x=clamp(me.x,Math.min(vw/2,W/2),Math.max(W-vw/2,W/2));cam.y=me.y-70;me.acted=1;lastStr='';
-  if(me.in){veil();if(R.k==='boss')soon(.6,()=>sfx('roar',1.3));const z=zoneOf(R.d);if(!camp())tally.hitHere=0,(R.d===1&&R.n>1&&soon(3.4,()=>{const s=lack('healer')?'힐러가 없어서 숲이 체력을 조금씩 채워 줘요':lack('dealer')?'딜러가 없어서 숲이 피해를 20% 늘려 줘요':'';if(s)toast(s)})),title(R.k==='boss'?bossName(mobs[0]):`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?LORE[mobs[0].k].who:R.d===1&&!novice()?`${omenOf(R.seed).n} · ${omenOf(R.seed).d}`:EVENTS[R.ev]?`${ROOMS[R.k].d} · ${EVENTS[R.ev]}`:ROOMS[R.k].d);askBless()}
+  if(me.in){veil();if(R.k==='boss')soon(.6,()=>sfx('roar',1.3));const z=zoneOf(R.d);if(!camp())tally.hitHere=0,(R.d===1&&R.n>1&&soon(3.4,()=>{const s=lackSay();if(s)toast(s)})),title(R.k==='boss'?bossName(mobs[0]):`${ZONES[z].n} · ${ROOMS[R.k].n}`,R.k==='boss'?LORE[mobs[0].k].who:R.d===1&&!novice()?`${omenOf(R.seed).n} · ${omenOf(R.seed).d}`:EVENTS[R.ev]?`${ROOMS[R.k].d} · ${EVENTS[R.ev]}`:ROOMS[R.k].d);askBless()}
 }
 /* 화면을 잠깐 덮고 방 이름을 보여 줘요 */
 function veil(){const v=$('veil');v.style.transition='none';v.style.opacity=1;void v.offsetWidth;v.style.transition='opacity .7s .12s';v.style.opacity=0}
@@ -105,4 +106,4 @@ function runHud(){
     :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='twin'?`${h} · 밝힌 등불 ${R.lit.filter(v=>v>=1).length}/${R.lit.length}${R.lit.filter(v=>v<1).length>1?' · 나눠 서면 더 빨라요':''}`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
   if(el.textContent!==s)el.textContent=s;
   const B=a.filter(q=>MOBS[q.k].boss),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=R.k==='guard'&&!R.clear;$('boss').hidden=!b&&!lamp;
-  if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?bossName(b):'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b)}}
+  if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?bossName(b):'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b);gritHud(b)}}
