@@ -60,8 +60,10 @@ const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.f
 /* 셋부터는 서로 일으킬 수 있어서 공격이 더 아프고 잦아요. [한 명~여섯 명]의 값에 지역마다의 몫(by)을 곱해요. 처음 두 지역은 배우는 곳이라 조금만
    dmg 받는 피해, gap 적이 쉬는 시간을 줄이는 몫, fall 한 방에서 거듭 쓰러질수록 일으키기 힘들어지는 몫 */
 const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.rough.by[clamp(partOf(R.d),1,8)-1]*(R.d===56?.5:1)*(R.k==='boss'||R.k==='chief'?.85:1); // 56번째 방의 보스는 본래 가장 자주 막히는 곳이라 절반만
-/* 보스와 중간 보스는 체력이 20% 적은 것과 같게 더 많이 닳아요. 적의 체력(max)은 저마다 자기 화면에서 셈하므로, 버전이 섞여도 어긋나지 않게 준 피해 쪽에서 늘려요 */
-const frail=q=>MOBS[q.k]?.boss||q.chief?1.25:1;
+/* 적이 주는 피해 모두에 곱해요 */
+const MILD=.8;
+/* 적은 체력이 적은 것과 같게 더 많이 닳아요: 보스 1.25배, 중간 보스와 정예 1.4배, 나머지 1.2배. 적의 체력(max)은 저마다 자기 화면에서 셈하므로, 버전이 섞여도 어긋나지 않게 준 피해 쪽에서 늘려요 */
+const frail=q=>MOBS[q.k]?.boss?1.25:q.chief||q.el===1?1.4:1.2;
 const fellHere=e=>{if(e.fellIn!==R.ep){e.fellIn=R.ep;e.fellN=0}return e.fellN},hardLift=e=>1/(1+rough('fall')*Math.min(4,Math.max(0,fellHere(e)-1)));
 /* 축복, 유물, 진화가 다 모이는 마지막 두 지역에서 한 번 더 가팔라져요. 저마다 따로 맞춘 새 보스는 lateK만 곱해요 */
 const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();

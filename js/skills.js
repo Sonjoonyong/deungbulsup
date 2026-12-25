@@ -24,7 +24,7 @@ function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 
   if(e.r==='guard'&&e.g&&Math.abs(e.vx)<20)n*=.6;
   if((e.armor||0)>now()){e.kept=(e.kept||0)+n*.7;n*=.3}
   if((e.ripo||0)>now()&&!(now()-(e.ripoT||0)<.3)){e.ripoT=now();ring(e.x,e.y-36,175,'#ffd569',.35,8);strike(true,e,e.x,e.y-36,175,e.ripoN,1)}
-  if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK())*(1+rough('dmg'));
+  if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK())*(1+rough('dmg'))*MILD;
 n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
   if(bl(e,'hearth')&&cosy(e))n*=1-.09*bl(e,'hearth');
   n*=(1-.1*bl(e,'bark'))*quizSoft(e);if(reso(e,'덩굴')&&e.hp<maxHp(e)*.5)n*=.7;if(e===me&&me.fury)n*=1+me.fury*.6;
