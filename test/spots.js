@@ -5,7 +5,7 @@ require('./page')(async p=>{let bad=0;const w=ms=>p.waitForTimeout(ms);
   const see=async(name,want,f,ms,more)=>{await p.evaluate(()=>{__s.length=0});await p.evaluate(f);await w(ms);const L=await p.evaluate(()=>__s),got=want.every(k=>L.some(q=>q[0]===k)),ok=got&&(!more||more(L));if(!ok)bad++;console.log(ok?'OK  ':'FAIL',name,ok?'':L.map(q=>q[0]).join(' '))};
   const room=(k,d,ev,then='')=>`(()=>{R.seed=5;R.d=${d-1};goRoom('${k}');R.t=0;R.ev='${ev}';${then}})()`,at=(L,k)=>L.find(q=>q[0]===k)[1];
   await see('별똥별: 예고 1.25초 뒤에 떨어짐',['starfall','starhit'],room('hunt',2,'stars'),4800,L=>Math.abs(at(L,'starhit')-at(L,'starfall')-1.25)<.15);
-  await see('불구멍: 예고 1초 뒤에 솟음',['ventup','ventfire'],room('hunt',9,'',`for(let i=5;i<60&&!vents.length;i++){R.seed=i;setTerrain()}vents.length=1;vents[0].o=VENT.every-VENT.warn-VENT.burn-.6;setTimeout(()=>{me.x=vents[0].x+150},100)`),2600,L=>Math.abs(at(L,'ventfire')-at(L,'ventup')-1)<.15);
+  await see('불구멍: 예고 1초 뒤에 솟음',['ventup','ventfire'],room('hunt',57,'',`for(let i=5;i<60&&!vents.length;i++){R.seed=i;setTerrain()}vents.length=1;vents[0].o=VENT.every-VENT.warn-VENT.burn-.6;setTimeout(()=>{me.x=vents[0].x+150},100)`),2600,L=>Math.abs(at(L,'ventfire')-at(L,'ventup')-1)<.15);
   await see('금빛 통통이가 짤랑거림',['jingle'],room('hunt',2,'runner'),6500);
   await see('금빛 통통이를 잡음',['goldcatch'],()=>{mobs.find(q=>q.k==='goldy').mine=1e6},600);
   await see('제단이 차오르고 깨어남',['pray','altar'],room('hunt',2,'altar','setTimeout(()=>{me.x=altarX();me.y=ground(me.x)},300)'),2800,L=>L.filter(q=>q[0]==='pray').length>=4);
@@ -23,7 +23,7 @@ require('./page')(async p=>{let bad=0;const w=ms=>p.waitForTimeout(ms);
   await see('큰 나무로 떠남',['leave'],()=>{$('end').hidden=true;me.x=TX;me.y=ground(TX)},4000,L=>!L.some(q=>/^day/.test(q[0])));
   /* 마지막 보스: 예고는 모두 위험한 순간에 끝나야 해요 */
   await p.evaluate(()=>{window.__hp=setInterval(()=>{me.hp=maxHp(me);me.down=0;me.inv=now()+1},50)});
-  const last=k=>`(()=>{R.seed=1;while((()=>{R.d=12;return bossOf(12)})()!=='${k}')R.seed++;R.d=11;goRoom('boss');R.t=0})()`,act=a=>`(()=>{const q=lastBosses()[0];q.stun=0;q.next=now()+30;q.act=null;mobDo(q,'${a}',me.x,me.y,3);q.next=now()+30})()`,gap=(L,a,b)=>{const x=L.filter(q=>q[0]===a).map(q=>q[1]),y=L.filter(q=>q[0]===b).map(q=>q[1]);return x.map(t=>Math.min(...y.map(u=>u-t).filter(d=>d>.05)))},near=(A,n,v)=>A.length>=n&&A.every(d=>Math.abs(d-v)<.15);
+  const last=k=>`(()=>{R.seed=1;while(bossOf(lastOf(R.seed))!=='${k}'||dayOf(R.seed))R.seed++;R.d=lastOf()-1;goRoom('boss');R.t=0})()`,act=a=>`(()=>{const q=lastBosses()[0];q.stun=0;q.next=now()+30;q.act=null;mobDo(q,'${a}',me.x,me.y,3);q.next=now()+30})()`,gap=(L,a,b)=>{const x=L.filter(q=>q[0]===a).map(q=>q[1]),y=L.filter(q=>q[0]===b).map(q=>q[1]);return x.map(t=>Math.min(...y.map(u=>u-t).filter(d=>d>.05)))},near=(A,n,v)=>A.length>=n&&A.every(d=>Math.abs(d-v)<.15);
   await p.evaluate(last('stag'));await w(2600);
   await see('불 삼키기: 빨아들이다가 터짐',['inhale','nova'],act('gulp'),3000,L=>near(gap(L,'inhale','nova'),1,2.3));
   await see('세 번 달리기: 돌아설 때마다 먼저 알림',['jump','turnhoof','hooves'],act('gallop'),4300,L=>near(gap(L,'turnhoof','hooves'),2,.4));

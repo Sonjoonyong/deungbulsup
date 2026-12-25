@@ -71,7 +71,7 @@ const formOf=(r,id,v)=>v?FORMS[r]?.[id-1]?.[v-1]:null,vr=(e,id)=>e===me&&me.vr[i
 const linked=k=>{for(const id of[1,2]){const q=formOf(me.r,id,me.vr[id]);if(q?.link===k)return q}return null};
 const linkText=(k,l)=>{const q=linked(k);return q?`${q.n}의 효과가 ${30*l}% 강해져요.`:BLESS[k].d(l)};
 /* 지금 골라야 하는 액티브 번호. 늦게 들어왔거나 방을 놓쳤어도 깬 방 수로 셈해서 빠지지 않아요 */
-const formDue=()=>{if(camp()||!me.in)return 0;const n=R.clear?R.d:R.d-1;return[1,2].find(id=>n>=(novice()?FORM_NEW:FORM_AT)[id]&&me.vr[id]===undefined)||0};
+const formDue=()=>{if(camp()||!me.in)return 0;const n=R.clear&&R.k!=='halt'?R.d:R.d-1;return[1,2].find(id=>n>=(novice()?FORM_NEW:FORM_AT)[id]&&me.vr[id]===undefined)||0};
 function showForms(id){const j=JOBS[me.r],s=j.s[id-1],L=[...FORMS[me.r][id-1],{n:'그대로 쓰기',i:s.i,d:`${s.n}을 그대로 써요. 대신 쿨타임이 20% 줄어요.`.replace(/을 /,josa(s.n)),cd:s.cd*.8}];
   $('blessN').textContent=`${s.n}, 어떻게 바꿀까요?`;$('blessL').textContent='이번 판 동안 이어지는 기술 변형이에요';
   $('cards').replaceChildren(...L.map((q,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--h',i<2?'#97fadf':'#c3dcd6');b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>쿨타임 ${+q.cd.toFixed(1)}초</i><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeForm(i);return b}));$('bless').hidden=false}
