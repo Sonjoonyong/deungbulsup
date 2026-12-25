@@ -22,7 +22,7 @@ PROP2.lodestar={calm:1,own(z,t){const b=boss2();z.vx=0;if(!b||isScene(b.act?.k)|
 const rob2=e=>{e.dimT=now()+DIM.d;e.dimAt=now();e.sh=0;pop(e.x,e.y-176,'빛을 잃음','#a99cff',1)},safe2=e=>(e.inv||0)>now()||inDome(e);
 const DIM={d:12,near:135},dim2=e=>(e.dimT||0)>now(),undim=(e,say)=>{e.dimT=0;if(say){pop(e.x,e.y-150,'빛 회복!','#bff4ff',1);ring(e.x,e.y-34,90,'#bff4ff',.5,6)}};
 /* 별의 열기는 갑옷과 보호막을 지나가요. 나방에게 맞으면 적어도 이만큼은 닳아요. 축복이 적은 오늘의 숲에서는 덜 닳아요. 덤 공격과 머무는 피해는 아니에요 */
-const SEAR=[.48,.04],FEWSEAR=[.5,.7,.72],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:FEWSEAR[R.n-1]??1)*(1-aidK()))):n; // 거듭 전멸해서 받는 숲의 도움은 여기에도 들어요
+const SEAR=[.48,.04],FEWSEAR=[.5,.7,.72],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:FEWSEAR[R.n-1]??1)*(1-aidK())*MILD)):n; // 거듭 전멸해서 받는 숲의 도움은 여기에도 들어요
 /* 쓰러진 사람을 일으키는 빠르기. 셋부터는 나방 앞에서 별을 든 사람이 가야 금방 일어나고, 혼자서는 거의 못 일어나요. 쓰러질 때마다 더 오래 걸려요 */
 const dark2=()=>field2?.k==='moth'&&R.n>2&&!dayOf(R.seed),liftBy=(h,e)=>!dark2()?5:(starOf(h)?5:1.2)/(1+.5*Math.max(0,(e.falls|0)-1)),selfUp=()=>dark2()?.3:.6;
 
