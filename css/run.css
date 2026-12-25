@@ -72,3 +72,16 @@
 #hud #pause button{margin-right:8px}#hud #pause .run{display:block;width:100%;margin-right:0;padding:7px 16px;text-align:left}#pause .run b,#pause .run span{display:block}#pause .run span{font-size:14px;color:var(--mist)}
 #taleX.did{color:#ffe2a0;opacity:.8}
 #errand{font-size:13px;line-height:1.3;color:#d8cdb0;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none;word-break:keep-all}#errand:empty{display:none}
+/* 합치기 */
+#hud #meltB{display:block;margin:14px auto 0;min-height:40px;padding:8px 20px;border:1px solid #c9a96a88;background:#241c0ee6;color:#f3dca6}#hud #meltB[hidden]{display:none}
+.flat #hud #meltB{margin:8px auto 0;min-height:36px;padding:5px 16px;pointer-events:auto}
+#hud #cards.one{grid-template-columns:minmax(0,340px)!important;justify-content:center}
+#hud #cards.melt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px!important;width:auto;max-height:min(78vh,620px);overflow:auto;pointer-events:auto}
+#hud #cards.melt button.chip{min-height:0!important;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;text-align:left;gap:0 10px!important;padding:8px 12px!important;opacity:1}
+#cards.melt .chip svg{width:26px!important;height:26px!important;margin:0!important;grid-row:1/3}#cards.melt .chip b{font-size:15px}
+#hud #cards.melt .chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--h),0 0 22px color-mix(in srgb,var(--h) 45%,transparent)}
+#cards .pot{grid-column:1/-1;display:grid;justify-items:center;gap:4px;padding:12px;background:#07090de8;border:1px solid #c9a96a44;min-height:96px;align-content:center;word-break:keep-all}
+#cards .pot svg{stroke:var(--h);width:34px;height:34px}#cards .pot i{color:var(--h)}
+#hud #cards.melt .pot button{min-height:40px!important;padding:8px 24px!important;display:inline-block;margin-top:6px;opacity:1}#hud #cards.melt .pot .go{background:#c9a24a;color:#1d1403;font-weight:700}
+#hud #cards.melt .pot .no{background:none;box-shadow:none}#hud #cards.melt .pot button::before{display:none}
+body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-template-columns:repeat(2,minmax(0,262px));justify-content:center}
