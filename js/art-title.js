@@ -1,15 +1,15 @@
 /* 타이틀에서는 중앙 등불이 항상 같은 높이에 오도록 숲을 한 번만 그린다. */
 let glade=null;
-function titleForest(w,k){
-  const r=rngOf(327);
-  return tile(w,640,q=>{
+function* titleForest(w,k){
+  const r=rngOf(327),img=mk(w*k,640*k),q=img.getContext('2d');
+  q.scale(k,k);q.lineCap='round';q.lineJoin='round';{
     q.drawImage(SKY,0,0,w,640);
     for(const [im,f] of backs){
       const offset=(TX-w/2)*f;
       for(let x=-((offset%LW+LW)%LW);x<w;x+=LW)q.drawImage(im,x,530-BASE,LW,LH);
-      q.fillStyle='#94f0d51a';q.fillRect(0,0,w,640)
+      q.fillStyle='#94f0d51a';q.fillRect(0,0,w,640);yield
     }
-    q.fillStyle='#06243768';q.fillRect(0,0,w,640);
+    q.fillStyle='#06243768';q.fillRect(0,0,w,640);yield;
     q.save();q.translate(w/2,530);
     // 나뭇잎 사이로 들어오는 빛
     const ray=q.createLinearGradient(0,-470,0,-20);
@@ -20,13 +20,13 @@ function titleForest(w,k){
       q.beginPath();q.moveTo(x,-500);q.lineTo(x+r()*46,-500);
       q.lineTo(x-160,-10);q.lineTo(x-176-r()*72,-10);q.fill()
     }
-    q.drawImage(treeArt,-480,-860,960,900);
+    yield;q.drawImage(treeArt,-480,-860,960,900);yield;
     chunks.forEach((_,i)=>q.drawImage(chunkAt(i),i*CH-TX,-GT,CH+.6,GT+GD));
     for(const h of herbs)if(h.y>-75&&Math.abs(h.x-TX)<w/2+60){
       q.drawImage(herbArt,h.x-TX-24*h.s,h.y+1-38*h.s,48*h.s,40*h.s);
       shine(q,'#00d8ec',h.x-TX,h.y-15,90,.42)
     }
-    q.restore();
+    q.restore();yield;
     const shade=q.createRadialGradient(w/2,363,42,w/2,313,Math.max(360,w*.59));
     shade.addColorStop(0,'#00182900');shade.addColorStop(.54,'#03213945');shade.addColorStop(1,'#001322ed');
     q.fillStyle=shade;q.fillRect(0,0,w,640);
@@ -51,15 +51,17 @@ function titleForest(w,k){
       for(let i=0;i<38;i++){
         const x=r()*395;oval(q,x,514+Math.sqrt(x)*6+r()*45,40+r()*30,13,'#021722',r()*1.8-1.3)
       }
-      q.restore()
+      q.restore();yield
     }
-  },k)
+  }
+  return img
 }
-const titleArt=()=>{const k=cv.height/640;glade??=titleForest(cv.width/k,k)};
-bakeSoon(0,()=>{if(!me.in)titleArt()});
+/* 다 그리기 전에 화면 크기가 바뀌면 버리고, 타이틀이 뜰 때 다시 그려요 */
+function* titleArt(){const w=cv.width,h=cv.height,k=h/640,c=yield* titleForest(w/k,k);if(cv.width===w&&cv.height===h)glade??=c}
+bakeSoon(0,function*(){if(me.in)return;yield* titleArt();if(me.in)glade=null});
 function drawTitle(t){
   const k=cv.height/640,w=cv.width/k;
-  if(!glade){bakeUp(0);titleArt()}
+  if(!glade){bakeUp(0);if(!glade)for(const _ of titleArt());}
   g.setTransform(1,0,0,1,0,0);g.drawImage(glade,0,0);
   g.setTransform(k,0,0,k,0,0);
   if(calm)t=0;

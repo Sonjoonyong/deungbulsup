@@ -6,5 +6,5 @@
 const oven=[[],[],[]],bakeSoon=(k,f)=>{oven[k].push(f)};
 function bakeBit(L){const q=L.shift();try{const it=q.next?q:q();if(it?.next&&!it.next().done)L.unshift(it)}catch(e){console.error(e)}}
 const bakeUp=k=>{for(const L of oven.slice(0,k+1))while(L.length)bakeBit(L)};
-/* 한 장에 5ms쯤만 써요 */
-function bakeTick(){const t=performance.now();let L;while((L=oven.find(L=>L.length))&&performance.now()-t<5)bakeBit(L);if(L)requestAnimationFrame(bakeTick)}
+/* 한 장에 한 조각. 코드는 금방 끝나도 칠하는 일은 그래픽 칩에 쌓이니 시간을 재지 않고 하나씩만 해요 */
+function bakeTick(){const L=oven.find(L=>L.length);if(L){bakeBit(L);requestAnimationFrame(bakeTick)}}
