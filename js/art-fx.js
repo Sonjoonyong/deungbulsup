@@ -65,7 +65,7 @@ let fxMany=touch?.6:1;
    줄이는 것은 입자의 수와 친구 이펙트의 넓은 빛이에요. 내 이펙트의 모양, 판정 범위, 적의 예고는 그대로예요 */
 let fxLean=0;
 const fxPace={last:0,avg:.016,at:0};
-const fxFeel=t=>{const P=fxPace,d=t-P.last;P.last=t;if(d>0&&d<.25&&!window.__solo)P.avg+=(d-P.avg)*.12;const w=Math.min(3,Math.max(quality<.7?2:quality<.9?1:0,P.avg>.036?2:P.avg>.023?1:0)+(fxLoad>(touch?7:14)?1:0)+(touch&&fxLoad>11?1:0));if(w>=fxLean){fxLean=w;P.at=t}else if(t-P.at>2.5||t<P.at){fxLean=w;P.at=t}};
+const fxFeel=t=>{const P=fxPace,d=(t-P.last)/pace1.step;P.last=t;if(d>0&&d<.25&&!window.__solo)P.avg+=(d-P.avg)*.12;const w=Math.min(3,Math.max(quality<.7?2:quality<.9?1:0,P.avg>.036?2:P.avg>.023?1:0)+(fxLoad>(touch?7:14)?1:0)+(touch&&fxLoad>11?1:0));if(w>=fxLean){fxLean=w;P.at=t}else if(t-P.at>2.5||t<P.at){fxLean=w;P.at=t}};
 const fxN=n=>Math.max(1,Math.ceil(n*fxMany*[1,.75,.5,.35][fxLean]*(fxDim<1?.6:1)*clamp(1.2-.035*fxLoad,.5,1)));
 const fxCare=e=>{fxDim=!e||e===me?1:clamp(.76-.03*fxLoad,.46,.76)};
 const fxA=a=>{g.globalAlpha=a<=0?0:Math.min(1,a)*fxDim};
