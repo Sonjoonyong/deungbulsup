@@ -35,7 +35,7 @@ const warded=m=>!isT(m,5)&&!MOBS[m.k].boss&&mobs.some(q=>!q.dead&&isT(q,5)&&q.st
 const chilled=e=>mobs.some(q=>!q.dead&&isT(q,8)&&q.stun<now()&&Math.hypot(q.x-e.x,q.y-e.y)<coldR);
 function eliteFall(q){ // 쓰러질 때
   if(isT(q,7))for(const i of[-1,0,1])coals.push({x:clamp(q.x+i*105,90,W-90),y:ground(q.x+i*105),t:now()-(i?0:.35),ep:R.ep});
-  if(isT(q,6)&&leads()&&!R.clear)for(const s of[-1,1]){const z=spawn(q.k,q.x+s*46);z.vx=s*220;z.max=Math.round(z.max*.7);z.awake=true}}
+  if(isT(q,6)&&leads()&&!R.clear)for(const s of[-1,1]){const z=spawn(q.k,q.x+s*46,2);z.vx=s*220;z.awake=true}}
 /* 정예를 처음 볼 때 성질을 알려 줘요 */
 let traitAt=-99;
 function eliteTick(t){if(R.clear||t-R.at<4||t-traitAt<8)return;for(const q of mobs){if(q.dead||!q.el||Math.abs(q.x-me.x)>520)continue;const T=traitOf(q),k='tr_'+TRAITS.indexOf(T);if(cnt(k)>=2||q.told)continue;q.told=1;traitAt=t;save.n[k]=cnt(k)+1;keep();toast(`${T.n} 정예: ${T.d}`);return}}
