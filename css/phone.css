@@ -159,3 +159,4 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .touch #acts #a3{bottom:calc(10px + var(--up))}.slim.touch #acts #a3{width:48px;height:48px;right:163px;bottom:calc(1px + var(--up));font-size:13px}.slim.touch #acts #a3 svg{width:15px;height:15px}
 .big.touch #acts #a3{width:64px;height:64px;right:221px;bottom:calc(8px + var(--up));font-size:13px}.big.slim.touch #acts #a3{width:52px;height:52px;right:186px;bottom:calc(1px + var(--up));font-size:13px}
 #acts #a3 em{font-size:18px}
+.flat.touch:not(.slim) #me{width:min(320px,calc(100% - 524px))} /* 구르기 버튼과 겹치지 않게 */
