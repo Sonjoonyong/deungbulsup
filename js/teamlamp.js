@@ -5,13 +5,13 @@
    개인의 힘(축복, 유물, 기술)은 여기에 넣지 않아요. 등불의 힘은 여럿이 함께할 때 커지는 것만 */
 const FLAMES=[
   {k:'burn',n:'타는 불',g:'공격',c:'#ff9a4a',i:'M12 21c-4 0-7-3-6-7 1-3 3-4 3-7 3 1 4 3 4 5 1-1 1-2 1-3 3 2 4 4 4 6 0 4-3 6-6 6z',each:l=>`모두의 피해가 ${3*l}% 증가해요.`,
-    at:{1:'둘이 함께 때린 적이 받는 덤 피해가 15%에서 25%로 늘어요.',3:'함께 때린 적이 쓰러지면 빛이 터져요. 같이 때린 사람이 많을수록 아파요.',5:'싸움 20초마다 5초 동안 등불이 타올라 모두의 피해가 30% 늘어요.'}},
+    to:{3:'함께 쓰러뜨리면 빛이 터져요',5:'20초마다 크게 타올라요'},at:{1:'둘이 함께 때린 적이 받는 덤 피해가 15%에서 25%로 늘어요.',3:'함께 때린 적이 쓰러지면 빛이 터져요. 같이 때린 사람이 많을수록 아파요.',5:'싸움 20초마다 5초 동안 등불이 타올라 모두의 피해가 30% 늘어요.'}},
   {k:'warm',n:'따뜻한 불',g:'회복',c:'#9be88a',i:'M12 20C5 15 3 11 5 8c2-3 6-2 7 1 1-3 5-4 7-1 2 3 0 7-7 12z',each:l=>`방을 깨면 모두 체력을 ${4*l}% 더 회복해요.`,
-    at:{1:'아군을 일으키면 둘레의 모두가 체력을 12% 회복해요.',3:'방마다 한 번, 누군가 위험해지면 모두 체력을 20% 회복해요.',5:'방마다 한 번, 둘이 쓰러지면 등불이 쓰러진 모두를 일으켜요.'}},
+    to:{3:'위험할 때 모두 회복해요',5:'쓰러진 모두를 일으켜요'},at:{1:'아군을 일으키면 둘레의 모두가 체력을 12% 회복해요.',3:'방마다 한 번, 누군가 위험해지면 모두 체력을 20% 회복해요.',5:'방마다 한 번, 둘이 쓰러지면 등불이 쓰러진 모두를 일으켜요.'}},
   {k:'firm',n:'굳은 불',g:'지킴',c:'#8fc4ff',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8.500 12h7',each:l=>`모두가 받는 피해가 ${3*l}% 감소해요.`,
-    at:{1:'누가 공격을 딱 맞게 피하면 곁의 모두가 12짜리 보호막을 받아요.',3:'방마다 한 번, 쓰러질 사람을 등불이 감싸 줘요.',5:'등불이 감싸 주는 횟수가 방마다 세 번이 돼요.'}},
+    to:{3:'쓰러질 사람을 감싸 줘요',5:'감싸 주기가 세 번이 돼요'},at:{1:'누가 공격을 딱 맞게 피하면 곁의 모두가 12짜리 보호막을 받아요.',3:'방마다 한 번, 쓰러질 사람을 등불이 감싸 줘요.',5:'등불이 감싸 주는 횟수가 방마다 세 번이 돼요.'}},
   {k:'tie',n:'잇는 불',g:'이음',c:'#ffe07a',i:'M8 8a4 4 0 1 0 0 8c4 0 4-8 8-8a4 4 0 1 1 0 8c-4 0-4-8-8-8',each:l=>`모두의 궁극기 게이지가 ${5*l}% 더 빨리 차요.`,
-    at:{1:'연계가 터질 때마다 곁의 모두가 액티브 쿨타임 0.4초를 돌려받아요.',3:'합동 궁극기를 26초마다 쓸 수 있고, 8초 안에만 이으면 돼요.',5:'합동 궁극기가 터지면 모두의 궁극기 게이지가 25 차요.'}}];
+    to:{3:'합동 궁극기를 더 자주 써요',5:'합동 궁극기가 게이지를 채워요'},at:{1:'연계가 터질 때마다 곁의 모두가 액티브 쿨타임 0.4초를 돌려받아요.',3:'합동 궁극기를 26초마다 쓸 수 있고, 8초 안에만 이으면 돼요.',5:'합동 궁극기가 터지면 모두의 궁극기 게이지가 25 차요.'}}];
 const LAMPR={need:[8,20,34,50,68],fade:9,per:3,chief:4,boss:4,extra:2,wait:45,rush:18,reach:52}; // need=단계마다 넣어야 하는 불씨(모두 합쳐), per=보통 방의 불씨, extra=쉼터 대신 싸운 7번째 방의 덤, wait=아무도 안 고를 때, rush=첫 표 뒤 기다리는 초
 /* e=모아 둔 불씨, p=갈래마다 넣은 불씨, fed=마지막으로 넣은 방, mask=이 방에서 주운 것 */
 const TL={e:0,p:[0,0,0,0],fed:0,mask:0,ep:-1,d:0,seed:0,done:0,slots:[],used:0,saves:0,vote:-1,woke:0,first:0,all:0,evs:[],evN:0,glad:-9,fire:0};
@@ -74,7 +74,7 @@ function showVote(force){
   if(!voteDue()||TL.vote>=0&&!force||!TL.woke)return false;TL.card=1;TL.dots='';
   $('blessN').textContent=`큰 등불에 푸른 불씨 ${blueN()}개를 넣어요`;$('blessL').textContent=S.others.size?'함께 키울 불을 골라요. 표가 많은 쪽이 자라요':'키울 불을 골라요. 판이 끝날 때까지 이어져요';
   $('cards').replaceChildren(...FLAMES.map((q,i)=>{const a=flameAt(TL.p[i]),p=TL.p[i]+blueN(),b=flameAt(p),full=flameFull(i),el2=document.createElement('button'),got=[1,3,5].filter(l=>l>a&&l<=Math.max(b,a+1)),next=LAMPR.need[Math.max(b,a+1)-1];el2.type='button';el2.disabled=full;el2.style.setProperty('--h',q.c);
-    el2.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.g} · ${full?'다 자랐어요':b>a?`${a?`${a}단계에서 `:''}${b}단계로`:`${b+1}단계까지 ${next-TL.p[i]}개 (이번 ${blueN()}개)`}</i><span>${q.each(Math.max(b,a+1,1)>5?5:Math.max(b,a+1))}${got.length?` ${q.at[got.at(-1)]}`:''}</span><em class="dots"></em>${touch?'':`<kbd>${i+1}</kbd>`}`;el2.onclick=()=>takeBless(i);return el2}));
+    el2.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.g} · ${full?'다 자랐어요':b>a?`${a?`${a}단계에서 `:''}${b}단계로`:`${b+1}단계까지 ${next-TL.p[i]}개 (이번 ${blueN()}개)`}</i><span>${q.each(Math.max(b,a+1,1)>5?5:Math.max(b,a+1))}${got.length?` ${q.at[got.at(-1)]}`:''}</span>${full||got.length?'':`<small>${b<3?3:5}단계: ${q.to[b<3?3:5]}</small>`}<em class="dots"></em>${touch?'':`<kbd>${i+1}</kbd>`}`;el2.onclick=()=>takeBless(i);return el2}));
   $('cards').classList.add('four');voteDots();$('bless').hidden=false;return true}
 function voteDots(){[...$('cards').children].forEach((b,i)=>{const d=b.querySelector('.dots');if(d)d.replaceChildren(...voters().filter(e=>voteOf(e)===i).map(e=>{const s=document.createElement('u');s.style.background=COLORS[e.c];s.title=e.name;return s}))})}
 const voteOpen=()=>!!TL.card&&!$('bless').hidden;

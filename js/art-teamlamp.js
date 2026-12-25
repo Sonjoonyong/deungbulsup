@@ -22,10 +22,12 @@ const BIGLAMP=LSIZE.map(([H,r],T)=>art2(180+T*46,H+70,90+T*23,H+48,q=>{
 function lampArms(T){return[[-1,.42,34],[1,.56,38],[-1,.68,46],[1,.8,50],[-1,.9,64],[1,.98,68]].slice(0,[0,1,2,4,6,6][T]).map(([s,u,l])=>[s,u,l*(.8+T*.13)])}
 /* 갈래의 단계를 자란 순서와 상관없이 한 줄로: [타는 불, 타는 불, 잇는 불…]의 색 */
 const lampHues=()=>FLAMES.flatMap((q,i)=>Array(flameAt(TL.p[i])).fill(q.c));
+/* 휴대폰은 화면이 낮아서, 다 자란 등불이 잘리지 않게 조금 줄여요 */
+const lampFit=()=>Math.min(1,(vh-(touch?265:215))/lampTop());
 function drawTeamLamp(n,lights){
   const x=lampX2(),y=ground(x),T=lampTier(),[H,r]=LSIZE[T],t=calm?0:n,y0=-H+r*1.35,hue=lampHues(),lit=hue.length>0,age=n-TL.glad,pop2=age<1?0:Math.max(0,1-(age-1)/1.6),wake=voteDue()&&!!TL.woke,b=-8-T*5,e=y0+r*1.05;
   const main=lit?FLAMES[TL.p.indexOf(Math.max(...TL.p))].c:'#7ab8ff';
-  g.save();g.translate(x,y+4);g.scale(1+pop2*.07*Math.sin(age*14),1+pop2*.07*Math.sin(age*14+1.4));
+  g.save();g.translate(x,y+4);{const f=lampFit();g.scale(f*(1+pop2*.07*Math.sin(age*14)),f*(1+pop2*.07*Math.sin(age*14+1.4)))}
   shine(g,main,0,y0,r*(lit?4.6:2.2)+(wake?26+8*Math.sin(t*3):0),lit?.75:.35);put2(BIGLAMP[T]);
   if(lit||wake){g.globalCompositeOperation='lighter';shine(g,main,0,y0+r*.2,r*1.5,.8);g.globalCompositeOperation='source-over';
     /* 유리 속의 불: 자란 갈래마다 제 색의 불꽃이 하나씩 */
@@ -36,7 +38,7 @@ function drawTeamLamp(n,lights){
   /* 단계 하나마다 도는 빛 하나 */
   hue.forEach((c,i)=>{const N=hue.length,a=t*(.5+.12*(i%2))*(i%2?1:-1)+i/N*TAU,R2=r*1.55+(i%3)*r*.3,X=Math.cos(a)*R2,Y=y0+Math.sin(a)*R2*.42+Math.sin(t*1.7+i)*3;shine(g,c,X,Y,12+T,.95);oval(g,X,Y,2.4+T*.25,2.4+T*.25,'#fffdf2')});
   if(!calm&&lit)for(let i=0;i<4+T*2;i++){const u=(n*.22+i/(4+T*2))%1;g.globalAlpha=Math.sin(u*Math.PI)*.8;oval(g,Math.sin(i*2.3+u*4)*(r+8),y0-r*1.2-u*(50+T*16),1.8,1.8,hue[i%hue.length])}
-  g.globalAlpha=1;g.restore();lights.push([x,y+y0,lit?170+T*62:120,main,lit?.95:.6])}
+  g.globalAlpha=1;g.restore();lights.push([x,y+y0*lampFit(),lit?170+T*62:120,main,lit?.95:.6])}
 /* 떨어진 불씨와, 불씨를 가진 적의 표시. 주황색 '흩어진 불씨'나 도깨비불과 헷갈리지 않게 푸른 별 모양이에요 */
 const blueArt=fxArt(56,64,28,40,q=>{ink(q,'M0 -36L7 -14 24 -6 8 3 0 20-8 3-24 -6-7 -14Z','#1f5be8');ink(q,'M0 -27L5 -11 16 -6 5 0 0 12-5 0-16 -6-5 -11Z','#5aa6ff');oval(q,0,-6,6.5,8.5,'#f2f9ff')});
 function drawBlues(n,vis,lights){
@@ -50,7 +52,7 @@ function labelLamp(n,vis,F){
   if(!R.clear&&TL.slots.length)for(const q of alive())if(hasBlue(q)&&vis(q.x,60)&&!q.hid&&!MOBS[q.k].still){const y=q.y-q.h-(MOBS[q.k].boss||q.chief?70:q.el?66:30)+(calm?0:Math.sin(n*4+q.id)*3);shine(g,'#6db4ff',q.x,y-8,22,.8);g.save();g.translate(q.x,y);g.scale(.5,.5);put2(blueArt);g.restore()}
   for(const s of fx)if(s.k==='blue'){const p=clamp((n-s.t0)/s.d,0,1),u=p*p*(3-2*p),X=lerp(s.x,s.X,u),Y=lerp(s.y,s.Y,u)-Math.sin(u*Math.PI)*120;shine(g,'#6db4ff',X,Y,26,1);g.save();g.translate(X,Y+6);g.scale(.5,.5);put2(blueArt);g.restore()}
   if(!voteDue()||!TL.woke||!vis(lampX2(),260))return;
-  const x=lampX2(),y=ground(x)-lampTop()-52,N=countVotes(),V=voters();
+  const x=lampX2(),y=Math.max(ground(x)-lampTop()*lampFit()-52,Math.min(cam.y+vh*.5,touch?175:Math.max(118,126/sc))-vh+(touch?74:44)),N=countVotes(),V=voters();
   FLAMES.forEach((q,i)=>{if(flameFull(i))return;const X=x+(i-1.5)*62,on=TL.vote===i,s=on?1.15:1;g.save();g.translate(X,y);g.scale(s,s);shine(g,q.c,0,0,34,N[i]?.8:.35);path(g,'M0 -23L20 -11V11L0 23L-20 11V-11Z','#07090de6',on?'#fff6dc':q.c,on?2.6:1.6);g.save();g.scale(.95,.95);g.translate(-12,-12);g.lineCap=g.lineJoin='round';path(g,q.i,null,q.c,1.9);g.restore();g.restore();
     V.filter(e=>voteOf(e)===i).forEach((e,j)=>{oval(g,X-15+(j%4)*10,y+34+(j>>2)*11,4.2,4.2,'#04060a');oval(g,X-15+(j%4)*10,y+34+(j>>2)*11,3.2,3.2,COLORS[e.c])})});
-  g.font=F(16);g.textAlign='center';g.lineWidth=3.5;g.strokeStyle='#04060ad0';const s=`${Math.ceil(voteLeft())}초`;g.strokeText(s,x,y-36);g.fillStyle='#ffe2a0';g.fillText(s,x,y-36)}
+}
