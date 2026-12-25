@@ -107,7 +107,7 @@ function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now(
 /* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
 function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
 function fall(q,quiet){ // 쓰러짐
-  if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
+  if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))]||COOL[likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
   if(quiet)return;leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);

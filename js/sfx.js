@@ -127,5 +127,6 @@ class Air{
     this.next=AIR[name].bits.map(([,s])=>t+Math.random()*s);const key='air/'+name;
     this.m.when([key],()=>{if(this.name!==name||this.bed)return;const t0=Math.max(t,this.m.c.currentTime);this.bed=this.m.start(this.m.buf(key),t0,{v:0,to:this.out,loop:true});this.bed.g.gain.setTargetAtTime(AIR[name].bed[2],t0,.8)})}
   tick(t,level){this.out.gain.setTargetAtTime(level,t,.6);if(!this.name)return;AIR[this.name].bits.forEach(([k,s],i)=>{if(t<this.next[i])return;this.next[i]=t+s*(.4+Math.random()*1.2);const b=this.m.part('air/'+k);if(b)this.m.start(b,t+.02,{v:.45+Math.random()*.55,rate:.93+Math.random()*.14,pan:Math.random()*1.6-.8,to:this.out,send:this.m.hallS,wet:.3})})}}
+const airOf=z=>AIR['z'+z]?'z'+z:'z'+soundLike(z);
 let air=null;
-function airTick(t){const on=me.in&&soundOn();if(!on){if(air?.name)air.go('',t);return}air??=new Air(mix1());air.go(camp()||calmRoom()?'camp':'z'+likeOf(zoneOf(R.d)),t);air.tick(t,camp()||calmRoom()||R.clear?1:mood.heat?.35:.8)}
+function airTick(t){const on=me.in&&soundOn();if(!on){if(air?.name)air.go('',t);return}air??=new Air(mix1());air.go(camp()||calmRoom()?'camp':airOf(zoneOf(R.d)),t);air.tick(t,camp()||calmRoom()||R.clear?1:mood.heat?.35:.8)}

@@ -147,10 +147,11 @@ const PROPS={1:[art2(150,220,75,208,q=>{const st=grad(q,-196,6,'#a9c0ae','#5f807
     art2(120,150,60,142,q=>{for(const[x,h,w]of[[-26,62,20],[20,96,28],[44,46,15]]){ink(q,`M${x-5} 8L${x-3} ${-h}H${x+4}L${x+6} 8Z`,'#a98fe0');ink(q,`M${x-w} ${-h+5}Q${x-w} ${-h-w*1.300} ${x} ${-h-w*1.300}Q${x+w} ${-h-w*1.300} ${x+w} ${-h+5}Q${x} ${-h+12} ${x-w} ${-h+5}Z`,grad(q,-h-w*1.3,-h+8,'#b6f4ff','#4a6fd0'),'#241c57',2)}})],
   3:[art2(210,330,100,320,q=>{const b=grad(q,-310,0,'#2a1518','#120a10');ink(q,'M-30 10C-14 -40 -24 -120 -16 -190L-60 -262 -54 -268 -12 -218 -6 -306 4 -306 8 -212 52 -276 60 -270 20 -186C16 -120 24 -50 36 10Z',b,'#0a0508',2.500);ink(q,'M-6 -40L4 -84 -4 -120 6 -160M8 -20L14 -60',null,'#ff7a35',3);ink(q,'M-6 -40L4 -84 -4 -120 6 -160',null,'#ffd08a',1);ink(q,'M20 -186L84 -214 86 -208 26 -164M-18 -150L-70 -166 -70 -160 -18 -134',b)}),
     art2(120,90,60,80,q=>{ink(q,'M-38 8C-30 -20 -34 -40 -30 -58L-14 -48 -4 -66 8 -50 24 -60C24 -36 30 -16 42 8Z',grad(q,-66,6,'#3a2024','#150b11'),'#0a0508',2);ink(q,'M-20 -46L-12 -28 -18 -8M8 -44L4 -24 12 -4',null,'#ff7a35',2.5)})]};
+const PROPGLOW={}; // 새 지역 풍경의 빛 (art-lands.js)
 let scene=[],sceneFor=null;
 function drawScenery(n,vis){
   const L=PROPS[land.zone];if(!L)return;drawMood();drawOmens(n);if(R.k==='boss')drawArena(n,vis);if(sceneFor!==land){sceneFor=land;const r=rngOf(land.seed+5);scene=[];for(let x=120;x<W-60;x+=190+r()*330)if(R.k!=='boss'||Math.abs(x-W/2)>620)scene.push({x,a:L[r()<.6?0:1],s:.75+r()*.7,f:r()<.5?-1:1})}
-  for(const q of scene){if(!vis(q.x,170))continue;g.save();g.translate(q.x,ground(q.x)+4);g.scale(q.s*q.f,q.s);g.globalAlpha=.92;put2(q.a);if(land.zone===1)shine(g,q.a===L[0]?'#a9ffd8':'#3fd6a0',0,-q.a.ay*.58,q.a===L[0]?64:80,q.a===L[0]?.6+.12*Math.sin(n*1.7+q.x):.2);else if(land.zone===2)shine(g,'#7fb4ff',0,-q.a.ay*.78,110,.3+.1*Math.sin(n+q.x));else shine(g,'#ff6a2a',0,-q.a.ay*.3,70,.25+.12*Math.sin(n*2+q.x));g.restore()}}
+  for(const q of scene){if(!vis(q.x,170))continue;g.save();g.translate(q.x,ground(q.x)+4);g.scale(q.s*q.f,q.s);g.globalAlpha=.92;put2(q.a);if(PROPGLOW[land.zone])PROPGLOW[land.zone](q,n,q.a===L[0]);else if(land.zone===1)shine(g,q.a===L[0]?'#a9ffd8':'#3fd6a0',0,-q.a.ay*.58,q.a===L[0]?64:80,q.a===L[0]?.6+.12*Math.sin(n*1.7+q.x):.2);else if(land.zone===2)shine(g,'#7fb4ff',0,-q.a.ay*.78,110,.3+.1*Math.sin(n+q.x));else shine(g,'#ff6a2a',0,-q.a.ay*.3,70,.25+.12*Math.sin(n*2+q.x));g.restore()}}
 
 /* 쓰러진 아군을 일으키는 고리, 화면 밖을 가리키는 화살표 */
 function drawGuides(n,L,F){
