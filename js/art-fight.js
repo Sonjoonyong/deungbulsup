@@ -239,8 +239,8 @@ const LAYER={moon:-1,tree:-1,crack:0,title:2};
    FXGLOW는 땅과 인물에 비치는 빛: 이름 → (무엇, 때) → [x, y, 반지름, 색, 세기] */
 const FXJOB={},FXGLOW={};
 const redFx=c=>{const[r,G,b]=hex(c.length>7?c.slice(0,7):c);return r>200&&G<150&&b<190&&r-G>90};
-function fxLights(t,vis,lights){let k=0;for(let i=fx.length;i--&&k<14;){const s=fx[i],p=(t-s.t0)/s.d;if(p<0||p>=1)continue;const L=FXGLOW[s.k]?.(s,p);if(!L||!vis(L[0],L[2])||L[4]<.03)continue;k++;lights.push([L[0],L[1],L[2],L[3],L[4]*(!s.who||s.who===me?1:.6)])}}
-function drawFx(t,layer){g.lineCap='round';if(layer<0){fxLoad=0;for(const s of fx)if(s.who&&s.who!==me)fxLoad++}
+function fxLights(t,vis,lights){let k=0;const most=[14,8,5,3][fxLean];for(let i=fx.length;i--&&k<most;){const s=fx[i],p=(t-s.t0)/s.d;if(p<0||p>=1)continue;const L=FXGLOW[s.k]?.(s,p);if(!L||!vis(L[0],L[2])||L[4]<.03)continue;k++;const own=!s.who||s.who===me;lights.push([L[0],L[1],L[2]*(fxLean&&!own?.75:1),L[3],L[4]*(own?1:.6)])}}
+function drawFx(t,layer){g.lineCap='round';if(layer<0){fxLoad=0;for(const s of fx)if(s.who&&s.who!==me)fxLoad++;fxFeel(t)}
   for(let i=fx.length;i--;){const s=fx[i],p=(t-s.t0)/s.d;if(p>=1){fx.splice(i,1);continue}if((LAYER[s.k]??1)!==layer||p<0)continue;const o=1-(1-p)**3,a=1-p;g.save();fxCare(s.who);g.globalAlpha=a*fxDim;
   if(s.k==='ring'&&redFx(s.c))foeWave(s,p,o,a,t);
   else if(s.k==='title'){

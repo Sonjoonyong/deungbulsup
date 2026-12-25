@@ -26,7 +26,7 @@ function rune1(q,d,a=1){const p=new Path2D(d);for(const[w,k]of[[9,.1],[4.5,.22],
 const runeArt={};
 const runeOf=(r,c)=>runeArt[r+c]??=fxArt(250,250,125,125,q=>{q.strokeStyle=c;RUNES[r](q)});
 /* 땅에 눕힌 문양. R=반지름 */
-const runeAt=(r,c,x,y,R,rot,a,ky=.17)=>{if(a<=.02)return;g.save();fxA(a);g.globalCompositeOperation='lighter';g.translate(x,y);g.scale(R/110,R/110*ky);g.rotate(calm?0:rot);put2(runeOf(r,c));g.restore()};
+const runeAt=(r,c,x,y,R,rot,a,ky=.17)=>{if(a<=.02||fxLean>1&&fxDim<1)return;g.save();fxA(a);g.globalCompositeOperation='lighter';g.translate(x,y);g.scale(R/110,R/110*ky);g.rotate(calm?0:rot);put2(runeOf(r,c));g.restore()};
 /* 돌판: 다른 돌 그림처럼 붓 자국과 그늘을 입혀요 */
 const slabArt=['M-19 4L-23 -42L-12 -84L3 -108L15 -78L21 -36L17 4Z','M-23 4L-20 -36L-25 -62L-6 -98L10 -86L23 -44L20 4Z','M-15 4L-21 -54L-3 -112L10 -92L19 -50L15 4Z'].map((d,i)=>art2(64,126,32,118,q=>{ink(q,d,grad(q,-112,4,'#cdbb97','#97836a','#544941','#2d2a2e'),'#1b1a20',2);q.save();q.clip(new Path2D(d));ink(q,['M3 -108L-3 -56L-9 4H-30V-110Z','M-6 -98L-2 -50L-8 4H-34V-104Z','M-3 -112L-5 -52L-7 4H-30V-114Z'][i],'#f3e3b83a');ink(q,['M3 -108L-3 -56L-9 4M-3 -56L20 -42M-3 -40L-22 -22','M-6 -98L-2 -50L-8 4M-2 -50L22 -58M-4 -30L18 -14','M-3 -112L-5 -52L-7 4M-5 -52L18 -66M-6 -26L-20 -34'][i],null,'#2b262a',2.4);q.restore()},{gray:.18,lit:'#ffe7b0'}));
 const cragArt=[0,1,2].map(i=>art2(30,30,15,15,q=>ink(q,['M-10 5L-7 -7L4 -10L11 1L3 10Z','M-9 -4L1 -11L10 -3L6 8L-6 9Z','M-11 1L-3 -9L9 -6L8 6L-3 9Z'][i],grad(q,-10,10,'#c9b792','#6b5d50'),'#1b1a20',1.6),{gray:.18,lit:'#ffe7b0'}));

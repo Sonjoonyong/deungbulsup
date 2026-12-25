@@ -61,11 +61,16 @@ const fxTex=(name,c,k=0)=>{c=FXSAME[c]||c;const d=FXT[name],i=Math.min(d[2]-1,Ma
 let fxDim=1,fxLoad=0;
 /* 입자의 수는 모두 이 값 하나로 줄이고 늘려요(1=컴퓨터, .6=휴대폰). 느린 기기와 친구 것은 더 줄어요 */
 let fxMany=touch?.6:1;
-const fxN=n=>Math.max(1,Math.ceil(n*fxMany*(quality<.6?.5:1)*(fxDim<1?.6:1)*clamp(1.2-.035*fxLoad,.5,1)));
+/* 이펙트를 얼마나 줄일지(0=그대로, 3=가장 가볍게). 느려지면 열 장 남짓 만에 줄이고, 2.5초 동안 괜찮아야 되돌려요. 여럿이 한꺼번에 쓰면 느리지 않아도 한 단계 줄여요.
+   줄이는 것은 입자의 수와 친구 이펙트의 넓은 빛이에요. 내 이펙트의 모양, 판정 범위, 적의 예고는 그대로예요 */
+let fxLean=0;
+const fxPace={last:0,avg:.016,at:0};
+const fxFeel=t=>{const P=fxPace,d=t-P.last;P.last=t;if(d>0&&d<.25&&!window.__solo)P.avg+=(d-P.avg)*.12;const w=Math.min(3,Math.max(quality<.7?2:quality<.9?1:0,P.avg>.036?2:P.avg>.023?1:0)+(fxLoad>(touch?7:14)?1:0)+(touch&&fxLoad>11?1:0));if(w>=fxLean){fxLean=w;P.at=t}else if(t-P.at>2.5||t<P.at){fxLean=w;P.at=t}};
+const fxN=n=>Math.max(1,Math.ceil(n*fxMany*[1,.75,.5,.35][fxLean]*(fxDim<1?.6:1)*clamp(1.2-.035*fxLoad,.5,1)));
 const fxCare=e=>{fxDim=!e||e===me?1:clamp(.76-.03*fxLoad,.46,.76)};
 const fxA=a=>{g.globalAlpha=a<=0?0:Math.min(1,a)*fxDim};
-const halo=(c,x,y,r,a=1)=>{if(a*fxDim<=.03||r<=0)return;fxA(a);g.drawImage(glow(c),x-r,y-r,r*2,r*2)};
-const fxDraw=(name,c,k,x,y,w,h,a=1,rot=0,add=0)=>{if(a*fxDim<=.02)return;fxA(a);if(add)g.globalCompositeOperation='lighter';const t=fxTex(name,c,k);if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(t,-w/2,-h/2,w,h);g.restore()}else g.drawImage(t,x-w/2,y-h/2,w,h);if(add)g.globalCompositeOperation='source-over'};
+const halo=(c,x,y,r,a=1)=>{if(a*fxDim<=.03||r<=0)return;if(fxLean&&fxDim<1&&r>70){if(fxLean>1)return;r*=.7}fxA(a);g.drawImage(glow(c),x-r,y-r,r*2,r*2)};
+const fxDraw=(name,c,k,x,y,w,h,a=1,rot=0,add=0)=>{if(a*fxDim<=(fxLean>1&&add&&fxDim<1?.16:.02))return;fxA(a);if(add)g.globalCompositeOperation='lighter';const t=fxTex(name,c,k);if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(t,-w/2,-h/2,w,h);g.restore()}else g.drawImage(t,x-w/2,y-h/2,w,h);if(add)g.globalCompositeOperation='source-over'};
 /* 빛나는 조각: 그림 위에 같은 색 빛을 한 겹 더해요 */
 const fxLit=(name,c,k,x,y,w,h,a=1,rot=0,add=.4)=>{fxDraw(name,c,k,x,y,w,h,a,rot);if(add)fxDraw(name,c,k,x,y,w,h,a*add,rot,1)};
 /* 굵기가 변하는 붓 선. P=[[x,y],…], w=(0~1)=>굵기의 절반 */
@@ -76,9 +81,9 @@ const fxDeeps={};const fxDeep=c=>fxDeeps[c]??=mix(c,'#0a1c3a',.42);
 /* 흩어지는 작은 빛. 때(p)만 알면 그릴 수 있어서 따로 기억하지 않아요. o={n 개수, x, y, r 닿는 거리, a0·a1 각도 사이, up 떠오름, g 떨어짐, c 색, s 크기, ky 납작하게} */
 const sparks=(p,seed,{n=8,x=0,y=0,r=80,a0=0,a1=TAU,up=0,g:fall=0,c='#ffe2a0',s=1,ky=1,a=1,len=1}={})=>{if(p<=0||p>=1||calm)return;const m=fxN(n);g.save();g.globalCompositeOperation='lighter';const t=fxTex('comet',c);for(let i=0;i<m;i++){const h=(i*.618+seed*.37)%1,j=(i*.391+seed*.71)%1,life=.6+.4*j,q=p/life;if(q>=1)continue;const o=1-(1-q)**2.4,A=lerp(a0,a1,(i+h*.8)/m),R=r*(.45+.55*h)*o,v=(1-q)**1.4*r*2.4*(.45+.55*h),X=x+Math.cos(A)*R,Y=y+Math.sin(A)*R*ky-up*q+fall*q*q,B=Math.atan2(Math.sin(A)*v*ky-up+2*fall*q,Math.cos(A)*v),L=(7+v*.12*len)*s,z=(2.6+2.2*j)*s*(1-q*.6);fxA(a*(1-q*q));g.save();g.translate(X,Y);g.rotate(B);g.drawImage(t,-L,-z,L*1.2,z*2);g.restore()}g.restore()};
 /* 떠다니는 빛 알갱이: 꽃가루, 별가루 */
-const motes=(t,seed,{n=8,x=0,y=0,w=80,h=80,c='#ffe2a0',s=1,a=1}={})=>{n=calm?Math.ceil(n/3):fxN(n);g.save();g.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const u=calm?.5:(t*(.22+.13*(i*.37%1))+i*.618+seed*.13)%1,X=x+Math.sin(i*2.4+seed+u*2.6)*w,Y=y-u*h,r=(3+3*(i*.53%1))*s;halo(c,X,Y,r*2.2,Math.sin(u*Math.PI)*a);fxA(Math.sin(u*Math.PI)*a);g.fillStyle='#fffdf4';g.beginPath();g.arc(X,Y,r*.22+.4,0,TAU);g.fill()}g.restore()};
+const motes=(t,seed,{n=8,x=0,y=0,w=80,h=80,c='#ffe2a0',s=1,a=1}={})=>{n=calm?Math.ceil(n/3):fxN(n);g.save();g.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const u=calm?.5:(t*(.22+.13*(i*.37%1))+i*.618+seed*.13)%1,X=x+Math.sin(i*2.4+seed+u*2.6)*w,Y=y-u*h,r=(3+3*(i*.53%1))*s;halo(c,X,Y,r*2.2,Math.sin(u*Math.PI)*a);if(fxLean)continue;fxA(Math.sin(u*Math.PI)*a);g.fillStyle='#fffdf4';g.beginPath();g.arc(X,Y,r*.22+.4,0,TAU);g.fill()}g.restore()};
 /* 땅에 비치는 빛: 납작한 빛 웅덩이 */
-const pool=(c,x,y,r,a=1)=>{if(a<=0)return;g.save();g.globalCompositeOperation='lighter';fxA(a);g.drawImage(glow(c),x-r,y-r*.16,r*2,r*.32);g.restore()};
+const pool=(c,x,y,r,a=1)=>{if(a<=0||fxLean&&fxDim<1&&r>(fxLean>1?90:200))return;g.save();g.globalCompositeOperation='lighter';fxA(a);g.drawImage(glow(c),x-r,y-r*.16,r*2,r*.32);g.restore()};
 /* 가는 빛 테: 남은 때나 맞출 때를 알리는 표시에만 써요. to=얼마나 채웠는지 0~1 */
 const HOOPS=[[[4.2,null,.16],[2,null,.4],[1,null,1],[.36,'#fffdf4',.9]],[[3,null,.25],[1,null,1]]];
 const hoop=(x,y,r,c,w=2,a=1,to=1,ky=1)=>{if(a<=.02||r<=0||to<=0)return;const p=new Path2D();p.ellipse(x,y,r,r*ky,0,-1.571,-1.571+TAU*Math.min(1,to));g.lineCap='round';for(let[k,C,b]of fxDim<1?HOOPS[1]:HOOPS[0]){C??=c;fxA(a*b);g.strokeStyle=C;g.lineWidth=w*k;g.stroke(p)}};
