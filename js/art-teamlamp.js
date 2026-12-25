@@ -40,11 +40,11 @@ function drawTeamLamp(n,lights){
   if(!calm&&lit)for(let i=0;i<4+T*2;i++){const u=(n*.22+i/(4+T*2))%1;g.globalAlpha=Math.sin(u*Math.PI)*.8;oval(g,Math.sin(i*2.3+u*4)*(r+8),y0-r*1.2-u*(50+T*16),1.8,1.8,hue[i%hue.length])}
   g.globalAlpha=1;g.restore();lights.push([x,y+y0*lampFit(),lit?170+T*62:120,main,lit?.95:.6])}
 /* 떨어진 불씨와, 불씨를 가진 적의 표시. 주황색 '흩어진 불씨'나 도깨비불과 헷갈리지 않게 푸른 별 모양이에요 */
-const blueArt=fxArt(56,64,28,40,q=>{ink(q,'M0 -36L7 -14 24 -6 8 3 0 20-8 3-24 -6-7 -14Z','#1f5be8');ink(q,'M0 -27L5 -11 16 -6 5 0 0 12-5 0-16 -6-5 -11Z','#5aa6ff');oval(q,0,-6,6.5,8.5,'#f2f9ff')});
+const blueArt=fxArt(56,64,28,40,q=>{shine(q,'#4f97ff',0,-6,26,.7);ink(q,'M0 -36C2 -17 6 -11 24 -6C6 -1 2 5 0 22C-2 5 -6 -1 -24 -6C-6 -11 -2 -17 0 -36Z',grad(q,-36,22,'#cfe4ff','#5aa0ff','#2a5fd8'));ink(q,'M0 -25C1 -13 4 -9 13 -6C4 -3 1 1 0 11C-1 1 -4 -3 -13 -6C-4 -9 -1 -13 0 -25Z','#eaf4ff');oval(q,0,-6,3.6,4.6,'#ffffff')});
 function drawBlues(n,vis,lights){
   for(const b of blues){if(!vis(b.x,60))continue;const left=R.clear?9:LAMPR.fade-(n-b.t),k=left<3?.55+.45*Math.sin(n*(left<1.4?26:14)):1,s=(.72+.28*clamp(left/4,0,1))*(calm?1:1+.07*Math.sin(n*8+b.j));
     shine(g,'#3f8cff',b.x,b.y+4,58*s,k);g.save();g.translate(b.x,b.y+10+(calm?0:Math.sin(n*3+b.j)*2));g.scale(s,s);g.globalAlpha=.35+.65*k;put2(blueArt);g.restore();
-    if(!R.clear){g.strokeStyle='#a9d4ff';g.lineWidth=3;g.globalAlpha=.9;g.beginPath();g.arc(b.x,b.y+4,29,-Math.PI/2,-Math.PI/2+TAU*clamp(left/LAMPR.fade,0,1));g.stroke();g.globalAlpha=1}
+    if(!R.clear){hoop(b.x,b.y+4,29,'#8fc0ff',1.6,.85,clamp(left/LAMPR.fade,0,1));g.globalAlpha=1}
     lights.push([b.x,b.y,110,'#6db4ff',.8*k])}}
 /* 적 머리 위의 표시, 넣을 때 날아가는 불씨, 투표 중인 갈래들 */
 function labelLamp(n,vis,F){

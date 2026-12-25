@@ -51,7 +51,7 @@ const FORMS={
     {n:'따라오는 꽃',k:'동행 꽃',cd:11,an:.5,link:'bBloom',d:'꽃잎이 6초 동안 나를 따라다녀요. 나와 주변 아군이 1초마다 8씩 회복해요.',i:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 9c-1-3 1-5 0-6M15 12c3-1 5 1 6 0M12 15c1 3-1 5 0 6M9 12c-3 1-5-1-6 0',
       go(e,o,x,y,f,p){zone({form:'petals',e,x,y,till:now()+6,run(q){if(e.down){q.till=0;return}near(e.x,e.y,180,a=>heal(a,4*p,1))}})}},
     {n:'터지는 꽃',k:'꽃 폭탄',cd:9,an:.5,link:'bBloom',d:'꽃봉오리를 심어요. 1.4초 뒤 터지며 주변 아군을 34 회복시키고 적에게 40의 피해를 줘요.',i:'M12 14c-4 0-6-3-5-7 2 1 3 1 5-2 2 3 3 3 5 2 1 4-1 7-5 7zM12 14v6M3 8l2 1M21 8l-2 1M12 1v2',
-      go(e,o,x,y,f,p){zone({form:'bud',x,y,till:now()+1.4,every:9,tick:now()});soon(1.4,()=>{ring(x,y-30,225,'#9fe8ff',.5,9);burst(x,y-30,'#9fe8ff',26);burst(x,y-30,'#fff2c4',14);near(x,y,235,a=>heal(a,34*p));strike(o,e,x,y-30,215,40*p,1)})}}],[
+      go(e,o,x,y,f,p){zone({form:'bud',x,y,till:now()+1.4,every:9,tick:now()});soon(1.4,()=>{ring(x,y-30,225,'#9fe8ff',.5,9);fx.push({k:'flower',x,y:y-30,r:215,d:.6,t0:now()});burst(x,y-30,'#9fe8ff',26);burst(x,y-30,'#fff2c4',14);near(x,y,235,a=>heal(a,34*p));strike(o,e,x,y-30,215,40*p,1)})}}],[
     {n:'이어지는 새순',k:'잇기',cd:8,an:.5,link:'bCare',d:'덩굴이 주변 아군 모두에게 뻗어 나와 함께 25씩 회복해요.',i:'M12 19V9M12 9C8 9 5 7 4 4M12 9c4 0 7-2 8-5M12 14c-3 0-6 0-8 3M12 14c3 0 6 0 8 3',
       go(e,o,x,y,f,p){for(const z of fighters())if(z!==e&&!z.down&&Math.hypot(z.x-x,z.y-y)<520)fx.push({k:'vine',e,z,d:.6,t0:now()});soon(.2,()=>near(x,y,520,a=>heal(a,25*p)))}},
     {n:'마시는 덩굴',k:'흡수',cd:6,an:.5,link:'bCare',d:'가까운 적을 덩굴로 감아 38의 피해를 주고 1.2초 속박해요. 나와 주변 아군은 15 회복해요.',i:'M4 20C4 12 10 14 10 8a4 4 0 1 1 6 3M14 15c4 0 6 2 6 5M7 6L5 4',

@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..');let b
 /* 1. 우리 편 그림의 색 */
 const hue=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;if(!d)return[0,0,l];const u=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[(u*60+360)%360,d/(1-Math.abs(2*l-1)),l]};
 const red=c=>{const[h,s,l]=hue(c);return(h>=312||h<=27)&&s>.4&&l>.34&&l<.93};
-const OURS='skills art-skills art-evolve evolve art-blows art-relic relic art-teamlamp teamlamp bless melt forms art-links links paths art-paths'.split(' ');
+const OURS='skills art-skills art-evolve evolve art-blows art-relic relic art-teamlamp teamlamp bless melt forms art-links links paths art-paths art-fx art-cast fx-guard fx-stone fx-hunter fx-shade fx-herb fx-bard'.split(' ');
 const OK={'skills.js':['#ff9477']}; // 내가 맞은 숫자
 for(const f of OURS){const p=path.join(ROOT,'js',f+'.js');if(!fs.existsSync(p))continue;fs.readFileSync(p,'utf8').split('\n').forEach((t,i)=>{for(const[c]of t.matchAll(/#[0-9a-fA-F]{6}/g))if(red(c)&&!/'#ff6b5c'/.test(`'${c}'`)&&!OK[f+'.js']?.includes(c))fail(`js/${f}.js:${i+1}`,c,'우리 편 그림에 붉은색이나 분홍')})}
 /* 2. 적의 공격을 하나씩: 때리기 전에, 그리고 날아가는 동안 붉은 표시가 그려지는지 */
