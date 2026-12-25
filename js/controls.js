@@ -45,4 +45,12 @@ let tt=0;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('o
 function wide(ask){ // 휴대폰: 전체 화면 + 가로 고정. 안 되는 휴대폰은 size()가 화면을 돌려 그려요
   if(!touch&&!ask)return;try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}
   setTimeout(()=>{if(turned)toast('휴대폰을 옆으로 돌려 주세요')},900)}
-
+/* 휴대폰 화면이 저절로 꺼지면 친구와 연결이 끊겨요. 게임을 하는 동안은 켜 둬요 */
+let awake=null;async function stayAwake(){if(!touch||!me.in||document.hidden||awake)return;try{awake=await navigator.wakeLock?.request('screen')||null;awake?.addEventListener('release',()=>{awake=null})}catch{}}
+document.addEventListener('visibilitychange',stayAwake);addEventListener('pointerup',stayAwake);
+/* 글자판이 닫힌 뒤 화면이 밀려 있지 않게 되돌려요(아이폰) */
+for(const id of['name','code'])$(id).addEventListener('blur',()=>setTimeout(()=>scrollTo(0,0),60));
+/* 버튼 크기: 손이 크거나 자주 빗나가면 크게 */
+let big=false;try{big=localStorage.dbs_big==='1'}catch{}
+const bigButtons=()=>{document.body.classList.toggle('big',big);$('bigB').textContent=big?'버튼 보통으로':'버튼 크게'};
+$('bigB').hidden=!touch;$('bigB').onclick=()=>{big=!big;try{localStorage.dbs_big=big?'1':'0'}catch{}bigButtons();$('bigB').blur()};bigButtons();

@@ -19,6 +19,7 @@ const SCREENS=[
  ...['gift','feat','hat','tale','log'].map(k=>['note-'+k,async p=>p.evaluate(k=>{showPage(k);$('gift').hidden=false},k),async p=>p.evaluate(()=>{$('gift').hidden=true})]),
  ['room-title',async p=>{await p.evaluate(room(3,'hunt'));await p.waitForTimeout(900)}],
  ['fight',async p=>{await p.waitForTimeout(4000);await p.evaluate(()=>{me.ult=100;me.cd=[0,now()+7,0];me.x=700})}],
+ ['big',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');document.body.classList.add('big')})},async p=>p.evaluate(()=>document.body.classList.remove('big'))],
  ['toast',async p=>{await p.evaluate(()=>toast('길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요'));await p.waitForTimeout(300)}],
  ['twin',async p=>{await p.evaluate(room(7,'twin'));await p.waitForTimeout(3200)}],
  ['boss',async p=>{await p.evaluate(room(12,'boss'));await p.waitForTimeout(3600);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on');toast('서늘한 정예: 곁에 가면 걸음이 느려져요. 멀리서 싸우거나 기절시켜요')});await p.waitForTimeout(250)}],

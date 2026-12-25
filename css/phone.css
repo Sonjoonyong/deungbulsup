@@ -120,3 +120,13 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .slim.touch #acts :is(#a1,#a2){width:56px;height:56px}.slim.touch #acts #a1{right:92px;bottom:calc(82px + var(--up))}.slim.touch #acts #a2{right:22px;bottom:calc(98px + var(--up))}
 .slim.touch #acts #a4{width:60px;height:60px;right:158px;bottom:calc(52px + var(--up))}
 .slim.touch #me{left:calc(50% - 26px);width:calc(100% - 390px)}
+
+/* 메뉴의 '버튼 크게' */
+.big.touch #acts #a0{width:106px;height:106px}.big.touch #hud #pJ{width:84px;height:84px;right:132px;font-size:17px}
+.big.touch #acts :is(#a1,#a2){width:73px;height:73px;font-size:14.5px}.big.touch #acts #a1{right:130px;bottom:calc(106px + var(--up))}.big.touch #acts #a2{right:40px;bottom:calc(130px + var(--up))}
+.big.touch #acts #a4{width:78px;height:78px;right:216px;bottom:calc(76px + var(--up))}
+.big.touch #me{width:min(320px,calc(100% - 460px))}.big.touch:not(.slim) #me{left:calc(50% - 22px)}
+.big.slim.touch #acts #a0{width:92px;height:92px}.big.slim.touch #hud #pJ{width:74px;height:74px;right:106px}
+.big.slim.touch #acts :is(#a1,#a2){width:66px;height:66px}.big.slim.touch #acts #a1{right:102px;bottom:calc(92px + var(--up))}.big.slim.touch #acts #a2{right:20px;bottom:calc(110px + var(--up))}
+.big.slim.touch #acts #a4{width:68px;height:68px;right:182px;bottom:calc(56px + var(--up))}
+.big.slim.touch #me{left:calc(50% - 36px);width:calc(100% - 420px)}
