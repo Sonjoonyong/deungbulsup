@@ -196,7 +196,7 @@ const EVO={
     {n:'커지는 돌림노래',cd:9,an:.8,d:'노래가 여섯 번 반복되며 점점 커집니다. 그때마다 아군은 6에서 12 회복하고 적은 7에서 13의 피해를 받습니다. 내가 한 번도 맞지 않으면 끝날 때 큰 화음이 22의 회복과 36의 피해를 줍니다.',
       go(e,o,x,y,f,p){const t0=now();fx.push({k:'choirup',e,d:4,t0});for(let i=0;i<6;i++)after(e,.1+i*.65,()=>{ring(e.x,e.y-36,240+i*26,['#b9f29a','#ffe2a0','#ffb09a','#d0acff'][i%4],.6,5+i);fx.push({k:'notes',x:e.x,y:e.y,c:'#b9f29a',d:.7,t0:now(),few:1});near(e.x,e.y,240+i*26,a=>heal(a,(6+1.2*i)*p));strike(o,e,e.x,e.y-36,225+i*26,(7+1.2*i)*p);if(i===5&&o&&e.hurtT<t0)soon(.3,()=>tellEvo(e,'chord'))})}}],
   2:[
-    {n:'박자 맞추는 응원가',link:'cBeat',root:1,cd:11.2,an:.8,d:'6초 동안 나와 주변 아군의 공격력이 30% 증가합니다. 이후 1초마다, 고리가 몸에 닿을 때 다시 누르면 아군이 8 회복하고 적이 10의 피해를 받으며, 응원이 1.5초 길어집니다(최대 네 박자).',
+    {n:'박자 맞추는 응원가',link:'cBeat',root:1,cd:11.2,an:.8,d:'6초 동안 나와 주변 아군의 공격력이 30% 증가합니다. 1초마다 고리가 몸에 닿을 때 다시 누르면, 아군이 8 회복하고 적이 10의 피해를 받으며 1.5초 연장됩니다(최대 네 번).',
       aim(e){const r=used(e,2);if(!r){e.beat0=now();again(e,2,1.24,1,.3);return 0}const ok=Math.abs(now()-e.beat0-r.n)<.24;if(ok&&r.n<4)again(e,2,e.beat0+r.n+1.24-now(),r.n+1,.3);return ok?r.n:-1},
       go(e,o,x,y,f,p,t,l){if(!t){DO.bard[2](e,o,x,y,f,l);for(const q of fields)if(q.form==='tempo'&&q.e===e)q.till=0;zone({form:'tempo',e,x,y,n:0,till:now()+4.3,every:.05,run(q){q.x=e.x;q.y=e.y;if(e.down||now()-q.t0>q.n+1.3)q.till=0}});return}
         const q=fields.find(q=>q.form==='tempo'&&q.e===e);if(t<0){if(q)q.till=0;pop(e.x,e.y-170,'엇박','#c3dcd6');return}if(q)q.n=t;ring(x,y-36,280+t*20,'#ffd569',.5,8+t);fx.push({k:'beat',x,y,c:'#ffd569',d:.7,t0:now(),few:1});if(Math.abs(me.x-x)<900)chime(t+1,.7);
