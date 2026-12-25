@@ -28,7 +28,7 @@ const dark2=()=>field2?.k==='moth'&&R.n>2&&!dayOf(R.seed),liftBy=(h,e)=>!dark2()
 
 /* ----- 공격 ----- */
 /* 빛 덮치기: 별을 든 사람 위에 떠 있다가, lock초 전에 자리를 정하고 내리꽂아요 */
-const PLUMB={T:[1.7,2.95,4.2],lock:.55,r:155,up:290,rest:1.5},plumbN=a=>a.two?3:2;
+const PLUMB={T:[1.7,2.95,4.2],lock:.75,r:155,up:290,rest:1.5},plumbN=a=>a.two?3:2;
 /* 별 없는 밤: 빛 밖에 있으면 크게 맞아요(처음 한 번은 덜 아파요). 절반 아래면 한 번 더, 더 작은 빛으로 */
 const DUSK={T:[2.3,3.7],r:[165,120],cut:.5},duskN=a=>a.two?2:1,lit2=(x,r)=>lodes().some(z=>Math.abs(lodeX(z)-x)<r);
 const GOB={ring:[1.35,1.95],n:12},gobbled=()=>lodes().filter(z=>!z.act||z.act.k==='dropped').sort((a,b)=>a.id-b.id)[0];
@@ -58,7 +58,7 @@ function mothTick(q,t){
   each2(e=>{if(!dim2(e))return;e.sh=0;if(t-e.dimAt>.6&&lit2(e.x,DIM.near))undim(e,1)});if(q.stun>t)for(const e of mineL())e.dimT=0;
   for(const e of mineL()){if(e.fallEp!==R.ep){e.fallEp=R.ep;e.falls=0}if(!e.down)e.fell=0;else if(!e.fell){e.fell=1;e.falls++}}
   if(dark2()&&!q.liftSay&&fighters().some(e=>e.down)){q.liftSay=1;if(me.in)toast('별을 든 사람이 곁에 가면 빠르게 부활합니다')}
-  if(!q.lodeAt)q.lodeAt=t+4;if(!leads()||isScene(q.act?.k)||q.sig)return;const L=lodes(),e=baitOf(q);
+  if(!q.lodeAt)q.lodeAt=t+4;if(!leads()||isScene(q.act?.k)||q.sig||wiping(q))return;const L=lodes(),e=baitOf(q);
   if(e&&!(q.taunt?.[1]>t+.3))q.taunt=[e.u,t+.3];
   if(L.length>=(more()>=2?2:1)){q.lodeAt=t+LODE.every;return}
   if(t>q.lodeAt&&!q.act&&!(q.stun>t)){q.lodeAt=t+LODE.every;const P=[.1,.26,.74,.9].map(v=>v*W).filter(x=>Math.abs(x-q.x)>380&&!L.some(z=>Math.abs(z.x-x)<700));if(P.length)spawn('lodestar',P[Math.random()*P.length|0])}}

@@ -66,7 +66,7 @@ const bl=(e,k)=>(e===me||e===bot)&&(!BLESS[k]?.j||BLESS[k].j===e.r)&&me.bl[k]||0
 const RESO={공격:'다섯 번째 공격마다 피해가 2배가 됩니다.',불꽃:'불타는 적에게 주는 피해가 20% 증가하고, 처치하면 불이 옮겨붙습니다.',덩굴:'체력이 절반 아래일 때 받는 피해가 30% 감소합니다.',생명:'전투 중 체력이 서서히 회복됩니다.',바람:'스킬을 사용하면 20% 확률로 쿨타임이 초기화됩니다.',직업:'궁극기를 사용해도 게이지가 25% 남습니다.'};
 const kin=k=>BLESS[k].j?'직업':BLESS[k].lock||BLESS[k].two||BLESS[k].mix||!RESO[BLESS[k].g]?null:BLESS[k].g,kinSum=c=>Object.entries(me.bl).reduce((a,[k,l])=>a+(c&&kin(k)===c?l:0)+(c&&BLESS[k].mix?BLESS[k].mix.filter(z=>z===c).length*2:0),0); // 합친 축복은 두 갈래에 둘씩 남아요
 const resoAny=c=>kinSum(c)>=3,reso=(e,c)=>(e===me||e===bot&&c!=='직업')&&resoAny(c);
-const extraHp=()=>oathHp(30*(me.bl.ring||0)+(typeof pwHp==='undefined'?0:pwHp())-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp()));
+const extraHp=()=>(h=>typeof quizHp==='undefined'?h:quizHp(h))(oathHp(30*(me.bl.ring||0)+(typeof pwHp==='undefined'?0:pwHp())-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp())));
 const wt=k=>(me.bl[k]?1.6:1)*(BLESS[k].j?2.2:1)*(BLESS[k].two?7:1);
 const EASY=['edge','haste','crit','ring','dew','bark','fox'];
 /* 가까이에 아군이 있는지 */
@@ -78,7 +78,7 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
     const k=pool.splice(i,1)[0];if(out.filter(q=>BLESS[q].g===BLESS[k].g).length<2||pool.length<2)out.push(k)}
   return out}
 function askBless(force){
-  const box=$('bless');$('cards').className='';$('meltB').hidden=$('redrawB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot&&!me.pot;$('blessB').textContent=due>9?'스킬 진화':due?'스킬 변형':me.pot?'내기':me.picks>0?`축복 ${me.picks}`:'축복 융합';
+  const box=$('bless');$('cards').className='';$('meltB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot&&!me.pot;$('blessB').textContent=due>9?'스킬 진화':due?'스킬 변형':me.pot?'내기':me.picks>0?`축복 ${me.picks}`:'축복 융합';
   if(toss&&me.in&&!camp()){showToss();return}
   if(relicDue()){$('blessB').hidden=false;$('blessB').textContent='유물 선택';if(R.clear||force){showRelics();return}}
   if(pwDue()){$('blessB').hidden=false;$('blessB').textContent='큰 축복';if(R.clear||force){showPaths();return}}
@@ -93,7 +93,7 @@ function askBless(force){
   $('blessL').textContent=Object.keys(RESO).filter(c=>kinSum(c)>(novice()?1:0)).map(c=>resoAny(c)?`${c} 공명`:`${c} ${kinSum(c)}/3`).join(' · ');
   $('cards').replaceChildren(...me.offer.map((k,i)=>{const q=BLESS[k],l=(me.bl[k]||0)+1,b=document.createElement('button');b.type='button';b.style.setProperty('--h',hueOf(q));
     b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.two?q.two.map(z=>BLESS[z].n).join(' + '):q.g}${q.m>1?` · ${l}단계`:''}</i><span>${linkText(k,l)}</span>${kinSum(kin(k))===2?`<em>${kin(k)} 공명! ${RESO[kin(k)]}</em>`:''}${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}),...[betRow(),oathRow()].filter(Boolean));
-  $('meltB').hidden=!pot;$('redrawB').hidden=!redraws();box.hidden=false;if(fresh&&R.clear)stash()}
+  $('meltB').hidden=!pot;box.hidden=false;if(fresh&&R.clear)stash()}
 /* 쉼터와 샘: 셋 중 하나를 골라요 */
 const HEAL=p=>{me.hp=Math.min(maxHp(me),me.hp+maxHp(me)*p);pop(me.x,me.y-158,'회복','#b9f29a',1)},owned=()=>Object.keys(me.bl).filter(k=>plain(k)&&me.bl[k]<capOf(k)&&!pwShut(k));
 const DEALS={

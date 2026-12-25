@@ -29,7 +29,7 @@ const swordAim=e=>{const q=foes().filter(q=>(q.x-e.x)*e.f>-90&&Math.abs(q.x-e.x)
 /* 적의 투사체를 지워요. 저마다 자기 화면에서 셈해요 */
 const sweepShots=(x,y,r)=>{for(const s of shots)if(s.foe&&s.k!=='rock'&&s.life>0&&Math.hypot(s.x-x,s.y-y)<r){s.life=0;burst(s.x,s.y,'#ffe2a0',6)}};
 /* 대검은 피해가 커도 적을 멀리 밀지 않아요. 밀려나면 이어지는 다음 칼이 빗나가요 */
-const shove=(e,n)=>e.r==='sword'?Math.min(n,8):n;
+const nudge=(e,n)=>e.r==='sword'?Math.min(n,8):n;
 /* 여럿을 한 번에 벨 때: 가장 큰 적(같으면 가까운 적)은 온전히, 나머지는 HEAVE.share만큼만. 한 방이 커서 몰린 적에게 너무 세지지 않게 해요 */
 const hewAll=(e,L,n,big,x)=>L.sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x)).forEach((q,i)=>wound(q,i?n*HEAVE.share:n,e,big,0,x)),
   hewSwing=(e,n,reach,back,big)=>{const a=e.x-(e.f>0?back:reach),b=e.x+(e.f>0?reach:back),L=foes().filter(q=>q.x+q.w>a&&q.x-q.w<b&&q.y>e.y-110&&q.y-q.h<e.y+12);hewAll(e,L,n,big);return L.length},

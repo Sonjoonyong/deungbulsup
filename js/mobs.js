@@ -65,17 +65,17 @@ const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.ro
    적의 체력(max)은 저마다 자기 화면에서 셈하므로, 버전이 섞여도 어긋나지 않게 준 피해 쪽에서 늘리고 줄여요 */
 const EASE={hit:[.8,.8,.88,.92,.92,.93,.93,1],blow:[1,1,1.1,1.25,1.35,1.8,1.9,1.9],boss:[1.25,1.25,1,1,1,1,1,1],chief:[1.4,1.4,1.05,1.1,1.1,1.1,1.1,1.15],mob:[1.2,1.2,1.15,1.1,1.05,1,1,1]};
 const TUNE={owl:1.9,stag:1.9,moth:1.2,spider:1.05,ember:.55,guardian:1.5,mole:1.2}; // 셋째 지역부터 보스와 중간 보스마다 따로 맞춘 빠르기
-const BITE={spider:.82,glass:.82}; // 보스마다 아픈 정도. 갑자기 전멸하는 것만 눌러요
+const STING={spider:.82,glass:.82}; // 보스마다 아픈 정도. 갑자기 전멸하는 것만 눌러요
 /* 둘은 뒤쪽에서 거의 안 쓰러져서 15% 더 아파요(mild) */
 /* 버티기(brace), 중간 보스의 내성(numb), 폭발(harm), 겹치기의 끝(skills.js). 난이도에 쓰는 수는 CURVE부터 여기까지 모아 둬요 */
 const BRACE={from:3,k:.25,boss:26,last:50,chief:26};
 const NUMB={from:3,full:4.5,fade:.22,least:.3};
 const BURST={min:30,boss:.65,gap:.5,again:.5};
-/* 겹쳐도 넘지 않는 끝: guard 막는 힘을 모두 겹쳐도 받는 피해가 남는 몫, cool 스킬 쿨타임이 남는 몫, ult 궁극기 게이지 배율, feast 준 피해로 1초에 회복하는 몫, own 내 힘은 이 배율을 넘으면 넘은 만큼의 절반만 */
-const STACK={own:3,guard:.25,cool:.45,ult:2.5,feast:.06};
+/* 겹쳐도 넘지 않는 끝: guard 막는 힘을 모두 겹쳐도 받는 피해가 남는 몫, cool 스킬 쿨타임이 남는 몫, ult 궁극기 게이지 배율, feast 준 피해로 1초에 회복하는 몫, own과 all: 내 힘, 그리고 내 힘과 함께 만든 힘을 곱한 값은 이 배율을 넘으면 넘은 만큼의 절반만 */
+const STACK={own:3,all:4.5,guard:.25,cool:.45,ult:2.5,feast:.06};
 /* 셋째 지역부터 보스 방에 들어선 첫 s초는 hit만큼만 아프다가 서서히 제 세기로. 공격을 익히기도 전에 전멸하지 않게요 */
 const CALM={s:28,hit:.6},calmK=()=>R.k==='boss'&&partOf(R.d)>2?lerp(CALM.hit,1,clamp((now()-R.at)/CALM.s,0,1)):1;
-const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*(partOf(R.d)>2&&BITE[q?.k]||1);
+const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*(partOf(R.d)>2&&STING[q?.k]||1);
 /* 버티기: 셋째 지역부터 보스는 체력 2/3와 1/3, 중간 보스는 절반에서, 너무 일찍 몰리면 그때가 될 때까지 받는 피해가 줄어요. 공격을 보여 주기도 전에 쓰러지지 않게요
    sec 구간 하나에 적어도 걸리는 초. 무력화되거나 기절한 동안에는 버티지 못해요 */
 function brace(q){const B=MOBS[q.k]?.boss;if(!B&&!q.chief||partOf(R.d)<BRACE.from||dayOf(R.seed))return 1;const t=now();q.foughtAt??=t;if(q.stun>t)return 1;
@@ -145,11 +145,11 @@ function takeFlies(){if(R.k!=='glow'||R.clear)return;R.flies.forEach((q,i)=>{if(
 function gotFly(i){R.fire|=1<<i;const[x,y]=R.flies[i],k=R.flies.length-fliesLeft();ring(x,y,70,'#ffe98a',.5,5);burst(x,y,'#ffe98a',14);pop(x,y-20,`${k}/${R.flies.length}`,'#ffe98a',1);chime(k%6,.8)}
 function win(t,how=1){R.clear=how;R.clearAt=t;for(const q of mobs)if(!q.dead){q.dead=t;burst(q.x,q.y-q.h/2,'#a9ecd9',12)}me.acted=1}
 
-/* 보스 공격마다 피하는 법. 처음 세 번만 보스 체력 아래에 나와요 */
+/* 보스 공격마다 피하는 법. 처음 여덟 번만 보스 체력 아래에 나와요 */
 const DODGE={slam:'좌우로 크게 피하기',roots:'뿌리가 다가오면 점프',acorn:'원 밖으로 피하기',dust:'가루 사이로 피하기',swoop:'날아오면 점프하거나 발판 위로 이동',pillar:'빛줄기 사이에 서기',charge:'돌진하면 점프',spikes:'가시가 다가오면 점프',rain:'원을 피해 이동',
   roll:'굴러오면 점프',leap:'착지 지점에서 벗어나기',bounce:'연속 도약 세 번. 멀리 피하기',burst:'원 사이에 서기',clouds:'안개 밖으로 피하기',ringshot:'불씨 사이로 피하기',sweep:'기둥이 지나간 자리로 이동',call:'작은 적 소환'};
 let dodged={},dodgeT=0;try{dodged=JSON.parse(localStorage.dbs_dodge||'{}')||{}}catch{}
-function teach(k){const e=$('bossH');clearTimeout(dodgeT);if(!DODGE[k]||(dodged[k]|0)>=3){e.classList.remove('on');return}dodged[k]=(dodged[k]|0)+1;try{localStorage.dbs_dodge=JSON.stringify(dodged)}catch{}e.textContent=DODGE[k];e.classList.add('on');dodgeT=setTimeout(()=>e.classList.remove('on'),2300)}
+function teach(k){const e=$('bossH');clearTimeout(dodgeT);if(!DODGE[k]||(dodged[k]|0)>=8){e.classList.remove('on');return}dodged[k]=(dodged[k]|0)+1;try{localStorage.dbs_dodge=JSON.stringify(dodged)}catch{}e.textContent=DODGE[k];e.classList.add('on');dodgeT=setTimeout(()=>e.classList.remove('on'),2300)}
 function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐 옵니다! 달빛 안으로 피하세요');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동! 발판 위로 피하세요')}
 /* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
 function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
@@ -180,7 +180,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   const m=MOBS[q.k];let F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(F.length>1||!m.boss)F=F.filter(e=>!((e.hide||0)>t));if(!F.length){q.vx=0;return}
   let z=q.taunt&&q.taunt[1]>t&&F.find(e=>e.u===q.taunt[0]);if(!z)z=F.reduce((a,b)=>Math.abs(b.x-q.x)<Math.abs(a.x-q.x)?b:a);
   let tx=z.x,ty=z.y;const D=Math.abs(tx-q.x);
-  if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'||R.k==='twin'||R.k==='walk'||R.turn){q.awake=true;q.next=Math.max(q.next,t+.35+Math.random()*.5)}else{q.vx=0;return}}
+  if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'||R.k==='twin'||R.k==='walk'||R.turn){q.awake=true;q.next=Math.max(q.next,t+.35+Math.random()*.5)}else{stroll(q,t,dt,tx-q.x,D);return}}
   {const s=pwDecoy(q);if(s){tx=s.x;ty=s.y}}
   if(lampRoom()&&D>190&&!(q.taunt?.[1]>t)){tx=lampX();ty=ground(tx)} // 가까이에 막는 사람이 없으면 등불로 가요
   if(m.boss&&t>q.next&&F.length>1&&!(q.taunt?.[1]>t)&&Math.random()<.45){const L=F.filter(e=>Math.abs(e.x-q.x)<760),v=L[Math.random()*L.length|0];if(v){tx=v.x;ty=v.y}} // 보스는 가끔 뒤에 있는 사람도 노려요
@@ -188,17 +188,18 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   if(t>q.next&&!swarmBusy(q)&&dist<(q.chief?Math.max(620,m.see):m.see)&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
-    L=L.filter(k=>L.length<2||k!==q.last);let k=L[Math.random()*L.length|0];if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=[...COMBO[q.k]];k=m.acts.at(-1)}q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1:eager())*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k&&Math.random()<.75)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    L=L.filter(k=>L.length<2||k!==q.last);let k=nextAct(q,L);if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=[...COMBO[q.k]];k=m.acts.at(-1)}q.last=k;
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1:eager())*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx+(HOPPER.has(q.k)?(q.id%5-2)*13:0)),Math.round(ty),q.an);return}
   if(taught(q)&&!swarm()&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
-  const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
-  let sp=(omen('rush')?1.12:1)*(swarm()?HORDE.sp:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
-  if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
-  q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
+  const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.boss?m.far+(q.id%3)*14:spotOf(q,m),go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
+  if(ROOTED.has(q.k)&&!lamp&&comer(q)){if(D>m.see+30){if(!q.lone)q.lone=t;else if(t-q.lone>ADV.alone){q.lone=0;q.moveAt=0;resprout(q,t,z.x-q.x,D);return}}else q.lone=0}
+  let sp=(omen('rush')?1.12:1)*(swarm()?HORDE.sp:1)*strideOf(q,m,dist)*(q.el?isT(q,1)?1.6:1.12:1);if(mobs.some(o=>o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&o.id<q.id))sp*=.45; // 겹친 수만큼 곱하면 한데 뭉친 무리가 멈춰 버려요
+  if(!m.sp&&lamp&&dist>60&&q.g)sp=70;const push=ROOTED.has(q.k)&&!lamp?0:shove(q,m);
+  q.vx+=(stepBy(sp?go:0,sp,push)-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
 function mobTick(dt){
   takeFlies();hordeTick(dt);terrainTick(dt);brandTick(now());feel2();ground2(now());field3(now(),dt);
-  const t=now(),lead=leads();
+  const t=now(),lead=leads();if(lead)advTick(t);
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     knotTick(q,t);if(m.boss){lastStand(q);lastTick(q,t);boss2Tick(q,t);if(lead)gritTick(q,t,dt)}
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2*(q.root>t&&me.bl.xVine?4:1),'#ff9477')}}
@@ -208,7 +209,7 @@ function mobTick(dt){
     if(stun){q.act=null;q.vx=0}
     const a=q.act;let free=0;
     if(a){const A=ACT[a.k],p=t-a.t0;free=A.free;if(p<A.w){if(A.prep)A.prep(q,a,p);else q.vx*=.8}else{if(!a.on){a.on=1;A.go?.(q,a)}if(q.dead)continue;A.run?.(q,a,p)}if(p>=A.d){q.act=null;if(q.g)q.vx=0}}
-    else if(!stun){if(lead)think(q,t,dt);else if(!m.sp&&q.g)q.vx=0}
+    else if(!stun){if(lead)think(q,t,dt);else if(!m.sp&&q.g&&!HOPPER.has(q.k))q.vx=0;strideHop(q,t)}
     if(root&&!free){q.vx=0;if(q.vy<0&&!m.fly)q.vy=0}
     const x0=q.x;q.x=clamp(q.x+q.vx*dt*((q.slow||0)>t&&!m.boss?.5:1),80,W-80);
     if(!m.boss&&!m.fly)for(const z of fields)if(z.form==='wall'&&q.y>z.y-175&&Math.abs(q.x-z.x)<q.w+12){q.x=z.x+(x0<z.x?-1:1)*(q.w+13);q.vx=0}

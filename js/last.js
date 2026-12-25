@@ -44,7 +44,7 @@ function lastTick(q,t){if(!finale(q))return;const s=stageOf(q),B=LASTB[q.k];
     if(me.in&&Math.abs(me.x-q.x)<1500){sfx('roar',1.4);title(bossName(q),B.say[s-1],2200)}}
   if(q!==lastBosses()[0])return;
   /* 발밑 불씨: 서 있던 자리에 0.8초 뒤 불이 솟아요. 큰 공격과는 겹치지 않아요 */
-  const two=(q.stage|0)>1;if((q.stage|0)&&t>brandAt&&!(q.stun>t)&&!R.clear){if(lastBosses().some(z=>z.act&&BUSY.test(z.act.k)))brandAt=t+1.2;else{brandAt=t+(two?6.5:8.5);for(let i=0;i<(two?4:3);i++)soon(i*.5,()=>{if(q.dead||q.stun>now()||R.clear)return;for(const e of mineL())if(!e.down)brands.push({e,x:e.x,t:now(),ep:R.ep})})}}
+  const two=(q.stage|0)>1;if((q.stage|0)&&t>brandAt&&!(q.stun>t)&&!R.clear){if(lastBosses().some(z=>z.act&&(BUSY.test(z.act.k)||wiping(z))))brandAt=t+1.2;else{brandAt=t+(two?6.5:8.5);for(let i=0;i<(two?4:3);i++)soon(i*.5,()=>{if(q.dead||q.stun>now()||R.clear)return;for(const e of mineL())if(!e.down)brands.push({e,x:e.x,t:now(),ep:R.ep})})}}
   const h=rimHalf();if(h&&t>(q.rimT||0)){q.rimT=t+.6;for(const e of mineL())if(!e.down&&Math.abs(e.x-W/2)>h)hurt(e,3*q.pow,null,1)}}
 const BRAND=.8;
 function brandTick(t){for(let i=brands.length;i--;){const b=brands[i];if(b.ep!==R.ep||R.clear){brands.splice(i,1);continue}if(t-b.t<BRAND)continue;brands.splice(i,1);const y=ground(b.x);fx.push({k:'spore',x:b.x,y:y-24,r:70,d:.45,t0:t,c:1});if(b.e===me)sfx('boom',.35);const q=lastBosses()[0];if(!q)continue;for(const e of mineL())if(!e.down&&Math.abs(e.x-b.x)<62&&low(e,120))hurt(e,11*q.pow)}}
@@ -71,13 +71,13 @@ const moonBeam=(x,r,a)=>{const y=ground(x);g.save();g.globalCompositeOperation='
 /* 화면에서 x0~x1을 어둡게. 가장자리는 부드럽게 */
 const shadeOff=(x0,x1,a,c,soft)=>{if(x1<=x0||a<=0)return;g.save();g.globalAlpha=a;const m=g.createLinearGradient(x0,0,x1,0),u=clamp(Math.abs(soft)/(x1-x0),0,1);if(soft>0){m.addColorStop(0,c);m.addColorStop(1-u,c);m.addColorStop(1,c+'00')}else{m.addColorStop(0,c+'00');m.addColorStop(u,c);m.addColorStop(1,c)}g.fillStyle=m;g.fillRect(x0,-1400,x1-x0,2400);g.restore()};
 const arrows=(x,y,f,p)=>{g.save();g.strokeStyle='#ffe3b1';g.lineWidth=5;for(let i=0;i<3;i++){g.globalAlpha=.25+.75*(((calm?0:now()*2.4)-i/3)%1+1)%1*p;g.beginPath();g.moveTo(x+f*i*26,y-14);g.lineTo(x+f*(i*26+13),y);g.lineTo(x+f*i*26,y+14);g.stroke()}g.restore()};
-Object.assign(TELL,{gallop:(q,a,p)=>{band(q.x,q.x+q.f*790*p,p,40);arrows(q.x+q.f*130,q.y-70,q.f,p)},
+Object.assign(TELL,{gallop:(q,a,p)=>{band(q.x-q.f*60,q.x+q.f*870,p,40);arrows(q.x+q.f*130,q.y-70,q.f,p)},
   gulp:(q,a,p)=>{band(q.x-GULP.r,q.x+GULP.r,p,30);for(const s of[-1,1]){const x=q.x+s*GULP.r,y=ground(clamp(x,0,W)),m=g.createLinearGradient(x,0,x-s*130*p,0);m.addColorStop(0,hot1()+'88');m.addColorStop(1,hot1()+'00');g.fillStyle=m;g.fillRect(Math.min(x,x-s*130*p),y-420,130*p,420);g.save();g.globalAlpha=.5+.5*p;g.restore();hazLine(x,y,x,y-420,.5+.5*p,3)}shine(g,'#ff7a3c',q.x,q.y-120,70+150*p,.9);if(!calm)for(let i=0;i<14;i++){const u=(now()*1.1+i*.37)%1,s=i%2?1:-1,X=q.x+s*(1-u)*(260+i*22);g.save();g.globalAlpha=u*.9;shine(g,'#ffb45e',X,ground(clamp(X,0,W))-30-(i*47%130)-u*40,16,.9);g.restore()}for(const s of[-1,1])arrows(q.x+s*(GULP.r-90),q.y-24,s,p)},
   curtain:()=>{},moonwalk:()=>{}});
 /* 예고가 끝난 뒤에도 이어지는 표시들 */
 function drawLast(n){if(R.k!=='boss'||R.d<lastOf())return;const L=cam.x-vw,Rt=cam.x+vw;
   for(const q of lastBosses()){const a=q.act;if(!a)continue;const p=n-a.t0;
-    if(a.k==='gallop'){const i=LEGS.findIndex(l=>p<l[0]);if(i>0){const f=(a.f0||q.f)*LEGS[i][2],k=clamp((p-LEGS[i-1][1])/(LEGS[i][0]-LEGS[i-1][1]),0,1);band(q.x,q.x+f*750*k,k,40);arrows(q.x+f*130,q.y-70,f,k)}}
+    if(a.k==='gallop'){const i=LEGS.findIndex(l=>p<l[0]);if(i>0){const f=(a.f0||q.f)*LEGS[i][2],k=clamp((p-LEGS[i-1][1])/(LEGS[i][0]-LEGS[i-1][1]),0,1);band(q.x-f*60,q.x+f*(LEGS[i][1]-LEGS[i][0])*GALLOP+f*90,k,40);arrows(q.x+f*130,q.y-70,f,k)}}
     if(a.k==='curtain'){const w=DROP.findIndex(T=>p<T);if(w>=0){const T0=w?DROP[w-1]:0,k=clamp((p-T0)/(DROP[w]-T0),0,1);for(let i=0;i<=lanes();i++){const x=laneX(a,i);if(x<L||x>Rt)continue;if(gapLane(a,w,i)){moonBeam(x,LANE/2-4,.22+.2*k);safeSpot(x,LANE/2-4,.6+.4*k)}else beamV(x,LANE/2-6,k)}}}
     if(a.k==='moonwalk'){const o=clamp(p/.7,0,1)*clamp((ACT.moonwalk.d-p)/.6,0,1),x=moonAt(a,p);shadeOff(L,x-MOON.r,.62*o,'#0a0618',60);shadeOff(x+MOON.r,Rt,.62*o,'#0a0618',-60);moonBeam(x,MOON.r,.42*o);safeSpot(x,MOON.r,o);
       const f=Math.sign(moonAt(a,p+.12)-x);if(f&&p<MOON.w+MOON.go)arrows(x+f*(MOON.r-70),ground(x)-14,f,o*.8);else if(p<MOON.w)arrows(x+Math.sign(moonAt(a,MOON.w+.2)-x)*40,ground(x)-14,Math.sign(moonAt(a,MOON.w+.2)-x),o*.8);

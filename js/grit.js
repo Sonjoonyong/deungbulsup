@@ -22,8 +22,8 @@ function numb(q,s){if(!q.chief||partOf(R.d)<NUMB.from)return s;const t=now(),was
   if(s*k<NUMB.least){if(!(t-(q.numbSay||-9)<2)){q.numbSay=t;pop(q.x,q.y-q.h-40,'저항','#c3dcd6',1)}return 0}q.numb=was+s*k;return s*k}
 /* 체력이 20% 남으면 마지막 힘을 짜내요. 세 공격을 잇달아 쓴 뒤 크게 지쳐요. 알림은 각자 화면에서 */
 function lastStand(q){if(q.finSay||mobHp(q)>q.max*.2)return;q.finSay=1;if(!me.in||Math.abs(me.x-q.x)>1500)return;toast(`${MOBS[q.k].n}: 최후의 발악!`);sfx('roar',1.4);quake=Math.max(quake,.4);ring(q.x,q.y-q.h*.5,220,'#ff9477',.7,9)}
-/* 소식: [번호, 벌어진 정도 %, 무너진 횟수, 남은 시간] */
-const gritNews=()=>{const L=mobs.filter(q=>!q.dead&&MOBS[q.k].boss);return L.length?L.map(q=>[q.id,Math.round((q.grit||0)/gritMax(q)*100),q.broke|0,Math.max(0,Math.round((q.stun-now())*10))]):undefined};
+/* 소식: [번호, 벌어진 정도 %, 무너진 횟수, 남은 시간, 그리고 전멸기(wipe.js): 몇 번째, 지금, 필요] */
+const gritNews=()=>{const L=mobs.filter(q=>!q.dead&&MOBS[q.k].boss);return L.length?L.map(q=>[q.id,Math.round((q.grit||0)/gritMax(q)*100),q.broke|0,Math.max(0,Math.round((q.stun-now())*10)),...newsW(q)]):undefined};
 function hearGrit(L,lag){for(const r of L.slice(0,4)){if(!Array.isArray(r)||!r.every(Number.isFinite))continue;const q=mobs.find(z=>z.id===r[0]&&!z.dead);if(!q||!MOBS[q.k].boss)continue;
   const n=num(r[2],0,99)|0;if(n>(q.broke|0)){const s=num(r[3],0,60)/10-lag;if(s>.2)crumble(q,s,n);else q.broke=n}
   q.grit=num(r[1],0,100)/100*gritMax(q)}}
