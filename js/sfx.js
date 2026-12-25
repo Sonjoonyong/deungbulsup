@@ -36,7 +36,7 @@ function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss);if(!B.length
   m.kiln.want([0,2].flatMap(u=>[...L].map(v=>{const[k,w]=v.split('/');return k+'/'+shiftOf(root+u)+'/'+w})),1)}
 
 /* ===== 적의 공격 소리 =====
-   mobs를 지켜보다가 예고가 시작될 때와 공격이 터질 때 소리를 내요. 멀티에서 늦게 들은 예고는 지난 만큼 건너뛰어요 */
+   보스의 예고는 방 전체에 닿는 공격이 있어서 멀어도 들려요. mobs를 지켜보다가 예고가 시작될 때와 공격이 터질 때 소리를 내요. 멀티에서 늦게 들은 예고는 지난 만큼 건너뛰어요 */
 const FOE_WARN={jump:['roots','spikes','charge','roll','swoop'],gather:['nova','eclipse']},
   FOE_HIT={dash:'whoosh',orb:'orb',puff:'gas',dive:'whoosh',lob:'lob',bite:'bite',cleave:'cleave',slam:'thump',roots:'creak',acorn:'lob',call:'call',dust:'spray',swoop:'whoosh',pillar:'beam',charge:'hooves',spikes:'shards',rain:'ash',nova:'nova',roll:'roll',leap:'leap',bounce:'leap',burst:'lob',clouds:'gas',ringshot:'spray',sweep:'sweep',eclipse:'nova'};
 /* 큰 공격 앞의 울음: 보스마다 높이가 달라요 */
@@ -51,9 +51,9 @@ const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'ga
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
   otherSounds(t);spotSounds(t);
-  for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;if(q.dead||!a||Math.abs(q.x-me.x)>1150)continue;const boss=MOBS[q.k].boss,A=ACT[a.k];if(!A)continue;
-    if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});if(!boss)sound('w_'+FOE_SMALL[a.k],{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:lerp(me.x,q.x,.6),w:A.w,off:late})}}}
-    if(a.on&&!a.rang){a.rang=1;const k=FOE_HIT[a.k];if(k)sound(k,{x:q.x,v:boss?1:.6})}}}
+  for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;const boss=MOBS[q.k].boss;if(q.dead||!a||!boss&&Math.abs(q.x-me.x)>1150)continue;const A=ACT[a.k];if(!A)continue;
+    if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});if(!boss)sound('w_'+FOE_SMALL[a.k],{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:clamp(lerp(me.x,q.x,.6),me.x-400,me.x+400),w:A.w,off:late})}}}
+    if(a.on&&!a.rang){a.rang=1;const k=FOE_HIT[a.k];if(k)sound(k,{x:boss?clamp(q.x,me.x-620,me.x+620):q.x,v:boss?1:.6})}}}
 /* 보스의 틈, 불씨, 둥지, 정예처럼 따로 부르는 곳이 없는 소리 */
 const ears={};
 function otherSounds(t){
