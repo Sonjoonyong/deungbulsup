@@ -9,7 +9,7 @@ const old=(n,c)=>{const d=path.join(TMP,n);fs.mkdirSync(d);execFileSync('tar',['
 const next=()=>{const d=path.join(TMP,'next');for(const f of['js','css'])fs.cpSync(path.join(ROOT,f),`${d}/${f}`,{recursive:true});fs.copyFileSync(ROOT+'/index.html',d+'/index.html');const f=d+'/js/ver.js';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/const VER=\d+/,'const VER='+(VER+1)));return kit(d)};
 let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'  OK  ':'  FAIL',n,v?'':JSON.stringify(x)??'')};
 const pals=w=>w.run('[...S.others.values()].map(o=>o.name)'),bar=w=>w.run("$('ver').hidden?'':$('ver').children[0].textContent+($('ver').children[1].hidden?'':' [새로고침]')");
-const ASK='새로고침해 주세요',OLD=/^옛 버전으로 들어온/,NEW=/^새 버전이 나왔어요/;
+const ASK='새로고침해 주세요',OLD=/^이전 버전으로 접속한/,NEW=/^새 버전이 나왔습니다/;
 (async()=>{const here=ROOT,first=old('first','7ed20f8'),beta=old('beta','752fb1c'),nxt=next();
 for(const[way,opt]of[['직접 연결만',{noMqtt:1}],['우회로만',{noPeer:1}],['직접 연결이 막혀 우회로로',{noRtc:1}],['둘 다',{}]].slice(+WAY,+WAY+1)){
   for(const[n,dir,first1]of[['공개된 첫 버전',first,1],['공개된 첫 버전이 나중에',first,0],['시험판 3',beta,1]].filter((q,j)=>!SUB||j===+SUB)){console.log(`${way} · ${n}`);const x=fakenet(opt);

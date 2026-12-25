@@ -5,8 +5,8 @@
    여기 적힌 때(초)를 바꾸면 docs/DESIGN.md의 표도 고쳐요. */
 const SCENE_AT=[.7,.35],SCENE_WARD=.12,HARD=.62,SOFT=1.45,SCENE_DOWN=5.6;
 const B2={
-  angler:{tough:1,pow:2.6,rest:.48,scene:'deep',say:['물 밑으로 숨었어요','매달린 초롱을 모두 부숴요'],half:'물이 차올라요. 발판 위가 빨라요'},
-  knight:{tough:1,pow:2,rest:.52,scene:'bramble',say:['가시 울타리가 자라요','장미를 베면 울타리가 시들어요'],half:'가시 기사가 투구를 벗어 던졌어요'}};
+  angler:{tough:1,pow:2.6,rest:.48,scene:'deep',say:['물 밑으로 잠수!','매달린 초롱을 모두 부수세요'],half:'물이 차오릅니다! 발판 위가 더 빠릅니다'},
+  knight:{tough:1,pow:2,rest:.52,scene:'bramble',say:['가시 울타리가 자랍니다!','장미를 베면 울타리가 시듭니다'],half:'가시 기사가 투구를 벗어 던졌습니다'}};
 /* 장면에서 부수거나 돌보는 것들. calm이면 때릴 수 없어요 */
 const PROP2={bulb:{},rose:{}};
 /* 수정 거미, 서리 곰, 별 먹는 나방은 bosses3.js에서 이 표들에 더해요. DODGE2[공격]=피하는 법, DRAW2[보스]=그림, THINK2[물건]=움직임 */
@@ -109,14 +109,14 @@ Object.assign(ACT,{
 
 ACTS.push('tide','lamps','bubble','breach','deep','gnaw','joust','lances','whip','guardup','bramble');
 Object.assign(COMBO,{angler:['breach','tide'],knight:['joust','whip']});
-Object.assign(DODGE,{tide:'물결이 닿을 때 뛰어요',lamps:'초롱이 켜진 차례대로 물어요. 문 자리로 가요',bubble:'낮은 물방울은 뛰고 높은 것은 그냥 보내요',breach:'뛰어오르는 몸 아래로 들어가요',deep:'초롱 바로 밑은 비켜서 때려요',
-  joust:'달려오면 뛰어넘고 가시를 밟지 않아요',lances:'창이 꽂힌 자리로 옮겨 가요',whip:'낮은 채찍은 뛰고 높은 채찍은 서 있어요',guardup:'앞을 때리면 찔려요. 등 뒤로 돌아가요',bramble:'울타리를 뛰어넘어 장미를 베어요'});
+Object.assign(DODGE,{tide:'물결이 닿는 순간 점프',lamps:'초롱이 켜진 순서대로 공격. 문 자리로 이동',bubble:'낮은 물방울은 점프, 높은 물방울은 그대로',breach:'뛰어오르는 몸 아래로 이동',deep:'초롱 바로 밑을 피해서 공격',
+  joust:'돌진하면 점프, 남은 가시는 밟지 않기',lances:'창이 꽂힌 자리로 이동',whip:'낮은 채찍은 점프, 높은 채찍은 그대로',guardup:'정면 공격은 반격당함. 등 뒤로 이동',bramble:'울타리를 뛰어넘어 장미 베기'});
 FOE_WARN.jump.push('tide','joust');FOE_WARN.gather.push('deep','bramble');FOE_ROAR.push('breach','joust','deep','bramble');
 Object.assign(FOE_HIT,{tide:'sweep',lamps:'thump',bubble:'gas',breach:'leap',joust:'hooves',lances:'shards',whip:'cleave',guardup:'creak'});
 Object.assign(ROAR,{angler:.7,knight:.94});Object.assign(BODY,{angler:'soft',knight:'rock',bulb:'soft',rose:'wood'});
 Object.assign(LORE,{
   angler:{who:'물길을 비추던 등불지기',bye:'물이 맑아졌구나. 바닥까지 보인다.',at:560,s:.5,d:'안개 낀 밤마다 물 밑에서 초롱을 흔들어 배를 불러들였어요. 마지막 배가 돌아오지 않자 더 깊이 내려가 기다렸어요.',say:['발밑을 비춰 줄게.','물은 돌아오는 길을 알아.']},
-  knight:{who:'성문의 등불을 지키던 등불지기',bye:'문을 열겠다. 들어오너라.',at:2420,s:.5,d:'아무도 다치지 않게 성을 가시로 둘렀어요. 가시가 너무 자라 저도 나오지 못했어요.',say:['이제 문은 열려 있다.','가시는 바깥이 아니라 안에서 자란다.']}});
+  knight:{who:'성문의 등불을 지키던 등불지기',bye:'문을 열겠다. 들어오너라.',at:2420,s:.5,d:'아무도 다치지 않게 성을 가시로 둘렀어요. 가시가 너무 자라 자신도 나오지 못했어요.',say:['이제 문은 열려 있다.','가시는 바깥이 아니라 안에서 자란다.']}});
 
 /* ===== 피하는 법: 연습 친구와 시험용 자동 플레이가 함께 써요. still=멈추기, hold=때리지 않기 ===== */
 const hold2=e=>{const q=field2;return!!q&&guarding(q)&&(e.x-q.x)*q.f>0};

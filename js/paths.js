@@ -16,47 +16,47 @@ const PW={more:.25,soft:.1,hp:16,max:7,
 const pwGot=()=>Object.keys(me.pw).length,pwK=()=>1+PW.more*Math.max(0,pwGot()-1),pwN=n=>Math.round(n*pwK()),pwS=n=>Math.round(n*(1+PW.soft*Math.max(0,pwGot()-1))),pwHp=()=>me.pw?PW.hp*pwGot():0;
 const PATHS={
   fire:{n:'불의 길',c:'#ffb45e',near:'불꽃',far:'덩굴',say:'심고 터뜨리기',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M12 21c-2-1-2-4 0-6 2 2 2 5 0 6',
-    0:['불의 길',()=>`적을 때리면 불씨가 심겨요. 다섯 개까지 모여요. 액티브를 쓰면 곁의 불씨가 모두 터져 하나에 ${pwN(PW.fire.n)}의 피해를 줘요.`],
-    '1a':['번지는 불','불씨가 심긴 적이 쓰러지면 남은 불씨가 가까운 적 둘에게 옮겨 가요.'],
-    '1b':['깊은 불','불씨를 여덟 개까지 심을 수 있어요. 가득 채워서 터뜨리면 피해가 1.5배예요.'],
-    '2a':['불꽃 웅덩이',()=>`불씨를 다섯 개 넘게 터뜨리면 그 자리가 3초 동안 불타요. 위의 적은 0.5초마다 ${pwN(PW.fire.pool)}의 피해를 받아요.`],
-    '2b':['되돌아오는 불','불씨가 하나 터질 때마다 액티브 쿨타임이 0.3초 줄어요. 한 번에 3초까지예요.'],
-    z:['마른 숲','다른 아군이 액티브를 써도 그 곁에 심어 둔 내 불씨가 터져요.']},
-  ice:{n:'서리의 길',c:'#bfeaff',near:'덩굴',far:'불꽃',say:'느리게 만들고 얼리기',i:'M12 2v20M3.500 7l17 10M20.500 7l-17 10M12 6l-3-2M12 6l3-2M12 18l-3 2M12 18l3 2',
-    0:['서리의 길','적을 때리면 서리가 쌓여 느려져요. 가득 쌓이면 1.4초 얼어붙어요. 보스는 어는 대신 틈이 벌어져요. 같은 적은 7초에 한 번이에요.'],
-    '1a':['깨지는 얼음',()=>`얼어붙은 적 곁에서 액티브를 쓰면 얼음이 깨지며 ${pwN(PW.ice.crack)}의 피해를 줘요. 주변 적은 절반을 받아요.`],
-    '1b':['얼음 껍질',()=>`적이 얼어붙으면 나와 주변 아군이 피해를 ${pwS(PW.ice.sh)}까지 막는 보호막을 받아요.`],
-    '2a':['긴 겨울','적이 얼어붙으면 곁의 적에게도 서리가 절반쯤 쌓여요.'],
-    '2b':['숨 멎는 순간','공격을 준비하는 적에게는 서리가 3배로 쌓여요. 예고를 보고 때려 보세요.'],
-    z:['한겨울','궁극기를 쓰면 주변의 모든 적이 1초 얼어붙고, 8초 동안 서리가 2배로 쌓여요.']},
+    0:['불의 길',()=>`적을 공격하면 불씨가 심깁니다. 다섯 개까지 쌓입니다. 스킬을 쓰면 주변 불씨가 모두 폭발해 하나에 ${pwN(PW.fire.n)}의 피해를 줍니다.`],
+    '1a':['번지는 불','불씨가 심긴 적이 쓰러지면 남은 불씨가 가까운 적 둘에게 옮겨 갑니다.'],
+    '1b':['깊은 불','불씨를 여덟 개까지 심을 수 있습니다. 가득 채워 터뜨리면 피해가 1.5배가 됩니다.'],
+    '2a':['불꽃 웅덩이',()=>`불씨를 다섯 개 넘게 터뜨리면 그 자리가 3초 동안 불탑니다. 위의 적은 0.5초마다 ${pwN(PW.fire.pool)}의 피해를 받습니다.`],
+    '2b':['되돌아오는 불','불씨가 하나 터질 때마다 스킬 쿨타임이 0.3초 감소합니다. 한 번에 최대 3초입니다.'],
+    z:['마른 숲','다른 아군이 스킬을 써도 그 주변에 심어 둔 내 불씨가 폭발합니다.']},
+  ice:{n:'서리의 길',c:'#bfeaff',near:'덩굴',far:'불꽃',say:'느리게 하고 얼리기',i:'M12 2v20M3.500 7l17 10M20.500 7l-17 10M12 6l-3-2M12 6l3-2M12 18l-3 2M12 18l3 2',
+    0:['서리의 길','적을 공격하면 서리가 쌓여 느려집니다. 가득 쌓이면 1.4초 빙결됩니다. 보스는 빙결되는 대신 무력화 게이지가 쌓입니다. 같은 적에게는 7초마다 발동합니다.'],
+    '1a':['깨지는 얼음',()=>`빙결된 적 곁에서 스킬을 쓰면 얼음이 깨지며 ${pwN(PW.ice.crack)}의 피해를 줍니다. 주변 적은 절반의 피해를 받습니다.`],
+    '1b':['얼음 껍질',()=>`적이 빙결되면 나와 주변 아군이 피해를 ${pwS(PW.ice.sh)}까지 막는 보호막을 얻습니다.`],
+    '2a':['긴 겨울','적이 빙결되면 주변 적에게도 서리가 절반쯤 쌓입니다.'],
+    '2b':['숨 멎는 순간','공격을 준비하는 적에게는 서리가 3배로 쌓입니다. 예고를 보고 공격하세요.'],
+    z:['한겨울','궁극기를 쓰면 주변의 모든 적이 1초 빙결되고, 8초 동안 서리가 2배로 쌓입니다.']},
   bolt:{n:'번개의 길',c:'#ffe98a',near:'바람',far:'생명',say:'달려서 모으고 쏘기',i:'M13 2L5 13h6l-1 9 9-12h-6zM3 5h4M2 9h3',
-    0:['번개의 길',()=>`달리면 번개가 모여요. 가득 모이면 다음 공격이 적 넷에게 이어지며 ${pwN(PW.bolt.n)}씩 피해를 줘요.`],
-    '1a':['모이는 번개','이어질 적이 모자라면 남은 번개가 모두 처음 맞은 적에게 가요. 적이 하나면 네 번 맞아요.'],
-    '1b':['이어 주는 번개','쏠 때 가까이 있는 아군 한 명마다 번개의 피해가 25% 늘고, 그 아군의 액티브 쿨타임이 0.5초 줄어요. 세 명까지예요.'],
-    '2a':['구름 위','공중에서는 번개가 2배 빨리 모이고, 공중에서 쏘면 피해가 40% 늘어요.'],
-    '2b':['번개 걸음','구르면 번개가 바로 절반쯤 모여요. 딱 맞게 피하면 가득 모여요.'],
-    z:['폭풍의 눈',()=>`네 번째 번개마다 하늘에서도 떨어져, 넓은 곳에 ${pwN(PW.bolt.fourth)}의 피해를 주고 0.8초 기절시켜요.`]},
+    0:['번개의 길',()=>`달리면 번개가 모입니다. 가득 모이면 다음 공격이 적 넷에게 이어지며 ${pwN(PW.bolt.n)}씩 피해를 줍니다.`],
+    '1a':['모이는 번개','이어질 적이 부족하면 남은 번개가 모두 처음 맞은 적에게 갑니다. 적이 하나면 네 번 맞습니다.'],
+    '1b':['이어 주는 번개','번개를 쏠 때 가까이 있는 아군 한 명마다 번개 피해가 25% 증가하고, 그 아군의 스킬 쿨타임이 0.5초 감소합니다. 최대 세 명입니다.'],
+    '2a':['구름 위','공중에서는 번개가 2배 빨리 모이고, 공중에서 쏘면 피해가 40% 증가합니다.'],
+    '2b':['번개 걸음','구르면 번개가 바로 절반쯤 모입니다. 저스트 회피에 성공하면 가득 모입니다.'],
+    z:['폭풍의 눈',()=>`네 번째 번개마다 하늘에서도 벼락이 떨어져 넓은 범위에 ${pwN(PW.bolt.fourth)}의 피해를 주고 0.8초 기절시킵니다.`]},
   rock:{n:'산의 길',c:'#d9c9a0',near:'덩굴',far:'바람',say:'받아서 되갚기',i:'M2 20L9 7l4 6 3-4 6 11zM9 7l1 5 3 1M16 9l-1 4',
-    0:['산의 길',()=>`맞거나 막은 피해가 힘으로 쌓여요. 액티브를 쓰면 힘이 터져 주변 적에게 최대 ${pwN(PW.rock.max*PW.rock.k)}의 피해를 줘요. 6초 동안 맞지 않으면 보호막 ${pwS(PW.rock.sh)}을 받아요.`],
-    '1a':['버티는 산','힘이 가득 차 있는 동안 받는 피해가 25% 감소해요. 아껴 두고 버텨 보세요.'],
-    '1b':['쏟아지는 산','힘을 가득 채워서 터뜨리면 피해가 1.5배가 되고, 주변 적을 1초 기절시켜요.'],
-    '2a':['맞서기','적의 공격이 닿기 바로 전에 액티브를 쓰면 피해를 받지 않고 힘이 가득 차요. 4초에 한 번이에요.'],
-    '2b':['나누는 산','힘을 터뜨리면 주변 아군이 그 절반만큼 피해를 막는 보호막을 받아요.'],
-    z:['꺼지지 않는 산','쓰러질 피해를 받을 때 힘이 40을 넘으면, 힘을 모두 터뜨리고 버텨요. 30초에 한 번이에요.']},
+    0:['산의 길',()=>`받거나 막은 피해가 힘으로 쌓입니다. 스킬을 쓰면 힘이 폭발해 주변 적에게 최대 ${pwN(PW.rock.max*PW.rock.k)}의 피해를 줍니다. 6초 동안 맞지 않으면 보호막 ${pwS(PW.rock.sh)}을 얻습니다.`],
+    '1a':['버티는 산','힘이 가득 차 있는 동안 받는 피해가 25% 감소합니다. 아껴 두고 버텨 보세요.'],
+    '1b':['쏟아지는 산','힘을 가득 채워 터뜨리면 피해가 1.5배가 되고, 주변 적을 1초 기절시킵니다.'],
+    '2a':['맞서기','적의 공격이 닿기 직전에 스킬을 쓰면 피해를 받지 않고 힘이 가득 찹니다. 4초마다 발동합니다.'],
+    '2b':['나누는 산','힘을 터뜨리면 주변 아군이 그 절반만큼 피해를 막는 보호막을 얻습니다.'],
+    z:['꺼지지 않는 산','치명적인 피해를 받을 때 힘이 40을 넘으면, 힘을 모두 터뜨리고 버팁니다. 30초마다 발동합니다.']},
   leaf:{n:'꽃의 길',c:'#b9f29a',near:'생명',far:'공격',say:'심어서 자리 만들기',i:'M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 5c-1-2 0-3 0-3s1 1 0 3M9 8c-2 1-4 0-4 0s1-2 4-1M15 8c2 1 4 0 4 0s-1-2-4-1M12 11v10M12 18c-4 0-6-2-6-4 4 0 6 2 6 4M12 16c4 0 6-2 6-4-4 0-6 2-6 4',
-    0:['꽃의 길',()=>`액티브를 쓰면 발밑에 꽃이 피어요. 8초 동안, 세 송이까지예요. 꽃 곁의 아군은 1초마다 ${pwS(PW.leaf.heal)} 회복하고, 적은 0.5초마다 ${pwN(PW.leaf.n)}의 피해를 받아요.`],
-    '1a':['가시 꽃','꽃이 주는 피해가 2배가 되고, 꽃 곁의 적이 느려져요.'],
-    '1b':['이슬 꽃','꽃이 주는 회복이 2배가 되고, 꽃 곁에 쓰러진 아군은 훨씬 빨리 일어나요.'],
-    '2a':['덩굴 울타리',()=>`가까운 꽃끼리 덩굴로 이어져요. 덩굴 위의 적은 0.5초마다 ${pwN(PW.leaf.link)}의 피해를 받아요. 적을 사이에 두고 심어 보세요.`],
-    '2b':['꽃가루 바람','꽃 곁에서 싸우는 사람은 누구나 피해가 18% 늘어요.'],
-    z:['만개',()=>`궁극기를 쓰면 내 꽃이 모두 터져 송이마다 ${pwN(PW.leaf.burst)}의 피해를 주고 주변 아군을 ${pwS(PW.leaf.cure)} 회복시킨 뒤, 다시 피어요.`]},
+    0:['꽃의 길',()=>`스킬을 쓰면 발밑에 꽃이 피어 8초 동안 유지됩니다. 세 송이까지 피웁니다. 꽃 주변의 아군은 1초마다 ${pwS(PW.leaf.heal)} 회복하고, 적은 0.5초마다 ${pwN(PW.leaf.n)}의 피해를 받습니다.`],
+    '1a':['가시 꽃','꽃이 주는 피해가 2배가 되고, 꽃 주변의 적이 느려집니다.'],
+    '1b':['이슬 꽃','꽃이 주는 회복이 2배가 되고, 꽃 곁에 쓰러진 아군은 훨씬 빨리 부활합니다.'],
+    '2a':['덩굴 울타리',()=>`가까운 꽃끼리 덩굴로 이어집니다. 덩굴 위의 적은 0.5초마다 ${pwN(PW.leaf.link)}의 피해를 받습니다. 적을 사이에 두고 심어 보세요.`],
+    '2b':['꽃가루 바람','꽃 곁에서 싸우는 아군은 누구나 피해가 18% 증가합니다.'],
+    z:['만개',()=>`궁극기를 쓰면 내 꽃이 모두 폭발해 송이마다 ${pwN(PW.leaf.burst)}의 피해를 주고 주변 아군을 ${pwS(PW.leaf.cure)} 회복시킨 뒤 다시 피어납니다.`]},
   dark:{n:'그림자의 길',c:'#c7a6ff',near:'공격',far:'생명',say:'굴러서 그림자 남기기',i:'M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 21c0-5 2-8 6-8s6 3 6 8M15 5a4 4 0 0 1 0 6M17 13c3 1 4 4 4 8',
-    0:['그림자의 길',()=>`구르면 그 자리에 그림자가 3초 남아요. 내가 적을 때릴 때마다 그림자도 곁의 적을 베어 ${pwN(PW.dark.n)}의 피해를 줘요.`],
-    '1a':['미끼 그림자','보스가 아닌 적은 가까운 그림자를 먼저 노려요. 적을 돌려세워 보세요.'],
-    '1b':['자리 바꾸기','그림자가 있을 때 구르면 그림자와 자리를 바꿔요. 옮기는 동안은 무적이에요.'],
-    '2a':['앞뒤로 베기','나와 그림자 사이에 있는 적에게 주는 피해가 30% 늘어요.'],
-    '2b':['터지는 그림자',()=>`그림자가 사라질 때 터져 주변 적에게 ${pwN(PW.dark.pop)}의 피해를 줘요. 딱 맞게 피하면 그림자가 6초 남아요.`],
-    z:['그림자 군무',()=>`액티브를 쓰면 그림자마다 크게 돌며 주변 적을 베어 ${pwN(PW.dark.cut)}의 피해를 줘요.`]}};
+    0:['그림자의 길',()=>`구르면 그 자리에 그림자가 3초 동안 남습니다. 내가 적을 공격할 때마다 그림자도 주변 적을 베어 ${pwN(PW.dark.n)}의 피해를 줍니다.`],
+    '1a':['미끼 그림자','보스가 아닌 적은 가까운 그림자를 먼저 노립니다. 적의 시선을 돌려 보세요.'],
+    '1b':['자리 바꾸기','그림자가 있을 때 구르면 그림자와 자리를 바꿉니다. 이동하는 동안 무적이 됩니다.'],
+    '2a':['앞뒤로 베기','나와 그림자 사이에 있는 적에게 주는 피해가 30% 증가합니다.'],
+    '2b':['터지는 그림자',()=>`그림자가 사라질 때 폭발해 주변 적에게 ${pwN(PW.dark.pop)}의 피해를 줍니다. 저스트 회피에 성공하면 그림자가 6초 동안 남습니다.`],
+    z:['그림자 군무',()=>`스킬을 쓰면 그림자마다 크게 돌며 주변 적을 베어 ${pwN(PW.dark.cut)}의 피해를 줍니다.`]}};
 const PATH_KEYS=Object.keys(PATHS),PW_PARTS=['0','1a','1b','2a','2b','z'],PW_KEYS=PATH_KEYS.flatMap(p=>PW_PARTS.map(s=>p+s)); // 'fire0'이 길, 'fire1a'가 갈림, 'firez'가 완성
 const pwPath=k=>k.replace(/(0|[12][ab]|z)$/,''),pwPart=k=>k.slice(pwPath(k).length),pwCard=k=>{const p=PATHS[pwPath(k)],[n,d]=p[pwPart(k)];return{n,d:typeof d==='function'?d():d,c:p.c,i:p.i}};
 me.pw={};me.pwOffer=null;S.px=[];S.pxN=0;SLOW.push('pl','px');
@@ -76,14 +76,14 @@ function pwOffers(){
   me.pwOffer={n,L};return L}
 function showPaths(){
   const L=pwOffers(),n=Object.keys(me.pw).length,road=pwPart(L[0])==='0',P=PATHS[pwPath(L[0])],one=L.every(k=>pwPath(k)===pwPath(L[0]));
-  $('blessN').textContent=road?n?'곁길을 하나 고르세요':'어느 길로 갈까요?':one?`${P.n}, 어느 쪽으로 갈까요?`:'무엇을 더 키울까요?';
-  $('blessL').textContent=road?n?`${PATHS[pwRoads()[0]].n}에 더해 하나를 더 걸어요. 나머지 길은 막혀요`:'고른 길은 우두머리를 이길 때마다 더 깊어지고, 그때마다 최대 체력도 늘어요':'하나를 고르면 같은 갈림의 다른 쪽은 이번 판에서 막혀요';
+  $('blessN').textContent=road?n?'갈림길을 하나 선택하세요':'길을 선택하세요':one?`${P.n}, 갈림을 선택하세요`:'강화할 효과를 선택하세요';
+  $('blessL').textContent=road?n?`${PATHS[pwRoads()[0]].n}에 더해 하나를 추가합니다. 나머지 길은 막힙니다`:'선택한 길은 중간 보스를 이길 때마다 더 깊어지고, 그때마다 최대 체력도 증가합니다':'하나를 선택하면 같은 갈림의 다른 쪽은 이번 모험에서 막힙니다';
   $('cards').replaceChildren(...L.map((k,i)=>{const q=pwCard(k),p=PATHS[pwPath(k)],b=document.createElement('button'),pals=allies().filter(o=>o.pw?.[k]).map(o=>o.name),add=(t,s)=>b.append(Object.assign(document.createElement(t),{textContent:s}));b.type='button';b.className='path';b.style.setProperty('--h',q.c);b.innerHTML=svg(q.i);
     add('b',q.n);add('i',road?p.say:pwPart(k)==='z'?`${p.n}의 끝`:`${p.n} · 갈림`);add('span',q.d);
-    if(road&&!n)add('em',`${p.near} 축복은 4단계까지 자라고, ${p.far} 축복은 더 나오지 않아요`);
-    if(pals.length)add('em',`${pals[0]}님${pals.length>1?` 말고 ${pals.length-1}명 더`:'도'} 골랐어요`);if(!touch)add('kbd',i+1);b.onclick=()=>takeBless(i);return b}));
+    if(road&&!n)add('em',`${p.near} 축복은 4단계까지 강화되고, ${p.far} 축복은 더 나오지 않습니다`);
+    if(pals.length)add('em',`${pals[0]}님${pals.length>1?` 외 ${pals.length-1}명`:'도'} 선택`);if(!touch)add('kbd',i+1);b.onclick=()=>takeBless(i);return b}));
   $('bless').hidden=false}
-function takePath(i){const k=pwOffers()[i];if(!k)return;const first=!pwGot(),h0=maxHp(me);me.pw[k]=1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot)bot.mh=me.mh;me.pwOffer=null;if(first)me.offer=null;me.acted=1;const q=pwCard(k);toast(pwPart(k)==='0'?`${q.n}${josa(q.n).trim()} 걷기 시작했어요`:`${q.n}, 길이 더 깊어졌어요`);
+function takePath(i){const k=pwOffers()[i];if(!k)return;const first=!pwGot(),h0=maxHp(me);me.pw[k]=1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot)bot.mh=me.mh;me.pwOffer=null;if(first)me.offer=null;me.acted=1;const q=pwCard(k);toast(pwPart(k)==='0'?`${q.n}${josa(q.n).trim()} 선택!`:`${q.n}강화!`);
   [0,3,5].forEach((n,j)=>soon(j*.1,()=>chime(n,.9)));for(let j=0;j<2;j++)soon(j*.14,()=>ring(me.x,me.y-36,160+j*90,q.c,.8,9));burst(me.x,me.y-40,q.c,30);askBless()}
 function clearPaths(){me.pw={};me.pwOffer=null;S.px=[];for(const k in pwLeft)pwLeft[k].length=0;Object.assign(me,{volt:0,voltN:0,force:0,faceT:0,castT:0,holdT:0,winter:0,calmT:0})}
 /* 저장: 고른 것과 지금 보기. 아는 이름만, 그리고 갈림의 한쪽만 남겨요 */
@@ -170,11 +170,11 @@ function release(k=1){const Q=PW.rock,v=me.force||0,full=v>=Q.max;me.force=0;con
 const force=n=>{if(pw('rock0')&&!camp())me.force=Math.min(PW.rock.max,(me.force||0)+n)};
 /* hurt: 막기 전의 피해를 받아 줄여서 돌려줘요. 0이면 맞지 않은 것 */
 function pwTake(e,n){if(e!==me||camp())return n;const t=now(),Q=PW.rock;
-  if(pw('rock2a')&&n>=6&&t-(me.castT||-9)<Q.face&&t>(me.faceT||0)){me.faceT=t+Q.faceCd;me.force=Q.max;pop(me.x,me.y-176,'맞섰어요!',PWC[3],1);ring(me.x,me.y-36,130,PWC[3],.4,9);sound('perfect');gritFace();return 0}
+  if(pw('rock2a')&&n>=6&&t-(me.castT||-9)<Q.face&&t>(me.faceT||0)){me.faceT=t+Q.faceCd;me.force=Q.max;pop(me.x,me.y-176,'받아쳤다!',PWC[3],1);ring(me.x,me.y-36,130,PWC[3],.4,9);sound('perfect');gritFace();return 0}
   if(pw('rock1a')&&(me.force||0)>=Q.max)n*=Q.firm;return n}
 const gritFace=()=>{for(const q of alive())if(MOBS[q.k].boss&&Math.abs(q.x-me.x)<400)wedge(q,ROLL.wedge)};
 /* hurt: 쓰러질 피해. true면 버텨요 */
-function pwHold(e){const t=now();if(e!==me||!pw('rockz')||(me.force||0)<PW.rock.hold||t<(me.holdT||0))return false;me.holdT=t+PW.rock.holdCd;release();me.hp=Math.round(maxHp(me)*.15);me.inv=t+1.5;pop(me.x,me.y-176,'버텼어요!',PWC[3],1);return true}
+function pwHold(e){const t=now();if(e!==me||!pw('rockz')||(me.force||0)<PW.rock.hold||t<(me.holdT||0))return false;me.holdT=t+PW.rock.holdCd;release();me.hp=Math.round(maxHp(me)*.15);me.inv=t+1.5;pop(me.x,me.y-176,'버텼다!',PWC[3],1);return true}
 function pwRoll(){const t=now();if(camp()||R.clear)return;if(pw('bolt2b'))me.volt=Math.min(100,(me.volt||0)+PW.bolt.roll);
   if(!pw('dark0'))return;const own=pwLeft.shades.findLast(q=>q.own&&t-q.t0>.35),x=me.x,y=me.y;
   if(pw('dark1b')&&own){const X=own.x,Y=own.y;pwShout('swap',x,y);me.x=clamp(X,80,W-80);me.y=Math.min(Y,ground(me.x));me.vy=0;me.g=me.y>=ground(me.x);me.on=null;me.dash=0;me.inv=Math.max(me.inv||0,t+.4);burst(me.x,me.y-34,PWC[5],16)}
@@ -205,4 +205,4 @@ function pathTick(t,dt){
 const pathNames=()=>Object.keys(me.pw).map(k=>pwCard(k).n),pathSheet=()=>Object.keys(me.pw).map(k=>{const q=pwCard(k),s=pwPart(k),o=s==='0'?s:s[0]+(s[1]==='a'?'b':'a');return[pwPart(k)==='0'?'길':PATHS[pwPath(k)].n,q.n,q.d,s!=='0'&&s!=='z'?`막힌 쪽: ${PATHS[pwPath(k)][o][0]}`:'']});
 keepRun('pw',{get:()=>({k:Object.keys(me.pw),o:me.pwOffer?.L||[]}),set:v=>{me.pw=Object.fromEntries(v.k.map(k=>[k,1]));me.pwOffer=v.o.length?{n:v.k.length,L:v.o}:null},
   clean:v=>{const k=cleanPaths(v?.k),o=(Array.isArray(v?.o)?v.o:[]).filter(z=>PW_KEYS.includes(z)&&!k.includes(z)).slice(0,3);return{k,o:o.length>1?o:[]}}});
-function showPathSheet(){let e=$('pathway');if(!e){e=document.createElement('dl');e.id='pathway';const h=document.createElement('h3');h.textContent='큰 축복';$('blessed').after(h,e)}e.innerHTML=dl(pathSheet())||'<dd>둘째 지역부터 우두머리를 이기면 하나씩 골라요.</dd>'}
+function showPathSheet(){let e=$('pathway');if(!e){e=document.createElement('dl');e.id='pathway';const h=document.createElement('h3');h.textContent='큰 축복';$('blessed').after(h,e)}e.innerHTML=dl(pathSheet())||'<dd>둘째 지역부터 중간 보스를 처치하면 하나씩 선택합니다.</dd>'}

@@ -24,7 +24,7 @@ function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해�
   const id=p.u,T=performance.now(),t=T/1000;let o=S.others.get(id);
   if(o&&via==='relay'){o.relay=T;if(T-(o.p2p??-1e9)<1500)return id}
   if(o&&Number.isFinite(p.q)&&p.q<=o.q&&o.q-p.q<500){o[via]=T;return id}const x=num(p.x,0,W,TX),y=num(p.y,-3000,200,0);
-  if(!o){if(S.others.size>=24)return null;o=body(x,{y,u:p.u,r:p.r});S.others.set(id,o);toast(`${String(p.name||'누군가').slice(0,10)}님이 숲에 왔어요`);chime(4)}
+  if(!o){if(S.others.size>=24)return null;o=body(x,{y,u:p.u,r:p.r});S.others.set(id,o);toast(`${String(p.name||'누군가').slice(0,10)}님이 입장했습니다`);chime(4)}
   o.raw=Object.fromEntries(SLOW.map(k=>[k,p[k]]));o[via]=T;Object.assign(o,{name:String(p.name||'누군가').slice(0,10),r:p.r,c:num(p.c,0,5)|0,q:num(p.q,0,1e9),at:T});
   if(Number.isFinite(p.t)){o.pt=p.t;o.ptAt=T}
   const ec=p.e?.[uid];if(Array.isArray(ec)){const rt=T-num(ec[0],0,1e12)-num(ec[1],0,5000);if(rt>=0&&rt<3000)o.rtt=o.rtt==null||Math.abs(rt-o.rtt)>250?rt:lerp(o.rtt,rt,.12)}
@@ -46,5 +46,5 @@ function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해�
   if(Array.isArray(p.ga)&&p.ga[0]>G.n){G.n=num(p.ga[0],0,1e9);if(o.heard&&!G.dead&&camp())golemDo(p.ga[1]?1:0,num(p.ga[2],0,W,G.x),num(p.ga[3],-3000,200,0))}
   if(Array.isArray(p.say)&&p.say[1]!==o.sayN){o.sayN=p.say[1];if(SAYS[p.say[0]]&&o.heard)o.saying=[SAYS[p.say[0]],t+2.6]}hearBet(o,p.gb,t);o.heard=true;return id;
 }
-function gone(id,via){const o=S.others.get(id);if(o&&!(via==='p2p'&&performance.now()-(o.relay??-1e9)<5000)){S.others.delete(id);toast(`${o.name}님이 숲을 떠났어요`)}}
+function gone(id,via){const o=S.others.get(id);if(o&&!(via==='p2p'&&performance.now()-(o.relay??-1e9)<5000)){S.others.delete(id);toast(`${o.name}님이 퇴장했습니다`)}}
 

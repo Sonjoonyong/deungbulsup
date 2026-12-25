@@ -2,12 +2,12 @@
    액티브를 쓰면 가까운 적에게 4초 동안 빛 자국이 남아요. 다른 사람이 그 적 곁에서 액티브를 쓰면 자국이 터져요.
    무엇이 터지는지는 두 사람의 역할로 정해요. 쓴 사람의 화면에서 정하고 S.lk로 알려요. */
 const LINKS={
-  dealertank:{n:'깨뜨리기',c:'#ffd569',d:'자국이 있던 적이 깨지며 48, 주변 적은 24의 피해를 받아요.'},
-  healertank:{n:'지키는 빛',c:'#7fdcff',d:'주변 아군 모두가 22의 피해를 막는 보호막을 받아요.'},
-  dealerhealer:{n:'번지는 빛',c:'#b9f29a',d:'빛이 적 넷에게 번져 24씩 피해를 주고, 아군은 10 회복해요.'},
-  tanktank:{n:'겹친 바위',c:'#c3dcd6',d:'적을 1.2초 기절시키고 22의 피해를 줘요.'},
-  dealerdealer:{n:'엇갈린 빛',c:'#ffc46b',d:'자국이 있던 적에게 42의 피해를 줘요.'},
-  healerhealer:{n:'겹친 노래',c:'#d9c2ff',d:'주변 아군이 모두 18 회복해요.'}},LINK_KEYS=Object.keys(LINKS),LHUE={tank:'#7fdcff',dealer:'#ffc46b',healer:'#b9f29a'};
+  dealertank:{n:'깨뜨리기',c:'#ffd569',d:'표식이 있던 적에게 48, 주변 적에게 24의 피해를 줍니다.'},
+  healertank:{n:'지키는 빛',c:'#7fdcff',d:'주변 아군 모두가 피해를 22까지 막는 보호막을 얻습니다.'},
+  dealerhealer:{n:'번지는 빛',c:'#b9f29a',d:'빛이 적 넷에게 번져 24씩 피해를 주고, 아군은 10 회복합니다.'},
+  tanktank:{n:'겹친 바위',c:'#c3dcd6',d:'적을 1.2초 기절시키고 22의 피해를 줍니다.'},
+  dealerdealer:{n:'엇갈린 빛',c:'#ffc46b',d:'표식이 있던 적에게 42의 피해를 줍니다.'},
+  healerhealer:{n:'겹친 노래',c:'#d9c2ff',d:'주변 아군이 모두 18 회복합니다.'}},LINK_KEYS=Object.keys(LINKS),LHUE={tank:'#7fdcff',dealer:'#ffc46b',healer:'#b9f29a'};
 S.lk=[];S.lkN=0;
 const tellLink=(...a)=>{S.lk=[...S.lk,[++S.lkN,...a]].slice(-6);me.acted=1};
 /* 액티브가 닿는 곳: 사냥꾼은 앞으로 길게, 나머지는 둘레 */
@@ -35,14 +35,14 @@ function burstLink(k,L,e,own=true){const q0=L[0],w=LINKS[LINK_KEYS[k]];if(!q0||!
 let lastUlt=null,duetAt=-99; // 모두의 합동 궁극기는 40초에 한 번
 function linkUlt(e,own){const p=lastUlt,t=now();if(!camp()&&!R.clear&&own&&now()-duetAt>duetGap()&&p&&p.u!==e.u&&p.ep===R.ep&&t-p.t<duetSpan()){lastUlt=null;const x=Math.round(e.x);tellLink(3,0,[x]);soon(.7,()=>duet(x,e,true))}else lastUlt={u:e.u,t,ep:R.ep}}
 function duet(x,e,own){if(R.clear||camp())return;duetAt=now();if($('toast').textContent.startsWith('궁극기'))$('toast').classList.remove('on');const y=ground(x);for(let i=0;i<4;i++)soon(i*.11,()=>ring(x,y-60,260+i*210,['#ffe2a0','#97fadf','#9fe8ff','#d0acff'][i],.8,10));
-  fx.push({k:'dawn',x,y,d:2.2,t0:now()});title('합동 궁극기','두 사람의 빛이 하나가 됐어요');quake=Math.max(quake,.55);sfx('duet');
+  fx.push({k:'dawn',x,y,d:2.2,t0:now()});title('합동 궁극기','두 사람의 빛이 하나로!');quake=Math.max(quake,.55);sfx('duet');
   if(own)for(const z of foes())if('by'in z.d&&z.d!==G&&Math.abs(z.x-x)<900)wound(z,85,e,1,1,x);
   cared(x,1200,a=>{heal(a,25);a.sh=Math.max(a.shT>now()?a.sh:0,30);a.shT=now()+6});for(const q of alive())if(Math.abs(q.x-x)<900)wedge(q,GRIT.duet);gain('duet');lastUlt=null;teamDuet(x)}
 function hearLinks(o,L){if(!Array.isArray(L))return;let top=o.lkN??-1;for(const s of L.slice(-6)){if(!Array.isArray(s)||!(s[0]>top)||!Array.isArray(s[3]))continue;top=num(s[0],0,1e9);if(!o.heard)continue;
   const ms=s[3].slice(0,12).map(id=>alive().find(q=>q.id===id)).filter(Boolean);
   if(s[1]===1)setLink(ms,o);else if(s[1]===2)burstLink(num(s[2],0,5)|0,ms,o,false);else if(s[1]===3){const x=num(s[3][0],0,W);lastUlt=null;soon(.6,()=>duet(x,o,false))}}o.lkN=top}
 /* 구해 주면 둘 다 잠깐 단단해져요 */
-function saved(a,by){relSaved(a,by);if(flameLv(1)&&(a===me||a===bot))lampSay(1,a.x);relSaved(a,by);for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.shT>now()?e.sh:0,30);e.shT=now()+6;charge(e,10)}fx.push({k:'vine',e:by,z:a,d:.7,t0:now()});ring(a.x,a.y-34,120,'#ffe2a0',.6,8);if(by===me){pop(a.x,a.y-170,'구했어요','#ffe2a0',1);chime(3);soon(.09,()=>chime(5))}}
+function saved(a,by){relSaved(a,by);if(flameLv(1)&&(a===me||a===bot))lampSay(1,a.x);relSaved(a,by);for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.shT>now()?e.sh:0,30);e.shT=now()+6;charge(e,10)}fx.push({k:'vine',e:by,z:a,d:.7,t0:now()});ring(a.x,a.y-34,120,'#ffe2a0',.6,8);if(by===me){pop(a.x,a.y-170,'구출!','#ffe2a0',1);chime(3);soon(.09,()=>chime(5))}}
 
 /* 떨어진 등불: 등불마다 누가 서 있어야 밝아져요. 다 밝힌 등불은 꺼지지 않아요 */
 const twinX=()=>(R.n>=4?[.24,.5,.76]:[.32,.68]).map(k=>Math.round(W*k)),atLamp=(e,x)=>!e.down&&Math.abs(e.x-x)<125&&e.y>ground(x)-210;

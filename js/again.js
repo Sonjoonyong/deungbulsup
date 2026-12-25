@@ -34,7 +34,7 @@ setInterval(anewTick,250);
 $('anewY').onclick=()=>anewVote(1);$('anewN').onclick=()=>anewVote(2);
 /* 메뉴의 버튼. 혼자면 묻지 않고 한 번 더 누르는 것으로 확인해요 */
 function anewMenu(){const b=$('anewB');b.hidden=camp()||R.clear&&R.d>=lastOf();b.dataset.sure='';b.textContent=anewCrew().length?'다 함께 처음부터':'처음부터 다시'}
-$('anewB').onclick=()=>{const b=$('anewB');if(anewCrew().length){menu(false);askAnew();return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='저장하고 처음부터. 한 번 더 누르기';return}menu(false);if(!camp())goAnew(R.ep+1)};
+$('anewB').onclick=()=>{const b=$('anewB');if(anewCrew().length){menu(false);askAnew();return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='저장 후 처음부터 · 한 번 더 누르기';return}menu(false);if(!camp())goAnew(R.ep+1)};
 
 /* ----- 떠날 때와 돌아온 뒤 ----- */
 /* 하던 판을 저장해요. 막 온 손님은 옛 판에 남기지 않아요. 나중에 그 판을 열 때 손님을 기다리지 않게 */
@@ -44,7 +44,7 @@ function leaveRun(){
   for(const z of L)if(guest(z))S.crew.delete(z.pid);stash()}
 function afresh(){
   clearBless();tally={...run0};Object.assign(S,{cp:null,rk:null,ask:null,anew:null,anewLast:null,anewOff:0,crew:new Map});$('end').hidden=true;
-  if(me.in){const g=S.left?.guest;soon(1,()=>toast(g?'나무 앞에 모두 모이면 처음부터 함께 시작합니다':'하던 모험은 저장했습니다. 나무 앞에 모두 모이면 새로 시작합니다'))}}
+  if(me.in){const g=S.left?.guest;soon(1,()=>toast(g?'나무 앞에 모두 모이면 처음부터 함께 출발합니다':'하던 모험을 저장했습니다. 나무 앞에 모두 모이면 새로 출발합니다'))}}
 /* 연결이 끊겨 옛 판에 남아 있던 친구의 소식은 따르지 않고 우리 쪽으로 데려와요. 나무에서 20초가 지났으면, 일부러 옛 판을 이어 연 것으로 보고 함께 가요 */
 function leftBehind(v){
   const L=S.left;if(!L||v[1]!==L.seed||v[3]==='camp'||R.seed===L.seed)return false;if(camp()&&now()-L.at>20){S.left=null;return false}

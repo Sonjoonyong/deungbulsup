@@ -15,7 +15,7 @@ function hearRoom(o,p){
     if(ok){const v=[num(q[0],0,1e6)|0,num(q[1],0,1e7)|0,num(q[2],0,MAXD)|0,q[3],num(q[4],1,8)|0,num(q[5],0,3)|0,num(q[6],0,TIERS)|0,num(q[7],0,9)|0,q[3]!=='halt'?'':Object.hasOwn(ROOMS,q[8])&&q[8]!=='halt'&&q[8]!=='camp'?q[8]:'hunt',num(q[9],0,999)|0];o.ep=v[0];o.own=1;
       if(meetHalt(v));
       else if(lostAlone(v)){if(topHere())enterRoom([v[0]+1,...tellRoom().slice(1)],true)}
-      else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom()))){const z=R.seed===v[1]?null:savedOf(v[1]);if(!z||!farther(z,v))enterRoom(v,false);else if(me.in){openRun(z,v[0]+1);toast('내 저장이 더 멀리 가 있어서 친구들을 데려왔어요')}else S.met=v}}}
+      else if(v[0]>R.ep||(v[0]===R.ep&&v[0]>0&&JSON.stringify(v)<JSON.stringify(tellRoom()))){const z=R.seed===v[1]?null:savedOf(v[1]);if(!z||!farther(z,v))enterRoom(v,false);else if(me.in){openRun(z,v[0]+1);toast('내 진행이 더 앞서 있어 친구들을 불러왔습니다')}else S.met=v}}}
   hearMate(o,p);
   if(o.ep!==R.ep||camp()){o.load=-1;return}
   hearLoad(o,p.fg);

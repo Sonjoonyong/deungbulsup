@@ -5,18 +5,18 @@ const GRIT={max:100,sec:18,bind:9,link:13,duet:40,hp:165,drop:3,down:4.6,more:1.
 const gritMax=q=>GRIT.max*(1+.5*more())*GRIT.more**(q.broke|0),winding=q=>q.act&&now()-q.act.t0<ACT[q.act.k].w;
 function wedge(q,n,big){ // 틈 벌리기
   if(!MOBS[q.k]?.boss||q.dead||now()<q.stun+1.5||sceneWard(q)<1)return;const two=big&&winding(q)?2:1;
-  if(big&&now()-(q.sayAt||-9)>.6){q.sayAt=now();pop(q.x-40,q.y-Math.min(q.h,130),two>1?'틈 두 배!':'틈','#ffe2a0',1);if(two>1){chime(4,.7);ring(q.x,q.y-q.h*.5,q.w+60,'#ffe2a0',.35,7)}}
+  if(big&&now()-(q.sayAt||-9)>.6){q.sayAt=now();pop(q.x-40,q.y-Math.min(q.h,130),two>1?'무력화 2배!':'무력화 +','#ffe2a0',1);if(two>1){chime(4,.7);ring(q.x,q.y-q.h*.5,q.w+60,'#ffe2a0',.35,7)}}
   if(!leads())return;q.grit=(q.grit||0)+(big&&choked(q)?gritMax(q):n*two);q.gritAt=now();if(q.grit>=gritMax(q)){crumble(q,GRIT.down);me.acted=1}}
 function crumble(q,s,no=(q.broke|0)+1){ // 무너짐. 모두의 화면에서 똑같이
   mad2(q,0);q.broke=no;q.grit=0;q.act=null;q.stun=now()+s;q.next=Math.max(q.next,q.stun+.7);gain('broke');
-  for(let i=0;i<3;i++)soon(i*.09,()=>ring(q.x,q.y-q.h*.4,130+i*80,'#ffe2a0',.6,9));burst(q.x,q.y-q.h*.6,'#ffe2a0',22);pop(q.x,q.y-Math.min(q.h,130)-34,'무너졌어요!','#ffd569',1);
+  for(let i=0;i<3;i++)soon(i*.09,()=>ring(q.x,q.y-q.h*.4,130+i*80,'#ffe2a0',.6,9));burst(q.x,q.y-q.h*.6,'#ffe2a0',22);pop(q.x,q.y-Math.min(q.h,130)-34,'무력화!','#ffd569',1);
   if(Math.abs(me.x-q.x)<1200){sfx('boom',.9);quake=Math.max(quake,.5);[0,2,4].forEach((n,i)=>soon(i*.07,()=>chime(n)))}
-  if(!save.n.brokeSay){save.n.brokeSay=1;keep();toast('보스가 무너졌어요. 지금 받는 피해가 30% 늘어요!')}}
+  if(!save.n.brokeSay){save.n.brokeSay=1;keep();toast('보스 무력화! 받는 피해 30% 증가')}}
 function gritTick(q,t,dt){ // 길잡이만: 받은 피해만큼 조금씩 벌어지고, 가만히 두면 다시 아물어요
   const h=mobHp(q),was=q.hpWas??h;q.hpWas=h;if(h<was)wedge(q,(was-h)/q.max*GRIT.hp);
   if(q.grit&&t-(q.gritAt||0)>4)q.grit=Math.max(0,q.grit-GRIT.drop*dt)}
 /* 체력이 20% 남으면 마지막 힘을 짜내요. 세 공격을 잇달아 쓴 뒤 크게 지쳐요. 알림은 각자 화면에서 */
-function lastStand(q){if(q.finSay||mobHp(q)>q.max*.2)return;q.finSay=1;if(!me.in||Math.abs(me.x-q.x)>1500)return;toast(`${MOBS[q.k].n}: 마지막 힘을 짜내요!`);sfx('roar',1.4);quake=Math.max(quake,.4);ring(q.x,q.y-q.h*.5,220,'#ff9477',.7,9)}
+function lastStand(q){if(q.finSay||mobHp(q)>q.max*.2)return;q.finSay=1;if(!me.in||Math.abs(me.x-q.x)>1500)return;toast(`${MOBS[q.k].n}: 최후의 발악!`);sfx('roar',1.4);quake=Math.max(quake,.4);ring(q.x,q.y-q.h*.5,220,'#ff9477',.7,9)}
 /* 소식: [번호, 벌어진 정도 %, 무너진 횟수, 남은 시간] */
 const gritNews=()=>{const L=mobs.filter(q=>!q.dead&&MOBS[q.k].boss);return L.length?L.map(q=>[q.id,Math.round((q.grit||0)/gritMax(q)*100),q.broke|0,Math.max(0,Math.round((q.stun-now())*10))]):undefined};
 function hearGrit(L,lag){for(const r of L.slice(0,4)){if(!Array.isArray(r)||!r.every(Number.isFinite))continue;const q=mobs.find(z=>z.id===r[0]&&!z.dead);if(!q||!MOBS[q.k].boss)continue;
