@@ -26,6 +26,8 @@ window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.
      if(a.k==='sweep'||a.k==='burst')for(let i=0;i<11;i++){const x=a.k==='sweep'?sweepX(a,i):q.x+(i-4)*132+a.n%2*66;if(Math.abs(me.x-x)<40&&p<A.w+(a.k==='sweep'?i*.16:1.1))go=me.x+(me.x>x?1:-1)*50}
      if(a.k==='nova'){const pl=[...plats].sort((u,v)=>Math.abs(u.x-me.x)-Math.abs(v.x-me.x))[0];go=pl.x;if(Math.abs(pl.x-me.x)<pl.w/2)jump=1}
      if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
+   /* 닿기 직전에 구르기: 실력만큼 알아채요 */
+   if(!window.__noroll)for(const q of L){const a=q.act;if(!a)continue;const A=__t.ACT[a.k],p=t-a.t0,D=Math.abs(me.x-q.x);if(D<260+q.w&&p>A.w-.1&&p<A.w+.05&&react.get(q.id+'/'+a.t0)<9&&rollLeft()<=0&&Math.random()<skill*.3){if(go!==null){K.r=go>me.x?1:0;K.l=go<me.x?1:0}roll();break}}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
   /* 쓰러진 친구가 있으면 일으키러 가요 */
   if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}

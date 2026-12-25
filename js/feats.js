@@ -15,6 +15,7 @@ const FEATS={
   boss6:{n:'여섯 주인',d:'여섯 보스를 모두 만나 쓰러뜨려요',c:6,at:bossCount,l:60,hat:6},
   jobs:{n:'여섯 빛',d:'여섯 직업으로 한 번씩 보스를 쓰러뜨려요',c:6,at:()=>jobCount('boss'),l:60,hat:7},
   party:{n:'함께라면',d:'친구와 함께 끝까지 깨요',c:1,at:()=>cnt('party'),l:60},
+  just:{n:'한 뼘 차이',d:'공격을 딱 맞게 50번 피해요',c:50,at:()=>cnt('just'),l:60},
   safe:{n:'꺼지지 않는 불',d:'한 번도 쓰러지지 않고 끝까지 깨요',c:1,at:()=>cnt('safe'),l:60,hat:2},
   fast:{n:'달리는 등불',d:'10분 안에 끝까지 깨요',c:1,at:()=>cnt('fast'),l:60},
   link1:{n:'손발이 척척',d:'다른 사람과 기술을 50번 이어요',c:50,at:()=>cnt('link'),l:40},
