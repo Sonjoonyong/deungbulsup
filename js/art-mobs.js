@@ -105,7 +105,7 @@ const TELL={
   ringshot:(q,a,p)=>shine(g,'#ff5fa0',q.x,q.y-q.h*.55,50+70*p,.95),sweep:(q,a,p)=>shine(g,'#c9a2ff',q.x,q.y-q.h*.6,50+60*p,.95),
   eclipse:(q,a,p)=>{band(0,W,p,64*p+8);for(const i of[0,1]){const x=moonX(a,i),y=ground(x);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3+.3*p;const w=g.createLinearGradient(0,y-620,0,y);w.addColorStop(0,'#fff2c400');w.addColorStop(1,'#fff2c4');g.fillStyle=w;g.beginPath();g.moveTo(x-54,y-620);g.lineTo(x+54,y-620);g.lineTo(x+118,y);g.lineTo(x-118,y);g.fill();g.restore();g.save();g.lineWidth=5;g.strokeStyle='#7dffcf';g.beginPath();g.ellipse(x,y,118,15,0,0,TAU);g.stroke();g.restore()}}};
 function drawMobs(n,vis,lights){
-  if(R.k==='twin')drawTwin(n,lights);
+  if(R.k==='twin')drawTwin(n,lights);drawWays(n,vis,lights);
   if(R.k==='guard'){const x=W/2,y=ground(x),k=R.lamp/(R.lampMax||1);path(g,`M${x-26} ${y+4}L${x-7} ${y-10}V${y-78}H${x+7}V${y-10}L${x+26} ${y+4}Z`,'#3c5d5b','#a9c9a8',2);g.save();g.translate(x,y-112);g.scale(2.300,2.300);if(R.clear===2)g.globalAlpha=.3;g.drawImage(lanternArt,-11,-16,22,32);g.restore();if(R.clear!==2)lights.push([x,y-110,150+170*k,'#ffc270',.9]);if(!R.clear)bar(x,y-164,110,k,0,k<.35?'#ff9477':'#ffd569')}
   if(R.k==='rest'){const x=W/2,y=ground(x);for(const[d,s]of[[-60,.9],[0,1.500],[58,1]]){g.save();g.translate(x+d,y-34*s-24);g.scale(s*1.500,s*1.500);g.drawImage(lanternArt,-11,-16,22,32);g.restore()}lights.push([x,y-60,330,'#ffc270',.95])}
   if(R.k==='trade'){const x=W/2,y=ground(x),t=calm?0:n;oval(g,x,y+2,90,9,'#042d3880');g.save();g.translate(x,y+3+Math.sin(t*2)*1.2);g.scale(1.25,1.25);put2(traderArt);const wink=t%4<.14;for(const s of[-1,1]){shine(g,'#ffe2a0',-22+s*7,-50,11,.6);oval(g,-22+s*7,-50,3.2,wink?.6:3.800,'#fff8dd')}g.restore();lights.push([x+40,y-90,300,'#ffc270',.95])}
@@ -174,6 +174,7 @@ function drawGuides(n,L,F){
   const hurtPal=allies().find(e=>e.down&&!seen(e.x));if(hurtPal){T=hurtPal;c='#ffe2a0'}
   else if(R.clear){if(R.gates.length&&!R.gates.some(q=>seen(q.x))){T=R.gates[0];c='#97fadf'}}
   else if(R.k==='twin'&&!R.clear){const L2=twinX().map((x,i)=>({x,i})).filter(q=>R.lit[q.i]<1),L3=L2.filter(q=>!fighters().some(e=>e!==me&&atLamp(e,q.x)));const z=(L3.length?L3:L2)[0];if(z&&!seen(z.x)){T=z;c='#ffc270'}}
+  else if((R.k==='walk'||R.k==='nest')&&!R.clear){const z=wayMark(seen);if(z){T=z;c=GHUE[R.k]}}
   else if(R.k==='glow'){const L2=R.flies.map((q,i)=>({x:q[0],i})).filter(q=>!(R.fire>>q.i&1));if(L2.length&&!L2.some(q=>seen(q.x))){T=L2.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a);c='#ffe98a'}}
   else if(A.length&&!A.some(q=>seen(q.x)))T=A.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a);
   if(!T)return;const s=T.x>me.x?1:-1,x=s>0?L+vw-46:L+46,y=me.y-90;g.save();g.translate(x+Math.sin(n*5)*5*s,y);g.scale(s,1);ink(g,'M-14 -18L14 0L-14 18L-6 0Z',c,'#04222b',3);g.restore();g.font=F(13);g.lineWidth=4;g.strokeStyle='#04222bdd';const d=Math.round(Math.abs(T.x-me.x)/50)+'걸음';g.strokeText(d,x,y+36);g.fillStyle='#f1fbf5';g.fillText(d,x,y+36)}
