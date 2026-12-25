@@ -3,7 +3,7 @@
 Object.assign(B2,{
   spider:{pow:1.1,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
   bear:{pow:1.1,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
-  moth:{pow:1.1,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'별이 발밑으로 떨어져요'}});
+  moth:{pow:1.5,hard:.5,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
 const flip2=x=>W-x; // 절반 아래의 수정 거미는 방 가운데를 사이에 두고 비친 자리에서도 함께 때려요
 
@@ -76,7 +76,7 @@ Object.assign(ACT,{
       GALE.T.forEach((T,i)=>{const r=(p-T)*470;if(r>0&&r<GALE.r)hit2(q,a,'o'+i,12,e=>Math.abs(Math.abs(e.x-c)-r)<26&&low(e,46))})}},
   feast:{w:1.5,d:27,free:1,prep(q,a,p){q.sig='';q.vx=(W/2-q.x)*3;q.vy=(ground(W/2)-250-q.y)*3},go(q){q.sig=''},run(q,a,p){q.vx=(W/2-q.x)*3;q.vy=(ground(W/2)-250-q.y)*3;
       FEAST.T.forEach((T,i)=>{if(p>T&&once(a,'v'+i)&&leads()){const n=feastN()+(i>1?again2(q):0);for(let j=0;j<n;j++){const s=(i+j)%2?1:-1,z=spawn('starlet',s>0?130+j*34:W-130-j*34);z.awake=true}}});sceneTick(q,a,p,'starlet',FEAST.T[2]-1.5+.8)}},
-  swallow:{w:.9,d:1.5,go(q){fx.push({k:'nebula',x:q.x,y:q.y-30,r:90,d:.5,t0:now()});for(const s of[-1,1])fx.push({k:'burn2',x:q.x+s*350,d:.45,t0:now()});shake(q.x,.3);zap(q,q.act,e=>Math.abs(e.x-q.x)<900&&low(e,46),13);fall(q,1)}}});
+  swallow:{w:.9,d:1.5,go(q){fx.push({k:'nebula',x:q.x,y:q.y-30,r:90,d:.5,t0:now()});for(const s of[-1,1])fx.push({k:'burn2',x:q.x+s*350,d:.45,t0:now()});shake(q.x,.3);zap(q,q.act,e=>{const c=Math.abs(e.x-q.x)<900&&low(e,46);if(c&&!safe2(e))rob2(e);return c},20);fall(q,1)}}});
 THINK2.starlet=(q,t)=>{const D=W/2-q.x;if(Math.abs(D)<54){if(!q.ate){q.ate=1;q.an++;me.acted=1;mobDo(q,'swallow',Math.round(q.x),0,q.an)}q.vx=0;return}q.vx=Math.sign(D)*MOBS.starlet.sp*((q.root||0)>t?0:1);q.f=Math.sign(D)};
 
 /* ----- 땅과 하늘: 거미줄, 바람, 발밑 별. mobTick이 ground2 다음에 불러요 ----- */
@@ -86,7 +86,7 @@ function field3(t,dt){
   const calmNow=isScene(q.act?.k)||q.stun>t;
   if(q.k==='bear'&&half2(q)&&!calmNow){const s=gust2(t);each2(e=>{if(!inDome(e)&&!(e.dash>0))e.x=clamp(e.x+s*78*dt,70,W-70)})}
   if(q.k==='moth')mothTick(q,t);
-  if(q.k==='moth'&&half2(q)){if(t>dropAt2){const busy=calmNow||/stare|floaty|gale|seed|plunge|dusk/.test(q.act?.k||'');dropAt2=t+(busy?.8:4.6);if(!busy)each2(e=>drops2.push({e,x:e.x,t}))}
+  if(q.k==='moth'){if(t>dropAt2){const busy=q.stun>t||q.sig||/stare|floaty|gale|seed|dusk/.test(q.act?.k||'');dropAt2=t+(busy?.8:half2(q)?2.6:3.6);if(!busy)each2(e=>drops2.push({e,x:e.x,t}))}
     for(let i=drops2.length;i--;){const b=drops2[i];if(t-b.t<.95)continue;drops2.splice(i,1);fx.push({k:'comet',x:b.x,y:ground(b.x),d:.4,t0:t});if(!b.e.down&&Math.abs(b.e.x-b.x)<54&&low(b.e,120))hurt(b.e,11*q.pow,q)}}}
 const grip2=e=>field2?.k==='bear'&&e.g&&!e.on?half2(field2)?.27:.4:1;
 const light2=e=>{const a=field2?.k==='moth'?field2.act:null;if(a?.k!=='floaty')return 1;const p=now()-a.t0;return p>FLOAT.on&&p<FLOAT.off?.42:1};
@@ -117,12 +117,12 @@ Object.assign(DODGE2,{
   den(e,q,a,p){const r={};const L=propsOf('pyre');if(L.length){const F=fighters().filter(o=>o!==e&&!o.down),z=L.map(z=>[z,F.filter(o=>Math.abs(o.x-z.x)<DEN.near+60).length*420+Math.abs(z.x-e.x)]).sort((x,y)=>x[1]-y[1])[0][0];if(Math.abs(z.x-e.x)>70)r.go=z.x;else r.go=e.x}
     for(const[,x,s,w]of denBall(p+.16))if((e.x-x)*s>-w&&(e.x-x)*s<w+42)r.jump=1;if(ACT.den.d-p<FAIL2+.4)return;return r},
   seed(e,q,a,p){a.two??=half2(q);const T=SEED.burst+Math.max(0,Math.ceil((p-SEED.burst)/SEED.step))*SEED.step,L=[...Array(seedN(a)).keys()];if(p<SEED.land+.4){return{go:safest(e,x=>L.some(i=>Math.abs(seedX(a,i)-x)<62))}}const soonB=L.filter(i=>burstT(a,i)>p&&burstT(a,i)<Math.max(T,p)+.75);if(soonB.length&&p>1.5)return{go:safest(e,x=>soonB.some(i=>Math.abs(seedX(a,i)-x)<SEED.r+16))}},
-  floaty(e,q,a,p){const i=FLOAT.T.findIndex(T=>p<T+.22);if(i<0)return;const u=FLOAT.T[i]-p;return{jump:u<.42&&u>-.1?1:0}},
+  floaty(e,q,a,p){const i=FLOAT.T.findIndex(T=>p<T+.22);if(i<0)return;const u=FLOAT.T[i]-p;return{jump:u<.17&&u>-.1?1:-1}},
   stare(e,q,a,p){const i=STARE.open.findIndex((z,i)=>i<stareN(q)&&p<z[1]);if(i>=0&&p>STARE.open[i][0]-.35)return{still:1}},
   gale(e,q,a,p){const c=galeC(a),r={};if(Math.abs(e.x-c)>150)r.go=c;for(const T of GALE.T){const D=Math.abs(e.x-c)-(p+.16-T)*470;if(p>T-.1&&D>-20&&D<50)r.jump=1}return r},
   bear(e,q,a,p,react,z){if(half2(q)&&z.go===null&&Math.random()<.5)return{go:e.x-gust2(now())*30}},
   spider(e){if(e.g&&webs.some(b=>(b.x-e.x)*(e.vx||0)>0&&Math.abs(b.x-e.x)<82))return{jump:1};for(const s of shots)if(s.k==='glass'&&s.way&&Math.abs(s.x-e.x)<105&&(e.x-s.x)*s.way>0&&s.y>ground(s.x)-60)return{jump:1}},
-  moth(e,q,a,p,react){const b=drops2.find(b=>b.e===e&&now()-b.t>.3&&Math.abs(b.x-e.x)<74);const r={};if(b)r.go=b.x+(e.x<b.x?-96:96);if(e.g&&alive().some(z=>z.k==='starlet'&&z.act&&now()-z.act.t0>.62))r.jump=1;if(r.go===undefined&&!p2busy(q))r.go=DODGE2.lodestar(e,react)??undefined;return r}});
+  moth(e,q,a,p,react){const b=react<9&&drops2.find(b=>b.e===e&&now()-b.t>.3&&Math.abs(b.x-e.x)<74);const r={};if(b)r.go=b.x+(e.x<b.x?-96:96);if(e.g&&alive().some(z=>z.k==='starlet'&&z.act&&now()-z.act.t0>.62))r.jump=1;if(r.go===undefined&&!p2busy(q))r.go=DODGE2.lodestar(e,react)??undefined;return r}});
 const p2busy=q=>!!q.act&&/plunge|dusk|stare|gale|floaty|seed/.test(q.act.k);
 
 /* ===== 그림: 예고 ===== */

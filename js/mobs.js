@@ -21,8 +21,8 @@ const MOBS={
   knight:{n:'가시 기사',as:'oldroot',hp:10800,w:54,h:166,sp:92,boss:1,acts:['joust','lances','guardup','whip'],far:150,see:1300,gap:[.9,1.4]},
   spider:{n:'수정 거미',as:'king',hp:11000,w:70,h:104,sp:96,boss:1,acts:['zig','web','drops','glass'],far:200,see:1300,gap:[.8,1.3]},
   bear:{n:'서리 곰',as:'stag',hp:12000,w:84,h:130,sp:88,boss:1,acts:['maul','belly','snow','breath'],far:130,see:1300,gap:[.8,1.3]},
-  moth:{n:'별 먹는 나방',as:'queen',hp:13000,w:60,h:122,sp:130,fly:56,boss:1,acts:['seed','floaty','stare','gale'],far:210,see:1300,gap:[.8,1.3]},
-  gem:{n:'빛나는 수정',hp:190,w:30,h:70,sp:0,fly:30,acts:[],far:0,see:0,gap:[9,9]},pyre:{n:'얼어붙은 모닥불',hp:100,w:34,h:50,sp:0,acts:[],far:0,see:0,gap:[9,9]},starlet:{n:'떨어지는 별빛',hp:100,w:24,h:44,sp:62,acts:[],far:0,see:0,gap:[9,9]},
+  moth:{n:'별 먹는 나방',as:'queen',hp:23000,w:60,h:122,sp:130,fly:56,boss:1,acts:['seed','floaty','stare','gale'],far:210,see:1300,gap:[.35,.7]},
+  gem:{n:'빛나는 수정',hp:190,w:30,h:70,sp:0,fly:30,acts:[],far:0,see:0,gap:[9,9]},pyre:{n:'얼어붙은 모닥불',hp:100,w:34,h:50,sp:0,acts:[],far:0,see:0,gap:[9,9]},starlet:{n:'떨어지는 별빛',hp:150,w:24,h:44,sp:80,acts:[],far:0,see:0,gap:[9,9]},
   bulb:{n:'매달린 초롱',hp:170,w:26,h:62,sp:0,fly:66,acts:[],far:0,see:0,gap:[9,9]},rose:{n:'가시 장미',hp:190,w:34,h:92,sp:0,acts:[],far:0,see:0,gap:[9,9]},
   /* 새 지역의 적. as=그림이 생기기 전까지 빌려 쓰는 모습(art가 MART에 같은 이름을 넣으면 저절로 바뀌어요) */
   frog:{n:'등불개구리',as:'moss',hp:62,w:28,h:42,sp:0,acts:['tongue','hop'],far:0,see:430,gap:[1,1.8]},
