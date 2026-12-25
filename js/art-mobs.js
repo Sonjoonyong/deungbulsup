@@ -162,6 +162,7 @@ function drawGuides(n,L,F){
   const hurtPal=allies().find(e=>e.down&&!seen(e.x));if(hurtPal){T=hurtPal;c='#ffe2a0'}
   else if(choiceOpen()&&!pick2.met){if(!seen(evX())){T={x:evX()};c='#ffd98a'}}
   else if(R.clear){if(R.gates.length&&!R.gates.some(q=>seen(q.x))){T=R.gates[0];c='#97fadf'}}
+  else if(R.k==='nook'){const z=nookMark(seen);if(z){T=z;c='#8fd8ff'}}
   else if(R.turn&&!R.clear){const z=turnMark(seen);if(z){T=z;c=turnInfo().c}}
   else if(R.k==='twin'&&!R.clear){const L2=twinX().map((x,i)=>({x,i})).filter(q=>R.lit[q.i]<1),L3=L2.filter(q=>!fighters().some(e=>e!==me&&atLamp(e,q.x)));const z=(L3.length?L3:L2)[0];if(z&&!seen(z.x)){T=z;c='#ffc270'}}
   else if((R.k==='walk'||R.k==='nest')&&!R.clear){const z=wayMark(seen);if(z){T=z;c=GHUE[R.k]}}
