@@ -82,6 +82,7 @@ function drawMob(q,n){
   g.restore();
   if(isT(q,3)){g.save();g.globalAlpha=.35+.1*Math.sin(n*8);g.strokeStyle='#ff9477';g.lineWidth=2;g.beginPath();g.ellipse(q.x,q.y-q.h/2,q.w+44,q.w+44,0,0,TAU);g.stroke();g.restore();shine(g,'#ff6a2a',q.x,q.y-q.h/2,q.w+60,.4)}
   if((q.el||q.k==='goldy')&&!calm)for(let i=0;i<3;i++){const u=(n*.5+i/3)%1;glint(g,q.x+Math.sin(i*2.1+n)*q.w,q.y-u*q.h*1.2,9*(1-u))}
+  drawLink(q,n);
   if(q.prey>n){const r=q.w+20+(calm?0:Math.sin(n*5)*4),y=q.y-q.h/2;g.strokeStyle='#ffd569';g.lineWidth=2.6;for(let i=0;i<4;i++){const a=i*TAU/4+n*.8;g.beginPath();g.arc(q.x,y,r,a,a+.9);g.stroke()}}
   if(q.stun>n)for(let i=0;i<3;i++){const v=n*5+i*2.1;oval(g,q.x+Math.cos(v)*q.w,q.y-q.h-10+Math.sin(v)*6,4,4,'#ffe2a0')}
   if(q.burn)for(let i=0;i<3;i++){const u=(n*1.5+i/3)%1;shine(g,'#ff8a3c',q.x+Math.sin(i*2.6)*q.w*.6,q.y-q.h*.3-u*q.h*.7,13*(1-u)+4,.8*(1-u))}
@@ -104,6 +105,7 @@ const TELL={
   ringshot:(q,a,p)=>shine(g,'#ff5fa0',q.x,q.y-q.h*.55,50+70*p,.95),sweep:(q,a,p)=>shine(g,'#c9a2ff',q.x,q.y-q.h*.6,50+60*p,.95),
   eclipse:(q,a,p)=>{band(0,W,p,64*p+8);for(const i of[0,1]){const x=moonX(a,i),y=ground(x);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3+.3*p;const w=g.createLinearGradient(0,y-620,0,y);w.addColorStop(0,'#fff2c400');w.addColorStop(1,'#fff2c4');g.fillStyle=w;g.beginPath();g.moveTo(x-54,y-620);g.lineTo(x+54,y-620);g.lineTo(x+118,y);g.lineTo(x-118,y);g.fill();g.restore();g.save();g.lineWidth=5;g.strokeStyle='#7dffcf';g.beginPath();g.ellipse(x,y,118,15,0,0,TAU);g.stroke();g.restore()}}};
 function drawMobs(n,vis,lights){
+  if(R.k==='twin')drawTwin(n,lights);
   if(R.k==='guard'){const x=W/2,y=ground(x),k=R.lamp/(R.lampMax||1);path(g,`M${x-26} ${y+4}L${x-7} ${y-10}V${y-78}H${x+7}V${y-10}L${x+26} ${y+4}Z`,'#3c5d5b','#a9c9a8',2);g.save();g.translate(x,y-112);g.scale(2.300,2.300);if(R.clear===2)g.globalAlpha=.3;g.drawImage(lanternArt,-11,-16,22,32);g.restore();if(R.clear!==2)lights.push([x,y-110,150+170*k,'#ffc270',.9]);if(!R.clear)bar(x,y-164,110,k,0,k<.35?'#ff9477':'#ffd569')}
   if(R.k==='rest'){const x=W/2,y=ground(x);for(const[d,s]of[[-60,.9],[0,1.500],[58,1]]){g.save();g.translate(x+d,y-34*s-24);g.scale(s*1.500,s*1.500);g.drawImage(lanternArt,-11,-16,22,32);g.restore()}lights.push([x,y-60,330,'#ffc270',.95])}
   if(R.k==='trade'){const x=W/2,y=ground(x),t=calm?0:n;oval(g,x,y+2,90,9,'#042d3880');g.save();g.translate(x,y+3+Math.sin(t*2)*1.2);g.scale(1.25,1.25);put2(traderArt);const wink=t%4<.14;for(const s of[-1,1]){shine(g,'#ffe2a0',-22+s*7,-50,11,.6);oval(g,-22+s*7,-50,3.2,wink?.6:3.800,'#fff8dd')}g.restore();lights.push([x+40,y-90,300,'#ffc270',.95])}
@@ -130,8 +132,8 @@ function labelMobs(n,vis,F){
 }
 /* 갈림길: 덩굴로 엮은 문 */
 const gateArt=art2(180,190,90,178,q=>{for(const[w,c]of[[17,'#0c3338'],[11,'#2f6f64'],[3,'#8fd9a8']]){ink(q,`M-62 4C-70 -60 -66 -130 0 -156C66 -130 70 -60 62 4`,null,c,w);ink(q,`M-52 4C-74 -50 -40 -120 4 -150C52 -118 78 -62 50 4`,null,c,w*.6)}for(let i=0;i<15;i++){const a=Math.PI+i/14*Math.PI,x=Math.cos(a)*64,y=-62+Math.sin(a)*88;sprig(q,x,y,24,a+Math.PI/2+(i%2?.7:-.7),'#2c8a6c','#a8ecA0')}q.drawImage(lanternArt,-13,-150,26,38)});
-const GLYPH={hunt:'M-14 14L12 -14M14 14L-12 -14M-18 8l8 8M18 8l-8 8',wave:'M-18 -8q9 -10 18 0t18 0M-18 4q9 -10 18 0t18 0M-18 16q9 -10 18 0t18 0',guard:'M0 -18L15 -12V2Q13 14 0 19Q-13 14 -15 2V-12Z',glow:'M0 -5A6 7 0 1 0 0 9A6 7 0 1 0 0 -5M0 -18v6M-15 -12l5 5M15 -12l-5 5M-18 3h6M18 3h-6M-12 16l4 -4M12 16l-4 -4',elite:'M-17 12L-20 -10-9 0 0 -16 9 0 20 -10 17 12Z',trade:'M-13 -4H13L17 17H-17ZM-7 -4Q-7 -18 0 -18Q7 -18 7 -4M-5 6h10',spring:'M0 -18C9 -6 13 0 13 7A13 12 0 0 1 -13 7C-13 0 -9 -6 0 -18M-6 8q2 6 8 6',rest:'M0 17Q-22 2 -14 -10Q-6 -17 0 -7Q6 -17 14 -10Q22 2 0 17Z',boss:'M-14 -2Q-16 -18 0 -18Q16 -18 14 -2L9 5V13H-9V5ZM-6 -4v3M6 -4v3M-3 13v-5M3 13v-5'};
-const GHUE={hunt:'#97fadf',wave:'#7fdcff',guard:'#ffe2a0',elite:'#ffd569',glow:'#ffe98a',rest:'#ffb7c5',spring:'#a9b8ff',trade:'#ffc46b',boss:'#ff7a5c'};
+const GLYPH={hunt:'M-14 14L12 -14M14 14L-12 -14M-18 8l8 8M18 8l-8 8',wave:'M-18 -8q9 -10 18 0t18 0M-18 4q9 -10 18 0t18 0M-18 16q9 -10 18 0t18 0',guard:'M0 -18L15 -12V2Q13 14 0 19Q-13 14 -15 2V-12Z',twin:'M-13 -14h8v16h-8ZM5 -14h8v16h-8ZM-9 2v12M9 2v12M-16 16h14M2 16h14',glow:'M0 -5A6 7 0 1 0 0 9A6 7 0 1 0 0 -5M0 -18v6M-15 -12l5 5M15 -12l-5 5M-18 3h6M18 3h-6M-12 16l4 -4M12 16l-4 -4',elite:'M-17 12L-20 -10-9 0 0 -16 9 0 20 -10 17 12Z',trade:'M-13 -4H13L17 17H-17ZM-7 -4Q-7 -18 0 -18Q7 -18 7 -4M-5 6h10',spring:'M0 -18C9 -6 13 0 13 7A13 12 0 0 1 -13 7C-13 0 -9 -6 0 -18M-6 8q2 6 8 6',rest:'M0 17Q-22 2 -14 -10Q-6 -17 0 -7Q6 -17 14 -10Q22 2 0 17Z',boss:'M-14 -2Q-16 -18 0 -18Q16 -18 14 -2L9 5V13H-9V5ZM-6 -4v3M6 -4v3M-3 13v-5M3 13v-5'};
+const GHUE={hunt:'#97fadf',wave:'#7fdcff',guard:'#ffe2a0',twin:'#ffb878',elite:'#ffd569',glow:'#ffe98a',rest:'#ffb7c5',spring:'#a9b8ff',trade:'#ffc46b',boss:'#ff7a5c'};
 function drawGates(n,vis,lights){
   for(const q of R.gates){if(!vis(q.x,140))continue;const y=ground(q.x),open=camp()||R.clear,c=GHUE[q.k];if(camp()){shine(g,'#ffd98a',q.x,y-60,90+12*Math.sin(n*2),.5);continue}
     g.save();g.translate(q.x,y+4);if(open){shine(g,c,0,-64,96+7*Math.sin(n*2.5),.85);for(let i=0;i<4;i++){const a=n*(.5+i*.13)+i*1.6;g.globalAlpha=.55;g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.ellipse(0,-64,16+i*10,30+i*13,a,0,4);g.stroke()}g.globalAlpha=1}else g.globalAlpha=.45;
@@ -168,6 +170,7 @@ function drawGuides(n,L,F){
   if(camp())return;const seen=x=>x>L-10&&x<L+vw+10,A=alive();let T=null,c='#ff9477';
   const hurtPal=allies().find(e=>e.down&&!seen(e.x));if(hurtPal){T=hurtPal;c='#ffe2a0'}
   else if(R.clear){if(R.gates.length&&!R.gates.some(q=>seen(q.x))){T=R.gates[0];c='#97fadf'}}
+  else if(R.k==='twin'&&!R.clear){const L2=twinX().map((x,i)=>({x,i})).filter(q=>R.lit[q.i]<1),L3=L2.filter(q=>!fighters().some(e=>e!==me&&atLamp(e,q.x)));const z=(L3.length?L3:L2)[0];if(z&&!seen(z.x)){T=z;c='#ffc270'}}
   else if(R.k==='glow'){const L2=R.flies.map((q,i)=>({x:q[0],i})).filter(q=>!(R.fire>>q.i&1));if(L2.length&&!L2.some(q=>seen(q.x))){T=L2.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a);c='#ffe98a'}}
   else if(A.length&&!A.some(q=>seen(q.x)))T=A.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a);
   if(!T)return;const s=T.x>me.x?1:-1,x=s>0?L+vw-46:L+46,y=me.y-90;g.save();g.translate(x+Math.sin(n*5)*5*s,y);g.scale(s,1);ink(g,'M-14 -18L14 0L-14 18L-6 0Z',c,'#04222b',3);g.restore();g.font=F(13);g.lineWidth=4;g.strokeStyle='#04222bdd';const d=Math.round(Math.abs(T.x-me.x)/50)+'걸음';g.strokeText(d,x,y+36);g.fillStyle='#f1fbf5';g.fillText(d,x,y+36)}

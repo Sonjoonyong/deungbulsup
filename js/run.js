@@ -1,10 +1,10 @@
 /* ===== 한 판: 큰 나무 → 방 → 갈림길 → 다음 방 =====
    방 번호 ep는 커지기만 해요. 더 큰 번호를 들으면 그 방으로 따라가요. */
-const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 쓰러뜨려요',w:5},wave:{n:'파도',d:'몰려오는 적을 세 번 막아요',w:3},guard:{n:'등불 지키기',d:'등불이 꺼지지 않게 지켜요',w:3},glow:{n:'반딧불 찾기',d:'흩어진 불빛을 모두 모아요',w:3},
+const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 쓰러뜨려요',w:5},wave:{n:'파도',d:'몰려오는 적을 세 번 막아요',w:3},guard:{n:'등불 지키기',d:'등불이 꺼지지 않게 지켜요',w:3},glow:{n:'반딧불 찾기',d:'흩어진 불빛을 모두 모아요',w:3},twin:{n:'떨어진 등불',d:'등불마다 나눠 서서 함께 밝혀요',w:3},
   elite:{n:'정예',d:'금빛 적이 있어요. 축복 두 번',w:2.4},rest:{n:'쉼터',d:'회복이나 축복 중 하나를 골라요',w:0},spring:{n:'속삭이는 샘',d:'무언가를 바치고 힘을 얻어요',w:1.5},trade:{n:'떠돌이 상인',d:'빛조각을 내고 물건을 사요',w:1.5},boss:{n:'보스',d:'깊은 숲의 주인',w:0}};
 const ZONES=[null,{n:'이끼 숲'},{n:'버섯 골짜기'},{n:'꺼진 숲'}],LAST=12,TIERS=6;
 const calmRoom=()=>R.k==='rest'||R.k==='spring'||R.k==='trade';
-const R={fire:0,flies:[],t:0,ep:0,seed:0,d:0,k:'camp',n:2,end:0,at:0,own:true,clear:0,wave:0,left:0,lamp:0,gates:[{x:TX,k:'hunt'}],hold:0,holdAt:0,next:0,wipe:0};
+const R={lit:[],fire:0,flies:[],t:0,ep:0,seed:0,d:0,k:'camp',n:2,end:0,at:0,own:true,clear:0,wave:0,left:0,lamp:0,gates:[{x:TX,k:'hunt'}],hold:0,holdAt:0,next:0,wipe:0};
 const run0={t0:0,dmg:0,kills:0,heal:0,rooms:0,downs:0,seed:0,spare:0,bonus:0,hitHere:0,pals:0};let tally={...run0};
 const ROOM=R; // net-state의 core 안에서는 R이 반올림이라 다른 이름이 필요해요
 const camp=()=>R.k==='camp',zoneOf=d=>Math.min(3,Math.ceil(d/4)||1);
@@ -16,7 +16,7 @@ function leader(){const T=performance.now(),L=[...S.others.values()].filter(o=>o
 const leads=()=>me.in&&leader()===uid;
 const partyN=()=>{const T=performance.now();return 1+[...S.others.values()].filter(o=>o.r&&T-o.at<4000).length+(bot?1:0)};
 function gatesFor(seed,d){const x=W-215,n=d+1;if(d>=LAST)return[];if(n%4===0)return[{x,k:'boss'}];
-  const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>1?['glow']:[]),...(n>2?['elite']:[]),...(n>1?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
+  const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>1?['glow','twin']:[]),...(n>2?['elite']:[]),...(n>1?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
   return[{x:x-250,k:pick()},{x,k:n%4===3?'rest':pick()}]}
 function goRoom(k,end=0){ // 길잡이만 불러요
   const start=camp(),d=k==='camp'?0:R.d+1;enterRoom([R.ep+1,start&&k!=='camp'?1+Math.random()*1e6|0:R.seed,d,k,Math.max(2,partyN()),end,start&&k!=='camp'?tierPick():R.t],true)}
@@ -25,7 +25,7 @@ function enterRoom(q,own){
   /* 연결이 끊긴 사이에 방이 깨졌으면 못 받은 보상을 지금 받아요 */
   if(sameRun&&!R.paid&&(q[2]>was||q[5]===2)){tally.rooms+=q[2]>was?q[2]-was:1;if(R.k==='boss'&&R.clear!==2)bossFeats();if(q[2]>was)me.picks+=(calmRoom()||R.clear===2?0:R.k==='elite'||R.k==='boss'?2:1)+q[2]-was-1}
   Object.assign(R,{ep:q[0],seed:q[1],d:q[2],k:q[3],n:q[4],end:q[5],t:q[6]|0,own:!!own,at:now(),clear:0,wave:0,left:0,lamp:0,lampMax:0,hold:0,holdAt:0,next:0,wipe:0,quiet:0,paid:0});
-  const small=R.k==='boss'||R.k==='wave'||R.k==='guard';
+  const small=R.k==='boss'||R.k==='wave'||R.k==='guard'||R.k==='twin';
   if(camp())shapeCamp();else shapePath(R.seed+R.d*37,calmRoom()?1800:small?2100:2700+(R.seed+R.d*53)%5*120,zoneOf(R.d),small||calmRoom());
   paintLand();plantFlowers();fillRoom();setTerrain();setSurprise();
   tasks.length=shots.length=fx.length=fields.length=nums.length=bits.length=0;G.act=null;G.next=now()+3;
@@ -76,7 +76,7 @@ function cleared(){
 function finish(end,d){ // 결과 화면
   const m=Math.max(0,now()-tally.t0),got=reward(end,d);if(me.in)runFeats(end,d,m);endFeats();$('endT').textContent=end===2?'숲에 불이 돌아왔어요':'등불이 꺼졌어요';
   $('endS').textContent=end===2?'큰 등불 셋을 모두 되찾았어요.':`${ZONES[zoneOf(d)].n} ${d}번째 방까지 갔어요.`;$('endS').textContent+=` ${omenOf(tally.seed).n}이었어요.`;
-  $('endL').innerHTML=[['걸린 시간',`${m/60|0}분 ${m%60|0}초`],['깬 방',tally.rooms],['쓰러뜨린 적',tally.kills],['준 피해',Math.round(tally.dmg)],['쓰러진 횟수',tally.downs],['받은 빛조각',got]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('endL').innerHTML=[['걸린 시간',`${m/60|0}분 ${m%60|0}초`],['깬 방',tally.rooms],['쓰러뜨린 적',tally.kills],['준 피해',Math.round(tally.dmg)],['함께 이은 기술',tally.links|0],['받은 빛조각',got]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   const crew=[...S.others.values()].filter(o=>o.r&&o.ty),row=(n,r,c,t)=>{const e=document.createElement('div');for(const s of[n,JOBS[r].n,...t.map((v,i)=>`${['피해','처치','회복'][i]} ${Math.round(v)}`)])e.append(Object.assign(document.createElement('span'),{textContent:s}));e.firstChild.style.color=mix(COLORS[c],'#ffffff',.35);return e};
   $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[tally.dmg,tally.kills,tally.heal]),...crew.map(o=>row(o.name,o.r,o.c,o.ty.slice(0,3))));[...$('crew').children].forEach((r,i,A)=>{for(let j=2;j<5;j++){const v=q=>+q.children[j].textContent.split(' ').at(-1);if(v(r)>0&&A.every(q=>v(q)<=v(r)))r.children[j].className='top'}});for(const o of crew)o.ty=null;
   $('endB').textContent=[1,2].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'받은 축복이 없어요';
@@ -96,7 +96,7 @@ function runHud(){
   $('giftB').hidden=!camp();const a=alive(),el=$('goal');let s='';
   if(camp()){s=R.hold>0?`출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`큰 나무 앞에 ${R.sum}/${R.of}명 모였어요`:touch?'나무 앞에 모여 출발':'큰 나무 앞에 모두 서면 숲으로 출발해요';const t=tierPick();if(t)s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}
   else{const h=`${R.d}/${LAST}`+(R.t?` · 깊이 ${R.t}`:'');s=R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길에 ${R.sum}/${R.of}명`:R.d>=LAST?`${h} · 숲이 깨어나요`:`${h} · 오른쪽 갈림길로 가요`)
-    :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
+    :R.k==='wave'?`${h} · 파도 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}`:R.k==='twin'?`${h} · 밝힌 등불 ${R.lit.filter(v=>v>=1).length}/${R.lit.length}${R.lit.filter(v=>v<1).length>1?' · 나눠 서면 더 빨라요':''}`:R.k==='boss'?h:`${h} · 남은 적 ${a.length}`}
   if(el.textContent!==s)el.textContent=s;
   const B=a.filter(q=>MOBS[q.k].boss),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=R.k==='guard'&&!R.clear;$('boss').hidden=!b&&!lamp;
   if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?bossName(b):'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b)}}

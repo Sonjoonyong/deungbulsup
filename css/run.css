@@ -52,7 +52,7 @@
 #toast{word-break:keep-all}
 /* 작은 화면: 위쪽 세 덩어리(아군, 목표, 버튼)가 서로 닿지 않게 */
 .flat #party{width:154px}.flat #who{gap:5px}.flat #who button{padding:0 9px;font-size:13.5px}
-.flat #top0{width:min(420px,calc(100% - 384px))}.flat #goal{font-size:13.5px}.flat #boss b{font-size:16px;margin-top:0;white-space:nowrap}
+.flat #top0{width:min(420px,calc(100% - 410px))}.flat #goal{font-size:13.5px}.flat #boss b{font-size:16px;margin-top:0;white-space:nowrap}
 .flat #boss div{height:11px}.flat #hud:has(#bless:not([hidden])) #boss{visibility:hidden}.slim #pas{display:none}
 /* 수첩: 도전 과제, 꾸미기, 기록 */
 #tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;clear:both}#hud #tabs button{margin:0;padding:0 18px;background:#0d3f4a;color:var(--ink)}#hud #tabs button[aria-pressed=true]{background:var(--gold);color:#3a2503}

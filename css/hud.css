@@ -60,3 +60,6 @@ claude-people:not(:defined),claude-share:not(:defined){display:none}
 #sheet dt,#info dt{color:var(--mist);white-space:nowrap}#sheet dd,#info dd{margin:0}dd b{font-weight:400;color:#fff;border-bottom:1px solid #3b8a8c}
 dd u{text-decoration:none;font-size:13px;color:#3a2503;background:var(--gold);border-radius:9px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 body:not(.touch) #acts kbd{display:block}body:not(.touch) #acts button{padding-top:10px}
+
+/* 친구의 빛 자국과 이어질 수 있을 때 */
+#acts button.link{box-shadow:0 0 0 3px #ffe2a0,0 0 18px 4px #ffd569b0!important}

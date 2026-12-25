@@ -8,6 +8,8 @@ function runBot(dt){
   bk.l=bk.r=0;bk.d=(b.slam||0)>t?1:0;bk.jp=false;bk.j=b.vy<0?1:0;
   if(!b.down){
     const gx=q?q.x+(b.x<q.x?-1:1)*(reach+(g?46:20)):me.x-(fallen?0:me.f*112),m=gx-b.x,gap=q?16:34;bk.l=m<-gap?1:0;bk.r=m>gap?1:0;
+    if(R.k==='twin'&&!R.clear&&!fallen){const L=twinX().filter((x,i)=>R.lit[i]<1),x=L.find(x=>!atLamp(me,x))??L[0];if(x!==undefined){const D=x-b.x;bk.l=D<-60?1:0;bk.r=D>60?1:0;if(tank&&T&&Math.abs(T.x-x)<110&&Math.abs(T.x-b.x)>60){bk.l=T.x<b.x?1:0;bk.r=T.x>b.x?1:0}else if(q&&Math.abs(D)<=60&&Math.abs(q.x-b.x)<reach+q.w){b.f=q.x>b.x?1:-1;cast(b,0);if(tank)cast(b,1)}}}
+   
     if(q&&!bk.l&&!bk.r){b.f=q.x>b.x?1:-1;cast(b,0);if(tank&&g){cast(b,1);if(T.act)cast(b,2)}}
     if(!tank){const low=Math.min(me.down?1:me.hp/maxHp(me),b.hp/maxHp(b));if(low<.72)cast(b,b.r==='herb'?2:1);if(b.r==='herb'&&low<.55)cast(b,1);if(b.r==='bard'&&g)cast(b,2)}
     if((b.ult||0)>=100&&g&&(tank?Math.abs(b.x-T.x)<200:b.r==='herb'?me.down||me.hp/maxHp(me)<.6:true))cast(b,4);
