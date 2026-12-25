@@ -289,7 +289,7 @@ const TONES={
   horn:[3,(c,f)=>{for(const[h,v]of[[1,1],[2,.62],[3,.38],[4,.2],[5,.12],[6,.06]])c.tone(0,f*h,2.9-h*.25,v*.4,'sine',.03+h*.012,0,{hold:.3,vib:.003,rate:5})}],
   pluck:[.9,(c,f)=>{for(let h=1;h<9;h++)c.tone(0,f*h,.85/(1+h*.35),.8/h*(h%2?1:.6),'sine',.002);c.puff(0,1800,1,.015,.3)}],
   bass:[1.1,(c,f)=>{c.tone(0,f,1.05,.8,'triangle',.005);c.tone(0,f*2,.8,.4,'sine',.005);c.tone(0,f*3,.45,.24,'sine',.004);c.tone(0,f*4,.3,.12,'sine',.004)}]};
-const SOFT={kalimba:24000,glass:16000,reed:16000,horn:16000,pluck:24000,bass:16000}; // 높은 소리가 없는 악기는 작게 담아요
+const SOFT={kalimba:16000,glass:16000,reed:16000,horn:16000,pluck:24000,bass:16000}; // 높은 소리가 없는 악기는 작게 담아요
 const DRUMS={kick:[.42,c=>{c.tone(0,150,.4,1,'sine',.002,44,{glide:.22});c.puff(0,1800,.7,.018,.4);c.tone(0,230,.08,.3,'triangle',.002,90)}],
   snare:[.24,c=>{c.puff(0,1900,.8,.2,.8);c.puff(0,5200,.8,.09,.35,'highpass');c.tone(0,215,.09,.5,'triangle',.002,160)}],
   hat:[.07,c=>c.puff(0,7600,.9,.065,1,'highpass')],tom:[.42,c=>{c.tone(0,175,.4,1,'sine',.003,82,{glide:.3});c.puff(0,700,.9,.06,.4)}],
