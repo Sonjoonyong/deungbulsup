@@ -122,7 +122,7 @@ const TELL={
 function drawMobs(n,vis,lights){
   if(R.k==='twin')drawTwin(n,lights);drawRooms(n,lights);drawWays(n,vis,lights);
   if(R.k==='trade'){const x=W/2,y=ground(x),t=calm?0:n;oval(g,x,y+2,90,9,'#042d3880');g.save();g.translate(x,y+3+Math.sin(t*2)*1.2);g.scale(1.25,1.25);put2(traderArt);const wink=t%4<.14;for(const s of[-1,1]){shine(g,'#ffe2a0',-22+s*7,-50,11,.6);oval(g,-22+s*7,-50,3.2,wink?.6:3.800,'#fff8dd')}g.restore();lights.push([x+40,y-90,300,'#ffc270',.95])}
-  if(R.k==='glow'&&!R.clear)R.flies.forEach((q,i)=>{if(R.fire>>i&1||!vis(q[0],80))return;const t=calm?0:n,x=q[0]+Math.sin(t*1.3+i)*7,y=flyLow(q)+Math.sin(t*2.1+i*2)*6;shine(g,'#ffe98a',x,y,46+7*Math.sin(t*4+i),.95);g.save();g.translate(x,y);g.scale(1.4,1.4);const w=.5+.5*Math.abs(Math.sin(t*16+i));for(const s of[-1,1])oval(g,s*8*w,-6,8*w,5,'#eafff4cc',s*.5);oval(g,0,0,6.5,8,'#3b4a2c');oval(g,0,4,6,6,'#fff6c0');g.restore();glint(g,x,y,9+3*Math.sin(t*5+i));lights.push([x,y,150,'#ffe98a',.95])});
+  if(R.k==='glow'&&!R.clear&&!R.turn)R.flies.forEach((q,i)=>{if(R.fire>>i&1||!vis(q[0],80))return;const t=calm?0:n,x=q[0]+Math.sin(t*1.3+i)*7,y=flyLow(q)+Math.sin(t*2.1+i*2)*6;shine(g,'#ffe98a',x,y,46+7*Math.sin(t*4+i),.95);g.save();g.translate(x,y);g.scale(1.4,1.4);const w=.5+.5*Math.abs(Math.sin(t*16+i));for(const s of[-1,1])oval(g,s*8*w,-6,8*w,5,'#eafff4cc',s*.5);oval(g,0,0,6.5,8,'#3b4a2c');oval(g,0,4,6,6,'#fff6c0');g.restore();glint(g,x,y,9+3*Math.sin(t*5+i));lights.push([x,y,150,'#ffe98a',.95])});
   for(const q of mobs)if(q.dead&&q.gone&&vis(q.x,MOBS[q.k].boss?500:200))(MOBS[q.k].boss?bossFall:drawFall)(q,n);
   drawFoeActs(n,vis,lights);
   for(const q of mobs){if(q.dead||q.hid||!vis(q.x,MOBS[q.k].boss?460:120))continue;const a=q.act,p=a?n-a.t0:0;
