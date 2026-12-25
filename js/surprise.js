@@ -37,7 +37,7 @@ const bossName=q=>`${EXTRA[q.extra]?EXTRA[q.extra]+' ':''}${MOBS[q.k].n}`;
 const DEPTH=[null,'적이 더 자주 공격해요','보스가 처음부터 덤 공격을 둘 써요','섬멸 길에도 정예가 나와요','쓰러진 적이 불씨를 남기고 잠시 뒤 터져요','이슬꽃이 피지 않고, 쉼터에서도 반만 회복해요','마지막 방에 보스가 둘이에요'],deep=n=>!camp()&&R.t>=n;
 let coals=[]; // 깊이 4: 적이 남긴 불씨. 각자 자기 화면에서 피해요
 const COAL=1.5,leaveCoal=q=>{if(deep(4)&&!MOBS[q.k].boss&&q.k!=='goldy'&&q.k!=='ember'&&coals.length<12)coals.push({x:q.x,y:ground(q.x),t:now(),ep:R.ep})};
-function coalTick(t){for(let i=coals.length;i--;){const q=coals[i];if(q.ep!==R.ep||R.clear){coals.splice(i,1);continue}if(t-q.t<COAL)continue;coals.splice(i,1);fx.push({k:'spore',x:q.x,y:q.y-20,r:92,d:.5,t0:t,c:1});if(Math.abs(q.x-me.x)<500)sfx('boom',.3);for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-24-q.y)<92)hurt(e,20)}}
+function coalTick(t){for(let i=coals.length;i--;){const q=coals[i];if(q.ep!==R.ep||R.clear){coals.splice(i,1);continue}if(t-q.t<COAL)continue;coals.splice(i,1);fx.push({k:'spore',x:q.x,y:q.y-20,r:92,d:.5,t0:t,c:1});if(Math.abs(q.x-me.x)<500)sfx('boom',.3);for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-24-q.y)<92)hurt(e,q.n||20)}}
 /* 그림 */
 const altarArt=art2(150,150,75,138,q=>{ink(q,'M-52 6L-44 -14H44L52 6Q0 14 -52 6Z',grad(q,-14,8,'#6d6a92','#2b2a4a'),'#15142c',2.5);ink(q,'M-34 -14L-28 -56H28L34 -14Z',grad(q,-56,-14,'#8d86b8','#3b3862'),'#15142c',2.5);ink(q,'M-40 -56H40L34 -68H-34Z',grad(q,-68,-56,'#b3abde','#5a5488'),'#15142c',2.2);ink(q,'M-14 -46H14L10 -24H-10ZM0 -46V-24',null,'#c98bff',2);for(const s of[-1,1])ink(q,`M${s*42} 4Q${s*62} -30 ${s*46} -62Q${s*58} -40 ${s*52} -20`,null,'#4a3b78',5)});
 function drawSurprise(n,vis,lights){
