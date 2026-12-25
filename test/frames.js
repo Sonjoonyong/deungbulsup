@@ -23,7 +23,7 @@ async function run([name,d,k,wait]){
   A.win.__acc={};A.win.__hr=()=>real.now();
   const step=()=>{now+=1000/60;while(Q.length&&Q[0][0]<=now){const[,i,s]=Q.shift();for(let j=0;j<6;j++)if(j!==i)F[j].hear(s)}for(let j=0;j<6;j++){F[j].pilot();W[j].step(1000/60)}};
   const sec=s=>{for(let i=0;i<s*60;i++)step()};
-  A.win.__off=1;sec(2);if(d){const L=W.findIndex(w=>w.run('leads()'));for(const w of W)w.run(`for(const i of[0,1]);me.picks=0`);W[L].run(`{R.d=${d}-1;enterRoom([R.ep+1,4242,${d},'${k}',6,0,0,0],true)}`)}sec(wait);
+  A.win.__off=1;sec(2);if(d){const L=W.findIndex(w=>w.run('leads()'));for(const w of W)w.run('me.picks=0');W[L].run(`{R.d=${d}-1;enterRoom([R.ep+1,4242,${d},'${k}',6,0,0,0],true)}`)}for(let i=0;i<wait;i++){if(k==='horde')for(const w of W)w.run('me.inv=1e9');sec(Math.min(1,wait-i))} // 끝없는 무리는 30초 뒤를 재서, 그동안 쓰러지지 않게 해요
   for(const w of W)w.run("me.inv=1e9;me.picks=0;me.offer=null;document.getElementById('bless').hidden=true");
   /* 여기부터 재요 */
   A.win.__off=0;for(let i=0;i<20;i++)step();
