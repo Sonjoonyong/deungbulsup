@@ -1,5 +1,5 @@
 /* ===== 화면 ===== */
-const cv=$('view'),g=cv.getContext('2d'),lm=mk(8,8),lg=lm.getContext('2d');
+const cv=$('view'),g=cv.getContext('2d'),lm=mk(8,8),lg=lm.getContext('2d'),far=mk(8,8),fg=far.getContext('2d');
 let quality=1;
 let sc=1,vw=0,vh=0,dpr=1,turned=false,cam={x:TX,y:-200};
 function size(){ // 휴대폰을 세로로 들고 있으면 화면을 돌려서 항상 가로로 그려요
@@ -8,19 +8,27 @@ function size(){ // 휴대폰을 세로로 들고 있으면 화면을 돌려서 
   glade=null;cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:640),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
 addEventListener('resize',size);size();
 const bright=.3,ghostly=(e,n)=>(e.inv||0)>n&&e.r==='shade'&&(e.an?.id===1||e.an?.id===4); // 그림자 걸음과 보름달 춤 동안만 비쳐 보여요
-function draw(t,dt){
-  const n=now();
-  const K=sc*dpr;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(skyNow(),0,0,cv.width,cv.height);
-  const qk=calm?0:quake,bot0=Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(150,204/sc):150)+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
-  g.setTransform(K,0,0,K,0,0);
+const FAR=.8; // 먼 배경을 모아 그리는 크기(숲 1칸에 몇 점). 휴대폰의 배경 그림이 .7이라 더 커도 선명해지지 않아요
+function drawFar(g,t,K,L,T,low){ // 하늘, 배경 네 겹, 안개, 빛줄기. low 아래는 땅에 가려져요
+  g.save();g.setTransform(K,0,0,K,0,0);g.beginPath();g.rect(0,0,vw+2,low);g.clip();g.drawImage(skyNow(),0,0,vw,vh);
   const Z=SCENE[land.zone],sunX=vw*.5-(cam.x-(land.camp?TX:W/2))*.06,sunY=land.zone>1?-T*.36:-T-250;
   shine(g,Z.sun,sunX,sunY,430+bright*160,.75);
   if(orbArt[land.zone]){const o=orbArt[land.zone],s=1.15;g.drawImage(o,sunX+vw*.12-o.width*s/2,sunY-o.height*s/2,o.width*s,o.height*s)}
   for(let i=0;i<4;i++){const im=backNow(i),f=backs[i][1],ox=-(((L*f)%LW)+LW)%LW,oy=-BASE-T*lerp(.55,1,f)+(1-f)*24;
     for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy,LW,LH);
     if(quality<.6)continue; // 느린 기기: 안개와 빛줄기를 빼요
-    if(i<3){g.globalAlpha=[.34,.24,.13][i]*Z.fogA;const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=Z.fog;m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
+    if(i<3){g.globalAlpha=[.34,.24,.13][i]*Z.fogA;const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=Z.fog;m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,Math.min(420,low+T+260));g.globalAlpha=1}
     if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(${Z.ray},${a*1.5})`);d.addColorStop(1,`rgba(${Z.ray},0)`);g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
+  g.restore()}
+function draw(t,dt){
+  const n=now(),Z=SCENE[land.zone];
+  const K=sc*dpr,qk=calm?0:quake,bot0=Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(150,204/sc):150)+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
+  /* 먼 배경: 땅에 가려질 아래쪽은 그리지 않고, 선명한 화면에서는 배경 그림의 해상도에 맞춘 작은 캔버스에 모아 그린 뒤 한 번에 펼쳐요 */
+  let low=vh;if(L>=0&&L+vw<=chunks.length*CH){low=0;for(let x=L;x<L+vw+24;x+=24)low=Math.max(low,ground(x));low=Math.min(vh,low+14-T)}
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  const B=touch&&K>1?FAR:K;
+  if(B<K){const w=Math.ceil(vw*B),h=Math.ceil(vh*B);if(far.width!==w||far.height!==h){far.width=w;far.height=h}drawFar(fg,t,B,L,T,low);const H=Math.min(h,Math.ceil(low*B));g.drawImage(far,0,0,w,H,0,0,w/B*K,H/B*K)}
+  else drawFar(g,t,K,L,T,low);
   g.setTransform(K,0,0,K,-L*K,-T*K);
   const vis=(x,m)=>x>L-m&&x<L+vw+m;
   if(land.camp&&vis(TX,560))g.drawImage(treeArt,TX-480,-860,960,900);
@@ -65,7 +73,14 @@ function draw(t,dt){
   const k2=sc/5;lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights)shine(lg,c,x,y,r*1.9,al*.8);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.imageSmoothingQuality='medium';g.drawImage(lm,0,0,cv.width,cv.height);
   g.setTransform(K,0,0,K,-L*K,-T*K);g.globalCompositeOperation='lighter';
-  for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
+  /* 빛 번짐: 빛이 많이 겹치면 작은 캔버스에 모아 더한 뒤 빛이 있는 네모만 한 번에 얹어요 */
+  let x0=vw,y0=vh,x1=0,y1=0,area=0;for(const[x,y,r]of lights){const q=r*.55,l=Math.max(0,x-L-q),u=Math.max(0,y-T-q),e=Math.min(vw,x-L+q),d=Math.min(vh,y-T+q);if(e<=l||d<=u)continue;area+=(e-l)*(d-u);x0=Math.min(x0,l);y0=Math.min(y0,u);x1=Math.max(x1,e);y1=Math.max(y1,d)}
+  if(area>(x1-x0)*(y1-y0)*1.3){
+    lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle='#000';lg.fillRect(0,0,lm.width,lm.height);
+    lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights)shine(lg,c,x,y,r*.55,al*.46);
+    const X=Math.max(0,Math.floor(x0*k2)-1),Y=Math.max(0,Math.floor(y0*k2)-1),w=Math.min(lm.width-X,Math.ceil(x1*k2)+1-X),h=Math.min(lm.height-Y,Math.ceil(y1*k2)+1-Y),fx=cv.width/lm.width,fy=cv.height/lm.height;
+    g.setTransform(1,0,0,1,0,0);g.drawImage(lm,X,Y,w,h,X*fx,Y*fy,w*fx,h*fy);g.setTransform(K,0,0,K,-L*K,-T*K)}
+  else for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
   for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
   if(camp()&&vis(G.x,210))impactSpark(n);
   g.globalCompositeOperation='source-over';drawTraits(n);drawTells(n);
