@@ -12,6 +12,7 @@ function golemTick(t){
 function rise(n){G.life=n;G.mine=0;G.by.clear();G.dead=0;G.act=null;G.stun=0;G.taunt=null;G.next=now()+2}
 
 function fight(dt){
+  if(cineTick())return;
   const t=now();
   for(let i=tasks.length;i--;)if(t>=tasks[i][0]){const f=tasks[i][1];tasks.splice(i,1);f()}
   if(K.a)cast(me,0);

@@ -5,7 +5,7 @@ module.exports=skill=>{
 window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
-  if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);
+  if(sceneOn()){skipScene();return}if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);
   const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive().filter(q=>q.k!=='bell'&&!veiled(q)&&!(q.k==='stake'&&shut(q))&&!PROP2[q.k]?.calm);let go=null,jump=0,drop=0;
   if(R.clear||R.k==='camp'){const q=R.k==='camp'?R.gates[window.__day?1:0]:R.gates[R.gates.length-1-((R.seed+R.d)%R.gates.length)];if(q)go=q.x}
   else if(R.k==='twin'&&!R.turn&&R.lit.some(v=>v<1)&&(()=>{const L=twinX().map((x,i)=>[x,fighters().filter(e=>e!==me&&atLamp(e,x)).length*900+Math.abs(x-me.x),i]).filter(q=>R.lit[q[2]]<1).sort((a,b)=>a[1]-b[1]);window.__lx=L[0][0];return Math.abs(__lx-me.x)>100||!L.length})()){go=__lx;if(alive().some(q=>Math.abs(q.x-me.x)<range+q.w))K.a=1}
