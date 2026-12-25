@@ -59,14 +59,14 @@ const fateDays=()=>fates.seed===R.seed?Object.keys(fates.m).map(Number):[];
 const chose=(k,i)=>fateDays().some(d=>choiceKey(d)===k&&fates.m[d][0]+1===i),kindness=()=>fateDays().reduce((a,d)=>a+(optAt(d)?.kind||0),0);
 const relitGift=()=>optAt(R.d)?.relit?1:0; // run.js의 relits가 더해요
 let endKind=0;const warmEnd=()=>endKind>=4; // 마지막 이야기의 한 줄이 달라져요
-const packFates=()=>fates.seed===R.seed&&fateDays().length?[fates.seed,fateDays().map(d=>[d,...fates.m[d]]),Object.entries(fates.b).map(([p,b])=>[+p,b])]:undefined;
+const packFates=()=>fates.seed===R.seed&&(fateDays().length||Object.keys(fates.b).length)?[fates.seed,fateDays().map(d=>[d,...fates.m[d]]),Object.entries(fates.b).map(([p,b])=>[+p,b])]:undefined;
 /* 친구나 저장에서 온 것은 범위를 확인하고 합쳐요 */
 function mergeFates(q,lead){if(!Array.isArray(q)||q[0]!==R.seed||!Array.isArray(q[1]))return;if(fates.seed!==R.seed)fates={seed:R.seed,m:{},b:{}};
   for(const v of q[1].slice(0,32)){if(!Array.isArray(v))continue;const d=num(v[0],0,MAXD)|0,k=choiceKey(d);if(!k||d>R.d||!optsOf(k)[v[1]|0])continue;const who=/^u[a-z0-9]{1,9}$/.test(v[2])?v[2]:'',used=num(v[3],0,MAXD)|0,f=fates.m[d];
     if(!f)fates.m[d]=[v[1]|0,who,used];else if(f[0]!==(v[1]|0)){if(lead)fates.m[d]=[v[1]|0,who,used]}else if(used>f[2])f[2]=used}
   if(Array.isArray(q[2]))for(const v of q[2].slice(0,8))if(Array.isArray(v)&&v[0]>=1&&v[0]<=8){const p=v[0]|0;fates.b[p]=fates.b[p]|num(v[1],0,2**21-1)|0}}
-/* 판에 남는 값. 체크포인트로 돌아가면 그때의 선택과 받은 표시로 돌아가요 */
-keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
+/* 판에 남는 값. 체크포인트로 돌아가면 그때의 선택과 받은 표시로 돌아가요. 푼 퀴즈(fd[4])만 그대로 남아요 */
+keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),back:(was,cur)=>({ch:was.ch,fd:[...was.fd.slice(0,4),cur.fd[4]]}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
 
 /* ----- 자리 ----- */
 const choiceOpen=()=>!camp()&&R.k!=='halt'&&!!R.clear&&!!choiceKey()&&!fateAt(R.d)&&now()-R.clearAt>.9;
@@ -114,8 +114,9 @@ function fateTick(t,age){
 
 /* ----- 이름표 ----- */
 const wrapText=(s,w)=>{const L=[''];for(const v of s.split(' ')){const z=L.at(-1)?L.at(-1)+' '+v:v;if(g.measureText(z).width>w&&L.at(-1))L.push(v);else L[L.length-1]=z}return L};
+const choiceSeen=()=>me.in&&choiceOpen()&&Math.abs(me.x-evX())<560;
 function labelChoice(vis,F){
   if(!choiceOpen())return;const k=choiceKey(),x=evX();if(!vis(x,460))return;const C=CHOICES[k],L=shownOpts(k),X=spotsX(k),c=pick2,near=Math.abs(me.x-x)<560,h=fz(13)+5,text=(s,x,y,col)=>{g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};g.textAlign='center';g.lineWidth=4;g.strokeStyle='#04060ad9';
-  const top=ground(x)-232;g.font=`700 ${fz(21)}px "Gowun Batang",serif`;text(C.n,x,top,'#f3cf86');g.font=F(14);wrapText(C.s,460).forEach((s,i)=>text(s,x,top+(i+1)*(fz(14)+6),'#efe6d0'));if(!near)return;
+  const top=quizLow()?Math.max(ground(x)-232,yOf(80)):ground(x)-232;g.font=`700 ${fz(21)}px "Gowun Batang",serif`;text(C.n,x,top,'#f3cf86');g.font=F(14);wrapText(C.s,460).forEach((s,i)=>text(s,x,top+(i+1)*(fz(14)+6),'#efe6d0'));if(!near)return;
   L.forEach((o,i)=>{const on=c.i===i,y=ground(X[i])+30,ok=canPick(o),mine=me.spot===i&&choiceOpen();g.globalAlpha=ok?1:.55;g.font=F(16);text(o.n,X[i],y+fz(16),on||mine?'#ffe2a0':'#f1fbf5');g.font=F(13);let Y=y+fz(16)+h;for(const s of wrapText(ok?o.d:o.no,gapOf(L.length)-22)){text(s,X[i],Y,'#c9d6cf');Y+=h}
     const n=c.at[i]|0,s=!n||c.of<2?'':o.one?n>1?'한 명만 서요':'':`${n}/${c.of}명`;if(s)text(s,X[i],Y,'#ffd98a');g.globalAlpha=1;if(on&&c.want)bar(X[i],ground(X[i])-94,96,Math.min(1,c.h/c.want),0,'#ffd569')})}

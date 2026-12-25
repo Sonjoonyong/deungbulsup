@@ -1,5 +1,5 @@
 /* ===== 기본 공격의 손맛: 휘두른 자국, 쏘는 순간, 맞은 자리. 누가 언제 때렸는지 읽기만 해요 ===== */
-const BLOW={guard:'#8fe9dc',stone:'#ffc266',hunter:'#a9ecff',shade:'#c79bff',herb:'#a6f08e',bard:'#ffb27a'};
+const BLOW={guard:'#8fe9dc',stone:'#ffc266',hunter:'#a9ecff',shade:'#c79bff',herb:'#a6f08e',bard:'#ffdc8a'};
 /* 초승달 자국: 색마다 한 번만 그려요. 반지름 100, 오른쪽을 봐요 */
 const sweepArt={};
 const sweepOf=c=>sweepArt[c]??=fxArt(250,250,125,125,q=>{
@@ -8,10 +8,16 @@ const sweepOf=c=>sweepArt[c]??=fxArt(250,250,125,125,q=>{
   q.lineCap='round';for(let i=0;i<6;i++){q.strokeStyle=i%2?c:'#fffdf0';q.lineWidth=2.6-i*.3;q.globalAlpha=.8-i*.1;q.beginPath();q.arc(0,0,84-i*9,-1.5+i*.16,.35+i*.12);q.stroke()}q.globalAlpha=1;
   glint(q,64,84,24)});
 const ramArt=fxArt(110,150,40,75,q=>{shine(q,'#8fe9dc',14,0,58,.8);for(const[z,f,w]of[[1,'#8fe9dc55',3],[.72,'#d8fff566',2.4]])ink(q,`M${-8*z} ${-62*z}Q${46*z} ${-54*z} ${52*z} 0Q${46*z} ${54*z} ${-8*z} ${62*z}Q${18*z} 0 ${-8*z} ${-62*z}Z`,f,'#eafff8',w);ink(q,'M22 -20L33 0 22 20 11 0Z','#fff0b8','#d79a3c',1.6)});
+/* 적이 벤 자국: 안으로 옅게 번지고 바깥 날만 또렷한 진홍빛 */
+let foeSweep=null;
+const foeSweepArt=()=>foeSweep??=fxArt(250,250,125,125,q=>{const N=80,at=i=>-1.8+2.9*i/N,d=q.createRadialGradient(0,0,56,0,0,109);[[0,DNG+'00'],[.45,DNG+'2e'],[.8,DNG+'96'],[.95,DNG+'e6'],[1,DNGL]].forEach(k=>d.addColorStop(...k));q.lineCap='butt';
+  q.fillStyle=d;q.beginPath();for(let i=0;i<=N;i++)q.lineTo(Math.cos(at(i))*108,Math.sin(at(i))*108);for(let i=N;i>=0;i--){const r=108-44*Math.sin((i/N)**1.25*Math.PI)**.9;q.lineTo(Math.cos(at(i))*r,Math.sin(at(i))*r)}q.fill();
+  for(const[c,o,m]of[[DNGD,112,3.4],[DNG,110,2.2],[DNGL,107.5,1.5]])for(let i=0;i<N;i++){const u=i/N;q.globalAlpha=Math.min(1,u*2.2)*(u>.92?(1-u)*12:1);q.strokeStyle=c;q.lineWidth=.4+m*u;q.beginPath();q.arc(0,0,o,at(i),at(i)+2.9/N+.012);q.stroke()}
+  q.globalAlpha=1;for(let i=0;i<4;i++){q.globalAlpha=.4-i*.07;q.strokeStyle=DNGL;q.lineWidth=.9;q.beginPath();q.arc(0,0,92-i*9,-1+i*.2,.7-i*.05);q.stroke()}q.globalAlpha=1});
 function drawSlash(s,p){
   const e=s.e,r=e.r,f=s.f,u=1-(1-p)**2.6,x=e.x+f*6,y=e.y-38,z=s.big/100,A=1-p**2.2;g.globalAlpha=A;g.translate(x,y);g.scale(f,1);
   if(r==='guard'){g.save();g.translate(26+u*(s.big*.62),2);g.scale(.62+u*.45*z*1.3,.62+u*.45*z*1.3);put2(ramArt);g.restore();g.globalAlpha=A*.8;for(let i=0;i<4;i++){const Y=-30+i*20;g.drawImage(streak('#8fe9dc'),14+u*30,Y-4,s.big*.8*(1-p*.6),8)}return}
-  const up=s.kind===2;g.save();g.scale(z*1.12,(up?-1:1)*z*1.02);g.rotate(calm?.1:-1.25+u*1.45);put2(sweepOf(s.c));g.restore();
+  const up=s.kind===2;g.save();g.scale(z*1.12,(up?-1:1)*z*1.02);g.rotate(calm?.1:-1.25+u*1.45);put2(s.c===DNG?foeSweepArt():sweepOf(s.c));g.restore();
   if(s.kind===3){g.save();g.scale(z*1.02,-z);g.rotate(calm?.1:-.9+u*1.1);g.globalAlpha=A*.75;put2(sweepOf('#c79bff'));g.restore();g.globalAlpha=A;glint(g,s.big*.8,0,46*(1-p)+10)}}
 /* 맞은 자리에 직업마다 다른 모양이 터져요 */
 const star=(n,R,r,j=0)=>{let d='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n,k=i%2?r:R*(1-(i%4?j:0));d+=(i?'L':'M')+(Math.cos(a)*k).toFixed(1)+' '+(Math.sin(a)*k).toFixed(1)}return d+'Z'};
@@ -34,7 +40,7 @@ function drawBlows(t){
     const s={hunter:.13,herb:.14,bard:.08}[e.r],p=(d-s)/.24;if(!s||p<0||p>=1)continue;const u=1-(1-p)**2.4;g.save();g.translate(e.x+f*30,e.y-38);g.scale(f,1);g.globalAlpha=1-p;
     if(e.r==='hunter'){g.strokeStyle='#dff8ff';for(const[X,h,w]of[[10,30,4],[30,19,2.6]]){g.lineWidth=w*(1-p)+.6;g.beginPath();g.ellipse(X+u*34,0,5+h*.2*u,h*(.45+.7*u),0,0,TAU);g.stroke()}for(let i=-1;i<2;i++)g.drawImage(streak('#a9ecff'),u*24,i*13-4,58*(1-p*.5),8);glint(g,6,0,26*(1-p))}
     else if(e.r==='herb'){shine(g,'#a6f08e',2,-24,46,.8*(1-p));for(let i=0;i<6;i++){const a=i*1.05+u*3.2,r=9+u*34;g.save();g.translate(4+Math.cos(a)*r+u*16,-24+Math.sin(a)*r*.8);g.rotate(a+1.2);ink(g,'M-9 0Q0 -8 10 0Q0 8 -9 0Z',i%2?'#7fd98a':'#cdf7a8','#1d5a44',1.4);g.restore()}}
-    else{for(let i=0;i<3;i++){const v=clamp(u*1.25-i*.16,0,1);g.strokeStyle=['#ffb27a','#ffe0b8','#ff8f7a'][i];g.globalAlpha=(1-p)*(v>0);g.lineWidth=6-i*1.4;g.beginPath();g.arc(-12,4,14+v*54,-.85,.85);g.stroke()}glint(g,-6,4,24*(1-p))}
+    else{for(let i=0;i<3;i++){const v=clamp(u*1.25-i*.16,0,1);g.strokeStyle=['#ffdc8a','#fff0c4','#ffc46b'][i];g.globalAlpha=(1-p)*(v>0);g.lineWidth=6-i*1.4;g.beginPath();g.arc(-12,4,14+v*54,-.85,.85);g.stroke()}glint(g,-6,4,24*(1-p))}
     g.restore()}
   g.restore()}
 /* 달그림자의 돌진: 지나온 길에 두건 쓴 그림자가 남고 달빛 칼금이 그어져요 */

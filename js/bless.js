@@ -56,14 +56,14 @@ const BLESS={
   cRing:{j:'bard',n:'부서지는 화음',m:2,d:l=>`위로의 노래가 주변 적에게 ${24*l}의 피해를 줘요.`}};
 for(const k in BLESS)if(BLESS[k].j){BLESS[k].g=JOBS[BLESS[k].j].n;const s=JOBS[BLESS[k].j];BLESS[k].i={gWall:s.s[0].i,gBash:s.a.i,gRoar:s.s[1].i,sAfter:s.s[0].i,sBoil:s.s[1].i,sRage:s.a.i,hTwin:s.a.i,hPierce:s.s[1].i,hRhythm:s.s[0].i,aChain:s.s[0].i,aMoon:s.s[1].i,aDrain:s.a.i,bBloom:s.s[0].i,bSeed:s.a.i,bCare:s.s[1].i,cEcho:s.a.i,cBeat:s.s[1].i,cRing:s.s[0].i}[k]}
 const hueOf=q=>q.j?'#ffd569':HUES[q.g];
-const HUES={공격:'#d0acff',불꽃:'#ff9477',덩굴:'#b9f29a',생명:'#ffb7c5',바람:'#7fdcff',전설:'#ffe98a',짝:'#ffc270'};
+const HUES={공격:'#d0acff',불꽃:'#ffc46b',덩굴:'#b9f29a',생명:'#d9c2ff',바람:'#7fdcff',전설:'#ffe98a',짝:'#ffc270'};
 me.bl={};me.picks=0;me.offer=null;
 const bl=(e,k)=>(e===me||e===bot)&&(!BLESS[k]?.j||BLESS[k].j===e.r)&&me.bl[k]||0; // 연습 친구도 내 축복을 같이 써요
 /* 공명: 같은 갈래를 합쳐 3단계 모으면 켜져요 */
 const RESO={공격:'다섯 번째 공격마다 피해가 2배가 돼요.',불꽃:'불타는 적에게 주는 피해가 20% 늘고, 쓰러지면 불이 옮겨붙어요.',덩굴:'체력이 절반 아래면 받는 피해가 30% 감소해요.',생명:'싸우는 동안 체력이 조금씩 회복돼요.',바람:'액티브를 쓰면 20% 확률로 쿨타임이 바로 끝나요.',직업:'궁극기를 써도 게이지가 25% 남아요.'};
 const kin=k=>BLESS[k].j?'직업':BLESS[k].lock||BLESS[k].two||BLESS[k].mix||!RESO[BLESS[k].g]?null:BLESS[k].g,kinSum=c=>Object.entries(me.bl).reduce((a,[k,l])=>a+(c&&kin(k)===c?l:0)+(c&&BLESS[k].mix?BLESS[k].mix.filter(z=>z===c).length*2:0),0); // 합친 축복은 두 갈래에 둘씩 남아요
 const resoAny=c=>kinSum(c)>=3,reso=(e,c)=>(e===me||e===bot&&c!=='직업')&&resoAny(c);
-const extraHp=()=>oathHp(30*(me.bl.ring||0)-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp()));
+const extraHp=()=>oathHp(30*(me.bl.ring||0)+(typeof pwHp==='undefined'?0:pwHp())-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp()));
 const wt=k=>(me.bl[k]?1.6:1)*(BLESS[k].j?2.2:1)*(BLESS[k].two?7:1);
 const EASY=['edge','haste','crit','ring','dew','bark','fox'];
 /* 가까이에 아군이 있는지 */
@@ -75,7 +75,7 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
     const k=pool.splice(i,1)[0];if(out.filter(q=>BLESS[q].g===BLESS[k].g).length<2||pool.length<2)out.push(k)}
   return out}
 function askBless(force){
-  const box=$('bless');$('cards').className='';$('meltB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot&&!me.pot;$('blessB').textContent=due>9?'기술 진화':due?'기술 변형':me.pot?'내기':me.picks>0?`축복 ${me.picks}`:'축복 녹이기';
+  const box=$('bless');$('cards').className='';$('meltB').hidden=$('redrawB').hidden=true;meltOn=0;const due=formDue(),pot=meltReady();$('blessB').hidden=!me.in||me.picks<=0&&!due&&!pot&&!me.pot;$('blessB').textContent=due>9?'기술 진화':due?'기술 변형':me.pot?'내기':me.picks>0?`축복 ${me.picks}`:'축복 녹이기';
   if(toss&&me.in&&!camp()){showToss();return}
   if(relicDue()){$('blessB').hidden=false;$('blessB').textContent='유물 고르기';if(R.clear||force){showRelics();return}}
   if(pwDue()){$('blessB').hidden=false;$('blessB').textContent='큰 축복';if(R.clear||force){showPaths();return}}
@@ -90,17 +90,17 @@ function askBless(force){
   $('blessL').textContent=Object.keys(RESO).filter(c=>kinSum(c)>(novice()?1:0)).map(c=>resoAny(c)?`${c} 공명`:`${c} ${kinSum(c)}/3`).join(' · ');
   $('cards').replaceChildren(...me.offer.map((k,i)=>{const q=BLESS[k],l=(me.bl[k]||0)+1,b=document.createElement('button');b.type='button';b.style.setProperty('--h',hueOf(q));
     b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.two?q.two.map(z=>BLESS[z].n).join(' + '):q.g}${q.m>1?` · ${l}단계`:''}</i><span>${linkText(k,l)}</span>${kinSum(kin(k))===2?`<em>${kin(k)} 공명! ${RESO[kin(k)]}</em>`:''}${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}),...[betRow(),oathRow()].filter(Boolean));
-  $('meltB').hidden=!pot;box.hidden=false;if(fresh&&R.clear)stash()}
+  $('meltB').hidden=!pot;$('redrawB').hidden=!redraws();box.hidden=false;if(fresh&&R.clear)stash()}
 /* 쉼터와 샘: 셋 중 하나를 골라요 */
 const HEAL=p=>{me.hp=Math.min(maxHp(me),me.hp+maxHp(me)*p);pop(me.x,me.y-158,'회복','#b9f29a',1)},owned=()=>Object.keys(me.bl).filter(k=>plain(k)&&me.bl[k]<capOf(k)&&!pwShut(k));
 const DEALS={
-  rest:{n:'푹 쉬기',c:'#ffb7c5',d:'체력을 모두 회복해요.',i:'M12 3v10M12 13c-1 4-5 3-7 7M12 13c1 4 5 3 7 7M12 13v8M9 6l3 3 3-3',go(){HEAL(deep(5)?.5:1)}},
+  rest:{n:'푹 쉬기',c:'#d9c2ff',d:'체력을 모두 회복해요.',i:'M12 3v10M12 13c-1 4-5 3-7 7M12 13c1 4 5 3 7 7M12 13v8M9 6l3 3 3-3',go(){HEAL(deep(5)?.5:1)}},
   gift:{n:'등불에 빌기',c:'#ffe2a0',d:'축복 하나를 골라요.',i:BLESS.wick.i,go(){me.picks++}},
   grow:{n:'축복 돌보기',c:'#b9f29a',d:'받은 축복 하나가 한 단계 자라요.',i:BLESS.thorn.i,ok:()=>owned().length,go(){const L=owned(),k=L[Math.random()*L.length|0];me.bl[k]++;me.mh=extraHp();soon(.1,()=>toast(`${BLESS[k].n}: ${me.bl[k]}단계가 됐어요`))}},
-  blood:{n:'생명을 바치기',c:'#ff9477',d:'이번 판 동안 최대 체력이 20 줄어요. 대신 축복을 두 개 골라요.',i:BLESS.ring.i,go(){me.cut=(me.cut||0)+20;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));me.picks+=2}},
+  blood:{n:'생명을 바치기',c:'#ffc46b',d:'이번 판 동안 최대 체력이 20 줄어요. 대신 축복을 두 개 골라요.',i:BLESS.ring.i,go(){me.cut=(me.cut||0)+20;me.mh=extraHp();me.hp=Math.min(me.hp,maxHp(me));me.picks+=2}},
   fury:{n:'검은 물 마시기',c:'#d0acff',d:'이번 판 동안 주는 피해가 25%, 받는 피해가 15% 증가해요.',i:BLESS.dew.i,go(){me.fury=(me.fury||0)+.25}},
   sack:{n:'축복 꾸러미',c:'#ffd569',d:'축복을 두 개 골라요. 이번 판에서 받을 빛조각이 50 줄어요.',i:BLESS.wick.i,go(){me.debt=(me.debt||0)+50;me.picks+=2}},
-  brew:{n:'뿌리 물약',c:'#ffb7c5',d:'이번 판 동안 최대 체력이 30 늘어요. 받을 빛조각이 25 줄어요.',i:BLESS.ring.i,go(){me.debt=(me.debt||0)+25;me.cut=(me.cut||0)-30;me.mh=extraHp();me.hp=Math.min(maxHp(me),me.hp+30)}},
+  brew:{n:'뿌리 물약',c:'#d9c2ff',d:'이번 판 동안 최대 체력이 30 늘어요. 받을 빛조각이 25 줄어요.',i:BLESS.ring.i,go(){me.debt=(me.debt||0)+25;me.cut=(me.cut||0)-30;me.mh=extraHp();me.hp=Math.min(maxHp(me),me.hp+30)}},
   chat:{n:'이야기 듣기',c:'#97fadf',d:'그냥 쉬어 가요. 체력을 25% 회복하고 빛조각을 10개 받아요.',i:BLESS.clear.i,go(){me.debt=(me.debt||0)-10;HEAL(.25)}},
   sip:{n:'맑은 물 마시기',c:'#7fdcff',d:'체력을 40% 회복해요.',i:BLESS.clear.i,go(){HEAL(.4)}}};
 const dealsFor=()=>(R.k==='rest'?['rest','gift','grow']:R.k==='trade'?['sack','brew','chat']:R.k==='dice'?['stake','coins','dare','watch']:['blood','fury','sip']).filter(k=>!DEALS[k].ok||DEALS[k].ok());
