@@ -113,18 +113,13 @@ const backs=[
   [layer(21,6,42,72,'#1d6c77','#4fb3aa','#226f78',62),.5],
   [layer(34,3,50,78,'#103c4b','#307d81','#0d424d',26),.74]];
 
-/* 지역마다 숲의 빛깔: 같은 그림에 색만 입혀요. [색, 세기, 어둡게] */
-const TINTS=[null,null,['#8d55d6',.62,'#d9c9ff'],['#c2452c',.74,'#c9a5a0']];
+/* 발판은 같은 그림에 지역 색만 입혀요. [색, 세기, 어둡게] 배경과 땅은 art-zones.js */
+const TINTS=[null,null,['#7a55e0',.6,'#d9c9ff'],['#8a5a60',.86,'#a8959c']];
 function dye(c,zone,out){
   const z=TINTS[zone];if(!z)return c;const o=out||mk(c.width,c.height),q=o.getContext('2d');q.globalCompositeOperation='copy';q.globalAlpha=1;q.drawImage(c,0,0,o.width,o.height);
   q.globalCompositeOperation='color';q.globalAlpha=z[1];q.fillStyle=z[0];q.fillRect(0,0,o.width,o.height);
   q.globalCompositeOperation='multiply';q.globalAlpha=1;q.fillStyle=z[2];q.fillRect(0,0,o.width,o.height);
   q.globalCompositeOperation='destination-in';q.drawImage(c,0,0,o.width,o.height);return o}
-const dyed={zone:0,sky:null,backs:[]};
-function dyeForest(zone){ // 먼 배경은 지역이 바뀔 때 한 번만 물들여요
-  if(!TINTS[zone]||dyed.zone===zone)return;dyed.zone=zone;const k=touch?1:.7;
-  dyed.sky=dye(SKY,zone);backs.forEach(([im],i)=>{dyed.backs[i]=dye(im,zone,dyed.backs[i]||mk(im.width*k,im.height*k))})}
-const skyNow=()=>TINTS[land.zone]?dyed.sky:SKY,backNow=i=>TINTS[land.zone]?dyed.backs[i]:backs[i][0];
 const SKY=(()=>{const c=mk(8,512),g=c.getContext('2d'),d=g.createLinearGradient(0,0,0,512);
   [[0,'#0c3454'],[.35,'#167483'],[.68,'#80d7be'],[.82,'#d3f7dc'],[1,'#7accbd']].forEach(([s,k])=>d.addColorStop(s,k));g.fillStyle=d;g.fillRect(0,0,8,512);return c})();
 

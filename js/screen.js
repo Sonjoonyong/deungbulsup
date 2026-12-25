@@ -13,12 +13,14 @@ function draw(t,dt){
   const K=sc*dpr;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(skyNow(),0,0,cv.width,cv.height);
   const qk=calm?0:quake,bot0=Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(150,204/sc):150)+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
   g.setTransform(K,0,0,K,0,0);
-  shine(g,['#f4ffe0','#f4ffe0','#e9c8ff','#ff9a5a'][land.zone],vw*.5-(cam.x-TX)*.06,-T-250,430+bright*160,.75);
+  const Z=SCENE[land.zone],sunX=vw*.5-(cam.x-(land.camp?TX:W/2))*.06,sunY=land.zone>1?-T*.36:-T-250;
+  shine(g,Z.sun,sunX,sunY,430+bright*160,.75);
+  if(orbArt[land.zone]){const o=orbArt[land.zone],s=1.15;g.drawImage(o,sunX+vw*.12-o.width*s/2,sunY-o.height*s/2,o.width*s,o.height*s)}
   for(let i=0;i<4;i++){const im=backNow(i),f=backs[i][1],ox=-(((L*f)%LW)+LW)%LW,oy=-BASE-T*lerp(.55,1,f)+(1-f)*24;
     for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy,LW,LH);
     if(quality<.6)continue; // 느린 기기: 안개와 빛줄기를 빼요
-    if(i<3){g.globalAlpha=[.34,.24,.13][i];const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=['#c9f7de','#c9f7de','#c9a6f0','#d9704a'][land.zone];m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
-    if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(230,255,214,${a*1.5})`);d.addColorStop(1,'rgba(230,255,214,0)');g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
+    if(i<3){g.globalAlpha=[.34,.24,.13][i]*Z.fogA;const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=Z.fog;m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,420);g.globalAlpha=1}
+    if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(${Z.ray},${a*1.5})`);d.addColorStop(1,`rgba(${Z.ray},0)`);g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
   g.setTransform(K,0,0,K,-L*K,-T*K);
   const vis=(x,m)=>x>L-m&&x<L+vw+m;
   if(land.camp&&vis(TX,560))g.drawImage(treeArt,TX-480,-860,960,900);
@@ -69,7 +71,7 @@ function draw(t,dt){
   g.globalCompositeOperation='source-over';drawTells(n);
   drawFx(n,1);
   g.setTransform(K,0,0,K,0,0);
-  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,s.s>.6?['#fff2c4','#fff2c4','#ffc4f0','#ffb45a'][land.zone]:['#a9ecd9','#a9ecd9','#c4b0ff','#ff6a3a'][land.zone],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
+  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh-t*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,Z.mote[s.s>.6?0:1],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
   g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
   g.textAlign='center';
   const put=[],F=s=>`${fz(s)}px "Gowun Dodum",sans-serif`;g.lineJoin='round';
