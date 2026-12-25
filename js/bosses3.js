@@ -21,7 +21,7 @@ const GLASS={T:2.7,R:[270,450,640,830]};
 /* 장면: 살아 있는 수정을 차례로 잇는 빛 */
 const HALL={from:2.9,every:2.5,warn:1.2,r:24},hallPts=()=>[[W/2,ground(W/2)-330],...propsOf('gem').sort((a,b)=>a.id-b.id).map(q=>[q.x,q.y-32])],hallK=p=>{const k=Math.floor((p-HALL.from)/HALL.every);return[k,p-HALL.from-k*HALL.every]};
 Object.assign(ACT,{
-  zig:{w:ZIG.T[0],d:4.7,run(q,a,p){const n=zigN(q);ZIG.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'z'+i))return;const L=zigPts(a,i);fx.push({k:'prism2',L,x:me.x,y:me.y,d:.32,t0:now()});if(i)sound('beam',{x:me.x,v:.8});hit2(q,a,'h'+i,16,e=>lineHit(L,e.x,e.y-34,ZIG.r))});if(p>ZIG.T[n-1]+.4)done2(q)}},
+  zig:{w:ZIG.T[0],d:4.7,run(q,a,p){const n=zigN(q);ZIG.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'z'+i))return;const L=zigPts(a,i);fx.push({k:'prism2',L,x:me.x,y:me.y,d:.32,t0:now()});if(i)sound('beam',{x:me.x,v:.8});hit2(q,a,'h'+i,12,e=>lineHit(L,e.x,e.y-34,ZIG.r))});if(p>ZIG.T[n-1]+.4)done2(q)}},
   web:{w:.9,d:3.1,free:1,go(q,a){a.two=half2(q);const till=now()+WEB.stay;for(const o of WEB.at)for(const x of a.two?[a.tx+o,flip2(a.tx+o)]:[a.tx+o])if(x>110&&x<W-110&&!webs.some(b=>Math.abs(b.x-x)<44))webs.push({x,ep:R.ep,t0:now(),till});
       const T=WEB.land-.95;q.vy=-1700*T/2;q.g=false;q.vx=clamp((a.tx-q.x)/T,-1500,1500)},
     run(q,a,p){if(!a.land&&(q.g&&p>1.4||p>WEB.land+.1)){a.land=1;q.vx=0;fx.push({foe:1,k:'crack',x:q.x,y:ground(q.x),r:WEB.r,d:.7,t0:now()});shake(q.x,.4);if(a.two)fx.push({foe:1,k:'crack',x:flip2(a.tx),y:ground(flip2(a.tx)),r:WEB.r,d:.7,t0:now()});hit2(q,a,'w',20,e=>low(e,80)&&(Math.abs(e.x-a.tx)<WEB.r||a.two&&Math.abs(e.x-flip2(a.tx))<WEB.r))}else if(a.land)q.vx=0}},
