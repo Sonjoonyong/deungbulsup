@@ -1,6 +1,6 @@
 // 여섯 명이 기본 공격만 계속할 때 그리는 양: node combocost.js [폴더] (브라우저 없이 20초쯤)
 // 공격할 때와 가만히 있을 때의 차이만 재요. 붓질 수, 덮는 넓이(화면의 몇 배), 게임 코드가 쓰는 시간(ms)
-const path=require('path'),root=path.resolve(process.argv[2]||path.join(__dirname,'..')),stage=require(path.join(root,'test/stage.js')),TEAM=['guard','stone','hunter','shade','herb','bard'];
+const path=require('path'),root=path.resolve(process.argv[2]||path.join(__dirname,'..')),stage=require(path.join(root,'test/stage.js')),TEAM=(process.env.TEAM||'guard,stone,hunter,shade,herb,bard').split(',');
 const real=require(require('./need').path('@napi-rs/canvas')),P=Object.getPrototypeOf(real.createCanvas(1,1).getContext('2d'));let on=0,cv=null,N={n:0,area:0};
 const w=stage({art:1,w:844,h:390,dpr:2,touch:1,random:(s=>()=>(s=s*48271%2147483647)/2147483647)(9)});
 for(const k of['drawImage','fill','stroke']){const f=P[k];P[k]=function(...a){if(on&&this.canvas===cv){N.n++;if(k==='drawImage'){const m=this.getTransform(),c=a.length>4?a.slice(-4):[a[1],a[2],a[0].width,a[0].height],X=[],Y=[];for(const[u,v]of[[0,0],[1,0],[0,1],[1,1]]){const x=c[0]+u*c[2],y=c[1]+v*c[3];X.push(m.a*x+m.c*y+m.e);Y.push(m.b*x+m.d*y+m.f)}const W=Math.min(cv.width,Math.max(...X))-Math.max(0,Math.min(...X)),H=Math.min(cv.height,Math.max(...Y))-Math.max(0,Math.min(...Y));if(W>0&&H>0)N.area+=W*H/cv.width/cv.height}}return f.apply(this,a)}}

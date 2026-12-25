@@ -112,7 +112,8 @@ function swordRig(e,R){
   /* 칼끝이 땅속으로 들어갈 만큼 내려가면 앞으로 기울여 짧게 보여요 */
   const c=Math.cos(r),z=c<0?clamp((8-y)/(SWBLADE()*-c),.42,1):1,q=((r%TAU)+TAU)%TAU,G=SWGRIP()*z,p=turnBy(0,G,r);
   R.e=e;R.w=[x,y,r,z];R.lay=q<3.500||q>TAU-.12?2:q>TAU-1.45?1:0;R.n=[x,y];R.f=[x+p[0],y+p[1]];return R}
-function swordPut(g,e,S,R,hilt){
+let swordBare=0;
+function swordPut(g,e,S,R,hilt){if(swordBare)return;
   const[x,y,r,z]=R.w;g.save();g.translate(x,y);g.rotate(r);if(z<1)g.scale(1,z);if(hilt){if(R.lay){g.restore();return}g.beginPath();g.rect(-26,-7,52,40);g.clip()}
   gwPut(g,S.arm);if(!hilt&&e.chg&&!e.an)swordGlow(g,e);g.restore()}
 /* 모으는 동안 칼날에 빛이 손잡이부터 끝까지 차올라요. 가득 차면 칼날 전체가 금빛으로 숨 쉬어요 */

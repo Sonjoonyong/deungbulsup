@@ -4,7 +4,7 @@
    이 기록이 생기기 전(9.x)에 끝까지 깬 사람: 8지역이 마지막이던 때의 완주 기록으로 알아봐요.
      best는 도달한 가장 먼 방이라 64면 마지막 방까지 간 것이고, wins가 있으면 이긴 적이 있는 거예요. 오늘의 숲(24번째 방까지)이나 옛 짧은 모험으로는 best가 64가 되지 않아요.
      옆에 둔 판에서 이미 64번째 방을 이겼거나 지나갔으면 그것도 인정해요. 헷갈리면 여는 쪽을 골라요 */
-const OPENAT=8*PER,SHUT_TEXT='8지역의 보스를 처치하면 열립니다';
+const OPENAT=8*PER,SHUT_TEXT='8지역의 보스를 처치하면 열립니다',SHUT_TAG='8지역 보스 처치 시 해금'; // 뒤의 것은 좁은 칸에
 const openOld=()=>save.best>OPENAT||save.best>=OPENAT&&save.wins>0||Object.values(save.job).some(j=>j&&j.best>=OPENAT&&j.win>0)||runsNow().some(z=>!dayOf(z.seed)&&(z.d>OPENAT||z.d===OPENAT&&z.clear===1));
 let openAt=-1e9; // 아직 잠긴 사람은 2초에 한 번만 옛 기록을 살펴요. 찾으면 새 기록으로 옮겨 적어요
 function swordOpen(){if(cnt('part8')>0)return true;const T=performance.now();if(T-openAt<2000)return false;openAt=T;if(!openOld())return false;save.n.part8=1;keep();return true}
@@ -12,7 +12,7 @@ const jobShut=r=>r==='sword'&&!swordOpen();
 /* 보스를 이겼을 때(feats.js의 bossFeats) */
 function openMark(){if(dayOf(R.seed)||R.d<OPENAT)return;const was=swordOpen();save.n.part8=1;if(!was)soon(6.4,()=>toast(`새 직업 해금: ${JOBS.sword.n}`))}
 /* 직업 버튼: 잠겨 있으면 그림자와 조건만 보여요 */
-const jobText=(b,r)=>{const shut=jobShut(r);b.classList.toggle('shut',shut);b.setAttribute('aria-disabled',String(shut));let s=b.querySelector('span');if(!s)b.append(s=document.createElement('span'));const t=shut?SHUT_TEXT:JOBS[r].n;if(s.textContent!==t)s.textContent=t;return shut};
+const jobText=(b,r)=>{const shut=jobShut(r);b.classList.toggle('shut',shut);b.setAttribute('aria-disabled',String(shut));let s=b.querySelector('span');if(!s)b.append(s=document.createElement('span'));const t=shut?SHUT_TAG:JOBS[r].n;if(s.textContent!==t)s.textContent=t;return shut};
 /* 한 사람의 그림자. e는 hero에 넘기는 것과 같아요 */
 const shadePad=mk(8,8);
 function shadowHero(q,e,t,c='#0a1220',rim='#c9a96a'){const k=2,w=300*k,h=230*k,z=shadePad.getContext('2d');if(shadePad.width!==w){shadePad.width=w;shadePad.height=h}z.setTransform(1,0,0,1,0,0);z.clearRect(0,0,w,h);z.setTransform(k,0,0,k,150*k,190*k);hero(z,e,t);

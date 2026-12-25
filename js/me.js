@@ -8,20 +8,19 @@ function meNow(n){
   const jump=Math.hypot(me.x-ME1.x,me.y-ME1.y)>190&&!(me.dash>0);if(introBoss())ME1.ep=-1; // 보스가 등장하는 장면이 끝나고 나를 비출 때 반짝여요
   else if(ME1.ep!==R.ep||ME1.down&&!me.down||jump&&n-ME1.at>1.2){ME1.at=n;ME1.ep=R.ep}
   ME1.down=me.down;ME1.x=me.x;ME1.y=me.y}
+/* 대검은 칼이 길어서, 둘레의 빛은 칼을 뺀 몸에만 둘러요(swordBare, art-sword.js). 칼까지 두르면 한 장에 화면의 두 배를 더 칠해요 */
 /* 몸 둘레의 얇은 빛: 작은 캔버스에 나를 한 번 그리고, 한 색으로 물들인 그림자를 둘레에 찍어요 */
 const meArt=mk(8,8),meEdge=mk(8,8),MEBOX=[190,210,95,168];
 function meBake(t,K){
   const k=Math.min(K,2),w=Math.ceil(MEBOX[0]*k),h=Math.ceil(MEBOX[1]*k),a=meArt.getContext('2d'),b=meEdge.getContext('2d');
   if(meArt.width!==w||meArt.height!==h){meArt.width=meEdge.width=w;meArt.height=meEdge.height=h}
-  a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,w,h);a.setTransform(k,0,0,k,MEBOX[2]*k,MEBOX[3]*k);a.save();const z=rel(me,'giant')?REL.giant.size:1;a.scale(z,z);hero(a,me,t);a.restore();
+  a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,w,h);a.setTransform(k,0,0,k,MEBOX[2]*k,MEBOX[3]*k);a.save();const z=rel(me,'giant')?REL.giant.size:1;a.scale(z,z);swordBare=1;hero(a,me,t);swordBare=0;a.restore();
   b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='copy';b.drawImage(meArt,0,0);b.globalCompositeOperation='destination-in';b.drawImage(meArt,0,0);b.drawImage(b.canvas,0,0); // 옅게 번진 빛은 빼고 몸만 남겨요
   b.globalCompositeOperation='source-in';b.fillStyle='#04121c';b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}
 const meTint=c=>{const b=meEdge.getContext('2d');b.globalCompositeOperation='source-atop';b.fillStyle=c;b.save();b.setTransform(1,0,0,1,0,0);b.fillRect(0,0,meEdge.width,meEdge.height);b.restore();b.globalCompositeOperation='source-over'};
 /* 열몇 번 겹쳐 찍으니 빈 가장자리는 빼요: [왼쪽, 위, 너비, 높이]의 비율. 휘두르지 않을 때, 휘두를 때, 커졌을 때. 여섯 직업의 모든 모습과 자세를 재서 여유를 둔 값이에요 */
 const MECUT=[[.09,.13,.82,.76],[0,.13,1,.87],[0,0,1,1]];let meCut=MECUT[2];
-/* 대검은 칼이 길어서 더 넓게 잡아요 */
-const MESWORD=[300,290,150,205],MEWIDE=[[.1,.17,.62,.69],[0,0,1,1]],MESIZE=[...MEBOX];
-function meFit(big,act){const L=me.r==='sword'?MESWORD:MESIZE;if(MEBOX[0]!==L[0])L.forEach((v,i)=>MEBOX[i]=v);meCut=L===MESWORD?MEWIDE[big||act||me.chg?1:0]:MECUT[big?2:act?1:0]}
+const meFit=(big,act)=>meCut=MECUT[big?2:act?1:0];
 const meStamp=(c,x,y)=>{const[l,u,w,h]=meCut,[W,H,X,Y]=MEBOX;g.drawImage(c,l*c.width,u*c.height,w*c.width,h*c.height,me.x-X+l*W+x,me.y+2-Y+u*H+y,w*W,h*H)};
 /* 발밑의 고리: 앞쪽 반은 몸 앞, 뒤쪽 반은 몸 뒤 */
 function meRing(n,front){
@@ -35,7 +34,7 @@ function drawMeUp(n,t,K,many){
   if(!pal){if(!camp()&&!gone){g.save();g.globalAlpha=.4;g.translate(me.x,me.y+2);relScale(me);hero(g,me,t);g.restore()}return}
   meFit(rel(me,'giant')||growing(me)||evoSize(me)!==1,me.an||me.dash>0);meBake(t,K);g.save();g.globalCompositeOperation='source-over';if(!gone)meRing(n,0);
   const r=Math.max(2.3,2.2/sc),around=(R,m,a)=>{g.globalAlpha=a;for(let i=0;i<m;i++){const v=(i+.5)/m*TAU;meStamp(meEdge,Math.cos(v)*R,Math.sin(v)*R)}};if(!gone)around(r+1.5,quality<.7?4:6,.3);meTint(mix(myHue(),'#ffffff',.18));around(r,quality<.7?6:8,gone?.4:1);
-  g.globalAlpha=gone?.45:1;meStamp(meArt,0,0);g.restore();g.globalAlpha=1;meRing(n,1)}
+  g.globalAlpha=gone?.45:1;if(me.r==='sword'){g.save();g.translate(me.x,me.y+2);relScale(me);hero(g,me,t);g.restore()}else meStamp(meArt,0,0);g.restore();g.globalAlpha=1;meRing(n,1)}
 /* 한 번 반짝: 고리가 나에게로 모이고 빛기둥이 가늘게 서요 */
 function meFlash(n){const p=(n-ME1.at)/1.05;if(p<0||p>=1)return;const c=myHue(),u=1-(1-p)**3,y=me.y-42;g.save();
   fxDim=1;g.globalCompositeOperation='lighter';fxDraw('shaft',c===COLORS[0]?'#dfeaff':c,0,me.x,me.y-150,86*(1-p*.5),330,.55*(1-p)*Math.min(1,p*8),0,1);g.globalCompositeOperation='source-over';
