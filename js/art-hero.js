@@ -23,7 +23,7 @@ const shieldArt=relief(tile(46,68,q=>{
   ink(q,'M0 -10L3 -3 0 6-3-3Z','#fffde0');
   oval(q,0,18,2,2,'#ffe99e')
 },2),2);
-const path=(g,s,fill,stroke,w)=>{const p=new Path2D(s);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}};
+const path=(g,s,fill,stroke,w)=>{const p=pathOfD(s);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}};
 /* 무기를 쥐는 자리와 기울기 [x, y, 돌림]. sw=휘두르는 정도, lift=스킬에서 들어 올림. 키가 자라면 손도 올라가요 */
 const GRIP={
   guard:(a,sw,lift,id)=>[lerp(23,27,a)+sw*17,lerp(-19,-39,a)-sw*3-lift*(id===4?31:11),sw*.13-lift*.27],

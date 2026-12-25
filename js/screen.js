@@ -1,6 +1,6 @@
 /* ===== 화면 ===== */
 const cv=$('view'),g=cv.getContext('2d'),lm=mk(8,8),lg=lm.getContext('2d'),far=mk(8,8),fg=far.getContext('2d');
-let quality=1;
+let quality=1,trim=0; // trim: 느린 기기에서 덜어 내는 장식. 1=가루를 반으로, 2=안개, 빛줄기, 맨 앞 그림자, 빛 번짐도 빼요. 적의 예고와 사람은 줄이지 않아요
 let sc=1,vw=0,vh=0,dpr=1,turned=false,cam={x:TX,y:-200};
 function size(){ // 휴대폰을 세로로 들고 있으면 화면을 돌려서 항상 가로로 그려요
   dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight;turned=touch&&me.in&&ih>iw;const w=turned?ih:iw,h=turned?iw:ih,st=$('stage').style;
@@ -11,6 +11,7 @@ addEventListener('resize',size);size();
 let lead=0;
 function leadX(dt){const b=R.k==='boss'&&mobs.find(q=>MOBS[q.k].boss&&!q.dead),to=clamp(me.f*46+me.vx*.16+(b?clamp((b.x-me.x)*.24,-130,130):0),-vw*.2,vw*.2);return lead+=(to-lead)*(1-Math.exp(-2.2*dt))}
 const bright=.3,ghostly=(e,n)=>(e.inv||0)>n&&e.r==='shade'&&(e.an?.id===1||e.an?.id===4); // 그림자 걸음과 보름달 춤 동안만 비쳐 보여요
+const fogHue={},rayHue={}; // 안개와 빛줄기의 색. 지역마다 한 번만 만들고 자리만 옮겨 써요
 const FAR=.8; // 먼 배경을 모아 그리는 크기(숲 1칸에 몇 점). 휴대폰의 배경 그림이 .7이라 더 커도 선명해지지 않아요
 function drawFar(g,t,K,L,T,low){ // 하늘, 배경 네 겹, 안개, 빛줄기. low 아래는 땅에 가려져요
   g.save();g.setTransform(K,0,0,K,0,0);g.beginPath();g.rect(0,0,vw+2,low);g.clip();g.drawImage(skyNow(),0,0,vw,vh);
@@ -19,9 +20,9 @@ function drawFar(g,t,K,L,T,low){ // 하늘, 배경 네 겹, 안개, 빛줄기. l
   if(orbArt[land.zone]){const o=orbArt[land.zone],s=1.15;g.drawImage(o,sunX+vw*.12-o.width*s/2,sunY-o.height*s/2,o.width*s,o.height*s)}
   for(let i=0;i<4;i++){const im=backNow(i),f=backs[i][1],ox=-(((L*f)%LW)+LW)%LW,oy=-BASE-T*lerp(.55,1,f)+(1-f)*24;
     for(let x=ox;x<vw;x+=LW)g.drawImage(im,x,oy,LW,LH);
-    if(quality<.6)continue; // 느린 기기: 안개와 빛줄기를 빼요
-    if(i<3){g.globalAlpha=[.34,.24,.13][i]*Z.fogA;const m=g.createLinearGradient(0,-T-260,0,-T+40);const fog=Z.fog;m.addColorStop(0,fog+'00');m.addColorStop(1,fog);g.fillStyle=m;g.fillRect(0,-T-260,vw,Math.min(420,low+T+260));g.globalAlpha=1}
-    if(i===1){g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgba(${Z.ray},${a*1.5})`);d.addColorStop(1,`rgba(${Z.ray},0)`);g.fillStyle=d;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalCompositeOperation='source-over'}}
+    if(trim>1)continue; // 느린 기기: 안개와 빛줄기를 빼요
+    if(i<3){g.globalAlpha=[.34,.24,.13][i]*Z.fogA;const h=Math.min(420,low+T+260),m=fogHue[Z.fog]??=(()=>{const m=g.createLinearGradient(0,0,0,300);m.addColorStop(0,Z.fog+'00');m.addColorStop(1,Z.fog);return m})();if(h>0){g.translate(0,-T-260);g.fillStyle=m;g.fillRect(0,0,vw,h);g.translate(0,T+260)}g.globalAlpha=1}
+    if(i===1){g.globalCompositeOperation='lighter';const rk=Z.ray+Math.round(vh),ray=rayHue.k===rk?rayHue.c:(rayHue.k=rk,rayHue.c=(()=>{const d=g.createLinearGradient(0,0,0,vh);d.addColorStop(0,`rgb(${Z.ray})`);d.addColorStop(1,`rgba(${Z.ray},0)`);return d})());for(let k=0;k<5;k++){const x=((k*430-L*.36)%2150+2150)%2150-300,a=.09+.05*(calm?0:Math.sin(t*.4+k*2));if(x>vw+90)continue;g.globalAlpha=a*1.5;g.fillStyle=ray;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+290,-20);g.lineTo(x+120,vh);g.lineTo(x-90,vh);g.fill()}g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
   g.restore()}
 function draw(t,dt){
   const n=now(),Z=SCENE[land.zone];
@@ -39,8 +40,10 @@ function draw(t,dt){
   drawScenery(n,vis);
   chunks.forEach((c,i)=>{if(vis(i*CH+CH/2,CH/2+10))g.drawImage(chunkAt(i),i*CH,-GT,CH+.6,GT+GD)});
   const folk=[...allies(),...(me.in?[me]:[])];
-  for(const f of flowers){if(!vis(f.x,30))continue;let near=bright*.9;for(const e of folk)if(Math.abs(e.x-f.x)<95&&e.y>f.y-120)near=1;f.b+=clamp(near-f.b,-dt*.05,dt*1.6);const b=f.b;if(b<.03)continue;
-    g.strokeStyle='#4fc09a';g.lineWidth=1.8;const sx=f.x+Math.sin(t*1.6+f.x)*2*b;g.beginPath();g.moveTo(f.x,f.y);g.quadraticCurveTo(f.x,f.y-f.h*b*.6,sx,f.y-f.h*b);g.stroke();g.drawImage(petal[f.c],sx-6.67*b,f.y-f.h*b-6.67*b,13.33*b,13.33*b)}
+  g.strokeStyle='#4fc09a';g.lineWidth=1.8;g.beginPath();const petals=[]; // 줄기는 모아서 한 번에 그어요
+  for(const f of flowers){if(!vis(f.x,30))continue;let near=bright*.9;for(const e of folk)if(Math.abs(e.x-f.x)<95&&e.y>f.y-120)near=1;f.b+=clamp(near-f.b,-dt*.05,dt*1.6);const b=f.b;if(b<.03||f.y-f.h*b>T+vh+9)continue;
+    const sx=f.x+Math.sin(t*1.6+f.x)*2*b;g.moveTo(f.x,f.y);g.quadraticCurveTo(f.x,f.y-f.h*b*.6,sx,f.y-f.h*b);petals.push(f,sx)}
+  g.stroke();for(let i=0;i<petals.length;i+=2){const f=petals[i],b=f.b;g.drawImage(petal[f.c],petals[i+1]-6.67*b,f.y-f.h*b-6.67*b,13.33*b,13.33*b)}
   const lights=[];drawGates(n,vis,lights);
   for(const h of herbs){if(!vis(h.x,60))continue;const s=h.s;g.drawImage(herbArts[land.zone],h.x-24*s,h.y+2-38*s,48*s,40*s);lights.push([h.x,h.y-18,95,HERB[land.zone],.7])}
   const mt=Date.now()/1000%100000;
@@ -75,25 +78,25 @@ function draw(t,dt){
   /* 빛 지도: 어두운 숲 위에 빛이 닿은 곳만 밝혀요 */
   const mood=MOOD[land.zone],a=[lerp(104,238,bright)*mood[0],lerp(150,250,bright)*mood[1],lerp(168,236,bright)*mood[2]].map(v=>Math.min(255,Math.round(v)));
   lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle=`rgb(${a})`;lg.fillRect(0,0,lm.width,lm.height);frameDark();
-  const k2=sc/5;lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights)shine(lg,c,x,y,r*1.9,al*.8);
+  const k2=sc/5;lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights){const q=r*1.9;if(x+q>L&&x-q<L+vw&&y+q>T&&y-q<T+vh)shine(lg,c,x,y,q,al*.8)}
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.imageSmoothingQuality='medium';g.drawImage(lm,0,0,cv.width,cv.height);
   g.setTransform(K,0,0,K,-L*K,-T*K);g.globalCompositeOperation='lighter';
   /* 빛 번짐: 빛이 많이 겹치면 작은 캔버스에 모아 더한 뒤 빛이 있는 네모만 한 번에 얹어요 */
-  let x0=vw,y0=vh,x1=0,y1=0,area=0;for(const[x,y,r]of lights){const q=r*.55,l=Math.max(0,x-L-q),u=Math.max(0,y-T-q),e=Math.min(vw,x-L+q),d=Math.min(vh,y-T+q);if(e<=l||d<=u)continue;area+=(e-l)*(d-u);x0=Math.min(x0,l);y0=Math.min(y0,u);x1=Math.max(x1,e);y1=Math.max(y1,d)}
+  if(trim<2){let x0=vw,y0=vh,x1=0,y1=0,area=0;for(const[x,y,r]of lights){const q=r*.55,l=Math.max(0,x-L-q),u=Math.max(0,y-T-q),e=Math.min(vw,x-L+q),d=Math.min(vh,y-T+q);if(e<=l||d<=u)continue;area+=(e-l)*(d-u);x0=Math.min(x0,l);y0=Math.min(y0,u);x1=Math.max(x1,e);y1=Math.max(y1,d)}
   if(area>(x1-x0)*(y1-y0)*1.3){
     lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle='#000';lg.fillRect(0,0,lm.width,lm.height);
-    lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights)shine(lg,c,x,y,r*.55,al*.46);
+    lg.setTransform(k2,0,0,k2,-L*k2,-T*k2);lg.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of lights){const q=r*.55;if(x+q>L&&x-q<L+vw&&y+q>T&&y-q<T+vh)shine(lg,c,x,y,q,al*.46)}
     const X=Math.max(0,Math.floor(x0*k2)-1),Y=Math.max(0,Math.floor(y0*k2)-1),w=Math.min(lm.width-X,Math.ceil(x1*k2)+1-X),h=Math.min(lm.height-Y,Math.ceil(y1*k2)+1-Y),fx=cv.width/lm.width,fy=cv.height/lm.height;
     g.setTransform(1,0,0,1,0,0);g.drawImage(lm,X,Y,w,h,X*fx,Y*fy,w*fx,h*fy);g.setTransform(K,0,0,K,-L*K,-T*K)}
-  else for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
-  for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
+  else for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46)}
+  for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;if(b.x>L-10&&b.x<L+vw+10&&b.y>T-10&&b.y<T+vh+10)shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
   if(camp()&&vis(G.x,210))impactSpark(n);
   g.globalCompositeOperation='source-over';drawTraits(n);drawTells(n);
   drawFx(n,1);
   /* 이펙트가 겹쳐도 내 캐릭터는 그 위에 한 번 더 비쳐요 */
   if(!camp()&&me.in&&!me.down&&vis(me.x,80)&&!((me.hide||0)>n)&&!ghostly(me,n)){g.save();g.globalAlpha=folk.length>2?.88:fx.length?.62:.4;g.translate(me.x,me.y+2);relScale(me);hero(g,me,t);g.restore()}
   g.setTransform(K,0,0,K,0,0);g.globalCompositeOperation='source-over';drawFront(L,T);g.globalCompositeOperation='lighter';
-  for(const s of spores){const x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh+t*(Z.fall||-1)*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,Z.mote[s.s>.6?0:1],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
+  for(let i=0,N=trim?spores.length>>1:spores.length;i<N;i++){const s=spores[i],x=((s.x*vw*1.3-L*(.4+s.s*.8)+Math.sin(t*.3+s.p)*40)%(vw+60)+vw+60)%(vw+60)-30,y=((s.y*vh+t*(Z.fall||-1)*(7+s.s*13)*(calm?.2:1)-T*.5)%vh+vh)%vh;shine(g,Z.mote[s.s>.6?0:1],x,y,4+s.s*9,.35+.35*Math.sin(t*1.4+s.p))}
   g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
   g.textAlign='center';
   const put=[],F=s=>`${fz(s)}px "Forest Sans",sans-serif`;g.lineJoin='round';

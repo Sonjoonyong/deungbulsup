@@ -1,4 +1,5 @@
 // 브라우저 없이 그리는 시간을 재요: node test/frames.js [장면 정규식] [js|skia|ops] [장 수]
+Error.stackTraceLimit=14;
 // 여섯 명이 자동 플레이로 진짜 싸우는 동안 한 사람(휴대폰 844x390, 화소 1.5배)의 화면만 그려요. 난수와 시계가 정해져 있어서 고치기 전과 뒤가 같은 장면이에요.
 //   js   붓을 비워 두고 게임 코드가 쓰는 시간만. 휴대폰의 CPU가 하는 일에 가장 가까워요
 //   skia 실제로 칠하기까지(@napi-rs/canvas, CPU로 칠해서 휴대폰의 그래픽 칩과는 달라요)
@@ -12,7 +13,7 @@ const TEAM=['guard','stone','hunter','shade','herb','bard'];
 const SCENES=[['큰 나무',0,'camp',2],['사냥 3',3,'hunt',5],['버섯 14',14,'wave',7],['안개 22',22,'hunt',6],['가시 30',30,'wave',7],['수정 38',38,'hunt',6],['서리 46',46,'wave',7],['별 54',54,'hunt',6],['마지막 숲 62',62,'wave',8],['보스 8',8,'boss',6],['보스 32',32,'boss',6],['보스 48',48,'boss',6],['보스 56',56,'boss',6],['마지막 보스 64',64,'boss',8]];
 const q=(L,p)=>L.slice().sort((a,b)=>a-b)[Math.min(L.length-1,L.length*p|0)],f1=v=>v.toFixed(v<10?2:1);
 const ops={};let OP=null;
-function count(real){const P=Object.getPrototypeOf(real.createCanvas(1,1).getContext('2d')),bump=(k,n=1)=>{if(OP)OP[k]=(OP[k]||0)+n};
+function count(real){{const P=real.Path2D;real.Path2D=class extends P{constructor(...a){super(...a);if(OP)OP['새 길']=(OP['새 길']||0)+1}}}const P=Object.getPrototypeOf(real.createCanvas(1,1).getContext('2d')),bump=(k,n=1)=>{if(!OP)return;OP[k]=(OP[k]||0)+n;if(OP.who&&k!=='save'){const w=new Error().stack.split('\n').slice(2).map(l=>/at (?:Object\.)?(?:new )?([\w$.]+)/.exec(l)?.[1]).filter(f=>f&&!/^(P\.|bump|eval|window|proto|CanvasRendering|Array\.|Map\.|Path)/.test(f)).slice(0,4).join('<');const z=OP.who[k]??={};z[w]=(z[w]||0)+n}};
   for(const k of['fill','stroke','fillText','strokeText','save','clip','createLinearGradient','createRadialGradient','createPattern','drawImage','fillRect']){const f=P[k];P[k]=function(...a){bump(k);if(OP&&this.canvas===OP.cv){if(k==='drawImage'){const m=this.getTransform(),c=a.length>5?[a[5],a[6],a[7],a[8]]:a.length>3?a.slice(1):[a[1],a[2],a[0].width,a[0].height];const x=[],y=[];for(const[u,v]of[[0,0],[1,0],[0,1],[1,1]]){const X=c[0]+u*c[2],Y=c[1]+v*c[3];x.push(m.a*X+m.c*Y+m.e);y.push(m.b*X+m.d*Y+m.f)}const w=Math.min(OP.w,Math.max(...x))-Math.max(0,Math.min(...x)),h=Math.min(OP.h,Math.max(...y))-Math.max(0,Math.min(...y));if(w>0&&h>0)bump('덮음',w*h/OP.w/OP.h);else bump('화면밖')}if(this.shadowBlur)bump('shadow')}return f.apply(this,a)}}}
 async function run([name,d,k,wait]){
   const random=rngOf(4242),art=mode!=='js'||!!E.SHOT,Q=[];let now=5000;
@@ -27,11 +28,12 @@ async function run([name,d,k,wait]){
   /* 여기부터 재요 */
   A.win.__off=0;for(let i=0;i<20;i++)step();
   const cv=A.doc.getElementById('view'),L=[],who={};A.win.__acc=who;let mobs=0;
-  if(mode==='ops')OP={cv:cv.real,w:cv.width,h:cv.height};
+  if(mode==='ops')OP={cv:cv.real,w:cv.width,h:cv.height,who:E.WHO?{}:null};
   for(let i=0;i<N;i++){A.win.__ms=0;step();L.push(A.win.__ms);mobs+=A.run('alive().length')}
   const o=OP;OP=null;if(E.SHOT){fs.mkdirSync(E.SHOT,{recursive:true});fs.writeFileSync(`${E.SHOT}/${name.replace(/ /g,'_')}.png`,cv.real.toBuffer('image/png'))}
   console.log(`${name.padEnd(9)} 적 ${(mobs/N).toFixed(1)} · `+(mode==='ops'?Object.entries(o).filter(q=>typeof q[1]==='number'&&q[0].length>1).map(([k,v])=>`${k} ${f1(v/N)}`).join(' '):`가운데 ${f1(q(L,.5))}ms · 느린 1% ${f1(q(L,.99))}ms · 가장 느린 ${f1(Math.max(...L))}ms`));
-  if(E.WHO)console.log('   '+Object.entries(who).sort((a,b)=>b[1]-a[1]).slice(0,+E.WHO>1?+E.WHO:14).map(([k,v])=>`${k} ${f1(v/N)}`).join(' · '));
+  if(o?.who)for(const k of['덮음','화면밖','drawImage','fill','stroke','createLinearGradient','createRadialGradient'])console.log('   '+k+': '+Object.entries(o.who[k]||{}).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([f,v])=>`${f} ${f1(v/N)}`).join(' · '));
+  else if(E.WHO)console.log('   '+Object.entries(who).sort((a,b)=>b[1]-a[1]).slice(0,+E.WHO>1?+E.WHO:14).map(([k,v])=>`${k} ${f1(v/N)}`).join(' · '));
   for(const w of W)for(const e of w.errs.slice(0,2))console.log('ERR',e.message||e)}
 /* 그리는 함수를 감싸 시간을 재요. 이름은 게임 안의 것 그대로 */
 const NAMES='drawFar drawScenery drawGates drawForm drawBed drawHomes drawDoll drawTerrain drawLands drawSurprise drawTurn drawBlues drawChoice drawTask drawFolks drawQuiz drawSecret drawMobs drawRelics drawPaths drawGolem drawFx hero drawAura drawOrbs drawDome drawShots drawTraits drawTells drawFront labelHome labelLamp labelMobs labelSurprise labelChoice labelFolk labelQuiz drawSecretTop drawFrontWall drawBlow drawGuides drawMob bar'.split(' ');

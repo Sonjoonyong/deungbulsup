@@ -24,9 +24,11 @@ function stagLeg(q,x,k,far,raise=0){const front=x>0,up=Math.max(0,k)+raise,hx=x+
   ink(q,`M${x-w} -122Q${sx-w} -84 ${kx-6} ${ky}L${hx-5} ${hy-10}H${hx+5}L${kx+6} ${ky+2}Q${sx+w} -78 ${x+w} -118Z`,c,STAG_LINE,2.4);
   ink(q,`M${hx-6} ${hy-13}H${hx+6}L${hx+11} ${hy+1}H${hx-8}Z`,far?'#593129':'#ff8a4a',STAG_LINE,1.6);if(!far){ink(q,`M${x+w*.5} -112Q${sx+w*.5} -80 ${kx+3} ${ky}L${hx+2} ${hy-14}`,null,'#716081',1.8)}}
 /* 불꽃: 끝이 허공으로 사라지는 빛의 혀. 겹칠수록 밝아져요 */
+/* 불꽃의 색은 키가 1인 것 하나만 만들어 늘려 써요. 길을 다 만든 뒤에 늘리니 모양은 그대로예요 */
+const flameHue={},flameOf=(c,j)=>flameHue[c+j]??=(()=>{const d=g.createLinearGradient(0,0,0,1);d.addColorStop(0,c+'00');d.addColorStop(.22,c+(j?'d8':'b0'));d.addColorStop(.6,c+'70');d.addColorStop(1,c+'00');return d})();
 const flames=(L,n,h0,b,cs=['#d2452e','#ff9a4a','#ffe0a0'])=>{const a0=g.globalAlpha;g.save();g.globalCompositeOperation='lighter';L.forEach(([x,y],i)=>{const t=calm?i:n*4.2+i*1.3,h=h0+(i%3)*8+Math.sin(t)*6,B=b+Math.sin(t*.8)*5;
-  for(let j=0;j<3;j++){const f=[1.15,.8,.42][j],H=h*f,o=j<2?Math.sin(t*1.3+j*2.4)*4:0,d=g.createLinearGradient(0,y+7,0,y-H);d.addColorStop(0,cs[j]+'00');d.addColorStop(.22,cs[j]+(j?'d8':'b0'));d.addColorStop(.6,cs[j]+'70');d.addColorStop(1,cs[j]+'00');
-    g.globalAlpha=a0*.85;ink(g,`M${x-8*f} ${y+7}C${x-13*f} ${y-H*.3} ${x+B*.2+o-4*f} ${y-H*.55} ${x+B*f+o} ${y-H}C${x+B*.5+o+5*f} ${y-H*.6} ${x+12*f} ${y-H*.3} ${x+8*f} ${y+7}Z`,d)}
+  for(let j=0;j<3;j++){const f=[1.15,.8,.42][j],H=h*f,o=j<2?Math.sin(t*1.3+j*2.4)*4:0;
+    g.globalAlpha=a0*.85;g.beginPath();g.moveTo(x-8*f,y+7);g.bezierCurveTo(x-13*f,y-H*.3,x+B*.2+o-4*f,y-H*.55,x+B*f+o,y-H);g.bezierCurveTo(x+B*.5+o+5*f,y-H*.6,x+12*f,y-H*.3,x+8*f,y+7);g.closePath();if(H>-7){g.save();g.translate(0,y+7);g.scale(1,-H-7);g.fillStyle=flameOf(cs[j],j);g.fill();g.restore()}}
   if(!calm&&!touch){const u=(n*.8+i*.37)%1;g.globalAlpha=a0*(1-u);oval(g,x+b*u+Math.sin(i*4+u*5)*8,y-h*(.6+u),1.3,1.3,cs[2])}});g.restore();g.globalAlpha=a0};
 const stagBody=art2(260,140,130,205,paintStag),stagRibs=art2(120,80,40,170,paintRibs),stagHead=art2(200,270,10,370,paintStagHead);
 function drawStag(q,n,a,wind,go,p,hurtP,tint,hot){

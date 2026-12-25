@@ -33,7 +33,7 @@ const wrap1=v=>v-Math.floor(v),fade1=(u,e)=>Math.min(1,u/e,(1-u)/e);
 const NIGHTAIR={},NIGHTGLOW={};
 Object.assign(NIGHTGLOW,{
   moon(n,L,T,m){const x=vw*.5-(cam.x-W/2)*.06+vw*.12,y=land.zone>1?-T*.36:-T-250;g.globalCompositeOperation='lighter';shine(g,'#a9c4ff',x,y,230,.42);
-    if(quality>=.6)for(const[o,a,w]of[[-52,-210,46],[-4,-20,70],[50,200,40]]){const d=g.createLinearGradient(0,y,0,vh*.7);d.addColorStop(0,'#dce8ff00');d.addColorStop(.45,'#dce8ff');d.addColorStop(1,'#dce8ff00');g.globalAlpha=.2+(calm?0:.03*Math.sin(n*.6+a));g.fillStyle=d;g.beginPath();g.moveTo(x+o-20,y);g.lineTo(x+o+20,y);g.lineTo(x+a+w,vh*.7);g.lineTo(x+a-w,vh*.7);g.fill()}
+    if(trim<2)for(const[o,a,w]of[[-52,-210,46],[-4,-20,70],[50,200,40]]){const d=g.createLinearGradient(0,y,0,vh*.7);d.addColorStop(0,'#dce8ff00');d.addColorStop(.45,'#dce8ff');d.addColorStop(1,'#dce8ff00');g.globalAlpha=.2+(calm?0:.03*Math.sin(n*.6+a));g.fillStyle=d;g.beginPath();g.moveTo(x+o-20,y);g.lineTo(x+o+20,y);g.lineTo(x+a+w,vh*.7);g.lineTo(x+a-w,vh*.7);g.fill()}
     g.globalCompositeOperation='source-over'},
   dewy(n,L,T,m){const t=calm?n*.2:n;
     drift(22*m,47,L,.6,0,(x,b,s)=>{const u=wrap1(b+t*(.07+s*.05));if(aloft(x,u*vh*.85,L,T))nightPut(dewBit,x,u*vh*.85,.7+s*.7,0,.95*fade1(u,.12))})},
@@ -50,7 +50,7 @@ Object.assign(NIGHTAIR,{
   seed(n,L,T,m){wishes(n,L,m,(...q)=>nightPut(wishArt,...q))}});
 /* 방의 빛이 따로 없는 방은 두 기운의 색으로 물들여요. 화면을 채우는 그림은 방마다 하나까지만 */
 function drawOmens(n,late){
-  if(camp()||!(R.seed>0))return;const O=omensOf(R.seed),M=g.getTransform(),K=M.a,L=-M.e/K,T=-M.f/K,m=(R.k==='boss'?.6:1)*(quality<.6?.6:1);
+  if(camp()||!(R.seed>0))return;const O=omensOf(R.seed),M=g.getTransform(),K=M.a,L=-M.e/K,T=-M.f/K,m=(R.k==='boss'?.6:1)*(trim?.5:1);
   g.save();g.setTransform(K,0,0,K,0,0);
   if(!late&&!ROOMLIGHT[land.zone]?.[(stepOf(R.d)-1)%3]&&R.k!=='boss'){const a=NIGHTHUE[O[0].k],b=NIGHTHUE[(O[1]||O[0]).k],d=g.createLinearGradient(0,0,0,vh*.7);d.addColorStop(0,a);d.addColorStop(.45,b+'80');d.addColorStop(1,b+'00');g.globalCompositeOperation='lighter';g.globalAlpha=.2;g.fillStyle=d;g.fillRect(0,0,vw,vh*.7);g.globalCompositeOperation='source-over'}
   for(const o of O)(late?NIGHTGLOW:NIGHTAIR)[o.k]?.(n,L,T,m);
