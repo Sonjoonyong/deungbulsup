@@ -14,7 +14,7 @@ const near=(x,y,r,fn)=>{for(const e of mineL())if(!e.down&&Math.hypot(e.x-x,e.y-
 const ring=(x,y,r,c,d=.55,w=5)=>fx.push({k:'ring',x,y,r,c,d,w,t0:now()});
 const foes=()=>{const a=camp()?dolls.map(d=>({d,x:d.x,y:ground(d.x),w:26,h:92})):[];if(camp()&&!G.dead)a.push({d:G,x:G.x,y:ground(G.x),w:62,h:150});for(const q of mobs)if(!q.dead&&!q.hid&&!PROP2[q.k]?.calm)a.push({d:q,x:q.x,y:q.y,w:q.w,h:q.h});return a};
 
-const charge=(e,n)=>{if(e&&(e===me||e===bot))e.ult=Math.min(100,(e.ult||0)+n*teamUlt()*(1+.2*bl(e,'wick')+.5*bl(e,'oDry'))*(omen('moon')?1.5:1))};
+const charge=(e,n)=>{if(e&&(e===me||e===bot))e.ult=Math.min(100,(e.ult||0)+n*teamUlt()*quizUlt(e)*(1+.2*bl(e,'wick')+.5*bl(e,'oDry'))*(omen('moon')?1.5:1))};
 const inDome=e=>fields.some(q=>q.dome&&now()<q.till&&Math.hypot(e.x-q.x,e.y-q.y)<q.dome);
 function heal(e,n,quiet){if(e.down||dim2(e))return;n*=mend2(e)*(1-.3*bl(e,'oDry'));const v=Math.min(n,maxHp(e)-e.hp);if(e===me&&n>0)mixHeal(e,Math.max(0,v),n-Math.max(0,v));if(n>v&&bl(e,'xRoot')&&!camp()){const s=e.shT>now()?e.sh:0;if(s<50){e.sh=Math.min(50,s+n-Math.max(0,v));e.shT=now()+12}}if(e===me&&v>0)tally.heal+=v;if(v<=0)return;e.hp+=v;if(!quiet&&v>=1){pop(e.x,e.y-158,'+'+Math.round(v),'#b9f29a');burst(e.x,e.y-40,'#b9f29a',5);if(e===me)chime(3,.6)}}
 function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 피해라서 딱 맞게 피하기로 셈하지 않아요
@@ -38,7 +38,7 @@ n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
   if(n>0&&e===me){force(n);mixHurt(e,n)}
   if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){if(q||n>=12)dareHit();tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
   if(e.hp<=0&&bl(e,'last')&&e.saved!==R.ep+1){e.saved=R.ep+1;e.hp=1;e.inv=now()+2;pop(e.x,e.y-176,'마지막 불씨','#ffd569',1);ring(e.x,e.y-34,120,'#ffd569',.6,7)}
-  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;fellHere(e);e.fellN++;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(tough2())fall2(e);else if(e===me)toast('쓰러졌습니다! 아군이 곁에 오면 부활이 빨라집니다')}
+  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;fellHere(e);e.fellN++;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()){if(quizRise(e)){e.spare=true;e.down=3}else if(tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(tough2())fall2(e);else if(e===me)toast('쓰러졌습니다! 아군이 곁에 오면 부활이 빨라집니다')}
 }
 /* 함께 때리기: 1.5초 안에 다른 아군도 때린 적은 피해를 15% 더 받아요 */
 function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w).some(u=>u!==e.u&&t-w[u]<1.5);if(duo&&!(t-m.duoAt<6)){m.duoAt=t;if(e===me)pop(m.x,m.y-m.h-34,'함께 공격','#97fadf')}return duo}
