@@ -3,7 +3,7 @@ let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,x===''
 require('./party')().then(async({P,join,all,w})=>{
   await join(0);await w(300);
   let r=await P[0].evaluate(()=>{const S=Array.from({length:400},(_,i)=>DAY0+20000+i),two=S.every(s=>{const L=omensOf(s);return L.length===2&&L[0]!==L[1]}),kinds=new Set(S.flatMap(s=>omensOf(s).map(o=>o.k))).size;
-    const plan=()=>{const L=[];for(let d=1;d<=LAST;d++)L.push(gatesFor(DAY0+today(),d).map(q=>q.k).join());return L.join('|')};
+    const plan=()=>{const L=[];for(let d=1;d<=lastOf(DAY0+today());d++)L.push(gatesFor(DAY0+today(),d).map(q=>q.k).join());return L.join('|')};
     return{two,kinds,same:plan()===plan(),days:new Set(S.map(s=>[1,2,3,5,6].map(d=>gatesFor(s,d).map(q=>q.k)).join())).size,plain:omensOf(12345).length}});
   ok('날마다 밤의 기운이 둘이고 서로 달라요',r.two);ok('모든 밤의 기운이 나와요',r.kinds===7,r.kinds);ok('날마다 숲이 달라요',r.days>360,r.days);ok('보통 숲은 하나',r.plain===1);
   r=await P[0].evaluate(()=>{const s=DAY0+today(),keep0=JSON.stringify(save.day),A=[];tally.late=false;
