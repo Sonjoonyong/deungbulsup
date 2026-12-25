@@ -88,7 +88,7 @@ let atlasOn=false,atlasAt=0,atlasPic=null,atlasKey='';
 const atlasSize=()=>[Math.round(vw*sc),Math.round(vh*sc)];
 function openAtlas(on=!atlasOn){
   if(on&&(!me.in||camp()||tale))return;if(on===atlasOn)return;atlasOn=on;atlas.hidden=!on;mapB.setAttribute('aria-expanded',on);
-  if(!on){atlasPic=null;atlasKey='';atlasCv.width=atlasCv.height=1;return}
+  if(!on){freeArt(atlasPic);atlasPic=null;atlasKey='';atlasCv.width=atlasCv.height=1;return}
   trek.classList.remove('on');$('says').hidden=true;$('menu').hidden=true;letGo();atlasAt=now();chime(3,.4);atlasCv.setAttribute('aria-label',`${roomName(R.d)}. 방 ${lastOf()}개 중 ${doneRooms()}개 클리어. ${fallText()}.`);drawAtlas()}
 /* 나와 친구들이 지금 방 위에 서 있어요 */
 function partyAt(q,x,y,s,t){const T=performance.now(),F=[...S.others.values()].filter(o=>o.r&&T-o.at<4000).slice(0,5);if(bot&&!F.length)F.push(bot);
@@ -97,7 +97,7 @@ function partyAt(q,x,y,s,t){const T=performance.now(),F=[...S.others.values()].f
 function drawAtlas(){
   if(!atlasOn)return;const[w,h]=atlasSize(),k=Math.min(2,devicePixelRatio||1),z=routeOf(R.seed).find(z=>!views[z]);if(z)viewStep(z); // 덜 그린 지역은 열린 동안 마저 그려요
   const key=[w,h,R.ep,R.clear,Object.keys(views).length].join();
-  if(key!==atlasKey){atlasKey=key;atlasCv.width=w*k;atlasCv.height=h*k;atlasPic=mk(w*k,h*k);atlasPic.plan=atlasPlan(w,h,R.seed);const q=atlasPic.getContext('2d');q.scale(k,k);paintAtlas(q,atlasPic.plan)}
+  if(key!==atlasKey){atlasKey=key;atlasCv.width=w*k;atlasCv.height=h*k;freeArt(atlasPic);atlasPic=mk(w*k,h*k);atlasPic.plan=atlasPlan(w,h,R.seed);const q=atlasPic.getContext('2d');q.scale(k,k);paintAtlas(q,atlasPic.plan)}
   const q=atlasCv.getContext('2d'),P=atlasPic.plan,p=P.spots.find(p=>p.d===R.d),t=calm?0:now(),b=P.spots.find(p=>p.d===mapBack(R.d)),u=P.u;q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.drawImage(atlasPic,0,0);q.setTransform(k,0,0,k,0,0);q.lineCap=q.lineJoin='round';
   if(b)shine(q,'#ff9a4a',b.x,b.y+12*u,(17+2*Math.sin(t*7))*u,.4);
   if(p){const a=(t*.7)%1;q.strokeStyle='#ffe2a0';q.lineWidth=1.6*u;q.globalAlpha=1-a;q.beginPath();q.arc(p.x,p.y,(5+a*11)*u,0,TAU);q.stroke();q.globalAlpha=1;shine(q,'#ffd98a',p.x,p.y-14*u,26*u,.55);partyAt(q,p.x,p.y-2*u,.4*u,t);

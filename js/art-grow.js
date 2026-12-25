@@ -59,7 +59,9 @@ const GROWN=new Map(),growKey=(r,n,c)=>r+n+'/'+c;
 function growSet(r,n,c){
   const k=growKey(r,n,c);let s=GROWN.get(k);if(s){if(GROWN.size>12){GROWN.delete(k);GROWN.set(k,s)}return s}
   const keep=LK;LK=LOOKS[n];s={};try{for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p],b=A.map((v,i)=>lerp(v,B[i],LK.a));if(p==='tail'&&!GWTAILS[r]||p==='bud'&&n>4)continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
-  GROWN.set(k,s);if(GROWN.size>28)GROWN.delete(GROWN.keys().next().value);return s}
+  GROWN.set(k,s);growTrim(28);return s}
+/* 오래 안 쓴 것부터 n벌만 남겨요 */
+function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;for(const p in s)freeArt(s[p].c);GROWN.delete(k)}}
 /* 여섯이 한꺼번에 나타나도 화면이 멈추지 않게, 새로 굽는 일은 화면 한 장에 한 사람만 해요. 한동안 그리지 않았다면(처음 켠 화면, 시험용 그림) 모두 구워요 */
 const growT={t:-9,cold:true,at:-1};
 const growReady=(r,n,c,t)=>{const q=growT;if(q.t!==t){q.cold=!(t-q.t<.25&&t>=q.t);q.t=t}return GROWN.has(growKey(r,n,c))||q.cold||q.at!==t&&(q.at=t,true)};
