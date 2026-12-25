@@ -107,6 +107,7 @@ function runSim(e,k,dt,P,P0){const R0=RULE,want=(k.r?1:0)-(k.l?1:0),ac=e.g?2600:
   e.vy=Math.min(e.vy+R0.gravity*dt,1000);let x=e.x-W/2,y=e.y+500;const oy=y,on=e.g?e.pf:-1;
   if(on>=0&&P[on]&&P0[on]&&!P[on][4])x+=P[on][0]-P0[on][0]; // 다섯째 값이 1이면 흘러가는 땅이라 함께 가지 않아요(제자리에서 달리는 놀이)
   x=clamp(x+e.vx*dt,-470,470);y+=e.vy*dt;if(y<64){y=64;e.vy=Math.max(0,e.vy)}e.g=false;
+  if(k.d&&on>=0&&P[on]&&P[on][3]!=='f')y=Math.max(y,P[on][1]+4); // 내려가기: 윗면을 확실히 벗어나야 다음 순간에 다시 서지 않아요
   if(on>=0&&P[on]&&e.vy>=0&&!k.d&&Math.abs(x-P[on][0])<P[on][2]/2+6){y=P[on][1];e.g=true;e.pf=on;e.vy=0}
   else if(e.vy>=0)for(let i=0;i<P.length;i++){const q=P[i],p=P0[i]||q;if(k.d&&q[3]!=='f'&&i===on||Math.abs(x-q[0])>q[2]/2+6||oy>p[1]+3||y<q[1])continue;
     if(q[3]==='m'){y=q[1];e.vy=-1000;e.hop=0;up=2;break}y=q[1];e.vy=0;e.g=true;e.pf=i;break}
