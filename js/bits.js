@@ -1,6 +1,6 @@
 /* ===== 빛가루와 꽃 ===== */
 const bits=[];
-const burst=(x,y,c,n)=>{if(trim)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=40+Math.random()*150;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,c,l:.5+Math.random()*.6,m:1})}if(bits.length>260)bits.splice(0,bits.length-260)};
+const burst=(x,y,c,n)=>{if(trim||swarm())n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*TAU,v=40+Math.random()*150;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,c,l:.5+Math.random()*.6,m:1})}const B=swarm()?120:260;if(bits.length>B)bits.splice(0,bits.length-B)};
 const flowers=[];
 function plantFlowers(){const R0=rngOf(5+land.seed%9973);flowers.splice(0,999,...Array.from({length:Math.round(W/19)},()=>{const x=80+R0()*(W-160);return{x,y:ground(x)+2,h:9+R0()*17,c:['#fff2c4','#ffb09a','#bff3ff','#e3c8ff'][R0()*4|0],b:0}}))}
 plantFlowers();

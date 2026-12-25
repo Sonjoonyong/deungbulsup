@@ -23,8 +23,12 @@ const sfx=(k,v=1)=>sound(k,{v:Math.min(1.25,v)});
 const rung=[]; // 같은 음이 연달아 울리면(회복이 이어질 때) 한 번만
 function chime(i,v=1){if(!soundOn()||ac.currentTime-(rung[i]??-9)<.4)return;rung[i]=ac.currentTime;const{root,mode}=keyNow();sound('chime',{v,rate:2**((2+shiftOf(root)+FIVE[mode][clamp(i,0,5)])/12)})}
 const hopSound=up=>sound(up?'up':'land');
+/* 기본 공격의 소리는 연속기의 차례를 따라가요. 노래꾼은 올라가는 세 음이 두 가지이고, 첫 음에서 고른 것을 셋째까지 이어요 */
+const tuneOf=(e,s)=>(s|0)>1?e.tune3||0:e.tune3=Math.random()<.5?3:0;
 /* 기술 소리. 친구 것은 작게, 있는 쪽에서 들려요 */
-function voice(e,id,v=0,arg=0){const own=e===me,x=own?null:e.x;if(id===4)sound(SFX['evo_'+e.r+4+v]?'evo_'+e.r+4+v:'ult_'+e.r,{v:own?1:.7,x});else{const k=SFX['evo_'+e.r+id+v]?'evo_'+e.r+id+v:'form_'+e.r+id+(v>2?v-3:v);sound(v&&SFX[k]?k:e.r+id,{v:own?1:.45,x,n:id?undefined:e.r==='shade'?clamp((arg|0)-1,0,2):e.r==='stone'?e.rage?2:Math.random()*2|0:undefined})}}
+function voice(e,id,v=0,arg=0){const L=e.late,own=e===me,x=own?null:e.x;e.late=null;
+  if(L&&L.eta>L.hit+.03){soon(L.eta-L.hit,()=>{if(!e.down)voice(e,id,v,arg)});return}const off=L?Math.max(0,L.hit-L.eta):0; // 내리꽂는 스킬은 닿는 때에 소리를 맞춰요
+  if(id===4)sound(SFX['evo_'+e.r+4+v]?'evo_'+e.r+4+v:'ult_'+e.r,{v:own?1:.7,x});else{const k=SFX['evo_'+e.r+id+v]?'evo_'+e.r+id+v:'form_'+e.r+id+(v>2?v-3:v);sound(v&&SFX[k]?k:e.r+id,{v:own?1:.45,x,off,n:id?undefined:e.r==='stone'&&e.rage?2:clamp((arg|0)-1,0,2)+(e.r==='bard'?tuneOf(e,arg):0),rate:id||e.r==='bard'||e.r==='herb'?1:.97+Math.random()*.06})}}
 
 /* 처음 들어오면 틈틈이 하나씩 미리 만들어 둬요. 한꺼번에 만들면 화면이 멈칫해요. 악기 음은 readySongs가 뒤에 이어 넣어요 */
 let bakedAll=false;
@@ -52,10 +56,10 @@ const FOE_SMALL={hop:'moss',dash:'thorn',orb:'wisp',puff:'shroom',dive:'bat',lob
 for(const k in SFX)if(/^w_/.test(k)&&ACT[k.slice(2)]&&!FOE_SMALL[k.slice(2)]){const n=k.slice(2);FOE_SMALL[n]=n;if(SFX['a_'+n])FOE_HIT[n]='a_'+n}
 /* 방마다 필요한 소리만 들고 있어요: 그 지역의 적과 보스가 쓰는 공격, 그 방에서만 나는 소리. 나머지는 비웠다가 방에 들어설 때 다시 만들어요.
    지역이 바뀌기 두 방 전부터 다음 지역 것도 만들어요. 새 방만의 소리가 생기면 ROOM_ONLY에 한 줄을 더해요 */
-const ROOM_ONLY={wave:['wave'],guard:['alarm','dim'],twin:['alarm','lit'],walk:['alarm','dim','ember_go','ember_stop'],nest:['hatch','nestfall'],trade:['coin'],spring:['sip'],altar:['altar','pray'],runner:['jingle','goldcatch','goldaway'],
+const ROOM_ONLY={wave:['wave'],horde:['wave'],guard:['alarm','dim'],twin:['alarm','lit'],walk:['alarm','dim','ember_go','ember_stop'],nest:['hatch','nestfall'],trade:['coin'],spring:['sip'],altar:['altar','pray'],runner:['jingle','goldcatch','goldaway'],
   elite:['fuse','again','split','chill','ward','trophy'],vents:['ventup','ventfire'],stars:['starfall','starhit'],
   boss:['beam','hooves','thump','cleave','shards','hopcue','lampnote']}; // 여러 번 이어지는 보스 공격이 따로 불러요
-const foeActs=z=>POOL[z].flatMap(([k])=>[...MOBS[k].acts,MORE[k]?.[0]]),hitSfx=k=>SFX['a_'+k]?'a_'+k:FOE_HIT[k],idOf=k=>k.split('/')[0];
+const foeActs=z=>[...POOL[z],...SWARM[z]].flatMap(([k])=>[...MOBS[k].acts,MORE[k]?.[0]]),hitSfx=k=>SFX['a_'+k]?'a_'+k:FOE_HIT[k],idOf=k=>k.split('/')[0];
 let foeOnly=null;
 function bakeFoes(){if(bakeFoes.at===R.ep)return;bakeFoes.at=R.ep;const m=mix1(),d=Math.max(1,R.d);
   foeOnly??=new Set([...Object.keys(SFX).filter(k=>/^[aw]_/.test(k)),...Object.keys(ACT).map(hitSfx),...Object.values(ROOM_ONLY).flat()].filter(k=>SFX[k]));

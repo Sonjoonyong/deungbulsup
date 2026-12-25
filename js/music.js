@@ -247,8 +247,8 @@ function moodNow(){
   if(R.k==='boss'){if(now()-R.at<1.6)return st;const B=L.filter(q=>MOBS[q.k].boss),p=B.reduce((a,q)=>a+mobHp(q),0)/Math.max(1,B.reduce((a,q)=>a+q.max,0));st.heat=p>.66?1:p>.33?2:3;if(st.heat>2){st.up=2;st.fast=1.05}return st}
   /* 우두머리: 만나기 전에는 숨죽이고, 싸우면 몰리고, 거의 다 쓰러지면 막판 */
   if(R.k==='chief'){const q=L.find(q=>q.chief),p=q?mobHp(q)/q.max:1;st.heat=!q||!q.awake?1:p>.35?2:3;if(st.heat>2)st.up=2;return st}
-  const n=L.filter(q=>(q.awake||q.act||now()-q.hit<4)&&Math.abs(q.x-me.x)<1100).length,busy=['wave','guard','twin','walk'].includes(R.k);
-  if(n||busy)st.heat=1;if(n>=5+R.n||R.k==='wave'&&R.wave>=3&&n||lampRoom()&&R.lamp<R.lampMax*.4||R.k==='guard'&&R.left>0&&R.left<10||R.k==='nest'&&n&&nests().length===1||L.some(q=>q.el&&(q.awake||q.act)&&Math.abs(q.x-me.x)<900))st.heat=2;return st}
+  const n=L.filter(q=>(q.awake||q.act||now()-q.hit<4)&&Math.abs(q.x-me.x)<1100).length,busy=['wave','guard','twin','walk','horde'].includes(R.k);
+  if(n||busy)st.heat=1;if(n>=5+R.n||R.k==='wave'&&R.wave>=3&&n||R.k==='horde'&&R.wave>0||lampRoom()&&R.lamp<R.lampMax*.4||R.k==='guard'&&R.left>0&&R.left<10||R.k==='nest'&&n&&nests().length===1||L.some(q=>q.el&&(q.awake||q.act)&&Math.abs(q.x-me.x)<900))st.heat=2;return st}
 /* 급해지는 것은 바로, 잔잔해지는 것은 잠깐 기다렸다가 */
 let mood={heat:0},calmAt=0;
 function moodSlow(t){const m=moodNow();if(m.heat<mood.heat&&tune.name===songNow()&&!R.clear){calmAt||=t;if(t-calmAt<2.5)return mood}calmAt=0;return mood=m}
@@ -278,5 +278,5 @@ setInterval(()=>{
   if(tune.name!==next){if(t-readyAt<4&&songParts(next).some(k=>mixer.lacks(k)))return;quietAt=0;tune.start(next,t+.08,me.in&&!camp()&&stepOf(R.d)>4&&/^z/.test(next));mood={heat:0}}
   mixer.dull.frequency.setTargetAtTime(me.in&&me.down?620:18000,t,.15);
   tune.run(t+.45,moodSlow(t))},100);
-const songLabel=()=>{$('song').textContent=songOn?'음악 끄기':'음악 켜기'};songLabel();
+const songLabel=()=>{knob('song','음악',songOn?'켜짐':'꺼짐')};songLabel();
 $('song').onclick=()=>{songOn=!songOn;try{localStorage.dbs_song=songOn?'1':'0'}catch{}songLabel();$('song').blur()};

@@ -60,12 +60,21 @@ const GWCAPES={guard:'M-6 -49C-18 -44 -24 -31 -33 -20C-40 -12 -49 -9 -62 -13Q-36
 const gwLine=r=>r==='stone'?BRONZE:r==='shade'?SILVERLINE:GILD;
 
 /* 조각마다 구울 자리 [x, y, 너비, 높이]: 처음과 마지막 */
-const GWBOX={cape:[[-31,-36,45,36],[-54,-53,69,59],[-76,-59,92,66]],body:[[-22,-42,46,42],[-27,-55,53,56],[-27,-60,52,60]],head:[[-34,-91,71,66],[-31,-102,74,57],[-31,-107,74,58]],tail:[[-37,-90,52,40],[-46,-108,54,48],[-46,-114,54,50]],eyes:[[-8,-55,34,24],[-5,-73,34,21],[-5,-78,34,20]],boot:[[-9,-11,19,14],[-8,-16,20,19]],lamp:[[-15,-11,30,34],[-19,-14,38,40]],bud:[[-17,-24,38,30],[-19,-31,40,39]]};
+const GWBOX={cape:[[-31,-36,45,36],[-54,-53,69,59],[-78,-68,96,76]],body:[[-22,-42,46,42],[-27,-55,53,56],[-28,-72,56,73]],head:[[-34,-91,71,66],[-31,-102,74,57],[-33,-120,77,74]],tail:[[-37,-90,52,40],[-46,-108,54,48],[-48,-122,58,60]],pad:[[-22,-42,46,20],[-27,-55,53,36],[-29,-74,58,52]],up:[[-8,-9,16,30],[-8,-9,16,30]],fo:[[-8,-9,16,32],[-8,-9,16,32]],up2:[[-8,-9,16,30],[-8,-9,16,30]],fo2:[[-8,-9,16,32],[-8,-9,16,32]],eyes:[[-8,-55,34,24],[-5,-73,34,21],[-6,-86,36,30]],boot:[[-9,-11,19,14],[-8,-16,20,19]],lamp:[[-15,-11,30,34],[-19,-14,38,40]],bud:[[-17,-24,38,30],[-19,-31,40,39]]};
 const GWARMS={guard:[[-18,-18,36,36],[-18,-27,36,54],[-29,-44,58,80]],stone:[[-23,-50,46,58],[-28,-66,56,80],[-40,-80,80,100]],hunter:[[-12,-25,26,50],[-16,-34,30,68],[-22,-50,40,100]],shade:[[-9,-23,18,32],[-10,-38,34,52],[-15,-52,46,72]],herb:[[-18,-42,36,64],[-19,-64,38,92],[-18,-80,46,112]],bard:[[-17,-16,54,31],[-20,-19,66,37],[-28,-32,88,57]]};
 /* 머리는 자라면서 몸에 비해 조금 작아지고 올라가요. 머리의 그림은 이 자리를 기준으로 적어요 */
-const gwUp=q=>{const s=lerp(1,.92,LK.u)-.05*LK.w;q.translate(3,-50-3*LK.u-6.500*LK.w);q.scale(s,s);q.translate(-3,50)};
+const gwUp=q=>{const s=lerp(1,.92,LK.u)-.11*LK.w;q.translate(3,-50-3*LK.u-13*LK.w);q.scale(s,s);q.translate(-3,50)};
+const GWCOLLAR=(q,J,r,n)=>{const line=gwLine(r);gwShape(q,GWA.collar,J.collar[2]?J.collar[0]:GWB.collar,J.collar.slice(-2),{more:z=>{if(r==='herb'&&n>3)gwFold(z,'M-4 -36L-6 -28','M-5 -46L-9 -32','#1f5a44');
+      if(n>3)gwTrim(z,'M-14 -32C-8 -26 12 -26 18 -32',J.collar[2]?'M-19.500 -39C-9 -31.500 13 -32 22.500 -39.500':'M-14.500 -45.500C-8 -38 12 -38.500 18.500 -45.500',2.6,line,gwIn(4,.7))}});};
+/* 팔 한 마디. 소매는 어깨에서 손목으로 가늘어지고, 아래팔에는 손목띠와 손이 붙어요. o={sleeve, glove, line, w} */
+const gwRamp=c=>[gwMix(c,'#ffffff',.42),c,gwMix(c,'#2a3560',.26)];
+const gwLimb=(q,J,fore,o={})=>{const L=LK.arm[fore],w=o.w??[5.2,4.700,4.500][LK.f],s=o.sleeve||gwMix(J.sleeve[0],J.sleeve[1],LK.m),v=o.glove||gwMix(J.glove[0],J.glove[1],LK.m),W=fore?w*.86:w,E=fore?w*.62:w*.82,m=[3.900,3.600,3.500][LK.f];
+  gwShape(q,`M${-W} 0C${-W} ${-W*1.2} ${W} ${-W*1.2} ${W} 0C${W} ${L*.4} ${E} ${L*.7} ${E} ${L}C${E} ${L+E*.9} ${-E} ${L+E*.9} ${-E} ${L}C${-E} ${L*.7} ${-W} ${L*.4} ${-W} 0Z`,null,[gwRamp(s),gwRamp(s)],{t:1,metal:o.metal||0,dim:.36,lit:.7});
+  if(fore){const y=LK.f===2?L*.42:L*.62,A=w*.86;gwShape(q,`M${-A} ${y}C${-A*.4} ${y+1.2} ${A*.4} ${y+1.2} ${A} ${y}C${A} ${y+L*.2} ${E} ${L*.9} ${E} ${L}L${-E} ${L}C${-E} ${L*.9} ${-A} ${y+L*.2} ${-A} ${y}Z`,null,[gwRamp(v),gwRamp(v)],{t:1,metal:o.metal||0,dim:.3,lit:.7,more:z=>{if(o.line)gwTrim(z,`M${-A} ${y+.6}C${-A*.4} ${y+1.8} ${A*.4} ${y+1.8} ${A} ${y+.6}`,null,2,o.line)}});
+    gwShape(q,`M${-m} ${L}C${-m} ${L-m*1.300} ${m} ${L-m*1.300} ${m} ${L}C${m} ${L+m*1.250} ${-m} ${L+m*1.250} ${-m} ${L}Z`,null,[gwRamp(v),gwRamp(v)],{t:1,metal:o.metal||0,dim:.3})}};
+const gwShade=q=>{q.save();q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.26;q.fillStyle='#1a2250';q.fillRect(0,0,q.canvas.width,q.canvas.height);q.restore()};
 /* 마지막에는 몸이 조금 늘씬해져요 */
-const gwTall=q=>q.scale(1-.06*LK.w,1+.14*LK.w);
+const gwTall=q=>{q.translate(0,-5*LK.w);q.scale(1-.08*LK.w,1+.12*LK.w)};
 const GWDRAW={
   cape(q,J,c,r){gwTall(q);const w=LK.w,[B,a,b]=J.cape,P=gwTri(GWA.cape,B,GWCAPES[r]),N=P.match(NUM),H=`M${N[12]} ${N[13]}Q${N[14]} ${N[15]} ${N[16]} ${N[17]}`,[x0,y0,x1,y1,x2,y2]=N.slice(12,18).map(Number),on=u=>{const v=1-u;return[v*v*x0+2*u*v*x1+u*u*x2,v*v*y0+2*u*v*y1+u*u*y2]};
     gwShape(q,P,null,[a,b],{more:z=>{gwFold(z,'M-12 -26Q-15 -16 -18 -4',w>.5?'M-10 -44Q-22 -22 -44 -4':'M-10 -42Q-15 -26 -25 0','#16224e');gwFold(z,'M-5 -26Q-6 -16 -8 -3',w>.5?'M-4 -44Q-11 -24 -25 0':'M-4 -42Q-8 -26 -14 0','#16224e');
@@ -80,17 +89,20 @@ const GWDRAW={
     q.save();q.clip(new Path2D(gwPath(GWA.coat,B,u)));if(n>2)GWCHEST[r]?.(q,n,u);if(n>3)gwTrim(q,'M-15 -7Q1 -1 17 -7',hem,2.8,line,gwIn(4,.7));q.restore();
     if(n){const w=lerp(3.6,3.4,u),d=gwPath(GWA.belt,GWB.belt,u);gwPart(q,z=>gwLn(z,d,J.belt,w),[[.5,.8,'#ffe0b0',.6,.4],[-.6,-.9,'#33240f',.3,.6]],[-19,-32,22,-12]);
       const X=lerp(6,5,u),Y=lerp(-17.600,-25.400,u);if(r!=='shade')gwPart(q,z=>gwFl(z,`M${X-2.7} ${Y-2.6}Q${X} ${Y-3.6} ${X+2.7} ${Y-2.6}Q${X+3.5} ${Y} ${X+2.7} ${Y+2.6}Q${X} ${Y+3.6} ${X-2.7} ${Y+2.6}Q${X-3.5} ${Y} ${X-2.7} ${Y-2.6}Z`,line[0]),[[.7,.8,'#fff4c8',.9,.4],[-.8,-.8,'#8a5a24',.5,.5]],[X-4,Y-4,X+4,Y+4])}
-    if(n>1)gwShape(q,GWA.collar,J.collar[2]?J.collar[0]:GWB.collar,J.collar.slice(-2),{more:z=>{if(r==='herb'&&n>3)gwFold(z,'M-4 -36L-6 -28','M-5 -46L-9 -32','#1f5a44');
-      if(n>3)gwTrim(z,'M-14 -32C-8 -26 12 -26 18 -32',J.collar[2]?'M-19.500 -39C-9 -31.500 13 -32 22.500 -39.500':'M-14.500 -45.500C-8 -38 12 -38.500 18.500 -45.500',2.6,line,gwIn(4,.7))}});
-    if(J.pad&&n>3){const L=J.pad,o=typeof L[0]==='string',k=gwIn(4,.86);q.save();q.translate(-8,-40);q.scale(k,k);q.translate(8,40);gwShape(q,GWA.pad,o?L[0]:GWB.pad,L.slice(o?1:0,o?3:2),{metal:L[o?3:2]||0,more:z=>gwTrim(z,'M-17 -29C-14 -28 -11 -27 -8 -26',o?'M-23 -34.500C-17 -34.500 -11 -33.500 -5.500 -31':'M-19 -36.500C-14.500 -36 -10 -35 -6 -33',2.6,line)});q.restore()}
+    if(n>1&&r!=='herb')GWCOLLAR(q,J,r,n);
     if(n>4&&r!=='shade')gwGem(q,3,lerp(-31,r==='herb'?-34.5:-41,u),2*gwIn(5,.8),gwMix(c,'#ffffff',.15))},
+  /* 앞쪽 팔 위를 덮는 것: 어깨 장비, 약초꾼의 어깨망토 */
+  pad(q,J,c,r){gwTall(q);const n=LK.n,u=LK.u,line=gwLine(r);if(r==='herb')GWCOLLAR(q,J,r,n);
+    if(J.pad&&n>3){const L=J.pad,o=typeof L[0]==='string',k=gwIn(4,.86);q.save();q.translate(-8,-40);q.scale(k,k);q.translate(8,40);gwShape(q,GWA.pad,o?L[0]:GWB.pad,L.slice(o?1:0,o?3:2),{metal:L[o?3:2]||0,more:z=>gwTrim(z,'M-17 -29C-14 -28 -11 -27 -8 -26',o?'M-23 -34.500C-17 -34.500 -11 -33.500 -5.500 -31':'M-19 -36.500C-14.500 -36 -10 -35 -6 -33',2.6,line)});q.restore()}},
+  /* 팔: 관절이 (0,0), 아래로 뻗어요. 2가 붙은 것은 몸 뒤쪽 팔이라 조금 어두워요 */
+  up(q,J){gwLimb(q,J,0)},fo(q,J){gwLimb(q,J,1)},up2(q,J){gwLimb(q,J,0);gwShade(q)},fo2(q,J){gwLimb(q,J,1);gwShade(q)},
   head(q,J,c,r){const n=LK.n,u=LK.u;gwUp(q);
     gwShape(q,GWA.hood,GWB.hood,J.hood,{metal:J.hood[2]});
     if(r==='shade'){gwShape(q,'M-19 -58C-22 -72 -20 -82 -15 -87C-9 -84 -3 -78 0 -70C-8 -68 -14 -64 -19 -58Z','M-16.500 -70C-21 -83 -20 -94 -17 -102C-9 -98 -2.500 -91 .5 -82.500C-7 -80.500 -12.500 -76.500 -16.500 -70Z',J.hood);gwShape(q,'M7 -70C10 -78 16 -84 23 -87C28 -82 29 -70 25 -57C20 -64 14 -68 7 -70Z','M8 -82.500C11 -91 16.500 -98.500 25 -102.500C29.500 -95 28.500 -82 24 -69.500C19.500 -76.500 14 -80.500 8 -82.500Z',J.hood);for(const[A,B]of[['M-16 -80Q-13 -74 -8 -72','M-16.500 -95Q-14 -87 -8 -83.500'],['M22 -80Q21 -75 17 -71','M24 -95Q22.500 -87 17 -82.500']])gwLn(q,gwPath(A,B,u),'#f6eeff80',2.4)}
     gwPart(q,z=>{const d=gwPath(GWA.face,GWB.face,u),[,y0,,y1]=gwBox(d),f=z.createLinearGradient(0,y0,0,y1);f.addColorStop(0,gwMix('#2a2440','#1b1a33',u));f.addColorStop(1,gwMix('#3f3458','#322e54',u));gwFl(z,d,f)},[[1.300,1.300,'#0a0716',.8,1.2]],[-11,lerp(-59,-76,u),24,lerp(-31,-49,u)]);
     if(n>4)gwTrim(q,GWA.face,GWB.face,1.300,gwLine(r),gwIn(5,.55)*.85);
     /* 볼의 발그레함은 자라면서 사라지고, 옅은 웃음은 끝까지 남아요 */
-    const k=clamp(1-u*1.15,0,1),X=lerp(0,1,u),Y=lerp(0,-17.500,u);q.globalAlpha=.75*k;oval(q,-3.600+X*2,-37+Y,3-X*.4,1.7,'#ffa79c');oval(q,19.200,-37+Y,2.4,1.6,'#ffa79c');q.globalAlpha=lerp(1,.6,u);gwLn(q,`M${6.600+X} ${-37.4+Y}Q${8.400+X} ${-35.6+Y} ${10.200+X} ${-37.4+Y}`,'#ffdcc6',1);q.globalAlpha=1;
+    const k=clamp(1-u*1.15,0,1),X=lerp(0,1,u),Y=lerp(0,-17.500,u);q.globalAlpha=.75*k;oval(q,-3.600+X*2,-37+Y,3-X*.4,1.7,'#ffa79c');oval(q,19.200,-37+Y,2.4,1.6,'#ffa79c');q.globalAlpha=lerp(1,.6,u)*(1-LK.w*.75);gwLn(q,`M${6.600+X} ${-37.4+Y}Q${8.400+X} ${-35.6+Y} ${10.200+X} ${-37.4+Y}`,'#ffdcc6',1);q.globalAlpha=1;
     if(J.cap)gwShape(q,J.capA||GWA.cap,J.cap[0],J.cap.slice(1,3),{metal:J.cap[3]});
     GWHEADS[r]?.(q,n,u,c,J);
     if(J.brim){const[B,x,y]=J.brim;gwShape(q,J.brimA,B,[x,y],{dim:.16,lit:.6})}},
@@ -109,7 +121,7 @@ const GWDRAW={
     if(n>4)gwPart(q,z=>gwFl(z,'M-5.500 -.5Q0 -3.200 5.500 -.5L3.600 4Q0 5.600 -3.600 4Z',G),[[.7,.9,'#fff6d0',.9,.4],[-.8,-.8,'#7a4f1c',.4,.6]]);
     const s=lerp(1,1.12,u),X=-1.600,Y=-13.500;gwGem(q,X,Y,3.600*s,c,4*s);if(n>5){q.strokeStyle=G;q.lineWidth=1.3;q.beginPath();q.ellipse(X,Y,5.4,5.8,0,.5,TAU-.9);q.stroke();q.strokeStyle=H;q.lineWidth=.6;q.stroke()}}};
 /* 마지막의 눈매: 조금 가늘고 자신 있게. 안쪽으로 내려 찌푸리지 않아요 */
-const GWEYES=['M-1.200 -62.600C-1.300 -65 .4 -65.800 2.700 -65.400C5.100 -64.900 7.200 -63.600 7.300 -61.500C7.300 -59.200 5.400 -57.700 3.400 -57.700C.8 -57.700 -1.100 -60 -1.200 -62.600Z','M11.400 -61.500C11.500 -63.600 13.600 -64.900 16 -65.400C18.300 -65.800 20 -65 19.900 -62.600C19.800 -60 17.900 -57.700 15.300 -57.700C13.300 -57.700 11.400 -59.200 11.400 -61.500Z'];
+const GWEYES=['M-1.600 -63C-1.600 -65 .4 -65.300 2.700 -64.800C5.300 -64.200 7.700 -62.900 7.800 -61.300C7.700 -59.400 5.700 -58.300 3.600 -58.300C.7 -58.400 -1.400 -60.600 -1.600 -63Z','M10.900 -61.300C11 -62.900 13.400 -64.200 16 -64.800C18.300 -65.300 20.300 -65 20.300 -63C20.100 -60.600 18 -58.400 15.100 -58.300C13 -58.300 11 -59.400 10.900 -61.300Z'];
 /* 직업마다 가슴과 옷자락에 하나. 옷 모양 안에만 그려져요 */
 const GWCHEST={
   guard(q,n,u){gwShape(q,'M-5 -36L9 -36L10 -20L11 -1Q3 1 -7 -1L-6 -20Z','M-3.500 -50L8.500 -50L8.500 -27L11 -6Q3.500 -4 -5 -6L-3.500 -27Z',[['#93b7cb','#7a9ebb'],['#7fa9e6','#3a62a8']],{lit:.4,dim:.2});gwTrim(q,'M-5 -36L-6 -20L-7 -1M9 -36L10 -20L11 -1','M-3.500 -50L-3.500 -27L-5 -6M8.500 -50L8.500 -27L11 -6',1.1,GILD,gwIn(4,.7));gwStar(q,3,lerp(-11,-17.500,u),lerp(3.6,4.4,u),1.500,'#ffe6a4',4,1.2)},
@@ -140,9 +152,9 @@ const GWTAILS={
   guard(q,n,u){if(n<5)return;const s=n===5?.68:n===6?.86:1,W=['#ffffff','#e9f1fb','#b3c6e4'];q.save();q.translate(-13,lerp(-60,-76,u));q.scale(s,s);for(const d of['M4 4C-6 5 -17 1 -22 -8C-13 -7 -3 -7 5 -4Z','M4 1C-6 0 -18 -6 -24 -17C-13 -14 -2 -12 6 -7Z','M4 -2C-4 -6 -14 -14 -18 -26C-8 -21 2 -16 7 -8Z'])gwShape(q,d,d,[W,W],{t:1});q.restore()},
   hunter(q,n,u){gwFeather(q,'M-10 -69C-15 -78 -23 -84 -31 -84C-31 -76 -24 -67 -12 -64Z','M-8 -82C-15 -94 -26 -101 -39 -101C-37 -91 -26 -80 -10 -76Z',[['#fff8e2','#f2d9a4'],['#fffdf2','#f0dcae']],['M-11 -66L-28 -81','M-9 -78L-34 -98'])},
   bard(q,n,u){gwFeather(q,'M-10 -71C-12 -80 -19 -87 -27 -88C-28 -82 -24 -74 -17 -68Z','M-12 -86C-18 -99 -31 -104 -42 -94C-34 -92 -26 -87 -17 -78Z',[['#fffdf2','#f0e2c0'],['#ffffff','#ece6d4']],['M-13 -70L-25 -85','M-14 -83Q-24 -96 -38 -95'])},
-  shade(q,n,u,c){const w=LK.w,s=lerp(.6,.92,u)+.3*w;q.save();q.translate(lerp(-10,-9,u),lerp(-33,-47,u)-6*w);q.rotate(.1*w);q.scale(s,s);gwShape(q,GWSCARF,GWSCARF,[['#e6e0fa','#b4a9e2'],['#e6eafc','#98a3cf']],{t:LK.m});q.restore();gwAura(q,c,.4)}};
+  shade(q,n,u,c){const w=LK.w,s=lerp(.6,.92,u)+.3*w;q.save();q.translate(lerp(-10,-9,u),lerp(-33,-47,u)-11*w);q.rotate(.1*w);q.scale(s,s);gwShape(q,GWSCARF,GWSCARF,[['#e6e0fa','#b4a9e2'],['#e6eafc','#98a3cf']],{t:LK.m});q.restore();gwAura(q,c,.4)}};
 const GWSCARF='M4 -5C-8 -8 -18 -6 -26 2C-30 6 -34 7 -38 6C-34 13 -26 14 -20 9C-12 3 -4 4 4 6Z';
-GWBOX.scarf=[[-34,-42,32,24],[-46,-55,44,28],[-66,-66,66,40]];
+GWBOX.scarf=[[-34,-42,32,24],[-46,-55,44,28],[-68,-76,72,52]];
 
 /* ----- 무기. 원점은 쥐는 자리예요. 마지막에는 더 크고 직업다운 모양이 되고, 내 빛 색이 감돌아요 ----- */
 const BOWTIP=()=>[lerp(lerp(-7,-9.9,LK.u),-11.9,LK.w),lerp(lerp(20,29.7,LK.u),32.5,LK.w)]; // 활시위가 걸리는 곳

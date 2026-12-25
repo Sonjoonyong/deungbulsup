@@ -4,10 +4,10 @@
    모습은 지금 방 번호로만 정해요(lookN). 따로 저장하거나 알리는 값이 없어서 다시 켜기, 이어하기, 중간에 들어온 친구도 저절로 맞아요.
    보스를 이긴 방에서는 GROWAT초 뒤에 모두 함께 바뀌어요. 그때의 연출은 growing, 쓰는 곳은 art-hero.js의 hero와 gear예요.
    다른 화면에서 다 자란 모습을 그리려면 hero(g,{...,gw:7})처럼 gw에 단계를 적어요 */
-const LOOKTOP=7,GROWSIZE=.93; // GROWSIZE=다 자란 모습을 그리는 크기
+const LOOKTOP=7,GROWSIZE=[1,1.03,.96]; // GROWSIZE=세 모습을 그리는 크기
 /* 크게 세 모습(f)이에요: 0 꼬마(1~3단계), 1 젊은 모험가(4~6단계), 2 완성형(7~8단계). 4단계와 7단계에서 실루엣이 확 바뀌고, 그 안에서는 장비가 나아져요.
-   a=비율(art-hero.js의 자리 값: 0 꼬마, 1 어른), u=모양이 자란 정도, w=멋(망토, 무기, 눈매), m=색이 깊어진 정도, leg=길어진 다리 */
-const LOOKS=[[0,0,0,0,0,0],[0,.05,.14,0,.14,0],[0,.1,.28,0,.28,0],[1,.52,.74,.75,.74,3],[1,.55,.85,.87,.87,3.5],[1,.58,1,1,1,4],[2,.97,1.05,1.05,1.05,10],[2,1,1.1,1.1,1.1,11]].map(([f,a,u,w,m,leg],n)=>({n,f,a,u:Math.min(1,u),w:Math.min(1,w),m:Math.min(1,m),leg}));
+   a=비율(art-hero.js의 자리 값: 0 꼬마, 1 어른), u=모양이 자란 정도, w=멋(망토, 무기, 눈매), m=색이 깊어진 정도, leg=길어진 다리, arm=[위팔, 아래팔] 길이, sh=[앞 어깨, 뒤 어깨] 자리 */
+const LOOKS=[[0,0,0,0,0,0],[0,.05,.14,0,.14,0],[0,.1,.28,0,.28,0],[1,.6,.74,.84,.74,6],[1,.62,.85,.92,.87,6],[1,.64,1,1,1,6],[2,.97,1.05,1.05,1.05,10],[2,1,1.1,1.1,1.1,11]].map(([f,a,u,w,m,leg],n)=>({n,f,a,u:Math.min(1,u),w:Math.min(1,w),m:Math.min(1,m),leg,arm:[[8+4*a,8+3*a],[15.5,14.5],[18.5,17.5]][f],sh:[[[-8.5,-27-20*a],[12,-27-20*a]],[[-9.5,-57],[13.5,-57]],[[-9.5,-69],[14.5,-69]]][f]}));
 const GROWAT=1.5,GROWLEN=1.5;
 /* d번째 방의 모습. won이면 그 방의 보스를 이긴 뒤. 길이가 다른 오늘의 숲도 끝에는 다 자라요 */
 const lookN=(d,won=0,s=R.seed)=>{const n=routeOf(s).length;return clamp(Math.round((partOf(d)-1+won)*LOOKTOP/(n-1)),0,LOOKTOP)};
@@ -71,7 +71,7 @@ const gwGem=(q,x,y,r,c,ry=r)=>{q.save();q.shadowColor=c;q.shadowBlur=r*1.3*GWK;o
 const GROWN=new Map(),growKey=(r,n,c)=>r+n+'/'+c;
 function growSet(r,n,c){
   const k=growKey(r,n,c);let s=GROWN.get(k);if(s){if(GROWN.size>12){GROWN.delete(k);GROWN.set(k,s)}return s}
-  const keep=LK;LK=LOOKS[n];s={};const F=LK.f===2&&GWFORM[r];try{if(F)for(const p in F)s[p]=gwTile(...F[p][0],q=>F[p][1](q,COLORS[c]||COLORS[0],n));else for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p],D=(p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p])[2],b=A.map((v,i)=>lerp(lerp(v,B[i],LK.u),D?D[i]:lerp(v,B[i],LK.u),LK.w));if(p==='tail'&&!GWTAILS[r])continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
+  const keep=LK;LK=LOOKS[n];s={};const F=LK.f===2&&GWFORM[r];try{if(F)for(const p in F)s[p]=gwTile(...F[p][0],q=>F[p][1](q,COLORS[c]||COLORS[0],n));else for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p],D=(p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p])[2],b=A.map((v,i)=>lerp(lerp(v,B[i],LK.u),D?D[i]:lerp(v,B[i],LK.u),LK.w));if(p==='tail'&&!GWTAILS[r]||p==='pad'&&(n<4||!GWJOB[r].pad)&&!(r==='herb'&&n>1))continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
   GROWN.set(k,s);growTrim(28);return s}
 /* 오래 안 쓴 것부터 n벌만 남겨요 */
 function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;for(const p in s)freeArt(s[p].c);GROWN.delete(k)}}

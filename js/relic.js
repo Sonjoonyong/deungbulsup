@@ -71,8 +71,8 @@ const relAll={
     near(x,y,Q.r,e=>{if(i===0)relCheer(e,Q.s,c);if(i===1)heal(e,Q.heal);if(i===2)relShield(e,Q.sh);if(i===3)charge(e,Q.ult)})},
   wick(o){for(const e of mineL())if(e!==o&&!(now()<(e.wickT||0))){e.wickT=now()+REL.wick.cd;charge(e,REL.wick.ult);fx.push({k:'vine',e:o,z:e,d:.6,t0:now()});pop(e.x,e.y-158,'게이지 +'+REL.wick.ult,'#ffd569')}},
   mirror(o,x,y){ring(x,y-36,REL.mirror.r,'#c9f4ff',.45,9);for(let i=0;i<10;i++)burst(x+Math.cos(i)*60,y-36+Math.sin(i)*46,'#c9f4ff',2);near(x,y,REL.mirror.R,e=>relShield(e,REL.mirror.sh))},
-  boots(o,x,n){const y=ground(x);fx.push({k:'crack',x,y,r:REL.boots.r,d:.5,t0:now()});burst(x,y-6,'#ffe98a',12);if(Math.abs(me.x-x)<400)quake=Math.max(quake,.08+n/500)},
-  cinder(o,a,b){const L=relLeft.cinder,m=L.filter(q=>q.u===o.u);if(m.length>1)L.splice(L.indexOf(m[0]),1);L.push({u:o.u,own:o===me,a:Math.min(a,b)-20,b:Math.max(a,b)+20,till:now()+REL.cinder.s,t0:now(),tick:now()+.1,ep:R.ep})},
+  boots(o,x,n){const y=floorAt(x,o.y-24);crackAt(x,y,REL.boots.r,.5);burst(x,y-6,'#ffe98a',12);if(Math.abs(me.x-x)<400)quake=Math.max(quake,.08+n/500)},
+  cinder(o,a,b,y=0){const on=spanAt((a+b)/2,y),L=relLeft.cinder,m=L.filter(q=>q.u===o.u);if(m.length>1)L.splice(L.indexOf(m[0]),1);a=[Math.min(a,b)-20,Math.max(a,b)+20];if(on)a=[Math.max(a[0],on[0]),Math.min(a[1],on[1])];L.push({u:o.u,own:o===me,a:a[0],b:a[1],y,on,till:now()+REL.cinder.s,t0:now(),tick:now()+.1,ep:R.ep})},
   fruit(o,x){if(relLeft.fruit.length<9)relLeft.fruit.push({x,t0:now(),ep:R.ep})},
   needle(o,...L){for(const id of L){const q=alive().find(q=>q.id===id);if(q&&q.linkAt)q.linkAt-=(3.4+.8*more())/2}}};
 const relShout=(k,...a)=>{relAll[k](me,...a);tellRel(k,...a)};
@@ -86,6 +86,7 @@ function hearRelic(o,p){
     if(relGot[k]){if(s[2]===uid)relGot[k](me,num(s[3],0,200))}
     else if(k==='horn')relAll.horn(o,num(s[2],0,3)|0,n(3),num(s[4],-3000,200));
     else if(k==='mirror')relAll.mirror(o,n(2),num(s[3],-3000,200));
+    else if(k==='cinder')relAll.cinder(o,n(2),n(3),num(s[4],-3000,200,0));
     else if(k==='needle')relAll.needle(o,...s.slice(2,5));
     else if(relAll[k])relAll[k](o,n(2),n(3))}
   o.rxN=top}
@@ -97,7 +98,7 @@ function relAdd(e,m,from){if(e!==me||camp())return 0;let k=0; // 더하는 몫
   if((me.stompT||0)>now())k+=REL.step.dmg-1;if(me.rel.alone&&!relPal(me,REL.alone.r).length)k+=REL.alone.dmg-1;
   if(me.rel.dusk&&'by'in m&&m!==G&&(from-m.x)*m.f<-m.w*.3)k+=REL.dusk.dmg-1;return k}
 function relHit(e,m,ult,from){if(e!==me||camp())return 1;const t=now();let k=1; // 한 번에 터지는 몫
-  if(!ult&&(me.breathT||0)>t){me.breathT=0;k*=REL.breath.k;ring(m.x,(m.y??ground(m.x))-(m.h||90)/2,90,'#e6ddff',.35,8);chime(5,.8)}return k}
+  if(!ult&&(me.breathT||0)>t){me.breathT=0;k*=REL.breath.k*(me.breathK||1);ring(m.x,(m.y??ground(m.x))-(m.h||90)/2,90,'#e6ddff',.35,8);chime(5,.8)}return k}
 /* hurt: 내가 맞을 때. 나눠 받거나 등 뒤에 숨은 몫을 뺀 피해를 돌려줘요 */
 function relTake(e,n,drip){if(camp())return n;
   if(fighters().some(o=>o!==e&&!o.down&&rel(o,'giant')&&(e.x-o.x)*o.f<0&&Math.abs(e.x-o.x)<REL.giant.r&&Math.abs(e.y-o.y)<130))n*=REL.giant.k;
@@ -108,16 +109,16 @@ function relUse(e,id,own){if(camp())return;const t=now();
   if(id===4&&e!==me&&me.rel.bell&&me.in&&!me.down&&t>(me.bellT||0)&&[1,2].some(i=>me.cd[i]>t)){me.bellT=t+REL.bell.cd;me.cd[1]=me.cd[2]=0;me.twice=0;pop(me.x,me.y-176,'종의 응답!','#c3dcd6',1);chime(4);soon(.1,()=>chime(2))}
   if(id===0&&rel(e,'blade')&&!e.g&&t>(e.bladeT||0)){e.bladeT=t+REL.blade.cd;after(e,.08,()=>shoot(e,e.f,{k:'windblade',vx:e.f*760,r:26,own,n:REL.blade.n,life:.62,pierce:1}))}
   if(e!==me)return;if(id===4&&me.rel.wick)relShout('wick');
-  if(id===0&&me.rel.breath&&t-(me.restT||t)>REL.breath.s)me.breathT=t+1.2;
+  if(id===0&&me.rel.breath&&t-(me.restT||t)>REL.breath.s){me.breathT=t+1.2;const C=JOBS[me.r].a.c;me.breathK=C.reduce((a,q)=>a+q[0],0)/C.length/chainOf(me.r,me.an?.s)[0]} // 쉬었다 치면 연속기의 첫 번이라서, 평균 한 방의 4배가 되게 맞춰요
   if(id<3||id===4)me.restT=t}
 /* 구를 때와 딱 맞게 피했을 때 */
-function relRoll(){if(!me.rel.cinder||camp())return;const a=me.x;soon(ROLL.d,()=>{if(!camp()&&!me.down)relShout('cinder',Math.round(a),Math.round(me.x))})}
+function relRoll(){if(!me.rel.cinder||camp())return;const a=me.x;soon(ROLL.d,()=>{if(!camp()&&!me.down)relShout('cinder',Math.round(a),Math.round(me.x),Math.round(floorAt((a+me.x)/2,me.y)))})}
 function relJust(){if(!me.rel.mirror||camp())return;const Q=REL.mirror;relShout('mirror',Math.round(me.x),Math.round(me.y));for(const q of alive())if(Math.hypot(q.x-me.x,q.y-q.h/2-me.y+36)<Q.r+q.w)harm(q,Q.n,'#c9f4ff')}
 /* step의 끝: 아군을 밟고 뛰기, 높은 곳에서 내려앉기 */
 function relMove(e,oy,fell,wasG,k){if(e!==me||camp()||me.down)return;const t=now();
   if(me.rel.step&&!e.g&&fell>240&&!k.d){const o=allies().find(o=>!o.down&&Math.abs(o.x-e.x)<32&&oy<=o.y-58&&e.y>=o.y-66&&!(t-(o.trodAt||-9)<1.2));
     if(o){o.trodAt=t;e.vy=-REL.step.up;e.hop=0;e.dj=0;me.stompT=t+REL.step.s;relGive('step',o);burst(e.x,e.y,'#ffd569',10);sfx('dew');chime(3,.7)}}
-  if(me.rel.boots&&e.g&&!wasG&&fell>REL.boots.from*(omen('wind')?1.14:1)&&t>(me.bootT||0)){me.bootT=t+.8;const n=Math.round((fell-700)/6),y=e.y;relShout('boots',Math.round(e.x),n);sfx('boom',.35);for(const q of alive())if(Math.abs(q.x-e.x)<REL.boots.r+q.w&&Math.abs(q.y-y)<150)harm(q,n,'#ffe98a')}}
+  if(me.rel.boots&&e.g&&!wasG&&fell>REL.boots.from*(omen('wind')?1.14:1)&&t>(me.bootT||0)){me.bootT=t+.8;const n=Math.round((fell-700)/6),y=e.y;relShout('boots',Math.round(e.x),n);sfx('boom',.35);for(const q of alive())if(Math.abs(q.x-e.x)<REL.boots.r+q.w&&atFloor(q,e.x,y,150))harm(q,n,'#ffe98a')}}
 /* 일으키는 빠르기와, 일으킨 뒤 */
 const relLift=e=>fighters().some(o=>o!==e&&!o.down&&rel(o,'hand')&&Math.hypot(o.x-e.x,o.y-e.y)<110)?REL.hand.k:1;
 function relSaved(a,by){if(!rel(by,'hand'))return;for(const e of[a,by])if(e===me||e===bot)relGot.hand(e)} // 두 사람의 화면에서 각자
@@ -135,7 +136,7 @@ let relBeat=0;
 function relicTick(t,dt){
   for(const k in relLeft)for(let L=relLeft[k],i=L.length;i--;){const q=L[i];if(q.ep!==R.ep||t>(q.till||q.t0+REL.fruit.s))L.splice(i,1)}
   if(camp()||!me.in)return;
-  for(const q of relLeft.cinder)if(q.own&&t>q.tick){q.tick=t+.5;for(const z of alive())if(z.x+z.w>q.a&&z.x-z.w<q.b&&z.y>ground(z.x)-REL.cinder.w)harm(z,REL.cinder.n,'#ffc46b')}
+  for(const q of relLeft.cinder)if(q.own&&t>q.tick){q.tick=t+.5;for(const z of alive())if(z.x+z.w>q.a&&z.x-z.w<q.b&&atFloor(z,(q.a+q.b)/2,q.y,REL.cinder.w))harm(z,REL.cinder.n,'#ffc46b')}
   for(let L=relLeft.fruit,i=L.length;i--;){const q=L[i],y=ground(q.x);if(t-q.t0<.5)continue;for(const e of mineL())if(!e.down&&Math.abs(e.x-q.x)<44&&e.y>y-76){L.splice(i,1);heal(e,REL.fruit.heal);charge(e,REL.fruit.ult);burst(q.x,y-24,'#b9f29a',10);if(e===me)sfx('dew');break}}
   petTick(t,dt);
   if(me.rel.baton&&!me.down&&!R.clear&&t>(me.batonT||0)&&Math.abs(me.vx)>200){const o=allies().find(o=>!o.down&&Math.abs(o.x-me.x)<44&&Math.abs(o.y-me.y)<70);if(o){me.batonT=t+REL.baton.cd;relGot.baton(me);relGive('baton',o);sfx('link0',.5)}}
@@ -156,9 +157,6 @@ function petTick(t,dt){
     if(p.at&&!p.hit&&!p.at.dead&&Math.abs(p.at.x-p.x)<p.at.w+18&&p.y>p.at.y-p.at.h-20){p.hit=1;p.vx*=-.5;burst(p.x,p.y-14,'#8fe6bd',6);if(e===me)harm(p.at,REL.pet.n,'#8fe6bd')}
     if(e===me&&t>p.bring){const o=fighters().filter(o=>!o.down&&o.hp<maxHp(o)*.8&&Math.hypot(o.x-e.x,o.y-e.y)<520).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0];if(o){p.bring=t+REL.pet.bring;fx.push({k:'vine',e:p,z:o,d:.6,t0:t});if(o===me)relGot.pet(me);else relGive('pet',o)}}}}
 
-/* ----- 메뉴와 결과 화면 ----- */
+/* ----- 결과 화면(메뉴는 menu.js) ----- */
 const relNames=e=>Object.keys(e.rel||{}).map(k=>RELIC[k].n);
-function relicSheet(){let e=$('relics');if(!e){e=document.createElement('dl');e.id='relics';const h=document.createElement('h3');h.textContent='유물';$('blessed').after(h,e)}
-  e.innerHTML=dl(Object.keys(me.rel).map(k=>[RELIC[k].w?'협동':'개인',RELIC[k].n,RELIC[k].d]))||'<dd>보스를 처치하면 하나씩 얻습니다.</dd>';
-  for(const o of S.others.values())if(relNames(o).length){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=o.name;b.textContent=relNames(o).join(', ');e.append(a,b)}}
 function relicEnd(){const L=relNames(me);if(L.length)$('endB').textContent=`유물: ${L.join(', ')} · ${$('endB').textContent}`}

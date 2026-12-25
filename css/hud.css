@@ -46,18 +46,8 @@
 .touch #hud #pJ,.touch #pJ{display:block;right:122px;bottom:12px;width:72px;height:72px;font-size:15px}
 .touch #acts #a1{right:116px;bottom:98px}.touch #acts #a2{right:38px;bottom:118px}.touch #acts #a4{right:192px;bottom:78px;width:68px;height:68px}.touch #acts #a3{right:199px;bottom:8px;width:60px;height:60px;font-size:13px}
 claude-people:not(:defined),claude-share:not(:defined){display:none}
-#hud #menu{z-index:5;inset:0;display:grid;place-items:center;pointer-events:auto;background:#04222b99;text-shadow:none;padding:10px;touch-action:pan-y}
-#sheet{width:min(860px,100%);max-height:100%;overflow-y:auto;background:#062630f7;border-radius:20px;padding:14px 20px 18px;touch-action:pan-y;overscroll-behavior:contain}
-.turned #menu,.turned #sheet{touch-action:none!important}
-#mtop{display:flex;justify-content:space-between;align-items:center}#mtop h2{font:700 24px/1 "Gowun Batang",serif;margin:0}
-#sheet button{min-height:44px;padding:0 18px;border-radius:22px;font-size:15px;background:#12525c}
-#mbtn{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;align-items:center;--claude-background:#12525c;--claude-color:#f1fbf5}
-#sheet #inv{background:var(--gold);color:#3a2503}
-#mcol{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 28px}
-.thin #mcol{grid-template-columns:minmax(0,1fr)}
-#sheet h3{font-size:16px;font-weight:400;color:var(--gold);margin:12px 0 6px}
-#sheet dl,#info{margin:0;font-size:14.5px;line-height:1.45;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;word-break:keep-all}
-#sheet dt,#info dt{color:var(--mist);white-space:nowrap}#sheet dd,#info dd{margin:0}dd b{font-weight:400;color:#fff;border-bottom:1px solid #3b8a8c}
+#info{margin:0;font-size:14.5px;line-height:1.45;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;word-break:keep-all}
+#info dt{color:var(--mist);white-space:nowrap}#info dd{margin:0}dd b{font-weight:400;color:#fff;border-bottom:1px solid #3b8a8c}
 dd u{text-decoration:none;font-size:13px;color:#3a2503;background:var(--gold);border-radius:9px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 body:not(.touch) #acts kbd{display:block}body:not(.touch) #acts button{padding-top:10px}
 
@@ -72,5 +62,4 @@ body:not(.touch) #acts kbd{display:block}body:not(.touch) #acts button{padding-t
 /* 버전 이름과, 낮은 버전인 사람에게 계속 보이는 띠 */
 #testBuild .verNo{font:inherit;letter-spacing:.04em}#card h1 .verNo{margin-left:10px;font-weight:400;font-size:13px;letter-spacing:0;color:var(--mist);opacity:.8}
 #hud #verC{position:absolute;left:calc(8px + var(--sl));bottom:calc(2px + var(--sb)*.4);font-size:10px;line-height:1.2;color:#dfe8e4;opacity:.55;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
-#sheet #verL{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--mist)}
 #stage #ver.in.run.stay{gap:8px;max-width:none;padding:3px 4px 3px 12px;white-space:nowrap}#stage #ver.in.run.stay button{min-height:34px;padding:0 10px;font-size:13px}

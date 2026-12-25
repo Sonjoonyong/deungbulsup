@@ -75,7 +75,7 @@ function mixUse(e,id){if(e!==me||camp()||id!==1&&id!==2||me.echo)return;if(mx('0
 function mixRoll(){if(!mx('24')||camp())return;const a=me.x;soon(ROLL.d+.03,()=>{const[l,r]=[Math.min(a,me.x)-10,Math.max(a,me.x)+10];let n=0;for(const q of alive())if(n<5&&q.x+q.w>l&&q.x-q.w<r&&Math.abs(q.y-me.y)<150&&now()-q.bindAt>5){q.bindAt=now();bindMob(q,MIX.vineS,true);n++}})}
 let mixBeat=0;
 function mixTick(t,dt){
-  for(const q of pwLeft.gusts){q.x+=q.f*MIX.gustV*dt;q.y=lerp(q.y,ground(q.x),.05);if(q.own&&t>q.tick){q.tick=t+.3;for(const z of alive())if(Math.abs(z.x-q.x)<MIX.gustR+z.w&&Math.abs(z.y-z.h/2-q.y+50)<110)harm(z,pwN(MIX.gustN),'#7fdcff')}}
+  for(const q of pwLeft.gusts){q.x+=q.f*MIX.gustV*dt;q.y=sinkTo(q,dt);if(q.own&&t>q.tick){q.tick=t+.3;for(const z of alive())if(Math.abs(z.x-q.x)<MIX.gustR+z.w&&Math.abs(z.y-z.h/2-q.y+50)<110)harm(z,pwN(MIX.gustN),'#7fdcff')}}
   if(camp()||!me.in)return;
   /* 불새: 쓰러진 순간에 일어날 준비를 하고, 일어나는 순간 터져요 */
   if(mx('13')){if(me.down&&!me.birdUp&&me.bird!==partOf(R.d)&&!R.clear){me.bird=partOf(R.d);me.birdUp=1;me.down=Math.min(me.down,.9);me.spare=true;stash()}

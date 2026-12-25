@@ -15,7 +15,7 @@ const TURNS_IN=[null,['carry','ambush','bells','seal'],['ambush','ring','twins',
 const TURN_AS={'3chase':['번지는 불길','불길보다 먼저 반대쪽 끝까지 달리세요','#ff7a3c'],'4chase':['차오르는 물','물이 차오르기 전에 반대쪽 끝까지 달리세요','#58a8e8'],'7chase':['눈보라 벽','눈보라에 갇히기 전에 반대쪽 끝까지 달리세요','#d8f0ff'],'8carry':['떨어진 별 조각','별 조각을 주워 가운데 등불에 넣으세요','#ffe98a'],'5seal':['가시 심장','지키는 정예를 유인하거나 처치하고 심장을 부수세요','#e06a8a']};
 const turnInfo=(k=R.tk)=>{const a=TURN_AS[zoneOf(R.d)+k];return a?{n:a[0],d:a[1],c:a[2]}:TURN[k]};
 function turnsOf(d=R.d,k=R.k){
-  if(d<2||k==='boss'||k==='chief'||k==='camp'||calmRoom(k))return[];
+  if(d<2||k==='boss'||k==='chief'||k==='horde'||k==='camp'||calmRoom(k))return[];
   const L=[...TURNS_IN[zoneOf(d)]],r=rngOf(R.seed*5+partOf(d)*613);for(let i=L.length;--i>0;){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
   const i=stepOf(d)-1,p=partOf(d),s=stepOf(d),n=dayOf(R.seed)?s>=5?2:1:p<2&&s<4?1:p>4&&s>4?3:2;return Array.from({length:n},(_,j)=>L[(i+[0,2,1][j])%L.length])}
 const TWIN_BACK=9,BELL_ON=5.5,RING_R=170,LOAD_R=52,turnBase=()=>1.75*(1+.1*(rank()-1)); // 어둠과 물의 아픈 정도

@@ -24,7 +24,7 @@ function redraw(){if(!redraws()||!me.offer?.length)return;const was=me.offer;let
 {const b=document.createElement('button');b.id='redrawB';b.type='button';b.hidden=true;b.textContent='다시 뽑기 1회';b.onclick=redraw;$('meltB').after(b)}
 /* 정예: 우두머리와 보스 방은 건너뛰고, 다음 일반 전투에 한 번. 길잡이만 불러요 */
 function houndTick(t){
-  if(quizHas(me,5))addBit(OWED);const v=bitsOf();if(!(v&OWED)||v&CAME||R.clear||t-R.at<3||calmRoom()||R.k==='boss'||R.k==='chief'||!leads())return;addBit(CAME);
+  if(quizHas(me,5))addBit(OWED);const v=bitsOf();if(!(v&OWED)||v&CAME||R.clear||t-R.at<3||calmRoom()||R.k==='boss'||R.k==='chief'||R.k==='horde'||!leads())return;addBit(CAME);
   const L=POOL[zoneOf(R.d)],F=F1(),x=F?F.x<W/2?Math.min(W-220,F.x+600):Math.max(220,F.x-600):W/2,m=addMob(HOUNDID,L[(R.seed+R.d)%Math.min(3,L.length)][0],clamp(x,120,W-120),1);m.next=t+1.2;m.awake=true;arrive(m)}
 /* 걸려 있는 효과는 체력 막대 위에 늘 보여요 */
 const qfxBox=document.createElement('div');qfxBox.id='qfx';$('me').prepend(qfxBox);let qfxKey='';

@@ -14,9 +14,11 @@ const foeSweepArt=()=>foeSweep??=fxArt(250,250,125,125,q=>{const N=80,at=i=>-1.8
   q.fillStyle=d;q.beginPath();for(let i=0;i<=N;i++)q.lineTo(Math.cos(at(i))*108,Math.sin(at(i))*108);for(let i=N;i>=0;i--){const r=108-44*Math.sin((i/N)**1.25*Math.PI)**.9;q.lineTo(Math.cos(at(i))*r,Math.sin(at(i))*r)}q.fill();
   for(const[c,o,m]of[[DNGD,112,3.4],[DNG,110,2.2],[DNGL,107.5,1.5]])for(let i=0;i<N;i++){const u=i/N;q.globalAlpha=Math.min(1,u*2.2)*(u>.92?(1-u)*12:1);q.strokeStyle=c;q.lineWidth=.4+m*u;q.beginPath();q.arc(0,0,o,at(i),at(i)+2.9/N+.012);q.stroke()}
   q.globalAlpha=1;for(let i=0;i<4;i++){q.globalAlpha=.4-i*.07;q.strokeStyle=DNGL;q.lineWidth=.9;q.beginPath();q.arc(0,0,92-i*9,-1+i*.2,.7-i*.05);q.stroke()}q.globalAlpha=1});
+/* 친구의 기본 공격은 쉴 새 없이 나와서 스킬보다 한 겹 더 옅어요. 여섯이 함께 때려도 적의 예고가 보이게 */
+const FXPAL=.8;
 function drawSlash(s,p){
-  const e=s.e,r=e.r,f=s.f,u=1-(1-p)**2.6,x=e.x+f*6,y=e.y-38,z=s.big/100,A=1-p**2.2;g.globalAlpha=A;g.translate(x,y);g.scale(f,1);
-  if(r==='guard'&&s.c!==DNG){guardBash(s,p);return}
+  if(s.c!==DNG&&fxDim<1)fxDim*=FXPAL;const e=s.e,r=e.r,f=s.f,u=1-(1-p)**2.6,x=e.x+f*6,y=e.y-38,z=s.big/100,A=1-p**2.2;g.globalAlpha=A;g.translate(x,y);g.scale(f,1);
+  if(r==='guard'&&s.c!==DNG){(s.kind===1?guardCut:s.kind===3?guardSlam:guardBash)(s,p);return}
   if(r==='guard'){g.save();g.translate(26+u*(s.big*.62),2);g.scale(.62+u*.45*z*1.3,.62+u*.45*z*1.3);put2(ramArt);g.restore();g.globalAlpha=A*.8;for(let i=0;i<4;i++){const Y=-30+i*20;g.drawImage(streak('#8fe9dc'),14+u*30,Y-4,s.big*.8*(1-p*.6),8)}return}
   if(s.c!==DNG){shadeSlash(s,p);return}
   const up=s.kind===2;g.save();g.scale(z*1.12,(up?-1:1)*z*1.02);g.rotate(calm?.1:-1.25+u*1.45);put2(s.c===DNG?foeSweepArt():sweepOf(s.c));g.restore();
@@ -31,18 +33,19 @@ const hitOf=k=>hitArt[k]??=fxArt(120,120,60,60,q=>{const c=BLOW[k],D=mix(c,'#0a2
   else if(k==='shade'){for(const a of[.62,-.75]){q.save();q.rotate(a);ink(q,'M-56 5Q0 -19 56 -5Q0 3 -56 5Z',c,D,2.4);ink(q,'M-42 1Q0 -11 42 -4Q0 -1 -42 1Z','#ffffff');q.restore()}}
   else if(k==='herb'){for(let i=0;i<7;i++){q.save();q.rotate(i*TAU/7);ink(q,`M10 0Q26 -15 ${i%2?42:50} 0Q26 15 10 0Z`,i%2?'#7fd98a':c,D,2.2);ink(q,'M14 0H38',null,'#f2ffe2',1.6);q.restore()}oval(q,0,0,12,12,'#fffbe0')}
   else{for(const r of[47,33]){q.strokeStyle=r>40?c:'#fff3dc';q.lineWidth=r>40?5:3.5;for(let i=0;i<4;i++){q.beginPath();q.arc(0,0,r,i*1.571+.2,i*1.571+1.25);q.stroke()}}ink(q,star(5,23,11),'#fff3dc',D,2);for(const a of[.1,2.3,4.3]){const X=Math.cos(a)*43,Y=Math.sin(a)*43;ink(q,`M${X+5} ${Y}v-17l8 4`,null,'#fff3dc',2.6);oval(q,X,Y,6,4.4,'#fff3dc',-.3)}}});
+const fxPal=e=>{fxCare(e);if(fxDim<1)fxDim*=FXPAL};
 function drawBlows(t){
   g.save();for(const q of mobs){const j=q.jolt;if(!j)continue;const p=(t-j[0])/.28;if(p<0||p>=1||Math.abs(q.x-cam.x)>1200)continue;
-    if(q.blow?.[0]!==j[0]){let u,at=-9;for(const k in q.who)if(q.who[k]>=at){at=q.who[k];u=k}const e=fighters().find(e=>String(e.u)===u)||me;q.blow=[j[0],e.r,(j[0]*997)%TAU,((j[0]*613)%1-.5)*.34,e===me?1:.55]}
-    const[,k,a,dy,own=1]=q.blow,u=1-(1-p)**3,b=MOBS[q.k].boss,z=(b?.86:.62+.16*j[2])*(.55+.55*u),x=q.x-j[1]*q.w*(b?.5:.35),y=q.y-Math.min(q.h,150)*(.5+dy);
-    g.save();g.globalAlpha=(1-p**2.4)*(calm?.7:1)*own;g.translate(x,y);if(FXHIT[k]){fxDim=own;FXHIT[k](p,b?.95:.62+.16*j[2],1-p**2.4,a,j[1]>0?-1:1);fxDim=1}else{g.save();g.rotate(k==='shade'||k==='guard'?(a-3)*.12:a+(calm?0:p*.5));g.scale(z,z);put2(hitOf(k));g.restore()}
+    if(q.blow?.[0]!==j[0]){let u,at=-9;for(const k in q.who)if(q.who[k]>=at){at=q.who[k];u=k}const e=fighters().find(e=>String(e.u)===u)||me;q.blow=[j[0],e.r,(j[0]*997)%TAU,((j[0]*613)%1-.5)*.34,e===me?1:.55,!e.an?.id&&e.an&&chainEnd(e.r,e.an.s)?1.18:1]}
+    const[,k,a,dy,own=1,fin=1]=q.blow,u=1-(1-p)**3,b=MOBS[q.k].boss,z=(b?.86:.62+.16*j[2])*(.55+.55*u),x=q.x-j[1]*q.w*(b?.5:.35),y=q.y-Math.min(q.h,150)*(.5+dy);
+    g.save();g.globalAlpha=(1-p**2.4)*(calm?.7:1)*own;g.translate(x,y);if(FXHIT[k]){fxDim=own;FXHIT[k](p,(b?.95:.62+.16*j[2])*fin,1-p**2.4,a,j[1]>0?-1:1);fxDim=1}else{g.save();g.rotate(k==='shade'||k==='guard'?(a-3)*.12:a+(calm?0:p*.5));g.scale(z,z);put2(hitOf(k));g.restore()}
     if(!calm)for(let i=0;i<(touch?3:5);i++){g.save();g.rotate((j[1]>0?0:Math.PI)+(i-2)*.52+dy);g.globalAlpha=(1-p)*own;const L=(20+i*7%13)*(1-p*.6);g.drawImage(streak(BLOW[k]),14+u*46,-3.5,L,7);g.restore()}g.restore()}
   for(const e of fighters()){const an=e.an;if(!an||an.id||e.down||calm||Math.abs(e.x-cam.x)>1100)continue;const d=t-an.t0,f=e.f<0?-1:1;
-    if(e.r==='stone'&&d>.17&&d<.52)stoneSwing(e,d,f,e===me);
-    const s={hunter:.13,herb:.14,bard:.08}[e.r],p=(d-s)/.24;if(!s||p<0||p>=1)continue;const u=1-(1-p)**2.4;g.save();g.translate(e.x+f*30,e.y-38);g.scale(f,1);g.globalAlpha=1-p;
-    if(e.r==='hunter'){fxCare(e);bowSnap(p);fxDim=1}
+    if(e.r==='stone'&&d>.17&&d<.52)stoneSwing(e,d,f,e===me,an.s);
+    if(!/^(hunter|herb|bard)$/.test(e.r))continue;const p=(d-chainOf(e.r,an.s)[3]+.02)/(chainEnd(e.r,an.s)?.3:.22);if(p<0||p>=1)continue;const u=1-(1-p)**2.4;g.save();g.translate(e.x+f*30,e.y-38);g.scale(f,1);g.globalAlpha=1-p;
+    if(e.r==='hunter'){fxPal(e);bowSnap(p,an.s);fxDim=1}
     else if(e.r==='hunter2'){g.strokeStyle='#dff8ff';for(const[X,h,w]of[[10,30,4],[30,19,2.6]]){g.lineWidth=w*(1-p)+.6;g.beginPath();g.ellipse(X+u*34,0,5+h*.2*u,h*(.45+.7*u),0,0,TAU);g.stroke()}for(let i=-1;i<2;i++)g.drawImage(streak('#a9ecff'),u*24,i*13-4,58*(1-p*.5),8);glint(g,6,0,26*(1-p))}
-    else if(e.r==='herb'){fxCare(e);seedToss(p);fxDim=1}
-    else{fxCare(e);lutePluck(p);fxDim=1}
+    else if(e.r==='herb'){fxPal(e);seedToss(p,an.s);fxDim=1}
+    else{fxPal(e);lutePluck(p,an.s);fxDim=1}
     g.restore()}
   g.restore()}

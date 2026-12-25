@@ -6,11 +6,11 @@ body{background:#05070a;letter-spacing:-.005em}
 #hud{text-shadow:0 1px 3px #000,0 0 8px #000c}
 
 /* 글자 버튼: 판 없이 글자와 밑줄만 */
-#hud #who button,#hud #says button,#taleX,#sheet button,#hud .panel button,#rooms button{border-radius:2px;background:#07090d99;color:var(--ink);border:1px solid var(--line);font-size:14px;letter-spacing:.02em;transition:border-color .15s,background .15s,color .15s}
+#hud #who button,#hud #says button,#taleX,#hud .panel button,#rooms button{border-radius:2px;background:#07090d99;color:var(--ink);border:1px solid var(--line);font-size:14px;letter-spacing:.02em;transition:border-color .15s,background .15s,color .15s}
 #hud #who button{border-color:transparent;background:none}
 .flat #hud #who button{background:#07090d8c}
-:is(#hud #who button,#hud #says button,#taleX,#sheet button,#hud .panel button,#rooms button):is(:hover,:focus-visible){border-color:var(--line2);background:#1a1710e6;color:#fff3d6}
-#hud #blessB,#sheet #inv,#hud #endGo,#hud #who #blessB{border:1px solid var(--line2);background:#241c0ee6;color:#f3dca6}
+:is(#hud #who button,#hud #says button,#taleX,#hud .panel button,#rooms button):is(:hover,:focus-visible){border-color:var(--line2);background:#1a1710e6;color:#fff3d6}
+#hud #blessB,#hud #endGo,#hud #who #blessB{border:1px solid var(--line2);background:#241c0ee6;color:#f3dca6}
 :focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 
 /* 왼쪽 위 아군 */
@@ -83,11 +83,10 @@ body:not(.touch):not(.flat) #hud #cards button{min-height:268px;padding:34px 20p
 body:not(.touch):not(.flat) #cards svg{width:52px;height:52px;margin-bottom:8px}
 
 /* 창과 표 */
-#hud .panel,#hud #menu{background:radial-gradient(ellipse at 50% 40%,#05070aa6,#020305e6)}
-.panel .box,.flat .panel .box,#sheet{border-radius:2px;background:var(--pane);box-shadow:0 0 0 1px var(--line),0 30px 90px #000}
-#mtop{background:#0b0e14}
-.panel h2,#mtop h2{letter-spacing:.12em;color:#f3ead4}
-#sheet h3,.panel h3{font-family:var(--serif);font-weight:700;color:var(--gold);letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:4px}
+#hud .panel{background:radial-gradient(ellipse at 50% 40%,#05070aa6,#020305e6)}
+.panel .box,.flat .panel .box{border-radius:2px;background:var(--pane);box-shadow:0 0 0 1px var(--line),0 30px 90px #000}
+.panel h2{letter-spacing:.12em;color:#f3ead4}
+.panel h3{font-family:var(--serif);font-weight:700;color:var(--gold);letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:4px}
 #crew div,.feats div,.logs div,.lore div,#endD{background:#ffffff08;border-radius:0;border:0;border-left:2px solid var(--line)}
 #hud #gifts button,#hud .hats button,#hud #tiers button,#hud .replay button{border-radius:2px;background:#ffffff08;border:1px solid var(--line);color:var(--ink)}
 #hud #tabs{border-bottom:1px solid var(--line)}
