@@ -233,7 +233,7 @@ function playSting(kind,t){const got=new Set(),b=ghostBand(got);b.key=tune.key;b
 
 /* ===== 지금 무엇을 연주할지 ===== */
 let tune=null,songOn=true;try{songOn=localStorage.dbs_song!=='0'}catch{}
-const taleSong={pro:'pro',end:'dawn',night:'dusk'},calmSong={rest:'rest',trade:'trade',spring:'spring'};
+const taleSong={pro:'pro',end:'dawn',night:'dusk'},calmSong={halt:'rest',rest:'rest',trade:'trade',spring:'spring'};
 /* 아직 노래가 없는 지역과 보스는 닮은 곳의 노래를 빌려요 */
 const songOf=(k,or)=>SONGS[k]?k:or,zoneSong=d=>{const s=['','b','c'][(stepOf(d)-1)%3],z=zoneOf(d);return songOf('z'+z+s,songOf('z'+z,'z'+soundLike(z)+s))};
 const songNow=()=>{if(!me.in)return'title';if(typeof tale!=='undefined'&&tale)return taleSong[tale.k]||'camp';if(camp())return $('end').hidden?'camp':R.end===2?'dawn':'ashes';if(calmRoom())return calmSong[R.k]||'camp';if(R.k==='boss'&&R.clear&&R.d>=lastOf())return'dawn';if(R.k==='chief'&&!R.clear)return'z'+zoneOf(R.d)+'x';if(R.k==='boss'&&!R.clear)return R.d>=lastOf()&&R.t>=6?'stag':songOf(bossOf(R.d),'king');return zoneSong(R.d)};
