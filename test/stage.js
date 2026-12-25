@@ -44,7 +44,7 @@ module.exports=(o={})=>{
       if(m[2]){const t=m[2].toUpperCase();for(let i=st.length;--i>0;)if(st[i].tagName===t){st.length=i;break}}
       else if(m[3]){const e=el(m[3]);for(const a of(m[4]||'').matchAll(/([\w:@-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g))e.setAttribute(a[1],un(a[2]??a[3]??a[4]??''));st.at(-1).append(e);if(!m[5]&&!VOID.has(m[3].toLowerCase()))st.push(e)}
       else if(m[6]&&m[6].trim())st.at(-1).kids.push({s:un(m[6])})}}
-  const docOn=new Map(),winOn=new Map(),html=new El('html'),doc={...listen(docOn),documentElement:html,head:new El('head'),body:new El('body'),hidden:false,fullscreenEnabled:false,fullscreenElement:null,activeElement:null,
+  const docOn=new Map(),winOn=new Map(),html=new El('html'),doc={...listen(docOn),documentElement:html,head:new El('head'),body:new El('body'),hidden:false,fullscreenEnabled:!!o.full,fullscreenElement:null,activeElement:null,
     getElementById:k=>ids.get(k)||null,querySelector:s=>/^#[\w-]+$/.test(s)?ids.get(s.slice(1))||null:html.querySelector(s),querySelectorAll:s=>html.querySelectorAll(s),createElement:t=>el(t),createElementNS:(n,t)=>el(t),createTextNode:s=>({s})};
   html.append(doc.head,doc.body);doc.activeElement=doc.body;parse(HTML.slice(HTML.indexOf('<body>')+6),doc.body);
   /* 그림을 옮겨 그릴 때는 속에 든 진짜 캔버스를 넘겨요 */
