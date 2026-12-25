@@ -9,7 +9,7 @@ const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELI
   if(o.LAMP==='0')lampIn=()=>{TL.slots=[]};if(o.VOTE)window.__vote=+o.VOTE;
   if(o.DAY)window.__day=1;if(o.VR)Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1],...(o.VR[2]?{4:+o.VR[2]}:{})},set(){}});
   if(o.HITS){window.__h={};window.__a={};const h=hurt;hurt=(e,n,q,drip)=>{const b=e.hp,s0=e.sh>0?e.sh:0,iv=(e.inv||0)>now();h(e,n,q,drip);if(camp())return;const k=(q?.k?(q.act?.k||q.k):'땅'),z=window.__h[k]??=[0,0,0,0];if(iv)z[3]++;else{z[0]++;z[1]+=Math.max(0,b-e.hp)/maxHp(e);z[2]+=Math.max(0,s0-(e.sh||0))/maxHp(e)}};const m=mobDo;mobDo=(q,k,...a)=>{const z=window.__a[k]??=[0,0];z[0]++;const r=m(q,k,...a);const A=q.act;soon(ACT[k].w+.05,()=>{if(q.act===A&&!q.dead)z[1]++});return r}}
-  if(o.EVO==='0')evoDue=()=>0;if(o.EVO==='1')window.__plain=1;
+  if(o.EVO==='0')EVO_AT=()=>[0,999,999];if(o.EVO==='1')window.__plain=1;
   if(o.RELIC==='0'){relicDue=()=>0;relicHeft=()=>1}if(o.PATHWAY==='0')pwDue=()=>0;else if(o.PATHWAY)pwOffers=()=>{const n=Object.keys(me.pw).length,[a,b]=pwRoads(),F=o.PATHWAY.split('+');return !a?[F[0]+'0']:n>=3&&!b?[(F[1]||PATH_KEYS.find(k=>k!==a))+'0']:b?[...pwNext(a).filter(k=>pwPart(k)==='z'),...pwNext(b)]:pwNext(a)};if(o.MELT==='0')meltReady=()=>false;window.__use=o.RELIC==='2';
   let got=0;const F={full:n=>partyN()===Math.max(2,n),jump(d){if(!leads())return false;R.d=d-1;R.seed=0;const s=o.BOSSK?[...Array(9999).keys()].map(()=>1+Math.random()*1e6|0).find(s=>(R.seed=s,bossOf(d)===o.BOSSK)):1+Math.random()*1e6|0;enterRoom([R.ep+1,s,d,stepOf(d)===PER?'boss':stepOf(d)===4?'chief':'hunt',o.CREW,0,tierPick(),relitStart(tierPick())],true);return true},
     gifted(){if(got||!o.FROM||camp())return;got=1;me.picks=picksTo(R.d-1);for(let k=0;k<400&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}relicTo(R.d-1);pathTo();{const c=R.clear;R.clear=1;while(meltAny());R.clear=c}me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}},
@@ -19,7 +19,7 @@ const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELI
 const PILOT=()=>{const s=String(require('./pilot')),names=[...new Set(s.match(/\b__\w+/g))];return`((skill,__w)=>{var ${names.map(n=>`${n}=__w.${n}`).join()};(${s.replace(/window\.(__\w+)/g,'$1')})(skill);return{pilot:__pilot,note:__note,sum:__sum}})`};
 function play({team,n,skill}){
   const stage=require('./stage'),pilot=PILOT(),seed=(+E.SEED||(Math.random()*1e9|0))+n*977,random=rngOf(seed),DAY=E.DAY?20800+n:0;
-  const o={HITS:E.HITS,RELIT:E.RELIT,CURVE:E.CURVE,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,RELIC:E.RELIC,PATHWAY:E.PATHWAY,MELT:E.MELT,LAMP:E.LAMP,VOTE:E.VOTE,RELIC:E.RELIC,DAY},Q=[];let now=5000;
+  const o={HITS:E.HITS,RELIT:E.RELIT,CURVE:E.CURVE,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,RELIC:E.RELIC,EVO:E.EVO,PATHWAY:E.PATHWAY,MELT:E.MELT,LAMP:E.LAMP,VOTE:E.VOTE,RELIC:E.RELIC,DAY},Q=[];let now=5000;
   const W=team.map((r,i)=>{const w=stage({random,date:DAY?DAY*864e5-now:undefined});w.join({r,name:'P'+i,c:i});return w}),send=(i,s)=>Q.push([now+(+E.LAG||50),i,s]);
   const F=W.map((w,i)=>w.run(SETUP)({r:team[i],i,o,skill,pilot,send}));let from=+E.FROM||0,to=+E.TO||99,L,hold=0,stuck='';
   const rooms=[];let cur=null;const STEP=25;
