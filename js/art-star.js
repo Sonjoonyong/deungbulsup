@@ -22,7 +22,7 @@ function floodStars(n,L,T){const m=mini,u=bdFlood(m);if(m.ph===0){const k=['isle
   g.restore()}
 const isleArt=v=>miniPic('isle'+v,()=>paintPlat({w:[760,470,640][v],k:'b'},v+3));
 function drawStars8(t,dt){const m=mini,D=m.D,J=stMoth(m,D);t=calm?0:t;
-  miniRoom(t,dt,{way:D*.45,gy:508,veil:'#e8d8b0',front:0,
+  miniRoom(t,dt,{way:D*.45,gy:508,veil:'#e8d8b0',front:1,
     back:(n,lights)=>onBoard(lights,lit=>{const{x0,x1,y0,y1}=MV;
       /* 발아래의 밤안개 */
       const d=g.createLinearGradient(0,330,0,y1);d.addColorStop(0,'#0a153400');d.addColorStop(.6,'#141d42b0');d.addColorStop(1,'#050816f0');g.fillStyle=d;g.fillRect(x0,330,x1-x0,y1-330);
