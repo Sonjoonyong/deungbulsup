@@ -150,7 +150,7 @@ function drawScenery(n,vis){
 function drawGuides(n,L,F){
   for(const e of fighters())if(e.down){const near=fighters().some(o=>o!==e&&!o.down&&Math.hypot(o.x-e.x,o.y-e.y)<110),p=e===me||e===bot?1-clamp(e.down/(camp()?RULE.getUp:12),0,1):0;g.save();g.translate(e.x,e.y-14);g.globalAlpha=near?.95:.6;g.strokeStyle='#04222b';g.lineWidth=7;g.beginPath();g.arc(0,0,30,0,TAU);g.stroke();g.strokeStyle=near?'#ffe2a0':'#8fb5ad';g.lineWidth=4;g.beginPath();if(p)g.arc(0,0,30,-1.57,-1.57+p*TAU);else g.arc(0,0,30,n*3,n*3+(near?4:2));g.stroke();g.restore();
     if(e!==me&&!me.down){const s=near?'일으키는 중':'곁에 서면 일으켜요';g.font=F(14);g.lineWidth=4;g.strokeStyle='#04222bdd';g.strokeText(s,e.x,e.y+34);g.fillStyle='#ffe2a0';g.fillText(s,e.x,e.y+34)}}
-  if(camp())return;const seen=x=>x>L-10&&x<L+vw+10,A=alive();let T=null,c='#ff9477';
+  if(camp()||introBoss())return;const seen=x=>x>L-10&&x<L+vw+10,A=alive();let T=null,c='#ff9477';
   const hurtPal=allies().find(e=>e.down&&!seen(e.x));if(hurtPal){T=hurtPal;c='#ffe2a0'}
   else if(R.clear){if(R.gates.length&&!R.gates.some(q=>seen(q.x))){T=R.gates[0];c='#97fadf'}}
   else if(R.k==='twin'&&!R.clear){const L2=twinX().map((x,i)=>({x,i})).filter(q=>R.lit[q.i]<1),L3=L2.filter(q=>!fighters().some(e=>e!==me&&atLamp(e,q.x)));const z=(L3.length?L3:L2)[0];if(z&&!seen(z.x)){T=z;c='#ffc270'}}
