@@ -11,7 +11,7 @@ let lastE=0;
 const mine=light=>{const T=performance.now(),m={...core(),q:++seqN,t:Math.round(T),...matePart(light)};if(light&&T-lastE<250)return m;if(light)lastE=T;
   m.e={};for(const o of S.others.values())if(o.pt!=null&&T-o.at<3000)m.e[o.u]=[o.pt,Math.round(T-o.ptAt)];return m};
 /* 이름, 체력처럼 가끔 바뀌는 것은 바뀔 때와 1초마다만 보내요. 6명이 뛰어도 양이 적어요 */
-const SLOW=['name','r','c','say','lf','sh','bf','ko','cs','gd','ga','rn','dm','ff','fg','st','lk','ld','pk','tr','ty','mh','sp','ht','dy','tl','te','aw','gb','nw','pd','by','ra','qt','sv','sn','ch','sc','sk','qz','jt','id'],packed=new Map();
+const SLOW=['name','r','c','say','lf','sh','bf','ko','cs','gd','ga','rn','dm','ff','fg','st','lk','ld','pk','tr','ty','mh','sp','ht','dy','tl','te','aw','gb','nw','pd','by','ra','qt','sv','sn','ch','sc','sk','qz','jt','id','pv'],packed=new Map();
 const sentEn=new Map();
 function pack(p){const T=performance.now(),a={},f={};
   if(p.en){const k=p.en[0]+'/'+p.en[1];if(sentEn.get(p.u)===k){p={...p};delete p.en}else sentEn.set(p.u,k)} // 적 소식은 새것만 보내요
