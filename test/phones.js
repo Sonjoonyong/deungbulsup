@@ -1,5 +1,5 @@
 // 휴대폰 여러 대의 화면을 찍고, 누르기 힘든 버튼, 작은 글자, 겹친 표시, 노치에 가린 표시를 찾아요.
-// node phones.js [캡처 폴더] [기기 이름 일부] [화면 이름 일부]
+// node phones.js [캡처 폴더] [기기 이름 일부] [화면 이름 일부(정규식)]
 const {chromium}=require('./need')('playwright'),fs=require('fs'),cp=require('child_process'),path=require('path'),os=require('os');
 const [out,only='',pickS='']=process.argv.slice(2);if(out)fs.mkdirSync(out,{recursive:true});
 /* [이름, 너비, 높이, 노치 여백(위 오른쪽 아래 왼쪽)] 브라우저 주소창이 있으면 높이가 더 낮아요 */
@@ -22,7 +22,12 @@ const SCREENS=[
  ['big',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');document.body.classList.add('big')})},async p=>p.evaluate(()=>document.body.classList.remove('big'))],
  ['toast',async p=>{await p.evaluate(()=>toast('길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요'));await p.waitForTimeout(300)}],
  ['twin',async p=>{await p.evaluate(room(7,'twin'));await p.waitForTimeout(3200)}],
+ ['walk',async p=>{await p.evaluate(room(6,'walk'));await p.waitForTimeout(3300);await p.evaluate(()=>{me.x=R.wx+60;me.y=ground(me.x)});await p.waitForTimeout(500)}],
+ ['walk-far',async p=>{await p.evaluate(()=>{me.x=2300;me.y=ground(me.x)});await p.waitForTimeout(700)}],
+ ['nest',async p=>{await p.evaluate(room(7,'nest'));await p.waitForTimeout(3300);await p.evaluate(()=>{me.x=nests()[0].x+120;me.y=ground(me.x)});await p.waitForTimeout(500)}],
  ['boss',async p=>{await p.evaluate(room(12,'boss'));await p.waitForTimeout(3600);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on');toast('서늘한 정예: 곁에 가면 걸음이 느려져요. 멀리서 싸우거나 기절시켜요')});await p.waitForTimeout(250)}],
+ ['grit',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');for(const q of mobs)if(MOBS[q.k].boss){q.grit=gritMax(q)*.6;q.gritAt=now()+9}});await p.waitForTimeout(300)}],
+ ['broken',async p=>{await p.evaluate(()=>{for(const q of mobs)if(MOBS[q.k].boss)crumble(q,GRIT.down)});await p.waitForTimeout(400)}],
  ['bless',async p=>{await p.evaluate(()=>{me.r='hunter';me.bl={burn:2,ember:0};delete me.bl.ember;save.n.run=3;R.clear=1;R.paid=1;me.vr={1:0,2:0};me.picks=2;const L=Object.keys(BLESS).filter(k=>!BLESS[k].j||BLESS[k].j===me.r).sort((a,b)=>linkText(b,1).length-linkText(a,1).length);me.offer=['burn',L[0],L[1]];R.k='hunt';askBless(true)});await p.waitForTimeout(200)}],
  ['forms',async p=>p.evaluate(()=>showForms(1)),async p=>p.evaluate(()=>{$('bless').hidden=true;me.picks=0;me.offer=null})],
  ['deals',async p=>p.evaluate(()=>{R.k='trade';me.deals=['sack','brew','chat'];showDeals()}),async p=>p.evaluate(()=>{me.deals=null;$('bless').hidden=true;R.k='hunt'})],
@@ -54,6 +59,6 @@ const Q=PHONES.filter(q=>q[0].includes(only)),work=async()=>{for(let q;q=Q.shift
  await p.route(/^https:/,async r=>{const u=r.request().url(),d=/fonts\.g/.test(u)&&font(u,r.request().headers()['user-agent']);d?r.fulfill({contentType:/css2/.test(u)?'text/css':'font/woff2',headers:{'access-control-allow-origin':'*'},body:d}):r.abort()});
  const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:ins[0],right:ins[1],bottom:ins[2],left:ins[3]}}).catch(e=>console.log(e.message));
  await p.goto('file://'+path.join(__dirname,'../index.html'));await p.waitForTimeout(400);
- for(const[s,go,back]of SCREENS){const shoot=s.includes(pickS);await go(p);if(shoot){await p.waitForTimeout(/bless|forms|deals/.test(s)?800:250);const L=await p.evaluate(audit,ins);total+=L.length;if(L.length)console.log(`\n${n} ${w}x${h} · ${s}\n`+L.map(q=>'  '+q.join(' | ')).join('\n'));if(out)await p.screenshot({path:`${out}/${n}-${s}.jpg`,type:'jpeg',quality:85})}if(back)await back(p)}
+ for(const[s,go,back]of SCREENS){const shoot=!!s.match(pickS);if(pickS&&!shoot&&!/^(title|start|tale|camp|boss|walk)$/.test(s))continue;await go(p);if(shoot){await p.waitForTimeout(/bless|forms|deals/.test(s)?800:250);const L=await p.evaluate(audit,ins);total+=L.length;if(L.length)console.log(`\n${n} ${w}x${h} · ${s}\n`+L.map(q=>'  '+q.join(' | ')).join('\n'));if(out)await p.screenshot({path:`${out}/${n}-${s}.jpg`,type:'jpeg',quality:85})}if(back)await back(p)}
  await c.close()}};await Promise.all([work(),work(),work(),work()]);
 console.log('\n모두',total);await b.close()})();

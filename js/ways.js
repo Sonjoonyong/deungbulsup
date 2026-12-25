@@ -25,7 +25,7 @@ function wayTick(dt){if(R.k!=='walk')return;if(!leads()&&R.wxT!==undefined)R.wx+
   if(!R.clear)for(const e of mineL())if(byEmber(e))heal(e,1.6*dt,1)}
 const wayNews=()=>R.k==='walk'?[Math.round(R.wx),R.go?1:0]:undefined;
 function hearWay(z){if(R.k!=='walk'||!Array.isArray(z)||!z.every(Number.isFinite))return;R.wxT=num(z[0],0,W);R.go=!!z[1];if(Math.abs(R.wxT-R.wx)>200)R.wx=R.wxT}
-const wayGoal=h=>R.k==='walk'?`${h} · 불씨와 함께 ${Math.round(walkP()*100)}%${R.go?'':' · 곁에 서면 걸어가요'}`:`${h} · 남은 둥지 ${nests().length}/${R.nests}`;
+const wayGoal=h=>R.k==='walk'?`${h} · ${R.go?`불씨와 함께 ${Math.round(walkP()*100)}%`:slimNow()?'곁에 서면 걸어요':'불씨 곁에 서면 걸어가요'}`:`${h} · 남은 둥지 ${nests().length}/${R.nests}`;
 /* 화면 밖을 가리키는 화살표 */
 const wayMark=seen=>{if(R.clear)return null;if(R.k==='walk')return seen(R.wx)?null:{x:R.wx};if(R.k==='nest'){const L=nests();return!L.length||L.some(q=>seen(q.x))?null:L.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a)}return null};
 

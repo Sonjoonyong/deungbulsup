@@ -54,3 +54,12 @@ for(const id of['name','code'])$(id).addEventListener('blur',()=>setTimeout(()=>
 let big=false;try{big=localStorage.dbs_big==='1'}catch{}
 const bigButtons=()=>{document.body.classList.toggle('big',big);$('bigB').textContent=big?'버튼 보통으로':'버튼 크게'};
 $('bigB').hidden=!touch;$('bigB').onclick=()=>{big=!big;try{localStorage.dbs_big=big?'1':'0'}catch{}bigButtons();$('bigB').blur()};bigButtons();
+
+/* 좁은 화면이면 위쪽 안내를 짧게 써요 */
+const slimNow=()=>vw*sc<660;
+/* 화면 밖을 가리키는 화살표의 자리. 낮은 터치 화면에서는 버튼과 조이스틱에 가리지 않게 위쪽 빈 곳에 둬요 */
+let guideBox=null,guideT=0;
+function guideAt(s,L){
+  if(!touch||vh*sc>480)return[s>0?L+vw-46:L+46,me.y-90];
+  if(now()>guideT){guideT=now()+1;const h=$('hud'),p=$('party'),w=$('who');guideBox=[h.offsetLeft+p.offsetLeft+p.offsetWidth+26,h.offsetLeft+w.offsetLeft+w.offsetWidth-28,h.offsetTop+w.offsetTop+w.offsetHeight+20]}
+  const m=g.getTransform();return[L+guideBox[s>0?1:0]/sc,(guideBox[2]*dpr-m.f)/m.d]}

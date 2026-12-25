@@ -22,8 +22,8 @@ function hearGrit(L,lag){for(const r of L.slice(0,4)){if(!Array.isArray(r)||!r.e
   q.grit=num(r[1],0,100)/100*gritMax(q)}}
 /* 체력 막대 아래 가는 막대 */
 let gritE=null;
-function gritHud(b){if(!gritE){const w=document.createElement('div');w.id='grit';w.style.cssText='height:5px;margin:3px auto 0;width:62%;box-shadow:none';gritE=document.createElement('i');gritE.style.background='linear-gradient(#fff6d6,#ffd569)';w.append(gritE);$('bossF').parentNode.after(w)}
-  gritE.parentNode.hidden=!b;if(!b)return;const down=b.stun>now(),v=down?(b.stun-now())/GRIT.down:(b.grit||0)/gritMax(b);gritE.style.transform=`scaleX(${clamp(v,0,1)})`;gritE.parentNode.style.opacity=down?.75+.25*Math.sin(now()*14):1}
+function gritHud(b){if(!gritE){const w=document.createElement('div');w.id='grit';gritE=document.createElement('i');w.append(gritE);$('bossF').parentNode.after(w)}
+  gritE.parentNode.hidden=!b;if(!b)return;const down=b.stun>now(),v=down?(b.stun-now())/GRIT.down:(b.grit||0)/gritMax(b);gritE.style.transform=`scaleX(${clamp(v,0,1)})`;gritE.parentNode.style.opacity=down?.75+.25*Math.sin(now()*14):1;gritE.parentNode.classList.toggle('down',down)}
 
 /* ----- 정예의 성질: 모두의 화면에서 같은 값으로 각자 셈해요 ----- */
 const guardR=250,coldR=190;
