@@ -39,7 +39,7 @@
 #hud #giftX{float:right;margin:0}
 #tiers{display:flex;gap:8px;flex-wrap:wrap}#hud #tiers button{min-width:46px;padding:0;margin:0;background:#0d3f4a;color:var(--ink)}#hud #tiers button[aria-pressed=true]{background:var(--gold);color:#3a2503}
 #crew{display:grid;gap:4px;margin:8px 0}#crew div{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1fr 1fr;gap:8px;font-size:14.5px;background:#0d3f4a;border-radius:10px;padding:6px 12px}#crew span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tip{left:50%;top:11%;transform:translateX(-50%);width:max-content;max-width:78%;padding:8px 18px;border-radius:22px;background:#ffe2a0;color:#17323a;font-size:16px;text-shadow:none;text-align:center;word-break:keep-all;opacity:0;transition:opacity .25s}#tip.on{opacity:1}#tip.on~#toast{top:25%}
+#tip{left:50%;top:11%;transform:translateX(-50%);width:max-content;max-width:78%;padding:8px 18px;border-radius:22px;background:#ffe2a0;color:#17323a;font-size:16px;text-shadow:none;text-align:center;word-break:keep-all;opacity:0;transition:opacity .25s}#tip.on{opacity:1}
 #top0,#zone,#toast,#tip{pointer-events:none}
 #ouch{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,#ff3a1a00 58%,#e2361aa8)}#ouch.low{opacity:.42}#ouch.on{opacity:.85;transition:none}
 #boss{position:relative}#bossH{background:#062630e0;padding:2px 14px;border-radius:14px;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font-size:15px;color:#ffe2a0;opacity:0;transition:opacity .2s;text-shadow:0 0 5px #04222b,0 1px 4px #04222b}#bossH.on{opacity:1}

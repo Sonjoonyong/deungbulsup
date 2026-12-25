@@ -7,7 +7,7 @@ body.turned{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,
 #hud .panel,#hud #menu{padding-top:calc(10px + var(--st))}
 #party{top:calc(12px + var(--st))}#who{top:calc(12px + var(--st))}#top0{top:calc(12px + var(--st))}#says{top:calc(62px + var(--st))}
 #party{left:8px;padding:5px 9px 8px;border-radius:14px;background:#04222b80}#goal{width:fit-content;max-width:100%;margin:0 auto;padding:3px 14px;border-radius:15px;background:#04222b80}
-body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(136px + var(--st))}
+body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 #joy{left:calc(-1*var(--sl))}
 .touch #me{bottom:calc(10px + var(--up))}
 #start{padding-top:calc(16px + var(--st));padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
@@ -39,10 +39,9 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(136px + var(--st))}
 /* 도움말과 알림은 목표 바로 아래. 싸우는 자리를 가리지 않게 */
 .flat #tip{top:calc(44px + var(--st));font-size:14px;padding:4px 14px;max-width:calc(100% - 350px)}
 .flat #toast{top:calc(44px + var(--st));font-size:15px;padding:5px 16px;max-width:calc(100% - 350px)}
-.flat #tip.on~#toast{top:calc(84px + var(--st))}
-.flat #hud:has(#boss:not([hidden])) #tip,.flat #hud:has(#boss:not([hidden])) #toast{top:calc(104px + var(--st))}
-.flat #hud:has(#boss:not([hidden])) #tip.on~#toast{top:calc(142px + var(--st))}
-.slim #tip,.slim #toast{border-radius:16px;line-height:1.3;top:calc(58px + var(--st));max-width:calc(100% - 330px)}.slim #tip.on~#toast{top:calc(108px + var(--st))}
+.flat #hud:has(#boss:not([hidden])) #tip,.flat #hud:has(#boss:not([hidden])) #toast{top:calc(112px + var(--st))}
+#hud:has(#toast.on) #tip{opacity:0}/* 알림이 뜨면 도움말 자리를 잠깐 빌려요 */
+.slim #tip,.slim #toast{border-radius:16px;line-height:1.3;top:calc(58px + var(--st));max-width:calc(100% - 330px)}
 .slim #party{width:140px}.slim #allies div{grid-template-columns:minmax(0,68px) 48px}.slim #top0{width:calc(100% - 408px)}.slim #goal{font-size:13px;line-height:1.25;padding:3px 8px}
 #hud:has(#says:not([hidden])) :is(#tip,#toast){visibility:hidden}
 
@@ -65,14 +64,14 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(136px + var(--st))}
 /* 결과와 수첩: 가로 화면을 넓게 쓰고 닫기 버튼은 늘 보이게 */
 .flat .panel .box{width:min(900px,100%);padding:12px 16px 14px;border-radius:16px}
 .flat .panel h2{font-size:22px}
-.flat #end .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 18px;align-content:start}
+.flat #end .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 18px;align-content:start}
 .flat #end h2{grid-area:1/1;align-self:center}.flat #hud #endGo{grid-area:1/2;justify-self:end;float:none;position:sticky;top:0;z-index:1}
 .flat #endS{grid-area:2/1/auto/-1;margin:2px 0 6px}
 .flat #endL{grid-area:3/1;margin:0 0 8px;gap:3px 12px!important;align-self:start}.flat #endL{grid-template-columns:repeat(4,auto)!important}.flat #endL dd{font-size:16px;white-space:nowrap}.flat #endL dt{font-size:13px;white-space:nowrap}
-.slim #end .box{grid-template-columns:minmax(0,1fr) auto}.slim #endL{grid-area:3/1/auto/-1}.slim #crew{grid-area:4/1/auto/-1}.slim #end h3{grid-area:5/1}.slim #endB{grid-area:6/1/auto/-1}.slim #endF,.slim #crew[hidden]+#endF{grid-area:7/1/auto/-1}
 .flat #crew{grid-area:3/2/span 3;margin:0;align-self:start}.flat #crew div{grid-template-columns:minmax(0,1fr) 3.8em 6.2em 4.7em 5em;gap:4px;padding:5px 10px;font-size:13.5px}
 .flat #end h3{grid-area:4/1;margin-top:0}.flat #endB{grid-area:5/1;font-size:14.5px;margin:2px 0 8px}
 .flat #endF{grid-area:6/1/auto/-1}.flat #crew[hidden]+#endF{grid-area:3/2/span 3}.flat #endF h3{margin:0 0 2px}
+.slim #end .box{grid-template-columns:minmax(0,1fr) auto}.slim #endL{grid-area:3/1/auto/-1}.slim #crew{grid-area:4/1/auto/-1}.slim #end h3{grid-area:5/1}.slim #endB{grid-area:6/1/auto/-1}.slim #endF,.slim #crew[hidden]+#endF{grid-area:7/1/auto/-1}
 .flat #endF .feats{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
 .flat #gift .box{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:8px 14px;align-items:center;height:100%;overflow:hidden}
 .flat #gift h2{grid-area:1/1}.flat #tabs{grid-area:1/2;margin:0;gap:6px;flex-wrap:nowrap}.flat #hud #giftX{grid-area:1/3;float:none}
