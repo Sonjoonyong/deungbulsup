@@ -40,7 +40,7 @@ function build(src){
   let a=0,b=0;
   /* 이미 올라간 버전들은 index.html에서 js/ver.js?v=번호 를 찾아 새 버전을 알아채요. 그래서 그 글자를 꼭 남겨요 */
   const tail=/const PATCH='(\d+\.[1-9]\d*)'/.exec(read('js/ver.js'))?.[1]||v; // 작은 고침이면 ?v=9.1처럼
-  const html=src.replace('<meta charset="utf-8">',m=>`${m}\n<!-- 묶은 파일이에요. 원본은 ${SRC}. js/ver.js?v=${v} -->`)
+  const html=src.replace('<meta charset="utf-8">',m=>`${m}\n<!-- 묶은 파일이에요. 원본은 ${SRC}. js/ver.js?v=${tail} -->`)
     .replace(CSS,()=>a++?'':`<style>\n${css.map(f=>leanCss(read(f))).join('')}</style>\n`).replace(JS,()=>b++?'':`<script src="${GAME}?v=${tail}"></script>\n`);
   if(/(src|href)="(js|css)\//.test(html)||!/js\/ver\.js\?v=\d/.test(html))throw Error('index.html을 다 바꾸지 못했어요');return{html,game,n:js.length+css.length}}
 function pack(){const src=read(packed()?SRC:HTML);if(packed()){const e=edited();if(e)throw Error(e)}const r=build(src);fs.mkdirSync(at('pack'),{recursive:true});fs.writeFileSync(at(SRC),src);fs.writeFileSync(at(GAME),r.game);fs.writeFileSync(at(HTML),r.html);return r}
