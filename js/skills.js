@@ -9,7 +9,7 @@ const golemHp=()=>Math.max(0,RULE.golemHp-G.mine-[...G.by.values()].reduce((a,b)
 const fighters=()=>me.in?[me,...allies()]:allies(), mineL=()=>me.in?(bot?[me,bot]:[me]):[];
 const near=(x,y,r,fn)=>{for(const e of mineL())if(!e.down&&Math.hypot(e.x-x,e.y-y)<r)fn(e)};
 const ring=(x,y,r,c,d=.55,w=5)=>fx.push({k:'ring',x,y,r,c,d,w,t0:now()});
-const foes=()=>{const a=camp()?dolls.map(d=>({d,x:d.x,y:ground(d.x),w:26,h:92})):[];if(camp()&&!G.dead)a.push({d:G,x:G.x,y:ground(G.x),w:62,h:150});for(const q of mobs)if(!q.dead)a.push({d:q,x:q.x,y:q.y,w:q.w,h:q.h});return a};
+const foes=()=>{const a=camp()?dolls.map(d=>({d,x:d.x,y:ground(d.x),w:26,h:92})):[];if(camp()&&!G.dead)a.push({d:G,x:G.x,y:ground(G.x),w:62,h:150});for(const q of mobs)if(!q.dead&&!q.hid)a.push({d:q,x:q.x,y:q.y,w:q.w,h:q.h});return a};
 
 const charge=(e,n)=>{if(e&&(e===me||e===bot))e.ult=Math.min(100,(e.ult||0)+n*(1+.2*bl(e,'wick'))*(omen('moon')?1.5:1))};
 const inDome=e=>fields.some(q=>q.dome&&now()<q.till&&Math.hypot(e.x-q.x,e.y-q.y)<q.dome);

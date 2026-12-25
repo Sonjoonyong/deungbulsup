@@ -52,7 +52,7 @@ Object.assign(NIGHTAIR,{
 function drawOmens(n,late){
   if(camp()||!(R.seed>0))return;const O=omensOf(R.seed),M=g.getTransform(),K=M.a,L=-M.e/K,T=-M.f/K,m=(R.k==='boss'?.6:1)*(quality<.6?.6:1);
   g.save();g.setTransform(K,0,0,K,0,0);
-  if(!late&&!ROOMLIGHT[land.zone]?.[(R.d-1)%4]&&R.k!=='boss'){const a=NIGHTHUE[O[0].k],b=NIGHTHUE[(O[1]||O[0]).k],d=g.createLinearGradient(0,0,0,vh*.7);d.addColorStop(0,a);d.addColorStop(.45,b+'80');d.addColorStop(1,b+'00');g.globalCompositeOperation='lighter';g.globalAlpha=.2;g.fillStyle=d;g.fillRect(0,0,vw,vh*.7);g.globalCompositeOperation='source-over'}
+  if(!late&&!ROOMLIGHT[land.zone]?.[(stepOf(R.d)-1)%3]&&R.k!=='boss'){const a=NIGHTHUE[O[0].k],b=NIGHTHUE[(O[1]||O[0]).k],d=g.createLinearGradient(0,0,0,vh*.7);d.addColorStop(0,a);d.addColorStop(.45,b+'80');d.addColorStop(1,b+'00');g.globalCompositeOperation='lighter';g.globalAlpha=.2;g.fillStyle=d;g.fillRect(0,0,vw,vh*.7);g.globalCompositeOperation='source-over'}
   for(const o of O)(late?NIGHTGLOW:NIGHTAIR)[o.k]?.(n,L,T,m);
   g.restore()}
 /* ----- 오늘의 숲 문: 해와 달이 만나는 둥근 돌문 ----- */

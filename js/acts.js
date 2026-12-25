@@ -34,6 +34,25 @@ const ACT={
   ringshot:{w:.8,d:2,run(q,a,p){for(const[i,T]of[.8,1.35].entries())if(p>T&&!a.seen.has(i)){a.seen.add(i);const y=q.y-q.h*.55;ring(q.x,y,70,'#ff9ac4',.3,5);for(let j=0;j<12;j++){const A=(j+i*.5)/12*TAU;foeShot(q,{k:'orb',x:q.x,y,vx:Math.cos(A)*235,vy:Math.sin(A)*235,life:3.4,n:12*q.pow})}}}},
   sweep:{w:.95,d:3,run(q,a,p){for(let i=0;i<11;i++)if(p>.95+i*.16&&!a.seen.has('b'+i)){a.seen.add('b'+i);const x=sweepX(a,i);if(x<20||x>W-20)continue;fx.push({k:'pillar',x,d:.4,t0:now()});for(const e of mineL())if(!e.down&&Math.abs(e.x-x)<34)hurt(e,18*q.pow,q)}}},
   eclipse:{w:2.5,d:3.2,go(q,a){fx.push({k:'gloom',x:a.tx,y:0,d:.7,t0:now()});shake(me.x,.5);zap(q,a,e=>![0,1].some(i=>Math.abs(e.x-moonX(a,i))<118),30)}}};
+/* 새 지역의 적이 쓰는 공격. 자리는 모두 a.tx와 a.n으로만 정해서 화면마다 같아요 */
+const RAY=560,BALL=430;
+Object.assign(ACT,{
+  tongue:{w:.6,d:1.2,go(q,a){a.dir=q.f},run(q,a,p){const r=p<.8?(p-.6)/.2*330:Math.max(0,330*(1-(p-.8)/.3));for(const e of mineL())if(!e.down&&!a.seen.has(e)&&(e.x-q.x)*a.dir>0&&(e.x-q.x)*a.dir<r+14&&Math.abs(e.y-34-(q.y-26))<34){a.seen.add(e);hurt(e,10*q.pow,q);if(e===me)me.vx=-a.dir*520}}}, // 혀에 닿으면 끌려가요
+  sink:{w:.95,d:1.75,free:1,prep(q,a,p){q.vx=clamp((a.tx-q.x)*4,-620,620);q.hid=p>.15},go(q,a){q.hid=false;q.vx=0;q.vy=-520;q.g=false;fx.push({k:'crack',x:q.x,y:ground(q.x),r:92,d:.5,t0:now()});zap(q,a,e=>Math.abs(e.x-q.x)<88&&low(e,96),15)}},
+  spin:{w:.6,d:2,go(q,a){a.vx=q.f*480},run(q,a,p){if(q.x<130&&a.vx<0||q.x>W-130&&a.vx>0){a.vx=-a.vx;q.f=-q.f;a.seen.clear()}q.vx=p<1.8?a.vx:a.vx*.3;body2(q,a,12,6,-6)}},
+  snare:{w:.85,d:1.2,go(q,a){fx.push({k:'crack',x:a.tx,y:ground(a.tx),r:74,d:.6,t0:now()});for(const e of mineL())if(!e.down&&Math.abs(e.x-a.tx)<70&&low(e,70)){hurt(e,9*q.pow,q);if(e.hurtT===now())e.held=now()+1.1}}},
+  thrust:{w:.7,d:1.25,go(q,a){a.vx=q.f*380;slash({x:q.x+q.f*60,y:q.y},q.f,'#ff9477',120*q.s);zap(q,a,e=>(e.x-q.x)*q.f>-10&&(e.x-q.x)*q.f<208*q.s&&Math.abs(e.y-34-(q.y-44))<46,17)},run(q,a,p){q.vx=p<.9?a.vx:0}},
+  shards:{w:.65,d:1,go(q,a){for(const i of[-1,0,1])foeShot(q,{k:'orb',x:q.x,y:q.y-14,vx:clamp((a.tx-q.x)*.9,-260,260)+i*110,vy:360,life:2.2,n:10*q.pow})}},
+  burrow:{w:1.05,d:1.8,free:1,prep(q,a,p){q.hid=p>.2;q.vx=p>.2?clamp((a.tx-q.x)*5,-900,900):0},go(q,a){q.hid=false;q.vx=0;q.vy=-430;q.g=false;fx.push({k:'crack',x:q.x,y:ground(q.x),r:110,d:.6,t0:now()});shake(q.x,.2);zap(q,a,e=>Math.abs(e.x-q.x)<104&&low(e,84),17)}},
+  ray:{w:1.15,d:1.75,go(q,a){a.ang=Math.atan2(a.ty-34-(q.y-26),a.tx-q.x);sound('beam',{x:q.x,v:.5});zap(q,a,e=>rayHit(q,a.ang,e),16)}},
+  bound:{w:.35,d:1.9,go(q,a){a.no=0},run(q,a,p){if(q.g&&a.no<2&&p>.35+a.no*.72){a.no++;a.seen.clear();q.vy=-560;q.g=false;q.vx=clamp((a.tx-q.x)/.62,-330,330)}if(!q.g)body2(q,a,9,8);else if(a.no>1)q.vx*=.7}},
+  howl:{w:.8,d:1.2,go(q){ring(q.x,q.y-30,260,'#bfeaff',.6,6);for(const z of alive())if(z!==q&&!MOBS[z.k].boss&&Math.abs(z.x-q.x)<420)z.next=Math.min(z.next,now()+.25)}},
+  drip:{w:.7,d:1.4,go(q,a){for(const i of[-1,0,1])foeShot(q,{k:'ash',x:q.x+i*46,y:q.y+8,vy:560+Math.abs(i)*-90,r:13,life:1.6,n:12*q.pow})}},
+  twinkle:{w:.75,d:1.2,go(q){for(let i=0;i<6;i++){const A=i/6*TAU+(q.id%2?.5:0);foeShot(q,{k:'orb',x:q.x,y:q.y-26,vx:Math.cos(A)*230,vy:Math.sin(A)*230,life:1.6,n:10*q.pow})}}},
+  ball:{w:.8,d:1.3,go(q,a){const f=q.f;foeShot(q,{k:'rock',x:q.x+f*34,y:q.y-22,vx:f*BALL,vy:0,r:20,life:2.6,n:16*q.pow,mv(s){s.y=ground(s.x)-22}})}}, // 땅을 따라 굴러와요. 뛰어넘어요
+  mimic:{w:.55,d:1.35,go(q,a){a.vx=q.f*620;slash({x:q.x,y:q.y},q.f,'#8a6bd8',96)},run(q,a,p){q.vx=p<.8?a.vx:0;body2(q,a,13,4)}}});
+/* 빛줄기: 겨눈 쪽으로 곧게 뻗어요 */
+const rayHit=(q,ang,e)=>{const dx=e.x-q.x,dy=e.y-34-(q.y-26),along=dx*Math.cos(ang)+dy*Math.sin(ang);return along>0&&along<RAY&&Math.abs(dy*Math.cos(ang)-dx*Math.sin(ang))<30};
 /* 큰 보스가 떨어지며 땅을 울려요 */
 function land1(q,a,r,n,id=0){a.land=id===0||id===3;q.vx=0;a.seen.clear();fx.push({k:'crack',x:q.x,y:q.y,r,d:.7,t0:now()});ring(q.x,q.y-8,r,'#ff9477',.4,8);shake(q.x,.4);zap(q,a,e=>Math.abs(e.x-q.x)<r&&low(e,70),n)}
 const ACTS=Object.keys(ACT);

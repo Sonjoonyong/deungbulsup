@@ -6,7 +6,7 @@ const rollLeft=()=>Math.max(0,(me.rollT||0)-now());
 function roll(){
   const t=now();if(!me.in||me.down||rollLeft()>0||me.dash>0||(me.slam||0)>t)return false;
   const s=(K.r?1:0)-(K.l?1:0)||me.f;me.f=s;me.df=0;me.dash=ROLL.d;me.rollAt=t;me.rollOk=0;me.rollT=t+ROLL.cd;me.inv=Math.max(me.inv||0,t+ROLL.inv);me.acted=1;
-  fx.push({k:'trail',e:me,x:me.x,y:me.y,X:me.x,d:.36,t0:t});burst(me.x,me.y-6,'#d9fff2',5);sound('tumble');tally.rolls=(tally.rolls|0)+1;return true}
+  fx.push({k:'trail',e:me,x:me.x,y:me.y,X:me.x,d:.36,t0:t});burst(me.x,me.y-6,'#d9fff2',5);sound('tumble');tally.rolls=(tally.rolls|0)+1;me.held=0;return true}
 /* hurt에서 불러요. 구르는 동안 닿은 공격 하나에 한 번만 */
 function justDodge(e,n,q){
   const t=now();if(e!==me||me.rollOk||n<ROLL.least||t-(me.rollAt??-9)>ROLL.inv)return;

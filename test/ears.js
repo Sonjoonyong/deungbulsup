@@ -25,7 +25,7 @@ process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const w=ms=>p.waitF
   await see('보호막이 막음',['soak'],()=>{me.sh=40;me.shT=now()+5;setTimeout(()=>me.sh=20,120)},350,['hurt']);
   await see('버튼',['tap'],()=>{$('more').click();$('shut').click()});await see('쿨타임에 누름',['nope'],()=>{me.cd[1]=now()+1;use(1)},200);await see('기술이 다시 준비됨',['again1'],()=>{me.cd[1]=now()+.2},600);
   const job=await p.evaluate(()=>me.r);for(const r of['guard','stone','hunter','shade','herb','bard'])for(const a of[1,2])for(const b of[1,2])await see(`변형 ${r} ${a}-${b}`,[`form_${r}${a}${b}`],`(()=>{me.r='${r}';me.down=0;me.x=700;perform(me,${b*10+a},me.x,me.y,1,true,'0*0')})()`,90);await p.evaluate(r=>{me.r=r},job);
-  await p.evaluate(()=>{win=__win});await see('보스가 나타남',['roar'],()=>{R.d=3;R.seed=77;goRoom('boss');window.__b=mobs[0].k},1900);await w(1700);console.log(await p.evaluate(()=>__b));
+  await p.evaluate(()=>{win=__win});await see('보스가 나타남',['roar'],()=>{R.d=7;R.seed=77;goRoom('boss');window.__b=mobs[0].k},1900);await w(1700);console.log(await p.evaluate(()=>__b));
   await see('보스의 틈',['crack'],()=>{const b=alive()[0];me.x=b.x-200;stun(b,.4)});await see('보스가 주저앉음',['crumble'],()=>crumble(alive()[0],1),300);await see('보스가 일어남',['roar'],()=>{},1100);
   await see('보스가 쓰러짐',['fall_oldroot'],()=>{alive().find(q=>MOBS[q.k].boss).mine=1e7},500);
   console.log(bad?bad+'개 실패':'모두 통과')});

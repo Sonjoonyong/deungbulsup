@@ -1,7 +1,7 @@
 /* ===== 도전 과제와 꾸미기: 판이 끝나도 남아서 다음 판의 목표가 되는 것 =====
    셈은 save.n에 쌓이고, 다 채우면 빛조각과 함께 머리 장식(hat)이나 새 축복이 열려요. 모두 내 브라우저에만 남아요. */
 const HATS=[{n:'새싹 등'},{n:'들꽃'},{n:'별 조각'},{n:'초승달'},{n:'잎사귀 뿔'},{n:'나비'},{n:'부엉이 깃'},{n:'여섯 빛 고리'},{n:'숲의 왕관'},{n:'검은 불꽃'}];
-const cnt=k=>+save.n[k]||0,formCount=()=>Object.keys(save.n).filter(k=>k.startsWith('v_')).length,jobCount=k=>Object.keys(JOBS).filter(r=>save.job[r]?.[k]).length,bossCount=()=>BOSSES.flat().filter(k=>cnt('b_'+k)).length;
+const cnt=k=>+save.n[k]||0,formCount=()=>Object.keys(save.n).filter(k=>k.startsWith('v_')).length,jobCount=k=>Object.keys(JOBS).filter(r=>save.job[r]?.[k]).length,bossCount=()=>Object.values(BOSSES).flat().filter(k=>cnt('b_'+k)).length;
 /* c=채울 수, at=지금까지 채운 수, l=받는 빛조각, hat=열리는 장식. 축복은 bless.js의 lock에 적혀 있어요 */
 const FEATS={
   first:{n:'첫 번째 등불',d:'보스를 하나 쓰러뜨려요',c:1,at:bossCount,l:20,hat:1},
@@ -12,12 +12,12 @@ const FEATS={
   reso:{n:'두 겹의 울림',d:'한 판에서 공명을 2가지 켜요',c:2,at:()=>cnt('reso'),l:30},
   clean:{n:'스치지도 않게',d:'보스 방에서 한 번도 맞지 않고 이겨요',c:1,at:()=>cnt('clean'),l:50,hat:3},
   win:{n:'돌아온 불',d:'끝까지 깨요',c:1,at:()=>save.wins,l:50,hat:8},
-  boss6:{n:'여섯 주인',d:'여섯 보스를 모두 만나 쓰러뜨려요',c:6,at:bossCount,l:60,hat:6},
+  boss6:{n:'숲의 주인들',d:'서로 다른 보스를 여덟 쓰러뜨려요',c:8,at:bossCount,l:60,hat:6},
   jobs:{n:'여섯 빛',d:'여섯 직업으로 한 번씩 보스를 쓰러뜨려요',c:6,at:()=>jobCount('boss'),l:60,hat:7},
   party:{n:'함께라면',d:'친구와 함께 끝까지 깨요',c:1,at:()=>cnt('party'),l:60},
   just:{n:'한 뼘 차이',d:'공격을 딱 맞게 50번 피해요',c:50,at:()=>cnt('just'),l:60},
   safe:{n:'꺼지지 않는 불',d:'한 번도 쓰러지지 않고 끝까지 깨요',c:1,at:()=>cnt('safe'),l:60,hat:2},
-  fast:{n:'달리는 등불',d:'10분 안에 끝까지 깨요',c:1,at:()=>cnt('fast'),l:60},
+  fast:{n:'달리는 등불',d:'70분 안에 긴 숲을 끝까지 깨요',c:1,at:()=>cnt('fast'),l:60},
   link1:{n:'손발이 척척',d:'다른 사람과 기술을 50번 이어요',c:50,at:()=>cnt('link'),l:40},
   duet:{n:'하나 된 빛',d:'합동 궁극기를 3번 터뜨려요',c:3,at:()=>cnt('duet'),l:50},
   pair:{n:'둘이 만나면',d:'짝 축복을 5번 받아요',c:5,at:()=>cnt('pair'),l:50},
@@ -39,8 +39,8 @@ function gainMax(k,v){if(v>cnt(k)){save.n[k]=v;checkFeats()}}
 function checkFeats(){for(const k in FEATS){const q=FEATS[k];if(save.feats[k]||q.at()<q.c)continue;save.feats[k]=1;save.light+=q.l;news.push(k);const i=news.length;soon((R.k==='boss'?3.4:.2)+(i%4)*.5,()=>{toast(`도전 과제 달성: ${q.n} · ${prize(k)}`);if(me.in){[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));ring(me.x,me.y-36,150,'#ffd569',.8,7)}})}keep()}
 /* 판이 끝날 때 한꺼번에 셈해요 */
 function runFeats(end,d,sec){
-  const j=save.job[me.r]??={};j.run=(j.run|0)+1;j.best=Math.max(j.best|0,end===2?LAST:d);cntAdd('run');
-  if(end===2){j.win=(j.win|0)+1;j.fast=Math.min(j.fast||1e9,Math.round(sec));if(tally.pals)cntAdd('party');if(!tally.downs)cntAdd('safe');if(sec<600)cntAdd('fast');save.n.deep=Math.max(cnt('deep'),R.t0)}
+  const j=save.job[me.r]??={};j.run=(j.run|0)+1;j.best=Math.max(j.best|0,end===2?lastOf(tally.seed):d);cntAdd('run');
+  if(end===2){j.win=(j.win|0)+1;j.fast=Math.min(j.fast||1e9,Math.round(sec));if(tally.pals)cntAdd('party');if(!tally.downs)cntAdd('safe');if(sec<4200&&!dayOf(tally.seed))cntAdd('fast');save.n.deep=Math.max(cnt('deep'),R.t0)}
   checkFeats()}
 const cntAdd=k=>{save.n[k]=cnt(k)+1};
 function bossFeats(){const b=bossOf(R.d),j=save.job[me.r]??={};j.boss=(j.boss|0)+1;cntAdd('b_'+b);if(!tally.hitHere&&me.in)cntAdd('clean');if([...S.others.values()].some(o=>o.r&&o.ep===R.ep))tally.pals=1;checkFeats()}
@@ -57,7 +57,7 @@ function showPage(k=page){page=k;for(const b of $('tabs').children){b.setAttribu
       const f=Object.values(FEATS).find(q=>q.hat===i);b.append(c,Object.assign(document.createElement('b'),{textContent:h.n}),Object.assign(document.createElement('span'),{textContent:open?(save.hat|0)===i?'달고 있어요':'누르면 달아요':f.d}));b.onclick=()=>{save.hat=me.hat=i;keep();me.acted=1;chime(4);showPage()};box.append(b)});
     $('p_hat').replaceChildren(Object.assign(document.createElement('p'),{textContent:'도전 과제를 이루면 머리 장식이 열려요. 친구 화면에도 보여요.'}),box)}
   if(k==='tale')talePage();
-  if(k==='log')$('p_log').innerHTML=`<p>지금까지 ${cnt('run')}번 떠나 ${save.wins}번 끝까지 깼어요.</p><div class="logs"><div><b>직업</b><i>떠난 판</i><i>깬 판</i><i>가장 멀리</i><i>가장 빨리</i></div>${Object.keys(JOBS).map(r=>{const j=save.job[r]||{};return`<div><b>${JOBS[r].n}</b><span>${j.run|0}</span><span>${j.win|0}</span><span>${j.best?`${j.best}/${LAST}`:'-'}</span><span>${j.fast?`${j.fast/60|0}분 ${j.fast%60}초`:'-'}</span></div>`}).join('')}</div><h3>쓰러뜨린 보스</h3><p>${BOSSES.flat().map(b=>cnt('b_'+b)?`${MOBS[b].n} ${cnt('b_'+b)}번`:'아직 못 만난 보스').join(' · ')}</p>`;if(k==='log')$('p_log').append(carryBox())}
+  if(k==='log')$('p_log').innerHTML=`<p>지금까지 ${cnt('run')}번 떠나 ${save.wins}번 끝까지 깼어요.</p><div class="logs"><div><b>직업</b><i>떠난 판</i><i>깬 판</i><i>가장 멀리</i><i>가장 빨리</i></div>${Object.keys(JOBS).map(r=>{const j=save.job[r]||{};return`<div><b>${JOBS[r].n}</b><span>${j.run|0}</span><span>${j.win|0}</span><span>${j.best?`${partOf(j.best)}-${stepOf(j.best)}`:'-'}</span><span>${j.fast?`${j.fast/60|0}분 ${j.fast%60}초`:'-'}</span></div>`}).join('')}</div><h3>쓰러뜨린 보스</h3><p>${Object.values(BOSSES).flat().map(b=>cnt('b_'+b)?`${MOBS[b].n} ${cnt('b_'+b)}번`:'아직 못 만난 보스').join(' · ')}</p>`;if(k==='log')$('p_log').append(carryBox())}
 for(const b of $('tabs').children)b.onclick=()=>showPage(b.dataset.k);
 me.hat=hatOpen(save.hat|0)?save.hat|0:0;
 /* 머리 장식: (x, y)는 새싹 끝, 머리는 (4, -64) 근처 */

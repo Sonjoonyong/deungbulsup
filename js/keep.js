@@ -7,10 +7,10 @@ const nat=(v,b=1e7)=>num(Math.floor(+v),0,b),obj=q=>q&&typeof q==='object'&&!Arr
 const pack1=(q,ok,b)=>Object.fromEntries(Object.entries(obj(q)).filter(([k])=>ok(k)).map(([k,v])=>[k,nat(v,b)]));
 /* 적어 둔 판이 깨졌거나 옛 버전에서 온 것이어도 열리게, 아는 값만 골라요 */
 function cleanRun(q){
-  q=obj(q);if(!Object.hasOwn(ROOMS,q.k)||q.k==='camp'||!Object.hasOwn(JOBS,q.r)||!(q.d>=1&&q.d<=LAST)||!(q.seed>0))return null;
+  q=obj(q);if(!Object.hasOwn(ROOMS,q.k)||q.k==='camp'||!Object.hasOwn(JOBS,q.r)||!(q.seed>0)||!(q.d>=1&&q.d<=lastOf(q.seed)))return null;
   const bl=pack1(q.bl,k=>Object.hasOwn(BLESS,k),9),known=(L,T)=>Array.isArray(L)&&L.length&&L.every(k=>Object.hasOwn(T,k))?L.slice(0,3):null;for(const k in bl)if(!(bl[k]=Math.min(bl[k],BLESS[k].m)))delete bl[k];
   const T=obj(q.tally),tal={...run0};for(const k of[...Object.keys(run0),'links','got'])if(Number.isFinite(T[k]))tal[k]=T[k];tal.late=!!T.late;tal.kept=1;
-  return{code:/^[a-z0-9]{1,5}$/.test(q.code)?q.code:'',ep:Math.max(1,nat(q.ep,1e6)),seed:nat(q.seed),d:nat(q.d,LAST),k:q.k,n:Math.max(1,nat(q.n,8)),t:nat(q.t,TIERS),fl:nat(q.fl,9),clear:nat(q.clear,2),r:q.r,
+  return{code:/^[a-z0-9]{1,5}$/.test(q.code)?q.code:'',ep:Math.max(1,nat(q.ep,1e6)),seed:nat(q.seed),d:nat(q.d,MAXD),k:q.k,n:Math.max(1,nat(q.n,8)),t:nat(q.t,TIERS),fl:nat(q.fl,9),clear:nat(q.clear,2),r:q.r,
     hp:num(q.hp,1,9999,9999),ult:num(q.ult,0,100),bl,vr:pack1(q.vr,k=>k==='1'||k==='2',2),picks:nat(q.picks,40),offer:known(q.offer,BLESS),deals:known(q.deals,DEALS),cut:num(q.cut,-600,600),fury:num(q.fury,0,5),debt:num(q.debt,-2000,2000),tally:tal,sec:num(q.sec,0,1e6),at:num(q.at,0,1e14)}}
 function readRun(){try{return cleanRun(JSON.parse(localStorage.dbs_run||'null'))}catch{return null}}
 const dropRun=()=>{if(!frozen)try{localStorage.removeItem('dbs_run')}catch{}};
@@ -25,7 +25,7 @@ function stash(){
 setInterval(stash,3000);addEventListener('pagehide',stash);document.addEventListener('visibilitychange',()=>{if(document.hidden)stash()});
 /* 접은 판도 거기까지의 빛조각과 기록은 받아요 */
 function closeRun(z){
-  const was=[tally,R.t0,me.debt,me.r],won=z.d>=LAST&&z.clear===1,end=won?2:1,d=Math.min(LAST,z.d+(z.clear?1:0)),light=save.light;
+  const was=[tally,R.t0,me.debt,me.r],won=z.d>=lastOf(z.seed)&&z.clear===1,end=won?2:1,d=Math.min(lastOf(z.seed),z.d+(z.clear?1:0)),light=save.light;
   tally=z.tally;R.t0=z.t;me.debt=z.debt;me.r=z.r;try{reward(end,d);dayEnd(end,d,z.sec,z.seed,z.t);runFeats(end,d,z.sec)}finally{[tally,R.t0,me.debt,me.r]=was}
   const got=save.light-light;if(got>0)soon(5,()=>toast(`이어하지 않은 판에서 빛조각 ${got}개를 받았어요`))}
 /* 들은 방이 내가 하던 그 판인지 */
@@ -37,7 +37,7 @@ function wakeRun(z){
 function wearBack(){const b=me.back;me.back=null;if(!b)return;me.hp=b.d===R.d&&!camp()?clamp(b.hp,1,maxHp(me)):maxHp(me);me.ult=b.ult}
 
 /* ----- 이어하기 버튼: 타이틀과 모험 준비에 하나씩 ----- */
-const runText=z=>`${ZONES[zoneOf(z.d)].n} ${z.d}번째 방`,runMore=z=>[JOBS[z.r].n,z.t?`깊이 ${z.t}`:'',dayOf(z.seed)?'오늘의 숲':'',z.code?`방 코드 ${z.code}`:'혼자'].filter(Boolean).join(' · ');
+const runText=z=>`${ZONES[zoneOf(z.d,z.seed)].n} ${stepOf(z.d)}번째 방`,runMore=z=>[JOBS[z.r].n,z.t?`깊이 ${z.t}`:'',dayOf(z.seed)?'오늘의 숲':'',z.code?`방 코드 ${z.code}`:'혼자'].filter(Boolean).join(' · ');
 function contButtons(){const z=me.in||R.d>0?null:readRun();for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구가 있는지 보는 중이에요</b>':`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;$('go').textContent=z?'새로 시작하기':'숲으로 들어가기'}
 function resumeRun(){
   const z=readRun();if(!z||waking||me.in)return;enableAudio();wide();
@@ -65,7 +65,7 @@ const askKeep=()=>{if(!/Firefox/.test(navigator.userAgent))try{navigator.storage
 
 /* ----- 기록 옮기기: 기록을 링크 하나에 담아 다른 기기에서 열어요 ----- */
 function cleanSave(q){
-  q=obj(q);const s={lamps:nat(q.lamps,3),deep:nat(q.deep,TIERS),tier:0,light:nat(q.light),best:nat(q.best,LAST),wins:nat(q.wins),hat:nat(q.hat,HATS.length-1),up:pack1(q.up,k=>Object.hasOwn(GIFT,k),9),n:pack1(q.n,k=>/^\w{1,24}$/.test(k)&&k!=='__proto__'),feats:pack1(q.feats,k=>Object.hasOwn(FEATS,k),1),job:{},day:{d:0,s:0,r:0,t:0,n:0,last:0,row:0}};
+  q=obj(q);const s={lamps:nat(q.lamps,3),deep:nat(q.deep,TIERS),tier:0,light:nat(q.light),best:nat(q.best,MAXD),wins:nat(q.wins),hat:nat(q.hat,HATS.length-1),up:pack1(q.up,k=>Object.hasOwn(GIFT,k),9),n:pack1(q.n,k=>/^\w{1,24}$/.test(k)&&k!=='__proto__'),feats:pack1(q.feats,k=>Object.hasOwn(FEATS,k),1),job:{},day:{d:0,s:0,r:0,t:0,n:0,last:0,row:0}};
   s.tier=Math.min(nat(q.tier,TIERS),s.deep);for(const r in JOBS)if(obj(q.job)[r])s.job[r]=pack1(q.job[r],k=>['run','win','best','boss','fast'].includes(k));for(const k in s.day)s.day[k]=nat(obj(q.day)[k]);return s}
 const cleanAll=q=>{q=obj(q);if(!q.s||typeof q.s!=='object')return null;const m=obj(q.m);return{s:cleanSave(q.s),m:{name:String(m.name||'').slice(0,10),r:Object.hasOwn(JOBS,m.r)?m.r:'hunter',c:nat(m.c,5)},p:(Array.isArray(q.p)?q.p:[]).filter(k=>/^\w{1,12}$/.test(k)).slice(0,40),r:cleanRun(q.r)}};
 const allNow=()=>{let m={},r=null;try{m=JSON.parse(localStorage.dbs_me||'{}');r=JSON.parse(localStorage.dbs_run||'null')}catch{}return{s:save,m,p:tipped,r}};

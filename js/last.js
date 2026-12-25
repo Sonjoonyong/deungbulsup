@@ -5,7 +5,7 @@
 const LASTB={ // hp=체력 배수, pow=피해 배수, rest=공격 사이 쉬는 시간 배수, sig=단계가 바뀔 때마다 배우는 공격
   stag:{hp:2,pow:1.3,rest:.75,sig:['gulp','gallop'],say:['삼킨 불이 넘쳐흘러요','숲이 타들어 가요. 가운데로 모여요!']},
   owl:{hp:2.15,pow:1.15,rest:.75,sig:['curtain','moonwalk'],say:['깃털이 하늘을 덮어요','어둠이 조여 와요. 가운데로 모여요!']}};
-const finale=q=>R.k==='boss'&&R.d>=LAST&&!!LASTB[q.k],stageOf=q=>{const p=mobHp(q)/q.max;return p<=.33?2:p<=.66?1:0};
+const finale=q=>R.k==='boss'&&R.d>=lastOf()&&!!LASTB[q.k],stageOf=q=>{const p=mobHp(q)/q.max;return p<=.33?2:p<=.66?1:0};
 const lastBosses=()=>alive().filter(finale);
 
 /* ----- 공격 자리: 모두에게 같게 a.tx와 a.n으로만 정해요 ----- */
@@ -75,7 +75,7 @@ Object.assign(TELL,{gallop:(q,a,p)=>{band(q.x,q.x+q.f*790*p,p,40);arrows(q.x+q.f
   gulp:(q,a,p)=>{band(q.x-GULP.r,q.x+GULP.r,p,30);for(const s of[-1,1]){const x=q.x+s*GULP.r,y=ground(clamp(x,0,W)),m=g.createLinearGradient(x,0,x-s*130*p,0);m.addColorStop(0,hot1()+'88');m.addColorStop(1,hot1()+'00');g.fillStyle=m;g.fillRect(Math.min(x,x-s*130*p),y-420,130*p,420);g.save();g.globalAlpha=.5+.5*p;g.strokeStyle='#ffe3b1';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-420);g.stroke();g.restore()}shine(g,'#ff7a3c',q.x,q.y-120,70+150*p,.9);if(!calm)for(let i=0;i<14;i++){const u=(now()*1.1+i*.37)%1,s=i%2?1:-1,X=q.x+s*(1-u)*(260+i*22);g.save();g.globalAlpha=u*.9;shine(g,'#ffb45e',X,ground(clamp(X,0,W))-30-(i*47%130)-u*40,16,.9);g.restore()}for(const s of[-1,1])arrows(q.x+s*(GULP.r-90),q.y-24,s,p)},
   curtain:()=>{},moonwalk:()=>{}});
 /* 예고가 끝난 뒤에도 이어지는 표시들 */
-function drawLast(n){if(R.k!=='boss'||R.d<LAST)return;const L=cam.x-vw,Rt=cam.x+vw;
+function drawLast(n){if(R.k!=='boss'||R.d<lastOf())return;const L=cam.x-vw,Rt=cam.x+vw;
   for(const q of lastBosses()){const a=q.act;if(!a)continue;const p=n-a.t0;
     if(a.k==='gallop'){const i=LEGS.findIndex(l=>p<l[0]);if(i>0){const f=(a.f0||q.f)*LEGS[i][2],k=clamp((p-LEGS[i-1][1])/(LEGS[i][0]-LEGS[i-1][1]),0,1);band(q.x,q.x+f*750*k,k,40);arrows(q.x+f*130,q.y-70,f,k)}}
     if(a.k==='curtain'){const w=DROP.findIndex(T=>p<T);if(w>=0){const T0=w?DROP[w-1]:0,k=clamp((p-T0)/(DROP[w]-T0),0,1);for(let i=0;i<=lanes();i++){const x=laneX(a,i);if(x<L||x>Rt)continue;if(gapLane(a,w,i)){moonBeam(x,LANE/2-4,.22+.2*k);safeSpot(x,LANE/2-4,.6+.4*k)}else beamV(x,LANE/2-6,k)}}}

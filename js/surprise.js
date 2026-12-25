@@ -31,7 +31,7 @@ function flee(q,t,dt){
   const go=D<560?q.run*(D<130?300:235):0;q.vx+=(go-q.vx)*Math.min(1,dt*6);if(go)q.f=q.run}
 /* 보스마다 그 판에만 쓰는 공격 하나를 더 가져요 */
 const EXTRA={acorn:'도토리 품은',clouds:'독기 품은',dust:'가루 날리는',ringshot:'불씨 두른',spikes:'가시 돋은',sweep:'달빛 두른',pillar:'빛 부르는',rain:'재 뿌리는'};
-const extraOf=(k,n=0)=>{const L=Object.keys(EXTRA).filter(a=>!MOBS[k].acts.includes(a)).slice(0,R.d<5?4:R.d<9?6:8);return L[((R.seed>>2)+n)%L.length]};
+const extraOf=(k,n=0)=>{const L=Object.keys(EXTRA).filter(a=>!MOBS[k].acts.includes(a)).slice(0,rank()<5?4:rank()<9?6:8);return L[((R.seed>>2)+n)%L.length]};
 const bossName=q=>`${EXTRA[q.extra]?EXTRA[q.extra]+' ':''}${MOBS[q.k].n}`;
 /* 숲의 깊이: 단계마다 새 규칙이 하나씩 쌓여요 */
 const DEPTH=[null,'적이 더 자주 공격해요','보스가 처음부터 덤 공격을 둘 써요','섬멸 길에도 정예가 나와요','쓰러진 적이 불씨를 남기고 잠시 뒤 터져요','이슬꽃이 피지 않고, 쉼터에서도 반만 회복해요','마지막 방에 보스가 둘이에요'],deep=n=>!camp()&&R.t>=n;

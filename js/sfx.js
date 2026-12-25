@@ -6,7 +6,7 @@ function bakeJobs(){const kiln=mix1().kiln,add=(name,L)=>{if(!jobsBaked.has(name
   for(const e of fighters())if(SKILLS[e.r]){if(R.d>=2)add(e.r+'+',()=>Object.keys(SFX).filter(k=>k.startsWith('form_'+e.r)));add(e.r,()=>[0,1,2].map(i=>e.r+i).concat('ult_'+e.r))}add('tip'+me.r,()=>['tip_'+me.r])}
 /* 보스 방 바로 앞에서 등장 소리를, 보스 방에서 퇴장 소리를 만들어 둬요. 지난 것은 비워요 */
 const moved=(k,up=0)=>shiftOf(SONGS[k].root+up);
-function bakeShow(){const boss=R.k==='boss'&&!R.clear,k=boss?mobs.find(q=>MOBS[q.k].boss)?.k:!camp()&&R.d%4===3?bossOf(R.d+1):null,at=k&&(boss?'fall_':'enter_')+k;if(!k||bakeShow.at===at)return;bakeShow.at=at;const m=mix1();
+function bakeShow(){const boss=R.k==='boss'&&!R.clear,k=boss?mobs.find(q=>MOBS[q.k].boss)?.k:!camp()&&stepOf(R.d)===PER-1?bossOf(R.d+1):null,at=k&&(boss?'fall_':'enter_')+k;if(!k||bakeShow.at===at)return;bakeShow.at=at;const m=mix1();
   for(const q of m.bufs.keys())if(/^(enter|fall)_/.test(q)&&!q.includes('_'+k+'/'))m.bufs.delete(q);m.kiln.want((boss?[0,2]:[0]).map(u=>at+'/'+moved(k,u)+'/0'),1)}
 
 
@@ -91,8 +91,8 @@ function lastSounds(t){
     const id=k+T;if(p>=T-len&&p<T-.1&&!q.act.cues.has(id)){q.act.cues.add(id);sound(k,{x,off:p-(T-len)})}};
   if(s.ep!==R.ep){ // 같은 판의 같은 방이 다시 열렸거나(다시 켜기) 판의 가운데로 들어왔을 때(이어하기)
     if(!camp()&&(s.seed===R.seed&&s.d===R.d||!s.d&&(R.d>1||s.ep===undefined)))sound('relit');Object.assign(s,{ep:R.ep,seed:R.seed,d:R.d});
-    if(R.k==='boss'&&R.d>=LAST)mix1().kiln.want(['turnhoof','inhale','feather','brand','surge'].flatMap(shapesOf))}
-  if(R.k!=='boss'||R.d<LAST||R.clear)return;
+    if(R.k==='boss'&&R.d>=lastOf())mix1().kiln.want(['turnhoof','inhale','feather','brand','surge'].flatMap(shapesOf))}
+  if(R.k!=='boss'||R.d<lastOf()||R.clear)return;
   for(const q of lastBosses()){const a=q.act,st=q.stage|0;if(st>(q.stageRang|0))sound('surge',{x:q.x});q.stageRang=st;if(!a||q.stun>t)continue;a.cues??=new Set();const p=t-a.t0;
     if(a.k==='gulp')go('inhale',q,ACT.gulp.w,p,2.3);
     if(a.k==='gallop')for(let i=1;i<LEGS.length;i++)go('turnhoof',q,LEGS[i][0],p,.4);
@@ -128,4 +128,4 @@ class Air{
     this.m.when([key],()=>{if(this.name!==name||this.bed)return;const t0=Math.max(t,this.m.c.currentTime);this.bed=this.m.start(this.m.buf(key),t0,{v:0,to:this.out,loop:true});this.bed.g.gain.setTargetAtTime(AIR[name].bed[2],t0,.8)})}
   tick(t,level){this.out.gain.setTargetAtTime(level,t,.6);if(!this.name)return;AIR[this.name].bits.forEach(([k,s],i)=>{if(t<this.next[i])return;this.next[i]=t+s*(.4+Math.random()*1.2);const b=this.m.part('air/'+k);if(b)this.m.start(b,t+.02,{v:.45+Math.random()*.55,rate:.93+Math.random()*.14,pan:Math.random()*1.6-.8,to:this.out,send:this.m.hallS,wet:.3})})}}
 let air=null;
-function airTick(t){const on=me.in&&soundOn();if(!on){if(air?.name)air.go('',t);return}air??=new Air(mix1());air.go(camp()||calmRoom()?'camp':'z'+zoneOf(R.d),t);air.tick(t,camp()||calmRoom()||R.clear?1:mood.heat?.35:.8)}
+function airTick(t){const on=me.in&&soundOn();if(!on){if(air?.name)air.go('',t);return}air??=new Air(mix1());air.go(camp()||calmRoom()?'camp':'z'+likeOf(zoneOf(R.d)),t);air.tick(t,camp()||calmRoom()||R.clear?1:mood.heat?.35:.8)}
