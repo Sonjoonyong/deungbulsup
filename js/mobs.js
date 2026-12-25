@@ -55,11 +55,11 @@ const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['r
 /* 깊이의 셈: 처음 방은 0, 64번째 방은 1. 축복이 쌓이는 만큼 적도 자라요. 오늘의 숲은 짧아서 덜 자라고, 둘과 혼자는 덜 세져요
    hp=[보통, 우두머리, 옛 보스, 마지막 보스, 새 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
 const CURVE={hp:[[1.35,3],[3.2,9.6],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1,7.4],[1.4,6],[2.8,10],[1.5,4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5],
-  rough:{by:[.15,.3,.7,.8,.85,.9,.95,1],dmg:[0,0,.35,.45,1.1,1.2],gap:[0,0,.08,.1,.25,.28],fall:[0,0,.3,.35,.5,.5]}};
+  rough:{by:[.15,.3,.7,.8,.85,.9,.95,1],dmg:[0,0,.2,.25,.6,.65],gap:[0,0,.05,.06,.15,.16],fall:[0,0,.3,.35,.5,.5]}};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.few[w][R.n-1]??1;
 /* 셋부터는 서로 일으킬 수 있어서 공격이 더 아프고 잦아요. [한 명~여섯 명]의 값에 지역마다의 몫(by)을 곱해요. 처음 두 지역은 배우는 곳이라 조금만
    dmg 받는 피해, gap 적이 쉬는 시간을 줄이는 몫, fall 한 방에서 거듭 쓰러질수록 일으키기 힘들어지는 몫 */
-const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.rough.by[clamp(partOf(R.d),1,8)-1];
+const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.rough.by[clamp(partOf(R.d),1,8)-1]*(R.d===56?.5:1); // 56번째 방의 보스는 본래 가장 자주 막히는 곳이라 절반만
 const fellHere=e=>{if(e.fellIn!==R.ep){e.fellIn=R.ep;e.fell=0}return e.fell},hardLift=e=>1/(1+rough('fall')*Math.min(4,Math.max(0,fellHere(e)-1)));
 /* 축복, 유물, 진화가 다 모이는 마지막 두 지역에서 한 번 더 가팔라져요. 저마다 따로 맞춘 새 보스는 lateK만 곱해요 */
 const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();
