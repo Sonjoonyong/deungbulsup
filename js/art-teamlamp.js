@@ -2,7 +2,7 @@
    크기는 갈래 넷의 단계를 모두 합친 수로 여섯 가지(LSIZE). 단계 하나마다 그 갈래 색의 작은 빛이 하나씩 늘어 등불을 돌아요.
    움직이지 않는 몸은 크기마다 한 번만 그려 두고, 불꽃과 빛만 매번 그려요. 규칙은 없어요 */
 const LSIZE=[[120,20],[165,27],[215,36],[270,46],[325,57],[385,70]]; // [높이, 유리의 반지름]
-const lampTier=()=>{const s=lampSum();return s<1?0:s<2?1:s<4?2:s<7?3:s<10?4:5},lampTop=()=>LSIZE[lampTier()][0];
+const lampTier=()=>{const s=lampSum();return s<1?0:s<2?1:s<3?2:s<5?3:s<7?4:5},lampTop=()=>LSIZE[lampTier()][0];
 const BIGLAMP=LSIZE.map(([H,r],T)=>art2(180+T*46,H+70,90+T*23,H+48,q=>{
   const y0=-H+r*1.35,k=r/20; // y0=유리의 가운데
   /* 돌 받침 */
