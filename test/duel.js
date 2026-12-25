@@ -8,8 +8,8 @@ const six='guard,stone,hunter,shade,herb,bard';
 function play(boss,team,skill){
   const S=stage(),Q=[],lag=+(E.LAG||50),W=team.map(()=>S.open());let err='';
   W.forEach((w,i)=>{w.window.__send=s=>Q.push([S.T+lag,i,s]);w.run(`
-    opening.hidden=true;$('start').hidden=false;me.r='${team[i]}';$('name').value='P${i}';$('card').requestSubmit();draw=drawTitle=()=>{};runHud=tipTick=()=>{};if(tale)stopTale();${E.TUNE||''};
-    save.n.run=1;save.n.t_pro=1;save.deep=save.tier=${+(E.TIER||0)};if(${!!E.GIFTS})for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;RELIT.start=RELIT.max=0;
+    opening.hidden=true;$('start').hidden=false;me.r='${team[i]}';$('name').value='P${i}';$('card').requestSubmit();draw=drawTitle=()=>{};runHud=tipTick=()=>{};if(tale)stopTale();if(typeof galaWords==='function')galaWords=()=>{};${E.TUNE||''};
+    save.n.run=1;save.n.t_pro=1;save.deep=save.tier=${+(E.TIER||0)};if(${!!E.GIFTS})for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();me.hp=maxHp(me);me.acted=1;RELIT.start=RELIT.max=0;if(${E.EVO==="0"})evoDue=()=>0;
     NET.kind='test';NET.put=()=>window.__send(JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s));
     window.__hit={};window.__sc=[];window.__tl=[];{const f=mobDo;mobDo=(q,k,...a)=>{if(isScene(k))window.__sc.push([now()]);f(q,k,...a);if(MOBS[q.k].boss)window.__tl.push((now()-R.at).toFixed(1)+k+'@'+Math.round(mobHp(q)/q.max*100))};const c=crumble;crumble=(q,...a)=>{const z=window.__sc.at(-1);if(z&&!z[1]&&isScene(q.act?.k))z[1]=now();c(q,...a);window.__tl.push((now()-R.at).toFixed(1)+'무너짐')}}{const h=hurt;hurt=(e,n,q,drip)=>{const b=e.hp;h(e,n,q,drip);if(e.hp<b){const k=q?.k?(q.act?.k||(MOBS[q.k].boss?'부딪힘':q.k)):'땅';window.__hit[k]=(window.__hit[k]||0)+b-e.hp}}}`);
     w.run(`window.document.querySelector=s=>s[0]==='#'?$(s.slice(1)):null;var __t=window.__t,${[...new Set(String(pilot).match(/__[a-z]\w*/g))].filter(k=>k!=='__t').join()};__use=1;(${String(pilot).replace(/window\.__/g,'__')})(${skill});window.__pilot=__pilot`)});
