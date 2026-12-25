@@ -24,7 +24,7 @@ function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 
   if(e.r==='guard'&&e.g&&Math.abs(e.vx)<20)n*=.6;
   if((e.armor||0)>now()){e.kept=(e.kept||0)+n*.7;n*=.3}
   if((e.ripo||0)>now()&&!(now()-(e.ripoT||0)<.3)){e.ripoT=now();ring(e.x,e.y-36,175,'#ffd569',.35,8);strike(true,e,e.x,e.y-36,175,e.ripoN,1)}
-  if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK());
+  if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK())*(1+rough('dmg'));
 n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
   if(bl(e,'hearth')&&cosy(e))n*=1-.09*bl(e,'hearth');
   n*=(1-.1*bl(e,'bark'))*quizSoft(e);if(reso(e,'덩굴')&&e.hp<maxHp(e)*.5)n*=.7;if(e===me&&me.fury)n*=1+me.fury*.6;
@@ -38,7 +38,7 @@ n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
   if(n>0&&e===me){force(n);mixHurt(e,n)}
   if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){if(q||n>=12)dareHit();tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
   if(e.hp<=0&&bl(e,'last')&&e.saved!==R.ep+1){e.saved=R.ep+1;e.hp=1;e.inv=now()+2;pop(e.x,e.y-176,'마지막 불씨','#ffd569',1);ring(e.x,e.y-34,120,'#ffd569',.6,7)}
-  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(tough2())fall2(e);else if(e===me)toast('쓰러졌습니다! 아군이 곁에 오면 부활이 빨라집니다')}
+  if(e.hp<=0&&!teamSave(e)&&!pwHold(e)){if(e===me){tally.downs++;sfx('down')}e.hp=0;fellHere(e);e.fell++;e.down=camp()?RULE.getUp:downTime();e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(tough2())fall2(e);else if(e===me)toast('쓰러졌습니다! 아군이 곁에 오면 부활이 빨라집니다')}
 }
 /* 함께 때리기: 1.5초 안에 다른 아군도 때린 적은 피해를 15% 더 받아요 */
 function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w).some(u=>u!==e.u&&t-w[u]<1.5);if(duo&&!(t-m.duoAt<6)){m.duoAt=t;if(e===me)pop(m.x,m.y-m.h-34,'함께 공격','#97fadf')}return duo}

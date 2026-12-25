@@ -19,7 +19,7 @@ function fight(dt){
   const F=fighters();
   for(const e of F)if(e.an&&(e.down||t>e.an.t0+e.an.d))e.an=null; // 끝난 동작은 지워야 원래 자세로 돌아와요
   for(const e of mineL()){
-    if(e.down){if(out2(e))continue;const by=F.filter(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110).reduce((a,h)=>Math.max(a,liftBy(h,e)),0);e.down-=dt*(e.spare?1:by?camp()?3:by*relLift(e)*(tough2()?RAISE2/5:1):camp()||R.clear?1:Math.min(selfUp(),aloneUp()));if(e.down<=0){e.down=0;e.hp=maxHp(e)*.5;e.inv=t+1.2;if(by){const h=F.find(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);if(h&&!camp())saved(e,h)}if(e===bot&&by&&!me.down&&Math.hypot(me.x-e.x,me.y-e.y)<110)gain('help');burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
+    if(e.down){if(out2(e))continue;const by=F.filter(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110).reduce((a,h)=>Math.max(a,liftBy(h,e)),0);e.down-=dt*(e.spare?1:by?camp()?3:by*relLift(e)*hardLift(e)*(tough2()?RAISE2/5:1):camp()||R.clear?1:Math.min(selfUp(),aloneUp()));if(e.down<=0){e.down=0;e.hp=maxHp(e)*(camp()?.5:.5*(.4+.6*hardLift(e)));e.inv=t+1.2;if(by){const h=F.find(q=>q!==e&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<110);if(h&&!camp())saved(e,h)}if(e===bot&&by&&!me.down&&Math.hypot(me.x-e.x,me.y-e.y)<110)gain('help');burst(e.x,e.y-30,'#ffe2a0',16);if(e===me)me.acted=1}continue}
     if(F.some(q=>q.r==='herb'&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<240))heal(e,2*dt,1);
     if(camp()&&t-e.hurtT>5)heal(e,8*dt,1);
     if(!camp()&&!R.clear&&reso(e,'생명'))heal(e,1.6*dt,1);
