@@ -43,6 +43,11 @@ const FXT={
   shell:[144,176,1,()=>(x,y)=>{const r=Math.hypot(x,y);if(r>.98)return 0;const n=nz(x*24+9,y*7+60),h=sm(.24,0,Math.hypot((x+.42)/.55,(y+.52)/.42)-.55)*sm(.5,.9,r),e=r**9*sm(.98,.93,r);fxHeat=.35+e*.4*(.4+n)+h*.7*(.3+n);return clamp(e*(.35+.6*n)+h*.5*n+.05+.05*(1-y)*n,0,.9)*sm(.98,.94,r)}],
   /* 성벽의 반구: 여섯모 빛유리가 이어져 있어요. 반지름은 너비 절반의 .97, 바닥은 그림의 아래 끝 */
   dome:[400,206,1,()=>(x,y)=>{const Y=(1-y)/2*1.03,r=Math.hypot(x,Y)/.97;if(r>=1)return 0;const z=Math.sqrt(1-r*r),a=Math.atan2(x,z)*4.6,b=Math.asin(Math.min(1,Y/.97))*4.6,S=1.7320508;let hx=((a%1)+1)%1-.5,hy=((b%S)+S)%S-S/2,gx=(((a-.5)%1)+1)%1-.5,gy=(((b-S/2)%S)+S)%S-S/2;if(gx*gx+gy*gy<hx*hx+hy*hy){hx=gx;hy=gy}hx=Math.abs(hx);hy=Math.abs(hy);const d=.5-Math.max(hx,hx*.5+hy*.8660254),n=nz(x*26+40,Y*40+9),m=nz(x*11+90,Y*11+140),L=sm(.075,.005,d)*sm(.25,.85,m),e=r**11;fxHeat=.28+e*.62+L*.45+n*.1;return clamp(e*.85*(.45+.75*n)+L*(.1+.42*r*r)+.045+.13*r**4+.05*m,0,.95)*sm(1,.985,r)}],
+  /* 둥글게 선 빛유리 벽: 폭과 높이가 다른 유리가 겹쳐요. 위로 갈수록 비치고, 사라질 때는 위에서부터 흩어져요. 발치의 타원은 너비 절반의 .97, 바닥 가운데는 위에서 .8 */
+  rampart:[448,224,6,k=>{const r=rngOf(57),cut=(n,z)=>{const L=[];let a=-1.571;while(a<1.571){const w=z*(.45+r()*1.1);L.push([a,Math.min(1.571,a+w),.55+.45*r(),r(),(r()-.5)*.35]);a+=w}return L},A=cut(0,.42),B=cut(0,.6),C=cut(0,.5);
+    const face=(L,x,y,side,H,dim)=>{const c=Math.sqrt(1-x*x),f=Math.asin(x),v=(.6+side*.13*c-y)/H;if(v<0||v>1)return 0;let q=L[L.length-1];for(const z of L)if(f<z[1]){q=z;break}const w=q[1]-q[0],u=(f-q[0])/w,top=q[2]*(1+q[4]*(u-.5)*2)*(.72+.28*c),t=v/top;if(t>1)return 0;const e=Math.min(u,1-u)*w*c,n=nz(f*40+q[3]*90,v*9+k*6),m=nz(f*16+30,v*26-k*30),line=sm(.022,.004,e)*(1-t)**.6,rim=sm(.1,.0,1-t)*(.35+.5*n),base=sm(.09,0,v);
+      fxHeat=.2+.2*q[3]+line*.34+rim*.3+base*.12+(n-.5)*.25;return clamp(((1-t)**.8*(.1+.34*q[3]+.24*n)+line*.6+rim*.6+base*.16+.18*sm(.35,0,c)*(1-t))*sm(1.35-1.6*k,1.0-1.6*k,t*.75+m*.35-.12)*dim,0,.95)};
+    return(x,y)=>{x/=.97;if(Math.abs(x)>=1)return 0;const b=face(B,x,y,-1,1.05,.5),hb=fxHeat,a=face(A,x,y,1,1.25,.8),ha=fxHeat,c=face(C,x,y,1,.78,.55),hc=fxHeat,d=1-(1-a)*(1-b)*(1-c);fxHeat=d?(ha*a*1.1+hb*b*.6+hc*c)/(a*1.1+b*.6+c||1):0;return d}}],
   /* 보름달 */
   moon:[320,320,1,()=>(x,y)=>{const r=Math.hypot(x,y);if(r>=.86){fxHeat=.42;return r>=1?0:.38*sm(1,.86,r)**2}const n=nz(x*20+30,y*20+60),m=nz(x*52+140,y*52+20),q=sm(.5,.72,n);fxHeat=.74-.24*q-.2*Math.max(0,x*.5+y*.62)-.12*(m-.5)-.12*r**5;return .9*sm(.86,.845,r)}],
   plume:[96,128,5,k=>(x,y)=>{const u=(1-y)/2,b=x+(nz(u*30+k*51.2*5,33)-.5)*1.1*u**1.4,w=.6*Math.sin(Math.PI*Math.min(1,u**.62))**.85+.002,v=Math.abs(b)/w;if(v>=1)return 0;const n=nz(b*20+11,u*-30+k*204.8+200);fxHeat=(1-v)*1.15*(1-u*.75)+n*.24-.05;return sm(.02,.5,(1-v)*(1.2-u*.7)+(n-.5)*.75*u)*sm(1,.8,u)}]};
@@ -55,7 +60,7 @@ let fxDim=1,fxLoad=0;
 /* 입자의 수는 모두 이 값 하나로 줄이고 늘려요(1=컴퓨터, .6=휴대폰). 느린 기기와 친구 것은 더 줄어요 */
 let fxMany=touch?.6:1;
 const fxN=n=>Math.max(1,Math.ceil(n*fxMany*(quality<.6?.5:1)*(fxDim<1?.65:1)));
-const fxCare=e=>{fxDim=!e||e===me?1:clamp(.74-.035*fxLoad,.4,.74)};
+const fxCare=e=>{fxDim=!e||e===me?1:clamp(.76-.03*fxLoad,.46,.76)};
 const fxA=a=>{g.globalAlpha=a<=0?0:Math.min(1,a)*fxDim};
 const halo=(c,x,y,r,a=1)=>{if(a<=0||r<=0)return;fxA(a);g.drawImage(glow(c),x-r,y-r,r*2,r*2)};
 const fxDraw=(name,c,k,x,y,w,h,a=1,rot=0,add=0)=>{if(a<=.01)return;fxA(a);if(add)g.globalCompositeOperation='lighter';const t=fxTex(name,c,k);if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(t,-w/2,-h/2,w,h);g.restore()}else g.drawImage(t,x-w/2,y-h/2,w,h);if(add)g.globalCompositeOperation='source-over'};
