@@ -5,14 +5,14 @@
    가진 것은 me.pw={이름:1}, 고른 차례 그대로예요. 몇 개를 더 고를지는 이긴 우두머리 수로 셈해서(pwDue) 늦게 온 사람도 빠지지 않아요.
    길의 피해는 pwN, 회복과 보호막은 pwS로 셈해요. 숫자는 PW에서 바꿔요.
    멀티: 가진 것은 pl(번호 목록), 일어난 일은 px([순번, 종류, ...])로 알려요. 피해는 저마다 자기 화면에서만 줘요. 연습 친구에게는 길이 없어요. */
-const PW={more:.25,soft:.1,hp:12,max:7,
+const PW={more:.25,soft:.1,hp:16,max:7,
   fire:{hold:5,max:5,big:8,n:20,near:120,full:1.5,cool:.3,pool:15,poolS:3},
   ice:{need:6,boss:10,hold:4,s:1.4,rest:7,crack:95,sh:18,spread:3,wind:3,winter:8},
   bolt:{per:9.5,n:40,hops:4,far:330,pal:.25,cool:.5,air:1.4,roll:45,fourth:130},
   rock:{max:80,least:15,k:1.9,r:235,calm:6,sh:24,firm:.75,full:1.5,face:.35,faceCd:4,hold:40,holdCd:30},
   leaf:{s:8,max:3,r:130,heal:4,n:12,link:12,gap:520,dmg:1.18,burst:105,cure:26},
   dark:{s:3,n:18,r:270,pull:340,both:1.3,pop:65,cut:75}};
-/* 큰 축복 하나마다 길의 피해는 25%, 회복과 보호막은 10%씩 세지고(적의 체력도 그만큼 늘어요), 최대 체력이 12 늘어요 */
+/* 큰 축복 하나마다 길의 피해는 25%, 회복과 보호막은 10%씩 세지고(적의 체력도 그만큼 늘어요), 최대 체력이 16 늘어요 */
 const pwGot=()=>Object.keys(me.pw).length,pwK=()=>1+PW.more*Math.max(0,pwGot()-1),pwN=n=>Math.round(n*pwK()),pwS=n=>Math.round(n*(1+PW.soft*Math.max(0,pwGot()-1))),pwHp=()=>me.pw?PW.hp*pwGot():0;
 const PATHS={
   fire:{n:'불의 길',c:'#ffb45e',near:'불꽃',far:'덩굴',say:'심고 터뜨리기',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M12 21c-2-1-2-4 0-6 2 2 2 5 0 6',
