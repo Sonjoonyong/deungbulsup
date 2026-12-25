@@ -13,6 +13,7 @@
 - `node grow.js [폴더]`: 지역마다 자라는 모습이 맞는지, 보스를 이긴 뒤 함께 바뀌는지. 폴더를 적으면 여섯 직업의 여덟 단계를 한 장에 그려요.
 - `stage.js`: 위의 둘이 쓰는 무대예요. `const w=require('./stage')({art:1,w:1280,h:720});w.join({r:'hunter'});w.run("goRoom('hunt')");w.go(4);w.shot('/tmp/a.png')`처럼 쓰면 게임 화면을 그림 파일로 볼 수 있어요. 켤 때 `node --expose-gc --max-old-space-size=2000`을 붙이고, 글꼴만 실제와 달라요. `w.run('게임 안의 코드')`로 무엇이든 볼 수 있어요. 소리와 실제 연결은 확인하지 못해요.
 
+- `paths.js [이름]`: 큰 축복 36가지와 합친 축복 15가지가 셋의 화면에서 맞게 일어나는지. 이름은 pick fire ice bolt rock leaf dark melt mix, 하나에 10초쯤이에요. 세기는 `fast.js`에 `PATHWAY=fire+ice`, `MELT=0`, `WHO=1`을 붙여 재요.
 - `node awards.js`: 끝나고 시상식. 상 고르기 1500판, 여섯 화면이 같은지, 과반수 스킵, 진행자가 나갈 때, 이어하기. 5초쯤. `node --expose-gc awards.js /tmp/a phone`이면 장면을 그림으로 찍고, 앞에 `ALL=1`이면 상마다의 몸짓을 모두 찍어요.
 
 **브라우저로**
