@@ -22,7 +22,7 @@ PROP2.lodestar={calm:1,own(z,t){const b=boss2();z.vx=0;if(!b||isScene(b.act?.k)|
 const rob2=e=>{e.dimT=now()+DIM.d;e.dimAt=now();e.sh=0;pop(e.x,e.y-176,'빛을 잃음','#a99cff',1)},safe2=e=>(e.inv||0)>now()||inDome(e);
 const DIM={d:12,near:135},dim2=e=>(e.dimT||0)>now(),undim=(e,say)=>{e.dimT=0;if(say){pop(e.x,e.y-150,'빛 회복!','#bff4ff',1);ring(e.x,e.y-34,90,'#bff4ff',.5,6)}};
 /* 별의 열기는 갑옷과 보호막을 지나가요. 나방에게 맞으면 적어도 이만큼은 닳아요. 축복이 적은 오늘의 숲에서는 덜 닳아요. 덤 공격과 머무는 피해는 아니에요 */
-const SEAR=[.48,.04],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:1))):n;
+const SEAR=[.48,.04],FEWSEAR=[.5,.7,.72],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:FEWSEAR[R.n-1]??1)*(1-aidK()))):n; // 거듭 전멸해서 받는 숲의 도움은 여기에도 들어요
 /* 쓰러진 사람을 일으키는 빠르기. 셋부터는 나방 앞에서 별을 든 사람이 가야 금방 일어나고, 혼자서는 거의 못 일어나요. 쓰러질 때마다 더 오래 걸려요 */
 const dark2=()=>field2?.k==='moth'&&R.n>2&&!dayOf(R.seed),liftBy=(h,e)=>!dark2()?5:(starOf(h)?5:1.2)/(1+.5*Math.max(0,(e.falls|0)-1)),selfUp=()=>dark2()?.3:.6;
 
@@ -48,7 +48,7 @@ Object.assign(ACT,{
   dropped:{w:.01,d:.75,free:1,prep(z){z.hid=true},run(z,a,p){z.hid=true;const u=clamp(p/.6,0,1);a.x0??=z.x;z.vx=0;z.x=lerp(a.x0,a.tx,u);z.ex=0;z.lift=130*Math.sin(u*Math.PI);if(leads())z.lock=now()+.9}},
   plunge:{w:PLUMB.T[0],d:5.75,free:1,prep:plumb,run(q,a,p){plumb(q,a,p);if(p>PLUMB.T[plumbN(a)-1]+PLUMB.rest)done2(q)}},
   dusk:{w:DUSK.T[0],d:4.6,prep(q,a,p){q.vx*=.9;a.two??=half2(q);if(once(a,'no'))q.nights=(q.nights|0)+1;if(leads()&&once(a,'star')&&!lodes().length)spawn('lodestar',clamp(a.tx+(a.n%2?300:-300),200,W-200))},
-    run(q,a,p){q.vx=0;const n=duskN(a);DUSK.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'n'+i))return;fx.push({k:'gloom',x:q.x,y:0,d:.6,t0:now()});shake(me.x,.4);if(i)sound('nova',{x:me.x,v:.8});const L=lodes().map(lodeX);hit2(q,a,'k'+i,26,e=>{const out=!L.some(x=>Math.abs(x-e.x)<DUSK.r[i]);if(out&&!safe2(e)){rob2(e);if(q.nights>1&&!dayOf(R.seed))e.hp=Math.max(1,e.hp-maxHp(e)*DUSK.cut)}return out})});if(p>DUSK.T[n-1]+.45)done2(q)}},
+    run(q,a,p){q.vx=0;const n=duskN(a);DUSK.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'n'+i))return;fx.push({k:'gloom',x:q.x,y:0,d:.6,t0:now()});shake(me.x,.4);if(i)sound('nova',{x:me.x,v:.8});const L=lodes().map(lodeX);hit2(q,a,'k'+i,26,e=>{const out=!L.some(x=>Math.abs(x-e.x)<DUSK.r[i]);if(out&&!safe2(e)){rob2(e);if(q.nights>1&&!dayOf(R.seed))e.hp=Math.max(1,e.hp-maxHp(e)*DUSK.cut*(1-aidK()))}return out})});if(p>DUSK.T[n-1]+.45)done2(q)}},
   gobble:{w:1.1,d:2.6,free:1,prep(q,a){const z=a.z??=gobbled();if(z){q.vx=clamp((z.x-q.x)*5,-700,700);q.vy=clamp((ground(q.x)-40-q.y)*5,-400,400)}},
     go(q,a){const z=a.z;q.vx=q.vy=0;a.ate=!!z&&!z.dead&&!bearerOf(z);if(!a.ate){pop(q.x,q.y-q.h-30,'빗나감!','#97fadf',1);if(leads())wedge(q,gritMax(q)*.12);done2(q);return}fx.push({k:'nebula',x:q.x,y:q.y-30,r:80,d:.4,t0:now()});if(leads())dimLode(z)},
     run(q,a,p){q.vx=0;q.vy=(flyY(q)-q.y)*3;GOB.ring.forEach((T,i)=>{if(p<T||!once(a,'r'+i))return;sound('spray',{x:q.x});const y=q.y-q.h*.5;ring(q.x,y,80,'#ffe98a',.35,6);for(let j=0;j<GOB.n;j++){const v=(j+i*.5)/GOB.n*TAU;foeShot(q,{k:'mote',x:q.x,y,vx:Math.cos(v)*265,vy:Math.sin(v)*265,r:14,life:4,n:13*q.pow})}})}}});
