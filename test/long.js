@@ -97,7 +97,7 @@ async function play({team,n,skill}){
   if(cur.k&&cur.k!=='camp')rooms.push(cur);const last=C.filter(Boolean).map(c=>c.F.look()),sums=C.filter(Boolean).map(c=>c.F.sum?.());
   for(const r of rooms)delete r.c;
   return{team,seed,over:over||'시간 다 됨',min:+(rooms.reduce((a,r)=>a+r.t,0)/60).toFixed(1),rooms:rooms.map(r=>({d:r.d,k:r.k,t:Math.round(r.t)})),relit:rooms.filter((r,i)=>rooms[i+1]&&rooms[i+1].d===r.d&&rooms[i+1].k===r.k).length,far:Math.max(0,...rooms.map(r=>r.d)),downs:sums.map(q=>q?.downs|0),found,log,maxS,sizes,KBs:Math.round((wires.bytes||0)/(now/1000)/1024)}}
-module.exports={wires,PILOT,SETUP};
+module.exports={wires,PILOT,SETUP,FAKE,gameCode};
 if(require.main!==module){}
 else if(process.send){process.on('message',async j=>{let r;try{r=await play(j)}catch(e){r={team:j.team,bad:e.stack}}process.send(r)})}
 else{
