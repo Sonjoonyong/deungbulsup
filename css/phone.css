@@ -172,3 +172,4 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .flat #hud #bless{display:flex;flex-direction:column;justify-content:safe center}.squat #hud #bless{justify-content:flex-start}.flat #hud #bless>*{flex:none}
 .flat #hud #cards{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y}.flat #hud #cards button{touch-action:pan-y}
 .flat #hud:has(#bless:not([hidden]) .bet) #tip{display:none}
+.squat #hud #cards:has(.bet) button{padding:6px 10px;min-height:0;font-size:14px}.squat #hud #cards:has(.bet) button span{font-size:12.5px;line-height:1.32;margin-top:2px}.squat #hud #cards:has(.bet) em{font-size:12.5px;line-height:1.28;padding:2px 6px}
