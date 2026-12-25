@@ -1,6 +1,6 @@
 // 브라우저 없이 여러 명 판을 아주 빠르게: node fast.js guard,stone,hunter,shade,herb,bard [판수] [실력]
 // crew.js와 같은 자동 플레이(pilot.js)를 쓰고 환경값도 같아요: TIER GIFTS NEW VR ONLY DAY FROM BOSSK RELIT SEC LAG LOG.
-// 더 있는 것: SECRET=1(숨은 문을 찾아 들어가요), SEED=7(똑같은 판을 다시), PAUSE=8(방을 깰 때마다 사람이 고르고 걷는 초를 더해 어림), TO=16(그 방까지만), PACE=1(지역별 걸린 시간과 쓰러짐), RELIC=0(유물 없이) RELIC=2(유물을 일부러 쓰는 자동 플레이), PATHWAY=0(길 없이) PATHWAY=fire+ice(모두 그 길과 곁길로), MELT=0(합치기 없이)
+// 더 있는 것: SECRET=1(숨은 문을 찾아 들어가요), SEED=7(똑같은 판을 다시), PAUSE=8(방을 깰 때마다 사람이 고르고 걷는 초를 더해 어림), TO=16(그 방까지만), PACE=1(지역별 걸린 시간과 쓰러짐), RELIC=0(유물 없이) RELIC=2(유물을 일부러 쓰는 자동 플레이), PATHWAY=0(길 없이) PATHWAY=fire+ice(모두 그 길과 곁길로), MELT=0(합치기 없이), WHO=1(축복과 길이 준 피해의 몫, 색으로)
 // LAMP=0(큰 등불 없이), VOTE=0~3(모두 그 갈래에만 투표), EVO=0(2차 진화 없이) EVO=1(진화는 고르되 때를 못 맞추는 사람)
 const path=require('path'),{fork}=require('child_process'),E=process.env;
 const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -10,7 +10,7 @@ const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELI
   if(o.DAY)window.__day=1;if(o.SECRET)window.__seek=1;if(o.VR)Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1],...(o.VR[2]?{4:+o.VR[2]}:{})},set(){}});
   if(o.HITS){window.__h={};window.__a={};const h=hurt;hurt=(e,n,q,drip)=>{const b=e.hp,s0=e.sh>0?e.sh:0,iv=(e.inv||0)>now();h(e,n,q,drip);if(camp())return;const k=(q?.k?(q.act?.k||q.k):'땅'),z=window.__h[k]??=[0,0,0,0];if(iv)z[3]++;else{z[0]++;z[1]+=Math.max(0,b-e.hp)/maxHp(e);z[2]+=Math.max(0,s0-(e.sh||0))/maxHp(e)}};const m=mobDo;mobDo=(q,k,...a)=>{const z=window.__a[k]??=[0,0];z[0]++;const r=m(q,k,...a);const A=q.act;soon(ACT[k].w+.05,()=>{if(q.act===A&&!q.dead)z[1]++});return r}}
   if(o.EVO==='0')evoDue=()=>0;if(o.EVO==='1')window.__plain=1;
-  if(o.RELIC==='0'){relicDue=()=>0;relicHeft=()=>1}if(o.PATHWAY==='0')pwDue=()=>0;else if(o.PATHWAY)pwOffers=()=>{const n=Object.keys(me.pw).length,[a,b]=pwRoads(),F=o.PATHWAY.split('+');return !a?[F[0]+'0']:n>=3&&!b?[(F[1]||PATH_KEYS.find(k=>k!==a))+'0']:b?[...pwNext(a).filter(k=>pwPart(k)==='z'),...pwNext(b)]:pwNext(a)};if(o.MELT==='0')meltReady=()=>false;window.__use=o.RELIC==='2';
+  if(o.RELIC==='0'){relicDue=()=>0;relicHeft=()=>1}if(o.PATHWAY==='0')pwDue=()=>0;else if(o.PATHWAY)pwOffers=()=>{const n=Object.keys(me.pw).length,[a,b]=pwRoads(),F=o.PATHWAY.split('+');return !a?[F[0]+'0']:n>=3&&!b?[(F[1]||PATH_KEYS.find(k=>k!==a))+'0']:b?[...pwNext(a).filter(k=>pwPart(k)==='z'),...pwNext(b)]:pwNext(a)};if(o.MELT==='0')meltReady=()=>false;if(o.WHO){const h0=harm;me.who={};harm=(d,n,c)=>{const a=tally.dmg;h0(d,n,c);if(tally.dmg>a)me.who[c]=(me.who[c]||0)+tally.dmg-a}}window.__use=o.RELIC==='2';
   let got=0;const F={full:n=>partyN()===Math.max(2,n),jump(d){if(!leads())return false;R.d=d-1;R.seed=0;const s=o.BOSSK?[...Array(9999).keys()].map(()=>1+Math.random()*1e6|0).find(s=>(R.seed=s,bossOf(d)===o.BOSSK)):1+Math.random()*1e6|0;enterRoom([R.ep+1,s,d,stepOf(d)===PER?'boss':stepOf(d)===4?'chief':'hunt',o.CREW,0,tierPick(),relitStart(tierPick())],true);return true},
     gifted(){if(got||!o.FROM||camp())return;got=1;me.picks=picksTo(R.d-1);for(let k=0;k<400&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}relicTo(R.d-1);pathTo();{const c=R.clear;R.clear=1;while(meltAny());R.clear=c}me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}},
     where:()=>[R.d,R.k,R.clear,me.down?1:0,me.hp/maxHp(me),tally.downs,R.fl,R.ep,Object.keys(me.bl).length,me.rel?Object.keys(me.rel).length:0]};
@@ -19,7 +19,7 @@ const SETUP=`(({r,i,o,skill,pilot,send})=>{draw=drawTitle=()=>{};if(o.RELIT)RELI
 const PILOT=()=>{const s=String(require('./pilot')),names=[...new Set(s.match(/\b__\w+/g))];return`((skill,__w)=>{var ${names.map(n=>`${n}=__w.${n}`).join()};(${s.replace(/window\.(__\w+)/g,'$1')})(skill);return{pilot:__pilot,note:__note,sum:__sum}})`};
 function play({team,n,skill}){
   const stage=require('./stage'),pilot=PILOT(),seed=(+E.SEED||(Math.random()*1e9|0))+n*977,random=rngOf(seed),DAY=E.DAY?20800+n:0;
-  const o={HITS:E.HITS,RELIT:E.RELIT,CURVE:E.CURVE,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,RELIC:E.RELIC,PATHWAY:E.PATHWAY,MELT:E.MELT,LAMP:E.LAMP,VOTE:E.VOTE,RELIC:E.RELIC,DAY,SECRET:E.SECRET},Q=[];let now=5000;
+  const o={HITS:E.HITS,RELIT:E.RELIT,CURVE:E.CURVE,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,RELIC:E.RELIC,PATHWAY:E.PATHWAY,MELT:E.MELT,LAMP:E.LAMP,VOTE:E.VOTE,RELIC:E.RELIC,DAY,SECRET:E.SECRET,WHO:E.WHO},Q=[];let now=5000;
   const W=team.map((r,i)=>{const w=stage({random,date:DAY?DAY*864e5-now:undefined});w.join({r,name:'P'+i,c:i});return w}),send=(i,s)=>Q.push([now+(+E.LAG||50),i,s]);
   const F=W.map((w,i)=>w.run(SETUP)({r:team[i],i,o,skill,pilot,send}));let from=+E.FROM||0,to=+E.TO||99,L,hold=0,stuck='';
   const rooms=[];let cur=null;const STEP=25;
@@ -32,6 +32,8 @@ function play({team,n,skill}){
       if(k%240===0){L=F.map(f=>f.sum());if(L.every(q=>q.over))break}}}
   if(E.HITS){const w=W[0].win;console.log('적 공격 [시작,끝까지]',JSON.stringify(w.__a));for(let i=0;i<W.length;i++)console.log(team[i],'[맞음, 닳은 몫, 막은 몫, 구르기로 지나감]',Object.entries(W[i].win.__h).sort((a,b)=>b[1][1]-a[1][1]).slice(0,9).map(([k,v])=>`${k} ${v[0]}/${v[1].toFixed(1)}/${v[2].toFixed(1)}/${v[3]}`).join('  '))}
   L=F.map(f=>f.sum());const errs=W.flatMap(w=>w.errs).map(e=>e.message||String(e));rooms.push(cur);const lamp=W[0].run('typeof TL==="object"?TL.p.join("/"):""');
+rooms.push(cur);
+  if(E.WHO){const t=W.map(w=>w.run('[tally.dmg,JSON.stringify(me.who),tally.heal,Object.keys(me.pw).join()]'));console.log('누가',t.map(([d,j,h],i)=>team[i]+' '+Math.round(d/1000)+'k 회복'+Math.round(h)+' '+Object.entries(JSON.parse(j)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>c+' '+Math.round(v/d*100)+'%').join(' ')).join(' | '))}
   return{team,stuck,lamp,L,over:L.every(q=>q.over)||cur.d>to,rooms:rooms.filter(q=>q.k!=='camp'),seed,errs:errs.slice(0,3),min:(rooms.filter(q=>q.k!=='camp').reduce((a,q)=>a+q.t,0))/60}}
 if(process.send){process.on('message',j=>{let r;try{r=play(j)}catch(e){r={team:j.team,bad:e.stack}}process.send(r)})}
 else{

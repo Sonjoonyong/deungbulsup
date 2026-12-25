@@ -63,7 +63,7 @@ const bl=(e,k)=>(e===me||e===bot)&&(!BLESS[k]?.j||BLESS[k].j===e.r)&&me.bl[k]||0
 const RESO={공격:'다섯 번째 공격마다 피해가 2배가 돼요.',불꽃:'불타는 적에게 주는 피해가 20% 늘고, 쓰러지면 불이 옮겨붙어요.',덩굴:'체력이 절반 아래면 받는 피해가 30% 감소해요.',생명:'싸우는 동안 체력이 조금씩 회복돼요.',바람:'액티브를 쓰면 20% 확률로 쿨타임이 바로 끝나요.',직업:'궁극기를 써도 게이지가 25% 남아요.'};
 const kin=k=>BLESS[k].j?'직업':BLESS[k].lock||BLESS[k].two||BLESS[k].mix||!RESO[BLESS[k].g]?null:BLESS[k].g,kinSum=c=>Object.entries(me.bl).reduce((a,[k,l])=>a+(c&&kin(k)===c?l:0)+(c&&BLESS[k].mix?BLESS[k].mix.filter(z=>z===c).length*2:0),0); // 합친 축복은 두 갈래에 둘씩 남아요
 const resoAny=c=>kinSum(c)>=3,reso=(e,c)=>(e===me||e===bot&&c!=='직업')&&resoAny(c);
-const extraHp=()=>oathHp(30*(me.bl.ring||0)-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp()));
+const extraHp=()=>oathHp(30*(me.bl.ring||0)+(typeof pwHp==='undefined'?0:pwHp())-(me.cut||0)+(typeof GIFT==='undefined'?0:giftHp()));
 const wt=k=>(me.bl[k]?1.6:1)*(BLESS[k].j?2.2:1)*(BLESS[k].two?7:1);
 const EASY=['edge','haste','crit','ring','dew','bark','fox'];
 /* 가까이에 아군이 있는지 */
