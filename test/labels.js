@@ -2,7 +2,7 @@
 // 함께 고르기, 퀴즈, 말풍선, 문, 부탁, 제단, 쓰러진 친구를 여덟 가지 화면 크기로 그려 보고 글자 하나하나의 자리를 재요. 글꼴은 실제와 조금 달라요
 const path=require('path'),fs=require('fs'),[,,out,root=path.join(__dirname,'..')]=process.argv;
 const SIZES=[['wide',1920,1080],['pc',1280,720],['low',1280,560],['narrow',900,800],['phone',844,390,1],['small',667,375,1],['tiny',568,320,1],['pad',1024,768,1]].filter(s=>!process.env.ONLY||process.env.ONLY.split(',').includes(s[0]));
-let bad=0,seen=0;const say=new Map();
+let bad=0,seen=0,looks=0;const say=new Map();
 for(const[name,w0,h0,touch]of SIZES){
   const w=require(path.join(root,'test/stage.js'))({art:1,w:w0,h:h0,touch,random:(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})()});w.go(.2);w.join({r:'guard',name:'준용'});w.go(.3);w.win.__solo=1;
   w.win.__L=[];w.run(`{const f=g.fillText;g.fillText=function(s,x,y,...a){if(window.__rec&&g.globalAlpha>.2&&String(s).trim()){const m=g.getTransform(),q=g.measureText(s),k=m.a/dpr,l=q.actualBoundingBoxLeft,r=q.actualBoundingBoxRight;window.__L.push([String(s),(m.a*x+m.c*y+m.e)/dpr-l*k,(m.b*x+m.d*y+m.f)/dpr-q.actualBoundingBoxAscent*k,(m.a*x+m.c*y+m.e)/dpr+r*k,(m.b*x+m.d*y+m.f)/dpr+q.actualBoundingBoxDescent*k])}return f.call(this,s,x,y,...a)}}
@@ -11,7 +11,8 @@ for(const[name,w0,h0,touch]of SIZES){
   globalThis.__pals=(x0,gap)=>['stone','hunter','shade','herb','bard'].forEach((r,i)=>{const o=body(x0+i*gap,{u:'z'+i,r,c:[0,2,3,4,5][i],name:'친구'+(i+1)});Object.assign(o,{at:Infinity,ex:0,ey:0,keys:{},ep:R.ep,g:true,cheer:0,ld:1});o.y=ground(o.x);S.others.set(o.u,o)});0`);
   /* 화면 위의 버튼과 막대: css에서 옮겨 적은 자리 */
   const flat=h0<=480,HUDS=touch?[...(flat?[['친구 목록',8,8,166,124],['윗줄 버튼',w0-170,8,w0-10,52]]:[]),['체력 막대',w0/2-Math.min(320,w0-(flat?524:420))/2,h0-54,w0/2+Math.min(320,w0-(flat?524:420))/2,h0-10]]:[['체력과 스킬',32,h0-128,332,h0-6]];
-  const look=(what,x,shot,t=1.4)=>{w.run(`__put(${x})`);w.go(t);w.run(`{const c=cam.x;__put(${x});cam.x=c}`);w.run('$("bless").hidden=true;if(typeof dipTick==="function")for(let i=0;i<60;i++)dipTick(.05)');w.win.__rec=0;w.win.__L.length=0;w.win.__see=1;w.go(1/60);w.win.__rec=1;w.go(1/60);w.win.__rec=0;w.win.__see=0;
+  const look=(what,x,shot,t=1.4)=>{w.run(`__put(${x})`);w.go(t);w.run(`{const c=cam.x;__put(${x});cam.x=c}`);w.run('$("bless").hidden=true;if(typeof dipTick==="function")for(let i=0;i<60;i++)dipTick(.05)');w.win.__rec=0;w.win.__L.length=0;w.win.__see=1;w.go(1/60);w.win.__rec=1;w.go(1/60);w.win.__rec=0;w.win.__see=0;w.doc.getElementById('view').real.toBuffer('image/jpeg',10);if(++looks%8===0)global.gc?.(); // 그림을 한 번 뽑아야 쌓인 붓질이 비워져요
+    
     /* 사람 이름과 거리는 사람을 따라다녀서 세지 않아요 */
     for(const[s,l,t,r,b]of w.win.__L){if(r<2||l>w0-2||b<2||t>h0+70||/^친구\d$|^준용$|^\d+m$/.test(s))continue;seen++;const why=b>h0-1?'아래 잘림':t<0?'위 잘림':l<0||r>w0?'옆 잘림':HUDS.filter(q=>!(q[0]==='체력 막대'&&w.run('typeof boxOn==="function"&&boxOn()'))&&l<q[3]-2&&r>q[1]+2&&t<q[4]-2&&b>q[2]+2).map(q=>q[0]+'에 가림')[0];if(why){bad++;const k=`${name} ${why}`;if(!say.has(k))say.set(k,new Map());const m=say.get(k),z=`${what}: ${s}`;m.set(z,(m.get(z)||0)+1)}}
     if(out&&shot&&(!process.env.PICK||new RegExp(process.env.PICK).test(shot)))w.shot(path.join(out,`${name}_${shot}.png`),1)};
