@@ -21,15 +21,15 @@ PROP2.lodestar={calm:1,own(z,t){const b=boss2();z.vx=0;if(!b||isScene(b.act?.k)|
 /* 빛을 잃음: 별 없는 밤을 어둠 속에서 맞거나 덮치기에 맞으면 회복도 보호막도 받지 못해요. 별 곁에 가면 돌아와요 */
 const rob2=e=>{e.dimT=now()+DIM.d;e.dimAt=now();e.sh=0;pop(e.x,e.y-176,'빛을 잃었어요','#a99cff',1)},safe2=e=>(e.inv||0)>now()||inDome(e);
 const DIM={d:12,near:135},dim2=e=>(e.dimT||0)>now(),undim=(e,say)=>{e.dimT=0;if(say){pop(e.x,e.y-150,'빛을 되찾았어요','#bff4ff',1);ring(e.x,e.y-34,90,'#bff4ff',.5,6)}};
-/* 별의 열기는 갑옷과 보호막을 지나가요. 나방에게 맞으면 적어도 이만큼은 닳아요. 덤 공격과 머무는 피해는 아니에요 */
-const SEAR=.6,sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*SEAR)):n;
+/* 별의 열기는 갑옷과 보호막을 지나가요. 나방에게 맞으면 적어도 이만큼은 닳아요. 축복이 적은 오늘의 숲에서는 덜 닳아요. 덤 공격과 머무는 피해는 아니에요 */
+const SEAR=[.48,.04],sear2=(e,n,q)=>q?.k==='moth'&&!EXTRA[q.act?.k]?Math.max(n,Math.round(maxHp(e)*(SEAR[0]+SEAR[1]*more())*(dayOf(R.seed)?.62:1))):n;
 /* 쓰러진 사람을 일으키는 빠르기. 셋부터는 나방 앞에서 별을 든 사람이 가야 금방 일어나고, 혼자서는 거의 못 일어나요 */
-const dark2=()=>field2?.k==='moth'&&R.n>2,liftBy=h=>!dark2()||starOf(h)?5:1.2,selfUp=()=>dark2()?.3:.6;
+const dark2=()=>field2?.k==='moth'&&R.n>2&&!dayOf(R.seed),liftBy=h=>!dark2()||starOf(h)?5:1.2,selfUp=()=>dark2()?.3:.6;
 
 /* ----- 공격 ----- */
 /* 빛 덮치기: 별을 든 사람 위에 떠 있다가, lock초 전에 자리를 정하고 내리꽂아요 */
 const PLUMB={T:[1.7,2.95,4.2],lock:.55,r:155,up:290,rest:1.5},plumbN=a=>a.two?3:2;
-/* 별 없는 밤: 빛 밖에 있으면 맞아요. 절반 아래면 한 번 더, 더 작은 빛으로 */
+/* 별 없는 밤: 빛 밖에 있으면 크게 맞아요(처음 한 번은 덜 아파요). 절반 아래면 한 번 더, 더 작은 빛으로 */
 const DUSK={T:[2.3,3.7],r:[165,120],cut:.5},duskN=a=>a.two?2:1,lit2=(x,r)=>lodes().some(z=>Math.abs(lodeX(z)-x)<r);
 const GOB={ring:[1.35,1.95],n:12},gobbled=()=>lodes().filter(z=>!z.act||z.act.k==='dropped').sort((a,b)=>a.id-b.id)[0];
 function plumb(q,a,p){a.two??=half2(q);a.X??=[];a.B??=[];const n=plumbN(a),i=PLUMB.T.findIndex(T=>p<T+.32);q.g=false;
@@ -47,8 +47,8 @@ Object.assign(ACT,{
   carried:{w:.5,d:60,free:1,prep:follow2,run:follow2},
   dropped:{w:.01,d:.75,free:1,prep(z){z.hid=true},run(z,a,p){z.hid=true;const u=clamp(p/.6,0,1);a.x0??=z.x;z.vx=0;z.x=lerp(a.x0,a.tx,u);z.ex=0;z.lift=130*Math.sin(u*Math.PI);if(leads())z.lock=now()+.9}},
   plunge:{w:PLUMB.T[0],d:5.75,free:1,prep:plumb,run(q,a,p){plumb(q,a,p);if(p>PLUMB.T[plumbN(a)-1]+PLUMB.rest)done2(q)}},
-  dusk:{w:DUSK.T[0],d:4.6,prep(q,a,p){q.vx*=.9;a.two??=half2(q);if(leads()&&once(a,'star')&&!lodes().length)spawn('lodestar',clamp(a.tx+(a.n%2?300:-300),200,W-200))},
-    run(q,a,p){q.vx=0;const n=duskN(a);DUSK.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'n'+i))return;fx.push({k:'gloom',x:q.x,y:0,d:.6,t0:now()});shake(me.x,.4);if(i)sound('nova',{x:me.x,v:.8});const L=lodes().map(lodeX);hit2(q,a,'k'+i,26,e=>{const out=!L.some(x=>Math.abs(x-e.x)<DUSK.r[i]);if(out&&!safe2(e)){rob2(e);e.hp=Math.max(1,e.hp-maxHp(e)*DUSK.cut)}return out})});if(p>DUSK.T[n-1]+.45)done2(q)}},
+  dusk:{w:DUSK.T[0],d:4.6,prep(q,a,p){q.vx*=.9;a.two??=half2(q);if(once(a,'no'))q.nights=(q.nights|0)+1;if(leads()&&once(a,'star')&&!lodes().length)spawn('lodestar',clamp(a.tx+(a.n%2?300:-300),200,W-200))},
+    run(q,a,p){q.vx=0;const n=duskN(a);DUSK.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'n'+i))return;fx.push({k:'gloom',x:q.x,y:0,d:.6,t0:now()});shake(me.x,.4);if(i)sound('nova',{x:me.x,v:.8});const L=lodes().map(lodeX);hit2(q,a,'k'+i,26,e=>{const out=!L.some(x=>Math.abs(x-e.x)<DUSK.r[i]);if(out&&!safe2(e)){rob2(e);if(q.nights>1&&!dayOf(R.seed))e.hp=Math.max(1,e.hp-maxHp(e)*DUSK.cut)}return out})});if(p>DUSK.T[n-1]+.45)done2(q)}},
   gobble:{w:1.1,d:2.6,free:1,prep(q,a){const z=a.z??=gobbled();if(z){q.vx=clamp((z.x-q.x)*5,-700,700);q.vy=clamp((ground(q.x)-40-q.y)*5,-400,400)}},
     go(q,a){const z=a.z;q.vx=q.vy=0;a.ate=!!z&&!z.dead&&!bearerOf(z);if(!a.ate){pop(q.x,q.y-q.h-30,'허탕!','#97fadf',1);if(leads())wedge(q,gritMax(q)*.12);done2(q);return}fx.push({k:'nebula',x:q.x,y:q.y-30,r:80,d:.4,t0:now()});if(leads())dimLode(z)},
     run(q,a,p){q.vx=0;q.vy=(flyY(q)-q.y)*3;GOB.ring.forEach((T,i)=>{if(p<T||!once(a,'r'+i))return;sound('spray',{x:q.x});const y=q.y-q.h*.5;ring(q.x,y,80,'#ffe98a',.35,6);for(let j=0;j<GOB.n;j++){const v=(j+i*.5)/GOB.n*TAU;foeShot(q,{k:'mote',x:q.x,y,vx:Math.cos(v)*265,vy:Math.sin(v)*265,r:14,life:4,n:13*q.pow})}})}}});
@@ -85,13 +85,13 @@ function drawLodes(q,n,L,Rt){
     for(const x of[...X,1e9]){const x1=Math.min(Rt,x-r);if(x1>x0){const w=x1-x0,m=Math.min(60,w/3);g.save();g.globalAlpha=.74*o;const c='#0a0618',G=g.createLinearGradient(x0,0,x1,0);G.addColorStop(0,x0>L?c+'00':c);G.addColorStop(m/w,c);G.addColorStop(1-m/w,c);G.addColorStop(1,x<1e9?c+'00':c);g.fillStyle=G;g.fillRect(x0,-1500,w,2600);g.restore()}x0=Math.max(x0,x+r)}
     for(const x of X){moonBeam(x,r,.34*o);safeSpot(x,r,o)}const T=DUSK.T[Math.min(i,N-1)],u=clamp(1-(T-p)/1.4,0,1);if(u>0&&p<T&&!lit2(me.x,r))circ(me.x,me.y-34,58,u)}
   for(const z of lodes()){const e=bearerOf(z),x=lodeX(z);if(x<L||x>Rt)continue;
-    if(e){const y=e.y-122+(calm?0:4*Math.sin(n*3));lodeArt(x,y,n,1);const left=LODE.hold-(n-z.act.t0);if(left>0){g.save();g.globalAlpha=.85;g.strokeStyle='#bff4ff';g.lineWidth=3;g.beginPath();g.arc(x,y,31,-1.57,-1.57+TAU*clamp(left/LODE.hold,0,1));g.stroke();g.restore()}}
+    if(e){const y=e.y-168+(calm?0:4*Math.sin(n*3));lodeArt(x,y,n,1);const left=LODE.hold-(n-z.act.t0);if(left>0){g.save();g.globalAlpha=.85;g.strokeStyle='#bff4ff';g.lineWidth=3;g.beginPath();g.arc(x,y,31,-1.57,-1.57+TAU*clamp(left/LODE.hold,0,1));g.stroke();g.restore()}}
     else{const y=ground(x)-(z.act?z.lift||0:0);pillar2(x,.5);lodeArt(x,y-34,n,1.15);if(!z.act){safeSpot2(x,ground(x),LODE.near,.7);const u=(n-(z.since||z.at))/LODE.cold;if(u>.55)spot(x,ground(x),clamp((u-.55)/.45,0,1))}}}
   /* 화면 밖에 떨어진 별은 가장자리에 알려요 */
   for(const z of lodes())if(!bearerOf(z)&&Math.abs(z.x-cam.x)>vw/2){const x=edgeX(z.x),y=cam.y-10,s=Math.sign(z.x-cam.x);shine(g,'#8fe8ff',x,y,40,.9);arrows(x-s*26,y,s,1)}
   for(const e of mineL())if(dim2(e)&&!e.down){shine(g,'#3a1a8a',e.x,e.y-36,80,.9);for(let i=0;i<5;i++){const v=(calm?0:n*2)+i*1.256;oval(g,e.x+Math.cos(v)*30,e.y-36+Math.sin(v)*34,7,7,'#1a0a3acc')}}
   if(dim2(me)&&!me.down){g.save();g.font='900 17px sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#04060acc';g.strokeText('별빛 곁으로 가요. 회복이 안 돼요',me.x,me.y-164);g.fillStyle='#cabdff';g.fillText('별빛 곁으로 가요. 회복이 안 돼요',me.x,me.y-164);g.restore()}
-  const mine=starOf(me);if(mine&&!me.down){const s=q.act?.k==='plunge'?'끝까지 보고 비켜요':'나방이 나를 쫓아요';g.save();g.font='900 17px sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#04060acc';g.strokeText(s,me.x,me.y-164);g.fillStyle='#bff4ff';g.fillText(s,me.x,me.y-164);g.restore()}}
+  const mine=starOf(me);if(mine&&!me.down){const s=q.act?.k==='plunge'?'끝까지 보고 비켜요':'나방이 나를 쫓아요';g.save();g.font='900 17px sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#04060acc';g.strokeText(s,me.x,me.y-212);g.fillStyle='#bff4ff';g.fillText(s,me.x,me.y-212);g.restore()}}
 Object.assign(TELL,{carried:()=>{},dropped:()=>{},plunge:()=>{},dusk:(q,a,p)=>shine(g,'#7a5cff',q.x,q.y-q.h*.5,60+120*p,.8),
   gobble:(q,a,p)=>{const z=a.z;if(z&&!bearerOf(z))circ(z.x,ground(z.x)-30,70,p)}});
 /* 덮칠 자리: 정해지기 전에는 별을 든 사람을 따라다니고, 정해지면 붉게 차올라요 */
