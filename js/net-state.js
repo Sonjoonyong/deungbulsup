@@ -4,13 +4,13 @@ const NET={kind:'solo',put(){},msg:''};
 const keysOf=()=>me.down?0:K.l|K.r<<1|K.j<<2|dropping()<<3;let seqN=0;
 const core=()=>{const t=now(),R=Math.round;return{u:uid,name:me.name,r:me.r,c:me.c,x:R(me.x),y:R(me.y),vx:R(me.vx),vy:R(me.vy),f:me.f,g:me.g?1:0,k:keysOf(),hq:me.hop?1:0,dj:me.dj|0,ds:me.dash>0&&!me.df?R(me.dash*1000):0,
   say:S.say,lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0)|((me.hide||0)>t?128:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
-  rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:me.picks>0||me.deals||formDue()?1:0,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined}};
+  rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:choosing()?1:0,gb:S.gb,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined}};
 /* q: 순번(늦게 온 옛 소식은 버려요), t와 e: 내 시각과 되돌려 준 상대 시각(오가는 데 걸린 시간을 재요) */
 let lastE=0;
 const mine=light=>{const T=performance.now(),m={...core(),q:++seqN,t:Math.round(T)};if(light&&T-lastE<250)return m;if(light)lastE=T;
   m.e={};for(const o of S.others.values())if(o.pt!=null&&T-o.at<3000)m.e[o.u]=[o.pt,Math.round(T-o.ptAt)];return m};
 /* 이름, 체력처럼 가끔 바뀌는 것은 바뀔 때와 1초마다만 보내요. 6명이 뛰어도 양이 적어요 */
-const SLOW=['name','r','c','say','lf','sh','bf','ko','cs','gd','ga','rn','dm','ff','st','lk','ld','pk','tr','ty','mh','sp','ht','dy'],packed=new Map();
+const SLOW=['name','r','c','say','lf','sh','bf','ko','cs','gd','ga','rn','dm','ff','st','lk','ld','pk','tr','ty','mh','sp','ht','dy','gb'],packed=new Map();
 const sentEn=new Map();
 function pack(p){const T=performance.now(),a={},f={};
   if(p.en){const k=p.en[0]+'/'+p.en[1];if(sentEn.get(p.u)===k){p={...p};delete p.en}else sentEn.set(p.u,k)} // 적 소식은 새것만 보내요
@@ -41,7 +41,7 @@ function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해�
   /* 골렘: 각자 준 피해를 더해서 체력을 셈하니 모두 같은 숫자가 나와요 */
   if(Array.isArray(p.gd)){const L=num(p.gd[0],1,99999,1)|0;if(L>G.life)rise(L);if(L===G.life){const put=(k,v)=>G.by.set(k,Math.max(G.by.get(k)||0,num(v,0,5000)));put(id,p.gd[1]);if(p.gd[2]&&typeof p.gd[2]==='object')for(const[k,v]of Object.entries(p.gd[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(k)&&k!==uid&&!S.others.has(k))put(k,v)}} // 나간 사람이 준 피해도 이어서 셈해요
   if(Array.isArray(p.ga)&&p.ga[0]>G.n){G.n=num(p.ga[0],0,1e9);if(o.heard&&!G.dead&&camp())golemDo(p.ga[1]?1:0,num(p.ga[2],0,W,G.x),num(p.ga[3],-3000,200,0))}
-  if(Array.isArray(p.say)&&p.say[1]!==o.sayN){o.sayN=p.say[1];if(SAYS[p.say[0]]&&o.heard)o.saying=[SAYS[p.say[0]],t+2.6]}o.heard=true;return id;
+  if(Array.isArray(p.say)&&p.say[1]!==o.sayN){o.sayN=p.say[1];if(SAYS[p.say[0]]&&o.heard)o.saying=[SAYS[p.say[0]],t+2.6]}hearBet(o,p.gb,t);o.heard=true;return id;
 }
 function gone(id,via){const o=S.others.get(id);if(o&&!(via==='p2p'&&performance.now()-(o.relay??-1e9)<5000)){S.others.delete(id);toast(`${o.name}님이 숲을 떠났어요`)}}
 

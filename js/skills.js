@@ -28,8 +28,9 @@ function hurt(e,n,q){ // q=때린 적
   if(bl(e,'xThorn')&&q&&!q.dead&&now()-q.bindAt>5){q.bindAt=now();bindMob(q,1,true)}
   if(e.r==='stone')e.rage=true;
   if(e.sh>0&&e.shT>now()){const a=Math.min(e.sh,n);e.sh-=a;n-=a;if(a>=1)pop(e.x,e.y-176,'막음 '+Math.round(a),'#7fdcff')}
+  if(bl(e,'yShell')&&n>=1&&Math.random()<.25){n=0;e.inv=Math.max(e.inv||0,now()+.35);pop(e.x,e.y-158,'빗나감','#ffd24a',1)}
   n=Math.round(Math.min(n,maxHp(e)*.6));e.hurtT=now(); // 한 방에 6할 넘게는 닳지 않아요
-  if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
+  if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){if(q||n>=12)dareHit();tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
   if(e.hp<=0&&bl(e,'last')&&e.saved!==R.ep+1){e.saved=R.ep+1;e.hp=1;e.inv=now()+2;pop(e.x,e.y-176,'마지막 불씨','#ffd569',1);ring(e.x,e.y-34,120,'#ffd569',.6,7)}
   if(e.hp<=0){if(e===me){tally.downs++;sfx('down')}e.hp=0;e.down=camp()?RULE.getUp:R.n===2?8:12;e.spare=false;if(e===me&&!camp()&&tally.spare<gift('spare')){tally.spare++;e.spare=true;e.down=3}e.sh=0;e.an=null;e.dash=0;e.slam=0;e.armor=e.cheer=e.mark=e.bloom=e.chorus=0;e.rage=false;e.hide=e.ripo=0;if(e===me)toast('쓰러졌어요. 아군이 곁에 오면 빨리 일어나요')}
 }
@@ -38,7 +39,7 @@ function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w
 function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;if(!ult)charge(e,n*ULT.hit);
   const m=q.d,mob='by'in m&&m!==G,dizzy=m.stun>now(),duo=mob&&joined(m,e),fifth=reso(e,'공격')&&(e.hits=(e.hits|0)+1)%5===0,block=mob&&MOBS[m.k].shield&&!ult&&now()>m.stun&&!(m.act?.on)&&(from-m.x)*m.f>0,lucky=Math.random()<.1*bl(e,'crit');
   const sneak=!ult&&((e.hide||0)>now()||now()-(e.hideHit||-9)<.03);if(sneak){if(e.hide)e.hideHit=now();e.hide=0;n*=e.hideN;big=1}
-  n=Math.round(n*(cheerOn(e)?1.3:1)*((m.prey||0)>now()?1.25:1)*(1+.15*bl(e,'edge')+giftDmg(e)+(e===me?me.fury||0:0))*(lack('dealer')?1.2:1)*(lucky?2:1)*(fifth?2:1)*(dizzy?1.3+.18*bl(e,'gap'):1)*(bl(e,'xRun')&&Math.abs(e.vx)>60?1.25:1)*(duo?1.15:1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(mob&&warded(m)?.5:1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
+  n=Math.round(n*(cheerOn(e)?1.3:1)*((m.prey||0)>now()?1.25:1)*(1+.15*bl(e,'edge')+giftDmg(e)+(e===me?me.fury||0:0))*(lack('dealer')?1.2:1)*(lucky?2:1)*(fifth?2:1)*luckHit(e)*(dizzy?1.3+.18*bl(e,'gap'):1)*(bl(e,'xRun')&&Math.abs(e.vx)>60?1.25:1)*(duo?1.15:1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(mob&&warded(m)?.5:1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
   if(mob){m.awake=true;if(bl(e,'burn'))m.burn={till:now()+3,tick:m.burn?.tick||now()+.5,n:5*bl(e,'burn')};
     if(big&&bl(e,'bind')&&now()-m.bindAt>5){m.bindAt=now();bindMob(m,bl(e,'bind')>1?1.6:1,true)}
     if(bl(e,'xWick')&&!ult&&n<60)charge(e,.8);
@@ -91,7 +92,7 @@ function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·
   if(F)arg=`${F.aim?.(e)||0}*${bl(e,F.link)}`;
   if(F?.k==='두 번'&&!e.echo){if(e.twice>t)e.twice=0;else{const back=e.cd[1];e.twice=t+1.6;e.cd[1]=t+.24;soon(1.6,()=>{if(e.twice){e.twice=0;e.cd[1]=back}})}}
   if((id===1||id===2)&&reso(e,'바람')&&Math.random()<.2){e.cd[id]=now()+.3;if(id===1)e.twice=0;pop(e.x,e.y-176,'한 번 더!','#7fdcff',1)}
-  if(id===4&&reso(e,'직업'))e.ult=25;
+  if(id===4&&reso(e,'직업'))e.ult=25;if(id===4&&bl(e,'yFlame')&&Math.random()<.5){e.ult=60;pop(e.x,e.y-176,'불꽃이 남았어요','#ffd24a',1)}
   const x=Math.round(e.x),y=Math.round(e.y);
   if(id===4&&e.r==='hunter'){const q=foes().filter(q=>(q.x-e.x)*e.f>-40&&Math.abs(q.x-e.x)<640).sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];arg=Math.round(q?q.x:clamp(e.x+e.f*300,90,W-90))}
   if(e===me){S.cs=[...S.cs,[++S.csN,id+v*10,x,y,e.f,arg]].slice(-6);me.acted=1;if(id===4)[0,2,3,5].forEach((n,i)=>soon(i*.09,()=>chime(n,.9)))}
