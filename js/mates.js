@@ -32,7 +32,7 @@ function addMate(z,maybe){
   if(own?!newerOf(z,own):old&&(newerOf(old,z)||maybe&&old.u!==z.u))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
   if(own){beMate(z);toast('다른 기기에서 더 멀리 간 모습으로 이어졌어요')}}
 function hearMate(o,p){
-  o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';o.sv=p.sv?1:0;o.quit=p.qt&&p.rn?.[1]===R.seed?1:0;const by=p.by?1:0;
+  hearAnew(o,p);const was=o.ask;o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';if(was===1&&!o.ask&&o.pid&&!camp()&&o.anS===R.seed&&!S.crew.has(o.pid)&&!S.ask)toast(`${o.name}님이 왔습니다. 메뉴에서 '다 함께 처음부터'를 고를 수 있습니다`);o.sv=p.sv?1:0;o.quit=p.qt&&p.rn?.[1]===R.seed?1:0;const by=p.by?1:0;
   if(Array.isArray(p.rk))o.rkQ=p.rk;if(camp()||p.rn?.[1]!==R.seed){o.by=by;return}
   if(by&&!o.by){S.rest=R.seed;toast(`${o.name}님이 오늘은 여기까지 하재요${R.clear?'':'. 이 방을 깨면 함께 멈춰요'}`)}o.by=by;
   for(const f of['rk','cr']){const q=p[f];if(!Array.isArray(q)||!Number.isFinite(q[0])||o[f+'N']===q[0])continue;o[f+'N']=q[0];const z=cleanRun(q[1],false);if(!z?.pid||z.seed!==R.seed)continue;addMate(z,!!q[1].j)}}
@@ -85,6 +85,7 @@ const haltTitle=()=>{const L=missing();title('모닥불',L.length?`아직 안 �
 function haltGoal(){const L=missing(),n=1+nearby().length;return R.hold>0?`모닥불 · 출발까지 ${Math.ceil(R.want-R.hold)}`:n>1||L.length?`모닥불 · ${n}명 모였어요${L.length&&!slimNow()?` · 아직: ${namesOf(L)}`:''}`:`모닥불 · ${slimNow()?'문으로 가서 이어하기':'오른쪽 문으로 가면 이어서 해요'}`}
 /* 따로따로 이어하기를 눌러 생긴 모닥불들을 하나로. 가장 멀리 간 쪽, 같으면 이미 싸우고 있는 쪽으로 모여요. true면 여기서 다 처리한 것 */
 function meetHalt(v){
+  if(leftBehind(v))return true;
   if(camp()||v[1]!==R.seed||v[3]==='camp')return false;const h=v[3]==='halt',mine=R.k==='halt',a=farOf(v[9],v[2]),b=farOf(R.bk,R.d);
   if(h&&(mine?a<b:a<=b))return true; // 뒤처진 모닥불은 그 친구가 우리를 따라와요
   if(mine&&(a>b||a===b&&!h)){enterRoom(v,false);return true}

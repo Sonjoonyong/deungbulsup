@@ -97,3 +97,9 @@ body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-
 #qfx .down{color:#ff9a86;border-color:#c8584a88}#qfx .down::before{transform:rotate(180deg)}
 .flat #qfx span{font-size:11.5px;padding:2px 6px}
 #hud #redrawB{display:block;margin:14px auto 0;min-height:40px;padding:8px 20px;border:1px solid #c9a96a88;background:#241c0ee6;color:#f3dca6}#hud #redrawB[hidden]{display:none}.flat #hud #redrawB{margin:8px auto 0;min-height:36px;padding:5px 16px;pointer-events:auto}
+/* 다 함께 처음부터: 싸움을 가리지 않는 작은 띠. 알림(#toast) 자리에 뜨고, 그동안 알림은 한 줄 아래로 가요 */
+#hud #anew{position:absolute;z-index:7;left:50%;top:17%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:min(620px,94%);padding:4px 6px 4px 16px;background:#07090de6;border:1px solid var(--line,#c3c79965);color:#ece4cf;font-size:15px;line-height:1.3;pointer-events:none}#hud #anew[hidden]{display:none}
+#anew b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#anew span{flex:none;color:#e2c98e;font-size:14px;padding-right:8px}#hud #anew button{flex:none;min-height:44px;min-width:56px;padding:0 12px;background:#241c0ee6;color:#f3dca6;border:1px solid #c9a96a88}
+.flat #hud #anew{top:calc(44px + var(--st));max-width:calc(100% - 350px);padding-left:12px;font-size:14px}.flat #hud:has(#boss:not([hidden])) #anew{top:calc(84px + var(--st))}.flat #anew span{font-size:13px;padding-right:4px}
+.slim #hud #anew{top:calc(58px + var(--st));max-width:calc(100% - 330px);font-size:13px;gap:5px}.slim #hud #anew button{min-width:46px;padding:0 8px}.slim #anew b{white-space:normal}
+#hud:has(#anew:not([hidden])) #toast{top:calc(17% + 62px)}.flat #hud:has(#anew:not([hidden])) #toast{top:calc(112px + var(--st))}.flat #hud:has(#anew:not([hidden])):has(#boss:not([hidden])) #toast{top:calc(146px + var(--st))}#hud:has(#anew:not([hidden])) #tip{opacity:0}

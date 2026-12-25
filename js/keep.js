@@ -7,7 +7,7 @@ let frozen=false,waking=false; // frozen=기록을 바꿔 넣는 중, waking=친
 const nat=(v,b=1e7)=>num(Math.floor(+v),0,b),obj=q=>q&&typeof q==='object'&&!Array.isArray(q)?q:{};
 const pack1=(q,ok,b)=>Object.fromEntries(Object.entries(obj(q)).filter(([k])=>ok(k)).map(([k,v])=>[k,nat(v,b)]));
 /* 저장의 모양 번호. 길이나 방 종류가 바뀌어 옛 저장을 옮겨야 하면 올리고 아래 fitRun에 옮기는 법을 적어요. 번호가 없으면 1(방 12개짜리 때부터) */
-const RUNV=2,TEAMS=3; // TEAMS=친구들과 하던 판을 몇 개까지 남겨 두는지
+const RUNV=2,TEAMS=3,SOLOS=2; // 친구들과 하던 판, 혼자 하던 판을 몇 개까지 남겨 두는지
 /* 옛 판을 지금 길에 맞춰요. 보스 자리가 바뀌었으면 그 자리의 방으로, 없어진 방은 섬멸로, 길이 짧아졌으면 마지막 방으로 */
 function fitRun(q){
   const v=nat(q.v)||1,end=lastOf(nat(q.seed));let{k}=q,d=nat(q.d),fl=nat(q.fl,9),clear=nat(q.clear,2);
@@ -36,9 +36,9 @@ function runsNow(){const seen=new Set(),P=heldOf('dbs_park');return[readRun(),..
 const savedOf=seed=>runsNow().find(z=>z.seed===seed&&!z.over&&(!dayOf(seed)||z.code===hereCode()))||null;
 /* 끝난 판은 어디에 있든 지워요 */
 const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{if(frozen)return;const L=runsNow(),K=L.filter(z=>runKey(z)!==key);try{localStorage.removeItem('dbs_run');if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}};
-/* 다른 판을 시작하면 하던 판은 옆에 둬요. 혼자 하던 판과 오늘의 숲은 하나씩, 친구들과 하던 판은 TEAMS개까지. 넘치면 오래된 것부터 접고 빛조각을 받아요 */
+/* 다른 판을 시작하면 하던 판은 옆에 둬요. 혼자 하던 판은 SOLOS개, 오늘의 숲은 하나, 친구들과 하던 판은 TEAMS개까지. 넘치면 오래된 것부터 접고 빛조각을 받아요 */
 function parkOthers(mine){
-  const key=runKey(mine),n={team:TEAMS,day:1,solo:1},K=[],out=[];n[kindOf(mine)]--;for(const z of runsNow())if(runKey(z)!==key)n[kindOf(z)]-->0?K.push(z):out.push(z);
+  const key=runKey(mine),n={team:TEAMS,day:1,solo:SOLOS},K=[],out=[];n[kindOf(mine)]--;for(const z of runsNow())if(runKey(z)!==key)n[kindOf(z)]-->0?K.push(z):out.push(z);
   try{if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}return out}
 /* 지금의 나. 싸우는 중이면 이 방에 들어올 때의 체력과 셈을 적어요(걸린 시간은 지금까지). 모닥불이면 문 너머의 방으로 적어요 */
 let atDoor=null,savedAt=-1; // savedAt=마지막으로 잘 적힌 방 번호. 저장이 막힌 브라우저면 바뀌지 않아요
@@ -96,15 +96,17 @@ function openRun(z,ep=0){
 const agoText=t=>{const d=Math.floor((Date.now()+9*36e5)/864e5)-Math.floor((t+9*36e5)/864e5);return!t||d<0?'':d===0?'오늘':d===1?'어제':`${d}일 전`};
 const runText=z=>`${ZONES[zoneOf(z.d,z.seed)].n} ${stepOf(z.d)}번째 방`,runMore=z=>[JOBS[z.r].n,z.t?`깊이 ${z.t}`:'',dayOf(z.seed)?'오늘의 숲':'',z.code?z.crew?.length?`${z.crew.length+1}명 · 방 코드 ${z.code}`:`방 코드 ${z.code}`:'혼자',agoText(z.at)].filter(Boolean).join(' · ');
 /* 링크로 왔으면 그 방 코드의 판이 먼저예요 */
-const byLink=z=>!!z.code&&z.code===location.hash.slice(1),runsFor=()=>{const L=runsNow().filter(z=>!z.over),i=L.findIndex(byLink);if(i>0)L.unshift(...L.splice(i,1));return L};
-function contButtons(){const L=me.in||R.d>0?[]:runsFor(),z=L[0],many=L.length>1&&!byLink(z);for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구가 있는지 보는 중이에요</b>':many?`<b>이어하기<i> · 하던 판 ${L.length}개</i></b><span>${runText(z)} 외 ${L.length-1}개 중에서 골라요</span>`:`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;$('go').textContent=z?'새로 시작하기':'숲으로 들어가기'}
+const byLink=z=>!!z.code&&z.code===location.hash.slice(1),runsFor=()=>{const L=runsNow().filter(z=>!z.over),H=L.filter(byLink);return[...H,...L.filter(z=>!H.includes(z))]};
+/* 한 링크로 하던 판이 하나뿐일 때만 바로 열어요. 처음부터 다시 한 판과 그 전의 판이 같은 방 코드에 함께 있을 수 있어요 */
+const oneOf=L=>L.length<2||byLink(L[0])&&!byLink(L[1]);
+function contButtons(){const L=me.in||R.d>0?[]:runsFor(),z=L[0],many=!oneOf(L);for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구가 있는지 보는 중이에요</b>':many?`<b>이어하기<i> · 하던 판 ${L.length}개</i></b><span>${runText(z)} 외 ${L.length-1}개 중에서 골라요</span>`:`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;$('go').textContent=z?'새로 시작하기':'숲으로 들어가기'}
 /* 하던 판이 여럿이면 고르는 창을 띄워요 */
 function askRuns(L){
   $('carry')?.remove();const e=document.createElement('div'),box=document.createElement('div');e.id='carry';e.setAttribute('role','dialog');box.append(Object.assign(document.createElement('h2'),{textContent:'어느 판을 이어서 할까요?'}));
   for(const z of L){const b=document.createElement('button');b.type='button';b.className='run';b.innerHTML=`<b>${runText(z)}</b><span>${runMore(z)}</span>`;b.onclick=()=>{e.remove();resumeRun(z)};box.append(b)}
   const x=Object.assign(document.createElement('button'),{type:'button',className:'no',textContent:'닫기'});x.onclick=()=>e.remove();box.append(x);e.append(box);document.body.append(e)}
 function resumeRun(z){
-  if(waking||me.in)return;const L=runsFor();if(!L.length)return;if(!z?.seed){if(L.length>1&&!byLink(L[0])){askRuns(L);return}z=L[0]}enableAudio();wide();
+  if(waking||me.in)return;const L=runsFor();if(!L.length)return;if(!z?.seed){if(!oneOf(L)){askRuns(L);return}z=L[0]}enableAudio();wide();
   if(NET.kind==='code'&&NET.code!==z.code){try{sessionStorage.dbs_go=runKey(z);history.replaceState(null,'',z.code?'#'+z.code:location.pathname+location.search)}catch{}location.reload();return}
   me.r=z.r;me.name=$('name').value.trim().slice(0,10)||z.name||'나그네';pick();S.met=null;
   if(!z.code&&!inClaude){backIn(z);return}
