@@ -107,7 +107,7 @@ function bossBeats(t){
 const ears={};
 function otherSounds(t){
   const s=ears,same=s.ep===R.ep&&!R.clear,go=R.k==='walk'&&!!R.go,cold=!me.down&&chilled(me);
-  if(same&&R.k==='walk'&&go!==s.go)sound(go?'ember_go':'ember_stop',{x:R.wx});if(same&&cold&&!s.cold)sound('chill');
+  if(same&&R.k==='walk'&&!R.turn&&go!==s.go)sound(go?'ember_go':'ember_stop',{x:R.wx});if(same&&cold&&!s.cold)sound('chill');
   bakeJobs();bakeFoes();bakeShow();bossBeats(t);
   for(const q of coals)if(!q.rang){q.rang=1;if(t-q.t<.6&&Math.abs(q.x-me.x)<600)sound('fuse',{x:q.x,off:Math.max(0,t-q.t)})}
   for(const q of mobs){const boss=MOBS[q.k].boss,x=q.x,near=Math.abs(x-me.x)<1000;

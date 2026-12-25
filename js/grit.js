@@ -17,6 +17,9 @@ function crumble(q,s,no=(q.broke|0)+1){ // 무너짐. 모두의 화면에서 똑
 function gritTick(q,t,dt){ // 길잡이만: 받은 피해만큼 조금씩 벌어지고, 가만히 두면 다시 아물어요
   const h=mobHp(q),was=q.hpWas??h;q.hpWas=h;if(h<was)wedge(q,(was-h)/q.max*GRIT.hp);
   if(q.grit&&t-(q.gritAt||0)>4)q.grit=Math.max(0,q.grit-GRIT.drop*dt)}
+/* 중간 보스의 내성: 셋째 지역부터, 이어서 기절시키면 점점 짧아져요. 기절한 만큼 쌓이고 1초에 fade씩 빠져요. 거의 다 차면 공격도 안 끊겨요 */
+function numb(q,s){if(!q.chief||partOf(R.d)<NUMB.from)return s;const t=now(),was=Math.max(0,(q.numb||0)-(t-(q.numbAt||t))*NUMB.fade),k=1-was/NUMB.full;q.numbAt=t;q.numb=was;
+  if(s*k<NUMB.least){if(!(t-(q.numbSay||-9)<2)){q.numbSay=t;pop(q.x,q.y-q.h-40,'저항','#c3dcd6',1)}return 0}q.numb=was+s*k;return s*k}
 /* 체력이 20% 남으면 마지막 힘을 짜내요. 세 공격을 잇달아 쓴 뒤 크게 지쳐요. 알림은 각자 화면에서 */
 function lastStand(q){if(q.finSay||mobHp(q)>q.max*.2)return;q.finSay=1;if(!me.in||Math.abs(me.x-q.x)>1500)return;toast(`${MOBS[q.k].n}: 최후의 발악!`);sfx('roar',1.4);quake=Math.max(quake,.4);ring(q.x,q.y-q.h*.5,220,'#ff9477',.7,9)}
 /* 소식: [번호, 벌어진 정도 %, 무너진 횟수, 남은 시간, 그리고 전멸기(wipe.js): 몇 번째, 지금, 필요] */

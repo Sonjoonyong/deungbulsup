@@ -95,8 +95,9 @@ const wipeWard=q=>!(q.stun>now())&&(wiping(q)?q.act.k!=='verdict':q.act?.k==='ru
   if(me.in)[0,2,4,7].forEach((n,i)=>soon(.1+i*.08,()=>chime(n,.9)))}}
 
 /* ----- 무력화 게이지(기사): 요즘 우리 편이 때리던 만큼을 그 시간 동안 더 힘껏 때려야 차요 ----- */
-const VERDICT={hard:[.94,.75],min:.02,max:.17,stun:.03}; // stun: 기절이나 연계 한 번이 채우는 몫
-const rateW=q=>(q.wT||0)>4?q.wD/q.wT:.006,fillW=q=>(q.wNeed||=clamp(rateW(q)*WACT.verdict*VERDICT.hard[weakW(q.act)]*(bornW(q.act)<5?.85:1)*(1-.5*aidK())*Math.sqrt(Math.min(1,bornW(q.act)/R.n)),VERDICT.min,VERDICT.max))*clamp(crew().length/bornW(q.act),.2,1)**2; // 준비하는 동안 사람이 줄면 필요한 몫도 줄어요
+const VERDICT={hard:[.94,.75],min:.015,max:.17,stun:.03}; // stun: 기절이나 연계 한 번이 채우는 몫
+const rateW=q=>((q.wD||0)+.028)/((q.wT||0)+8), // 갓 만나 힘을 몰아 쓴 몇 초가 그대로 기준이 되지 않게, 보통의 여덟 초를 섞어요
+  fillW=q=>(q.wNeed||=clamp(rateW(q)*WACT.verdict*VERDICT.hard[weakW(q.act)]*(bornW(q.act)<3?.65:bornW(q.act)<5?.85:1)*(1-.5*aidK())*Math.sqrt(Math.min(1,bornW(q.act)/R.n)),VERDICT.min,VERDICT.max))*clamp(crew().length/bornW(q.act),.2,1)**2; // 준비하는 동안 사람이 줄면 필요한 몫도 줄어요
 {const f=wedge;wedge=(q,n,big)=>{if(q.act?.k!=='verdict')return f(q,n,big);const aid=big||n>=3;
   if(aid&&now()-(q.sayAt||-9)>.6){q.sayAt=now();gritSay(q,q.x,q.y-q.h-20,'무력화 +','#ffe2a0')}if(leads())q.wg=(q.wg||0)+(aid?VERDICT.stun*n/GRIT.sec:n/GRIT.hp/fillW(q))}}
 /* 우리 편이 요즘 1초에 깎는 몫. 길잡이가 바뀌어도 이어지게 모두가 재요 */

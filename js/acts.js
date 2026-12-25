@@ -16,7 +16,7 @@ const ACT={
   lob:{w:.7,d:1,go(q,a){const y=q.y-q.h;for(const[i,T]of[[-1,.85],[0,1],[1,1.15]]){const g=1000;foeShot(q,{k:'pod',x:q.x,y,vx:(a.tx+i*95-q.x)/T,vy:(ground(a.tx)-y)/T-.5*g*T,g,r:13,life:2.5})}}},
   bite:{w:BITE.T[0],d:1.95,run(q,a,p){const k=p<BITE.T[0]+BITE.run?0:p<BITE.T[1]?-1:p<BITE.T[1]+BITE.run?1:-1;if(k<0&&p<BITE.T[1])q.f=a.tx2>q.x?1:-1;if(k>=0){if(a.leg!==k){a.leg=k;a.seen.clear()}q.vx=q.f*640;body2(q,a,11,4)}else q.vx*=.7},go(q,a){a.tx2=a.tx}},
   cleave:{w:.7,d:1.15,go(q,a){slash({x:q.x,y:q.y},q.f,DNG,118*q.s);zap(q,a,e=>(e.x-q.x)*q.f>-26&&(e.x-q.x)*q.f<128*q.s&&e.y>q.y-86*q.s,15)}},
-  boom:{w:.75,d:.8,go(q,a){fx.push({k:'spore',x:q.x,y:q.y-20,r:135,d:.5,t0:now(),c:1});ring(q.x,q.y-20,140,DNG,.4,8);shake(q.x,.25);zap(q,a,e=>Math.hypot(e.x-q.x,e.y-q.y)<135,24);fall(q,1)}},
+  boom:{w:.75,d:.8,go(q,a){fx.push({k:'spore',x:q.x,y:q.y-20,r:135,d:.5,t0:now(),c:1});ring(q.x,q.y-20,140,DNG,.4,8);shake(q.x,.25);zap(q,a,e=>Math.hypot(e.x-q.x,e.y-q.y)<135,24);if(!q.chief)fall(q,1)/* 중간 보스는 터져도 쓰러지지 않아요 */}},
   slam:{w:.95,d:1.6,go(q,a){fx.push({foe:1,k:'crack',x:q.x,y:q.y,r:250,d:.8,t0:now()});ring(q.x,q.y-8,250,DNG,.45,9);shake(q.x,.45);zap(q,a,e=>Math.abs(e.x-q.x)<245&&low(e,78),24)}},
   roots:{w:.8,d:2.9,run(q,a,p){const twice=mobHp(q)<q.max*.3,go=(t0,id)=>{const r=(p-t0)*430;if(r<0||r>760)return;for(const e of mineL())if(!e.down&&!a.seen.has(e.u+id)&&Math.abs(Math.abs(e.x-q.x)-r-60)<32&&low(e,58)){a.seen.add(e.u+id);hurt(e,18*q.pow,q)}};go(.8,1);if(twice)go(1.5,2)}},
   acorn:{w:.65,d:1.3,go(q,a){const y=q.y-q.h*.8;for(let i=-2;i<=2;i++){const T=.95+Math.abs(i)*.1,g=1050,X=a.tx+i*118;foeShot(q,{k:'pod',x:q.x,y,vx:(X-q.x)/T,vy:(ground(X)-y)/T-.5*g*T,g,r:15,life:2.5,n:15*q.pow})}}},

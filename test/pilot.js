@@ -1,7 +1,7 @@
 module.exports=skill=>{
  /* 축복을 고르는 버릇(STYLE): 없으면 카드만, bet은 내기만, oath는 맹세가 나오면 맹세, mix는 섞어서 */
  /* 전멸기를 알아채고 지키는 몫: window.__wipe(없으면 .98). 0이면 늘 못 지켜요 */
- window.__choose=()=>{const s=window.__style,r=Math.random();if(formDue()||me.deals&&me.picks<=0&&!me.pot)return r*3|0;if(me.pot)return r<.5?0:1;
+ window.__choose=()=>{const s=window.__style,r=Math.random();if(window.__good&&!formDue()&&!me.deals&&!me.pot&&me.offer)return window.__good();if(formDue()||me.deals&&me.picks<=0&&!me.pot)return r*3|0;if(me.pot)return r<.5?0:1;
   if((s==='oath'||s==='mix'&&r<.33)&&me.oath)return 4;if((s==='bet'||s==='mix'&&r>.66)&&me.bet)return 3;return Math.random()*3|0};
  /* crew.js용: 어디까지 갔는지 적어 두기 */
  let lastD='',t0=0,over=0,endK=0,keepT={},line='',at=0;window.__note=()=>{if(over)return;const k=R.d+(R.k==='boss'?bossOf(R.d):R.k[0]);if(!camp()){if(k!==lastD){if(!lastD)t0=now();else line+=Math.round(now()-at)+' ';line+=k;at=now();lastD=k}keepT={downs:tally.downs|0,dmg:tally.dmg|0,links:tally.links|0,broke:save.n.broke|0}}else if(lastD&&!over){over=1;endK=R.end;keepT.min=(now()-t0)/60}};

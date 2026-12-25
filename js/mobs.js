@@ -60,10 +60,25 @@ const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.f
 /* 셋부터는 서로 일으킬 수 있어서 공격이 더 아프고 잦아요. [한 명~여섯 명]의 값에 지역마다의 몫(by)을 곱해요. 처음 두 지역은 배우는 곳이라 조금만
    dmg 받는 피해, gap 적이 쉬는 시간을 줄이는 몫, fall 한 방에서 거듭 쓰러질수록 일으키기 힘들어지는 몫 */
 const rough=w=>camp()||dayOf(R.seed)?0:CURVE.rough[w][clamp(R.n,1,6)-1]*CURVE.rough.by[clamp(partOf(R.d),1,8)-1]*(R.d===56?.5:1)*(R.k==='boss'||R.k==='chief'?.85:1); // 56번째 방의 보스는 본래 가장 자주 막히는 곳이라 절반만
-/* 적이 주는 피해 모두에 곱해요 */
-const MILD=.8;
-/* 적은 체력이 적은 것과 같게 더 많이 닳아요: 보스 1.25배, 중간 보스와 정예 1.4배, 나머지 1.2배. 적의 체력(max)은 저마다 자기 화면에서 셈하므로, 버전이 섞여도 어긋나지 않게 준 피해 쪽에서 늘려요 */
-const frail=q=>MOBS[q.k]?.boss?1.25:q.chief||q.el===1?1.4:1.2;
+/* 버전 9에서 쉬워진 몫. 처음 두 지역은 그대로 두고, 셋째 지역부터 단계마다 되돌려요. 칸은 지역
+   hit 적이 주는 피해에 곱하는 수, blow 중간 보스의 공격에 한 번 더 곱하는 수, boss·chief·mob 보스, 중간 보스와 정예, 나머지가 닳는 빠르기(1보다 작으면 더 버텨요)
+   적의 체력(max)은 저마다 자기 화면에서 셈하므로, 버전이 섞여도 어긋나지 않게 준 피해 쪽에서 늘리고 줄여요 */
+const EASE={hit:[.8,.8,.88,.92,.92,.93,.93,1],blow:[1,1,1.1,1.25,1.35,1.8,1.9,1.9],boss:[1.25,1.25,1,1,1,1,1,1],chief:[1.4,1.4,1.05,1.1,1.1,1.1,1.1,1.15],mob:[1.2,1.2,1.15,1.1,1.05,1,1,1]};
+const TUNE={owl:1.9,stag:1.9,moth:1.2,spider:1.3,ember:.55,guardian:1.5,mole:1.2}; // 셋째 지역부터 보스와 중간 보스마다 따로 맞춘 빠르기
+/* 둘은 뒤쪽에서 거의 안 쓰러져서 15% 더 아파요(mild) */
+/* 버티기(brace), 중간 보스의 내성(numb), 폭발(harm), 겹치기의 끝(skills.js). 난이도에 쓰는 수는 CURVE부터 여기까지 모아 둬요 */
+const BRACE={from:3,k:.25,boss:26,last:50,chief:26};
+const NUMB={from:3,full:4.5,fade:.22,least:.3};
+const BURST={min:30,boss:.65,gap:.5,again:.5};
+/* 겹쳐도 넘지 않는 끝: guard 막는 힘을 모두 겹쳐도 받는 피해가 남는 몫, cool 스킬 쿨타임이 남는 몫, ult 궁극기 게이지 배율, feast 준 피해로 1초에 회복하는 몫, own 내 힘은 이 배율을 넘으면 넘은 만큼의 절반만 */
+const STACK={own:3,guard:.25,cool:.45,ult:2.5,feast:.06};
+const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1);
+/* 버티기: 셋째 지역부터 보스는 체력 2/3와 1/3, 중간 보스는 절반에서, 너무 일찍 몰리면 그때가 될 때까지 받는 피해가 줄어요. 공격을 보여 주기도 전에 쓰러지지 않게요
+   sec 구간 하나에 적어도 걸리는 초. 무력화되거나 기절한 동안에는 버티지 못해요 */
+function brace(q){const B=MOBS[q.k]?.boss;if(!B&&!q.chief||partOf(R.d)<BRACE.from||dayOf(R.seed))return 1;const t=now();q.foughtAt??=t;if(q.stun>t)return 1;
+  const p=mobHp(q)/q.max,n=B?p<=1/3?2:p<=2/3?1:0:p<=.5?1:0;if(!n||t-q.foughtAt>=n*(finale(q)?BRACE.last:B?BRACE.boss:BRACE.chief))return 1;
+  if(!(t-(q.braceSay||-9)<2.5)){q.braceSay=t;pop(q.x,q.y-Math.min(q.h,150)-30,'버티기','#c3dcd6',1);ring(q.x,q.y-q.h*.5,q.w+70,'#c3dcd6',.5,8)}return BRACE.k}
+const frail=q=>brace(q)*(MOBS[q.k]?.boss?easeK('boss')*(partOf(R.d)>2?TUNE[q.k]||1:1):q.chief?easeK('chief')*(partOf(R.d)>2?TUNE[q.k]||1:1)*(R.n<3?1.3:1):q.el===1?Math.max(1,easeK('chief')):easeK('mob'));
 const fellHere=e=>{if(e.fellIn!==R.ep){e.fellIn=R.ep;e.fellN=0}return e.fellN},hardLift=e=>1/(1+rough('fall')*Math.min(4,Math.max(0,fellHere(e)-1)));
 /* 축복, 유물, 진화가 다 모이는 마지막 두 지역에서 한 번 더 가팔라져요. 저마다 따로 맞춘 새 보스는 lateK만 곱해요 */
 const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();
@@ -143,9 +158,11 @@ function fall(q,quiet){ // 쓰러짐
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
   luckKill();if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0){me.cd[1]=me.twice=0;if(me.re)me.re[1]=null}
-  const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
-/* 축복처럼 덤으로 주는 피해 */
-function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n*tough(d)*sceneWard(d));if(n<1)return;d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=Math.round(n*frail(d));tally.dmg+=n;me.acted=1}
+  const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0&&!q.popped){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
+/* 축복처럼 덤으로 주는 피해. 주는 피해를 늘리는 힘은 여기에 다시 곱하지 않아요
+   폭발(min 이상): 보스와 중간 보스에게는 boss만큼만, 같은 적에게 gap초 안에 또 터지면 again만큼만. 잡몹은 시원하게 그대로 쓸려요
+   폭발로 쓰러진 적은 다시 폭발을 부르지 않아요(popped) */
+function harm(d,n,c='#ffe2a0'){if(d.dead)return;if(n>=BURST.min&&(MOBS[d.k]?.boss||d.chief)){const t=now();n*=BURST.boss*(t-(d.popAt??-9)<BURST.gap?BURST.again:1);d.popAt=t}n=Math.round(n*tough(d)*sceneWard(d));if(n<1)return;d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d){const was=mobHp(d);d.mine+=Math.round(n*frail(d));if(was>0&&mobHp(d)<=0)d.popped=1}tally.dmg+=n;me.acted=1}
 
 /* ===== 매 순간 ===== */
 /* 체력이 절반 아래인 보스는 두 공격을 이어서 쓰고, 그 뒤에는 오래 숨을 골라요 */
@@ -168,7 +185,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);let k=nextAct(q,L);if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=[...COMBO[q.k]];k=m.acts.at(-1)}q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*(m.boss?1:eager())*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1:eager())*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   if(taught(q)&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
   let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
@@ -182,7 +199,7 @@ function mobTick(dt){
     knotTick(q,t);if(m.boss){lastStand(q);lastTick(q,t);boss2Tick(q,t);if(lead)gritTick(q,t,dt)}
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2*(q.root>t&&me.bl.xVine?4:1),'#ff9477')}}
     if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow,null,1)}
-    if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}
+    if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.popped=0;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}
     const stun=t<q.stun,root=t<q.root;if(q.hid&&(!q.act||stun))q.hid=false;
     if(stun){q.act=null;q.vx=0}
     const a=q.act;let free=0;
@@ -200,7 +217,7 @@ function mobTick(dt){
 const targets=()=>[...(camp()&&!G.dead?[G]:[]),...alive()];
 const topOf=q=>q===G?ground(G.x)-292:q.y-q.h-52;
 const mark=(q,s,c,up)=>pop(q.x+up*46,topOf(q),s,c,1);
-function stun(q,s){if(MOBS[q.k]?.boss){wedge(q,s*GRIT.sec,1);return}q.stun=Math.max(q.stun,now()+s);q.act=null}
+function stun(q,s){if(MOBS[q.k]?.boss){wedge(q,s*GRIT.sec,1);return}s=numb(q,s);if(!s)return;q.stun=Math.max(q.stun,now()+s);q.act=null}
 const lureOne=(q,e,say=1)=>{q.taunt=[e.u,now()+5];if(say&&MOBS[q.k]?.boss)mark(q,'도발','#ffc46b',1)};
 function lure(e,x,r){let n=0;for(const q of targets())if(Math.abs(q.x-x)<r+(q.w||0)){lureOne(q,e,n<2);n++}e.mark=now()+(n?5:1)}
 function stunAll(x,r,s){for(const q of targets())if(Math.abs(q.x-x)<r+(q.w||0)&&(q===G||q.y>ground(q.x)-160))stun(q,s)}

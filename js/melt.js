@@ -57,10 +57,10 @@ function clearMelt(){me.gone=[];me.bird=0;meltOn=0;meltSel=[];Object.assign(me,{
 keepRun('melt',{get:()=>({g:me.gone,b:me.bird}),set:v=>{me.gone=v.g;me.bird=v.b},clean:v=>{const g=(Array.isArray(v?.g)?v.g:[]).filter((k,i,L)=>Object.hasOwn(BLESS,k)&&BLESS[k].m===3&&L.indexOf(k)===i).slice(0,MELT.max*2);if(g.length%2)g.pop();return{g,b:num(v?.b,0,99)|0}}});
 
 /* ----- 싸움에 끼어드는 곳 ----- */
-/* wound: 피해에 곱하는 수 */
-function mixMul(e,m,ult){if(e!==me||camp()||!('by'in m))return 1;let k=1;
-  if(mx('00')){if(me.focus!==m){me.focus=m;me.focusN=0}k*=1+MIX.focus*Math.min(MIX.focusN,me.focusN);if(!ult)me.focusN+=pwBeat(me)}
-  if(mx('03')&&me.hp>=maxHp(me)*.9)k*=MIX.sharp;if(mx('02')&&MOBS[m.k]?.boss&&mobHp(m)<m.max*MIX.hunt)k*=MIX.huntBoss;return k}
+/* wound: 피해에 더하는 몫 */
+function mixAdd(e,m,ult){if(e!==me||camp()||!('by'in m))return 0;let k=0;
+  if(mx('00')){if(me.focus!==m){me.focus=m;me.focusN=0}k+=MIX.focus*Math.min(MIX.focusN,me.focusN);if(!ult)me.focusN+=pwBeat(me)}
+  if(mx('03')&&me.hp>=maxHp(me)*.9)k+=MIX.sharp-1;if(mx('02')&&MOBS[m.k]?.boss&&mobHp(m)<m.max*MIX.hunt)k+=MIX.huntBoss-1;return k}
 function mixHit(e,m,ult){if(e!==me||camp()||PROP2[m.k])return;
   if(mx('02')&&!m.dead&&!MOBS[m.k].boss&&m.k!=='nest'&&!m.chief&&mobHp(m)>0&&mobHp(m)<m.max*MIX.hunt){pop(m.x,m.y-m.h-30,'사냥','#b9f29a',1);harm(m,mobHp(m)/tough(m)+1,'#b9f29a')}
   if(mx('01')&&!ult&&now()-(me.tipAt||-9)>.12){me.tipAt=now();me.tipK=(me.tipK||0)+pwBeat(me);if(me.tipK>=MIX.tip){me.tipK=0;const y=m.y-m.h/2;for(const z of alive())if(Math.hypot(z.x-m.x,z.y-z.h/2-y)<MIX.tipR+z.w)harm(z,pwN(MIX.tipN),'#ffb45e');pwShout('pop',m.x,y,MIX.tipR,0);sfx('boom',.35)}}}

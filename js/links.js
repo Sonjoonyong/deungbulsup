@@ -50,7 +50,7 @@ function twinGoal(dt,t){const X=twinX(),F=fighters(),c=X.map(x=>F.filter(e=>atLa
   for(const i of open)R.lit[i]=clamp(R.lit[i]+dt*(c[i]?(1+.3*(c[i]-1))*(all?1.4:1)/17:-1/50),0,1);R.both=all;
   const n=alive().length,big=more();if(!R.next)R.next=t+1.2;if(t>R.next&&n<5+big*1.6){R.next=t+Math.max(2,4-rank()*.1-big*.4);const i=open[Math.random()*open.length|0]??0;spawn(dice(Math.random,POOL[zoneOf(R.d)].filter(q=>q[0]!=='bloom')),X[i]+(Math.random()<.5?-1:1)*(300+Math.random()*120))}
   if(R.lit.every(v=>v>=1))actDone(t)}
-function drawTwin(n,lights){twinX().forEach((x,i)=>{const y=ground(x),k=R.lit[i]||0,on=k>=1,t=calm?0:n,here=fighters().some(e=>atLamp(e,x));
+function drawTwin(n,lights){twinX().forEach((x,i)=>{if(R.turn&&R.tk==='carry'&&Math.abs(x-W/2)<90)return;const y=ground(x),k=R.lit[i]||0,on=k>=1,t=calm?0:n,here=fighters().some(e=>atLamp(e,x));
   if(!on&&!R.clear){g.save();g.strokeStyle=here?'#ffe2a0':'#ffe2a066';g.lineWidth=3;g.setLineDash([10,9]);g.lineDashOffset=here?-t*40:0;g.beginPath();g.ellipse(x,y-2,125,15,0,0,TAU);g.stroke();g.restore()}
   lampPost(x,y+4,k,n,!k);lights.push([x,y-110,70+230*k,on?'#ffe2a0':'#ffc270',.35+.6*k]);
   if(on)for(let j=0;j<4;j++)glint(g,x+Math.cos(t*1.4+j*1.6)*44,y-112+Math.sin(t*1.4+j*1.6)*30,8);else if(!R.clear){g.fillStyle='#04222bd0';g.fillRect(x-55,y-200,110,9);g.fillStyle=here?'#ffd569':'#a98f52';g.fillRect(x-54,y-199,108*k,7)}})}
