@@ -6,7 +6,7 @@ require('./party')().then(async({b,P,join,all,w})=>{
   const on=(i,f,a)=>P[i].evaluate(f,a),URL=`http://127.0.0.1:${PORT+1}/`,CODE='#abcde';
   const see=i=>on(i,()=>({in:me.in,ep:R.ep,seed:R.seed,d:R.d,k:R.k,after:R.after,n:R.n,fl:R.fl,bk:R.bk,cp:S.cp?.d||0,clear:R.clear,hp:Math.round(me.hp),bl:{...me.bl},vr:{...me.vr},picks:me.picks,rooms:tally.rooms,sec:Math.round(now()-tally.t0),r:me.r,lead:leads(),oth:S.others.size,end:!$('end').hidden,pid:me.pid,ask:S.ask?.fresh?1:0,pause:!$('pause').hidden}));
   const kill=i=>on(i,()=>{for(const e of mineL()){e.spare=false;e.inv=0;e.sh=0;e.hp=0;e.down=60}});
-  const leave=i=>P[i].goto('about:blank'),open=async(i,hash='')=>{await P[i].goto(URL+hash);await w(250)},reopen=async(i,hash='')=>{await leave(i);await open(i,hash)};
+  const leave=i=>P[i].goto('about:blank'),open=async(i,hash='')=>{await P[i].goto(URL+hash);await P[i].waitForFunction(()=>{try{return !!$('cont').onclick&&typeof runsNow==='function'}catch{return false}},null,{timeout:20000}).catch(()=>{});await w(250)},reopen=async(i,hash='')=>{await leave(i);await open(i,hash)};
   const cont=(i,id='cont')=>on(i,id=>$(id).click(),id),inGame=i=>till(()=>on(i,()=>me.in)),back=async(i,hash=CODE)=>{await open(i,hash);await cont(i);await inGame(i)};
   const solo=async i=>{await on(i,()=>{$('play').click();$('code').value='';$('card').requestSubmit()});await inGame(i)};
   /* 그 방까지 온 것처럼 만들기 */

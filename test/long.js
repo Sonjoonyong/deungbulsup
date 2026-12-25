@@ -50,7 +50,7 @@ const SETUP=`(({o,skill,pilot})=>{draw=drawTitle=()=>{};warmTick=()=>{};save.n.r
   look:()=>({u:uid,in:me.in,ld:leads(),ep:R.ep,k:R.k,d:R.d,seed:R.seed,clr:R.clear,tn:R.turn,tk:R.tk,fl:R.fl,n:R.n,end:R.end,down:me.down?1:0,oth:[...S.others.values()].filter(q=>q.r).length,mobs:alive().map(q=>q.id+q.k).sort().join(),who:leader(),uid,bl:Object.values(me.bl).reduce((a,b)=>a+b,0),picks:me.picks,rooms:tally.rooms,downs:tally.downs,relit:tally.relit|0,t:now()-tally.t0,hold:R.hold,
     nan:[me.x,me.y,me.hp,me.ult,R.tp,R.tx,R.left,R.lamp,...me.cd].some(bad)||mobs.some(q=>[q.x,q.y,q.vx,q.max,q.mine,q.next].some(bad))||[...S.others.values()].some(q=>[q.x,q.y,q.hp].some(bad))}),
   size:()=>({others:S.others.size,mobs:mobs.length,fx:fx.length,shots:shots.length,fields:fields.length,nums:nums.length,bits:bits.length,tasks:tasks.length,by:Math.max(0,...mobs.map(q=>q.by?.size|0)),sent:sentEn.size,packed:packed.size,dom:document.querySelectorAll('*').length,store:JSON.stringify(localStorage).length}),
-  tend(r){if(typeof sceneOn==='function'&&sceneOn()&&r<.03)skipScene();const q=$('pause');if(S.ask?.fresh&&!q.hidden&&r<.2){const L=[...q.querySelectorAll('button')],b=L.find(b=>b.textContent.startsWith(me.name))||L.at(-1);b?.click()}else if(!q?.hidden&&!S.ask&&r<.02)endPause()},
+  tend(r){if(typeof sceneOn==='function'&&sceneOn()&&r<.03)skipScene();const q=$('pause');if(S.ask?.fresh&&!q.hidden&&r<.2){const L=[...q.querySelectorAll('button')],b=L.find(b=>b.textContent.startsWith(me.name))||L.find(b=>b.textContent.startsWith('처음 왔'))||L.at(-1);b?.click()}else if(!q?.hidden&&!S.ask&&r<.02)endPause()},
   jump(d){if(!leads()||camp())return false;enterRoom([R.ep+1,R.seed,d,stepOf(d)===PER?'boss':stepOf(d)===4?'chief':'hunt',headN(),0,R.t,R.fl],true);return true},
   /* 건너뛴 방의 축복을 바로 받고, 그 모습을 체크포인트에 적어요. 안 그러면 쓰러질 때마다 축복을 처음부터 다시 골라요 */
   fill(){relicTo();for(let k=0;k<400&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}S.cp=null;atDoor=null;lightCheck()},
@@ -69,7 +69,7 @@ async function play({team,n,skill}){
   /* 화면 닫기. soft=0이면 갑자기 꺼짐 */
   const close=(i,soft)=>{const c=C[i];if(!c)return;if(soft)net.inside(c,()=>c.w.key('','pagehide'));for(const e of c.w.errs)say('오류',(e.stack||String(e)).split('\n').slice(0,3).join(' | '));net.kill(c);C[i]=null};
   for(let i=0;i<team.length;i++){open(i,'new')}
-  const STEP=+E.STEP||32,HOURS=+E.HOURS||6,STALL=+E.STALL||400,TO=+E.TO||999;let from=+E.FROM||0,fillAt=0,nextC=60000,over=null,cur={ep:-1},rooms=[],off={},wipes=0,maxS={},ends=0,sizes=[],lastSize=0,bless=null;
+  const STEP=+E.STEP||32,HOURS=+E.HOURS||6,STALL=+E.STALL||600,TO=+E.TO||999;let from=+E.FROM||0,fillAt=0,nextC=60000,over=null,cur={ep:-1},rooms=[],off={},wipes=0,maxS={},ends=0,sizes=[],lastSize=0,bless=null;
   for(let k=1;now<HOURS*36e5;k++){now+=STEP;net.run(now);
     for(const c of C)if(c&&!c.frozen){const i=c.i;net.inside(c,()=>{if(k%2===i%2)c.F.pilot();c.w.step(STEP)});if(c.w.errs.length)for(const e of c.w.errs.splice(0))say('오류 '+String(e.message||e).slice(0,60),(e.stack||String(e)).split('\n').slice(0,4).join(' | '));if(c.errs.length)for(const e of c.errs.splice(0))say('오류 '+String(e).slice(0,60),e);if(c.w.win.reloaded){close(i,0);open(i,'new');calmAt=Math.max(calmAt,now)}}
     if(k%4===0)await null;
