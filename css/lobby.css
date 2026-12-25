@@ -86,6 +86,12 @@
   #lobM{grid-template-columns:minmax(0,1fr);grid-template-areas:"job" "hue" "pick" "gift"}
   #lobK{justify-content:space-between}#lobB{justify-content:center}#lobby #lobY{flex:1;width:auto}
 }
+/* 세로일 때만: 길게 밀지 않아도 시작과 준비가 늘 보이고, 이름은 내보내기 단추를 비켜요 */
+@media(max-width:800px) and (min-height:501px),(max-width:499px){
+  #lobby #lobS .out{top:auto;bottom:0}
+  #lobB{position:sticky;bottom:-16px;z-index:1;margin:0 -14px -14px;padding:8px 14px 22px;background:#0a0d13}
+}
+@media(max-width:380px){#lobS .seat{grid-template-columns:50px minmax(0,1fr)}#lobS canvas{width:56px;height:43px;margin-left:-3px}}
 /* 가로로 든 휴대폰 */
 @media(max-height:500px) and (min-width:500px){
   #lobby{width:min(900px,100%);height:calc(100dvh - 12px - var(--st) - var(--sb));max-height:420px;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) 20px;grid-template-areas:"top top" "seats set" "line line";gap:7px 14px;padding:5px 14px 8px}
