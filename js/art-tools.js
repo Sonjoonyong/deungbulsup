@@ -39,8 +39,11 @@ function oval(q,x,y,rx,ry,c,a=0){
 }
 /* 테두리: 칠이 있는 모양의 바깥선은 가늘게. 굵은 검은 선은 만화처럼 보여요 */
 const THIN=.34;
+/* 화면에 매번 똑같이 그리는 선은 한 번만 읽어 둬요. 두 번째로 볼 때부터 담아서, 움직이느라 매번 다른 선은 쌓이지 않아요 */
+const LINES2D=new Map(),seenPath=new Set();
+function pathOfD(d){let p=LINES2D.get(d);if(p)return p;p=new Path2D(d);if(seenPath.has(d)){if(LINES2D.size>=600)LINES2D.clear();LINES2D.set(d,p)}else{if(seenPath.size>=500)seenPath.clear();seenPath.add(d)}return p}
 function ink(q,d,fill,line,w=1){
-  const p=new Path2D(d);
+  const p=pathOfD(d);
   if(fill){q.fillStyle=fill;q.fill(p)}
   if(line){q.strokeStyle=line;q.lineWidth=fill&&w>1?1+(w-1)*THIN:w;q.stroke(p)}
 }

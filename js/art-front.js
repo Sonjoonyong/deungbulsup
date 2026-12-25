@@ -12,4 +12,4 @@ const FRONT={
     top(q,r){for(let i=0;i<7;i++){let x=i/7*FW+r()*90;const f=r()<.5?-1:1;for(let j=0;j<4;j++)ink(q,`M${x} -8Q${x+f*(40+j*30)} ${20+j*10} ${x+f*(70+j*46)} ${70-j*22+r()*50}Q${x+f*(30+j*26)} ${34+j*8} ${x+f*18} -8Z`,'#060204')}}}};
 const frontArt=(z=land.zone||1)=>front[z]??=Object.fromEntries(['low','top'].map(k=>[k,tile(FW,FH,q=>FRONT[z][k](q,rngOf(z*17+k.length)),FS)]));
 /* L, T는 화면 왼쪽 위의 숲 좌표. 앞에 있을수록 빨리 지나가요 */
-function drawFront(L,T){if(quality<.6)return;const F=frontArt();g.globalAlpha=.94;g.imageSmoothingQuality='medium';const s=1.15,w=FW*s,h=FH*s,x0=-(((L*1.45)%w)+w)%w,low=vh-h*.42,top=-h*.38-clamp((T+vh)*.05,-20,20);for(let x=x0;x<vw;x+=w){g.drawImage(F.low,x,low,w+1,h);g.drawImage(F.top,x,top,w+1,h)}g.globalAlpha=1}
+function drawFront(L,T){if(trim>1)return;const F=frontArt();g.globalAlpha=.94;g.imageSmoothingQuality='medium';const s=1.15,w=FW*s,h=FH*s,x0=-(((L*1.45)%w)+w)%w,low=vh-h*.42,top=-h*.38-clamp((T+vh)*.05,-20,20);for(let x=x0;x<vw;x+=w){g.drawImage(F.low,x,low,w+1,h);g.drawImage(F.top,x,top,w+1,h)}g.globalAlpha=1}
