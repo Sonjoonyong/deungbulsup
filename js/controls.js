@@ -3,7 +3,9 @@ const CARD_WAIT=550; // 축복 카드가 뜬 뒤 이만큼(1000분의 1초)은 �
 const K={l:0,r:0,j:0,jp:false,d:0,a:0,s:0};document.body.classList.toggle('touch',touch);
 const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d',ArrowUp:'j',KeyW:'j',Space:'j',KeyZ:'a',KeyJ:'a'},SK={KeyX:1,KeyK:1,KeyC:2,KeyL:2,KeyV:4,Semicolon:4};
 /* 아래로 민 채(또는 ↓를 누른 채) 점프: 발판이면 아래로 떨어지고, 땅이면 그냥 뛰어요 */
-let dropAt=-9;const dropping=()=>K.d||now()<dropAt+.2||(me.slam||0)>now()?1:0,hop=()=>{if((K.s||K.d)&&me.on)dropAt=now();else K.jp=true};
+/* 조이스틱을 아래로(K.s): 숲에서는 점프와 함께 눌러야 발판을 내려가고, 땅이 없는 미니게임(헤엄, 썰매)에서는 그대로 잠수와 숙이기예요 */
+let dropAt=-9;const dropping=()=>K.d||K.s&&miniPlay()&&!mini.q.solid||now()<dropAt+.2||(me.slam||0)>now()?1:0,
+  onLedge=()=>me.on||miniPlay()&&mini.q.solid&&(mini.q.solid(mini,mini.D)[me.pf]?.[3]??'f')!=='f',hop=()=>{if((K.s||K.d)&&onLedge())dropAt=now();else K.jp=true};
 addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||menuKey(e))return;const k=MAP[e.code];if(k){if(e.target.tagName==='BUTTON')e.target.blur();e.preventDefault();if(k==='j'&&!K.j&&!e.repeat)hop();K[k]=1}
   else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat)roll();
   else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){takeBless(+e.code[5]-1)}else if(+e.code[5]<5)speak(+e.code[5]-1)});

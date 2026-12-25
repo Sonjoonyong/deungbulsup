@@ -8230,7 +8230,8 @@ labelChoice(vis,F);labelQuiz(vis,F);
 const CARD_WAIT=550;
 const K={l:0,r:0,j:0,jp:false,d:0,a:0,s:0};document.body.classList.toggle('touch',touch);
 const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d',ArrowUp:'j',KeyW:'j',Space:'j',KeyZ:'a',KeyJ:'a'},SK={KeyX:1,KeyK:1,KeyC:2,KeyL:2,KeyV:4,Semicolon:4};
-let dropAt=-9;const dropping=()=>K.d||now()<dropAt+.2||(me.slam||0)>now()?1:0,hop=()=>{if((K.s||K.d)&&me.on)dropAt=now();else K.jp=true};
+let dropAt=-9;const dropping=()=>K.d||K.s&&miniPlay()&&!mini.q.solid||now()<dropAt+.2||(me.slam||0)>now()?1:0,
+onLedge=()=>me.on||miniPlay()&&mini.q.solid&&(mini.q.solid(mini,mini.D)[me.pf]?.[3]??'f')!=='f',hop=()=>{if((K.s||K.d)&&onLedge())dropAt=now();else K.jp=true};
 addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||menuKey(e))return;const k=MAP[e.code];if(k){if(e.target.tagName==='BUTTON')e.target.blur();e.preventDefault();if(k==='j'&&!K.j&&!e.repeat)hop();K[k]=1}
 else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat)roll();
 else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){takeBless(+e.code[5]-1)}else if(+e.code[5]<5)speak(+e.code[5]-1)});
@@ -8561,6 +8562,7 @@ if(e.buf>0&&e.coy>0){e.vy=-R0.jump;e.g=false;e.coy=e.buf=0;e.hop=1;e.pf=-1;up=1}
 e.vy=Math.min(e.vy+R0.gravity*dt,1000);let x=e.x-W/2,y=e.y+500;const oy=y,on=e.g?e.pf:-1;
 if(on>=0&&P[on]&&P0[on]&&!P[on][4])x+=P[on][0]-P0[on][0];
 x=clamp(x+e.vx*dt,-470,470);y+=e.vy*dt;if(y<64){y=64;e.vy=Math.max(0,e.vy)}e.g=false;
+if(k.d&&on>=0&&P[on]&&P[on][3]!=='f')y=Math.max(y,P[on][1]+4);
 if(on>=0&&P[on]&&e.vy>=0&&!k.d&&Math.abs(x-P[on][0])<P[on][2]/2+6){y=P[on][1];e.g=true;e.pf=on;e.vy=0}
 else if(e.vy>=0)for(let i=0;i<P.length;i++){const q=P[i],p=P0[i]||q;if(k.d&&q[3]!=='f'&&i===on||Math.abs(x-q[0])>q[2]/2+6||oy>p[1]+3||y<q[1])continue;
 if(q[3]==='m'){y=q[1];e.vy=-1000;e.hop=0;up=2;break}y=q[1];e.vy=0;e.g=true;e.pf=i;break}
