@@ -3,7 +3,7 @@
 const ROOMS={camp:{n:'큰 나무'},hunt:{n:'섬멸',d:'길 위의 적을 모두 쓰러뜨려요',w:5},wave:{n:'파도',d:'몰려오는 적을 세 번 막아요',w:3},guard:{n:'등불 지키기',d:'등불이 꺼지지 않게 지켜요',w:3},glow:{n:'반딧불 찾기',d:'흩어진 불빛을 모두 모아요',w:3},twin:{n:'떨어진 등불',d:'등불마다 나눠 서서 함께 밝혀요',w:3},walk:{n:'길 잃은 불씨',d:'작은 불씨를 길 끝까지 데려가요',w:3},nest:{n:'적의 둥지',d:'적이 나오는 둥지를 모두 부숴요',w:3},
   elite:{n:'정예',d:'금빛 적이 있어요. 축복 두 번',w:2.4},rest:{n:'쉼터',d:'회복이나 축복 중 하나를 골라요',w:0},spring:{n:'속삭이는 샘',d:'무언가를 바치고 힘을 얻어요',w:1.5},trade:{n:'떠돌이 상인',d:'빛조각을 내고 물건을 사요',w:1.5},boss:{n:'보스',d:'깊은 숲의 주인',w:0}};
 const ZONES=[null,{n:'이끼 숲'},{n:'버섯 골짜기'},{n:'꺼진 숲'}],LAST=12,TIERS=6;
-const calmRoom=()=>R.k==='rest'||R.k==='spring'||R.k==='trade';
+const calmRoom=(k=R.k)=>k==='rest'||k==='spring'||k==='trade';
 const R={lit:[],fire:0,flies:[],t:0,ep:0,seed:0,d:0,k:'camp',n:2,end:0,at:0,own:true,clear:0,wave:0,left:0,lamp:0,gates:[{x:TX,k:'hunt'}],hold:0,holdAt:0,next:0,wipe:0};
 const run0={t0:0,dmg:0,kills:0,heal:0,rooms:0,downs:0,seed:0,spare:0,bonus:0,hitHere:0,pals:0};let tally={...run0};
 const ROOM=R; // net-state의 core 안에서는 R이 반올림이라 다른 이름이 필요해요
@@ -27,13 +27,14 @@ function gatesFor(seed,d){const x=W-215,n=d+1;if(d>=LAST)return[];if(n%4===0)ret
 const headN=()=>{const n=Math.max(1,partyN()-(bot?1:0));return n<2&&now()-palAt<15?2:n};
 function goRoom(k,end=0){ // 길잡이만 불러요
   const start=camp(),d=k==='camp'?0:R.d+1;enterRoom([R.ep+1,start&&k!=='camp'?1+Math.random()*1e6|0:R.seed,d,k,headN(),end,start&&k!=='camp'?tierPick():R.t],true)}
+/* 방 종류와 번호로 정해지는 숲길의 모양. 미리 그려 둘 때도 써요 */
+const pathOf=(k,d)=>{const small=['boss','wave','guard','twin'].includes(k),quiet=calmRoom(k);return[R.seed+d*37,quiet?1800:small?2100:2700+(R.seed+d*53)%5*120,zoneOf(d),small||quiet]};
 function enterRoom(q,own){
   R.t0=R.t;const was=R.d,sameRun=R.seed===q[1]&&was>0;
   /* 연결이 끊긴 사이에 방이 깨졌으면 못 받은 보상을 지금 받아요 */
   if(sameRun&&!R.paid&&(q[2]>was||q[5]===2)){tally.rooms+=q[2]>was?q[2]-was:1;if(R.k==='boss'&&R.clear!==2)bossFeats();if(q[2]>was)me.picks+=(calmRoom()||R.clear===2?0:R.k==='elite'||R.k==='boss'?2:1)+q[2]-was-1}
   Object.assign(R,{ep:q[0],seed:q[1],d:q[2],k:q[3],n:q[4],end:q[5],t:q[6]|0,own:!!own,at:now(),clear:0,wave:0,left:0,lamp:0,lampMax:0,hold:0,holdAt:0,next:0,wipe:0,quiet:0,paid:0});
-  const small=R.k==='boss'||R.k==='wave'||R.k==='guard'||R.k==='twin';
-  if(camp())shapeCamp();else shapePath(R.seed+R.d*37,calmRoom()?1800:small?2100:2700+(R.seed+R.d*53)%5*120,zoneOf(R.d),small||calmRoom());
+  if(camp())shapeCamp();else shapePath(...pathOf(R.k,R.d));
   paintLand();plantFlowers();fillRoom();setTerrain();setSurprise();
   tasks.length=shots.length=fx.length=fields.length=nums.length=bits.length=0;G.act=null;G.next=now()+3;
   R.gates=camp()?[{x:TX,k:'hunt'}]:gatesFor(R.seed,R.d);
