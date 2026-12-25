@@ -19,4 +19,4 @@ const WEAR={
       ink(q,'M-18 -32Q0 -22 20 -31L18 -24Q2 -16 -17 -24Z','#ffd98a',WL,1.6);for(const x of[-11,-2,7])ink(q,`M${x} -28l3 6`,null,'#d9486e',3)})}};
 /* 달그림자의 긴 목도리. 달리거나 돌진하면 길게 흩날려요 */
 function scarf(g,e,t,run){const s=(calm?0:Math.sin(t*7+(e.seed||0)))*4,L=26+run*22+(e.dash>0?20:0),up=clamp((e.vy||0)/50,-12,16);for(const[d,c]of[[8,'#5b3fc4'],[0,'#a98bff']]){ink(g,`M-6 -36Q${-20-L*.3} ${-42+s-up*.4+d} ${-16-L} ${-34-s+d-up}L${-22-L} ${-26-s+d-up}Q${-20-L*.3} ${-32+s+d-up*.3} -6 ${-28+d*.3}Z`,c,WL,1.6)}}
-const wear=(g,e,part,t,run)=>{const w=WEAR[e.r];if(!w)return;if(part==='back'&&e.r==='shade')scarf(g,e,t,run);const a=w[part];if(a)g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h)};
+const wear=(g,e,part,t,run)=>{const w=LK.h?GROWWEAR[e.r][LK.h-1]:WEAR[e.r];if(!w)return;if(part==='back'&&e.r==='shade')scarf(g,e,t,run);const a=w[part];if(a)g.drawImage(a.c,-a.ax,-a.ay,a.w,a.h)};
