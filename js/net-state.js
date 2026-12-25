@@ -7,25 +7,35 @@ const core=()=>{const t=now(),R=Math.round;return{u:uid,name:me.name,r:me.r,c:me
   say:S.say,lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0)|((me.hide||0)>t?128:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
   rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,fg:loadNews(),st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:choosing()?1:0,gb:S.gb,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0)-10*(me.bl.oHeavy||0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined,...relicNews(),...pathNews(),...lampNews(),aw:me.in?undefined:1,az:S.az,nw:S.ask?S.ask.fresh?1:2:undefined,pd:me.in&&!camp()&&!S.ask?.fresh?me.pid:undefined,by:S.wish&&S.wish===ROOM.seed?1:undefined,ra:anewNews(),qt:S.quit&&S.quit===ROOM.seed?1:undefined,sv:me.in&&!camp()&&savedNow()?1:undefined,ch:camp()?undefined:packFates(),sc:sceneNews(),sn:skipNews(),sk:seenBits(),qz:camp()?undefined:quizNews()}};
 /* q: 순번(늦게 온 옛 소식은 버려요), t와 e: 내 시각과 되돌려 준 상대 시각(오가는 데 걸린 시간을 재요) */
-let lastE=0;
-const mine=light=>{const T=performance.now(),m={...core(),q:++seqN,t:Math.round(T),...matePart(light)};if(light&&T-lastE<250)return m;if(light)lastE=T;
+let lastE=0,coreNow=null; // coreNow: share가 막 만든 것을 다시 써요
+const mine=light=>{const T=performance.now(),m={...(coreNow||core()),q:++seqN,t:Math.round(T),...matePart(light)};if(light&&T-lastE<250)return m;if(light)lastE=T;
   m.e={};for(const o of S.others.values())if(o.pt!=null&&T-o.at<3000)m.e[o.u]=[o.pt,Math.round(T-o.ptAt)];return m};
-/* 이름, 체력처럼 가끔 바뀌는 것은 바뀔 때와 1초마다만 보내요. 6명이 뛰어도 양이 적어요 */
+/* 이름, 체력처럼 가끔 바뀌는 것(SLOW)은 바뀐 것만 보내고 1초마다 모두 다시 보내요. 모두 보낸 소식에만 r이 있어요 */
 const SLOW=['name','r','c','say','lf','sh','bf','ko','cs','gd','ga','rn','dm','ff','fg','st','lk','ld','pk','tr','ty','mh','sp','ht','dy','tl','te','aw','gb','nw','pd','by','ra','qt','sv','sn','ch','sc','sk','qz'],packed=new Map();
-const sentEn=new Map();
-function pack(p){const T=performance.now(),a={},f={};
-  if(p.en){const k=p.en[0]+'/'+p.en[1];if(sentEn.get(p.u)===k){p={...p};delete p.en}else sentEn.set(p.u,k)} // 적 소식은 새것만 보내요
+let slowSet=null;const isSlow=k=>(slowSet?.size===SLOW.length?slowSet:slowSet=new Set(SLOW)).has(k); // 다른 파일도 SLOW에 더 넣어요
+const sentEn=new Map(),AGAIN=40; // 연결은 차례를 지키지 않아서 늦게 온 소식은 버려져요. 바뀐 값은 다음 소식에도 한 번 더 실어요
+/* 매번 가는 것은 이름 없이 한 줄로: [x,y,vx,vy,누른 것과 방향,q,t,dj,ds]. 끝의 0은 빼요 */
+const MOVE=['x','y','vx','vy','f','g','k','hq','dj','ds','q','t'];
+const slim=p=>{const m=[p.x,p.y,p.vx,p.vy,(p.k&15)|(p.g?16:0)|(p.hq?32:0)|(p.f<0?64:0),p.q,p.t,p.dj|0,p.ds|0],z={u:p.u,m};while(m.length&&!m.at(-1))m.pop();for(const k in p)if(k!=='u'&&!MOVE.includes(k))z[k]=p[k];return z};
+const fat=p=>{if(!Array.isArray(p?.m))return p;const{m:[x,y,vx,vy,b=0,q,t,dj=0,ds=0],...z}=p;return{...z,x,y,vx,vy,f:b&64?-1:1,g:b>>4&1,k:b&15,hq:b>>5&1,dj,ds,q,t}};
+function pack(p){const T=performance.now();let was=packed.get(p.u),all=!was||T-was.t>1000,z={u:p.u};if(!was)packed.set(p.u,was={t:T,v:new Map,fresh:1});const V=was.v;
+  if(p.en){const k=p.en[0]+'/'+p.en[1];if(sentEn.get(p.u)===k)p={...p,en:undefined};else sentEn.set(p.u,k)} // 적 소식은 새것만 보내요
   p=thinMate(p);
-  for(const k in p)(SLOW.includes(k)?a:f)[k]=p[k];const j=JSON.stringify(a),m=packed.get(p.u);if(!m||m.j!==j||T-m.t>1000){packed.set(p.u,{j,t:T});return p}return f}
-function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해요. via: p2p=직접, relay=우회로
+  for(const k in p){const x=p[k];if(x===undefined)continue;if(!isSlow(k)){z[k]=x;continue}
+    let o=V.get(k);if(!o||o.x!==x||p.u===uid){const j=x&&typeof x==='object'?JSON.stringify(x):x,log=k==='cs'&&Array.isArray(x);
+      if(o&&o.j===j)o.x=x;else{V.set(k,o={x,j,at:was.fresh?-1e9:T,from:o?.top??-1,top:log?x.at(-1)?.[0]:-1});if(k==='r')all=true}}
+    if(T-o.at<AGAIN&&k!=='r')z[k]=k==='cs'&&Array.isArray(x)?x.filter(q=>q?.[0]>o.from-2):x} // 쓴 기술은 새것과 바로 앞의 둘만. 여섯 개 모두는 1초마다
+  for(const k of V.keys())if(p[k]===undefined){V.delete(k);all=true} // 없어진 값은 모두 보내야 알 수 있어요
+  was.fresh=0;if(all)was.t=T;return slim(all?p:z)}
+function hear(p,via='p2p'){p=fat(p); // 받은 값은 믿지 않고 범위를 확인해요. via: p2p=직접, relay=우회로
   if(!p||typeof p.u!=='string'||!/^u[a-z0-9]{1,9}$/.test(p.u)||p.u===uid)return null;
-  if(p.r===undefined){const w=S.others.get(p.u)?.raw;if(!w)return null;p={...w,...p}}
+  const news=p,some=p.r===undefined;if(some){const w=S.others.get(p.u)?.raw;if(!w)return null;p={...w,...p}} // 바뀐 것만 왔으면 아는 것과 합쳐요
   if(!Object.hasOwn(JOBS,p.r))return null;
   const id=p.u,T=performance.now(),t=T/1000;let o=S.others.get(id);
   if(o&&via==='relay'){o.relay=T;if(T-(o.p2p??-1e9)<1500)return id}
   if(o&&Number.isFinite(p.q)&&p.q<=o.q&&o.q-p.q<500){o[via]=T;return id}const x=num(p.x,0,W,TX),y=num(p.y,-3000,200,0);
   if(!o){if(S.others.size>=24)return null;o=body(x,{y,u:p.u,r:p.r});S.others.set(id,o);toast(`${String(p.name||'누군가').slice(0,10)}님이 입장했습니다`);chime(4)}
-  o.raw=Object.fromEntries(SLOW.map(k=>[k,p[k]]));o[via]=T;Object.assign(o,{name:String(p.name||'누군가').slice(0,10),r:p.r,c:num(p.c,0,5)|0,q:num(p.q,0,1e9),at:T});
+  if(!some)o.raw={};for(const k in news)if(isSlow(k))o.raw[k]=news[k];o[via]=T;Object.assign(o,{name:String(p.name||'누군가').slice(0,10),r:p.r,c:num(p.c,0,5)|0,q:num(p.q,0,1e9),at:T});
   if(Number.isFinite(p.t)){o.pt=p.t;o.ptAt=T}
   const ec=p.e?.[uid];if(Array.isArray(ec)){const rt=T-num(ec[0],0,1e12)-num(ec[1],0,5000);if(rt>=0&&rt<3000)o.rtt=o.rtt==null||Math.abs(rt-o.rtt)>250?rt:lerp(o.rtt,rt,.12)}
   /* 체력과 상태 */
