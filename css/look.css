@@ -124,3 +124,7 @@ dd b{border-bottom-color:var(--line2);color:#f3ead4}dd u{background:none;color:v
 .flat #hud:has(#boss:not([hidden])) #zone{top:30%}
 .touch #bar{height:15px}.touch #hpn{font-size:13px;line-height:15px}.touch #guard{top:12px}
 .flat #party{background:linear-gradient(90deg,#05070ab3,#05070a66 70%,transparent);padding:2px 18px 4px 6px;margin-left:-6px}
+/* 작은 화면: 숲속 이름표가 친구 목록 글자와 섞이지 않게 바탕을 더 짙게, 알림은 옆 여백을 줄여 덜 접히게 */
+.touch.flat #party{background:linear-gradient(90deg,#05070ae0,#05070ad0 82%,transparent)}
+.slim #tip,.slim #toast{padding-left:18px;padding-right:18px;background:linear-gradient(90deg,transparent,#05070ad9 9%,#05070ad9 91%,transparent)}
+.slim #bless h2{letter-spacing:.05em;text-indent:0}

@@ -14,9 +14,11 @@ const brush=(q,w,h,a,s=1)=>{q.save();q.setTransform(s,0,0,s,0,0);q.globalComposi
 const reliefPad=[mk(1,1),mk(1,1)];
 /* k=그림 1칸의 점 수, o.lit=빛 받는 가장자리, o.dark=그늘, o.gray=빼는 채도 */
 function relief(c,k,o={}){
-  const w=c.width,h=c.height,q=c.getContext('2d'),[A,B]=reliefPad,clean=p=>{if(p.width<w||p.height<h){p.width=Math.max(p.width,w);p.height=Math.max(p.height,h)}const z=p.getContext('2d');z.setTransform(1,0,0,1,0,0);z.globalAlpha=1;z.globalCompositeOperation='source-over';z.clearRect(0,0,p.width,p.height);return z};
-  const a=clean(A);a.drawImage(c,0,0);
-  const edge=(dx,dy,col)=>{const b=clean(B);b.drawImage(A,0,0);b.globalCompositeOperation='destination-out';b.drawImage(A,dx*k,dy*k);b.globalCompositeOperation='source-in';b.fillStyle=col;b.fillRect(0,0,w,h)};
+  const w=c.width,h=c.height,q=c.getContext('2d'),[A,B]=reliefPad;
+  /* 밑판은 가장 큰 그림만 하니, 쓰는 만큼만 잘라서 칠해요 */
+  const clean=p=>{if(p.width<w||p.height<h){p.width=Math.max(p.width,w);p.height=Math.max(p.height,h)}const z=p.getContext('2d');z.save();z.beginPath();z.rect(0,0,w,h);z.clip();z.clearRect(0,0,w,h);return z};
+  const a=clean(A);a.drawImage(c,0,0);a.restore();
+  const edge=(dx,dy,col)=>{const b=clean(B);b.drawImage(A,0,0,w,h,0,0,w,h);b.globalCompositeOperation='destination-out';b.drawImage(A,0,0,w,h,dx*k,dy*k,w,h);b.globalCompositeOperation='source-in';b.fillStyle=col;b.fillRect(0,0,w,h);b.restore()};
   q.save();q.setTransform(1,0,0,1,0,0);
   /* 채도를 조금 빼고 아래로 갈수록 어둡게 */
   q.globalCompositeOperation='saturation';q.globalAlpha=o.gray??.26;q.fillStyle='#808080';q.fillRect(0,0,w,h);
