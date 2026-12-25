@@ -3,13 +3,15 @@
    보스가 공격을 준비할 때 기절을 걸면 두 배로 벌어져요. 셈은 길잡이만 하고 S.en에 실어 알려요. */
 const GRIT={max:100,sec:18,bind:9,link:13,duet:40,hp:165,drop:3,down:4.6,more:1.3};
 const gritMax=q=>GRIT.max*(1+.5*more())*GRIT.more**(q.broke|0),winding=q=>q.act&&now()-q.act.t0<ACT[q.act.k].w;
+/* 무력화 글자는 한 보스에 하나만 보여요. 새로 뜨면 앞의 것을 지워요 */
+const gritSay=(q,x,y,s,c)=>{for(let i=nums.length;i--;)if(nums[i].grit===q)nums.splice(i,1);pop(x,y,s,c,1);nums.at(-1).grit=q};
 function wedge(q,n,big){ // 틈 벌리기
   if(!MOBS[q.k]?.boss||q.dead||now()<q.stun+1.5||sceneWard(q)<1)return;const two=big&&winding(q)?2:1;
-  if(big&&now()-(q.sayAt||-9)>.6){q.sayAt=now();pop(q.x-40,q.y-Math.min(q.h,130),two>1?'무력화 2배!':'무력화 +','#ffe2a0',1);if(two>1){chime(4,.7);ring(q.x,q.y-q.h*.5,q.w+60,'#ffe2a0',.35,7)}}
+  if(big&&now()-(q.sayAt||-9)>.6){q.sayAt=now();gritSay(q,q.x-40,q.y-Math.min(q.h,130),two>1?'무력화 2배!':'무력화 +','#ffe2a0');if(two>1){chime(4,.7);ring(q.x,q.y-q.h*.5,q.w+60,'#ffe2a0',.35,7)}}
   if(!leads())return;q.grit=(q.grit||0)+(big&&choked(q)?gritMax(q):n*two);q.gritAt=now();if(q.grit>=gritMax(q)){crumble(q,GRIT.down);me.acted=1}}
 function crumble(q,s,no=(q.broke|0)+1){ // 무너짐. 모두의 화면에서 똑같이
   mad2(q,0);q.broke=no;q.grit=0;q.act=null;q.stun=now()+s;q.next=Math.max(q.next,q.stun+.7);gain('broke');
-  for(let i=0;i<3;i++)soon(i*.09,()=>ring(q.x,q.y-q.h*.4,130+i*80,'#ffe2a0',.6,9));burst(q.x,q.y-q.h*.6,'#ffe2a0',22);pop(q.x,q.y-Math.min(q.h,130)-34,'무력화!','#ffd569',1);
+  for(let i=0;i<3;i++)soon(i*.09,()=>ring(q.x,q.y-q.h*.4,130+i*80,'#ffe2a0',.6,9));burst(q.x,q.y-q.h*.6,'#ffe2a0',22);gritSay(q,q.x,q.y-Math.min(q.h,130)-34,'무력화!','#ffd569');
   if(Math.abs(me.x-q.x)<1200){sfx('boom',.9);quake=Math.max(quake,.5);[0,2,4].forEach((n,i)=>soon(i*.07,()=>chime(n)))}
   if(!save.n.brokeSay){save.n.brokeSay=1;keep();toast('보스 무력화! 받는 피해 30% 증가')}}
 function gritTick(q,t,dt){ // 길잡이만: 받은 피해만큼 조금씩 벌어지고, 가만히 두면 다시 아물어요
