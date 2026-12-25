@@ -3,8 +3,8 @@
    방 이름에 번호가 들어가서 다른 버전은 다른 방에 있어요. 대신 새 버전이 옛 방을 찾아가 새로고침하라고 알려요.
    여기를 바꿀 때: 이미 올라간 버전들이 알아듣는 말(방 이름, ghost, nv)은 그대로 둬요. */
 /* 작은 고침의 이름. 화면에 보여 주고 서로 견주기만 해요. 방은 나누지 않아요. `node tools/ver.js files`가 바뀐 파일의 ?v=와 함께 올려요 */
-const PATCH='9.1';
-const VER=9,roomOf=v=>'deungbulsup'+v,GHOST='uver';
+const PATCH='10.0';
+const VER=10,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 /* 옛 버전들. 4~6은 방 이름으로 쓴 적이 없고, 여섯 번 넘게 지난 것은 찾지 않아요 */
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 /* 버전 2와 3은 알림을 모르지만 친구는 알아봐요. 그래서 이름이 안내문인 친구로 찾아가요(이름은 10자까지) */
@@ -52,7 +52,7 @@ function verTick(){const T=performance.now(),k=NET.nv?'new':behind()?'patch':T<o
   if(k!==verKey){verKey=k;verAt=T;if(!k)verShut=''}
   verPals();const stay=k==='patch';verBar.hidden=!k||verShut===k||run&&!stay&&T-verAt>10000;if(verBar.hidden)return;
   const home=me.in?$('stage'):document.body;if(verBar.parentNode!==home)home.append(verBar);verBar.classList.toggle('in',me.in);verBar.classList.toggle('run',run);verBar.classList.toggle('stay',stay);
-  const say=stay?run?`새 버전 ${VER}.${topPatch}`:`새 버전(${VER}.${topPatch})이 나왔습니다. 새로고침하면 하던 모험이 이어집니다`:k==='old'?'이전 버전으로 접속한 친구가 있습니다. 친구가 새로고침하면 만날 수 있습니다':run?'새 버전이 나왔습니다. 이번 모험이 끝나면 새로고침해 주세요':'새 버전이 나왔습니다. 새로고침해야 친구와 만날 수 있습니다';
+  const say=stay?run?`새 버전 ${VER}.${topPatch}`:`새 버전(${VER}.${topPatch})이 나왔습니다. 새로고침하면 ${LOB.on?'이 대기방으로 돌아옵니다':'하던 모험이 이어집니다'}`:k==='old'?'이전 버전으로 접속한 친구가 있습니다. 친구가 새로고침하면 만날 수 있습니다':run?'새 버전이 나왔습니다. 이번 모험이 끝나면 새로고침해 주세요':'새 버전이 나왔습니다. 새로고침해야 친구와 만날 수 있습니다';
   if(s.textContent!==say)s.textContent=say;go.hidden=k==='old'||run&&!stay;no.hidden=run||stay;const b=run&&T<verSure?'한 번 더':'새로고침';if(go.textContent!==b)go.textContent=b}
 {const[,go,no]=verBar.children;go.onclick=()=>{const T=performance.now();if(me.in&&!camp()&&T>verSure){verSure=T+3000;verTick();go.blur();return}freshen()}; // 싸우다 잘못 눌러도 괜찮게 두 번 눌러요
   no.onclick=()=>{verShut=verKey;verTick();no.blur()}}

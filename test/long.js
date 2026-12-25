@@ -37,7 +37,7 @@ function wires(rnd,lag){
   /* 서버가 아직 모르는 채 사라진 이름: 1분 동안 아무도 못 쓰고, 불러도 대답이 없어요 */
   const ghost=(id,ms=60000)=>{const g={c:{dead:1,cut:1},conns:[]};ids.set(id,g);at(ms,()=>{if(ids.get(id)===g)ids.delete(id)})};
   const drop=c=>{for(const[k,p]of[...ids])if(p.c===c){ids.delete(k);p.disconnected=true}for(const q of[...all])if(q.c===c||q.mate?.c===c){if(q.c===c)q.shut(0);else if(!off(q.c))q.shut(0)}for(const r of[...subs])if(r.c===c){r.lost();r.up()}};
-  const api={peerFor:c=>function(a,b){return inside(c,()=>new Peer(a,b))},mqttFor:c=>({connect:(u,o)=>inside(c,()=>new Relay(o))}),inside,run(t){now=t;while(Q.length&&Q[0][0]<=now)Q.shift()[1]()},
+  const api={peerFor:c=>function(a,b){return c.dead?{on(){},connect(){},destroy(){}}:inside(c,()=>new Peer(a,b))},mqttFor:c=>({connect:(u,o)=>inside(c,()=>new Relay(o))}),inside,run(t){now=t;while(Q.length&&Q[0][0]<=now)Q.shift()[1]()},
     /* 화면이 갑자기 사라짐: 직접 연결의 상대는 9초쯤 뒤에, 서버들은 바로 알아요 */
     kill(c){c.dead=true;for(const[k,p]of[...ids])if(p.c===c)ids.delete(k);for(const r of[...subs])if(r.c===c)r.lost();for(const q of[...all])if(q.c===c){const m=q.mate;q.open=false;all.delete(q);at(9000,()=>m?.shut(0))}},
     /* 말없이 사라짐: 상대는 모르고, 서버에도 이름이 1분 남아요 */

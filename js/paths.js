@@ -57,8 +57,40 @@ const PATHS={
     '2a':['앞뒤로 베기','나와 그림자 사이에 있는 적에게 주는 피해가 30% 증가합니다.'],
     '2b':['터지는 그림자',()=>`그림자가 사라질 때 폭발해 주변 적에게 ${pwN(PW.dark.pop)}의 피해를 줍니다. 저스트 회피에 성공하면 그림자가 6초 동안 남습니다.`],
     z:['그림자 군무',()=>`스킬을 쓰면 그림자마다 크게 돌며 주변 적을 베어 ${pwN(PW.dark.cut)}의 피해를 줍니다.`]}};
+/* 갈림마다의 그림. 첫 길은 위의 i를 그대로 써요 */
+const PWICON={
+  fire1a:'M7 20c-3 0-4-2-3.500-4.500C4 13 6 12 6 9c3 2 4.500 4 4.500 6.500S9 20 7 20M12 12l5-4M14 7.500h3.500V11M18 20c-2 0-2.500-1.500-2-3 .5-1.500 1.500-2 1.500-3.500 1.500 1 2.500 2 2.500 3.500S19.500 20 18 20',
+  fire1b:'M12 22c-5 0-8-3-7-8C6 9 11 8 10.500 2c5 3 9 8 8.500 13-.3 4-3 7-7 7M12 18.500c-2 0-3-1.500-2.500-3.500.5-1.500 2-2 2-4 2 1.500 3.500 3 3.200 5-.2 1.500-1.200 2.500-2.700 2.500',
+  fire2a:'M2 18a10 3.500 0 0 1 20 0 10 3.500 0 0 1-20 0M8 15c-2-1-2-3 0-6 1 2 2.500 4 1 6M14.500 14c-2.500-1.500-2-5 .5-9 1 3 3.500 6 1 9',
+  fire2b:'M19.500 8A9 9 0 1 0 21 13M20 3v5h-5M12 17c-2 0-3-1.500-2.500-3.500.5-1.500 2-2 2-4 2 1.500 3.500 3 3 5-.3 1.500-1 2.500-2.500 2.500',
+  firez:'M12 22V9M12 14l-5-4M12 12l5-4M7 10V6M7 10H3.500M17 8V4M17 8h3.500M8 22h8M5 17h.1M19 16h.1M12 5V3',
+  ice1a:'M12 2l7 7-7 13L5 9zM12 2l-2 7 3 3-2 4 1 6M2 5l2 1.500M22 5l-2 1.500',
+  ice1b:'M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM12 7v9M8 9.200l8 4.600M16 9.200l-8 4.600',
+  ice2a:'M12 2l5 7h-3l5 7H5l5-7H7zM12 16v5M3 5h.1M21 5h.1M3 21h18',
+  ice2b:'M12 4a9 9 0 1 0 .1 0M12 8v5l-3 2M10 1.500h4M18 5l1.500-1.500',
+  icez:'M12 1v5M12 18v5M1 12h5M18 12h5M12 8.500v7M9 10.200l6 3.600M15 10.200l-6 3.600M4.200 4.200l3 3M16.800 16.800l3 3M19.800 4.200l-3 3M7.200 16.800l-3 3',
+  bolt1a:'M12 9.500a2.500 2.500 0 1 0 .1 0M3 3l3 1-1 2 4 3M21 3l-3 1 1 2-4 3M3 21l3-1-1-2 4-3M21 21l-3-1 1-2-4-3',
+  bolt1b:'M4.500 9.500a2.500 2.500 0 1 0 .1 0M19.500 9.500a2.500 2.500 0 1 0 .1 0M7 12h2.500l1.500-4 2 8 1.500-4H17',
+  bolt2a:'M6 21a4 4 0 0 1 .5-8 5.500 5.500 0 0 1 10.500 1 3.500 3.500 0 0 1 0 7zM13 1L9.500 5h4L11 9',
+  bolt2b:'M5 5h6v7l8 3a2.500 2.500 0 0 1 2 3v1H5zM5 15h5M19 2l-3 4h4l-3 4M3 22h18',
+  boltz:'M20 8A9 9 0 1 0 19.500 17M13.500 6.500L9.500 12.500h5L10.500 18.500',
+  rock1a:'M12 2l9 3v6c0 5-4 9-9 11-5-2-9-6-9-11V5zM6.500 15l4-6 2.500 3.500 1.500-2 3 4.500z',
+  rock1b:'M2 4l7 4 5 6 8 6M2 4v16h20M14 4.500a2 2 0 1 0 .1 0M19 9a2 2 0 1 0 .1 0M7 14h.1M11 17h.1',
+  rock2a:'M12 3v18M2 12h6M5.500 9l3 3-3 3M22 12h-6M18.500 9l-3 3 3 3M9.500 3h5M9.500 21h5',
+  rock2b:'M7 12l5-9 5 9zM12 12v3l-6 2M12 15l6 2M4 17h4v2.500c0 1-1 2-2 2.500-1-.5-2-1.500-2-2.500zM16 17h4v2.500c0 1-1 2-2 2.500-1-.5-2-1.500-2-2.500z',
+  rockz:'M2 21l6-11h8l6 11zM8 10l2 2.500 2-1.500 2 1.500 2-2.500M12 7V2M8.500 6L7 3M15.500 6L17 3',
+  leaf1a:'M12 3a4 4 0 1 0 .1 0M12 5.500a1.500 1.500 0 1 0 .1 0M12 11v11M12 14l-3-2M12 17l3-2M12 20l-3-2M6 4L4 2M18 4l2-2M6 10l-2 1.500M18 10l2 1.500',
+  leaf1b:'M12 2c4 5 6 8 6 11.500a6 6 0 0 1-12 0C6 10 8 7 12 2M12 10.500v6M9 13.500h6M3 21l2-2M21 21l-2-2',
+  leaf2a:'M4.500 3a2.500 2.500 0 1 0 .1 0M19.500 3a2.500 2.500 0 1 0 .1 0M4.500 8v13M19.500 8v13M4.500 12c5-3 5 3 7.500 0s2.500 3 7.500 0M4.500 17.500c5-3 5 3 7.500 0s2.500 3 7.500 0',
+  leaf2b:'M2 9h11a3 3 0 1 0-3-3M2 13h15a3 3 0 1 1-3 3M3 17h6M18 4h.1M21 7h.1M17.500 8.500h.1M6 21h.1M10 20.500h.1',
+  leafz:'M12 9.500a2.500 2.500 0 1 0 .1 0M12 9.500c-3-3-2.500-7 0-8 2.500 1 3 5 0 8M14.400 11.200c1.500-4 5.500-4.500 7.200-2.500 0 2.800-3.500 4.500-7.200 2.500M13.500 14c4 .5 6 4 4.500 6.500-2.700.5-5.200-2.500-4.500-6.500M10.500 14c.7 4-1.800 7-4.500 6.500C4.500 18 6.500 14.500 10.500 14M9.600 11.200C5.900 13.200 2.400 11.500 2.400 8.700c1.700-2 5.700-1.500 7.200 2.500',
+  dark1a:'M12 3a9 9 0 1 0 .1 0M12 7.500a2 2 0 1 0 .1 0M8.500 17c0-3 1.500-4.500 3.500-4.500s3.500 1.500 3.500 4.500M12 1v4M12 19v4M1 12h4M19 12h4',
+  dark1b:'M4 8h14M14.500 4.500L18 8l-3.500 3.500M20 16H6M9.500 12.500L6 16l3.500 3.500',
+  dark2a:'M4 3c4 5 4 13 0 18M20 3c-4 5-4 13 0 18M12 10a2 2 0 1 0 .1 0',
+  dark2b:'M12 7.500a3.500 3.500 0 0 0-3.500 3.500v6l1.700-1.200L12 17l1.800-1.200L15.500 17v-6A3.500 3.500 0 0 0 12 7.500M12 1v3M12 20v3M1 12h4M19 12h4M4 4l2.500 2.500M17.500 17.500L20 20M20 4l-2.500 2.500M6.500 17.500L4 20',
+  darkz:'M12 10.500a1.500 1.500 0 1 0 .1 0M12 2c5 0 8 3 8 7-2-2-5-3-8-1M20.500 16.500c-2.500 4.300-6.600 5.400-10 3.400 2.700-.7 5-2.800 4.900-6M3.500 16.500C1 12.200 2.100 8.100 5.500 6.100c-.8 2.700.2 5.600 3 7.100'};
 const PATH_KEYS=Object.keys(PATHS),PW_PARTS=['0','1a','1b','2a','2b','z'],PW_KEYS=PATH_KEYS.flatMap(p=>PW_PARTS.map(s=>p+s)); // 'fire0'이 길, 'fire1a'가 갈림, 'firez'가 완성
-const pwPath=k=>k.replace(/(0|[12][ab]|z)$/,''),pwPart=k=>k.slice(pwPath(k).length),pwCard=k=>{const p=PATHS[pwPath(k)],[n,d]=p[pwPart(k)];return{n,d:typeof d==='function'?d():d,c:p.c,i:p.i}};
+const pwPath=k=>k.replace(/(0|[12][ab]|z)$/,''),pwPart=k=>k.slice(pwPath(k).length),pwCard=k=>{const p=PATHS[pwPath(k)],[n,d]=p[pwPart(k)];return{n,d:typeof d==='function'?d():d,c:p.c,i:PWICON[k]||p.i}};
 me.pw={};me.pwOffer=null;S.px=[];S.pxN=0;SLOW.push('pl','px');
 const pw=k=>me.pw[k]?1:0,pwRoads=(q=me.pw)=>Object.keys(q).filter(k=>pwPart(k)==='0').map(pwPath),pwMain=()=>PATHS[pwRoads()[0]];
 /* 축복이 자라는 끝과, 막힌 축복. bless.js가 불러요 */
@@ -104,7 +136,7 @@ const pxAll={
   ice(o,id,ds){const q=byId(id);if(q)freeze(q,ds/10)},
   icy(o,x){ring(x,ground(x)-60,900,PWC[1],.7,10);for(const q of alive())if(Math.abs(q.x-x)<900)freeze(q,1)},
   guard(o,x,y,n){near(x,y,300,e=>{relShield(e,n,5);pop(e.x,e.y-158,'보호막','#7fdcff')})},
-  stun(o,x,r,ds){stunAll(x,r,ds/10)},
+  stun(o,x,r,ds,y){y===undefined?stunAll(x,r,ds/10):stunIn(x,y,r,ds/10)},
   spark(o,...L){for(const u of L)if(u===uid){for(const i of[1,2])me.cd[i]-=PW.bolt.cool;fx.push({k:'bolt',x:o.x,y:o.y-36,X:me.x,Y:me.y-36,d:.25,t0:now()})}},
   flower(o,x,y,heal,kind){const L=pwLeft.flowers,m=L.filter(q=>q.u===o.u);if(m.length>=PW.leaf.max)L.splice(L.indexOf(m[0]),1);L.push({x,y,u:o.u,own:o===me,heal,kind,t0:now(),till:now()+PW.leaf.s,tick:now()+.4,ep:R.ep})},
   bloom(o,v){for(const q of pwLeft.flowers)if(q.u===o.u){q.till=now()+PW.leaf.s;q.t0=now();ring(q.x,q.y-30,190,PWC[4],.6,10);burst(q.x,q.y-20,'#fff2c4',12);near(q.x,q.y,190,e=>heal(e,v))}},
@@ -120,7 +152,7 @@ function hearPath(o,p){
   for(const s of p.px.slice(-10)){if(!Array.isArray(s)||!(s[0]>top))continue;top=num(s[0],0,1e9);const k=PWX[s[1]];if(!o.heard||!k||o.ep!==R.ep||camp()||!me.in)continue;
     const x=num(s[2],0,W),y=num(s[3],-3000,200);
     if(k==='pop')pxAll.pop(o,x,y,num(s[4],0,400),num(s[5],0,5)|0);else if(k==='slow'||k==='ice')pxAll[k](o,s[2],num(s[3],0,20));else if(k==='icy')pxAll.icy(o,x);
-    else if(k==='guard')pxAll.guard(o,x,y,num(s[4],0,120));else if(k==='stun')pxAll.stun(o,x,num(s[3],0,320),num(s[4],0,15));else if(k==='spark')pxAll.spark(o,...s.slice(2,5));
+    else if(k==='guard')pxAll.guard(o,x,y,num(s[4],0,120));else if(k==='stun')pxAll.stun(o,x,num(s[3],0,320),num(s[4],0,15),Number.isFinite(s[5])?num(s[5],-3000,200):undefined);else if(k==='spark')pxAll.spark(o,...s.slice(2,5));
     else if(k==='flower')pxAll.flower(o,x,y,num(s[4],0,30),num(s[5],0,15)|0);else if(k==='bloom')pxAll.bloom(o,num(s[2],0,90));else if(k==='shade')pxAll.shade(o,x,y,s[4]<0?-1:1,num(s[5],0,60),num(s[6],0,3)|0);else if(k==='swap')pxAll.swap(o,x,y);else if(k==='cure')pxAll.cure(o,x,y,num(s[4],0,60),num(s[5],0,400));else if(k==='gust')pxAll.gust(o,x,y,s[4]<0?-1:1)}
   o.pxN=top}
 
@@ -158,15 +190,15 @@ function pwUse(e,id,own){if(camp()||R.clear||!me.in||!id||id===3)return;const mi
   if(!mine||me.echo)return;me.castT=t;
   if(pw('ice1a'))soon(.3,()=>{if(me.down)return;for(const q of alive())if((q.iced||0)>now()&&inReach(me,q)){q.iced=0;const n=pwN(PW.ice.crack);harm(q,n,PWC[1]);for(const z of alive())if(z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<140+z.w)harm(z,n/2,PWC[1]);pwShout('pop',q.x,q.y-q.h/2,140,1);sfx('link0',.5)}});
   if(pw('rock0')&&(me.force||0)>=PW.rock.least)release();
-  if(pw('leaf0'))pwShout('flower',me.x,me.on?.y??ground(me.x),pwS(PW.leaf.heal),(pw('leaf1a')?1:0)|(pw('leaf1b')?2:0)|(pw('leaf2b')?4:0)|(pw('leaf2a')?8:0));
+  if(pw('leaf0'))pwShout('flower',me.x,floorAt(me.x,me.y),pwS(PW.leaf.heal),(pw('leaf1a')?1:0)|(pw('leaf1b')?2:0)|(pw('leaf2b')?4:0)|(pw('leaf2a')?8:0));
   if(pw('darkz'))for(const q of pwLeft.shades)if(q.own){q.cut=t;for(let i=0;i<3;i++)soon(i*.09,()=>slash({x:q.x,y:q.y},i%2?1:-1,PWC[5],150));for(const z of alive())if(Math.hypot(z.x-q.x,z.y-z.h/2-q.y+34)<200+z.w)harm(z,pwN(PW.dark.cut),PWC[5])}}
 function embers(e){const Q=PW.fire,t=now(),L=alive().filter(q=>q.ember&&t<q.ember.till&&q.ember.n>=1&&inReach(e,q));let sum=0;
   for(const q of L){const n=Math.floor(q.ember.n),full=pw('fire1b')&&n>=Q.big,v=pwN(Q.n*n*(full?Q.full:1));q.ember.n=0;sum+=n;harm(q,v,PWC[0]);for(const z of alive())if(z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<Q.near+z.w)harm(z,v*.35,PWC[0]);
-    if(sum-n<12)pwShout('pop',q.x,q.y-q.h/2,60+n*12,0);if(n>=5&&pw('fire2a')){const P=pwLeft.pools;if(P.length>3)P.shift();P.push({x:q.x,till:t+Q.poolS,t0:t,tick:t,ep:R.ep})}}
+    if(sum-n<12)pwShout('pop',q.x,q.y-q.h/2,60+n*12,0);if(n>=5&&pw('fire2a')){const P=pwLeft.pools;if(P.length>3)P.shift();P.push({x:q.x,y:floorAt(q.x,q.y),till:t+Q.poolS,t0:t,tick:t,ep:R.ep})}}
   if(sum&&pw('fire2b'))for(const i of[1,2])me.cd[i]-=Math.min(3,Q.cool*sum);if(sum&&Math.abs(e.x-me.x)<900)sfx('boom',Math.min(.8,.2+sum*.05))}
 /* 산: 모은 힘 터뜨리기 */
 function release(k=1){const Q=PW.rock,v=me.force||0,full=v>=Q.max;me.force=0;const n=pwN(v*Q.k*k*(full&&pw('rock1b')?Q.full:1));for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<Q.r+z.w)harm(z,n,PWC[3]);
-  pwShout('pop',me.x,me.y-36,Q.r,3);fx.push({k:'crack',x:me.x,y:ground(me.x),r:Q.r*.8,d:.5,t0:now()});sfx('boom',.3+v/160);if(full&&pw('rock1b'))pwShout('stun',me.x,Q.r,10);if(pw('rock2b'))pwShout('guard',me.x,me.y,pwS(v*.45))}
+  pwShout('pop',me.x,me.y-36,Q.r,3);bodyCrack(me.x,me.y,Q.r*.8,.5);sfx('boom',.3+v/160);if(full&&pw('rock1b'))pwShout('stun',me.x,Q.r,10,me.y-36);if(pw('rock2b'))pwShout('guard',me.x,me.y,pwS(v*.45))}
 const force=n=>{if(pw('rock0')&&!camp())me.force=Math.min(PW.rock.max,(me.force||0)+n)};
 /* hurt: 막기 전의 피해를 받아 줄여서 돌려줘요. 0이면 맞지 않은 것 */
 function pwTake(e,n){if(e!==me||camp())return n;const t=now(),Q=PW.rock;
@@ -196,7 +228,7 @@ function pathTick(t,dt){
   /* 꽃: 회복은 저마다 자기 몸에, 피해는 심은 사람만 */
   for(const e of mineL()){let h=0,up=0;for(const q of pwLeft.flowers)if(inFlower(q,e.x,e.y)){h=Math.max(h,q.heal*(q.kind&2?2:1));up|=q.kind&2}if(e.down){if(up&&!R.clear)e.down=Math.max(.01,e.down-dt*2.4)}else if(h)heal(e,h*dt,1)}
   for(const q of pwLeft.flowers)if(t>q.tick){q.tick=t+.5;for(const z of alive())if(inFlower(q,z.x,z.y,100+z.w)){if(q.kind&1)z.slow=Math.max(z.slow||0,t+.8);if(q.own)harm(z,pwN(PW.leaf.n*(q.kind&1?2:1)),PWC[4])}}
-  for(const q of pwLeft.pools)if(t>q.tick){q.tick=t+.5;for(const z of alive())if(Math.abs(z.x-q.x)<95+z.w&&z.y>ground(z.x)-90)harm(z,pwN(PW.fire.pool),PWC[0])}
+  for(const q of pwLeft.pools)if(t>q.tick){q.tick=t+.5;for(const z of alive())if(Math.abs(z.x-q.x)<95+z.w&&atFloor(z,q.x,q.y,90))harm(z,pwN(PW.fire.pool),PWC[0])}
   if(t>pwNextBeat){pwNextBeat=t+.5;if(pw('leaf2a'))for(const[a,b]of flowerLinks())if(a.own)for(const z of alive())if(z.x>a.x-z.w&&z.x<b.x+z.w&&z.y>lerp(a.y,b.y,clamp((z.x-a.x)/(b.x-a.x),0,1))-100)harm(z,pwN(PW.leaf.link),PWC[4])}
   if(me.down){me.volt=0;return}if(R.clear)return;
   if(pw('bolt0')){const was=me.volt||0;me.volt=Math.min(100,was+Math.abs(me.vx)*dt/PW.bolt.per*(!me.g&&pw('bolt2a')?2:1));if(was<100&&me.volt>=100)chime(5,.5)}
@@ -205,4 +237,3 @@ function pathTick(t,dt){
 const pathNames=()=>Object.keys(me.pw).map(k=>pwCard(k).n),pathSheet=()=>Object.keys(me.pw).map(k=>{const q=pwCard(k),s=pwPart(k),o=s==='0'?s:s[0]+(s[1]==='a'?'b':'a');return[pwPart(k)==='0'?'길':PATHS[pwPath(k)].n,q.n,q.d,s!=='0'&&s!=='z'?`막힌 쪽: ${PATHS[pwPath(k)][o][0]}`:'']});
 keepRun('pw',{get:()=>({k:Object.keys(me.pw),o:me.pwOffer?.L||[]}),set:v=>{me.pw=Object.fromEntries(v.k.map(k=>[k,1]));me.pwOffer=v.o.length?{n:v.k.length,L:v.o}:null},
   clean:v=>{const k=cleanPaths(v?.k),o=(Array.isArray(v?.o)?v.o:[]).filter(z=>PW_KEYS.includes(z)&&!k.includes(z)).slice(0,3);return{k,o:o.length>1?o:[]}}});
-function showPathSheet(){let e=$('pathway');if(!e){e=document.createElement('dl');e.id='pathway';const h=document.createElement('h3');h.textContent='큰 축복';$('blessed').after(h,e)}e.innerHTML=dl(pathSheet())||'<dd>둘째 지역부터 중간 보스를 처치하면 하나씩 선택합니다.</dd>'}

@@ -23,8 +23,12 @@ const sfx=(k,v=1)=>sound(k,{v:Math.min(1.25,v)});
 const rung=[]; // 같은 음이 연달아 울리면(회복이 이어질 때) 한 번만
 function chime(i,v=1){if(!soundOn()||ac.currentTime-(rung[i]??-9)<.4)return;rung[i]=ac.currentTime;const{root,mode}=keyNow();sound('chime',{v,rate:2**((2+shiftOf(root)+FIVE[mode][clamp(i,0,5)])/12)})}
 const hopSound=up=>sound(up?'up':'land');
+/* 기본 공격의 소리는 연속기의 차례를 따라가요. 노래꾼은 올라가는 세 음이 두 가지이고, 첫 음에서 고른 것을 셋째까지 이어요 */
+const tuneOf=(e,s)=>(s|0)>1?e.tune3||0:e.tune3=Math.random()<.5?3:0;
 /* 기술 소리. 친구 것은 작게, 있는 쪽에서 들려요 */
-function voice(e,id,v=0,arg=0){const own=e===me,x=own?null:e.x;if(id===4)sound(SFX['evo_'+e.r+4+v]?'evo_'+e.r+4+v:'ult_'+e.r,{v:own?1:.7,x});else{const k=SFX['evo_'+e.r+id+v]?'evo_'+e.r+id+v:'form_'+e.r+id+(v>2?v-3:v);sound(v&&SFX[k]?k:e.r+id,{v:own?1:.45,x,n:id?undefined:e.r==='shade'?clamp((arg|0)-1,0,2):e.r==='stone'?e.rage?2:Math.random()*2|0:undefined})}}
+function voice(e,id,v=0,arg=0){const L=e.late,own=e===me,x=own?null:e.x;e.late=null;
+  if(L&&L.eta>L.hit+.03){soon(L.eta-L.hit,()=>{if(!e.down)voice(e,id,v,arg)});return}const off=L?Math.max(0,L.hit-L.eta):0; // 내리꽂는 스킬은 닿는 때에 소리를 맞춰요
+  if(id===4)sound(SFX['evo_'+e.r+4+v]?'evo_'+e.r+4+v:'ult_'+e.r,{v:own?1:.7,x});else{const k=SFX['evo_'+e.r+id+v]?'evo_'+e.r+id+v:'form_'+e.r+id+(v>2?v-3:v);sound(v&&SFX[k]?k:e.r+id,{v:own?1:.45,x,off,n:id?undefined:e.r==='stone'&&e.rage?2:clamp((arg|0)-1,0,2)+(e.r==='bard'?tuneOf(e,arg):0),rate:id||e.r==='bard'||e.r==='herb'?1:.97+Math.random()*.06})}}
 
 /* 처음 들어오면 틈틈이 하나씩 미리 만들어 둬요. 한꺼번에 만들면 화면이 멈칫해요. 악기 음은 readySongs가 뒤에 이어 넣어요 */
 let bakedAll=false;
@@ -52,10 +56,10 @@ const FOE_SMALL={hop:'moss',dash:'thorn',orb:'wisp',puff:'shroom',dive:'bat',lob
 for(const k in SFX)if(/^w_/.test(k)&&ACT[k.slice(2)]&&!FOE_SMALL[k.slice(2)]){const n=k.slice(2);FOE_SMALL[n]=n;if(SFX['a_'+n])FOE_HIT[n]='a_'+n}
 /* 방마다 필요한 소리만 들고 있어요: 그 지역의 적과 보스가 쓰는 공격, 그 방에서만 나는 소리. 나머지는 비웠다가 방에 들어설 때 다시 만들어요.
    지역이 바뀌기 두 방 전부터 다음 지역 것도 만들어요. 새 방만의 소리가 생기면 ROOM_ONLY에 한 줄을 더해요 */
-const ROOM_ONLY={wave:['wave'],guard:['alarm','dim'],twin:['alarm','lit'],walk:['alarm','dim','ember_go','ember_stop'],nest:['hatch','nestfall'],trade:['coin'],spring:['sip'],altar:['altar','pray'],runner:['jingle','goldcatch','goldaway'],
+const ROOM_ONLY={wave:['wave'],horde:['wave'],guard:['alarm','dim'],twin:['alarm','lit'],walk:['alarm','dim','ember_go','ember_stop'],nest:['hatch','nestfall'],trade:['coin'],spring:['sip'],altar:['altar','pray'],runner:['jingle','goldcatch','goldaway'],
   elite:['fuse','again','split','chill','ward','trophy'],vents:['ventup','ventfire'],stars:['starfall','starhit'],
   boss:['beam','hooves','thump','cleave','shards','hopcue','lampnote']}; // 여러 번 이어지는 보스 공격이 따로 불러요
-const foeActs=z=>POOL[z].flatMap(([k])=>[...MOBS[k].acts,MORE[k]?.[0]]),hitSfx=k=>SFX['a_'+k]?'a_'+k:FOE_HIT[k],idOf=k=>k.split('/')[0];
+const foeActs=z=>[...POOL[z],...SWARM[z]].flatMap(([k])=>[...MOBS[k].acts,MORE[k]?.[0]]),hitSfx=k=>SFX['a_'+k]?'a_'+k:FOE_HIT[k],idOf=k=>k.split('/')[0];
 let foeOnly=null;
 function bakeFoes(){if(bakeFoes.at===R.ep)return;bakeFoes.at=R.ep;const m=mix1(),d=Math.max(1,R.d);
   foeOnly??=new Set([...Object.keys(SFX).filter(k=>/^[aw]_/.test(k)),...Object.keys(ACT).map(hitSfx),...Object.values(ROOM_ONLY).flat()].filter(k=>SFX[k]));
@@ -68,7 +72,7 @@ const warnOf=k=>FOE_WARN.jump.includes(k)?'jump':FOE_WARN.gather.includes(k)?'ga
 function foeSounds(){
   if(!me.in||!soundOn())return;const t=now();
   otherSounds(t);spotSounds(t);
-  for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;const boss=MOBS[q.k].boss;if(q.dead||!a||!boss&&Math.abs(q.x-me.x)>1150)continue;const A=ACT[a.k];if(!A)continue;
+  for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;const boss=MOBS[q.k].boss;if(q.dead||!a||!boss&&Math.abs(q.x-me.x)>1150)continue;const A=ACT[a.k];if(!A||A.quiet)continue;
     if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});const small=!boss&&FOE_SMALL[a.k];if(small)sound('w_'+small,{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'&&!OWNCUE.has(a.k)&&(boss||q.chief)){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:clamp(lerp(me.x,q.x,.6),me.x-400,me.x+400),w:A.w,off:late})}}}
     if(a.on&&!a.rang){a.rang=1;const k=hitSfx(a.k);if(k)sound(k,{x:boss?clamp(q.x,me.x-620,me.x+620):q.x,v:boss?1:.6})}}}
 /* ===== 새 보스: 여러 번 이어지는 공격은 번마다 예고를 따로 내요 =====
@@ -78,15 +82,15 @@ const OWNCUE=new Set(['lamps','whip','drops','floaty','stare','guardup','plunge'
 const failBeat=q=>[ACT[q.act.k].d,'gather',FAIL2],thickBeats=(q,a,from,every,warn)=>{const k=Math.max(0,Math.floor((now()-a.t0-from)/every)),T=from+k*every+warn;return T<ACT[a.k].d-FAIL2?[[T,'move',warn,.55]]:[]};
 const TOLL={
   breach:()=>[[ACT.breach.w+BREACH.T,'move',.95]],lances:q=>LANCE.T.slice(1,half2(q)?3:2).map(T=>[T,'move',.95]),
-  whip:(q,a)=>WHIP.T.slice(0,half2(q)?4:3).map((T,i)=>[T,whipHi(a,i)?'stay':'jump',.75]),guardup:()=>[[GUARD.off,'move',.65]],joust:(q,a)=>!a.run&&a.no>0&&a.at?[[a.at+.62,'jump',.6]]:[],
+  whip:(q,a)=>WHIP.T.slice(0,half2(q)?4:3).map((T,i)=>[T,whipHi(a,i)?'stay':'jump',.75]),guardup:()=>[[GUARD.off,'move',.95]],joust:(q,a)=>!a.run&&a.no>0&&a.at?[[a.at+.62,'jump',.6]]:[],
   deep:q=>[failBeat(q)],bramble:(q,a)=>[...propsOf('rose').length?thickBeats(q,a,THICK.from,THICK.every,THICK.warn):[],failBeat(q)],
   zig:q=>ZIG.T.slice(1,zigN(q)).map(T=>[T,'move',.7]),web:()=>[[WEB.land,'move',1.05]],drops:(q,a)=>PLUNGE.T.map((T,i)=>[T,'move',.8,1,plungeX(a,i)]),
   hall:(q,a)=>[...propsOf('gem').length?thickBeats(q,a,HALL.from,HALL.every,HALL.warn):[],failBeat(q)],
-  maul:q=>MAUL.T.slice(1,half2(q)?4:3).map(T=>[T,'move',.7]),belly:(q,a)=>(a.ice||[]).map(T=>[T+.8,'move',.8]),breath:(q,a)=>a.two?[[2.35,'move',.6]]:[],den:q=>[failBeat(q)],
+  maul:q=>MAUL.T.slice(1,half2(q)?4:3).map(T=>[T,'move',.7]),belly:(q,a)=>(a.ice||[]).map(T=>[T+.8,'move',.8]),breath:(q,a)=>a.two?[[2.45,'move',.7]]:[],den:q=>[failBeat(q)],
   seed:()=>[[SEED.burst,'move',1.2]],floaty:()=>FLOAT.T.map(T=>[T,'jump',.85]),stare:q=>STARE.open.slice(0,stareN(q)).map(z=>[z[0],'freeze',.8]),feast:q=>[failBeat(q)],
   /* 별 놀이(moth.js): 내리꽂기는 매번, 별 없는 밤은 모이라고 한 번, 더 작아지는 두 번째 밤에 한 번 더 */
   plunge:q=>PLUMB.T.slice(0,plumbN({two:half2(q)})).map(T=>[T,'move',1.2]),dusk:q=>[[DUSK.T[0],'gather',1.7],...half2(q)?[[DUSK.T[1],'move',1.2]]:[]],gobble:()=>[[GOB.ring[0],'move',1.2]]};
-const CUES2={angler:'move/0.95 gather/1.7',knight:'move/0.95 jump/0.75 stay/0.75 move/0.65 jump/0.6 move/1.05 gather/1.7',spider:'move/0.7 move/1.05 move/0.8 move/1.2 gather/1.7',bear:'move/0.7 move/0.8 move/0.6 gather/1.7',moth:'move/1.2 jump/0.85 freeze/0 gather/1.7'};
+const CUES2={angler:'move/0.95 gather/1.7',knight:'move/0.95 jump/0.75 stay/0.75 move/0.65 jump/0.6 move/1.05 gather/1.7',spider:'move/0.7 move/1.05 move/0.8 move/1.2 gather/1.7',bear:'move/0.7 move/0.8 gather/1.7',moth:'move/1.2 jump/0.85 freeze/0 gather/1.7'};
 /* 그 보스가 쓰지만 acts에는 없는 공격: 장면과 장면의 작은 것 */
 const KIN={angler:['deep','gnaw'],knight:['bramble'],spider:['hall','plunge'],bear:['den','icefall'],moth:['feast','swallow','plumb']};
 /* 보스 파일이 옛 이름으로 부르는 소리를 그 보스의 것으로 바꿔요 */

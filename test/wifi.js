@@ -19,7 +19,7 @@ async function play(what,seed){
   let blind=new Map,worst=0,from=1e12,left=[],who='';
   const look=()=>{const L=C.map(c=>c&&!c.frozen?on(c,`[uid,me.in,R.ep+'/'+R.seed+'/'+R.d+R.k,allies().filter(o=>o.u&&performance.now()-o.at<2500).map(o=>o.u)]`):null);left=[];
     for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=i+'>'+j;if(i===j||!L[i]||!L[j]){blind.delete(k);continue}if(L[i][1]&&L[j][1]&&L[i][3].includes(L[j][0])){blind.delete(k);continue}left.push(k);if(now<from)continue;if(!blind.has(k))blind.set(k,now);const t=(now-blind.get(k))/1000;if(t>worst){worst=t;who=k}}return L};
-  const go=async s=>{for(const e=now+s*1000;now<e;){now+=25;net.run(now);for(const q of todo.splice(0))q[0]<=now?q[1]():todo.push(q);for(const c of C)if(c&&!c.frozen)net.inside(c,()=>c.w.step(25));if(now%500===0){look();await null}for(const c of C)if(c){errs.push(...c.w.errs.splice(0).map(e=>e.stack||e),...c.errs.splice(0))}}};
+  const go=async s=>{for(const e=now+s*1000;now<e;){now+=25;net.run(now);for(const q of todo.splice(0))q[0]<=now?q[1]():todo.push(q);for(const c of C)if(c&&!c.frozen)net.inside(c,()=>c.w.step(25));if(now%500===0)look();if(now%100===0)await new Promise(setImmediate);for(const c of C)if(c){errs.push(...c.w.errs.splice(0).map(e=>e.stack||e),...c.errs.splice(0))}}};
   for(let i=0;i<n;i++){open(i,'new');await go(1.2)}await go(far.size?26:8);
   for(const c of C)if(c&&on(c,'leads()')){on(c,"enterRoom([R.ep+1,777,30,'hunt',6,0,0,9],true)");break}await go(4);all('setInterval(()=>{me.inv=now()+9;me.down=0},200);me.hp=maxHp(me);me.picks=0;stash()');await go(2);const b0=left.length;
   const H=C.findIndex(c=>on(c,"NET.role==='host'")),G=(H+1+(rnd()*(n-1)|0))%n,v=/^방장/.test(what)?H:G,kind=what.replace('방장','');let note='';

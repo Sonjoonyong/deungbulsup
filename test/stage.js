@@ -44,7 +44,7 @@ module.exports=(o={})=>{
       if(m[2]){const t=m[2].toUpperCase();for(let i=st.length;--i>0;)if(st[i].tagName===t){st.length=i;break}}
       else if(m[3]){const e=el(m[3]);for(const a of(m[4]||'').matchAll(/([\w:@-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g))e.setAttribute(a[1],un(a[2]??a[3]??a[4]??''));st.at(-1).append(e);if(!m[5]&&!VOID.has(m[3].toLowerCase()))st.push(e)}
       else if(m[6]&&m[6].trim())st.at(-1).kids.push({s:un(m[6])})}}
-  const docOn=new Map(),winOn=new Map(),html=new El('html'),doc={...listen(docOn),documentElement:html,head:new El('head'),body:new El('body'),hidden:false,fullscreenEnabled:false,fullscreenElement:null,activeElement:null,
+  const docOn=new Map(),winOn=new Map(),html=new El('html'),doc={...listen(docOn),documentElement:html,head:new El('head'),body:new El('body'),hidden:false,fullscreenEnabled:!!o.full,fullscreenElement:null,activeElement:null,
     getElementById:k=>ids.get(k)||null,querySelector:s=>/^#[\w-]+$/.test(s)?ids.get(s.slice(1))||null:html.querySelector(s),querySelectorAll:s=>html.querySelectorAll(s),createElement:t=>el(t),createElementNS:(n,t)=>el(t),createTextNode:s=>({s})};
   html.append(doc.head,doc.body);doc.activeElement=doc.body;parse(HTML.slice(HTML.indexOf('<body>')+6),doc.body);
   /* 그림을 옮겨 그릴 때는 속에 든 진짜 캔버스를 넘겨요 */
@@ -53,7 +53,7 @@ module.exports=(o={})=>{
   const loc={hash:o.hash||'',protocol:'http:',pathname:'/',search:'',get href(){return'http://game/'+this.hash},reload(){win.reloaded=1}};
   const clock={now:()=>T},rnd=o.random||Math.random,M=Object.create(Math,{random:{value:()=>rnd()}});for(const k of Object.getOwnPropertyNames(Math))if(k!=='random')Object.defineProperty(M,k,{value:Math[k]});
   const setT=(f,ms=0,...a)=>{timers.push({id:++tid,at:T+Math.max(0,ms||0),f:()=>f(...a)});return tid},setI=(f,ms)=>{timers.push({id:++tid,at:T+ms,every:Math.max(1,ms),f});return tid},clr=i=>{timers=timers.filter(q=>q.id!==i)};
-  const win={PEER_OPTS:{},...listen(winOn)};class Quiet{observe(){}disconnect(){}takeRecords(){return[]}}
+  const win={PEER_OPTS:{},...o.win,...listen(winOn)};class Quiet{observe(){}disconnect(){}takeRecords(){return[]}}
   const DateX=class extends Date{constructor(...a){a.length?super(...a):super(DateX.now())}static now(){return(o.date||1798200000000)+T}};
   const env={window:win,document:doc,localStorage:store,sessionStorage:o.session||{removeItem:noop},location:loc,history:{replaceState(a,b,u){const i=String(u).indexOf('#');loc.hash=i<0?'':String(u).slice(i)}},navigator:{userAgent:'node',onLine:true},performance:clock,Math:M,Date:DateX,matchMedia:q=>({matches:/coarse/.test(q)?!!o.touch:/reduced/.test(q)?!!o.calm:false,addEventListener:noop}),
     requestAnimationFrame:f=>frames.push(f),cancelAnimationFrame:noop,setTimeout:setT,setInterval:setI,clearTimeout:clr,clearInterval:clr,addEventListener:win.addEventListener,removeEventListener:win.removeEventListener,scrollTo:noop,getComputedStyle:()=>({}),MutationObserver:Quiet,ResizeObserver:Quiet,Path2D:real?real.Path2D:PATH(),

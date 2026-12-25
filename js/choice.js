@@ -66,7 +66,7 @@ function mergeFates(q,lead){if(!Array.isArray(q)||q[0]!==R.seed||!Array.isArray(
     if(!f)fates.m[d]=[v[1]|0,who,used];else if(f[0]!==(v[1]|0)){if(lead)fates.m[d]=[v[1]|0,who,used]}else if(used>f[2])f[2]=used}
   if(Array.isArray(q[2]))for(const v of q[2].slice(0,8))if(Array.isArray(v)&&v[0]>=1&&v[0]<=8){const p=v[0]|0;fates.b[p]=fates.b[p]|num(v[1],0,2**21-1)|0}}
 /* 판에 남는 값. 체크포인트로 돌아가면 그때의 선택과 받은 표시로 돌아가요. 푼 퀴즈(fd[4])만 그대로 남아요 */
-keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),back:(was,cur)=>({ch:was.ch,fd:[...was.fd.slice(0,4),cur.fd[4]]}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
+keepRun('fate',{get:()=>({ch:packFates(),fd:me.fd}),back:(was,cur)=>({ch:quizKeep(was.ch,cur.ch),fd:[...was.fd.slice(0,4),cur.fd[4]]}),set:v=>{fates={seed:R.seed,m:{},b:{}};mergeFates(v.ch);me.fd=v.fd},clean:v=>{v=v&&typeof v==='object'?v:{};return{ch:Array.isArray(v.ch)?v.ch:null,fd:[0,1,2,3,4].map(i=>num(Math.floor(v.fd?.[i]),0,i===4?MAXD*4+8:MAXD))}}});
 
 /* ----- 자리 ----- */
 const choiceOpen=()=>!camp()&&R.k!=='halt'&&!!R.clear&&!!choiceKey()&&!fateAt(R.d)&&now()-R.clearAt>.9;
@@ -121,7 +121,7 @@ const choiceCam=x=>{if(!choiceSeen())return x;const d=Math.abs(me.x-evX());retur
 let dip=0;const pickSpots=()=>boxOn()?spotsX(choiceKey()):quizSeen()?[0,1,2,3].map(ansX):null;
 function dipTick(dt){const X=me.in?pickSpots():null,low=Math.min(cam.y+vh*.5,touch?175:Math.max(118,126/sc));let to=0;if(X){const y=Math.max(...X.map(ground))+42;if(touch||quizLow())to=boxOn()?Math.max(0,low-y-16/sc):Math.min(0,low-y-(touch?72:0)/sc);else if(!touch&&((X[0]+X.at(-1))/2-X[0]>vw/2-350/sc))to=Math.min(0,low-y-134/sc)}dip+=(to-dip)*(1-Math.exp(-4*dt))}
 /* 화면 맨 아래의 숲 좌표 */
-const footY=()=>Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(118,126/sc):150)-dip;
+const lowEdge=()=>Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(118,126/sc):150)-dip;
 /* 글이 화면 옆으로 잘리지 않는 자리: x에 두되 폭의 반(h)만큼 안쪽으로 */
 const inX=(x,h,l=0)=>clamp(x,cam.x-vw/2+h+8+l,cam.x+vw/2-h-8),partyW=()=>quizLow()?164/sc:0,inView=x=>Math.abs(x-cam.x)<vw/2-6;
 /* 고리의 번호와 앞쪽 반: 불꽃과 이펙트보다 위에 그려요. 땅 아래는 화면이 끝날 수 있어서 번호만 두고, 긴 글은 위쪽 상자에 적어요 */

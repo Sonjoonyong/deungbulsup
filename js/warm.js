@@ -13,10 +13,10 @@ function mobParts(k){
 /* 이펙트 조각: 지금 함께하는 직업이 기본 기술과 궁극기에 쓰는 것들. 처음 쓸 때 멈칫하지 않게 한 장씩 구워 둬요 */
 const FXWARM={
   '':'comet#ffd98a wave#ffd98a needle#ffd98a burst#ffd98a comet#a8ecff',
-  guard:'comet#8fdcff shell#8fdcff rampart#8fdcff wave#8fdcff front#ffd98a smoke#cbb894 dome#ffd98a shaft#ffd98a',
-  stone:'sweep#b9f29a comet#b9f29a needle#ffc46b burst#ffc46b smoke#cbb894 comet#ffc46b shell#ffc46b sweep#c3dcd6',
+  guard:'comet#8fdcff shell#8fdcff rampart#8fdcff wave#8fdcff front#ffd98a smoke#cbb894 dome#ffd98a shaft#ffd98a needle#8fdcff front#8fdcff burst#8fdcff',
+  stone:'sweep#b9f29a comet#b9f29a needle#ffc46b burst#ffc46b smoke#cbb894 comet#ffc46b shell#ffc46b sweep#c3dcd6 sweep#ffc46b sweep#ffd98a',
   hunter:'needle#a8ecff front#a8ecff burst#a8ecff comet#ffc46b front#ffd98a needle#fffdf4 shaft#bcd4ff shaft#ffd98a',
-  shade:'sweep#b48cff sweep#5b45c4 needle#b48cff needle#5b45c4 burst#b48cff comet#b48cff wisp#5b45c4 comet#ffc46b',
+  shade:'sweep#b48cff sweep#5b45c4 needle#b48cff needle#5b45c4 burst#b48cff comet#b48cff wisp#5b45c4 comet#ffc46b sweep#ffd98a',
   herb:'shaft#b9f29a sweep#a8ecff comet#b9f29a plume#b9f29a plume#ffd98a wave#b9f29a',
   bard:'comet#b9f29a shaft#ffd98a shaft#a8ecff shaft#b9f29a front#ffd98a front#a8ecff comet#ffc46b wave#a8ecff'};
 const warmFx=()=>{const J=[],T=new Set(['',me.r]);for(const o of S.others.values())T.add(o.r);for(const r of T)for(const q of(FXWARM[r]||'').split(' ')){const[a,c]=q.split('#');if(c)for(let i=0;i<FXT[a][2];i++)J.push(()=>settle(fxTex(a,'#'+c,FXT[a][2]>1?(i+.5)/FXT[a][2]:0)))}return J};

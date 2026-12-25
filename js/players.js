@@ -20,11 +20,12 @@ function step(e,k,dt){ // 걷기, 점프, 발판
   if(e.dash>0){e.dash-=dt;e.vx=(e.df||e.f)*(e.dash>0?1150:RULE.speed);if(e.dash<=0)e.df=0;e.vy=0}
   const oy=e.y,fell=e.vy;e.x=clamp(e.x+e.vx*dt,70,W-70);e.y+=e.vy*dt;const wasG=e.g;e.g=false;
   const gy=ground(e.x);if(e.y>=gy||(wasG&&e.vy>=0&&gy-e.y<14&&!e.on)){e.y=gy;e.vy=0;e.g=true;e.on=null}
-  if(e.vy>=0&&!k.d)for(const p of plats)if(Math.abs(e.x-p.x)<p.w/2+6&&oy<=p.y+2&&e.y>=p.y){
+  if(e.vy>=0&&!k.d&&!((e.deep||0)>now()))for(const p of plats)if(Math.abs(e.x-p.x)<p.w/2+6&&oy<=p.y+2&&e.y>=p.y){
+    if(p.k==='m'&&(e.dive||0)>now()){if(!e.ghost)p.sq=1;continue} // 내리꽂을 때는 버섯을 누르고 지나가요
     if(p.k==='m'){e.y=p.y;e.vy=-1010;e.hop=0;e.dj=0;if(!e.ghost)p.sq=1;if(e===me)sound('boing')}else{e.y=p.y;e.vy=0;e.g=true;e.on=p}break}
   if(!e.g)e.on=null;
   if(e===me&&e.g&&!wasG&&fell>380)hopSound(0);
-  relMove(e,oy,fell,wasG,k);
+  relMove(e,oy,(e.dive||0)>now()?Math.min(fell,e.fall):fell,wasG,k); // 내리꽂은 빠르기로 '떨어지는 별 신발'이 세지지 않게, 그냥 떨어졌을 때로 봐요
   e.walk+=Math.abs(e.vx)*dt*.052;
 }
 

@@ -64,7 +64,7 @@ const BOSSHINT={
   moth:{s:'다음 방에는 별 먹는 나방이 있어. 떨어진 별을 하늘로 돌려보내던 등불지기야. 별이 식는 게 슬퍼서, 식기 전에 하나씩 삼켰지.',seed:'먼저 터진 별 자리로 옮겨 가.',floaty:'땅이 타오르기 전에 높이 뛰어.',plunge:'별을 든 사람 곁으로 떨어져. 든 사람은 끝까지 보다가 비켜.',dusk:'깜깜해지면 별빛 안으로 다 같이 모여.',stare:'눈을 뜨면 그대로 멈춰. 움직이면 들켜.',gale:'바람이 불면 나방 쪽으로 걸어. 등을 돌리면 날아가.',feast:'나방이 별을 먹으려 하면, 별이 닿기 전에 부숴.'}};
 const withJosa=(s,a,b)=>s+((s.charCodeAt(s.length-1)-0xac00)%28?a:b);
 /* 아직 이야기를 안 쓴 보스는 수첩의 사연과 화면의 피하는 법으로 대신해요 */
-const bossTalk=k=>{const H=BOSSHINT[k]||{},q=BOSSTALK[k]||{s:H.s||`다음 방에는 ${withJosa(MOBS[k].n,'이','가')} 있어. ${LORE[k]?.who||'등불을 잃은 등불지기'}였지.`,t:[...MOBS[k].acts,...(typeof B2==='object'&&B2[k]?.scene?[B2[k].scene]:[])].map(a=>H[a]||DODGE[a]&&DODGE[a]+'.').filter(Boolean)},x=DODGE[extraOf(k)];return{s:q.s,t:[...q.t,...(x?[`이번에는 처음 보는 공격도 쓴대. 이렇게 피해. ${x}.`]:[])]}};
+const bossTalk=k=>{const H=BOSSHINT[k]||{},q=BOSSTALK[k]||{s:H.s||`다음 방에는 ${withJosa(MOBS[k].n,'이','가')} 있어. ${LORE[k]?.who||'등불을 잃은 등불지기'}였지.`,t:[...MOBS[k].acts,...(typeof B2==='object'&&B2[k]?.scene?[B2[k].scene]:[])].map(a=>H[a]||DODGE[a]&&DODGE[a]+'.').filter(Boolean)},x=DODGE[extraOf(k)];return{s:q.s,t:[...HINTW[k]&&partOf(R.d+1)>=WIPES.from?[HINTW[k]]:[],...q.t,...(x?[`이번에는 처음 보는 공격도 쓴대. 이렇게 피해. ${x}.`]:[])]}};
 
 /* ----- 누가 어디에 서 있는지 ----- */
 const folkRoom=()=>!camp()&&R.k!=='halt'&&!!R.clear&&!dayOf(R.seed)&&now()-R.clearAt>.8;
@@ -125,7 +125,7 @@ function taskTick(dt){
 function huntTick(t,T){
   const n=ones(bitsOf()),q=mobs.find(q=>q.id===HUNTID);if(q)huntEp=R.ep;
   if(q&&q.dead&&mobHp(q)<=0&&!q.told){q.told=1;addBit(1<<Math.min(n,1))}
-  if(n>=T.need||R.clear||huntEp===R.ep||t-R.at<3||calmRoom()||R.k==='boss'||stepOf(R.d)<2)return;huntEp=R.ep;toast(withJosa(T.n,'이','가')+' 나타났다!');
+  if(n>=T.need||R.clear||huntEp===R.ep||t-R.at<3||calmRoom()||R.k==='boss'||R.k==='horde'||stepOf(R.d)<2)return;huntEp=R.ep;toast(withJosa(T.n,'이','가')+' 나타났다!');
   if(leads()){const L=POOL[zoneOf(R.d)],F=F1(),x=F?F.x<W/2?Math.min(W-220,F.x+600):Math.max(220,F.x-600):W/2,m=addMob(HUNTID,L[(R.seed+p7(R.d))%Math.min(3,L.length)][0],clamp(x,120,W-120),1);m.next=t+1.2;m.awake=true;arrive(m)}}
 const p7=d=>partOf(d)*7;
 /* 전해 주기: 한 사람만 다녀가도 모두 받아요 */

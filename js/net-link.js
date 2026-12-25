@@ -28,7 +28,7 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
   host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map(),seen=new Map();let hidAt=-1e9;tries=0;hush=0;NET.role='host';knock(code,host);
     NET.msg=`방 코드 ${code} · 친구를 기다리는 중`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
     const welcome=c=>{if(c.metadata?.nv){newer(c.metadata.nv);return}if(c.metadata?.ask)return; // 새 버전이 알려 주러 왔어요. 자리는 안 차지해요
-      if(conns.size>=5){c.on('open',()=>c.close());return}
+      if(conns.size>=5){c.on('open',()=>{c.send({full:1});setTimeout(()=>c.close(),400)});return} // 꽉 찼다고 알려 줘요
       c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(Array.isArray(d?.fw)&&NET.mq===0)for(const q of d.fw.slice(0,4))hear(q,'far');if(d?.p){seen.set(c.peer,performance.now());const p=fat(d.p),u=p.u,was=last.get(c.peer);if(was&&was.u===u&&p.q<=was.q&&was.q-p.q<500)return; // 차례가 뒤바뀐 옛 소식
         if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()} // 다시 들어온 친구의 옛 연결은 치워서 자리를 비워요
         if(hear(p)||last.has(c.peer))last.set(c.peer,passOn(was,p));lastStr='';const T=performance.now();if(document.hidden&&T-hidAt>30){hidAt=T;NET.put()}}}); // 화면이 꺼져 있으면 소식이 올 때 전해 줘요
@@ -53,7 +53,7 @@ async function viaCode(code){ // 길 2: 방 코드. 먼저 온 사람이 방장�
     p.on('open',()=>{const c=p.connect(hostId,{serialization:'json'});
       setTimeout(()=>{if(up||over)return;if(at===2)tries++;again(1)},hush?4000:15000); // 대답이 없으면 다음 이름으로
       c.on('open',()=>{up=heard=performance.now();tries=hush=0;NET.msg=`방 코드 ${code}`;(packed.clear(),sentEn.clear(),sentMate.clear());NET.put=()=>{if(!c.open)return;const m={p:pack(mine(true))},b=S.others.get(boss);if(b?.mq===0&&bridge()){const L=ferryNew(ferry([]));if(L.length)m.fw=L}c.send(m)};NET.put()});
-      c.on('data',d=>{if(!Array.isArray(d?.all))return;heard=performance.now();newer(d.nv);for(const q of d.all.slice(0,8))hear(q);if(Array.isArray(d.who)){boss=NET.boss=d.who[0];if(heard-up>4000)for(const[id,o]of[...S.others])if(o.p2p&&!d.who.includes(id))gone(id,'p2p')}});
+      c.on('data',d=>{if(d?.full)NET.full=1;if(!Array.isArray(d?.all))return;NET.full=0;heard=performance.now();newer(d.nv);for(const q of d.all.slice(0,8))hear(q);if(Array.isArray(d.who)){boss=NET.boss=d.who[0];if(heard-up>4000)for(const[id,o]of[...S.others])if(o.p2p&&!d.who.includes(id))gone(id,'p2p')}});
       c.on('close',()=>{if(over)return;if(boss)gone(boss,'p2p');again()})});
     p.on('error',e2=>{if(e2.type==='network'&&up)return;if(e2.type!=='peer-unavailable')tries++;again()})}
 }
@@ -89,7 +89,8 @@ async function relay(code){
   addEventListener('pagehide',()=>c.end(true));
 }
 let lastRelay=0;
-function viaRelay(t){if(!me.in&&!me.out||!NET.relay)return;const T=performance.now();let need=false;for(const o of S.others.values())if(T-(o.relay??-1e9)<6000&&T-(o.p2p??-1e9)>1500)need=true;
+function viaRelay(t){if(!me.in&&!me.out||!NET.relay)return; // 대기방은 lobSend가 보내요
+ const T=performance.now();let need=false;for(const o of S.others.values())if(T-(o.relay??-1e9)<6000&&T-(o.p2p??-1e9)>1500)need=true;
   if(t-lastRelay>(need?(NET.hurry?.03:.1):2)){lastRelay=t;NET.hurry=0;NET.relay().catch(()=>{})}}
 /* 다른 앱을 보고 돌아오면 연결을 되살려요 */
 const wakeNet=()=>{if(document.hidden||NET.kind!=='code'||!NET.peer)return;for(const o of S.others.values())o.at=performance.now();if(NET.peer.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}};

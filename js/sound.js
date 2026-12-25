@@ -17,7 +17,7 @@ const wakeSound=()=>{if(ac&&!muted&&!document.hidden&&ac.state!=='running')enabl
 for(const k of['pointerdown','touchend','keydown','visibilitychange'])document.addEventListener(k,wakeSound,{passive:true,capture:true});
 function soundLabels(){
   const blocked=!muted&&ac?.state==='suspended';
-  $('mute').textContent=muted?'소리 켜기':'소리 끄기';
+  knob('mute','소리',muted?'꺼짐':'켜짐');
   $('openingSound').setAttribute('aria-pressed',!muted&&!blocked);
   $('openingSound').setAttribute('aria-label',muted||blocked?'소리 켜기':'소리 끄기');
   $('hear').hidden=!blocked||$('studio').hidden

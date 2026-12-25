@@ -6,7 +6,7 @@ const relBlade=(s,a)=>{g.rotate(a);shine(g,'#7fdcff',0,0,44,.6);g.globalAlpha=cl
 /* 커진 몸: 그리기 직전에 불러요. 몸만 크고 맞는 자리는 그대로예요 */
 const relScale=e=>{if(rel(e,'giant'))g.scale(REL.giant.size,REL.giant.size)},relTall=e=>rel(e,'giant')?34:0;
 function drawRelics(n,vis,lights){if(camp())return;const t=calm?0:n;
-  for(const q of relLeft.cinder)if(vis((q.a+q.b)/2,240)){const a=clamp(Math.min((n-q.t0)*6,(q.till-n)*2),0,1);pathDim(q.u);flameRow(q.a,q.b,a,t,'#ffae3c',(q.a*.01)%1);fxDim=1;lights.push([(q.a+q.b)/2,ground((q.a+q.b)/2)-14,(q.b-q.a)*.6+40,'#ffb45e',.6*a])}
+  for(const q of relLeft.cinder)if(vis((q.a+q.b)/2,240)){const a=clamp(Math.min((n-q.t0)*6,(q.till-n)*2),0,1);pathDim(q.u);flameRow(q.a,q.b,a,t,'#ffae3c',(q.a*.01)%1,q.y);fxDim=1;lights.push([(q.a+q.b)/2,q.y-14,(q.b-q.a)*.6+40,'#ffb45e',.6*a])}
   for(const q of relLeft.fruit)if(vis(q.x,60)){const y=ground(q.x),u=clamp((n-q.t0)/.45,0,1),left=REL.fruit.s-(n-q.t0),a=left<3&&!calm?.55+.45*Math.sin(n*9):1;halo(HUE.herb,q.x,y-20-(1-u)*90,32,.5*a);pool(HUE.herb,q.x,y,42,.45*a);g.save();g.globalAlpha=a;put2At(fruitArt,q.x,y-6-(1-u)*90+Math.sin(t*3+q.x)*2);g.restore();lights.push([q.x,y-16,90,'#b9f29a',.8*a])}
   for(const e of fighters()){
     if(rel(e,'thread')&&!e.down&&!R.clear){const o=threadTo(e);if(o&&(vis(e.x,200)||vis(o.x,200))){const m=e===me||o===me,a=m?.95:.4,x=(e.x+o.x)/2,y=(e.y+o.y)/2-34+Math.sin(t*3)*4,c='#97fadf',P=[];for(let i=0;i<=12;i++){const u=i/12;P.push([lerp(e.x,o.x,u),lerp(e.y,o.y,u)-34+Math.sin(u*Math.PI)*8+Math.sin(u*9+t*3)*2.4*Math.sin(u*Math.PI)])}ribbon(P,u=>.8+(m?1.5:.7)*Math.abs(Math.cos(u*Math.PI)),c,a);

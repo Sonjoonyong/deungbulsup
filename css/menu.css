@@ -1,0 +1,98 @@
+/* ===== 메뉴(js/menu.js) =====
+   탭 넷. 한 탭은 화면 안에 다 들어오고, 넘치면 그 칸 안에서만 밀어 봐요. 붉은색은 적의 공격에만 쓰니 여기에는 없어요 */
+#hud #menu{z-index:5;inset:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;pointer-events:auto;background:#04060a99;text-shadow:none;padding:10px;touch-action:none}
+#sheet{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(940px,100%);height:min(640px,100%);background:#0a0d13f5;box-shadow:0 0 0 1px var(--line),0 12px 40px #0007;word-break:keep-all}
+.flat #sheet{height:100%}
+#hud #sheet button{min-height:44px;margin:0;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:#ffffff08;color:var(--ink);font-size:15px;letter-spacing:.02em;touch-action:manipulation}
+#hud #sheet button:is(:hover,:focus-visible){border-color:var(--line2);background:#1a1710;color:#fff3d6}
+#sheet section{grid-area:2/1;min-height:0;padding:20px 24px 22px}.flat #sheet section{padding:10px 14px 12px}
+#sheet p{margin:0}
+#sheet h3{margin:0;font:700 17px/1.4 var(--serif);letter-spacing:.06em;color:var(--gold)}
+#sheet h4{margin:0;font:700 14.5px/1.3 var(--serif);letter-spacing:.04em;color:#c4b283}
+#gain,#pals,#how,#mnote,#m_set{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c9a96a55 transparent}
+
+/* 탭 */
+#mtop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 0 12px;border-bottom:1px solid var(--line)}
+#mtabs{display:flex}
+#hud #mtabs button{min-height:50px;padding:0 20px;border:0;background:none;color:#8f978f;font:700 17px/1 var(--serif);letter-spacing:.06em}
+#hud #mtabs button[aria-selected=true]{color:#f3dca6;box-shadow:inset 0 -2px var(--gold)}
+#hud #mtabs button:is(:hover,:focus-visible){background:none;color:#fff3d6}
+#hud #shut{margin-bottom:8px}
+.flat #mtop{padding:2px 8px 0 4px}.flat #hud #mtabs button{min-height:46px;padding:0 17px;font-size:16px}.flat #hud #shut{margin-bottom:2px}
+
+/* 내 정보: 내 모습 | 얻은 것 | 고른 것의 설명 */
+#m_me{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(120px,18.8%,168px) minmax(0,1fr) clamp(210px,29%,260px);gap:26px}
+#mwho{text-align:center}
+#mface{display:block;width:100%;height:190px;margin:0 0 10px}
+#sheet #myjob{font-size:21px;color:#f3ead4}
+#myrole{font-size:14.5px;color:var(--mist)}
+.kind{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center;padding:3px 0}
+.kind+.kind{border-top:1px solid #ffffff0d}
+.kind h4 small{display:block;font:12px/1.3 "Forest Sans",sans-serif;letter-spacing:0;color:#f3dca6}
+.kind div{display:flex;flex-wrap:wrap;gap:6px}
+.kind p{padding:8px 0;font-size:14px;line-height:1.4;color:#8b9795}
+#hud #sheet .tile{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border-color:color-mix(in srgb,var(--h) 30%,transparent);background:color-mix(in srgb,var(--h) 9%,#0b0e14)}
+.tile svg,#mnote svg{width:24px;height:24px;fill:none;stroke:var(--h);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tile span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tile .pips{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:3px}
+.pips s{width:4px;height:4px;border-radius:50%;background:#ffffff2b}.pips .on{background:var(--h)}
+#hud #sheet .tile:has(.pips) svg{margin-bottom:5px}
+#hud #sheet .tile[aria-pressed=true]{border-color:var(--h);background:color-mix(in srgb,var(--h) 24%,#0b0e14);box-shadow:0 0 0 1px var(--h)}
+.tile.off{opacity:.45}
+#mnote{align-content:start;padding-left:24px;border-left:1px solid var(--line)}
+#mnote svg{display:block;width:44px;height:44px;margin:2px 0 12px;stroke-width:1.2}
+#sheet #mnote h4{font-size:19px;color:#f3ead4}
+#mnote small{display:block;margin:4px 0 12px;font-size:13.5px;line-height:1.4;color:var(--h)}
+#mnote p{font-size:15px;line-height:1.6;color:#d5d1c4}
+#mnote .more{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff14;font-size:13.5px;line-height:1.5;color:#a9a692}
+.flat #m_me{grid-template-columns:clamp(88px,14%,112px) minmax(0,1fr) clamp(188px,28%,224px);gap:12px}
+.flat #mface{height:128px;margin-bottom:4px}.flat #sheet #myjob{font-size:18px}.flat #myrole{font-size:13px}
+.flat .kind{grid-template-columns:50px minmax(0,1fr);gap:8px;padding:3px 0}.flat .kind h4{font-size:13.5px}.flat .kind div{gap:5px}.flat .kind p{padding:4px 0;font-size:13px}
+.flat #mnote{padding-left:14px}.flat #mnote{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px}.flat #mnote p{grid-column:1/-1}.flat #mnote svg{grid-row:1/3;align-self:center;width:34px;height:34px;margin:0}.flat #sheet #mnote h4{font-size:17px}.flat #mnote small{margin:2px 0 8px;font-size:13px}.flat #mnote p{font-size:14px;line-height:1.5}.flat #mnote .more{margin-top:8px;padding-top:7px;font-size:13px}
+.slim #m_me{grid-template-columns:minmax(0,1fr) 200px}.slim #mwho{display:none}
+
+/* 친구 */
+#m_pals{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px}
+#palTop{display:flex;align-items:center;gap:10px;min-height:44px;--claude-background:#1a1710;--claude-color:#f3dca6}
+#palNet{flex:1;font-size:15px;line-height:1.4;color:var(--mist)}
+#hud #sheet #inv{border-color:var(--line2);background:#241c0e;color:#f3dca6}
+#pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+#pals>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px 10px 8px;background:#ffffff08}
+#pals canvas{display:block;width:84px;height:96px}
+#pals b{display:block;font:700 17px/1.3 var(--serif);color:#f3ead4}
+#pals span{font-size:14px;line-height:1.4;color:var(--mist)}
+#pals p{font-size:13px;line-height:1.4;color:#c4b283;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pals .say{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:5px}#pals .say span{font-size:13px;color:#8b9795}#pals .say .bad{color:#f3dca6}
+#pals .gone{opacity:.5}
+.flat #m_pals{gap:6px}.flat #palTop{min-height:44px}.flat #palNet{font-size:14px}.flat #pals{gap:6px}
+.flat #pals>div{grid-template-columns:56px minmax(0,1fr);gap:8px;padding:4px 10px 4px 5px}.flat #pals canvas{width:56px;height:64px}.flat #pals b{display:inline;margin-right:8px;font-size:15.5px}.flat #pals .say{margin-top:1px}.flat #pals span{font-size:13px}
+
+/* 도움말: 왼쪽에서 고르면 오른쪽에 */
+#m_help{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:150px minmax(0,1fr);gap:28px}
+#helpNav{display:grid;align-content:start;gap:6px}
+#hud #helpNav button{border:0;border-left:2px solid transparent;background:none;text-align:left;color:#a9a692}
+#hud #helpNav button[aria-pressed=true]{border-left-color:var(--gold);background:#ffffff08;color:#f3dca6}
+#how{display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:start;gap:12px 22px;margin:0;font-size:15px;line-height:1.55}
+#how.keys{align-items:center;gap:9px 22px}
+#how dt{color:#c4b283;white-space:nowrap}#how dd{margin:0;color:#d5d1c4}
+#how dd b{margin-right:4px;border:0;font-weight:400;color:#f3dca6}
+#how kbd{display:inline-block;min-width:30px;margin-right:6px;padding:3px 9px;border:1px solid var(--line2);border-radius:3px;background:#ffffff0a;font:14px/1.5 "Forest Sans",sans-serif;text-align:center;color:#f3ead4}
+#how dd span{font-size:14px;color:#a9a692}
+.flat #m_help{grid-template-columns:104px minmax(0,1fr);gap:16px}.flat #hud #helpNav button{padding:0 12px}.flat #how{gap:6px 16px;font-size:14px;line-height:1.45}.flat #how.keys{gap:5px 16px}.flat #how kbd{font-size:13px;padding:1px 8px}
+
+/* 설정: 왼쪽은 언제든 바꿔도 되는 것, 오른쪽은 모험이 바뀌는 것 */
+#m_set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-content:start}
+#mbtn{display:grid;margin-top:8px}
+#hud #mbtn button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 6px;border:0;border-bottom:1px solid #ffffff12;background:none;text-align:left}
+#mbtn small{display:block;font-size:13px;line-height:1.35;color:#8b9795}
+#hud #mbtn button{gap:12px}
+#mbtn button::after{flex:none;content:attr(data-on);color:var(--gold)}#mbtn [data-on=꺼짐]::after{color:#7f8a86}
+#mrun{display:grid;gap:12px;margin-top:14px}
+#sheet #autoSave,#sheet #verL{margin-top:16px;font-size:13.5px;line-height:1.5;color:#8b9795}
+.flat #m_set{gap:36px}.flat :is(#m_set,#m_pals,#m_help){overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.flat #mbtn{margin-top:2px}.flat #hud #mbtn button{min-height:44px}.flat #mrun{gap:9px;margin-top:8px}.flat #sheet #autoSave,.flat #sheet #verL{margin-top:9px;font-size:13px}
+
+/* 세로로 좁은 창(컴퓨터에서 창을 줄였을 때) */
+.thin #m_me{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.thin #mwho{display:none}.thin #mnote{min-height:150px;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}
+.thin #pals,.thin #m_set{grid-template-columns:minmax(0,1fr)}.thin #m_set{gap:28px}.thin #hud #mtabs button{padding:0 11px}.thin #m_help{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px}.thin #helpNav{grid-auto-flow:column}
+/* 화면을 돌려 그릴 때는 controls.js가 직접 밀어요 */
+.turned #menu *{touch-action:none!important}

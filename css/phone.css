@@ -103,9 +103,6 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .flat .feats{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
 .slim #gift h2{display:none}.slim #gift .box{grid-template-columns:0 minmax(0,1fr) auto;column-gap:0}.slim #hud #tabs button{padding:0 11px}
 
-/* 메뉴 */
-#mtop{position:sticky;top:-14px;margin:-14px -20px 0;padding:10px 20px 6px;background:#062630;z-index:1}
-.flat #mbtn{margin-top:4px}
 
 /* 시작 화면: 직업 여섯과 들어가기 버튼이 한눈에 보이게 */
 @media(max-height:500px) and (min-width:500px){

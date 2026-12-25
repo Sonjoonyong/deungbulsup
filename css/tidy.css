@@ -29,13 +29,11 @@
 .flat #hud:has(#trek.on) #zone.on{top:calc(57px + var(--st))}
 .flat #hud:has(#trek.on) #toast,.flat #hud:has(#trek.on):has(#zone.on) #toast{top:calc(96px + var(--st))}
 .flat #hud:has(#zone.on):has(#toast.on) #zone span{opacity:0;transition-delay:0s}
-/* 퀴즈 효과: 자리가 넉넉하면 직업 이름 옆 빈칸에, 좁으면 체력 막대 위에 두 줄로 쌓아요 */
-#me{container-type:inline-size}
+/* 퀴즈 효과와 남은 방: 체력 막대와 직업 이름 위에 한 줄로, 좁으면 두 줄로 쌓아요. 휴대폰에서 문제를 풀거나 고르는 동안은 바닥의 번호를 가리지 않게 숨겨요 */
 #hud #qfx{left:0;right:0;flex-wrap:wrap-reverse;gap:4px}
-@container (min-width:290px){#hud #qfx{left:auto;bottom:auto;top:-3px;flex-wrap:nowrap}}
-@container (max-width:289.9px){.flat #hud.pick #qfx,.flat #stage:has(#ver.in.run:not([hidden])) #qfx{visibility:hidden}}
+.flat #hud.pick #qfx,.flat #stage:has(#ver.in.run:not([hidden])) #qfx{visibility:hidden}
 /* 카드 밑의 작은 버튼도 손가락 크기로 */
-#hud :is(#meltB,#redrawB),.flat #hud :is(#meltB,#redrawB){min-height:44px}
+#hud #meltB,.flat #hud #meltB{min-height:44px}
 /* 싸우는 동안의 새 버전 안내: 버튼이 없으니 땅 아래로 내려요 */
 #ver.in.run{top:auto;bottom:4px;padding:2px 14px;font-size:14px;line-height:1.35;pointer-events:none}#ver.in.run span{padding:2px 0}
 .touch #ver.in.run{bottom:calc(66px + var(--sb)*.6);width:max-content;max-width:min(310px,calc(100% - 520px));font-size:13px;text-align:center}
@@ -46,5 +44,5 @@
 .touch #hud.choose #me{opacity:0} /* 휴대폰: 고르는 동안(적이 없어요) 체력 막대 자리까지 땅을 내려서 상자와 사람이 겹치지 않게 */
 @media (max-width:760px){.flat #hud #blessL{font-size:13px;letter-spacing:-.02em}} /* 긴 설명이 오른쪽 위 버튼에 닿지 않게 */
 .squat #cards.four i{grid-column:1/-1}
-.squat #hud :is(#meltB,#redrawB){position:absolute;top:calc(3px + var(--st));right:calc(134px + var(--sr));margin:0;padding:5px 10px}.squat #hud #redrawB:not([hidden])~#meltB,.squat #hud #meltB:not([hidden])~#redrawB{right:calc(252px + var(--sr))}
-@media (max-height:352px){body.flat:not(.squat) #hud :is(#meltB,#redrawB){position:absolute;top:calc(8px + var(--st));left:calc(10px + var(--sl));margin:0;padding:5px 10px}body.flat:not(.squat) #hud #redrawB:not([hidden])~#meltB,body.flat:not(.squat) #hud #meltB:not([hidden])~#redrawB{left:auto;right:calc(134px + var(--sr))}}
+.squat #hud #meltB{position:absolute;top:calc(3px + var(--st));right:calc(134px + var(--sr));margin:0;padding:5px 10px}
+@media (max-height:352px){body.flat:not(.squat) #hud #meltB{position:absolute;top:calc(8px + var(--st));left:calc(10px + var(--sl));margin:0;padding:5px 10px}}
