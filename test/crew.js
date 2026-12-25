@@ -1,6 +1,6 @@
 // 여러 명 판을 화면과 인터넷 없이 빠르게 여러 판: node crew.js guard,hunter [판수] [실력]
 // 한 쪽에 게임을 사람 수만큼 띄우고 시계 하나로 함께 돌려요. 소식은 50ms 늦게 건네요. LAG로 바꿀 수 있어요
-// 조합을 띄어 쓰면 한꺼번에 재요: node crew.js "guard,hunter bard,shade" 6. TIER, GIFTS, NEW, VR은 sim.js와 같아요. ONLY=walk면 싸우는 방이 모두 그 방이에요. DAY=1이면 판마다 다른 날의 오늘의 숲이에요. FROM=12면 축복을 받은 채 12번째 방(마지막 보스)부터 시작해요. BOSSK=stag면 그 보스만. SEC=60이면 60초 뒤로는 새 판을 시작하지 않아요
+// 조합을 띄어 쓰면 한꺼번에 재요: node crew.js "guard,hunter bard,shade" 6. TIER, GIFTS, NEW, VR은 sim.js와 같아요. ONLY=walk면 싸우는 방이 모두 그 방이에요. DAY=1이면 판마다 다른 날의 오늘의 숲이에요. FROM=12면 축복을 받은 채 12번째 방(마지막 보스)부터 시작해요. BOSSK=stag면 그 보스만. STYLE=bet, oath, mix면 축복 대신 내기나 맹세를 골라요. SEC=60이면 60초 뒤로는 새 판을 시작하지 않아요
 const {chromium}=require('./need')('playwright'),fs=require('fs'),http=require('http'),path=require('path'),pilot=require('./pilot');
 const teams=process.argv[2].split(/\s+/).map(s=>s.split(',')),N=+(process.argv[3]||4),skill=+(process.argv[4]||.7),E=process.env,ROOT=path.join(__dirname,'..');
 const srv=http.createServer((q,r)=>{const u=q.url.split(/[?#]/)[0];if(u==='/crew'){r.setHeader('content-type','text/html');r.end('<!doctype html><body></body>');return}
@@ -19,9 +19,9 @@ srv.listen(0,'127.0.0.1',async()=>{
         if(o.DAY){window.__day=1;Date.now=()=>o.DAY*864e5}
         if(o.VR){Object.defineProperty(me,'vr',{get:()=>camp()?{}:{1:+o.VR[0],2:+o.VR[1]},set(){}})}
         /* FROM: 그 방까지 온 것처럼 축복을 받고 시작 */
-        let got=0;window.__full=n=>partyN()===Math.max(2,n);window.__jump=d=>{if(!leads())return false;R.d=d-1;R.seed=0;const s=o.BOSSK?[...Array(999).keys()].map(()=>1+Math.random()*1e6|0).find(s=>(R.seed=s,bossOf(d)===o.BOSSK)):1+Math.random()*1e6|0;enterRoom([R.ep+1,s,d,stepOf(d)===PER?'boss':'hunt',o.CREW,0,tierPick()],true);return true};
-        window.__gifted=()=>{if(got||!o.FROM||camp())return;got=1;me.picks=picksTo(R.d-1);for(let k=0;k<200&&(me.picks>0||formDue());k++){if(!formDue())me.offer=offer();takeBless(Math.random()*3|0)}me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}};
-        NET.kind='test';NET.put=()=>top.__send(i,JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s))},{r:team[i],i,o:{RELIT:E.RELIT,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,DAY}});await f.evaluate(pilot,skill)}
+        let got=0;window.__style=o.STYLE;window.__full=n=>partyN()===Math.max(2,n);window.__jump=d=>{if(!leads())return false;R.d=d-1;R.seed=0;const s=o.BOSSK?[...Array(999).keys()].map(()=>1+Math.random()*1e6|0).find(s=>(R.seed=s,bossOf(d)===o.BOSSK)):1+Math.random()*1e6|0;enterRoom([R.ep+1,s,d,stepOf(d)===PER?'boss':'hunt',o.CREW,0,tierPick()],true);return true};
+        window.__gifted=()=>{if(got||!o.FROM||camp())return;got=1;me.picks=picksTo(R.d-1);for(let k=0;k<400&&(me.picks>0||me.pot||formDue());k++){if(!formDue()){me.offer=offer();me.bet=me.oath=null;betNow();oathNow()}takeBless(__choose());toss=null}if(me.pot)bankPot();me.hp=maxHp(me);if(bot){bot.mh=me.mh;bot.hp=maxHp(bot)}};
+        NET.kind='test';NET.put=()=>top.__send(i,JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s))},{r:team[i],i,o:{RELIT:E.RELIT,NEW:E.NEW,TIER:E.TIER,GIFTS:E.GIFTS,VR:E.VR,ONLY:E.ONLY,FROM:E.FROM,CREW:team.length,BOSSK:E.BOSSK,STYLE:E.STYLE,DAY}});await f.evaluate(pilot,skill)}
     if(E.FROM)await p.evaluate(d=>{window.__from=d},+E.FROM);
     let out;for(let k=0;k<2500&&!out;k++)out=await p.evaluate(lag=>{const W=Array.from(frames),Q=window.__Q??=[];window.__send??=(i,s)=>Q.push([__T+lag,i,s]);
       for(let i=0;i<300;i++){__T+=1000/40;while(Q.length&&Q[0][0]<=__T){const[,i,s]=Q.shift();W.forEach((w,j)=>j!==i&&w.__hear(s))}for(const w of W){if(i%2===0)w.__pilot();w.__frame()}if(i%6===0){if(top.__from&&W.every(w=>w.__full(W.length))&&W.some(w=>w.__jump(top.__from)))top.__from=0;for(const w of W)w.__gifted();for(const w of W)w.__note()}}
