@@ -1,6 +1,6 @@
 /* ===== 메뉴(js/menu.js) =====
    탭 넷. 한 탭은 화면 안에 다 들어오고, 넘치면 그 칸 안에서만 밀어 봐요. 붉은색은 적의 공격에만 쓰니 여기에는 없어요 */
-#hud #menu{z-index:5;inset:0;display:grid;place-items:center;pointer-events:auto;background:#04060a99;text-shadow:none;padding:10px;touch-action:none}
+#hud #menu{z-index:5;inset:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;pointer-events:auto;background:#04060a99;text-shadow:none;padding:10px;touch-action:none}
 #sheet{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(940px,100%);height:min(640px,100%);background:#0a0d13f5;box-shadow:0 0 0 1px var(--line),0 12px 40px #0007;word-break:keep-all}
 .flat #sheet{height:100%}
 #hud #sheet button{min-height:44px;margin:0;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:#ffffff08;color:var(--ink);font-size:15px;letter-spacing:.02em;touch-action:manipulation}
@@ -89,7 +89,7 @@
 #mbtn button::after{flex:none;content:attr(data-on);color:var(--gold)}#mbtn [data-on=꺼짐]::after{color:#7f8a86}
 #mrun{display:grid;gap:12px;margin-top:14px}
 #sheet #autoSave,#sheet #verL{margin-top:16px;font-size:13.5px;line-height:1.5;color:#8b9795}
-.flat #m_set{gap:36px}.flat #mbtn{margin-top:2px}.flat #hud #mbtn button{min-height:44px}.flat #mrun{gap:9px;margin-top:8px}.flat #sheet #autoSave,.flat #sheet #verL{margin-top:9px;font-size:13px}
+.flat #m_set{gap:36px}.flat :is(#m_set,#m_pals,#m_help){overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.flat #mbtn{margin-top:2px}.flat #hud #mbtn button{min-height:44px}.flat #mrun{gap:9px;margin-top:8px}.flat #sheet #autoSave,.flat #sheet #verL{margin-top:9px;font-size:13px}
 
 /* 세로로 좁은 창(컴퓨터에서 창을 줄였을 때) */
 .thin #m_me{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.thin #mwho{display:none}.thin #mnote{min-height:150px;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}
