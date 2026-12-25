@@ -5,6 +5,8 @@
 #boss b{display:block;font:700 19px/1.3 "Gowun Batang",serif;margin-top:4px}
 #boss div{height:14px;border-radius:7px;background:#04222be0;overflow:hidden;box-shadow:0 0 0 2px #ffd3b84d}
 #boss i{display:block;height:100%;transform-origin:0 0;background:linear-gradient(#ffb09a,#d94f45)}
+/* 보스 체력 아래의 노란 틈 */
+#boss #grit{height:7px;width:66%;margin:4px auto 0;border-radius:4px;box-shadow:0 0 0 1.5px #ffe2a080}#grit i{background:linear-gradient(#fff6d6,#ffd569)}#boss #grit.down{box-shadow:0 0 0 2px #ffe2a0,0 0 12px #ffd569}
 #boss.lamp i{background:linear-gradient(#fff2c4,#f0b04e)}
 #zone{left:50%;top:27%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .5s;width:90%}
 #zone.on{opacity:1}
