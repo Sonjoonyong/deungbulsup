@@ -51,8 +51,8 @@ function twinGoal(dt,t){const X=twinX(),F=fighters(),c=X.map(x=>F.filter(e=>atLa
   if(R.lit.every(v=>v>=1))win(t)}
 function drawTwin(n,lights){twinX().forEach((x,i)=>{const y=ground(x),k=R.lit[i]||0,on=k>=1,t=calm?0:n,here=fighters().some(e=>atLamp(e,x));
   if(!on&&!R.clear){g.save();g.strokeStyle=here?'#ffe2a0':'#ffe2a066';g.lineWidth=3;g.setLineDash([10,9]);g.lineDashOffset=here?-t*40:0;g.beginPath();g.ellipse(x,y-2,125,15,0,0,TAU);g.stroke();g.restore()}
-  path(g,`M${x-26} ${y+4}L${x-7} ${y-10}V${y-78}H${x+7}V${y-10}L${x+26} ${y+4}Z`,'#3c5d5b','#a9c9a8',2);g.save();g.translate(x,y-112);g.scale(2.3,2.3);g.globalAlpha=.35+.65*k;g.drawImage(lanternArt,-11,-16,22,32);g.restore();lights.push([x,y-110,70+230*k,on?'#ffe2a0':'#ffc270',.35+.6*k]);
-  if(on)for(let j=0;j<4;j++)glint(g,x+Math.cos(t*1.4+j*1.6)*44,y-112+Math.sin(t*1.4+j*1.6)*30,8);else if(!R.clear){g.fillStyle='#04222bd0';g.fillRect(x-55,y-168,110,9);g.fillStyle=here?'#ffd569':'#a98f52';g.fillRect(x-54,y-167,108*k,7)}})}
+  lampPost(x,y+4,k,n,!k);lights.push([x,y-110,70+230*k,on?'#ffe2a0':'#ffc270',.35+.6*k]);
+  if(on)for(let j=0;j<4;j++)glint(g,x+Math.cos(t*1.4+j*1.6)*44,y-112+Math.sin(t*1.4+j*1.6)*30,8);else if(!R.clear){g.fillStyle='#04222bd0';g.fillRect(x-55,y-200,110,9);g.fillStyle=here?'#ffd569':'#a98f52';g.fillRect(x-54,y-199,108*k,7)}})}
 /* 자국: 역할 색의 빛 셋이 적 둘레를 돌아요. 내가 터뜨릴 수 있으면 더 밝아요 */
 function drawLink(q,n){if(!(q.link?.till>n))return;const c=LHUE[q.link.t],me2=q.link.u!==uid&&now()-(q.linkAt||-9)>3.4+.8*more(),a=clamp((q.link.till-n)*2,0,1)*(me2?1:.45),y=q.y-q.h*.5,t=calm?0:n;for(let i=0;i<3;i++){const b=t*3+i*TAU/3,X=q.x+Math.cos(b)*(q.w+16),Y=y+Math.sin(b)*(q.h*.22+6);shine(g,c,X,Y,me2?26:15,a);g.globalAlpha=a;path(g,`M${X} ${Y-9}l6 9-6 9-6-9Z`,'#fffdf2',c,2);g.globalAlpha=1}
   const X=q.x,Y=q.y-q.h-30+(calm?0:Math.sin(n*6)*3),s=me2?1:.7;g.save();g.translate(X,Y);g.scale(s,s);shine(g,c,0,0,30,a*.8);g.globalAlpha=a;path(g,'M0 -15l11 15-11 15-11-15Z',c,'#04222b',3.5);path(g,'M0 -8l5 8-5 8-5-8Z','#fffdf2');g.restore()}
