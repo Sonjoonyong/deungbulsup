@@ -8,7 +8,7 @@ function wedge(q,n,big){ // 틈 벌리기
   if(big&&now()-(q.sayAt||-9)>.6){q.sayAt=now();pop(q.x-40,q.y-Math.min(q.h,130),two>1?'무력화 2배!':'무력화 +','#ffe2a0',1);if(two>1){chime(4,.7);ring(q.x,q.y-q.h*.5,q.w+60,'#ffe2a0',.35,7)}}
   if(!leads())return;q.grit=(q.grit||0)+(big&&choked(q)?gritMax(q):n*two);q.gritAt=now();if(q.grit>=gritMax(q)){crumble(q,GRIT.down);me.acted=1}}
 function crumble(q,s,no=(q.broke|0)+1){ // 무너짐. 모두의 화면에서 똑같이
-  q.broke=no;q.grit=0;q.act=null;q.stun=now()+s;q.next=Math.max(q.next,q.stun+.7);gain('broke');
+  mad2(q,0);q.broke=no;q.grit=0;q.act=null;q.stun=now()+s;q.next=Math.max(q.next,q.stun+.7);gain('broke');
   for(let i=0;i<3;i++)soon(i*.09,()=>ring(q.x,q.y-q.h*.4,130+i*80,'#ffe2a0',.6,9));burst(q.x,q.y-q.h*.6,'#ffe2a0',22);pop(q.x,q.y-Math.min(q.h,130)-34,'무력화!','#ffd569',1);
   if(Math.abs(me.x-q.x)<1200){sfx('boom',.9);quake=Math.max(quake,.5);[0,2,4].forEach((n,i)=>soon(i*.07,()=>chime(n)))}
   if(!save.n.brokeSay){save.n.brokeSay=1;keep();toast('보스 무력화! 받는 피해 30% 증가')}}

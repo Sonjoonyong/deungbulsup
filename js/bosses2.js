@@ -5,8 +5,8 @@
    여기 적힌 때(초)를 바꾸면 docs/DESIGN.md의 표도 고쳐요. */
 const SCENE_AT=[.7,.35],SCENE_WARD=.12,HARD=.62,SOFT=1.45,SCENE_DOWN=5.6;
 const B2={
-  angler:{pow:1.15,scene:'deep',say:['물 밑으로 잠수!','매달린 초롱을 모두 부수세요'],half:'물이 차오릅니다! 발판 위가 더 빠릅니다'},
-  knight:{pow:1.15,scene:'bramble',say:['가시 울타리가 자랍니다!','장미를 베면 울타리가 시듭니다'],half:'가시 기사가 투구를 벗어 던졌습니다'}};
+  angler:{tough:1,pow:2.6,rest:.48,scene:'deep',say:['물 밑으로 잠수!','매달린 초롱을 모두 부수세요'],half:'물이 차오릅니다! 발판 위가 더 빠릅니다'},
+  knight:{tough:1,pow:2,rest:.52,scene:'bramble',say:['가시 울타리가 자랍니다!','장미를 베면 울타리가 시듭니다'],half:'가시 기사가 투구를 벗어 던졌습니다'}};
 /* 장면에서 부수거나 돌보는 것들. calm이면 때릴 수 없어요 */
 const PROP2={bulb:{},rose:{}};
 /* 수정 거미, 서리 곰, 별 먹는 나방은 bosses3.js에서 이 표들에 더해요. DODGE2[공격]=피하는 법, DRAW2[보스]=그림, THINK2[물건]=움직임 */
@@ -15,12 +15,29 @@ const isScene=k=>!!k&&Object.values(B2).some(b=>b.scene===k),half2=q=>mobHp(q)<q
 const each2=fn=>{for(const e of mineL())if(!e.down)fn(e)},once=(a,id)=>!a.seen.has(id)&&!!a.seen.add(id);
 /* 한 번에 하나씩: id마다 한 사람은 한 번만 맞아요 */
 const hit2=(q,a,id,n,test)=>each2(e=>{if(!a.seen.has(e.u+id)&&test(e)){a.seen.add(e.u+id);hurt(e,n*q.pow,q)}});
+/* tough가 적힌 보스에만 있는 규칙: 흔들림, 오래 걸리는 일으키기, 세 번 쓰러지기, 화 */
+/* 흔들림: 새 보스에게 맞고 14초 안에 또 맞으면 점점 더 아파요(셋까지). 14초를 피하면 풀려요. 한 번은 괜찮지만 거듭 맞으면 쓰러져요 */
+const SHAKE2={add:.5,max:3,sec:14,mend:.45,cap:.2};
+const cap2=(e,q)=>.6+(q&&B2[q.k]?.tough&&(e.shkT||0)>now()?SHAKE2.cap*(e.shk-1):0); // 한 방에 6할까지. 흔들릴수록 늘어서 세 공격을 내리 맞으면 쓰러져요. 한 공격이 여러 번 때려도 한 번으로 세요
+const mend2=e=>(e.shkT||0)>now()?Math.max(.05,1-SHAKE2.mend*e.shk):1; // 흔들리는 동안에는 회복도 덜 돼요
+function shake2(e,q){if(!q||!B2[q.k]?.tough||camp())return 1;const t=now(),A=q.act?.t0||0,same=A&&e.shkA===A&&(e.shkT||0)>t,n=(e.shkT||0)>t?e.shk-(same?1:0):0;if(same){e.shkT=t+SHAKE2.sec;return 1+SHAKE2.add*n}e.shkA=A;e.shk=Math.min(SHAKE2.max,n+1);e.shkT=t+SHAKE2.sec;
+  if(n)pop(e.x,e.y-178,'흔들림 '+'·'.repeat(n),'#ffb09a',1);if(e===me&&n&&!save.n.shakeSay){save.n.shakeSay=1;keep();toast('연속으로 맞으면 받는 피해가 점점 커집니다. 14초 동안 피하면 풀립니다')}return 1+SHAKE2.add*n}
+/* 보스 방에서 쓰러진 친구를 일으키는 빠르기(보통 방은 5). 곁에 오래 서 있어야 해서 누가 갈지 정해야 해요 */
+/* 혼자(연습 친구와 둘)일 때는 나눠 맡을 사람이 없어서 조금 덜 아프고 덜 몰아쳐요 */
+const lone2=v=>R.n<2?v:1,few2=()=>lerp(.68,1,clamp(more()/4,0,1)); // 사람이 적으면 막아 줄 보호막도 적어서 덜 아파요
+const tough2=()=>!!B2[boss2()?.k]?.tough;
+const RAISE2=2,FALLS2=3;
+/* 새 보스 방에서는 한 사람이 세 번째 쓰러지면 그 방이 끝날 때까지 못 일어나요(약초사의 세계수만 일으켜요). 모두 쓰러지면 다시 켜기예요 */
+const out2=e=>tough2()&&e.fallEp===R.ep&&(e.falls|0)>=FALLS2;
+function fall2(e){if(!tough2()||camp())return;if(e.fallEp!==R.ep){e.fallEp=R.ep;e.falls=0}e.falls++;e.shkT=0;if(e===me){const n=FALLS2-e.falls;toast(n>0?`쓰러졌습니다! 아군이 곁에 오래 있어야 부활합니다. 이 방에서 ${n}번 더 쓰러지면 부활 불가`:'세 번 쓰러져 이 방에서는 부활할 수 없습니다. 남은 아군을 응원하세요')}}
+/* 장면을 못 끝내면 다음에 무너질 때까지 화가 나 있어요 */
+const MAD2=1.3,mad2=(q,on)=>{if(!B2[q.k]?.tough||!!q.mad===!!on)return;q.mad=on?1:0;q.pow*=on?MAD2:1/MAD2;if(on){pop(q.x,q.y-Math.min(q.h,150)-20,'분노!','#ff9477',1);if(me.in&&Math.abs(me.x-q.x)<1600)toast('보스가 분노했습니다! 무력화하면 가라앉습니다')}};
 const laneOf=(a,i,gap)=>a.tx%gap+i*gap,lanes2=gap=>Math.ceil(W/gap);
 /* 때가 되기 전에 끝난 공격은 바로 접어요 */
 const done2=q=>{q.act=null;q.vx=0;if(leads())q.next=Math.min(q.next,now()+.9)};
 
 /* ----- 장면: 시작할 때 부르고(길잡이), 모두 끝나면 무너져요 ----- */
-const spread2=n=>Array.from({length:n},(_,i)=>Math.round(W*(.14+.72*(n<2?.5:i/(n-1))))),crowd2=(a,b)=>a+(more()>=2?1:0)+(more()>=4?b:0);
+const spread2=n=>Array.from({length:n},(_,i)=>Math.round(W*(.14+.72*(n<2?.5:i/(n-1))))),crowd2=(a,b)=>a-(a>2&&R.n<2?1:0)+(more()>=2?1:0)+(more()>=4?b:0);
 function openScene(q,k,n){q.sig='';if(leads())for(const x of spread2(n)){const z=spawn(k,x);z.awake=true;z.next=now()+1+Math.random()*1.6}}
 const again2=q=>(q.stage|0)>1?1:0; // 두 번째 장면은 하나 더 많아요
 const propsOf=k=>alive().filter(q=>q.k===k);
@@ -28,13 +45,13 @@ const propsOf=k=>alive().filter(q=>q.k===k);
 const FAIL2=1.7;
 function sceneTick(q,a,p,k,after=1.2){
   const A=ACT[a.k],left=A.d-p,L=propsOf(k);
-  if(left<.15&&once(a,'fail')&&L.length){shake(me.x,.6);fx.push({k:'nova',x:q.x,y:ground(q.x),d:.8,t0:now()});each2(e=>{if(low(e,70))hurt(e,26*q.pow,q)})}
+  if(left<.15&&once(a,'fail')&&L.length){shake(me.x,.6);fx.push({k:'nova',x:q.x,y:ground(q.x),d:.8,t0:now()});each2(e=>{if(low(e,70))hurt(e,maxHp(e)*.6,null)});mad2(q,1)}
   if(!leads()||a.end)return;
   if(p>A.w+after&&!L.length){a.end=1;winScene(q)}
-  else if(left<.1){a.end=1;for(const z of L)z.mine+=mobHp(z);q.next=now()+1.4;me.acted=1}}
+  else if(left<.1){a.end=1;for(const z of L)z.mine+=mobHp(z)+1;q.next=now()+1.4;me.acted=1}}
 function winScene(q,s=SCENE_DOWN){crumble(q,s);q.next=q.stun+.7;me.acted=1}
 /* 장면의 물건은 스스로 생각하지 않아요. 보스가 쓰러지면 함께 사라져요. 길잡이만 */
-function propThink(q,t){if(PROP2[q.k].own)return PROP2[q.k].own(q,t);q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q);me.acted=1;return}
+function propThink(q,t){if(PROP2[q.k].own)return PROP2[q.k].own(q,t);q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q)+1;me.acted=1;return}
   if(q.k==='bulb'&&t>q.next){q.next=t+2.5+Math.random()*1.1;q.an++;me.acted=1;mobDo(q,'gnaw',Math.round(q.x),0,q.an)}
   THINK2[q.k]?.(q,t)}
 const sceneWard=m=>B2[m.k]&&!(m.stun>now())&&(m.sig||isScene(m.act?.k))?SCENE_WARD:1;

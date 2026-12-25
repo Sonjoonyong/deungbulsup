@@ -75,7 +75,9 @@ function turnTick(dt){
     else R.spots.forEach((q,i)=>{if(me.load<0&&!(R.tb>>i&1)&&!carried(i)&&Math.hypot(me.x-q[0],me.y-34-q[1])<LOAD_R){me.load=i;me.acted=1;chime(2,.8);burst(q[0],q[1],'#ffc270',12);pop(me.x,me.y-176,'가운데 등불로!','#ffe2a0',1)}})}}
 function putIn(i){if(R.tb>>i&1)return;R.tb|=1<<i;const x=W/2,y=ground(x)-112,k=R.spots.length-spotsLeft();ring(x,y,120,'#ffc270',.6,7);burst(x,y,'#ffd98a',18);pop(x,y-60,`${k}/${R.spots.length}`,'#ffe98a',1);chime(k%6,.9)}
 const turnNews=()=>R.turn?[R.turn,Math.round(R.tp*1000),Math.round(R.tx),R.tf,R.tb]:undefined;
-function hearTurn(z){if(!Array.isArray(z)||!z.every(Number.isFinite))return;const n=num(z[0],0,9)|0;if(n<R.turn||n>turnsOf().length)return;if(n>R.turn){R.turn=n;setTurn()}
+/* 끊긴 사이 우리만 다음 막으로 갔는데 길잡이는 아직 앞 막이면, 1.5초 지켜본 뒤 길잡이의 막으로 돌아가요. 안 그러면 없는 어둠에 쫓겨요 */
+let turnLow=0;
+function hearTurn(z){const n=Array.isArray(z)&&z.every(Number.isFinite)?num(z[0],0,9)|0:0;if(n<R.turn&&!R.clear){turnLow||=now();if(now()-turnLow<1.5)return;turnLow=0;if(!n){turnOff();return}R.turn=n;setTurn()}else turnLow=0;if(!n||n<R.turn||n>turnsOf().length)return;if(n>R.turn){R.turn=n;setTurn()}
   R.tp=num(z[1],0,1000)/1000;const x=num(z[2],-400,W+400);R.tf=z[3]<0?-1:1;R.tx=Math.abs(x-R.tx)>90?x:lerp(R.tx,x,.25);const b=num(z[4],0,65535)|0;
   if(R.tk==='carry'){for(let i=0;i<R.spots.length;i++)if(b>>i&1)putIn(i)}else{if(R.tk==='bells'&&b>R.tb){R.tl=now();bellRing()}R.tb=b}}
 /* 내가 든 불씨와 내가 넣은 것. 친구 것과 합쳐요 */
@@ -97,12 +99,12 @@ function stillThink(q,t){q.vx=0;if(q.k==='bell'||t<q.next)return;q.next=t+(q.k==
 /* 보스와 우두머리: 체력이 어느 만큼 줄면 어둠의 매듭 뒤로 숨어요. 매듭을 모두 풀면 무너져서 크게 때릴 틈이 나요 */
 const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.66,.33]:R.d>=lastOf()?[.5]:[.7,.35];
 function knotTick(q,t){
-  if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q);
+  if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q),s=KNOT_AT(q).filter(p=>mobHp(q)<q.max*p).length;if(v)q.kn=Math.max(q.kn|0,s); // 길잡이가 바뀌어도 같은 매듭을 또 부르지 않게 모두가 기억해요
   if(v){q.act=null;q.next=Math.max(q.next,t+1);if(!q.veilAt){q.veilAt=t;q.dropAt=t+1.6;if(Math.abs(me.x-q.x)<1600){title('어둠의 매듭','매듭을 모두 풀면 다시 공격할 수 있습니다. 발밑을 조심하세요',2600);sound('surge',{x:q.x})}}
     /* 숨어 있는 동안 어둠이 발밑에 떨어져요. 각자 자기 것만 */
     if(t>q.dropAt){q.dropAt=t+3;for(const e of mineL())if(!e.down&&coals.length<8)coals.push({x:e.x,y:ground(e.x),t,ep:R.ep})}}
   else if(q.veilAt){q.veilAt=0;if(MOBS[q.k].boss){if(leads()){crumble(q,GRIT.down);me.acted=1}}else q.stun=Math.max(q.stun,t+3)}
-  if(leads()&&!v&&!q.dead){const s=KNOT_AT(q).filter(p=>mobHp(q)<q.max*p).length;if(s>(q.kn|0)&&alive().filter(z=>MOBS[z.k].boss).length<2){q.kn=s;const n=R.n>=5?4:R.n>=3?3:2;for(let i=0;i<n;i++)spawnT('knot',W*(i+.7)/(n+.4)).next=t+2+i*.7;if(R.n>2)wave(Math.round(1+more()*.7));me.acted=1}}}
+  if(leads()&&!v&&!q.dead){if(s>(q.kn|0)&&alive().filter(z=>MOBS[z.k].boss).length<2){q.kn=s;const n=R.n>=5?4:R.n>=3?3:2;for(let i=0;i<n;i++)spawnT('knot',W*(i+.7)/(n+.4)).next=t+2+i*.7;if(R.n>2)wave(Math.round(1+more()*.7));me.acted=1}}}
 
 /* ----- 막에서 어디로 갈지: 연습 친구와 자동 시험이 함께 써요 ----- */
 /* 떨어지는 어둠에서 가장 가까운 빈자리 */

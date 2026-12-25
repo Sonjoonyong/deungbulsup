@@ -1,6 +1,8 @@
 // 드문 상황: 하나씩 해 보고 맞으면 OK
 require('./party')().then(async({b,P,join,all,w,snap})=>{
+  {const J=join;join=async i=>{await J(i);await P[i].evaluate(()=>{turnsOf=()=>[];window.__notale=1})}} // 방의 막과 이야기는 따로 봐요(long.js, talk.js)
   let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,x)},same=L=>new Set(L.map(q=>q.ep+q.k)).size===1,lead=async()=>{const L=await snap();return P.findIndex((p,i)=>p&&L[P.slice(0,i).filter(Boolean).length].lead)};
+  const slay=async(n=10)=>{for(let k=0;k<n;k++){await all(()=>{if(leads())for(const q of mobs)if(!q.dead)q.mine=1e6;me.acted=1});await w(600)}}; // 매듭이나 장면이 막아도 끝까지
   const go=(k,d)=>all(new Function(`if(leads()){R.d=${d-1};goRoom('${k}')}`)),brief=L=>L.map(q=>`${q.ep}${q.k}${q.lead?'*':''}`).join(' ');
   for(let i=0;i<4;i++){await join(i);await w(300)}await w(3500);let L=await snap();ok('넷이 한 숲에 모임',L.every(q=>q.oth===3)&&L.filter(q=>q.lead).length===1);
   // 1. 모두 한꺼번에 쓰러지기
@@ -19,11 +21,11 @@ require('./party')().then(async({b,P,join,all,w,snap})=>{
   await go('hunt',5);await w(4000);i=await lead();await P[i].evaluate(()=>{Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await w(4500);const n=await lead();L=await snap();ok('길잡이가 화면을 숨기면 다른 사람이 이어받음',n!==i&&L.filter(q=>q.lead).length===1,brief(L));
   await P[i].evaluate(()=>{Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await w(3000);L=await snap();ok('돌아와도 길잡이는 하나',L.filter(q=>q.lead).length===1&&same(L),brief(L));
   // 7. 마지막 보스를 깨면 모두 이김
-  await go('boss',64);await w(4500);await all(()=>{const q=mobs.find(q=>MOBS[q.k].boss);if(leads())q.mine=1e6;me.acted=1});await w(3000);W=await all(()=>R.clear);await w(9000);L=await snap();const f=await all(()=>[document.querySelector('#endT').textContent,save.wins]);ok('마지막 보스를 깨면 모두 이김',W.every(Boolean)&&same(L)&&L[0].k==='camp'&&f.every(q=>q[0].includes('돌아왔')&&q[1]===1),JSON.stringify(f));
+  await go('boss',64);await w(4500);await all(()=>{me.inv=now()+99});await slay();W=await all(()=>R.clear);await w(9000);L=await snap();const f=await all(()=>[document.querySelector('#endT').textContent,save.wins]);ok('마지막 보스를 깨면 모두 이김',W.every(Boolean)&&same(L)&&L[0].k==='camp'&&f.every(q=>q[0].includes('돌아왔')&&q[1]===1),JSON.stringify(f));
   // 8. 뜻밖의 일: 제단을 깨우면 모두 축복을 하나 더, 금빛 통통이는 모두에게 빛조각, 장식은 친구 화면에도
   const surprise=ev=>all(new Function(`if(leads()){R.d=4;R.k='hunt';for(let s=1;;s++){R.seed=s;R.d=5;const e=eventFor();R.d=4;if(e==='${ev}')break}goRoom('hunt')}`));
   await surprise('altar');await w(3000);await all(()=>{me.picks=0;if(!leads()){me.x=altarX();me.y=ground(me.x);me.inv=now()+99}});await w(5500);let A=await all(()=>[R.ev,R.altar,alive().some(q=>q.el)]);ok('제단이 모두에게 깨어남',A.every(q=>q[0]==='altar'&&q[1]===1&&q[2]),JSON.stringify(A));
-  await all(()=>{if(leads())for(const q of mobs)q.mine=1e6});await w(5000);A=await all(()=>[R.clear,me.picks,save.n.altar]);ok('제단 방을 이기면 축복 둘',A.every(q=>q[0]===1&&q[1]===2&&q[2]===1),JSON.stringify(A));
+  await slay(8);A=await all(()=>[R.clear,me.picks,save.n.altar]);ok('제단 방을 이기면 축복 둘',A.every(q=>q[0]===1&&q[1]===2&&q[2]===1),JSON.stringify(A));
   await surprise('runner');await all(()=>{me.hat=3});await w(1500);await all(()=>{tally.bonus=0});await w(8000);A=await all(()=>{const q=mobs.find(q=>q.k==='goldy');me.acted=1;if(q&&leads())q.mine=1e6;return[!!q,[...S.others.values()].map(o=>o.hat).join('')]});await w(2500);const got=await all(()=>tally.bonus);ok('금빛 통통이와 장식이 모두에게 보임',A.every(q=>q[0]&&q[1]==='33')&&got.every(v=>v===20),JSON.stringify([A,got]));
   // 9. 혼자 남기
   // 길잡이가 아닌 사람이 쓴 기술 변형이 모두의 화면에서 똑같이 일어나요

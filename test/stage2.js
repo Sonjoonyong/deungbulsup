@@ -14,6 +14,7 @@ class El{
   get className(){return[...this.cls].join(' ')}set className(v){this.cls.clear();for(const k of String(v).split(/\s+/))if(k)this.cls.add(k)}
   get textContent(){return this.children.length?this.children.map(c=>c.textContent).join(''):this.text}set textContent(v){this.children=[];this.text=String(v)}
   set innerHTML(v){this.children=[];const st=[this];for(const m of String(v).matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*?)(\/?)>|([^<]+)/gi)){if(m[5]){const t=new El('#t');t.text=m[5];st.at(-1).append(t)}else if(m[1]){if(st.length>1)st.pop()}else{const e=new El(m[2]);for(const a of m[3].matchAll(/([a-z-]+)(?:="([^"]*)")?/gi))e.setAttribute(a[1],a[2]??'');st.at(-1).append(e);if(!m[4]&&!/^(br|img|input|path|circle)$/i.test(m[2]))st.push(e)}}}
+  get firstElementChild(){if(!this.children.length)this.append(new El());return this.children.find(c=>c.tagName!=='#T')||null}
   get innerHTML(){return''}get firstChild(){return this.children[0]||null}get lastChild(){return this.children.at(-1)||null}get parentElement(){return this.parentNode}get childNodes(){return this.children}
   setAttribute(k,v){this.attrs[k]=v;if(k==='class')this.className=v;else if(k==='id')this.id=v;else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v}getAttribute(k){return this.attrs[k]??null}removeAttribute(k){delete this.attrs[k]}
   append(...L){for(let c of L){if(typeof c==='string'){const t=new El('#t');t.text=c;c=t}c.remove?.();c.parentNode=this;this.children.push(c)}}appendChild(c){this.append(c);return c}prepend(c){c.parentNode=this;this.children.unshift(c)}
