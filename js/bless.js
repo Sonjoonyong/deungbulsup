@@ -80,6 +80,7 @@ function askBless(force){
   if(pwDue()){$('blessB').hidden=false;$('blessB').textContent='큰 축복';if(R.clear||force){showPaths();return}}
   const F=me.in&&(R.clear||force||R.d===1)?formDue():0;if(F){showForms(F);return}
   if(me.deals&&me.in&&me.picks<=0){showDeals();return}
+  if(me.in&&me.picks<=0&&!due){if(voteDue()&&TL.woke){$('blessB').hidden=false;$('blessB').textContent=TL.vote<0?'등불 투표':'투표 바꾸기'}if(showVote(force))return}
   if(me.picks<=0&&pot&&force){showMelt();return}
   if(me.picks<=0||!me.in||!(R.clear||camp()||R.d===1||force)){box.hidden=true;return}
   if(!me.offer)me.offer=offer();if(!me.offer.length){me.picks=0;box.hidden=true;return}
@@ -106,6 +107,7 @@ function takeBless(i){
   if(meltOn){meltTap(i);return}
   if(relicDue()){takeRelic(i);return}
   if(pwDue()){takePath(i);return}
+  if(voteOpen()&&me.picks<=0&&!formDue()){castVote(i);return}
   if(formDue()){takeForm(i);return}if(me.deals&&me.picks<=0){const k=me.deals[i];if(!k)return;me.deals=null;$('bless').hidden=true;DEALS[k].go();if(bot)bot.mh=me.mh;me.acted=1;sfx(R.k==='trade'?'coin':R.k==='spring'?'sip':'dew');askBless();return}
   const k=me.offer?.[i];if(!k)return;const h0=maxHp(me);const had=resoAny(kin(k));me.bl[k]=(me.bl[k]||0)+1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot){bot.mh=me.mh}
   me.picks--;me.offer=null;me.acted=1;if(BLESS[k].two){gain('pair');toast(`${BLESS[k].two.map(z=>BLESS[z].n).join(', ')}의 힘이 합쳐졌어요: ${BLESS[k].n}`);ring(me.x,me.y-36,220,'#ffc270',.8,9)}if(!had&&resoAny(kin(k))){gainMax('reso',Object.keys(RESO).filter(resoAny).length);toast(`${kin(k)} 공명이 켜졌어요. ${RESO[kin(k)]}`);ring(me.x,me.y-36,200,hueOf(BLESS[k]),.8,8);[0,2,4,5].forEach((n,i)=>soon(i*.08,()=>chime(n,.8)))}chime(4);chime(5,.7);burst(me.x,me.y-40,hueOf(BLESS[k]),22);askBless()}
