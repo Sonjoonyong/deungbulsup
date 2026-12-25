@@ -4,9 +4,11 @@ const PORT=+(process.env.PORT||9100),only=process.argv[2],PARTS={};
 require('./party')().then(async({b,P,join,all,w})=>{
   const till=async(f,ms=20000)=>{const t=Date.now();for(;;){try{const v=await f();if(v)return v}catch{}if(Date.now()-t>ms)return false;await w(100)}};
   const on=(i,f,a)=>P[i].evaluate(f,a),URL=`http://127.0.0.1:${PORT+1}/`,CODE='#abcde';
+  /* 스스로 새로 고친 화면이 다시 열릴 때까지 */
+  const ready=i=>P[i].waitForFunction(()=>{try{return !!$('cont').onclick&&typeof runsNow==='function'}catch{return false}},null,{timeout:20000}).catch(()=>{});
   const see=i=>on(i,()=>({in:me.in,ep:R.ep,seed:R.seed,d:R.d,k:R.k,after:R.after,n:R.n,fl:R.fl,bk:R.bk,cp:S.cp?.d||0,clear:R.clear,hp:Math.round(me.hp),bl:{...me.bl},vr:{...me.vr},picks:me.picks,rooms:tally.rooms,sec:Math.round(now()-tally.t0),r:me.r,lead:leads(),oth:S.others.size,end:!$('end').hidden,pid:me.pid,ask:S.ask?.fresh?1:0,pause:!$('pause').hidden}));
   const kill=i=>on(i,()=>{for(const e of mineL()){e.spare=false;e.inv=0;e.sh=0;e.hp=0;e.down=60}});
-  const leave=i=>P[i].goto('about:blank'),open=async(i,hash='')=>{await P[i].goto(URL+hash);await P[i].waitForFunction(()=>{try{return !!$('cont').onclick&&typeof runsNow==='function'}catch{return false}},null,{timeout:20000}).catch(()=>{});await w(250)},reopen=async(i,hash='')=>{await leave(i);await open(i,hash)};
+  const leave=i=>P[i].goto('about:blank'),open=async(i,hash='')=>{await P[i].goto(URL+hash);await ready(i);await w(250)},reopen=async(i,hash='')=>{await leave(i);await open(i,hash)};
   const cont=(i,id='cont')=>on(i,id=>$(id).click(),id),inGame=i=>till(()=>on(i,()=>me.in)),back=async(i,hash=CODE)=>{await open(i,hash);await cont(i);await inGame(i)};
   const solo=async i=>{await on(i,()=>{$('play').click();$('code').value='';$('card').requestSubmit()});await inGame(i)};
   /* 그 방까지 온 것처럼 만들기 */
@@ -68,8 +70,8 @@ require('./party')().then(async({b,P,join,all,w})=>{
   PARTS.옮기기=async()=>{
     await join(0);await reopen(0);await on(0,()=>{save.light=4321;save.deep=3;save.up.life=2;save.job.hunter={run:3,best:8,win:1,fast:700};keep();const z={v:2,k:'wave',r:'bard',d:7,seed:99,ep:7,bl:{edge:2},at:9};localStorage.dbs_run=JSON.stringify({...z,crew:Array(5).fill({...z,pid:'pabcdef1'})});localStorage.dbs_park=JSON.stringify([{...z,seed:98,code:'team1',d:9,at:5}])});const code=await on(0,()=>carryCode());ok('링크 길이',code.length<3000,code.length);
     await join(1);await reopen(1,'#save.'+code);ok('링크를 열면 물어봄',await till(()=>on(1,()=>!!$('carry')&&$('carry').textContent.includes('4321')&&$('carry').textContent.includes('7번째'))));if(process.argv[3])await P[1].screenshot({path:process.argv[3]+'/carry.png'});
-    const before=await on(1,()=>save.light);await on(1,()=>$('carry').querySelector('button').click());await w(900);let q=await on(1,()=>[save.light,save.deep,save.up.life,save.job.hunter.best,runsNow().map(z=>z.d),location.hash]);ok('기록과 하던 판이 모두 옮겨짐',q[0]===4321&&q[1]===3&&q[2]===2&&q[3]===8&&q[4].join()==='7,9'&&!q[5],q);
-    await on(1,()=>{const b=carryBox().querySelectorAll('.replay button[type]')[1];b.click();b.click()});await w(900);ok('되돌리기',await on(1,()=>save.light)===before);
+    const before=await on(1,()=>save.light);await on(1,()=>$('carry').querySelector('button').click());await w(900);await ready(1);let q=await on(1,()=>[save.light,save.deep,save.up.life,save.job.hunter.best,runsNow().map(z=>z.d),location.hash]);ok('기록과 하던 판이 모두 옮겨짐',q[0]===4321&&q[1]===3&&q[2]===2&&q[3]===8&&q[4].join()==='7,9'&&!q[5],q);
+    await on(1,()=>{const b=carryBox().querySelectorAll('.replay button[type]')[1];b.click();b.click()});await w(900);await ready(1);ok('되돌리기',await on(1,()=>save.light)===before);
     ok('나쁜 링크는 거절',await on(1,async()=>{const evil=await carryCode({s:{light:5,job:{hunter:{best:'<img src=x>'}},up:{life:'9e9',x:1},n:{'<b>':1,kill:7}},r:{k:'<b>'}}),z=await readCarry(evil);return await readCarry('#save.bzzzzzzzzzzzzzzzzzzzzzzzzzzzz')===null&&await readCarry('안녕')===null&&z.s.job.hunter.best===0&&!('<b>'in z.s.n)&&z.s.n.kill===7&&z.r===null}))};
 
   PARTS.친구=async()=>{
