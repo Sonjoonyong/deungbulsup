@@ -124,7 +124,7 @@ function drawTrek(){
 const seenRoom={ep:-1,seed:0,d:0,k:'camp',in:false,bk:0,fl:0},fellBack=p=>R.bk===undefined?R.d===p.d&&(R.fl|0)<p.fl:R.bk>p.bk;
 function watchRoom(){
   if(mapB.hidden!==camp())mapB.hidden=camp();if(!me.in){openAtlas(false);seenRoom.in=false;return}
-  const p={...seenRoom};if(R.ep===p.ep&&R.seed===p.seed&&p.in)return;Object.assign(seenRoom,{ep:R.ep,seed:R.seed,d:R.d,k:R.k,in:true,bk:R.bk|0,fl:R.fl|0});openAtlas(false);if(camp()||!p.in&&R.ep===p.ep)return;
+  const p={...seenRoom};if(R.ep===p.ep&&R.seed===p.seed&&p.in)return;Object.assign(seenRoom,{ep:R.ep,seed:R.seed,d:R.d,k:R.k,in:true,bk:R.bk|0,fl:R.fl|0});openAtlas(false);trip.at=-99;if(camp()||!p.in&&R.ep===p.ep)return;
   const same=R.seed===p.seed&&p.d>0;if(!same)showTrek('zone',0,R.d);else if(R.k==='halt'||p.k==='halt')return;else if(fellBack(p))showTrek(partOf(R.d)===partOf(p.d)?'back':'zone',p.d,R.d);else if(partOf(R.d)>partOf(p.d))showTrek('zone',p.d,R.d)}
 setInterval(watchRoom,100);
 /* 열려 있는 동안만 초당 30장쯤 그려요. 맞으면 바로 닫아서 싸움을 가리지 않아요 */
