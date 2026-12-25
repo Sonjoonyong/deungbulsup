@@ -33,6 +33,7 @@ function draw(t,dt){
   const mt=Date.now()/1000%100000;
   for(const m of moths){if(R.k==='glow'||!vis(m.x,120))continue;const q=mothAt(m,mt),w=.35+Math.abs(Math.sin(t*9+m.id))*.65;g.fillStyle='#ffeab0';for(const s of[-1,1]){g.beginPath();g.moveTo(q.x,q.y);g.bezierCurveTo(q.x+s*20*w,q.y-24,q.x+s*28*w,q.y-3,q.x+s*3,q.y+4);g.bezierCurveTo(q.x+s*18*w,q.y+8,q.x+s*12*w,q.y+19,q.x,q.y+5);g.fill()}g.fillStyle='#7a5325';g.beginPath();g.ellipse(q.x,q.y+1,2.2,7,0,0,TAU);g.fill();lights.push([q.x,q.y,110,'#ffd569',.75])}
   for(const q of fields){if(q.form&&vis((q.form==='petals'?q.e:q).x,240))drawForm(q,n,lights);if(q.dome||q.form||!vis(q.x,170))continue;const a=clamp(Math.min((n-q.t0)*4,(q.till-n)*2),0,1);for(let i=0;i<17;i++){const x=q.x-128+i*16,s=(1.7+Math.sin(i*2.7)*.6)*a*(1+.08*Math.sin(t*5+i)),y=(q.y<ground(q.x)-3?q.y:ground(x))-6-(i%3)*5*a;g.drawImage(petal[['#ffb09a','#fff2c4','#e3c8ff'][i%3]],x-6.7*s,y-6.7*s,13.4*s,13.4*s)}lights.push([q.x,q.y-12,190,'#ffb09a',.8*a])}
+  if(camp())drawHomes(n,vis,lights);
   if(camp())for(const q of dolls)if(vis(q.x,80))drawDoll(q,n);
   drawTerrain(n,vis,lights);
   drawSurprise(n,vis,lights);
@@ -77,6 +78,7 @@ function draw(t,dt){
     if(mine&&!e.down){const Y=y-fz(15)-13+(calm?0:Math.sin(n*4)*2);path(g,`M${e.x-10} ${Y-10}h20l-10 13Z`,'#ffd569','#04222b',3)}
     if(!e.down&&(!busy||e.hp<maxHp(e)*.95||e.shT>n))bar(e.x,y-3,64,e.hp/maxHp(e),e.shT>n?e.sh/60:0,e.hp/maxHp(e)<.35?'#ff9477':JOBS[e.r].t==='healer'?'#b9f29a':'#8fe6bd');
     if(e.saying&&e.saying[1]>n){g.font=F(17);const w=g.measureText(e.saying[0]).width+26,h=fz(17)+15,Y=y-fz(15)-22-h;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(e.x-w/2,Y,w,h,16);g.moveTo(e.x-6,Y+h-1);g.lineTo(e.x+6,Y+h-1);g.lineTo(e.x,Y+h+8);g.fill();g.fillStyle='#062630';g.fillText(e.saying[0],e.x,Y+h/2+fz(17)*.36)}}
+  if(camp())labelHome(n,F);
   labelMobs(n,vis,F);labelSurprise(vis,F);
   if(camp()&&vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04222bcc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
       const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);const ws=L.map(q=>g.measureText(q[0]).width+18),h=fz(14)+9,Y=y-14-fz(15)-h;let X=G.x-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*6)/2;L.forEach(([s,c],i)=>{g.fillStyle=c;g.beginPath();g.roundRect(X,Y,ws[i],h,h/2);g.fill();g.fillStyle='#2a1206';g.fillText(s,X+ws[i]/2,Y+h/2+fz(14)*.35);X+=ws[i]+6})}}

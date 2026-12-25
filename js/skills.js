@@ -35,7 +35,7 @@ function joined(m,e){const t=now(),w=m.who??={};w[e.u]=t;const duo=Object.keys(w
 function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;if(!ult)charge(e,n*ULT.hit);
   const m=q.d,mob='by'in m&&m!==G,dizzy=m.stun>now(),duo=mob&&joined(m,e),fifth=reso(e,'공격')&&(e.hits=(e.hits|0)+1)%5===0,block=mob&&MOBS[m.k].shield&&!ult&&now()>m.stun&&!(m.act?.on)&&(from-m.x)*m.f>0,lucky=Math.random()<.1*bl(e,'crit');
   const sneak=!ult&&((e.hide||0)>now()||now()-(e.hideHit||-9)<.03);if(sneak){if(e.hide)e.hideHit=now();e.hide=0;n*=e.hideN;big=1}
-  n=Math.round(n*(cheerOn(e)?1.3:1)*((m.prey||0)>now()?1.25:1)*(1+.15*bl(e,'edge')+giftDmg(e)+(e===me?me.fury||0:0))*(lucky?2:1)*(fifth?2:1)*(dizzy?1.3:1)*(duo?1.15:1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
+  n=Math.round(n*(cheerOn(e)?1.3:1)*((m.prey||0)>now()?1.25:1)*(1+.15*bl(e,'edge')+giftDmg(e)+(e===me?me.fury||0:0))*(lack('dealer')?1.2:1)*(lucky?2:1)*(fifth?2:1)*(dizzy?1.3:1)*(duo?1.15:1)*(mob&&m.burn&&reso(e,'불꽃')?1.2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
   if(mob){m.awake=true;if(bl(e,'burn'))m.burn={till:now()+3,tick:m.burn?.tick||now()+.5,n:5*bl(e,'burn')};
     if(big&&bl(e,'bind')&&now()-m.bindAt>5){m.bindAt=now();bindMob(m,bl(e,'bind')>1?1.6:1,true)}
     if(bl(e,'spark')&&Math.random()<.25){const L=alive().filter(z=>z!==m&&Math.hypot(z.x-m.x,z.y-m.y)<300).slice(0,bl(e,'spark')+1);for(const z of L){fx.push({k:'bolt',x:q.x,y:q.y-q.h/2,X:z.x,Y:z.y-z.h/2,d:.3,t0:now()});harm(z,20,'#7fdcff')}}}

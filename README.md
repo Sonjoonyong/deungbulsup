@@ -44,6 +44,7 @@
 | 스킬이 실제로 하는 일 | `js/skills.js` |
 | 골렘과 전투 진행, 연습 친구 | `js/foes.js`, `js/bot.js` |
 | 한 판의 진행, 방 종류, 빛조각과 저장 | `js/run.js` |
+| 이야기 장면, 등불지기 | `js/story.js` |
 | 직업 연계, 합동 궁극기, 떨어진 등불 | `js/links.js` |
 | 기술 변형 24가지 | `js/forms.js` |
 | 축복, 쉼터와 샘의 선택 / 나무의 선물 | `js/bless.js` / `js/gifts.js` |

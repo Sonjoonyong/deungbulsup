@@ -61,3 +61,10 @@
 .hats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}#hud .hats button{display:grid;justify-items:center;align-content:start;gap:2px;margin:0;padding:6px 8px 10px;border-radius:14px;background:#0d3f4a;color:var(--ink)}#hud .hats button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold)}.hats canvas{width:81px;height:90px}.hats b{font-weight:400;font-size:15px}.hats span{font-size:12.5px;line-height:1.3;color:var(--mist)}.hats button:disabled canvas{filter:brightness(.25)}
 .logs{display:grid;gap:4px}.logs div{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:8px;background:#0d3f4a;border-radius:10px;padding:6px 12px;font-size:14px}.logs b{font-weight:400}.logs i{font-style:normal;color:var(--mist);font-size:13px}
 #endF .ok{opacity:1;box-shadow:inset 0 0 0 1.5px var(--gold)}
+/* 이야기 */
+#tale{position:absolute;inset:0;z-index:8;cursor:pointer;background:linear-gradient(#0000 62%,#021018e6)}#tale[hidden]{display:none}#stage.telling #hud{visibility:hidden}
+#taleT{position:absolute;left:8%;right:8%;bottom:9%;margin:0;text-align:center;font:700 clamp(18px,5.2vmin,34px)/1.4 "Gowun Batang",serif;color:#fff2c4;text-shadow:0 2px 12px #02131a,0 0 4px #02131a;word-break:keep-all}
+#taleX{position:absolute;right:16px;top:14px;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#062630d9;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.lore{display:grid;gap:7px;margin-top:8px}.lore div{display:grid;grid-template-columns:76px 1fr;gap:0 14px;align-items:center;background:#0d3f4a;border-radius:12px;padding:6px 14px 6px 8px}.lore canvas{width:76px;height:66px;grid-row:1/3}.lore b{font-size:16px;font-weight:400;color:#fff2c4;align-self:end}.lore span{font-size:14px;line-height:1.4;align-self:start}
+#hud .replay{display:flex;gap:8px;flex-wrap:wrap}#hud .replay button{margin:4px 0;padding:0 16px;background:#0d3f4a;color:var(--ink);font-size:14px}
+#hud:has(#bless:not([hidden])) #zone{opacity:0;transition:none}

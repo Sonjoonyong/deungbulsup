@@ -16,5 +16,5 @@ const tipDone=k=>{tipped.push(k);try{localStorage.dbs_tip=JSON.stringify(tipped)
 function tipTick(){
   const t=now(),e=$('tip');
   if(tip){const q=tip.q,did=q.ok&&t-tip.t>.8&&q.ok();if(did||q.d&&t-tip.t>q.d){tipDone(q.k);tip=null}else if(!q.at()&&t-tip.t>4)tip=null}
-  if(!tip&&tipped.length<TIPS.length&&!me.down){const q=TIPS.find(q=>!tipped.includes(q.k)&&q.at());if(q){tip={q,t,x:me.x,n:tally.links|0};e.textContent=q.s}}
+  if(!tip&&tipped.length<TIPS.length&&!me.down&&!tale&&!$('zone').classList.contains('on')){const q=TIPS.find(q=>!tipped.includes(q.k)&&q.at());if(q){tip={q,t,x:me.x,n:tally.links|0};e.textContent=q.s}}
   if(e.classList.contains('on')!==!!tip)e.classList.toggle('on',!!tip)}

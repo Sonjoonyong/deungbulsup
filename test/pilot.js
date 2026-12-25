@@ -1,4 +1,8 @@
-module.exports=skill=>{window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
+module.exports=skill=>{
+ /* crew.js용: 어디까지 갔는지 적어 두기 */
+ let lastD='',t0=0,over=0,endK=0,keepT={},line='',at=0;window.__note=()=>{if(over)return;const k=R.d+(R.k==='boss'?bossOf(R.d):R.k[0]);if(!camp()){if(k!==lastD){if(!lastD)t0=now();else line+=Math.round(now()-at)+' ';line+=k;at=now();lastD=k}keepT={downs:tally.downs|0,dmg:tally.dmg|0,links:tally.links|0}}else if(lastD&&!over){over=1;endK=R.end;keepT.min=(now()-t0)/60}};
+ window.__sum=()=>({over,end:endK,last:lastD,line,...keepT});
+window.__log=[];let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
  window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
   if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);
@@ -22,5 +26,7 @@ module.exports=skill=>{window.__log=[];let ep=-1,hp0=0,react=new Map();const nea
      if(a.k==='nova'){const pl=[...plats].sort((u,v)=>Math.abs(u.x-me.x)-Math.abs(v.x-me.x))[0];go=pl.x;if(Math.abs(pl.x-me.x)<pl.w/2)jump=1}
      if(a.k==='pillar'||a.k==='acorn'||a.k==='lob'||a.k==='dive'){for(let i=-2;i<=2;i++){const g=a.k==='pillar'?185:a.k==='lob'?95:118,x=a.tx+i*g;if(Math.abs(me.x-x)<44&&p<A.w+.7)go=me.x+(me.x>x?1:-1)*80}}}
    for(const s of __t.shots)if(s.foe&&Math.hypot(s.x-me.x,s.y-me.y+30)<120&&Math.random()<skill*.12)jump=1}
+  /* 쓰러진 친구가 있으면 일으키러 가요 */
+  if(!R.clear&&!camp()){const f=fighters().filter(e=>e!==me&&e.down).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(f&&(go===null||Math.abs(f.x-me.x)>60)&&me.hp>maxHp(me)*.25)go=f.x}
   if(go!==null&&Math.abs(go-me.x)>12){if(go>me.x)K.r=1;else K.l=1}
   if(jump&&me.g){K.jp=true;K.j=1}if(!me.g&&me.vy<0)K.j=1;if(me.on&&!jump&&Math.random()<.02)K.d=1}}

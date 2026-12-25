@@ -22,6 +22,7 @@ function fight(dt){
     if(F.some(q=>q.r==='herb'&&!q.down&&Math.hypot(q.x-e.x,q.y-e.y)<240))heal(e,2*dt,1);
     if(camp()&&t-e.hurtT>5)heal(e,8*dt,1);
     if(!camp()&&!R.clear&&reso(e,'생명'))heal(e,1.6*dt,1);
+    if(!R.clear&&lack('healer'))heal(e,maxHp(e)*.018*dt,1);
     if((e.bloom||0)>t)heal(e,8*dt,1);
     if((e.chorus||0)>t){heal(e,5*dt,1);for(let i=1;i<3;i++)e.cd[i]-=dt}
     if(t-e.hurtT<12||e.an)charge(e,ULT.sec*dt);

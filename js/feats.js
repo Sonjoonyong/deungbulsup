@@ -31,7 +31,7 @@ const hatOpen=i=>!i||Object.entries(FEATS).some(([k,q])=>q.hat===i&&save.feats[k
 let news=[]; // 이번 판에서 새로 이룬 것
 function gain(k,n=1){save.n[k]=cnt(k)+n;checkFeats()}
 function gainMax(k,v){if(v>cnt(k)){save.n[k]=v;checkFeats()}}
-function checkFeats(){for(const k in FEATS){const q=FEATS[k];if(save.feats[k]||q.at()<q.c)continue;save.feats[k]=1;save.light+=q.l;news.push(k);const i=news.length;soon(.2+(i%4)*.5,()=>{toast(`도전 과제 달성: ${q.n} · ${prize(k)}`);if(me.in){[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));ring(me.x,me.y-36,150,'#ffd569',.8,7)}})}keep()}
+function checkFeats(){for(const k in FEATS){const q=FEATS[k];if(save.feats[k]||q.at()<q.c)continue;save.feats[k]=1;save.light+=q.l;news.push(k);const i=news.length;soon((R.k==='boss'?3.4:.2)+(i%4)*.5,()=>{toast(`도전 과제 달성: ${q.n} · ${prize(k)}`);if(me.in){[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));ring(me.x,me.y-36,150,'#ffd569',.8,7)}})}keep()}
 /* 판이 끝날 때 한꺼번에 셈해요 */
 function runFeats(end,d,sec){
   const j=save.job[me.r]??={};j.run=(j.run|0)+1;j.best=Math.max(j.best|0,end===2?LAST:d);cntAdd('run');
@@ -43,7 +43,7 @@ function bossFeats(){const b=bossOf(R.d),j=save.job[me.r]??={};j.boss=(j.boss|0)
 const nextFeats=n=>Object.keys(FEATS).filter(k=>!save.feats[k]).sort((a,b)=>FEATS[b].at()/FEATS[b].c-FEATS[a].at()/FEATS[a].c).slice(0,n);
 const featRow=k=>{const q=FEATS[k],v=Math.min(q.c,q.at()),ok=save.feats[k];return`<div class="${ok?'ok':''}"><b>${q.n}</b><u>${ok?'이뤘어요':q.c>1?`${v}/${q.c}`:''}</u><span>${q.d}</span><i>${prize(k)}</i>${q.c>1&&!ok?`<s style="--p:${v/q.c}"></s>`:''}</div>`};
 function endFeats(){const A=news.map(featRow),B=nextFeats(2).map(featRow);$('endF').innerHTML=(A.length?`<h3>새로 이룬 도전 과제</h3><div class="feats">${A.join('')}</div>`:'')+(B.length?`<h3>다음 목표</h3><div class="feats">${B.join('')}</div>`:'');news=[]}
-/* 수첩: 나무의 선물 창의 네 쪽 */
+/* 수첩: 나무의 선물 창의 다섯 쪽 */
 let page='gift';
 function showPage(k=page){page=k;for(const b of $('tabs').children){b.setAttribute('aria-pressed',b.dataset.k===k);$('p_'+b.dataset.k).hidden=b.dataset.k!==k}
   if(k==='gift')showGifts();
@@ -51,6 +51,7 @@ function showPage(k=page){page=k;for(const b of $('tabs').children){b.setAttribu
   if(k==='hat'){const box=document.createElement('div');box.className='hats';HATS.forEach((h,i)=>{const open=hatOpen(i),b=document.createElement('button'),c=mk(180,200),q=c.getContext('2d');b.type='button';b.disabled=!open;b.setAttribute('aria-pressed',(save.hat|0)===i);q.translate(86,186);q.scale(1.5,1.5);hero(q,{r:me.r,c:me.c,vx:0,vy:0,f:1,g:true,seed:1,hat:i},.5);
       const f=Object.values(FEATS).find(q=>q.hat===i);b.append(c,Object.assign(document.createElement('b'),{textContent:h.n}),Object.assign(document.createElement('span'),{textContent:open?(save.hat|0)===i?'달고 있어요':'누르면 달아요':f.d}));b.onclick=()=>{save.hat=me.hat=i;keep();me.acted=1;chime(4);showPage()};box.append(b)});
     $('p_hat').replaceChildren(Object.assign(document.createElement('p'),{textContent:'도전 과제를 이루면 머리 장식이 열려요. 친구 화면에도 보여요.'}),box)}
+  if(k==='tale')talePage();
   if(k==='log')$('p_log').innerHTML=`<p>지금까지 ${cnt('run')}번 떠나 ${save.wins}번 끝까지 깼어요.</p><div class="logs"><div><b>직업</b><i>떠난 판</i><i>깬 판</i><i>가장 멀리</i><i>가장 빨리</i></div>${Object.keys(JOBS).map(r=>{const j=save.job[r]||{};return`<div><b>${JOBS[r].n}</b><span>${j.run|0}</span><span>${j.win|0}</span><span>${j.best?`${j.best}/${LAST}`:'-'}</span><span>${j.fast?`${j.fast/60|0}분 ${j.fast%60}초`:'-'}</span></div>`}).join('')}</div><h3>쓰러뜨린 보스</h3><p>${BOSSES.flat().map(b=>cnt('b_'+b)?`${MOBS[b].n} ${cnt('b_'+b)}번`:'아직 못 만난 보스').join(' · ')}</p>`}
 for(const b of $('tabs').children)b.onclick=()=>showPage(b.dataset.k);
 me.hat=hatOpen(save.hat|0)?save.hat|0:0;
