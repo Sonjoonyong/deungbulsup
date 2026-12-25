@@ -29,7 +29,7 @@ const tough2=()=>!!B2[boss2()?.k]?.tough;
 const RAISE2=2,FALLS2=3;
 /* 새 보스 방에서는 한 사람이 세 번째 쓰러지면 그 방이 끝날 때까지 못 일어나요(약초사의 세계수만 일으켜요). 모두 쓰러지면 다시 켜기예요 */
 const out2=e=>tough2()&&e.fallEp===R.ep&&(e.falls|0)>=FALLS2;
-function fall2(e){if(!tough2()||camp())return;if(e.fallEp!==R.ep){e.fallEp=R.ep;e.falls=0}e.falls++;e.shkT=0;if(e===me){const n=FALLS2-e.falls;toast(n>0?`쓰러졌습니다! 아군이 곁에 오래 있어야 부활합니다. 이 방에서 ${n}번 더 쓰러지면 부활할 수 없습니다`:'세 번 쓰러져 이 방에서는 부활할 수 없습니다. 남은 아군을 응원하세요')}}
+function fall2(e){if(!tough2()||camp())return;if(e.fallEp!==R.ep){e.fallEp=R.ep;e.falls=0}e.falls++;e.shkT=0;if(e===me){const n=FALLS2-e.falls;toast(n>0?`쓰러졌습니다! 아군이 곁에 오래 있어야 부활합니다. 이 방에서 ${n}번 더 쓰러지면 부활 불가`:'세 번 쓰러져 이 방에서는 부활할 수 없습니다. 남은 아군을 응원하세요')}}
 /* 장면을 못 끝내면 다음에 무너질 때까지 화가 나 있어요 */
 const MAD2=1.3,mad2=(q,on)=>{if(!B2[q.k]?.tough||!!q.mad===!!on)return;q.mad=on?1:0;q.pow*=on?MAD2:1/MAD2;if(on){pop(q.x,q.y-Math.min(q.h,150)-20,'분노!','#ff9477',1);if(me.in&&Math.abs(me.x-q.x)<1600)toast('보스가 분노했습니다. 무력화하면 가라앉습니다')}};
 const laneOf=(a,i,gap)=>a.tx%gap+i*gap,lanes2=gap=>Math.ceil(W/gap);
