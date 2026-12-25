@@ -4,14 +4,14 @@
    멀티: 모은 표시(mask)는 늘어나기만 하고 모두의 것을 합쳐요. 모아 둔 수와 등불의 크기는 길잡이의 것을 따라요. 투표도 길잡이가 세요.
    개인의 힘(축복, 유물, 기술)은 여기에 넣지 않아요. 등불의 힘은 여럿이 함께할 때 커지는 것만 */
 const FLAMES=[
-  {k:'burn',n:'타는 불',g:'공격',c:'#ffb84a',i:'M12 21c-4 0-7-3-6-7 1-3 3-4 3-7 3 1 4 3 4 5 1-1 1-2 1-3 3 2 4 4 4 6 0 4-3 6-6 6z',each:l=>`모두의 피해가 ${3*l}% 증가해요.`,
-    to:{3:'함께 쓰러뜨리면 빛이 터져요',5:'20초마다 크게 타올라요'},at:{1:'둘이 함께 때린 적이 받는 덤 피해가 15%에서 25%로 늘어요.',3:'함께 때린 적이 쓰러지면 빛이 터져요. 같이 때린 사람이 많을수록 아파요.',5:'싸움 20초마다 5초 동안 등불이 타올라 모두의 피해가 30% 늘어요.'}},
-  {k:'warm',n:'따뜻한 불',g:'회복',c:'#9be88a',i:'M12 20C5 15 3 11 5 8c2-3 6-2 7 1 1-3 5-4 7-1 2 3 0 7-7 12z',each:l=>`방을 깨면 모두 체력을 ${4*l}% 더 회복해요.`,
-    to:{3:'위험할 때 모두 회복해요',5:'쓰러진 모두를 일으켜요'},at:{1:'아군을 일으키면 둘레의 모두가 체력을 12% 회복해요.',3:'방마다 한 번, 누군가 위험해지면 모두 체력을 20% 회복해요.',5:'방마다 한 번, 둘이 쓰러지면 등불이 쓰러진 모두를 일으켜요.'}},
-  {k:'firm',n:'굳은 불',g:'지킴',c:'#8fc4ff',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8.500 12h7',each:l=>`모두가 받는 피해가 ${3*l}% 감소해요.`,
-    to:{3:'쓰러질 사람을 감싸 줘요',5:'감싸 주기가 세 번이 돼요'},at:{1:'누가 공격을 딱 맞게 피하면 곁의 모두가 12짜리 보호막을 받아요.',3:'방마다 한 번, 쓰러질 사람을 등불이 감싸 줘요.',5:'등불이 감싸 주는 횟수가 방마다 세 번이 돼요.'}},
-  {k:'tie',n:'잇는 불',g:'이음',c:'#cbb0ff',i:'M8 8a4 4 0 1 0 0 8c4 0 4-8 8-8a4 4 0 1 1 0 8c-4 0-4-8-8-8',each:l=>`모두의 궁극기 게이지가 ${5*l}% 더 빨리 차요.`,
-    to:{3:'합동 궁극기를 더 자주 써요',5:'합동 궁극기가 게이지를 채워요'},at:{1:'연계가 터질 때마다 곁의 모두가 액티브 쿨타임 0.4초를 돌려받아요.',3:'합동 궁극기를 26초마다 쓸 수 있고, 8초 안에만 이으면 돼요.',5:'합동 궁극기가 터지면 모두의 궁극기 게이지가 25 차요.'}}];
+  {k:'burn',n:'타는 불',g:'공격',c:'#ffb84a',i:'M12 21c-4 0-7-3-6-7 1-3 3-4 3-7 3 1 4 3 4 5 1-1 1-2 1-3 3 2 4 4 4 6 0 4-3 6-6 6z',each:l=>`모두의 피해가 ${3*l}% 증가합니다.`,
+    to:{3:'함께 처치하면 빛이 폭발',5:'20초마다 크게 타오름'},at:{1:'둘이 함께 공격한 적이 받는 추가 피해가 15%에서 20%로 증가합니다.',3:'함께 공격한 적이 쓰러지면 빛이 폭발합니다. 함께 공격한 사람이 많을수록 강합니다.',5:'전투 20초마다 5초 동안 등불이 타올라 모두의 피해가 30% 증가합니다.'}},
+  {k:'warm',n:'따뜻한 불',g:'회복',c:'#9be88a',i:'M12 20C5 15 3 11 5 8c2-3 6-2 7 1 1-3 5-4 7-1 2 3 0 7-7 12z',each:l=>`방을 클리어하면 모두 체력을 ${4*l}% 더 회복합니다.`,
+    to:{3:'위험할 때 모두 회복',5:'쓰러진 모두를 부활'},at:{1:'아군을 부활시키면 주변의 모두가 체력을 12% 회복합니다.',3:'방마다 한 번, 누군가 위험해지면 모두 체력을 20% 회복합니다.',5:'방마다 한 번, 둘이 쓰러지면 등불이 쓰러진 모두를 부활시킵니다.'}},
+  {k:'firm',n:'굳은 불',g:'수호',c:'#8fc4ff',i:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8.500 12h7',each:l=>`모두가 받는 피해가 ${3*l}% 감소합니다.`,
+    to:{3:'쓰러질 사람을 보호',5:'보호 횟수 3번으로 증가'},at:{1:'누군가 저스트 회피에 성공하면 주변의 모두가 12의 보호막을 얻습니다.',3:'방마다 한 번, 쓰러질 사람을 등불이 지켜 줍니다.',5:'등불이 지켜 주는 횟수가 방마다 세 번이 됩니다.'}},
+  {k:'tie',n:'잇는 불',g:'연계',c:'#cbb0ff',i:'M8 8a4 4 0 1 0 0 8c4 0 4-8 8-8a4 4 0 1 1 0 8c-4 0-4-8-8-8',each:l=>`모두의 궁극기 게이지 충전 속도가 ${5*l}% 증가합니다.`,
+    to:{3:'합동 궁극기를 더 자주 사용',5:'합동 궁극기가 게이지 충전'},at:{1:'연계가 발동할 때마다 주변 모두의 스킬 쿨타임이 0.3초 감소합니다.',3:'합동 궁극기를 30초마다 쓸 수 있고, 8초 안에만 이으면 됩니다.',5:'합동 궁극기가 발동하면 모두의 궁극기 게이지가 25 찹니다.'}}];
 const LAMPR={need:[10,30,55,85,120],fade:9,per:3,chief:4,boss:4,extra:2,wait:45,rush:18,reach:52}; // need=단계마다 넣어야 하는 불씨(모두 합쳐), per=보통 방의 불씨, extra=쉼터 대신 싸운 7번째 방의 덤, wait=아무도 안 고를 때, rush=첫 표 뒤 기다리는 초
 /* e=모아 둔 불씨, p=갈래마다 넣은 불씨, fed=마지막으로 넣은 방, mask=이 방에서 주운 것 */
 const TL={e:0,p:[0,0,0,0],fed:0,mask:0,ep:-1,d:0,seed:0,done:0,slots:[],used:0,saves:0,vote:-1,woke:0,first:0,all:0,evs:[],evN:0,glad:-9,fire:0};
@@ -39,7 +39,7 @@ function blueTick(t,dt){
   for(let i=blues.length;i--;){const b=blues[i],gy=ground(b.x)-26;
     b.vy+=900*dt;b.x=clamp(b.x+b.vx*dt,90,W-90);b.y+=b.vy*dt;if(b.y>gy){b.y=gy;b.vy=0;b.vx*=.8}
     if(R.clear){if(t-R.clearAt>1.2){const e=fighters().filter(e=>!e.down).sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0]||me,k=Math.min(1,dt*7);b.x+=(e.x-b.x)*k;b.y+=(e.y-40-b.y)*k;b.vx=b.vy=0;if(t-R.clearAt>2.4){takeBlue(b.j);continue}}} // 방을 깨면 남은 불씨가 저절로 날아와요
-    else if(t-b.t>LAMPR.fade){blues.splice(i,1);burst(b.x,b.y,'#5a7898',6);pop(b.x,b.y-20,'꺼졌어요','#8fa6bd');continue}
+    else if(t-b.t>LAMPR.fade){blues.splice(i,1);burst(b.x,b.y,'#5a7898',6);pop(b.x,b.y-20,'꺼짐','#8fa6bd');continue}
     for(const e of mineL())if(!e.down&&Math.hypot(e.x-b.x,e.y-34-b.y)<LAMPR.reach){takeBlue(b.j,b.x,b.y,1);break}}}
 /* 연습 친구와 자동 시험이 함께 써요: 가까운 불씨로 갈지 */
 function blueWish(e,far=420){if(camp()||e.down)return null;const b=blues.filter(b=>Math.abs(b.x-e.x)<far&&!fighters().some(o=>o!==e&&!o.down&&Math.abs(o.x-b.x)<Math.abs(e.x-b.x)-30)).sort((a,c)=>Math.abs(a.x-e.x)-Math.abs(c.x-e.x))[0];return b?b.x:null}
@@ -66,27 +66,27 @@ function feedLamp(i,tie){const n=blueN(),a=flameAt(TL.p[i]);TL.p[i]+=n;TL.e=-bit
 function grewLamp(i,a,tie,n){
   const q=FLAMES[i],b=flameAt(TL.p[i]),x=lampX2()??me.x,y=ground(x),got=[1,3,5].filter(l=>l>a&&l<=b);TL.glad=now();TL.glow=i;TL.card=0;$('bless').hidden=true;
   for(let k=0;k<Math.min(24,n||8);k++)soon(k*.045,()=>fx.push({k:'blue',x:me.x+(Math.random()-.5)*180,y:me.y-30-Math.random()*50,X:x,Y:y-lampTop()*.8,d:.75,t0:now()}));
-  soon(1,()=>{if(R.ep!==TL.ep)return;title(b>a?`${q.n} ${b}단계`:`${q.n}에 불씨를 넣었어요`,`${tie?'표가 갈려서 등불이 골랐어요. ':''}${b>a?got.length?q.at[got.at(-1)]:q.each(b):`다음 단계까지 ${LAMPR.need[b]-TL.p[i]}개 남았어요`}`,4200);
+  soon(1,()=>{if(R.ep!==TL.ep)return;title(b>a?`${q.n} ${b}단계`:`${q.n}에 불씨를 넣었습니다`,`${tie?'표가 갈려 등불이 대신 골랐습니다. ':''}${b>a?got.length?q.at[got.at(-1)]:q.each(b):`다음 단계까지 ${LAMPR.need[b]-TL.p[i]}개 남음`}`,4200);
     quake=Math.max(quake,.35);sound('relit');[0,2,4,5,7].forEach((c,k)=>soon(k*.1,()=>chime(c,.8)));for(let k=0;k<3;k++)soon(k*.16,()=>ring(x,y-lampTop()*.75,170+k*130,q.c,.9,9));for(let k=0;k<5;k++)burst(x+(Math.random()-.5)*90,y-60-Math.random()*lampTop(),q.c,12);
     for(const e of mineL())if(!e.down){ring(e.x,e.y-36,90,q.c,.6,6);burst(e.x,e.y-40,q.c,12)}});askBless()}
 
 /* 고르는 카드. 축복 상자를 함께 써서 키와 버튼이 같아요. force=버튼으로 다시 열기 */
 function showVote(force){
   if(!voteDue()||TL.vote>=0&&!force||!TL.woke)return false;TL.card=1;TL.dots='';
-  $('blessN').textContent=`큰 등불에 푸른 불씨 ${blueN()}개를 넣어요`;$('blessL').textContent=S.others.size?'함께 키울 불을 골라요. 표가 많은 쪽이 자라요':'키울 불을 골라요. 판이 끝날 때까지 이어져요';
+  $('blessN').textContent=`큰 등불에 푸른 불씨 ${blueN()}개를 넣습니다`;$('blessL').textContent=S.others.size?'함께 키울 불을 선택하세요. 표가 많은 쪽이 성장합니다':'키울 불을 선택하세요. 이번 모험이 끝날 때까지 유지됩니다';
   $('cards').replaceChildren(...FLAMES.map((q,i)=>{const a=flameAt(TL.p[i]),p=TL.p[i]+blueN(),b=flameAt(p),full=flameFull(i),el2=document.createElement('button'),got=[1,3,5].filter(l=>l>a&&l<=Math.max(b,a+1)),next=LAMPR.need[Math.max(b,a+1)-1];el2.type='button';el2.disabled=full;el2.style.setProperty('--h',q.c);
-    el2.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.g} · ${full?'다 자랐어요':b>a?`${a?`${a}단계에서 `:''}${b}단계로`:`${b+1}단계까지 ${next-p}개 남아요`}</i><span>${q.each(Math.max(b,a+1,1)>5?5:Math.max(b,a+1))}${got.length?` ${q.at[got.at(-1)]}`:''}</span>${full||got.length?'':`<small>${b<3?3:5}단계: ${q.to[b<3?3:5]}</small>`}<em class="dots"></em>${touch?'':`<kbd>${i+1}</kbd>`}`;el2.onclick=()=>takeBless(i);return el2}));
+    el2.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.g} · ${full?'최대 단계':b>a?`${a?`${a}단계에서 `:''}${b}단계로`:`${b+1}단계까지 ${next-p}개 남음`}</i><span>${q.each(Math.max(b,a+1,1)>5?5:Math.max(b,a+1))}${got.length?` ${q.at[got.at(-1)]}`:''}</span>${full||got.length?'':`<small>${b<3?3:5}단계: ${q.to[b<3?3:5]}</small>`}<em class="dots"></em>${touch?'':`<kbd>${i+1}</kbd>`}`;el2.onclick=()=>takeBless(i);return el2}));
   $('cards').classList.add('four');voteDots();$('bless').hidden=false;return true}
 function voteDots(){[...$('cards').children].forEach((b,i)=>{const d=b.querySelector('.dots');if(d)d.replaceChildren(...voters().filter(e=>voteOf(e)===i).map(e=>{const s=document.createElement('u');s.style.background=COLORS[e.c];s.title=e.name;return s}))})}
 const voteOpen=()=>!!TL.card&&!$('bless').hidden;
 const voteText=()=>{const L=voters();return`큰 등불 투표 ${L.filter(e=>voteOf(e)>=0).length}/${L.length} · ${Math.ceil(voteLeft())}초`};
 
 /* ----- 등불의 힘 ----- */
-const surge=()=>flameLv(0)>4&&!R.clear&&(now()-R.at)%20>15,duoK=()=>flameLv(0)>0?1.25:1.15,teamHit=()=>(1+.03*flameLv(0))*(surge()?1.3:1),teamHurt=n=>n*(1-.03*flameLv(2)),teamUlt=()=>1+.05*flameLv(3);
-const duetGap=()=>flameLv(3)>2?26:40,duetSpan=()=>flameLv(3)>2?8:5,lampHeal=()=>.04*flameLv(1);
+const surge=()=>flameLv(0)>4&&!R.clear&&(now()-R.at)%20>15,duoK=()=>flameLv(0)>0?1.2:1.15,teamHit=()=>(1+.03*flameLv(0))*(surge()?1.3:1),teamHurt=n=>n*(1-.03*flameLv(2)),teamUlt=()=>1+.05*flameLv(3);
+const duetGap=()=>flameLv(3)>2?30:40,duetSpan=()=>flameLv(3)>2?8:5,lampHeal=()=>.04*flameLv(1);
 /* 함께 때린 적이 쓰러질 때: 같이 때린 사람마다 자기 몫을 터뜨려요 */
 function teamPop(q){if(flameLv(0)<3||!q.who)return;const t=now(),n=Object.values(q.who).filter(v=>t-v<3).length;if(n<2)return;const x=q.x,y=q.y-q.h/2;ring(x,y,150,'#ffb84a',.45,8);if(!(t-q.who[uid]<3))return;soon(.1,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-z.h/2-y)<165+z.w)harm(z,20,'#ffc46b')})}
-function teamLink(x){if(flameLv(3)>0)cared(x,620,e=>{for(const i of[1,2])if(e.cd[i]>now())e.cd[i]-=.4})}
+function teamLink(x){if(flameLv(3)>0)cared(x,620,e=>{for(const i of[1,2])if(e.cd[i]>now())e.cd[i]-=.3})}
 function teamDuet(x){if(flameLv(3)>4)cared(x,1200,e=>{e.ult=Math.min(100,(e.ult||0)+25)})}
 /* 쓰러질 순간에 등불이 감싸 줘요. 모두가 함께 쓰는 횟수예요 */
 function teamSave(e){if(flameLv(2)<3||R.clear||TL.saves>=(flameLv(2)>4?3:1))return false;lampSay(5,e.x,e===bot?1:0);e.hp=Math.round(maxHp(e)*.25);e.inv=now()+2;return true}
@@ -95,9 +95,9 @@ function lampSay(k,x,a=0){TL.evs=[...TL.evs,[++TL.evN,k,Math.round(x),a,R.ep]].s
 function lampDo(o,k,x,a){
   if(k===1){ring(x,ground(x)-40,260,'#9be88a',.6,8);near(x,ground(x)-40,420,e=>heal(e,maxHp(e)*.12))}
   if(k===2&&!(TL.used&1)){TL.used|=1;shineAll('#9be88a','등불의 온기');for(const e of mineL())heal(e,maxHp(e)*.2)}
-  if(k===3&&!(TL.used&2)){TL.used|=2;shineAll('#c9ffb0','모두 일어나요');for(const e of mineL())if(e.down){e.down=0;e.hp=Math.round(maxHp(e)*.4);e.inv=now()+1.5}}
+  if(k===3&&!(TL.used&2)){TL.used|=2;shineAll('#c9ffb0','모두 부활!');for(const e of mineL())if(e.down){e.down=0;e.hp=Math.round(maxHp(e)*.4);e.inv=now()+1.5}}
   if(k===4)for(const e of mineL())if(!e.down&&Math.abs(e.x-x)<320){e.sh=Math.max(e.shT>now()?e.sh:0,12);e.shT=now()+4;ring(e.x,e.y-36,56,'#8fc4ff',.35,4)}
-  if(k===5){TL.saves++;ring(x,ground(x)-40,150,'#8fc4ff',.7,9);sound('relit',{v:.7});const left=(flameLv(2)>4?3:1)-TL.saves;toast(`${a?'연습 친구':o===me?'나':o.name}를 등불이 감싸 줬어요${left>0?` · ${left}번 남음`:''}`)}}
+  if(k===5){TL.saves++;ring(x,ground(x)-40,150,'#8fc4ff',.7,9);sound('relit',{v:.7});const left=(flameLv(2)>4?3:1)-TL.saves;toast(`${a?'연습 친구':o===me?'나':o.name}를 등불이 지켜 줬습니다${left>0?` · ${left}번 남음`:''}`)}}
 function shineAll(c,s){for(const e of fighters()){ring(e.x,e.y-36,120,c,.7,7);if(mineL().includes(e))pop(e.x,e.y-176,s,c,1)}for(let i=0;i<3;i++)soon(i*.09,()=>chime(i*2,.8));if(!calm)quake=Math.max(quake,.15)}
 
 /* ----- 매 순간 ----- */
@@ -105,7 +105,7 @@ function lampTick(dt){
   if(camp()||TL.ep!==R.ep)return;const t=now();if(R.clear)TL.done=1;blueTick(t,dt);voteTick(t);if(R.clear)return;
   if(flameLv(1)>2&&!(TL.used&1)&&mineL().some(e=>!e.down&&e.hp<maxHp(e)*.3))lampSay(2,me.x);
   if(flameLv(1)>4&&!(TL.used&2)&&leads()){const F=fighters(),n=F.filter(e=>e.down&&!e.spare).length;if(n>=(F.length>2?2:1))lampSay(3,me.x)}
-  {const s=surge();if(s&&!TL.fire){shineAll('#ffc46b','등불이 타올라요');sound('surge',{v:.5})}TL.fire=s?1:0}}
+  {const s=surge();if(s&&!TL.fire){shineAll('#ffc46b','등불이 타오릅니다!');sound('surge',{v:.5})}TL.fire=s?1:0}}
 /* tl=[방, 주운 것, 모아 둔 것, 갈래 넷, 넣은 방, 내 표], te=일어난 일 */
 const lampNews=()=>camp()?{}:{tl:[R.ep,TL.mask,TL.e,...TL.p,TL.fed,TL.vote],te:TL.evs.length?TL.evs:undefined};
 function hearLamp(o,p){

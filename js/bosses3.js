@@ -1,35 +1,35 @@
 /* ===== 수정 거미, 서리 곰, 별 먹는 나방 =====
    틀(장면, 단단한 몸, 피하는 법을 부르는 곳)은 bosses2.js에 있어요. 여기는 세 보스의 공격과 그림만 있어요. */
 Object.assign(B2,{
-  spider:{pow:1.1,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
-  bear:{pow:1.1,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
-  moth:{pow:1.5,hard:.43,day:.33,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
+  spider:{tough:1,pow:5,rest:.35,scene:'hall',say:['천장에서 빛을 엮습니다!','이어진 수정을 모두 부수세요'],half:'수정에 비친 그림자가 함께 움직입니다'},
+  bear:{tough:1,pow:1.95,rest:.5,scene:'den',say:['눈보라가 모든 불을 껐습니다!','모닥불 곁에 서서 다시 피우세요'],half:'눈보라가 불어옵니다! 바람을 거슬러 걸으세요'},
+  moth:{pow:1.5,hard:.43,day:.33,scene:'feast',say:['땅에 떨어진 별을 먹으려 합니다!','별이 나방에게 닿기 전에 부수세요'],half:'밤이 두 번씩 찾아옵니다. 별빛이 작아집니다'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
 const flip2=x=>W-x; // 절반 아래의 수정 거미는 방 가운데를 사이에 두고 비친 자리에서도 함께 때려요
 
 /* ===== 수정 거미 (수정 동굴) ===== */
 /* 부딪히는 빛: 바닥과 천장을 오가는 꺾인 선. 바닥에 닿는 곳만 비키면 돼요. 쏠 때마다 반 칸 옮겨요 */
-const ZIG={step:115,top:330,r:25,T:[1.25,1.95,2.65,3.35]},zigN=q=>half2(q)?4:3;
+const ZIG={step:98,top:330,r:32,T:[1.2,1.85,2.5,3.1,3.7]},zigN=q=>half2(q)?5:4;
 const zigPts=(a,i)=>{const L=[],o=a.tx%(ZIG.step*2)+((a.n+i)%2)*ZIG.step-ZIG.step*2;for(let j=0;o+j*ZIG.step<W+ZIG.step*2;j++){const x=o+j*ZIG.step,y=ground(clamp(x,0,W));L.push([x,j%2?y-ZIG.top:y-4])}return L};
 const segHit=(A,B,x,y,r)=>{const dx=B[0]-A[0],dy=B[1]-A[1],u=clamp(((x-A[0])*dx+(y-A[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(A[0]+dx*u-x,A[1]+dy*u-y)<r},lineHit=(L,x,y,r)=>L.some((B,i)=>i&&Math.abs((L[i-1][0]+B[0])/2-x)<Math.abs(L[i-1][0]-B[0])/2+r+4&&segHit(L[i-1],B,x,y,r));
 /* 거미줄: 겨눈 곳 둘레 네 곳에 줄을 깔고 덮쳐요. 줄을 뛰어넘어 달아나요 */
 let webs=[];const WEB={at:[-265,-95,95,265],stay:5,r:185,land:1.95};
-/* 떨어지기: 천장에서 세 번. 실이 먼저 내려와요 */
-const PLUNGE={T:[1.6,2.4,3.2],r:145,warn:.8},plungeX=(a,i)=>{const s=a.n%2?1:-1;return clamp(a.tx+[0,s*205,-s*115][i],150,W-150)};
+/* 떨어지기: 천장에서 네 번. 실이 먼저 내려와요 */
+const PLUNGE={T:[1.6,2.3,3,3.7],r:185,warn:.7},plungeX=(a,i)=>{const s=a.n%2?1:-1;return clamp(a.tx+[0,s*215,-s*120,s*60][i],150,W-150)};
 /* 되돌아오는 조각: 멀리 갔다가 거미에게 돌아와요. 한쪽에 넷, 그 가운데 하나만 높게 날아요 */
 const GLASS={T:2.7,R:[270,450,640,830]};
 /* 장면: 살아 있는 수정을 차례로 잇는 빛 */
 const HALL={from:2.9,every:2.5,warn:1.2,r:24},hallPts=()=>[[W/2,ground(W/2)-330],...propsOf('gem').sort((a,b)=>a.id-b.id).map(q=>[q.x,q.y-32])],hallK=p=>{const k=Math.floor((p-HALL.from)/HALL.every);return[k,p-HALL.from-k*HALL.every]};
 Object.assign(ACT,{
-  zig:{w:ZIG.T[0],d:3.9,run(q,a,p){const n=zigN(q);ZIG.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'z'+i))return;const L=zigPts(a,i);fx.push({k:'prism2',L,x:me.x,y:me.y,d:.32,t0:now()});if(i)sound('beam',{x:me.x,v:.8});hit2(q,a,'h'+i,16,e=>lineHit(L,e.x,e.y-34,ZIG.r))});if(p>ZIG.T[n-1]+.4)done2(q)}},
+  zig:{w:ZIG.T[0],d:4.2,run(q,a,p){const n=zigN(q);ZIG.T.forEach((T,i)=>{if(i>=n||p<T||!once(a,'z'+i))return;const L=zigPts(a,i);fx.push({k:'prism2',L,x:me.x,y:me.y,d:.32,t0:now()});if(i)sound('beam',{x:me.x,v:.8});hit2(q,a,'h'+i,16,e=>lineHit(L,e.x,e.y-34,ZIG.r))});if(p>ZIG.T[n-1]+.4)done2(q)}},
   web:{w:.9,d:3.1,free:1,go(q,a){a.two=half2(q);const till=now()+WEB.stay;for(const o of WEB.at)for(const x of a.two?[a.tx+o,flip2(a.tx+o)]:[a.tx+o])if(x>110&&x<W-110&&!webs.some(b=>Math.abs(b.x-x)<44))webs.push({x,ep:R.ep,t0:now(),till});
       const T=WEB.land-.95;q.vy=-1700*T/2;q.g=false;q.vx=clamp((a.tx-q.x)/T,-1500,1500)},
     run(q,a,p){if(!a.land&&(q.g&&p>1.4||p>WEB.land+.1)){a.land=1;q.vx=0;fx.push({foe:1,k:'crack',x:q.x,y:ground(q.x),r:WEB.r,d:.7,t0:now()});shake(q.x,.4);if(a.two)fx.push({foe:1,k:'crack',x:flip2(a.tx),y:ground(flip2(a.tx)),r:WEB.r,d:.7,t0:now()});hit2(q,a,'w',20,e=>low(e,80)&&(Math.abs(e.x-a.tx)<WEB.r||a.two&&Math.abs(e.x-flip2(a.tx))<WEB.r))}else if(a.land)q.vx=0}},
-  drops:{w:.9,d:4.1,free:1,prep(q,a,p){q.vx=0;if(p>.35){q.g=false;q.vy=-1500;q.hid=p>.6}},go(q,a){a.two=half2(q)},
+  drops:{w:.9,d:4.6,free:1,prep(q,a,p){q.vx=0;if(p>.35){q.g=false;q.vy=-1500;q.hid=p>.6}},go(q,a){a.two=half2(q)},
     run(q,a,p){q.vx=0;q.vy=0;const i=PLUNGE.T.findIndex(T=>p<T+.38);if(i<0){q.hid=false;if(q.y<ground(q.x)-4&&!q.g)q.vy=600;return}const T=PLUNGE.T[i],X=plungeX(a,i),y=ground(X);
       if(p<T-.2){if(p>(i?PLUNGE.T[i-1]+.38:0)){q.hid=true;q.x=X;q.y=y-700;q.g=false}}else if(p<T){q.hid=false;q.x=X;q.y=y-560*(T-p)/.2;q.g=false}
       else{q.x=X;q.y=y;q.g=true;if(once(a,'d'+i)){for(const x of a.two?[X,flip2(X)]:[X]){fx.push({foe:1,k:'crack',x,y:ground(x),r:PLUNGE.r,d:.55,t0:now()});shake(x,.35)}if(i)sound('thump',{x:X});hit2(q,a,'p'+i,18,e=>low(e,90)&&(Math.abs(e.x-X)<PLUNGE.r||a.two&&Math.abs(e.x-flip2(X))<PLUNGE.r))}}}},
-  glass:{w:.8,d:3.8,go(q,a){const x0=q.x;for(const s of[-1,1])GLASS.R.forEach((r,i)=>{const hi=i===(a.n+(s>0?1:0))%4;foeShot(q,{k:'glass',x:x0,y:q.y-40,r:13,life:GLASS.T,n:12*q.pow,t0:now(),mv(z){const u=(now()-z.t0)/GLASS.T;z.x=clamp(x0+s*r*Math.sin(u*Math.PI),30,W-30);z.way=Math.cos(u*Math.PI)*s;z.y=ground(z.x)-lerp(44,hi?126:24,Math.min(1,u*7))}})})}},
+  glass:{w:.8,d:3.8,go(q,a){const x0=q.x;for(const s of[-1,1])GLASS.R.forEach((r,i)=>{const hi=i===(a.n+(s>0?1:0))%4;foeShot(q,{k:'glass',x:x0,y:q.y-40,r:13,life:GLASS.T,n:16*q.pow,t0:now(),mv(z){const u=(now()-z.t0)/GLASS.T;z.x=clamp(x0+s*r*Math.sin(u*Math.PI),30,W-30);z.way=Math.cos(u*Math.PI)*s;z.y=ground(z.x)-lerp(44,hi?126:24,Math.min(1,u*7))}})})}},
   hall:{w:1.5,d:27,free:1,prep(q,a,p){q.sig='';q.g=false;q.vx=(W/2-q.x)*3;q.vy=(ground(W/2)-330-q.y)*4},go(q){openScene(q,'gem',crowd2(3,1)+again2(q))},run(q,a,p){q.vx=q.vy=0;q.g=false;q.x=W/2;q.y=ground(q.x)-330;sceneTick(q,a,p,'gem');
     const[k,u]=hallK(p);if(k>=0&&u>HALL.warn&&ACT.hall.d-p>FAIL2&&once(a,'b'+k)&&propsOf('gem').length){const L=hallPts();fx.push({k:'prism2',L,x:me.x,y:me.y,d:.4,t0:now()});sound('beam',{x:me.x,v:.7});hit2(q,a,'h'+k,14,e=>lineHit(L,e.x,e.y-34,HALL.r))}}}});
 
@@ -48,9 +48,9 @@ Object.assign(ACT,{
   belly:{w:.9,d:3.8,go(q,a){a.vx=q.f*BELLY.v*(half2(q)?1.18:1);shake(q.x,.2)},run(q,a,p){if(p<BELLY.end){if(q.x<140&&a.vx<0||q.x>W-140&&a.vx>0){a.vx=-a.vx;q.f=-q.f;a.seen=new Set([...a.seen].filter(k=>typeof k==='string'));shake(q.x,.4);(a.ice??=[]).push(p)}q.vx=a.vx*(1+.22*p/BELLY.end);body2(q,a,19,-8,-64)}else q.vx*=.86;
       (a.ice||[]).forEach((T,k)=>{if(p>T+.8&&once(a,'i'+k)){sound('shards',{x:me.x,v:.8});for(let i=0;i<=lanes2(230);i++){const x=laneOf(a,i,230)+k*77;if(Math.abs(x-me.x)<vw)fx.push({k:'icefall',x,d:.5,t0:now()});hit2(q,a,'f'+k,13,e=>Math.abs(e.x-x)<44)}}})}},
   snow:{w:.9,d:7,run(q,a,p){q.vx=0;const n=half2(q)?4:3;let out=1;for(let i=0;i<n;i++){const z=rollAt(a,i,p);if(!z){out=0;continue}const[x,,r]=z;if(x>-60&&x<W+60)out=0;hit2(q,a,'r'+i,14,e=>Math.abs(e.x-x)<r+8&&low(e,r*1.75))}if(out)done2(q)}},
-  breath:{w:.95,d:3.5,go(q,a){a.f=q.f;a.two=half2(q);for(const e of mineL())e.frost=0},run(q,a,p){q.vx=0;const z=breathNow(q,a,p);if(a.two&&p>1.8)q.f=-a.f;if(!z){if(p>(a.two?3.1:2.7))done2(q);return}const k=p/.3|0;if(k===a.beat)return;a.beat=k;each2(e=>{const D=(e.x-q.x)*z[0];if(D>0&&D<z[1]&&low(e,170)){hurt(e,5*q.pow,null,1);e.frost=(e.frost|0)+1;if(e.frost>3){e.frost=0;e.held=now()+1;pop(e.x,e.y-150,'얼어붙음','#bfeaff',1)}}})}},
+  breath:{w:.95,d:3.5,go(q,a){a.f=q.f;a.two=half2(q);for(const e of mineL())e.frost=0},run(q,a,p){q.vx=0;const z=breathNow(q,a,p);if(a.two&&p>1.8)q.f=-a.f;if(!z){if(p>(a.two?3.1:2.7))done2(q);return}const k=p/.3|0;if(k===a.beat)return;a.beat=k;each2(e=>{const D=(e.x-q.x)*z[0];if(D>0&&D<z[1]&&low(e,170)){hurt(e,5*q.pow,null,1);e.frost=(e.frost|0)+1;if(e.frost>3){e.frost=0;e.held=now()+1;pop(e.x,e.y-150,'빙결','#bfeaff',1)}}})}},
   den:{w:1.5,d:30,prep(q){q.sig='';q.vx=clamp((W/2-q.x)*3,-500,500)},go(q){openScene(q,'pyre',crowd2(2,1)+again2(q))},run(q,a,p){q.vx=0;sceneTick(q,a,p,'pyre');const dt=Math.min(.05,p-(a.was??p));a.was=p;
-      for(const z of propsOf('pyre')){let n=0;each2(e=>{if(Math.abs(e.x-z.x)<DEN.near&&e.y>z.y-90)n++});if(n)z.mine+=z.max*n*dt/(5.5*(1+.3*more()))}
+      for(const z of propsOf('pyre')){let n=0;each2(e=>{if(Math.abs(e.x-z.x)<DEN.near&&e.y>z.y-90)n++});if(n)z.mine+=z.max*n*dt/(4.6*(1+.3*more()))}
       if(p>DEN.cold){const k=p/1.1|0;if(k!==a.chill){a.chill=k;const L=fires2(a);each2(e=>{if(!L.some(z=>Math.abs(z.x-e.x)<DEN.warm))hurt(e,4.5*q.pow,null,1)})}}
       for(const[j,x,,r]of denBall(p))hit2(q,a,'b'+j,12,e=>Math.abs(e.x-x)<r+8&&low(e,r*1.75))}}});
 
@@ -93,8 +93,8 @@ const light2=e=>{const a=field2?.k==='moth'?field2.act:null;if(a?.k!=='floaty')r
 
 ACTS.push('zig','web','drops','glass','hall','maul','belly','snow','breath','den','seed','floaty','stare','gale','feast','swallow');
 Object.assign(COMBO,{spider:['web','zig'],bear:['belly','maul'],moth:['seed','stare']});
-Object.assign(DODGE,{zig:'빛이 바닥에 닿는 곳만 비켜요',web:'거미줄을 뛰어넘어 달아나요',drops:'실이 내려오는 자리에서 비켜요',glass:'조각은 다시 돌아와요. 두 번 뛰어요',hall:'수정을 잇는 빛에서 비켜요',
-  maul:'곰의 등 뒤로 돌아요',belly:'미끄러져 오면 뛰어넘어요',snow:'눈덩이마다 뛰어넘어요',breath:'서리 숨 뒤로 돌아가요',den:'모닥불 곁에 서 있어요',seed:'먼저 터진 별 자리로 가요',floaty:'땅이 타기 전에 높이 뛰어요',stare:'눈을 뜨면 멈춰요',gale:'나방 쪽으로 걸어요',feast:'별이 닿기 전에 부숴요'});
+Object.assign(DODGE,{zig:'빛이 닿는 바닥 피하기',web:'거미줄을 뛰어넘어 달아나기',drops:'실이 내려오는 자리 피하기',glass:'조각은 되돌아옴. 두 번 점프',hall:'수정을 잇는 빛 피하기',
+  maul:'곰의 등 뒤로 이동',belly:'미끄러져 오면 점프',snow:'눈덩이마다 점프',breath:'서리 숨을 피해 등 뒤로 이동',den:'모닥불 곁에 서기',seed:'먼저 터진 별 자리로 이동',floaty:'땅이 타기 전에 높이 점프',stare:'눈을 뜨면 멈추기',gale:'나방 쪽으로 걷기',feast:'별이 닿기 전에 부수기'});
 FOE_WARN.jump.push('belly','snow','floaty');FOE_WARN.gather.push('stare','hall','den','feast');FOE_ROAR.push('drops','breath','gale','hall','den','feast');
 Object.assign(FOE_HIT,{zig:'beam',web:'spray',drops:'leap',glass:'spray',maul:'cleave',belly:'roll',snow:'roll',breath:'gas',seed:'ash',floaty:'nova',stare:'nova',gale:'whoosh'});
 Object.assign(ROAR,{spider:1.5,bear:.66,moth:1.3});Object.assign(BODY,{spider:'rock',bear:'fur',moth:'fur',gem:'rock',pyre:'wood',starlet:'soft'});
@@ -163,7 +163,7 @@ DRAW2.moth=(q,a,p,n,L,Rt)=>{
   if(a.k==='seed')for(let i=0;i<seedN(a);i++){const x=seedX(a,i),y=ground(x),T=burstT(a,i);if(x<L||x>Rt)continue;if(p>SEED.land&&p<T){const u=clamp(1-(T-p)/.8,0,1);shine(g,DNG,x,y-20,36+30*u,.9);glint(g,x,y-20,16+10*u);if(T-p>=1.5)spot(x,y,0);else circ(x,y-26,SEED.r,u)}else if(p>T+.1)safeSpot(x,70,.7)}
   if(a.k==='floaty'){const i=FLOAT.T.findIndex(T=>p<T),u=i<0?0:clamp(1-(FLOAT.T[i]-p)/FLOAT.warn,0,1);if(u>0)band(0,W,u,40*u+8);if(!calm&&p>FLOAT.on&&p<FLOAT.off)for(let k=0;k<18;k++){const v=(n*.4+k*.618)%1,x=cam.x-vw/2+(k*.381%1)*vw;glint(g,x,ground(clamp(x,0,W))-v*340,9*Math.sin(v*Math.PI))}}
   if(a.k==='stare'){const i=STARE.open.findIndex((z,i)=>i<stareN(q)&&p<z[1]);if(i>=0){const z=STARE.open[i],open=p>z[0],u=clamp(1-(z[0]-p)/.8,0,1),x=q.x,y=q.y-q.h-46;g.save();g.globalAlpha=.95;g.translate(x,y);const o=open?1:.12+.3*u*u;shine(g,open?DNG:'#a9b8ff',0,0,open?120:70,.8);eyeOf(o,open,u);g.restore();
-      if(open||u>0){g.save();g.font='900 24px sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#04060acc';const s=open?'멈춰요!':'곧 눈을 떠요';g.strokeText(s,me.x,me.y-118);g.fillStyle=open?'#ff9a80':'#ffe2a0';g.fillText(s,me.x,me.y-118);g.restore()}
+      if(open||u>0){g.save();g.font='900 24px sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#04060acc';const s=open?'멈추세요!':'곧 눈을 뜹니다';g.strokeText(s,me.x,me.y-118);g.fillStyle=open?'#ff9a80':'#ffe2a0';g.fillText(s,me.x,me.y-118);g.restore()}
       if(open){const w=clamp((p-z[0])/(z[1]-z[0]),0,1);g.save();g.globalAlpha=.13;g.fillStyle=DNG;g.fillRect(L,cam.y-900,Rt-L,1800);g.globalAlpha=.9;for(const[c,l]of[[DNGD,6],[DNG,2.6]]){g.lineWidth=l;g.strokeStyle=c;g.beginPath();g.arc(me.x,me.y-34,52,-1.57,-1.57+TAU*(1-w));g.stroke()};g.restore()}}}
   if(a.k==='gale'&&p>GALE.on&&p<GALE.off){const c=galeC(a);for(const s of[-1,1]){const x=c+s*GALE.r;band(x,s>0?W:0,.8,30);if(x>L&&x<Rt)flames([[x-20,ground(clamp(x,0,W))],[x,ground(clamp(x,0,W))-4],[x+20,ground(clamp(x,0,W))]],n,64,s*10);if(!calm){g.save();g.strokeStyle='#fff2c4';g.lineWidth=2.5;for(let i=0;i<16;i++){const u=(n*1.1+i*.618)%1,X=c+s*(40+u*GALE.r),Y=ground(clamp(X,0,W))-20-(i*61%260);g.globalAlpha=.5*Math.sin(u*Math.PI);g.beginPath();g.moveTo(X,Y);g.lineTo(X+s*46,Y-4);g.stroke()}g.restore()}
       for(const T of GALE.T){const r=(p-T)*470;if(r>0&&r<GALE.r){const X=c+s*r,Y=ground(clamp(X,0,W))-22;shine(g,DNG,X,Y,46,.95);hazArc(X,Y,17,1,4);glint(g,X,Y,20)}}}}};

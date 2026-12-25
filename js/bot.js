@@ -2,7 +2,7 @@
 const bk={l:0,r:0,j:0,jp:0,d:0};
 function runBot(dt){
   const real=[...S.others.values()].some(o=>o.r);
-  if(real||!me.in||window.__solo){if(bot&&real)toast('진짜 친구가 와서 연습 친구는 쉬러 갔어요');bot=null;return}
+  if(real||!me.in||window.__solo){if(bot&&real)toast('친구가 합류해 연습 친구가 자리를 비켰습니다');bot=null;return}
   if(!bot)bot=body(clamp(me.x+120,80,W-80),{u:'ub'+uid.slice(2),name:'연습 친구',r:{tank:'bard',dealer:'herb',healer:'stone'}[JOBS[me.r].t],c:(me.c+3)%6}),bot.mh=me.mh,bot.hp=maxHp(bot);
   const b=bot,t=now(),tank=b.r==='stone',T=prey2(targets()).filter(q=>!PROP2[q.k]?.calm&&Math.abs(me.x-q.x)<640).sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0],g=!!T,d=!g&&camp()&&dolls.find(q=>Math.abs(me.x-q.x)<260),fallen=me.down>0,q=fallen?null:g?T:d,reach=tank?70:210;
   bk.l=bk.r=0;bk.d=(b.slam||0)>t?1:0;bk.jp=false;bk.j=b.vy<0?1:0;

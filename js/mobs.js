@@ -19,10 +19,10 @@ const MOBS={
   /* 새 지역의 보스. 공격과 장면은 bosses2.js에 있어요. 그 아래 다섯은 장면에서 부수거나 돌보는 것 */
   angler:{n:'초롱아귀',as:'turtle',hp:7600,w:80,h:118,sp:56,boss:1,acts:['tide','lamps','bubble','breach'],far:190,see:1300,gap:[.9,1.5]},
   knight:{n:'가시 기사',as:'oldroot',hp:10800,w:54,h:166,sp:92,boss:1,acts:['joust','lances','guardup','whip'],far:150,see:1300,gap:[.9,1.4]},
-  spider:{n:'수정 거미',as:'king',hp:11000,w:70,h:104,sp:96,boss:1,acts:['zig','web','drops','glass'],far:200,see:1300,gap:[.8,1.3]},
+  spider:{n:'수정 거미',as:'king',hp:13000,w:70,h:104,sp:96,boss:1,acts:['zig','web','drops','glass'],far:200,see:1300,gap:[.8,1.3]},
   bear:{n:'서리 곰',as:'stag',hp:12000,w:84,h:130,sp:88,boss:1,acts:['maul','belly','snow','breath'],far:130,see:1300,gap:[.8,1.3]},
   moth:{n:'별 먹는 나방',as:'queen',hp:23000,w:60,h:122,sp:130,fly:56,boss:1,acts:['seed','floaty','stare','gale'],far:210,see:1300,gap:[.35,.7]},
-  gem:{n:'빛나는 수정',hp:190,w:30,h:70,sp:0,fly:30,acts:[],far:0,see:0,gap:[9,9]},pyre:{n:'얼어붙은 모닥불',hp:100,w:34,h:50,sp:0,acts:[],far:0,see:0,gap:[9,9]},starlet:{n:'떨어지는 별빛',hp:150,w:24,h:44,sp:80,acts:[],far:0,see:0,gap:[9,9]},
+  gem:{n:'빛나는 수정',hp:150,w:30,h:70,sp:0,fly:30,acts:[],far:0,see:0,gap:[9,9]},pyre:{n:'얼어붙은 모닥불',hp:100,w:34,h:50,sp:0,acts:[],far:0,see:0,gap:[9,9]},starlet:{n:'떨어지는 별빛',hp:150,w:24,h:44,sp:80,acts:[],far:0,see:0,gap:[9,9]},
   bulb:{n:'매달린 초롱',hp:170,w:26,h:62,sp:0,fly:66,acts:[],far:0,see:0,gap:[9,9]},rose:{n:'가시 장미',hp:190,w:34,h:92,sp:0,acts:[],far:0,see:0,gap:[9,9]},
   /* 새 지역의 적. as=그림이 생기기 전까지 빌려 쓰는 모습(art가 MART에 같은 이름을 넣으면 저절로 바뀌어요) */
   frog:{n:'등불개구리',as:'moss',hp:62,w:28,h:42,sp:0,acts:['tongue','hop'],far:0,see:430,gap:[1,1.8]},
@@ -54,7 +54,7 @@ const flyY=q=>ground(q.x)-(q.lift??MOBS[q.k].fly??0);
 const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['ringshot','dust','pillar']};
 /* 깊이의 셈: 처음 방은 0, 64번째 방은 1. 축복이 쌓이는 만큼 적도 자라요. 오늘의 숲은 짧아서 덜 자라고, 둘과 혼자는 덜 세져요
    hp=[보통, 우두머리, 옛 보스, 마지막 보스, 새 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
-const CURVE={hp:[[1.35,3],[4,9],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1.2,7],[1.3,5],[2.4,8],[1.3,3.4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5]};
+const CURVE={hp:[[1.35,3],[4,9],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1.2,7],[1.4,6],[2.8,10],[1.5,4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5]};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.few[w][R.n-1]??1;
 const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*deepOf()-1)*crewK(w)},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
 /* 깊을수록 적이 덜 쉬고, 무리에 정예가 섞이고, 어둠비가 자주 와요 */
@@ -66,14 +66,14 @@ function addMob(id,k,x,el){
   const chief=el===3;if(chief)el=1;
   const m=MOBS[k],d=rank(),n=heft(),q={id,k,el:el===1?1:0,half:el===2?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:chief?CHIEF.s:el===1?1.32:1,chief:chief?1:0,
     max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(chief?CHIEF.hp:el===1?2.7:el===2?.7:1)*(1+.14*R.t)),pow:(1.75+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.09:.1)*(d-1))*(1+(.02+.013*R.t+.05*n)*R.t)*(chief?CHIEF.pow:el===1?1.25:1)};
-  if(k!=='moth'){const i=B2[k]?4:kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)} // 나방은 moth.js에서 따로 맞췄어요
+  if(k!=='moth'&&!B2[k]?.tough&&!/^(bulb|rose|gem|pyre)$/.test(k)){const i=B2[k]?4:kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)} // 나방은 moth.js에서, tough인 보스와 그 장면의 물건은 bosses2.js와 bosses3.js에서 따로 맞췄어요
   q.max=Math.round(q.max*relicHeft(q));
   if(chief){const L=m.fly?CHIEF.air:CHIEF.ground,i=R.seed+R.d;q.extra=L[i%L.length];q.extra2=L[(i+1)%L.length]}
-  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k]){q.pow*=B2[k].pow;if(dayOf(R.seed))q.max=Math.round(q.max*(B2[k].day||1))}q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
+  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k]){q.pow*=B2[k].pow*(B2[k].tough?lone2(.52)*few2():1);if(dayOf(R.seed))q.max=Math.round(q.max*(B2[k].day||1))}q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
-const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'걸음도 공격도 빨라요'},{n:'단단한',c:'#c3dcd6',d:'피해를 35% 덜 받아요'},{n:'불타는',c:'#ff9477',d:'가까이 있으면 뜨거워요'},{n:'되살아나는',c:'#b9f29a',d:'한 번 다시 일어나요'},
-  {n:'지키는',c:'#9fc2ff',d:'곁의 적은 피해를 절반만 받아요'},{n:'갈라지는',c:'#ffb7c5',d:'쓰러지면 작은 둘로 나뉘어요'},{n:'터지는',c:'#ffa04a',d:'쓰러진 자리에서 물러나요'},{n:'서늘한',c:'#bfeaff',d:'가까이 가면 걸음이 느려져요'}];
+const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'이동과 공격이 빠릅니다'},{n:'단단한',c:'#c3dcd6',d:'받는 피해 35% 감소'},{n:'불타는',c:'#ff9477',d:'가까이 있으면 화상을 입습니다'},{n:'되살아나는',c:'#b9f29a',d:'쓰러져도 한 번 되살아납니다'},
+  {n:'지키는',c:'#9fc2ff',d:'주변 적이 받는 피해 50% 감소'},{n:'갈라지는',c:'#ffb7c5',d:'처치하면 작은 둘로 갈라집니다'},{n:'터지는',c:'#ffa04a',d:'처치하면 폭발합니다. 물러나세요'},{n:'서늘한',c:'#bfeaff',d:'가까이 가면 이동 속도 감소'}];
 const traitNo=q=>1+(q.id+R.seed)%(R.t>0||R.d>4?8:4); // 처음에는 쉬운 넷만 나와요
 const traitOf=q=>q.el?TRAITS[traitNo(q)]:null,trait2=q=>q.chief?1+(traitNo(q)+2)%8:0,isT=(q,n)=>q.el&&(traitNo(q)===n||trait2(q)===n);
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
@@ -117,17 +117,17 @@ function gotFly(i){R.fire|=1<<i;const[x,y]=R.flies[i],k=R.flies.length-fliesLeft
 function win(t,how=1){R.clear=how;R.clearAt=t;for(const q of mobs)if(!q.dead){q.dead=t;burst(q.x,q.y-q.h/2,'#a9ecd9',12)}me.acted=1}
 
 /* 보스 공격마다 피하는 법. 처음 세 번만 보스 체력 아래에 나와요 */
-const DODGE={slam:'옆으로 멀리 비켜요',roots:'뿌리가 다가오면 뛰어요',acorn:'동그라미 밖으로 비켜요',dust:'가루 사이로 피해요',swoop:'날아오면 뛰거나 발판으로 가요',pillar:'빛줄기 사이에 서요',charge:'달려오면 뛰어넘어요',spikes:'가시가 다가오면 뛰어요',rain:'동그라미를 피해 움직여요',
-  roll:'굴러오면 뛰어넘어요',leap:'떨어질 곳에서 멀어져요',bounce:'쿵쿵 세 번, 멀리 비켜요',burst:'동그라미 사이에 서요',clouds:'안개 밖으로 나가요',ringshot:'불씨 사이로 피해요',sweep:'기둥이 지나간 자리로 가요',call:'작은 적을 불러요'};
+const DODGE={slam:'좌우로 크게 피하기',roots:'뿌리가 다가오면 점프',acorn:'원 밖으로 피하기',dust:'가루 사이로 피하기',swoop:'날아오면 점프하거나 발판 위로 이동',pillar:'빛줄기 사이에 서기',charge:'돌진하면 점프',spikes:'가시가 다가오면 점프',rain:'원을 피해 이동',
+  roll:'굴러오면 점프',leap:'착지 지점에서 벗어나기',bounce:'연속 도약 세 번. 멀리 피하기',burst:'원 사이에 서기',clouds:'안개 밖으로 피하기',ringshot:'불씨 사이로 피하기',sweep:'기둥이 지나간 자리로 이동',call:'작은 적 소환'};
 let dodged={},dodgeT=0;try{dodged=JSON.parse(localStorage.dbs_dodge||'{}')||{}}catch{}
 function teach(k){const e=$('bossH');clearTimeout(dodgeT);if(!DODGE[k]||(dodged[k]|0)>=3){e.classList.remove('on');return}dodged[k]=(dodged[k]|0)+1;try{localStorage.dbs_dodge=JSON.stringify(dodged)}catch{}e.textContent=DODGE[k];e.classList.add('on');dodgeT=setTimeout(()=>e.classList.remove('on'),2300)}
-function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐요. 달빛 안으로 들어가요!');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
+function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐 옵니다! 달빛 안으로 피하세요');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동! 발판 위로 피하세요')}
 /* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
 function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
 function fall(q,quiet){ // 쓰러짐
   if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))]||COOL[likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
   if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
-  if(quiet)return;dropBlue(q);teamPop(q);leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
+  if(quiet)return;dropBlue(q);teamPop(q);leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이 처치! 빛조각 +20')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔습니다`)}
   relFall(q);pwFall(q);
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
@@ -157,7 +157,7 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);let k=L[Math.random()*L.length|0];if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=[...COMBO[q.k]];k=m.acts.at(-1)}q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*(m.boss?1:eager())*rush*(finale(q)?LASTB[q.k].rest:1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k&&Math.random()<.75)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*(m.boss?1:eager())*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k&&Math.random()<.75)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
   if(taught(q)&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
   let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;

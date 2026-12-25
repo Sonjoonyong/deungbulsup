@@ -10,8 +10,8 @@ const QUIZ={ask:22,hurry:3.2,show:7.5,gather:4,near:330,n:2};
    회복으로 지워지지 않고, 그 지역의 보스를 이기거나 지역이 바뀌면 끝나요. 한 지역의 두 문제는 서로 다른 종류를 줘요.
    그래서 같은 수치가 두 번 더해지지 않고, 아무리 나빠도 아래 적힌 값까지예요. 정예도 지역에 한 마리뿐이에요.
    k=이름표, n=화면에 늘 보이는 글, d=설명. 0~2가 맞혔을 때, 3~5가 틀렸을 때 */
-const QFX=[{k:'pow',n:'공격력 +6%',d:'주는 피해가 6% 증가합니다.'},{k:'quick',n:'쿨타임 -6%',d:'액티브 쿨타임이 6% 감소합니다.'},{k:'redraw',n:'축복 다시 뽑기 1회',d:'축복을 고를 때 보기를 한 번 바꿀 수 있습니다.'},
-  {k:'soft',n:'받는 피해 +5%',d:'받는 피해가 5% 증가합니다.'},{k:'slow',n:'쿨타임 +5%',d:'액티브 쿨타임이 5% 증가합니다.'},{k:'hound',n:'정예 추격',d:'다음 일반 전투에 정예 하나가 더 나옵니다.'}];
+const QFX=[{k:'pow',n:'공격력 +6%',d:'주는 피해가 6% 증가합니다.'},{k:'quick',n:'쿨타임 -6%',d:'스킬 쿨타임이 6% 감소합니다.'},{k:'redraw',n:'축복 다시 뽑기 1회',d:'축복을 고를 때 보기를 한 번 바꿀 수 있습니다.'},
+  {k:'soft',n:'받는 피해 +5%',d:'받는 피해가 5% 증가합니다.'},{k:'slow',n:'쿨타임 +5%',d:'스킬 쿨타임이 5% 증가합니다.'},{k:'hound',n:'정예 추격',d:'다음 일반 전투에 정예 하나가 더 나옵니다.'}];
 /* 저장: p=지역, L=걸린 것들. 체크포인트로 돌아가도 지금 값 그대로예요 */
 keepRun('quiz',{get:()=>me.qz,set:v=>{me.qz=v},back:(was,cur)=>cur,clean:v=>({p:num(Math.floor(v?.p),0,99),L:[...new Set(Array.isArray(v?.L)?v.L:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<QFX.length).slice(0,QUIZ.n)})});
 const OWED=1<<11,CAME=1<<12,HOUNDID=91; // 정예가 올 차례인지와 이미 왔는지는 부탁과 같은 자리(fates.b)에 적어서 모두 같아요
@@ -47,7 +47,7 @@ function quizTick(dt){
   for(const o of S.others.values())if(o.qz&&o.ep===R.ep){if(leader()===o.u)hearQuiz(o.qz);o.qz=null}
   const t=now(),P=crewP(),X=quizX(),near=P.filter(e=>Math.abs(e.x-X)<QUIZ.near),q=quiz,age=t-q.t0;q.of=P.length;
   if(!q.ph||q.ph==='wait'){const on=near.length*2>P.length&&(P.length>1||chat.id==='quiz'&&chat.i>=chat.L.length-1);q.near=near.length;q.h=on?q.h+dt:Math.max(0,q.h-dt*2);
-    if(near.length&&!q.say&&P.length>1){q.say=1;if(!near.includes(me))toast(`${QUIZZER.n}가 퀴즈를 내려고 해요. 절반 넘게 모이면 시작해요`)}
+    if(near.length&&!q.say&&P.length>1){q.say=1;if(!near.includes(me))toast(`${QUIZZER.n}가 퀴즈를 준비합니다. 과반수가 모이면 시작합니다`)}
     if(leads()&&q.h>=QUIZ.gather)quizGo('ask',q.j);return}
   if(q.ph==='ask'){const at=[0,0,0,0];for(const e of P){let i=-1;for(let k=0;k<4;k++)if(Math.abs(ansX(k)-e.x)<SPOT&&e.y>ground(e.x)-70)i=k;e.ans=i;if(i>=0)at[i]++}q.at=at;const n=at.reduce((a,b)=>a+b,0);
     if(n===P.length){if(!q.all)q.all=t}else q.all=0;
@@ -66,9 +66,9 @@ const quizCam=x=>quizLow()&&quizSeen()?clamp(quizX()-vw*.04,me.x-vw*.42,me.x+vw*
 function labelQuiz(vis,F){
   if(!quizRoom()||sceneOn())return;const X=quizX();if(!vis(X,520))return;const q=quiz,t=now(),y=ground(X);g.textAlign='center';
   const text=(s,x,y,c)=>{g.lineWidth=4;g.strokeStyle='#04060ad9';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
-  if(!q.ph||q.ph==='wait'){if(q.near&&q.of>1||q.h>.1){g.font=F(14);const Y=y-(chat.id==='quiz'?250:182);text(q.of>1?`퀴즈까지 ${q.near}/${halfUp(q.of)}명`:'곧 퀴즈를 시작해요',X,Y,'#ffe2a0');if(q.h>0)bar(X,Y+8,110,Math.min(1,q.h/QUIZ.gather),0,'#ffd569')}return}
+  if(!q.ph||q.ph==='wait'){if(q.near&&q.of>1||q.h>.1){g.font=F(14);const Y=y-(chat.id==='quiz'?250:182);text(q.of>1?`퀴즈까지 ${q.near}/${halfUp(q.of)}명`:'곧 퀴즈 시작',X,Y,'#ffe2a0');if(q.h>0)bar(X,Y+8,110,Math.min(1,q.h/QUIZ.gather),0,'#ffd569')}return}
   if(q.ph==='done')return;const z=quizAt(R.d,q.j),show=q.ph==='show',f=fz(18),w=Math.min(620,vw*.72,quizLow()?vw-180/sc:9e3);g.font=`700 ${f}px "Gowun Batang",serif`;
-  const A=wrapText(show?`정답은 ${z.a+1}번, ${z.o[z.a]}`:z.q,w-44);g.font=F(14);const B=show?wrapText(z.e,w-44).concat(q.got||[]):[],hint=show?-1:quizHint(z);if(hint>=0)B.push(`나만 들은 귀띔: ${hint+1}번은 아니에요`);
+  const A=wrapText(show?`정답은 ${z.a+1}번, ${z.o[z.a]}`:z.q,w-44);g.font=F(14);const B=show?wrapText(z.e,w-44).concat(q.got||[]):[],hint=show?-1:quizHint(z);if(hint>=0)B.push(`나만 아는 힌트: ${hint+1}번은 오답`);
   /* 휴대폰: 바닥의 답이 버튼에 가려도 읽히게 보기 넷을 상자 안에도 적어요. 길면 한 줄에 둘, 하나씩으로 나눠요 */
   const ff=fz(14),O=quizLow()&&!show?z.o.map((s,i)=>`${i+1}. ${s}`):[],wide=Math.max(0,...O.map(s=>g.measureText(s).width))+16,col=[4,2].find(n=>wide*n<=w-20)||1,oh=Math.ceil(O.length/col)*(ff+8);
   const h=22+A.length*(f+7)+oh+B.length*(ff+7)+8,side=quizLow()?164/sc:0,px=clamp(X,cam.x-vw/2+w/2+8+side,cam.x+vw/2-w/2-8);let py=y-196-h;

@@ -7,7 +7,7 @@ let frozen=false,waking=false; // frozen=기록을 바꿔 넣는 중, waking=친
 const nat=(v,b=1e7)=>num(Math.floor(+v),0,b),obj=q=>q&&typeof q==='object'&&!Array.isArray(q)?q:{};
 const pack1=(q,ok,b)=>Object.fromEntries(Object.entries(obj(q)).filter(([k])=>ok(k)).map(([k,v])=>[k,nat(v,b)]));
 /* 저장의 모양 번호. 길이나 방 종류가 바뀌어 옛 저장을 옮겨야 하면 올리고 아래 fitRun에 옮기는 법을 적어요. 번호가 없으면 1(방 12개짜리 때부터) */
-const RUNV=2,TEAMS=3; // TEAMS=친구들과 하던 판을 몇 개까지 남겨 두는지
+const RUNV=2,TEAMS=3,SOLOS=2; // 친구들과 하던 판, 혼자 하던 판을 몇 개까지 남겨 두는지
 /* 옛 판을 지금 길에 맞춰요. 보스 자리가 바뀌었으면 그 자리의 방으로, 없어진 방은 섬멸로, 길이 짧아졌으면 마지막 방으로 */
 function fitRun(q){
   const v=nat(q.v)||1,end=lastOf(nat(q.seed));let{k}=q,d=nat(q.d),fl=nat(q.fl,9),clear=nat(q.clear,2);
@@ -36,9 +36,9 @@ function runsNow(){const seen=new Set(),P=heldOf('dbs_park');return[readRun(),..
 const savedOf=seed=>runsNow().find(z=>z.seed===seed&&!z.over&&(!dayOf(seed)||z.code===hereCode()))||null;
 /* 끝난 판은 어디에 있든 지워요 */
 const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{if(frozen)return;const L=runsNow(),K=L.filter(z=>runKey(z)!==key);try{localStorage.removeItem('dbs_run');if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}};
-/* 다른 판을 시작하면 하던 판은 옆에 둬요. 혼자 하던 판과 오늘의 숲은 하나씩, 친구들과 하던 판은 TEAMS개까지. 넘치면 오래된 것부터 접고 빛조각을 받아요 */
+/* 다른 판을 시작하면 하던 판은 옆에 둬요. 혼자 하던 판은 SOLOS개, 오늘의 숲은 하나, 친구들과 하던 판은 TEAMS개까지. 넘치면 오래된 것부터 접고 빛조각을 받아요 */
 function parkOthers(mine){
-  const key=runKey(mine),n={team:TEAMS,day:1,solo:1},K=[],out=[];n[kindOf(mine)]--;for(const z of runsNow())if(runKey(z)!==key)n[kindOf(z)]-->0?K.push(z):out.push(z);
+  const key=runKey(mine),n={team:TEAMS,day:1,solo:SOLOS},K=[],out=[];n[kindOf(mine)]--;for(const z of runsNow())if(runKey(z)!==key)n[kindOf(z)]-->0?K.push(z):out.push(z);
   try{if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}return out}
 /* 지금의 나. 싸우는 중이면 이 방에 들어올 때의 체력과 셈을 적어요(걸린 시간은 지금까지). 모닥불이면 문 너머의 방으로 적어요 */
 let atDoor=null,savedAt=-1; // savedAt=마지막으로 잘 적힌 방 번호. 저장이 막힌 브라우저면 바뀌지 않아요
@@ -59,10 +59,10 @@ setInterval(stash,3000);addEventListener('pagehide',stash);document.addEventList
 function closeRun(z){
   const was=[tally,R.t0,me.debt,me.r],won=!!z.over||z.d>=lastOf(z.seed)&&z.clear===1,end=won?2:1,len=z.over||lastOf(z.seed),d=Math.min(len,z.d+(z.clear?1:0)),light=save.light;
   tally=z.tally;R.t0=z.t;me.debt=z.debt;me.r=z.r;try{reward(end,d,len,z.over?4:PER);dayEnd(end,d,z.sec,z.seed,z.t,len);runFeats(end,d,z.sec,len)}finally{[tally,R.t0,me.debt,me.r]=was}
-  const got=save.light-light;if(got>0&&!z.over)soon(5,()=>toast(`이어하지 않은 판에서 빛조각 ${got}개를 받았어요`));return got}
+  const got=save.light-light;if(got>0&&!z.over)soon(5,()=>toast(`이어하지 않은 모험의 보상: 빛조각 ${got}개`));return got}
 /* 옛 길의 마지막 보스를 이긴 판은 한 번 정산하고 지워요 */
 let settled=0;function settleOld(){for(const z of runsNow())if(z.over){dropRun(runKey(z));settled+=closeRun(z)}}
-const settledSay=()=>{const n=settled;settled=0;if(n)soon(5,()=>toast(`지난 버전에서 끝까지 깬 판의 빛조각 ${n}개를 받았어요`))};
+const settledSay=()=>{const n=settled;settled=0;if(n)soon(5,()=>toast(`이전 버전에서 클리어한 모험의 보상: 빛조각 ${n}개`))};
 /* 들은 방이 내가 하던 그 판인지 */
 function myRun(q,own){if(own||R.seed===q[1])return null;const z=savedOf(q[1]);return z&&(!dayOf(z.seed)||q[0]>=z.ep&&(q[3]==='camp'||q[2]>=z.d||q[9]>z.bk))?z:null}
 /* 얼마나 온 판인지. 체크포인트로 돌아간 뒤가 돌아가기 전보다 나중이에요 */
@@ -76,7 +76,7 @@ function wakeRun(z){
 /* 체크포인트에 들어서면 그때의 나를 적어 둬요 */
 function lightCheck(){
   if(R.k==='halt'||!isCheck(R.d)||S.cp?.d===R.d||S.ask?.fresh)return;const{cp,crew,...z}=snapRun();S.cp=JSON.parse(JSON.stringify(z));
-  if(R.d>1&&me.in){soon(3.1,()=>{if(R.clear)return;toast('체크포인트를 켰어요. 모두 쓰러지면 여기서 다시 해요');chime(4);chime(5,.7);ring(CHECKX,ground(CHECKX)-30,130,'#ffb45e',.9,8)})}}
+  if(R.d>1&&me.in){soon(3.1,()=>{if(R.clear)return;toast('체크포인트 활성화! 전멸하면 여기서 재시작합니다');chime(4);chime(5,.7);ring(CHECKX,ground(CHECKX)-30,130,'#ffb45e',.9,8)})}}
 const CHECKX=235;
 /* 모두 쓰러져 돌아왔어요. 축복과 판마다 남는 값은 그때로, 걸린 시간과 싸운 기록은 그대로. 중간에 들어와 그때의 모습이 없으면 지금 모습으로 해요 */
 function backToCheck(shown){
@@ -96,15 +96,17 @@ function openRun(z,ep=0){
 const agoText=t=>{const d=Math.floor((Date.now()+9*36e5)/864e5)-Math.floor((t+9*36e5)/864e5);return!t||d<0?'':d===0?'오늘':d===1?'어제':`${d}일 전`};
 const runText=z=>`${ZONES[zoneOf(z.d,z.seed)].n} ${stepOf(z.d)}번째 방`,runMore=z=>[JOBS[z.r].n,z.t?`깊이 ${z.t}`:'',dayOf(z.seed)?'오늘의 숲':'',z.code?z.crew?.length?`${z.crew.length+1}명 · 방 코드 ${z.code}`:`방 코드 ${z.code}`:'혼자',agoText(z.at)].filter(Boolean).join(' · ');
 /* 링크로 왔으면 그 방 코드의 판이 먼저예요 */
-const byLink=z=>!!z.code&&z.code===location.hash.slice(1),runsFor=()=>{const L=runsNow().filter(z=>!z.over),i=L.findIndex(byLink);if(i>0)L.unshift(...L.splice(i,1));return L};
-function contButtons(){const L=me.in||R.d>0?[]:runsFor(),z=L[0],many=L.length>1&&!byLink(z);for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구가 있는지 보는 중이에요</b>':many?`<b>이어하기<i> · 하던 판 ${L.length}개</i></b><span>${runText(z)} 외 ${L.length-1}개 중에서 골라요</span>`:`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;$('go').textContent=z?'새로 시작하기':'숲으로 들어가기'}
+const byLink=z=>!!z.code&&z.code===location.hash.slice(1),runsFor=()=>{const L=runsNow().filter(z=>!z.over),H=L.filter(byLink);return[...H,...L.filter(z=>!H.includes(z))]};
+/* 한 링크로 하던 판이 하나뿐일 때만 바로 열어요. 처음부터 다시 한 판과 그 전의 판이 같은 방 코드에 함께 있을 수 있어요 */
+const oneOf=L=>L.length<2||byLink(L[0])&&!byLink(L[1]);
+function contButtons(){const L=me.in||R.d>0?[]:runsFor(),z=L[0],many=!oneOf(L);for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구 접속 확인 중</b>':many?`<b>이어하기<i> · 진행 중인 모험 ${L.length}개</i></b><span>${runText(z)} 외 ${L.length-1}개 중에서 선택</span>`:`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;$('go').textContent=z?'새로 시작하기':'숲으로 들어가기'}
 /* 하던 판이 여럿이면 고르는 창을 띄워요 */
 function askRuns(L){
-  $('carry')?.remove();const e=document.createElement('div'),box=document.createElement('div');e.id='carry';e.setAttribute('role','dialog');box.append(Object.assign(document.createElement('h2'),{textContent:'어느 판을 이어서 할까요?'}));
+  $('carry')?.remove();const e=document.createElement('div'),box=document.createElement('div');e.id='carry';e.setAttribute('role','dialog');box.append(Object.assign(document.createElement('h2'),{textContent:'어떤 모험을 이어서 할까요?'}));
   for(const z of L){const b=document.createElement('button');b.type='button';b.className='run';b.innerHTML=`<b>${runText(z)}</b><span>${runMore(z)}</span>`;b.onclick=()=>{e.remove();resumeRun(z)};box.append(b)}
   const x=Object.assign(document.createElement('button'),{type:'button',className:'no',textContent:'닫기'});x.onclick=()=>e.remove();box.append(x);e.append(box);document.body.append(e)}
 function resumeRun(z){
-  if(waking||me.in)return;const L=runsFor();if(!L.length)return;if(!z?.seed){if(L.length>1&&!byLink(L[0])){askRuns(L);return}z=L[0]}enableAudio();wide();
+  if(waking||me.in)return;const L=runsFor();if(!L.length)return;if(!z?.seed){if(!oneOf(L)){askRuns(L);return}z=L[0]}enableAudio();wide();
   if(NET.kind==='code'&&NET.code!==z.code){try{sessionStorage.dbs_go=runKey(z);history.replaceState(null,'',z.code?'#'+z.code:location.pathname+location.search)}catch{}location.reload();return}
   me.r=z.r;me.name=$('name').value.trim().slice(0,10)||z.name||'나그네';pick();S.met=null;
   if(!z.code&&!inClaude){backIn(z);return}
@@ -115,9 +117,9 @@ function resumeRun(z){
     if(heard&&T-heard>900||host&&T-host>(Date.now()-z.at<6e4?6000:3000)||T-t0>(z.code?10000:1500)){clearInterval(go);backIn(z)}},150)}
 function backIn(z){
   waking=false;opening.hidden=true;clearIntro();
-  if(!camp()){const mine=R.seed===z.seed;enter();toast(mine?'친구들이 있는 곳으로 돌아왔어요':'친구들은 다른 판을 하고 있어요. 하던 판은 그대로 남아 있어요');return}
+  if(!camp()){const mine=R.seed===z.seed;enter();toast(mine?'친구들과 다시 합류했습니다':'친구들은 다른 모험을 진행 중입니다. 내 모험은 그대로 저장되어 있습니다');return}
   if(!savedOf(z.seed)){enter();return} // 그 판이 이미 끝났어요
-  const v=S.met;S.met=null;enter();openRun(z,v?v[0]+1:0);if(v)toast('내 저장이 더 멀리 가 있어서 친구들을 데려왔어요')}
+  const v=S.met;S.met=null;enter();openRun(z,v?v[0]+1:0);if(v)toast('내 진행이 더 앞서 있어 친구들을 불러왔습니다')}
 for(const id of['cont','cont2'])$(id).onclick=()=>resumeRun();
 $('quit').onclick=()=>{stash();location.reload()};
 /* 다른 창에서 기록이 바뀌면, 아직 들어가지 않은 이 창도 따라가요 */
@@ -138,21 +140,21 @@ async function readCarry(text){const m=/(?:save\.|^\s*)([ab][\w-]{20,20000})/.ex
   try{let b=Uint8Array.from(atob(m[1].slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(m[1][0]==='b')b=await squeeze(b,DecompressionStream);return cleanAll(JSON.parse(new TextDecoder().decode(b)))}catch{return null}}
 function putAll(q,old){frozen=true;try{if(old)localStorage.dbs_old=JSON.stringify(old);else localStorage.removeItem('dbs_old');localStorage.dbs_save=JSON.stringify(q.s);localStorage.dbs_me=JSON.stringify(q.m);localStorage.dbs_tip=JSON.stringify(q.p);if(q.r)localStorage.dbs_run=JSON.stringify(q.r);else localStorage.removeItem('dbs_run');if(q.k?.length)localStorage.dbs_park=JSON.stringify(q.k);else localStorage.removeItem('dbs_park')}catch{}
   try{history.replaceState(null,'',location.pathname+location.search)}catch{}location.reload()}
-const sumUp=q=>[`빛조각 ${q.s.light}개`,`끝까지 깬 판 ${q.s.wins|0}번`,`도전 과제 ${Object.keys(q.s.feats||{}).length}개`,q.r?`하던 판: ${runText(q.r)}${q.k?.length?` 외 ${q.k.length}개`:''}`:'하던 판 없음'];
+const sumUp=q=>[`빛조각 ${q.s.light}개`,`모험 클리어 ${q.s.wins|0}번`,`도전 과제 ${Object.keys(q.s.feats||{}).length}개`,q.r?`진행 중인 모험: ${runText(q.r)}${q.k?.length?` 외 ${q.k.length}개`:''}`:'진행 중인 모험 없음'];
 function askCarry(q){
   $('carry')?.remove();const e=document.createElement('div'),clear=()=>{e.remove();if(/^#save\./.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}};e.id='carry';e.setAttribute('role','dialog');
-  if(!q){e.innerHTML='<div><h2>기록을 읽지 못했어요</h2><p>링크가 중간에 잘렸을 수 있어요. 옛 기기에서 링크를 다시 보내 주세요.</p><button type="button">닫기</button></div>';e.querySelector('button').onclick=clear;document.body.append(e);return}
+  if(!q){e.innerHTML='<div><h2>기록을 읽을 수 없습니다</h2><p>링크가 중간에 잘렸을 수 있습니다. 이전 기기에서 링크를 다시 보내 주세요.</p><button type="button">닫기</button></div>';e.querySelector('button').onclick=clear;document.body.append(e);return}
   const mine=allNow(),col=(n,z)=>`<section><h3>${n}</h3>${sumUp(z).map(s=>`<p>${s}</p>`).join('')}</section>`;
-  e.innerHTML=`<div><h2>이 기록을 가져올까요?</h2><div>${col('지금 이 기기',mine)}${col('가져올 기록',q)}</div><p>지금 기록은 가져올 기록으로 바뀌어요. 큰 나무의 '나무의 선물 → 기록'에서 되돌릴 수 있어요.</p><button type="button">가져오기</button><button type="button" class="no">그대로 두기</button></div>`;
+  e.innerHTML=`<div><h2>이 기록을 가져올까요?</h2><div>${col('현재 기기',mine)}${col('가져올 기록',q)}</div><p>현재 기록이 가져올 기록으로 바뀝니다. 큰 나무의 '나무의 선물 → 기록'에서 되돌릴 수 있습니다.</p><button type="button">가져오기</button><button type="button" class="no">취소</button></div>`;
   const[a,b]=e.querySelectorAll('button');a.onclick=()=>putAll(q,mine);b.onclick=clear;document.body.append(e)}
 async function carryLink(){if(!/^#save\./.test(location.hash))return false;const h=location.hash;askCarry(await readCarry(h));return true}
 addEventListener('hashchange',carryLink);
 /* 수첩의 기록 쪽 아래 */
 function carryBox(){
   const e=document.createElement('div'),web=/^http/.test(location.protocol)&&!inClaude;let old=null,code='';try{old=cleanAll(JSON.parse(localStorage.dbs_old||'null'))}catch{}
-  e.innerHTML=`<h3>다른 기기에서 이어 하기</h3><p>기록은 이 기기의 지금 브라우저에만 저장돼요. 옮기려면 링크를 나에게 보내서 새 기기에서 열어요.${/KAKAOTALK/i.test(navigator.userAgent)?' 지금은 카카오톡 안에서 열려 있어서, 크롬이나 사파리로 열면 기록이 따로 쌓여요.':''}</p><div class="replay"><button type="button">옮기기 ${web?'링크':'코드'} 보내기</button>${old?'<button type="button">가져오기 전으로 되돌리기</button>':''}</div><form class="replay"><input aria-label="받은 링크나 코드" placeholder="받은 링크나 코드 붙여넣기" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><button>가져오기</button></form>`;
+  e.innerHTML=`<h3>다른 기기에서 이어 하기</h3><p>기록은 이 기기의 현재 브라우저에만 저장됩니다. 옮기려면 링크를 나에게 보내 새 기기에서 여세요.${/KAKAOTALK/i.test(navigator.userAgent)?' 지금은 카카오톡 안에서 열려 있어, 크롬이나 사파리로 열면 기록이 따로 저장됩니다.':''}</p><div class="replay"><button type="button">기록 ${web?'링크':'코드'} 보내기</button>${old?'<button type="button">가져오기 취소</button>':''}</div><form class="replay"><input aria-label="받은 링크나 코드" placeholder="받은 링크나 코드 붙여넣기" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><button>가져오기</button></form>`;
   const[a,b]=e.querySelectorAll('.replay button[type]'),f=e.querySelector('form');carryCode().then(c=>code=c);
   a.onclick=async()=>{const s=web?`${location.href.split('#')[0]}#save.${code}`:code;if(web&&touch&&navigator.share)try{await navigator.share({title:'등불숲 내 기록',url:s});return}catch(x){if(x.name==='AbortError')return}
-    try{await navigator.clipboard.writeText(s);a.textContent='복사했어요. 새 기기에서 열어요'}catch{const i=f.querySelector('input');i.value=s;i.select();a.textContent='아래 글자를 복사해요'}};
-  if(b&&old)b.onclick=()=>{if(b.dataset.sure)putAll(old,null);else{b.dataset.sure=1;b.textContent='정말 되돌릴까요? 한 번 더 눌러요'}};
+    try{await navigator.clipboard.writeText(s);a.textContent='복사 완료! 새 기기에서 여세요'}catch{const i=f.querySelector('input');i.value=s;i.select();a.textContent='아래 글자를 복사하세요'}};
+  if(b&&old)b.onclick=()=>{if(b.dataset.sure)putAll(old,null);else{b.dataset.sure=1;b.textContent='한 번 더 누르면 되돌립니다'}};
   f.onsubmit=async x=>{x.preventDefault();askCarry(await readCarry(f.querySelector('input').value))};return e}
