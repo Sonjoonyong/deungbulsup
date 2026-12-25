@@ -53,46 +53,63 @@ const GWJOB={
     collar:[['#fff6de','#e6cf9c'],['#fffdf4','#dccfb0']],pad:[['#f2cf8c','#d2a563'],['#7bd0ca','#2f7f84'],.2],boot:[['#8d6a4a','#64472f'],['#b07c4c','#6a472e']],leg:['#7a5f40','#3b7478'],sleeve:['#f2cf8c','#fff4dc'],glove:['#8d6a4a','#a87448'],seam:'#8a5a2c',belt:'#7a4f30'}};
 GWJOB.bard.capA='M-27 -59C-32 -77 -12 -87 5 -85C24 -84 34 -69 28.500 -56C12 -62.500 -9 -63 -27 -59Z';GWJOB.herb.capA='M-28 -55C-28 -74 -12 -84.500 3 -84.500C19 -84.500 33 -73 33 -55C16 -62 -10 -62 -28 -55Z';
 GWJOB.hunter.brimA='M-25 -55C-10 -63 16 -63 30 -55C16 -58 -10 -58 -25 -55Z';GWJOB.herb.brimA='M-29 -54.500C-10 -62.500 16 -62.500 34 -54.500C16 -57.500 -10 -57.500 -29 -54.500Z';
+/* 마지막의 멋(LK.w): 길게 휘날리는 망토. 직업마다 끝의 모양이 달라요 */
+const GWCAPES={guard:'M-6 -49C-18 -44 -24 -31 -33 -20C-40 -12 -49 -9 -62 -13Q-36 7 -2 -4L11 -46Z',stone:'M-8 -48C-20 -43 -26 -32 -33 -21C-39 -13 -46 -9 -57 -11Q-34 6 -2 -4L13 -45Z',hunter:'M-6 -48C-17 -44 -23 -36 -31 -29C-39 -23 -48 -22 -61 -28Q-36 -3 -2 -10L11 -46Z',
+  shade:'M-6 -49C-19 -45 -25 -31 -35 -20C-43 -12 -54 -10 -69 -16Q-38 6 -2 -5L11 -46Z',herb:'M-6 -48C-17 -43 -22 -31 -30 -18C-36 -9 -45 -5 -58 -7Q-34 8 -2 -3L11 -46Z',bard:'M-7 -48C-19 -44 -25 -34 -33 -25C-41 -18 -50 -17 -62 -23Q-36 2 -2 -8L12 -45Z'};
 /* 장식의 선: 바위지기는 청동, 달그림자는 은, 나머지는 금 */
 const gwLine=r=>r==='stone'?BRONZE:r==='shade'?SILVERLINE:GILD;
 
-/* 조각마다 구울 자리 [x, y, 너비, 높이]: 처음과 마지막 */
-const GWBOX={cape:[[-31,-36,45,36],[-54,-53,69,59]],body:[[-22,-42,46,42],[-27,-55,53,56]],head:[[-34,-91,71,66],[-31,-102,74,57]],tail:[[-37,-90,52,40],[-46,-108,54,48]],eyes:[[-8,-55,34,24],[-5,-73,34,21]],boot:[[-9,-11,19,14],[-8,-16,20,19]],lamp:[[-15,-11,30,34],[-19,-14,38,40]],bud:[[-17,-24,38,30],[-19,-31,40,39]]};
-const GWARMS={guard:[[-18,-18,36,36],[-18,-27,36,54]],stone:[[-23,-50,46,58],[-28,-66,56,80]],hunter:[[-12,-25,26,50],[-16,-34,30,68]],shade:[[-9,-23,18,32],[-10,-38,34,52]],herb:[[-18,-42,36,64],[-19,-64,38,92]],bard:[[-17,-16,54,31],[-20,-19,66,37]]};
+/* 구울 자리 [왼쪽, 위, 너비, 높이]. 첫 줄은 꼬마(1~3단계), 둘째 줄은 젊은 모험가(4~6단계). 직업마다 크기가 많이 다른 조각은 "조각.직업"으로 따로 적어요 */
+const GWBOX=[{cape:[-35,-38,47,36],body:[-18,-44,38,42],up:[-7,-6,13,19],fo:[-6,-5,12,18],'head.guard':[-24,-84,53,57],eyes:[-6,-59,29,25],boot:[-7,-11,16,13],lamp:[-13,-8,26,27],bud:[-17,-24,37,29],'arm.guard':[-16,-19,32,37],'head.stone':[-24,-89,53,62],'arm.stone':[-22,-54,44,64],'head.hunter':[-26,-84,59,57],'tail.hunter':[-34,-90,26,27],'arm.hunter':[-11,-26,22,52],'head.shade':[-22,-93,51,66],'tail.shade':[-37,-43,31,18],'arm.shade':[-8,-25,16,35],'head.herb':[-30,-89,66,62],'arm.herb':[-13,-42,30,64],pad:[-17,-44,38,16],'head.bard':[-29,-90,60,63],'tail.bard':[-32,-91,23,24],'arm.bard':[-16,-14,52,27]},
+  {cape:[-65,-65,81,68],body:[-17,-64,39,57],up:[-6,-6,12,25],fo:[-5,-5,10,24],'head.guard':[-19,-101,44,47],'tail.guard':[-25,-103,20,20],eyes:[-5,-82,26,17],boot:[-7,-14,17,16],lamp:[-15,-9,30,30],bud:[-17,-25,37,31],'arm.guard':[-26,-36,52,68],pad:[-23,-65,45,27],'head.stone':[-21,-104,48,50],'arm.stone':[-37,-74,74,92],'head.hunter':[-21,-103,54,49],'tail.hunter':[-32,-109,27,28],'arm.hunter':[-21,-49,37,93],'head.shade':[-18,-110,43,56],'tail.shade':[-57,-71,58,32],'arm.shade':[-12,-46,37,61],'head.herb':[-26,-106,60,52],'arm.herb':[-15,-75,39,104],'head.bard':[-23,-107,50,53],'tail.bard':[-35,-107,27,24],'arm.bard':[-26,-30,82,52]}];
 /* 머리는 자라면서 몸에 비해 조금 작아지고 올라가요. 머리의 그림은 이 자리를 기준으로 적어요 */
-const gwUp=q=>{const s=lerp(1,.92,LK.u);q.translate(3,-50-3*LK.u);q.scale(s,s);q.translate(-3,50)};
+const gwUp=q=>{const s=lerp(1,.92,LK.u)-.11*LK.w;q.translate(3,-50-3*LK.u-13*LK.w);q.scale(s,s);q.translate(-3,50)};
+const GWCOLLAR=(q,J,r,n)=>{const line=gwLine(r);gwShape(q,GWA.collar,J.collar[2]?J.collar[0]:GWB.collar,J.collar.slice(-2),{more:z=>{if(r==='herb'&&n>3)gwFold(z,'M-4 -36L-6 -28','M-5 -46L-9 -32','#1f5a44');
+      if(n>3)gwTrim(z,'M-14 -32C-8 -26 12 -26 18 -32',J.collar[2]?'M-19.500 -39C-9 -31.500 13 -32 22.500 -39.500':'M-14.500 -45.500C-8 -38 12 -38.500 18.500 -45.500',2.6,line,gwIn(4,.7))}});};
+/* 팔 한 마디. 소매는 어깨에서 손목으로 가늘어지고, 아래팔에는 손목띠와 손이 붙어요. o={sleeve, glove, line, w} */
+const gwRamp=c=>[gwMix(c,'#ffffff',.42),c,gwMix(c,'#2a3560',.26)];
+const gwLimb=(q,J,fore,o={})=>{const L=LK.arm[fore],w=o.w??[5.2,4.700,4.500][LK.f],s=o.sleeve||gwMix(J.sleeve[0],J.sleeve[1],LK.m),v=o.glove||gwMix(J.glove[0],J.glove[1],LK.m),W=fore?w*.86:w,E=fore?w*.62:w*.82,m=[3.900,3.600,3.500][LK.f];
+  gwShape(q,`M${-W} 0C${-W} ${-W*1.2} ${W} ${-W*1.2} ${W} 0C${W} ${L*.4} ${E} ${L*.7} ${E} ${L}C${E} ${L+E*.9} ${-E} ${L+E*.9} ${-E} ${L}C${-E} ${L*.7} ${-W} ${L*.4} ${-W} 0Z`,null,[gwRamp(s),gwRamp(s)],{t:1,metal:o.metal||0,dim:.36,lit:.7});
+  if(fore){const y=LK.f===2?L*.42:L*.62,A=w*.86;gwShape(q,`M${-A} ${y}C${-A*.4} ${y+1.2} ${A*.4} ${y+1.2} ${A} ${y}C${A} ${y+L*.2} ${E} ${L*.9} ${E} ${L}L${-E} ${L}C${-E} ${L*.9} ${-A} ${y+L*.2} ${-A} ${y}Z`,null,[gwRamp(v),gwRamp(v)],{t:1,metal:o.metal||0,dim:.3,lit:.7,more:z=>{if(o.line)gwTrim(z,`M${-A} ${y+.6}C${-A*.4} ${y+1.8} ${A*.4} ${y+1.8} ${A} ${y+.6}`,null,2,o.line)}});
+    gwShape(q,`M${-m} ${L}C${-m} ${L-m*1.300} ${m} ${L-m*1.300} ${m} ${L}C${m} ${L+m*1.250} ${-m} ${L+m*1.250} ${-m} ${L}Z`,null,[gwRamp(v),gwRamp(v)],{t:1,metal:o.metal||0,dim:.3})}};
+const gwShade=q=>{q.save();q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.26;q.fillStyle='#1a2250';q.fillRect(0,0,q.canvas.width,q.canvas.height);q.restore()};
+/* 마지막에는 몸이 조금 늘씬해져요 */
+const gwTall=q=>{q.translate(0,-5*LK.w);q.scale(1-.08*LK.w,1+.12*LK.w)};
 const GWDRAW={
-  cape(q,J,c,r){const[B,a,b]=J.cape,h=B.match(/C-?[\d.]+ -?[\d.]+ -?[\d.]+ -?[\d.]+ (-?[\d.]+ -?[\d.]+)Q(-?[\d.]+ -?[\d.]+ -?[\d.]+ -?[\d.]+)/),hem='M'+h[1]+'Q'+h[2];
-    gwShape(q,GWA.cape,B,[a,b],{more:z=>{gwFold(z,'M-12 -26Q-15 -16 -18 -4','M-10 -42Q-15 -26 -25 0','#16224e');gwFold(z,'M-5 -26Q-6 -16 -8 -3','M-4 -42Q-8 -26 -14 0','#16224e');
+  cape(q,J,c,r){gwTall(q);const w=LK.w,[B,a,b]=J.cape,P=gwTri(GWA.cape,B,GWCAPES[r]),N=P.match(NUM),H=`M${N[12]} ${N[13]}Q${N[14]} ${N[15]} ${N[16]} ${N[17]}`,[x0,y0,x1,y1,x2,y2]=N.slice(12,18).map(Number),on=u=>{const v=1-u;return[v*v*x0+2*u*v*x1+u*u*x2,v*v*y0+2*u*v*y1+u*u*y2]};
+    gwShape(q,P,null,[a,b],{more:z=>{gwFold(z,'M-12 -26Q-15 -16 -18 -4',w>.5?'M-10 -44Q-22 -22 -44 -4':'M-10 -42Q-15 -26 -25 0','#16224e');gwFold(z,'M-5 -26Q-6 -16 -8 -3',w>.5?'M-4 -44Q-11 -24 -25 0':'M-4 -42Q-8 -26 -14 0','#16224e');
       /* 망토 끝으로 갈수록 내 빛 색이 스며요 */
-      const[,y0,,y1]=gwBox(gwPath(GWA.cape,B,LK.u)),f=z.createLinearGradient(0,lerp(y0,y1,.45),0,y1);f.addColorStop(0,c+'00');f.addColorStop(1,c+'70');z.fillStyle=f;z.fillRect(-60,y0,80,y1-y0+4);
-      const H=gwPath(GWA.hem,hem,LK.u),k=gwIn(6,.75);
-      if(k){z.save();z.translate(2.2,-6);z.globalAlpha=.55*k;gwLn(z,H,gwLine(r)[1],1);z.restore();const[x0,yy,x1,y2,x2,y3]=H.match(NUM).map(Number);for(const u of[.12,.32,.52]){const v=1-u,X=v*v*x0+2*u*v*x1+u*u*x2,Y=v*v*yy+2*u*v*y2+u*u*y3;z.globalAlpha=k;gwStar(z,X+3.6,Y-11.5,3.1,1,gwLine(r)[1],4,1.35)}z.globalAlpha=1}
-      gwLn(z,H,gwMix(c,'#fff6da',.25),lerp(2,2.6,LK.u));if(LK.n>4)gwTrim(z,GWA.hem,hem,2.6,gwLine(r),gwIn(5,.7))}})},
-  body(q,J,c,r){const n=LK.n,u=LK.u,[B,x,y]=J.coat,line=gwLine(r);
+      const[,t,,l]=gwBox(P),f=z.createLinearGradient(-10,lerp(t,l,.45),lerp(0,-20,w),l);f.addColorStop(0,c+'00');f.addColorStop(1,c+'78');z.fillStyle=f;z.fillRect(-90,t,110,l-t+4);
+      const k=gwIn(6,.75);
+      if(k){z.save();z.translate(2.6,-6);z.globalAlpha=.55*k;gwLn(z,H,gwLine(r)[1],1);z.restore();for(const u of[.2,.4,.6]){const[X,Y]=on(u);z.globalAlpha=k;gwStar(z,X+5,Y-11,3.1,1,gwLine(r)[1],4,1.35)}z.globalAlpha=1}
+      gwLn(z,H,gwMix(c,'#fff6da',.25),lerp(2,2.6,LK.u));if(LK.n>4)gwTrim(z,H,null,2.6,gwLine(r),gwIn(5,.7))}});gwAura(q,c,.6)},
+  body(q,J,c,r){gwTall(q);const n=LK.n,u=LK.u,[B,x,y]=J.coat,line=gwLine(r);
     const s=B.match(/^M(-?[\d.]+ -?[\d.]+).*C-?[\d.]+ -?[\d.]+ -?[\d.]+ -?[\d.]+ (-?[\d.]+) (-?[\d.]+)Q(-?[\d.]+ -?[\d.]+)/),hem=`M${s[1]}Q${s[4]} ${s[2]} ${s[3]}`;
     gwShape(q,GWA.coat,B,[x,y],{more:z=>{gwFold(z,'M-6 -16Q-6 -10 -7 -3','M-6 -26Q-7 -18 -9 -9',J.seam);gwFold(z,'M10 -16Q10.500 -10 11 -3','M9 -26Q11 -18 13 -9',J.seam);if(r!=='guard')gwFold(z,'M2 -16Q2 -9 2 -2','M2 -26Q2 -16 2 -8',J.seam)}});
     q.save();q.clip(new Path2D(gwPath(GWA.coat,B,u)));if(n>2)GWCHEST[r]?.(q,n,u);if(n>3)gwTrim(q,'M-15 -7Q1 -1 17 -7',hem,2.8,line,gwIn(4,.7));q.restore();
     if(n){const w=lerp(3.6,3.4,u),d=gwPath(GWA.belt,GWB.belt,u);gwPart(q,z=>gwLn(z,d,J.belt,w),[[.5,.8,'#ffe0b0',.6,.4],[-.6,-.9,'#33240f',.3,.6]],[-19,-32,22,-12]);
       const X=lerp(6,5,u),Y=lerp(-17.600,-25.400,u);if(r!=='shade')gwPart(q,z=>gwFl(z,`M${X-2.7} ${Y-2.6}Q${X} ${Y-3.6} ${X+2.7} ${Y-2.6}Q${X+3.5} ${Y} ${X+2.7} ${Y+2.6}Q${X} ${Y+3.6} ${X-2.7} ${Y+2.6}Q${X-3.5} ${Y} ${X-2.7} ${Y-2.6}Z`,line[0]),[[.7,.8,'#fff4c8',.9,.4],[-.8,-.8,'#8a5a24',.5,.5]],[X-4,Y-4,X+4,Y+4])}
-    if(n>1)gwShape(q,GWA.collar,J.collar[2]?J.collar[0]:GWB.collar,J.collar.slice(-2),{more:z=>{if(r==='herb'&&n>3)gwFold(z,'M-4 -36L-6 -28','M-5 -46L-9 -32','#1f5a44');
-      if(n>3)gwTrim(z,'M-14 -32C-8 -26 12 -26 18 -32',J.collar[2]?'M-19.500 -39C-9 -31.500 13 -32 22.500 -39.500':'M-14.500 -45.500C-8 -38 12 -38.500 18.500 -45.500',2.6,line,gwIn(4,.7))}});
-    if(J.pad&&n>3){const L=J.pad,o=typeof L[0]==='string',k=gwIn(4,.86);q.save();q.translate(-8,-40);q.scale(k,k);q.translate(8,40);gwShape(q,GWA.pad,o?L[0]:GWB.pad,L.slice(o?1:0,o?3:2),{metal:L[o?3:2]||0,more:z=>gwTrim(z,'M-17 -29C-14 -28 -11 -27 -8 -26',o?'M-23 -34.500C-17 -34.500 -11 -33.500 -5.500 -31':'M-19 -36.500C-14.500 -36 -10 -35 -6 -33',2.6,line)});q.restore()}
+    if(n>1&&r!=='herb')GWCOLLAR(q,J,r,n);
     if(n>4&&r!=='shade')gwGem(q,3,lerp(-31,r==='herb'?-34.5:-41,u),2*gwIn(5,.8),gwMix(c,'#ffffff',.15))},
+  /* 앞쪽 팔 위를 덮는 것: 어깨 장비, 약초꾼의 어깨망토 */
+  pad(q,J,c,r){gwTall(q);const n=LK.n,u=LK.u,line=gwLine(r);if(r==='herb')GWCOLLAR(q,J,r,n);
+    if(J.pad&&n>3){const L=J.pad,o=typeof L[0]==='string',k=gwIn(4,.86);q.save();q.translate(-8,-40);q.scale(k,k);q.translate(8,40);gwShape(q,GWA.pad,o?L[0]:GWB.pad,L.slice(o?1:0,o?3:2),{metal:L[o?3:2]||0,more:z=>gwTrim(z,'M-17 -29C-14 -28 -11 -27 -8 -26',o?'M-23 -34.500C-17 -34.500 -11 -33.500 -5.500 -31':'M-19 -36.500C-14.500 -36 -10 -35 -6 -33',2.6,line)});q.restore()}},
+  /* 팔: 관절이 (0,0), 아래로 뻗어요. 2가 붙은 것은 몸 뒤쪽 팔이라 조금 어두워요 */
+  up(q,J){gwLimb(q,J,0)},fo(q,J){gwLimb(q,J,1)},up2(){},fo2(){},
   head(q,J,c,r){const n=LK.n,u=LK.u;gwUp(q);
     gwShape(q,GWA.hood,GWB.hood,J.hood,{metal:J.hood[2]});
     if(r==='shade'){gwShape(q,'M-19 -58C-22 -72 -20 -82 -15 -87C-9 -84 -3 -78 0 -70C-8 -68 -14 -64 -19 -58Z','M-16.500 -70C-21 -83 -20 -94 -17 -102C-9 -98 -2.500 -91 .5 -82.500C-7 -80.500 -12.500 -76.500 -16.500 -70Z',J.hood);gwShape(q,'M7 -70C10 -78 16 -84 23 -87C28 -82 29 -70 25 -57C20 -64 14 -68 7 -70Z','M8 -82.500C11 -91 16.500 -98.500 25 -102.500C29.500 -95 28.500 -82 24 -69.500C19.500 -76.500 14 -80.500 8 -82.500Z',J.hood);for(const[A,B]of[['M-16 -80Q-13 -74 -8 -72','M-16.500 -95Q-14 -87 -8 -83.500'],['M22 -80Q21 -75 17 -71','M24 -95Q22.500 -87 17 -82.500']])gwLn(q,gwPath(A,B,u),'#f6eeff80',2.4)}
     gwPart(q,z=>{const d=gwPath(GWA.face,GWB.face,u),[,y0,,y1]=gwBox(d),f=z.createLinearGradient(0,y0,0,y1);f.addColorStop(0,gwMix('#2a2440','#1b1a33',u));f.addColorStop(1,gwMix('#3f3458','#322e54',u));gwFl(z,d,f)},[[1.300,1.300,'#0a0716',.8,1.2]],[-11,lerp(-59,-76,u),24,lerp(-31,-49,u)]);
     if(n>4)gwTrim(q,GWA.face,GWB.face,1.300,gwLine(r),gwIn(5,.55)*.85);
     /* 볼의 발그레함은 자라면서 사라지고, 옅은 웃음은 끝까지 남아요 */
-    const k=clamp(1-u*1.15,0,1),X=lerp(0,1,u),Y=lerp(0,-17.500,u);q.globalAlpha=.75*k;oval(q,-3.600+X*2,-37+Y,3-X*.4,1.7,'#ffa79c');oval(q,19.200,-37+Y,2.4,1.6,'#ffa79c');q.globalAlpha=lerp(1,.6,u);gwLn(q,`M${6.600+X} ${-37.4+Y}Q${8.400+X} ${-35.6+Y} ${10.200+X} ${-37.4+Y}`,'#ffdcc6',1);q.globalAlpha=1;
+    const k=clamp(1-u*1.15,0,1),X=lerp(0,1,u),Y=lerp(0,-17.500,u);q.globalAlpha=.75*k;oval(q,-3.600+X*2,-37+Y,3-X*.4,1.7,'#ffa79c');oval(q,19.200,-37+Y,2.4,1.6,'#ffa79c');q.globalAlpha=lerp(1,.6,u)*(1-LK.w*.75);gwLn(q,`M${6.600+X} ${-37.4+Y}Q${8.400+X} ${-35.6+Y} ${10.200+X} ${-37.4+Y}`,'#ffdcc6',1);q.globalAlpha=1;
     if(J.cap)gwShape(q,J.capA||GWA.cap,J.cap[0],J.cap.slice(1,3),{metal:J.cap[3]});
     GWHEADS[r]?.(q,n,u,c,J);
     if(J.brim){const[B,x,y]=J.brim;gwShape(q,J.brimA,B,[x,y],{dim:.16,lit:.6})}},
-  tail(q,J,c,r){if(r!=='shade')gwUp(q);GWTAILS[r]?.(q,LK.n,LK.u)},
+  tail(q,J,c,r){if(r!=='shade')gwUp(q);GWTAILS[r]?.(q,LK.n,LK.u,c)},
   /* 눈: 동그란 채로, 안쪽이 아주 조금 내려와서 또렷해져요 */
   eyes(q,J,c){gwUp(q);const L=[['M-2.300 -43.500C-2.300 -46.500 -.6 -49 1.600 -49C3.800 -49 5.500 -46.500 5.500 -43.500C5.500 -40.500 3.800 -38 1.600 -38C-.6 -38 -2.300 -40.500 -2.300 -43.500Z','M-.5 -62.700C-.5 -65.900 1.100 -68 3.100 -67.800C5.300 -67.500 6.900 -65.100 6.900 -62.200C6.900 -59.200 5.300 -57 3.200 -57C1.100 -57 -.5 -59.500 -.5 -62.700Z'],
-      ['M11.300 -43.500C11.300 -46.500 12.900 -49 15 -49C17.100 -49 18.700 -46.500 18.700 -43.500C18.700 -40.500 17.100 -38 15 -38C12.900 -38 11.300 -40.500 11.300 -43.500Z','M11.900 -62.200C11.900 -65.100 13.500 -67.500 15.600 -67.800C17.600 -68 19.100 -65.900 19.100 -62.700C19.100 -59.500 17.500 -57 15.500 -57C13.400 -57 11.900 -59.200 11.900 -62.200Z']].map(([A,B])=>gwPath(A,B,LK.u));
+      ['M11.300 -43.500C11.300 -46.500 12.900 -49 15 -49C17.100 -49 18.700 -46.500 18.700 -43.500C18.700 -40.500 17.100 -38 15 -38C12.900 -38 11.300 -40.500 11.300 -43.500Z','M11.900 -62.200C11.900 -65.100 13.500 -67.500 15.600 -67.800C17.600 -68 19.100 -65.900 19.100 -62.700C19.100 -59.500 17.500 -57 15.500 -57C13.400 -57 11.900 -59.200 11.900 -62.200Z']].map(([A,B],i)=>gwTri(A,B,GWEYES[i]));
     for(const d of L){const[x0,y0,x1,y1]=gwBox(d),f=q.createLinearGradient(0,y0,0,y1);f.addColorStop(0,'#fffef4');f.addColorStop(.45,'#fffdf0');f.addColorStop(1,gwMix(c,'#ffffff',.12));q.save();q.shadowColor=c;q.shadowBlur=2.2*GWK;gwFl(q,d,f);q.restore();gwFl(q,d,f);oval(q,lerp(x0,x1,.34),lerp(y0,y1,.3),(x1-x0)*.18,(y1-y0)*.15,'#ffffff')}},
   boot(q,J,c,r){gwShape(q,GWA.boot,GWB.boot,J.boot,{metal:J.boot[2],more:z=>{if(LK.n>4)gwTrim(z,'M-6 -7H6','M-5.500 -11.200H5',2,gwLine(r),gwIn(5,.7))}})},
   lamp(q,J,c){gwShine(q,c,0,6,lerp(15,18.500,LK.u),.6);const G=LK.n>4?GILD:['#a87a44','#e8c088'];gwLn(q,'M0 -3V1',G[0],1.3);q.save();q.shadowColor=c;q.shadowBlur=2*GWK;gwFl(q,'M-3.200 2Q0 1 3.200 2Q5 6.500 4 10.500H-4Q-5 6.500 -3.200 2Z',gwMix(c,'#fff4cc',.35));q.restore();oval(q,0,6.500,2,3.200,'#fffdf0');gwLn(q,'M-3.400 1.600H3.400M-4.400 10.800H4.400',G[0],1.500);gwLn(q,'M-3.200 1.200H2M-4.200 10.400H3',G[1],.6)},
@@ -103,6 +120,8 @@ const GWDRAW={
     gwPart(q,z=>gwLn(z,'M0 2Q-1.500 -5 2 -9.500',n>5?G:'#6f9a63',2.4),[[.6,.6,n>5?'#fff0c0':'#c4e69c',.8,.3]]);leaf('M1.500 -8C6 -17 15 -17.500 19 -13C15 -6.500 7 -4.500 1.500 -8Z','M4 -9.500Q10 -13 16 -12.500',-17,-5);
     if(n>4)gwPart(q,z=>gwFl(z,'M-5.500 -.5Q0 -3.200 5.500 -.5L3.600 4Q0 5.600 -3.600 4Z',G),[[.7,.9,'#fff6d0',.9,.4],[-.8,-.8,'#7a4f1c',.4,.6]]);
     const s=lerp(1,1.12,u),X=-1.600,Y=-13.500;gwGem(q,X,Y,3.600*s,c,4*s);if(n>5){q.strokeStyle=G;q.lineWidth=1.3;q.beginPath();q.ellipse(X,Y,5.4,5.8,0,.5,TAU-.9);q.stroke();q.strokeStyle=H;q.lineWidth=.6;q.stroke()}}};
+/* 마지막의 눈매: 조금 가늘고 자신 있게. 안쪽으로 내려 찌푸리지 않아요 */
+const GWEYES=['M-1.600 -63C-1.600 -65 .4 -65.300 2.700 -64.800C5.300 -64.200 7.700 -62.900 7.800 -61.300C7.700 -59.400 5.700 -58.300 3.600 -58.300C.7 -58.400 -1.400 -60.600 -1.600 -63Z','M10.900 -61.300C11 -62.900 13.400 -64.200 16 -64.800C18.300 -65.300 20.300 -65 20.300 -63C20.100 -60.600 18 -58.400 15.100 -58.300C13 -58.300 11 -59.400 10.900 -61.300Z'];
 /* 직업마다 가슴과 옷자락에 하나. 옷 모양 안에만 그려져요 */
 const GWCHEST={
   guard(q,n,u){gwShape(q,'M-5 -36L9 -36L10 -20L11 -1Q3 1 -7 -1L-6 -20Z','M-3.500 -50L8.500 -50L8.500 -27L11 -6Q3.500 -4 -5 -6L-3.500 -27Z',[['#93b7cb','#7a9ebb'],['#7fa9e6','#3a62a8']],{lit:.4,dim:.2});gwTrim(q,'M-5 -36L-6 -20L-7 -1M9 -36L10 -20L11 -1','M-3.500 -50L-3.500 -27L-5 -6M8.500 -50L8.500 -27L11 -6',1.1,GILD,gwIn(4,.7));gwStar(q,3,lerp(-11,-17.500,u),lerp(3.6,4.4,u),1.500,'#ffe6a4',4,1.2)},
@@ -133,40 +152,48 @@ const GWTAILS={
   guard(q,n,u){if(n<5)return;const s=n===5?.68:n===6?.86:1,W=['#ffffff','#e9f1fb','#b3c6e4'];q.save();q.translate(-13,lerp(-60,-76,u));q.scale(s,s);for(const d of['M4 4C-6 5 -17 1 -22 -8C-13 -7 -3 -7 5 -4Z','M4 1C-6 0 -18 -6 -24 -17C-13 -14 -2 -12 6 -7Z','M4 -2C-4 -6 -14 -14 -18 -26C-8 -21 2 -16 7 -8Z'])gwShape(q,d,d,[W,W],{t:1});q.restore()},
   hunter(q,n,u){gwFeather(q,'M-10 -69C-15 -78 -23 -84 -31 -84C-31 -76 -24 -67 -12 -64Z','M-8 -82C-15 -94 -26 -101 -39 -101C-37 -91 -26 -80 -10 -76Z',[['#fff8e2','#f2d9a4'],['#fffdf2','#f0dcae']],['M-11 -66L-28 -81','M-9 -78L-34 -98'])},
   bard(q,n,u){gwFeather(q,'M-10 -71C-12 -80 -19 -87 -27 -88C-28 -82 -24 -74 -17 -68Z','M-12 -86C-18 -99 -31 -104 -42 -94C-34 -92 -26 -87 -17 -78Z',[['#fffdf2','#f0e2c0'],['#ffffff','#ece6d4']],['M-13 -70L-25 -85','M-14 -83Q-24 -96 -38 -95'])},
-  shade(q,n,u){const s=lerp(.6,.92,u);q.save();q.translate(lerp(-10,-9,u),lerp(-33,-47,u));q.scale(s,s);gwShape(q,GWSCARF,GWSCARF,[['#e6e0fa','#b4a9e2'],['#e6eafc','#98a3cf']],{t:LK.m});q.restore()}};
+  shade(q,n,u,c){const w=LK.w,s=lerp(.6,.92,u)+.3*w;q.save();q.translate(lerp(-10,-9,u),lerp(-33,-47,u)-11*w);q.rotate(.1*w);q.scale(s,s);gwShape(q,GWSCARF,GWSCARF,[['#e6e0fa','#b4a9e2'],['#e6eafc','#98a3cf']],{t:LK.m});q.restore();gwAura(q,c,.4)}};
 const GWSCARF='M4 -5C-8 -8 -18 -6 -26 2C-30 6 -34 7 -38 6C-34 13 -26 14 -20 9C-12 3 -4 4 4 6Z';
-GWBOX.scarf=[[-34,-42,32,24],[-46,-55,44,28]];
 
-/* ----- 무기. 원점은 쥐는 자리예요 ----- */
-const BOWTIP=()=>[lerp(-7,-14,LK.a),lerp(20,43,LK.a)]; // 활시위가 걸리는 곳
-const gwRod=(q,A,B,w,C)=>{const d=gwPath(A,B,LK.u);gwPart(q,z=>gwLn(z,d,gwMix(C[0],C[1],LK.m),w),[[.8,.7,'#fff0cc',.75,.4],[-.9,-.7,'#4a2c2c',.38,.6]])};
-GWDRAW.arm=(q,J,c,r)=>GWWEAPON[r](q,LK.n,LK.u,c);
+/* ----- 무기. 원점은 쥐는 자리예요. 마지막에는 더 크고 직업다운 모양이 되고, 내 빛 색이 감돌아요 ----- */
+const BOWTIP=()=>[lerp(lerp(-7,-9.9,LK.u),-11.9,LK.w),lerp(lerp(20,29.7,LK.u),32.5,LK.w)]; // 활시위가 걸리는 곳
+const gwRod=(q,A,B,w,C)=>{const d=B?gwPath(A,B,LK.u):A;gwPart(q,z=>gwLn(z,d,gwMix(C[0],C[1],LK.m),w),[[.8,.7,'#fff0cc',.75,.4],[-.9,-.7,'#4a2c2c',.38,.6]])};
+/* 꽃잎과 잎 하나 */
+const gwPetal=(q,x,y,rot,s,A,B,sx=1)=>{q.save();q.translate(x,y);q.rotate(rot);q.scale(s*sx,s);gwPart(q,z=>gwFl(z,'M0 0C-7 -5 -7 -13 0 -18C7 -13 7 -5 0 0Z',grad(z,-18,0,A,B)),[[1,1,'#fffef0',.8,.7],[-1,-1,'#33486e',.18,1]],[-7,-19,7,1]);q.restore()};
+GWDRAW.arm=(q,J,c,r)=>{GWWEAPON[r](q,LK.n,LK.u,c,LK.w);gwAura(q,c,.6)};
 const GWWEAPON={
-  guard(q,n,u,c){
-    gwShape(q,'M0 -14.800C8 -14.800 14.800 -8 14.800 0C14.800 8 8 14.800 0 14.800C-8 14.800 -14.800 8 -14.800 0C-14.800 -8 -8 -14.800 0 -14.800Z','M0 -23.500C5 -20.500 10 -19.600 15 -19.500C16.500 -2 11 13.500 0 23.500C-11 13.500 -16.500 -2 -15 -19.500C-10 -19.600 -5 -20.500 0 -23.500Z',[['#f0cb92','#d59a63','#ae7248'],n>4?['#fff3cc','#e8bd68','#b98238']:['#f7dba4','#e0ab66','#b67c44']],{metal:.4});
-    const A='M0 -10C5.500 -10 10 -5.500 10 0C10 5.500 5.500 10 0 10C-5.500 10 -10 5.500 -10 0C-10 -5.500 -5.500 -10 0 -10Z',B='M0 -19.500C4 -17 8 -16.300 11.800 -16.200C12.800 -2 8.500 10.500 0 18.600C-8.500 10.500 -12.800 -2 -11.800 -16.200C-8 -16.300 -4 -17 0 -19.500Z';
-    gwShape(q,A,B,[['#9ccbd2','#74a6b8'],['#8ab4ee','#4c78c4','#2f5294']],{metal:.35,more:z=>{z.globalAlpha=LK.m*.16;z.fillStyle='#0a1a50';z.fillRect(0,-40,30,80);z.globalAlpha=1}});
-    gwPart(q,z=>n<3?gwStar(z,0,0,lerp(6.600,8,u*2),lerp(3.200,3,u*2),grad(z,-7,7,'#fff6d2','#f0c878'),5):gwStar(z,0,-1.5,lerp(6,8.200,u),lerp(2.600,2.200,u),grad(z,-14,12,'#fffbe4','#f0c56e'),4,lerp(1,1.6,u)),[[.6,.7,'#ffffff',.8,.4]]);if(n>5)gwGem(q,0,-1.500,2.300,c)},
-  stone(q,n,u,c){
-    gwRod(q,'M0 5C0 -6 0 -18 0 -30','M0 8C0 -8 0 -24 0 -40',lerp(5,4.800,u),['#c08a58','#9a6a44']);
-    gwShape(q,'M-14 -46C-18 -46 -19 -44 -19 -41L-19 -31C-19 -28 -18 -26 -14 -26L14 -26C18 -26 19 -28 19 -31L19 -41C19 -44 18 -46 14 -46Z','M-17 -61C-22 -61 -24 -58 -24 -54L-24 -42C-24 -38 -22 -35.500 -17 -35.500L17 -35.500C22 -35.500 24 -38 24 -42L24 -54C24 -58 22 -61 17 -61Z',[['#efcf9c','#cc9a66','#9a6a44'],['#eef1ea','#b4bfb8','#78888a']],{metal:.6,more:z=>{for(const s of[-1,1]){const x=s*lerp(12,15.500,u);gwLn(z,`M${x} -80V0`,gwMix('#a4c39a',BRONZE[0],LK.m),lerp(3.400,4,u));if(n>3)gwLn(z,`M${x-.6} -80V0`,BRONZE[1],1.300)}}});
-    if(n<4)gwPart(q,z=>oval(z,0,lerp(-36,-48,u),5,5,'#fff0c8'),[[.7,.8,'#fffbe6',.8,.4],[-.8,-.8,'#7a4a20',.4,.5]]);else{gwPart(q,z=>gwStar(z,0,-48,8,3.4,grad(z,-56,-40,'#ffe9b8','#d99a56'),4),[[.7,.8,'#fffbe6',.8,.4]]);if(n>5)gwGem(q,0,-48,2.500,c)}
-    if(n>1)for(const[x,w]of[[-15,5],[-7,4]]){const y=lerp(-46,-60.500,u);gwPart(q,z=>oval(z,x,y,w,2.600,'#6fa866'),[[.7,.9,'#cdeb9a',.85,.6]],[x-w-1,y-4,x+w+1,y+4])}},
-  hunter(q,n,u,c){
-    gwRod(q,'M-7 -20C-5 -19 -3 -18 -1 -16C4 -11 7 -5 7 0C7 5 4 11 -1 16C-3 18 -5 19 -7 20','M-9.900 -29.700C-9.500 -25.500 -6.500 -24.500 -3.500 -23C3.500 -18.500 4 -9 7.400 0C4 9 3.500 18.500 -3.500 23C-6.500 24.500 -9.500 25.500 -9.900 29.700',lerp(4,3.900,u),['#d8a066','#c48a50']);
-    gwLn(q,gwPath('M7 -4V4','M7.200 -5V5',u),gwMix('#8fc98a','#4f9f73',u),4.800);
-    if(n>2)for(const s of[-1,1]){q.save();q.scale(1,s);q.translate(lerp(3,1,u),lerp(-11,-19,u));q.rotate(-.9);q.scale(.5+.12*u,.5+.12*u);gwPart(q,z=>gwFl(z,'M0 0C-5 -5 -5 -13 0 -18C5 -13 5 -5 0 0Z',grad(z,-18,0,'#d0f0a2','#63b478')),[[1,1,'#f8ffdc',.8,.7]]);q.restore()}
-    if(n>4){const k=gwIn(5,.8);for(const s of[-1,1])gwTrim(q,`M7 ${s*5.500}V${s*7}`,`M6.700 ${s*6.800}V${s*8.600}`,4.400,GILD,k)}},
-  shade(q,n,u){
-    gwShape(q,'M-3 -3C-3.600 -9 -3.800 -14 -3.400 -17C-1.600 -21 1.600 -21 3.400 -17C3.800 -14 3.600 -9 3 -3Z','M-4.200 -2C3 -7 11 -16 13.600 -31.500C14.300 -34.500 15.800 -34.500 16.400 -32C19.500 -19 14 -4 3.600 2Z',[['#f4dcb0','#cfa06c'],['#ffffff','#e2e8fa','#a0abd6']],{metal:.4});
-    if(n>3)gwLn(q,gwPath('M0 -5C0 -8 0 -12 0 -15','M2 -2C8 -8 13.500 -16 15.200 -27',u),'#ffffffcc',.9);
-    gwRod(q,'M-5 -2L5 -2','M-6 -3.500L6 3',3.200,['#9a8fd4','#b9c2e6']);gwRod(q,'M0 0L0 6','M-1 1L-4.500 9',3.400,['#8a5a34','#6354a4'])},
-  herb(q,n,u,c){
-    gwRod(q,'M0 18C1 8 1 0 0 -8C0 -13 0 -16 0 -19C0 -21 1 -23 2 -24','M.5 21C1.500 6 0 -12 0 -28C-1 -36 -9 -39 -8 -47C-6 -56 7 -57 10 -49',lerp(3.600,3.800,u),['#c08a58','#b98550']);
-    const L=(x,y,s,rot)=>{q.save();q.translate(x,y);q.rotate(rot);q.scale(s,s);gwPart(q,z=>gwFl(z,'M0 0C-7 -5 -7 -13 0 -18C7 -13 7 -5 0 0Z',grad(z,-18,0,'#d0f0a2','#7cba78')),[[1,1,'#f8ffdc',.8,.7]]);q.restore()};
-    L(1,lerp(-21,-29,u),lerp(1,.62,u),.95);L(1,lerp(-21,-31,u),lerp(1,.5,u),lerp(-.8,-1.150,u));
-    if(n>1){const s=lerp(2.200,5,u);gwGem(q,1,lerp(-28,-46.500,u),s,c)}if(n>4)gwTrim(q,'M0 -14V-16M0 12V15','M0 -23V-26M.8 12V15',4.200,GILD,gwIn(5,.8))},
-  bard(q,n,u,c){
-    gwRod(q,'M4 -2C12 -4 18 -6 25 -8','M4 -1C14 -4 24 -6.500 33 -9',lerp(5,4.800,u),['#a8703f','#8a5a38']);gwShape(q,'M23 -11C26 -12 29 -13 31 -12C32 -9 32 -6 31 -4C28 -4 26 -4 24 -4Z','M30 -12.500C35 -16.500 41 -15.500 42 -10.500C42 -6 38 -3.500 35.500 -5C34 -5 32.500 -5.500 32 -6Z',[['#c98f58','#9a6a40'],['#c08850','#7d5232']]);
-    gwShape(q,'M12.500 0C12.500 6.500 7 11.500 0 11.500C-8 11.500 -13.500 6.500 -13.500 0C-13.500 -6.500 -8 -11.500 0 -11.500C7 -11.500 12.500 -6.500 12.500 0Z','M13.500 -1.500C13 6.500 7 13 -2 13C-11 13 -16.500 7 -16.500 0C-16.500 -7.500 -11 -13 -2 -13C6 -13 11 -8.500 13.500 -1.500Z',[['#fbd9a4','#e8b070','#c4854c'],['#ffd99a','#e0a055','#a9703a']],{metal:.25,more:z=>gwTrim(z,'M12 0C12 6 7 11 0 11C-8 11 -13 6 -13 0C-13 -6 -8 -11 0 -11C7 -11 12 -6 12 0Z','M12.800 -1.500C12.300 6 6.600 12.300 -2 12.300C-10.500 12.300 -15.800 6.600 -15.800 0C-15.800 -7 -10.500 -12.300 -2 -12.300C5.600 -12.300 10.400 -8 12.800 -1.500Z',1.500,GILD,gwIn(3,.7))});
-    const x=1.500,y=-.5;oval(q,x,y,lerp(4.200,4.800,u),lerp(4.200,4.800,u),gwMix('#c98f58','#f0c56e',u));oval(q,x,y,lerp(3.300,3.700,u),lerp(3.300,3.700,u),'#4a2c28');gwLn(q,gwPath('M-7 -1.500L27 -9M-7 2L27 -7','M-9.500 -1.800L36 -11M-9.500 1.800L36 -9',u),'#fff6e0',.8);gwLn(q,gwPath('M-7 -4V4.500','M-9.500 -4.200V4.400',u),gwMix('#8a5a34','#7a4f30',u),2);if(n>5)gwGem(q,37.500,-10,1.900,c)}};
+  /* 어깨까지 오는 큰 방패 */
+  guard(q,n,u,c,w){
+    gwShape(q,gwTri('M0 -14.800C8 -14.800 14.800 -8 14.800 0C14.800 8 8 14.800 0 14.800C-8 14.800 -14.800 8 -14.800 0C-14.800 -8 -8 -14.800 0 -14.800Z','M0 -23.500C5 -20.500 10 -19.600 15 -19.500C16.500 -2 11 13.500 0 23.500C-11 13.500 -16.500 -2 -15 -19.500C-10 -19.600 -5 -20.500 0 -23.500Z','M0 -32C5 -26.500 12 -25 19.500 -28.500C22 -5 14 15.500 0 27.500C-14 15.500 -22 -5 -19.500 -28.500C-12 -25 -5 -26.500 0 -32Z'),null,[['#f0cb92','#d59a63','#ae7248'],n>4?['#fff3cc','#e8bd68','#b98238']:['#f7dba4','#e0ab66','#b67c44']],{metal:.4});
+    gwShape(q,gwTri('M0 -10C5.500 -10 10 -5.500 10 0C10 5.500 5.500 10 0 10C-5.500 10 -10 5.500 -10 0C-10 -5.500 -5.500 -10 0 -10Z','M0 -19.500C4 -17 8 -16.300 11.800 -16.200C12.800 -2 8.500 10.500 0 18.600C-8.500 10.500 -12.800 -2 -11.800 -16.200C-8 -16.300 -4 -17 0 -19.500Z','M0 -26C4.500 -21.800 10.500 -20.600 15.700 -22.800C17.400 -5 11 12 0 22C-11 12 -17.400 -5 -15.700 -22.800C-10.500 -20.600 -4.500 -21.800 0 -26Z'),null,[['#9ccbd2','#74a6b8'],['#8ab4ee','#4c78c4','#2f5294']],{metal:.35,more:z=>{z.globalAlpha=LK.m*.16;z.fillStyle='#0a1a50';z.fillRect(0,-40,30,80);z.globalAlpha=1}});
+    const Y=-1.500-2*w;gwPart(q,z=>n<3?gwStar(z,0,0,lerp(6.600,8,u*2),lerp(3.200,3,u*2),grad(z,-7,7,'#fff6d2','#f0c878'),5):gwStar(z,0,Y,lerp(6,8.200,u)+2.800*w,lerp(2.600,2.200,u),grad(z,-18,14,'#fffbe4','#f0c56e'),4,lerp(1,1.6,u)),[[.6,.7,'#ffffff',.8,.4]]);if(n>5)gwGem(q,0,Y,2.300+.6*w,c)},
+  /* 두 끝이 벌어진 큰 망치 */
+  stone(q,n,u,c,w){
+    gwRod(q,gwTri('M0 5C0 -6 0 -18 0 -30','M0 8C0 -8 0 -24 0 -40','M0 11C0 -8 0 -26 0 -44'),null,lerp(5,4.800,u)+.6*w,['#c08a58','#9a6a44']);
+    gwShape(q,gwTri('M-14 -46C-18 -46 -19 -44 -19 -41L-19 -31C-19 -28 -18 -26 -14 -26L14 -26C18 -26 19 -28 19 -31L19 -41C19 -44 18 -46 14 -46Z','M-17 -61C-22 -61 -24 -58 -24 -54L-24 -42C-24 -38 -22 -35.500 -17 -35.500L17 -35.500C22 -35.500 24 -38 24 -42L24 -54C24 -58 22 -61 17 -61Z','M-17 -66C-25 -70 -31 -71 -31 -65L-30 -41C-31 -34 -25 -35 -17 -39L17 -39C25 -35 31 -34 30 -41L31 -65C31 -71 25 -70 17 -66Z'),null,[['#efcf9c','#cc9a66','#9a6a44'],['#eef1ea','#b4bfb8','#78888a']],{metal:.6,more:z=>{for(const s of[-1,1]){const x=s*(lerp(12,15.500,u)+.8*w);gwLn(z,`M${x} -80V0`,gwMix('#a4c39a',BRONZE[0],LK.m),lerp(3.400,4,u));if(n>3)gwLn(z,`M${x-.6} -80V0`,BRONZE[1],1.300)}}});
+    const Y=lerp(-36,-48,u)-4.500*w;if(n<4)gwPart(q,z=>oval(z,0,Y,5,5,'#fff0c8'),[[.7,.8,'#fffbe6',.8,.4],[-.8,-.8,'#7a4a20',.4,.5]]);else{const R=8+2*w;gwPart(q,z=>gwStar(z,0,Y,R,3.4,grad(z,Y-R,Y+R,'#ffe9b8','#d99a56'),4),[[.7,.8,'#fffbe6',.8,.4]]);if(n>5)gwGem(q,0,Y,2.500+.7*w,c)}
+    if(n>1)for(const[x,k]of[[-15,5],[-7,4]]){const y=lerp(-46,-60.500,u)-5*w;gwPart(q,z=>oval(z,x,y,k,2.600,'#6fa866'),[[.7,.9,'#cdeb9a',.85,.6]],[x-k-1,y-4,x+k+1,y+4])}},
+  /* 끝이 되감기는 긴 활 */
+  hunter(q,n,u,c,w){
+    if(w>.5){const k=(w-.5)*2;for(const s of[-1,1]){q.save();q.scale(1,s);const[x,y]=BOWTIP();q.translate(x,y);q.scale(k*(s>0?.6:1),k*(s>0?.6:1));gwRod(q,'M0 0C-3 4 -2 9 3 9.500C7 9.500 7.500 5 4.500 4.500',null,3.200,['#c48a50','#c48a50']);q.restore()}}
+    gwRod(q,gwTri('M-7 -20C-5 -19 -3 -18 -1 -16C4 -11 7 -5 7 0C7 5 4 11 -1 16C-3 18 -5 19 -7 20','M-9.900 -29.700C-9.500 -25.500 -6.500 -24.500 -3.500 -23C3.500 -18.500 4 -9 7.400 0C4 9 3.500 18.500 -3.500 23C-6.500 24.500 -9.500 25.500 -9.900 29.700','M-11.900 -32.500C-11 -28 -7 -27 -3 -26C6 -22 3.500 -10 8 0C3.500 10 6 22 -3 26C-7 27 -11 28 -11.900 32.500'),null,lerp(4,3.900,u)+.9*w,['#d8a066','#c48a50']);
+    gwLn(q,gwPath('M7 -4V4','M7.200 -5V5',u),gwMix('#8fc98a','#4f9f73',u),4.800+.8*w);
+    if(n>2)for(const s of[-1,1]){q.save();q.scale(1,s);const k=.5+.12*u;gwPetal(q,lerp(3,1,u)+w,lerp(-11,-19,u)-2.500*w,-.9,k+.2*w,'#d0f0a2','#63b478');if(w>.5)gwPetal(q,0,-24,.35,.55*w,'#d0f0a2','#4faa78');q.restore()}
+    if(n>4){const k=gwIn(5,.8);for(const s of[-1,1])gwTrim(q,`M7 ${s*5.500}V${s*7}`,`M6.700 ${s*6.800}V${s*8.600}`,4.400+.6*w,GILD,k)}},
+  /* 초승달 쌍검 */
+  shade(q,n,u,c,w){
+    gwShape(q,gwTri('M-3 -3C-3.600 -9 -3.800 -14 -3.400 -17C-1.600 -21 1.600 -21 3.400 -17C3.800 -14 3.600 -9 3 -3Z','M-4.200 -2C3 -7 11 -16 13.600 -31.500C14.300 -34.500 15.800 -34.500 16.400 -32C19.500 -19 14 -4 3.600 2Z','M-4.200 -2.500C8 -8 14.800 -21 10.800 -42C10.700 -43 11.200 -43.200 11.800 -42.600C24 -28 20.500 -5 4 2.600Z'),null,[['#f4dcb0','#cfa06c'],['#ffffff','#e2e8fa','#a0abd6']],{metal:.4,more:z=>{if(w>.3){const f=z.createLinearGradient(8,-20,24,-14);f.addColorStop(0,c+'00');f.addColorStop(1,c);z.globalAlpha=.5*w;z.fillStyle=f;z.fillRect(-10,-50,50,60);z.globalAlpha=1}}});
+    if(n>3)gwLn(q,gwTri('M0 -5C0 -8 0 -12 0 -15','M2 -2C8 -8 13.500 -16 15.200 -27','M4 -2.500C13.500 -9 17.500 -21 13.300 -37'),'#ffffffcc',.9+.3*w);
+    gwRod(q,'M-5 -2L5 -2','M-6 -3.500L6 3',3.200+.4*w,['#9a8fd4','#b9c2e6']);gwRod(q,'M0 0L0 6','M-1 1L-4.500 9',3.400,['#8a5a34','#6354a4'])},
+  /* 꽃이 핀 지팡이 */
+  herb(q,n,u,c,w){
+    gwRod(q,gwTri('M0 18C1 8 1 0 0 -8C0 -13 0 -16 0 -19C0 -21 1 -23 2 -24','M.5 21C1.500 6 0 -12 0 -28C-1 -36 -9 -39 -8 -47C-6 -56 7 -57 10 -49','M.5 23C1.500 6 0 -14 1 -32C1 -42 -8 -46 -7 -56C-5 -69 14 -71 17 -60'),null,lerp(3.600,3.800,u)+.4*w,['#c08a58','#b98550']);
+    gwPetal(q,1,lerp(-21,-29,u)-4*w,.95,lerp(1,.62,u),'#d0f0a2','#7cba78');gwPetal(q,1,lerp(-21,-31,u)-5*w,lerp(-.8,-1.150,u),lerp(1,.5,u),'#d0f0a2','#7cba78');
+    const X=1+4*w,Y=lerp(-28,-46.500,u)-9*w;if(w>.2)for(let i=0;i<6;i++)gwPetal(q,X,Y,i*TAU/6+.26,.68*w,'#fffef6',gwMix(c,'#ffffff',.35),.9);
+    if(n>1)gwGem(q,X,Y,lerp(2.200,5,u)-.6*w,c);if(n>4)gwTrim(q,'M0 -14V-16M0 12V15','M0 -23V-26M.8 12V15',4.200+.4*w,GILD,gwIn(5,.8))},
+  /* 물방울 모양 몸통과 되감긴 머리의 현악기, 줄은 내 빛 색 */
+  bard(q,n,u,c,w){
+    gwRod(q,gwTri('M4 -2C12 -4 18 -6 25 -8','M4 -1C14 -4 24 -6.500 33 -9','M4 -1C15 -4 27 -7 38 -10'),null,lerp(5,4.800,u)+.4*w,['#a8703f','#8a5a38']);gwShape(q,gwTri('M23 -11C26 -12 29 -13 31 -12C32 -9 32 -6 31 -4C28 -4 26 -4 24 -4Z','M30 -12.500C35 -16.500 41 -15.500 42 -10.500C42 -6 38 -3.500 35.500 -5C34 -5 32.500 -5.500 32 -6Z','M34 -14.500C38 -22 50 -22 51 -13C51 -6 44 -4 42 -9C41 -8 38 -7 36 -7Z'),null,[['#c98f58','#9a6a40'],['#c08850','#7d5232']]);
+    gwShape(q,gwTri('M12.500 0C12.500 6.500 7 11.500 0 11.500C-8 11.500 -13.500 6.500 -13.500 0C-13.500 -6.500 -8 -11.500 0 -11.500C7 -11.500 12.500 -6.500 12.500 0Z','M13.500 -1.500C13 6.500 7 13 -2 13C-11 13 -16.500 7 -16.500 0C-16.500 -7.500 -11 -13 -2 -13C6 -13 11 -8.500 13.500 -1.500Z','M21 -5.500C15 1 12 15.500 -3 16C-14 16 -20.500 8.500 -20.500 0C-20.500 -8.500 -15 -16.500 -5 -16C5 -15.500 9 -7 21 -5.500Z'),null,[['#fbd9a4','#e8b070','#c4854c'],['#ffd99a','#e0a055','#a9703a']],{metal:.25,more:z=>gwTrim(z,gwTri('M12 0C12 6 7 11 0 11C-8 11 -13 6 -13 0C-13 -6 -8 -11 0 -11C7 -11 12 -6 12 0Z','M12.800 -1.500C12.300 6 6.600 12.300 -2 12.300C-10.500 12.300 -15.800 6.600 -15.800 0C-15.800 -7 -10.500 -12.300 -2 -12.300C5.600 -12.300 10.400 -8 12.800 -1.500Z','M18.500 -4.800C13.500 1.500 11 14.700 -3 15.100C-13.400 15.100 -19.600 8 -19.600 0C-19.600 -8 -14.500 -15.500 -5 -15.100C4.500 -14.700 8.500 -6.500 18.500 -4.800Z'),null,1.500+.5*w,GILD,gwIn(3,.7))});
+    if(w>.3)for(const[x,y,s]of[[40,-17,1],[45,-6,-1]]){q.save();q.translate(x,y);q.scale(w,w*s);gwTrim(q,'M0 0C-1 -5 3 -8 6 -6',null,2.4);q.restore()}
+    const x=1.500,y=-.5,R=lerp(4.200,4.800,u)+.8*w;oval(q,x,y,R,R,gwMix('#c98f58','#f0c56e',u));oval(q,x,y,R-1,R-1,'#4a2c28');gwLn(q,gwTri('M-7 -1.500L27 -9M-7 2L27 -7','M-9.500 -1.800L36 -11M-9.500 1.800L36 -9','M-12 -1.800L41 -13M-12 1.800L41 -11'),w>.5?gwMix(c,'#ffffff',.6):'#fff6e0',.8+.2*w);gwLn(q,gwPath('M-7 -4V4.500','M-9.500 -4.200V4.400',u),gwMix('#8a5a34','#7a4f30',u),2);if(n>5)gwGem(q,lerp(37.500,44.500,w),lerp(-10,-13.500,w),1.900+.5*w,c)}};

@@ -7,10 +7,14 @@ const room=(d,k,o='')=>w.run(`enterRoom([R.ep+1,${o||77},${d},'${k}',2,0,0,1],tr
 ok('긴 숲의 여덟 지역',w.run('[1,9,17,25,33,41,49,57].map(d=>lookN(d,0,77))'),[0,1,2,3,4,5,6,7]);
 ok('지역 안에서는 그대로',w.run('[1,4,8].map(d=>lookN(d,0,77)).concat([57,60,64].map(d=>lookN(d,0,77)))'),[0,0,0,7,7,7]);
 ok('오늘의 숲 세 지역',w.run('[1,9,17].map(d=>lookN(d,0,DAY0+today()))'),[0,4,7]);
-ok('단계마다 조금씩 자람',w.run('LOOKS.slice(1).every((L,i)=>L.a>LOOKS[i].a&&L.m>LOOKS[i].m)'),true);
+ok('세 모습',w.run('LOOKS.map(L=>L.f)'),[0,0,0,1,1,1,2,2]);
+ok('단계마다 자람',w.run('LOOKS.slice(1).every((L,i)=>L.a>LOOKS[i].a&&L.m>=LOOKS[i].m&&L.leg>=LOOKS[i].leg)'),true);
+ok('4단계와 7단계에서 가장 크게 바뀜',w.run('LOOKS.slice(1).map((L,i)=>L.a-LOOKS[i].a).map((v,i,A)=>i===2||i===5?v>.3:v<.1)'),Array(7).fill(true));
 ok('처음과 마지막의 점의 수가 같음',w.run(`{const n=d=>d.match(NUM).length+d.replace(/[^A-Z]/g,'');const bad=[];for(const r in GWJOB){const J=GWJOB[r];for(const[k,A,B]of[['coat',GWA.coat,J.coat[0]],['cape',GWA.cape,J.cape[0]],['cap',J.capA||GWA.cap,J.cap?.[0]],['brim',J.brimA,J.brim?.[0]],['collar',GWA.collar,J.collar[2]?J.collar[0]:GWB.collar],['pad',GWA.pad,J.pad?.length>3?J.pad[0]:GWB.pad]])if(A&&B&&n(A)!==n(B))bad.push(r+' '+k)}for(const k in GWB)if(n(GWA[k])!==n(GWB[k]))bad.push(k);bad}`),[]);
 {const src=require('fs').readFileSync(__dirname+'/../js/art-looks.js','utf8'),n=d=>d.match(/-?\d*\.?\d+/g).length+d.replace(/[^A-Z]/g,'');ok('이어지는 모양의 점의 수',[...src.matchAll(/gw(?:Shape|Fold|Trim|Rod|Feather|Path)\((?:[qz],)?'(M[^']+)','(M[^']+)'/g)].filter(m=>n(m[1])!==n(m[2])).map(m=>m[1].slice(0,24)),[])}
-ok('비율이 크게 바뀌지 않음',w.run('LOOKS[LOOKTOP].a<=.5&&GROWSIZE<1.15'),true);
+ok('완성형은 모든 직업에 있음',w.run("Object.keys(JOBS).filter(r=>!GWFORM[r]||!['cape','body','up','fo','boot','head','eyes','bud','arm'].every(p=>GWFORM[r][p]))"),[]);
+ok('두 팔을 모두 구움',w.run("Object.keys(JOBS).every(r=>LOOKS.every(L=>{const s=growSet(r,L.n,1);return s.up&&s.fo&&s.up2&&s.fo2}))"),true);
+ok('팔이 어깨에서 손까지 이어짐',w.run("{let far=0;const k=LK;for(const L of LOOKS){LK=L;for(const S of L.sh)for(let i=0;i<24;i++){const h=[S[0]+Math.cos(i)*30,S[1]+Math.sin(i)*30],[x,y,m]=elbow(S,h,L.arm);far=Math.max(far,Math.abs(Math.hypot(x-S[0],y-S[1])-L.arm[0]*m),Math.abs(Math.hypot(x-h[0],y-h[1])-L.arm[1]*m))}}LK=k;far<.5}"),true);
 ok('직업마다 여덟 단계를 모두 구움',w.run("Object.keys(JOBS).every(r=>LOOKS.every(L=>{const s=growSet(r,L.n,1);return s.body&&s.head&&s.eyes&&s.arm&&s.boot&&s.cape&&s.bud}))&&GROWN.size<=28"),true);
 ok('큰 나무에서는 처음 모습',look(),0);
 room(16,'boss');w.go(1);ok('보스를 이기기 전',look(),1);w.run('win(now(),1)');w.go(1);ok('이긴 바로 뒤에는 아직',look(),1);
