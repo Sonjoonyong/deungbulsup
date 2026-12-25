@@ -32,7 +32,7 @@ const REL_KEYS=Object.keys(RELIC);
 me.rel={};me.relOffer=null;S.rx=[];S.rxN=0;SLOW.push('rl','rx');
 const rel=(e,k)=>e.rel?.[k]?1:0; // 연습 친구는 유물이 없어요
 /* 더 고를 유물 수: 이긴 보스 수에서 가진 수를 빼요. 마지막 보스는 빼고 셈해요 */
-function relicDue(){if(camp()||!me.in||!(R.seed>0))return 0;const won=Math.min(Math.floor((R.clear?R.d:R.d-1)/PER),lastOf()/PER-1);return Math.max(0,Math.min(won,REL_KEYS.length)-Object.keys(me.rel).length)}
+function relicDue(){if(camp()||!me.in||!(R.seed>0))return 0;const won=Math.min(Math.floor((R.clear&&R.k!=='halt'?R.d:R.d-1)/PER),lastOf()/PER-1);return Math.max(0,Math.min(won,REL_KEYS.length)-Object.keys(me.rel).length)}
 /* 보기 셋은 판, 차례, 직업, 색으로 정해져서 창을 닫았다 열어도 같아요. 함께 쓰는 것과 혼자 쓰는 것이 적어도 하나씩 들어가요 */
 function relicOffer(){const n=Object.keys(me.rel).length;if(me.relOffer?.n===n&&me.relOffer.s===R.seed)return me.relOffer.L;
   const r=rngOf(R.seed*31+n*7919+Object.keys(JOBS).indexOf(me.r)*104729+(me.c|0)*1299709),pool=REL_KEYS.filter(k=>!me.rel[k]),L=[],take=P=>{if(P.length)L.push(...pool.splice(pool.indexOf(P[r()*P.length|0]),1))};
@@ -45,8 +45,9 @@ function showRelics(){const L=relicOffer(),n=Object.keys(me.rel).length+1,pals=k
 function takeRelic(i){const k=relicOffer()[i];if(!k)return;me.rel[k]=1;me.relOffer=null;me.acted=1;const q=RELIC[k];toast(`유물을 받았어요: ${q.n}`);
   [0,2,4].forEach((n,i)=>soon(i*.09,()=>chime(n,.9)));ring(me.x,me.y-36,220,q.c,.8,9);burst(me.x,me.y-40,q.c,26);askBless()}
 function clearRelics(){me.rel={};me.relOffer=null;S.rx=[];Object.assign(me,{stompT:0,breathT:0,restT:0,batonT:0,hornT:0,bellT:0,bladeT:0,bootT:0,wickT:0,fruitN:0});relLeft.cinder.length=relLeft.fruit.length=0;pets.clear()}
-/* 저장: stash에 rel:Object.keys(me.rel), cleanRun에 rel:cleanRelics(q.rel), wakeRun에 rel:z.rel. 저장하지 않아도 relicDue가 다시 고르게 해 줘요 */
-const cleanRelics=q=>Object.fromEntries((Array.isArray(q)?q:Object.keys(obj(q))).filter(k=>Object.hasOwn(RELIC,k)).slice(0,REL_KEYS.length).map(k=>[k,1]));
+/* 저장(base.js의 keepRun): 이름 목록 하나. 옛 저장처럼 없으면 relicDue가 밀린 만큼 다시 고르게 해 줘요 */
+const cleanRelics=q=>[...new Set((Array.isArray(q)?q:[]).filter(k=>Object.hasOwn(RELIC,k)))];
+keepRun('rel',{get:()=>Object.keys(me.rel),set:v=>{me.rel=Object.fromEntries(v.map(k=>[k,1]));me.relOffer=null},clean:cleanRelics});
 /* 시험용: d번째 방까지 깬 것처럼 아무거나 골라요 */
 function relicTo(){for(let i=0;i<30&&relicDue();i++)takeRelic(Math.random()*3|0)}
 

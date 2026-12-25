@@ -38,8 +38,8 @@ function gain(k,n=1){save.n[k]=cnt(k)+n;checkFeats()}
 function gainMax(k,v){if(v>cnt(k)){save.n[k]=v;checkFeats()}}
 function checkFeats(){for(const k in FEATS){const q=FEATS[k];if(save.feats[k]||q.at()<q.c)continue;save.feats[k]=1;save.light+=q.l;news.push(k);const i=news.length;soon((R.k==='boss'?3.4:.2)+(i%4)*.5,()=>{toast(`도전 과제 달성: ${q.n} · ${prize(k)}`);if(me.in){[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));ring(me.x,me.y-36,150,'#ffd569',.8,7)}})}keep()}
 /* 판이 끝날 때 한꺼번에 셈해요 */
-function runFeats(end,d,sec){
-  const j=save.job[me.r]??={};j.run=(j.run|0)+1;j.best=Math.max(j.best|0,end===2?lastOf(tally.seed):d);cntAdd('run');
+function runFeats(end,d,sec,len=lastOf(tally.seed)){
+  const j=save.job[me.r]??={};j.run=(j.run|0)+1;j.best=Math.max(j.best|0,end===2?len:d);cntAdd('run');
   if(end===2){j.win=(j.win|0)+1;j.fast=Math.min(j.fast||1e9,Math.round(sec));if(tally.pals)cntAdd('party');if(!tally.downs)cntAdd('safe');if(sec<4200&&!dayOf(tally.seed))cntAdd('fast');save.n.deep=Math.max(cnt('deep'),R.t0)}
   checkFeats()}
 const cntAdd=k=>{save.n[k]=cnt(k)+1};
