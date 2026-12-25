@@ -29,7 +29,7 @@ function overhear(c,topic,seal,unseal){
     const o=await unseal(b);if(o.bye)pals.get(v).delete(o.bye);else if(typeof o.u==='string'&&o.u!==GHOST&&!o.nv){pals.get(v).set(o.u,performance.now());oldPal(7000)}return true}}}
 /* 친구가 없어도 알 수 있게, 올라와 있는 index.html의 번호를 가끔 봐요 */
 let peekAt=-1e9;
-async function peek(){const T=performance.now();if(NET.nv||inClaude||!/^http/.test(location.protocol)||document.hidden||T-peekAt<60000)return;peekAt=T;
+async function peek(){const T=performance.now();if(NET.nv||typeof inClaude==='undefined'||inClaude||!/^http/.test(location.protocol)||document.hidden||T-peekAt<60000)return;peekAt=T;
   try{const m=/js\/ver\.js\?v=(\d+)/.exec(await(await fetch(location.pathname,{cache:'no-store'})).text());if(m)newer(+m[1])}catch{}}
 setTimeout(peek,1500);document.addEventListener('visibilitychange',peek);setInterval(()=>{if(!me.in||camp())peek()},300000);
 /* 안내 띠. 싸우는 중에는 10초만 보이고 누를 것이 없어요 */
