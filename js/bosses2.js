@@ -34,7 +34,7 @@ function sceneTick(q,a,p,k,after=1.2){
   else if(left<.1){a.end=1;for(const z of L)z.mine+=mobHp(z);q.next=now()+1.4;me.acted=1}}
 function winScene(q,s=SCENE_DOWN){crumble(q,s);q.next=q.stun+.7;me.acted=1}
 /* 장면의 물건은 스스로 생각하지 않아요. 보스가 쓰러지면 함께 사라져요. 길잡이만 */
-function propThink(q,t){q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q);me.acted=1;return}
+function propThink(q,t){if(PROP2[q.k].own)return PROP2[q.k].own(q,t);q.vx=0;const b=boss2();if(!b||!isScene(b.act?.k)&&t-q.at>1.5){q.mine+=mobHp(q);me.acted=1;return}
   if(q.k==='bulb'&&t>q.next){q.next=t+2.5+Math.random()*1.1;q.an++;me.acted=1;mobDo(q,'gnaw',Math.round(q.x),0,q.an)}
   THINK2[q.k]?.(q,t)}
 const sceneWard=m=>B2[m.k]&&!(m.stun>now())&&(m.sig||isScene(m.act?.k))?SCENE_WARD:1;
