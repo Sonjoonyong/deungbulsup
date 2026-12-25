@@ -238,7 +238,8 @@ const taleSong={pro:'pro',end:'dawn',night:'dusk'},calmSong={halt:'rest',rest:'r
 const songOf=(k,or)=>SONGS[k]?k:or,zoneSong=d=>{const s=['','b','c'][(stepOf(d)-1)%3],z=zoneOf(d);return songOf('z'+z+s,songOf('z'+z,'z'+soundLike(z)+s))};
 const songNow=()=>{if(!me.in)return'title';if(typeof tale!=='undefined'&&tale)return taleSong[tale.k]||'camp';if(camp())return $('end').hidden?'camp':R.end===2?'dawn':'ashes';if(calmRoom())return calmSong[R.k]||'camp';if(R.k==='boss'&&R.clear&&R.d>=lastOf())return'dawn';if(R.k==='chief'&&!R.clear)return'z'+zoneOf(R.d)+'x';if(R.k==='boss'&&!R.clear)return R.d>=lastOf()&&R.t>=6?'stag':songOf(bossOf(R.d),'king');return zoneSong(R.d)};
 /* 다음에 나올 만한 곡 */
-const songNext=()=>{if(!me.in)return'camp';if(camp())return'z1';const d=R.d+1;return d>lastOf()?'dawn':stepOf(d)===4?'z'+zoneOf(d)+'x':stepOf(d)<PER?zoneSong(d):songOf(bossOf(d),'king')};
+/* 보스와 우두머리 방은 예고와 공격 소리가 많아서, 이긴 뒤에 다음 곡을 만들어요(이기고 4초 동안 만들 틈이 있어요) */
+const songNext=()=>{if(!me.in)return'camp';if(camp())return'z1';if((R.k==='boss'||R.k==='chief')&&!R.clear)return songNow();const d=R.d+1;return d>lastOf()?'dawn':stepOf(d)===4?'z'+zoneOf(d)+'x':stepOf(d)<PER?zoneSong(d):songOf(bossOf(d),'king')};
 /* 싸움이 얼마나 급한지 */
 function moodNow(){
   const st={heat:0,up:0,fast:1,bright:0};if(!me.in){st.bright=0;return st}if(songNow()==='dawn'){st.heat=2;return st}if(camp()||calmRoom()){st.bright=camp()?save.lamps:0;return st}if(R.clear)return st;const L=alive();
