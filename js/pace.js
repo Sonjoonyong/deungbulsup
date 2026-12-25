@@ -13,7 +13,7 @@ function lively(camV){
   if(!me.in)return !opening.hidden&&cover.hidden;
   if(tale||gala?.on)return false;
   const L=allies();if(me.down&&L.every(e=>e.down))return false; // 모두 쓰러졌어요
-  if(alive().length||introBoss()||shots.length&&!camp())return true;
+  if(alive().length||miniPlay()||introBoss()||shots.length&&!camp())return true;
   if(sceneOn()||paneUp())return camV>40;
   if(K.l||K.r||K.j||K.a||K.s||quake>0||camV>9||nums.length||me.an||!me.g||Math.abs(me.vx)>6||me.dash>0)return true;
   return L.some(e=>e!==bot&&(Math.abs(e.vx)>6||e.an)&&Math.abs(e.x-cam.x)<vw/2+60)} // 혼자일 때 옆에서 연습하는 동료는 빼요

@@ -13,18 +13,18 @@ const TURN={
 /* 지역마다 나오는 막과, 그 지역에서만 쓰는 이름 */
 const TURNS_IN=[null,['carry','ambush','bells','seal'],['ambush','ring','twins','carry'],['chase','twins','seal','ring'],['chase','ring','carry','bells'],['seal','twins','ambush','bells'],['bells','ring','seal','carry'],['chase','twins','ring','ambush'],['carry','chase','bells','twins']];
 const TURN_AS={'3chase':['번지는 불길','불길보다 먼저 반대쪽 끝까지 달리세요','#ff7a3c'],'4chase':['차오르는 물','물이 차오르기 전에 반대쪽 끝까지 달리세요','#58a8e8'],'7chase':['눈보라 벽','눈보라에 갇히기 전에 반대쪽 끝까지 달리세요','#d8f0ff'],'8carry':['떨어진 별 조각','별 조각을 주워 가운데 등불에 넣으세요','#ffe98a'],'5seal':['가시 심장','지키는 정예를 유인하거나 처치하고 심장을 부수세요','#e06a8a']};
-const turnInfo=(k=R.tk)=>{const a=TURN_AS[zoneOf(R.d)+k];return a?{n:a[0],d:a[1],c:a[2]}:TURN[k]};
+const turnInfo=(k=R.tk)=>{if(k==='mini')return miniOf();const a=TURN_AS[zoneOf(R.d)+k];return a?{n:a[0],d:a[1],c:a[2]}:TURN[k]};
 function turnsOf(d=R.d,k=R.k){
   if(d<2||k==='boss'||k==='chief'||k==='horde'||k==='camp'||calmRoom(k))return[];
   const L=[...TURNS_IN[zoneOf(d)]],r=rngOf(R.seed*5+partOf(d)*613);for(let i=L.length;--i>0;){const j=r()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}
-  const i=stepOf(d)-1,p=partOf(d),s=stepOf(d),n=dayOf(R.seed)?s>=5?2:1:p<2&&s<4?1:p>4&&s>4?3:2;return Array.from({length:n},(_,j)=>L[(i+[0,2,1][j])%L.length])}
+  const i=stepOf(d)-1,p=partOf(d),s=stepOf(d),n=dayOf(R.seed)?s>=5?2:1:p<2&&s<4?1:p>4&&s>4?3:2;return withMini(d,Array.from({length:n},(_,j)=>L[(i+[0,2,1][j])%L.length]))} // 다섯 번째 방의 마지막은 미니게임(mini.js)
 const TWIN_BACK=9,BELL_ON=5.5,RING_R=170,LOAD_R=52,turnBase=()=>1.75*(1+.1*(rank()-1)); // 어둠과 물의 아픈 정도
 const rooted=q=>!!MOBS[q.k].still,movers=()=>alive().filter(q=>!rooted(q)),crowdCap=()=>4+more()*(1.7+deepOf());
 /* 방의 목표를 이뤘을 때 여기로 와요. 다음 막이 있으면 열고, 없으면 방을 깨요 */
 function actDone(t){if(R.turn>=turnsOf().length)return win(t);R.turn++;setTurn();me.acted=1}
 const turnOff=()=>{Object.assign(R,{turn:0,tk:'',tp:0,tx:W/2,tf:1,tb:0,tn:0,tw:0,tl:0,tAt:0,spots:[]});me.load=-1};
 function setTurn(){
-  const k=turnsOf()[R.turn-1];if(!k)return;turnOff2(k);const q=turnInfo(k),t=now(),big=more(),L=POOL[zoneOf(R.d)];
+  const k=turnsOf()[R.turn-1];if(!k)return;turnOff2(k);if(k==='mini'){startMini();return}const q=turnInfo(k),t=now(),big=more(),L=POOL[zoneOf(R.d)];
   if(k==='carry')R.spots=carrySpots();
   if(leads()){const F=fighters().filter(e=>!e.down),mid=F.length?F.reduce((a,e)=>a+e.x,0)/F.length:W/2,gold=L.slice(0,3),one=()=>gold[(R.seed+R.d+R.turn)%gold.length][0];
     if(k==='chase'){R.tf=mid>W/2?-1:1;R.tx=R.tf>0?-200:W+200}
@@ -44,6 +44,7 @@ const spotsLeft=()=>R.spots.filter((q,i)=>!(R.tb>>i&1)).length,carried=i=>me.loa
 const stream=(t,k=1)=>{if(t<R.tn||movers().length>=crowdCap()*k)return;R.tn=t+Math.max(1.3,3.8-rank()*.11-more()*.45);const L=POOL[zoneOf(R.d)],e=F1();if(e)spawnT(dice(Math.random,L),clamp(e.x+(Math.random()<.5?-1:1)*(420+Math.random()*220),130,W-130),Math.random()<goldChance()*.5?1:0)};
 const wave=(n,el)=>{const L=POOL[zoneOf(R.d)];for(let i=0;i<n;i++)spawnT(dice(Math.random,L),i%2?W-140-Math.random()*170:140+Math.random()*170,el&&i===0||Math.random()<goldChance()?1:0)};
 function turnGoal(dt,t){
+  if(R.tk==='mini'){miniGoal(dt,t);return}
   const k=R.tk,big=more(),n=movers().length,age=t-R.tAt,F=fighters().filter(e=>!e.down);if(age<1.2)return;
   if(k==='ambush'){const N=R.n>2?3:2;if(n){R.tw=0;return}if(R.tb>=N)return actDone(t);if(!R.tw)R.tw=t;if(t-R.tw>(R.tb?1.1:.2)){R.tw=0;R.tb++;R.tp=R.tb/N;wave(Math.round(3+rank()*.3+big*1.5),R.tb===N)}return}
   if(k==='chase'){const end=R.tf>0?W-430:430,left=(end-R.tx)*R.tf;R.tp=clamp(1-left/(W-230),0,1);
@@ -65,6 +66,7 @@ const inDark=e=>R.tk==='chase'&&!R.clear&&(e.x-R.tx)*R.tf<0;
 function gloom(t){if(partOf(R.d)<2||dayOf(R.seed)&&partOf(R.d)<3)return;if(!R.rainAt||R.rainAt>t+30)R.rainAt=t+3+Math.random()*3;if(t<R.rainAt)return;R.rainAt=t+lerp(...CURVE.rain,deepOf())*(R.n>2?1:1.6)*(.8+Math.random()*.4);
   if(!me.down&&!((me.hide||0)>t)){const n=partOf(R.d)>=6?3:partOf(R.d)>=4?2:1;for(let i=0;i<n;i++)coals.push({x:clamp(me.x+me.vx*.35*i,90,W-90),y:ground(me.x),t:t+i*.55,ep:R.ep,n:15*turnBase()*(1+deepOf())})}}
 function turnTick(dt){
+  if(R.tk==='mini'&&R.turn){miniTick(dt);return}
   if(!R.turn||R.clear)return;gloom(now());const t=now(),k=R.tk;
   if(k==='chase'){if(!leads()&&R.tp<1)R.tx+=R.tf*dt*(R.n<2?72:84);if(t-R.tAt>1.5){const b=(t/.5|0);if(b!==R.beat){R.beat=b;for(const e of mineL())if(!e.down&&inDark(e))hurt(e,3.4*turnBase(),null,1)}}}
   if(k==='ring'&&!leads())R.tx+=R.tf*dt*(34+10*more());
@@ -84,9 +86,9 @@ function hearTurn(z){const n=Array.isArray(z)&&z.every(Number.isFinite)?num(z[0]
 const loadNews=()=>R.tk==='carry'&&!camp()?[R.ep,R.tb,me.load??-1]:undefined;
 function hearLoad(o,z){o.load=-1;if(!Array.isArray(z)||z[0]!==R.ep||R.tk!=='carry')return;const b=num(z[1],0,65535)|0;for(let i=0;i<R.spots.length;i++)if(b>>i&1)putIn(i);o.load=num(z[2],-1,15,-1)|0}
 const slowLoad=e=>(e===me?me.load>=0:e.load>=0)&&R.tk==='carry'?.86:1;
-const turnGoalText=h=>{const p=Math.round(R.tp*100),n=turnInfo().n;return R.tk==='ambush'?`${h} · ${n} ${Math.max(1,R.tb)}/${R.n>2?3:2} · 남은 적 ${movers().length}`:R.tk==='carry'?`${h} · ${n} ${R.spots.length-spotsLeft()}/${R.spots.length}${me.load>=0&&!slimNow()?' · 가운데 등불로':''}`:R.tk==='bells'?`${h} · ${n} ${Math.min(R.tb+1,R.n>2?4:2)}/${R.n>2?4:2}번째`:R.tk==='seal'?`${h} · ${n} ${alive().filter(q=>q.k==='stake').length}개 남음`:R.tk==='twins'?`${h} · ${n}${R.tp>0?` · ${Math.ceil((1-R.tp)*TWIN_BACK)}초 뒤 부활`:''}`:R.tk==='chase'?`${h} · ${n}${R.tp>=1?` · 남은 적 ${movers().length}`:' · 달리세요!'}`:`${h} · ${n} ${p}%`};
+const turnGoalText=h=>{if(R.tk==='mini')return miniText(h);const p=Math.round(R.tp*100),n=turnInfo().n;return R.tk==='ambush'?`${h} · ${n} ${Math.max(1,R.tb)}/${R.n>2?3:2} · 남은 적 ${movers().length}`:R.tk==='carry'?`${h} · ${n} ${R.spots.length-spotsLeft()}/${R.spots.length}${me.load>=0&&!slimNow()?' · 가운데 등불로':''}`:R.tk==='bells'?`${h} · ${n} ${Math.min(R.tb+1,R.n>2?4:2)}/${R.n>2?4:2}번째`:R.tk==='seal'?`${h} · ${n} ${alive().filter(q=>q.k==='stake').length}개 남음`:R.tk==='twins'?`${h} · ${n}${R.tp>0?` · ${Math.ceil((1-R.tp)*TWIN_BACK)}초 뒤 부활`:''}`:R.tk==='chase'?`${h} · ${n}${R.tp>=1?` · 남은 적 ${movers().length}`:' · 달리세요!'}`:`${h} · ${n} ${p}%`};
 /* 화면 밖을 가리키는 화살표가 갈 곳 */
-function turnMark(seen){const near=L=>L.length&&!L.some(q=>seen(q.x))?L.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a):null;
+function turnMark(seen){if(R.tk==='mini')return null;const near=L=>L.length&&!L.some(q=>seen(q.x))?L.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a):null;
   if(R.tk==='carry')return me.load>=0?seen(W/2)?null:{x:W/2}:near(R.spots.map((q,i)=>({x:q[0],i})).filter(q=>!(R.tb>>q.i&1)&&!carried(q.i)));
   if(R.tk==='ring')return seen(R.tx)?null:{x:R.tx};if(R.tk==='chase'&&R.tp<1)return{x:R.tf>0?W-300:300,far:1};
   if(R.tk==='bells')return near(alive().filter(q=>q.k==='bell'&&!bellOn(q)));if(R.tk==='seal')return near(alive().filter(q=>q.k==='stake'));return near(movers())}

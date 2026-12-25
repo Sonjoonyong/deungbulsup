@@ -105,7 +105,7 @@ function perform(e,id,x,y,f,own,arg){ // 번호의 십의 자리는 변형
 /* 기본 공격 한 번 뒤에 쉬는 시간. 앞의 것은 빨리 이어지고 마지막 뒤에 숨을 골라요. 축복으로 빨라질수록 고르게 퍼져서, 너무 짧은 사이에 몰려 '적중하면' 붙는 효과를 놓치지 않아요 */
 const chainRest=(e,s,haste)=>JOBS[e.r].a.cd/haste*(1+(chainOf(e.r,s)[1]-1)*clamp(2-haste,0,1));
 function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·2 액티브, 3 패시브, 4 궁극기
-  if(e.down)return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);let arg=0;if(id<3){if(t<e.cd[id])return false;
+  if(e.down||miniPlay())return false;const t=now(),v=vr(e,id),F=formOf(e.r,id,v);let arg=0;if(id<3){if(t<e.cd[id])return false;
     if(!id){arg=e.combo=t-e.cd[0]>CHAIN_REST?1:(e.combo||0)%JOBS[e.r].a.c.length+1;e.cd[0]=t+chainRest(e,arg,1+.15*bl(e,'haste')+.3*bl(e,'oBlood'))}
     else e.cd[id]=t+infoOf(e.r,id,v).cd*(e===me&&me.vr[id]===0?.8:1)*Math.max(STACK.cool,quizCd(e)*(1-.1*bl(e,'clear'))*(1-.15*bl(e,'oHurry')));if(id&&JOBS[e.r].t==='healer')charge(e,ULT.heal);if(id&&bl(e,'oBlood')&&!camp()&&!e.echo){const n=Math.min(e.hp-1,6*bl(e,'oBlood'));if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+Math.round(n),'#ff6b5c')}}}
   if(id===4){if((e.ult||0)<100)return false;e.ult=0}
