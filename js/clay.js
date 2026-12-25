@@ -176,29 +176,32 @@ const SFX={
   ult_bard:{f(c){[[0,62],[.2,67],[.4,69],[.6,74]].forEach(([t,n])=>{for(const k of[0,7,12])c.tone(t,midi(n+(k===7&&n===74?5:k)),.9,.22,'triangle',.006);c.puff(t,3000,1,.09,.12)});c.tone(.8,midi(81),.9,.25,'sine',.02,0,{vib:.004})}}};
 /* 직업마다 다른 기술 소리: 기본 공격, 액티브 1, 액티브 2 */
 const SKILLS={
-  guard:[(c,w,i)=>{c.puff(.02,520+i*60,1.1,.12,.5,'bandpass',1500,.09);c.tone(.11,392+i*26,.2,.35,'triangle',.002,360);c.tone(.11,(392+i*26)*2.76,.13,.14,'sine',.002);c.puff(.11,1300-i*140,1.1,.07,.7,'bandpass',420)},
+  guard:[(c,w,i)=>{if(!i){c.puff(.03,1500,1.8,.13,.75,'bandpass',3900,.06);c.tone(.1,880,.16,.24,'triangle',.002,820);c.tone(.1,2210,.13,.13,'sine',.001,2160)}
+      else if(i===1){c.puff(.02,580,1.1,.12,.5,'bandpass',1500,.09);c.tone(.11,418,.2,.35,'triangle',.002,360);c.tone(.11,1154,.13,.14,'sine',.002);c.puff(.11,1160,1.1,.07,.7,'bandpass',420)}
+      else{c.puff(.03,1700,1.2,.16,.45,'bandpass',420,.12);thud(c,.18,.8,132,50,.22);c.tone(.18,330,.22,.4,'triangle',.002,300);c.tone(.18,911,.18,.16,'sine',.002);c.puff(.18,2600,1.4,.06,.4,'bandpass',900)}},
     c=>{bells(c,[62,69,74],.05,1,.35);c.puff(0,900,.8,.55,.3,'bandpass',3200,.08)},
     c=>{for(let i=0;i<3;i++){c.tone(i*.1,midi(50),.22,.6,'triangle',.004,midi(45));c.puff(i*.1,1100,1.2,.07,.4)}}],
-  stone:[(c,w,i)=>{c.puff(0,900,.8,.28,.35,'bandpass',300,.24);thud(c,.29,.9,[118,106,96][i],[50,44,32][i],.24+(i===2)*.1);for(let k=0;k<(i===2?5:2);k++)c.puff(.31+k*.045,1700-k*230-i*120,2.2,.05,.4,'bandpass',600);if(i===2)c.puff(.29,2600,.7,.1,.7,'bandpass',500)},
+  stone:[(c,w,i)=>{if(i)c.puff(0,900,.8,.28,.35,'bandpass',300,.24);else c.puff(.04,320,1,.26,.5,'bandpass',1300,.2);thud(c,.29,i?.95:.75,[126,104,96][i],[62,40,32][i],[.18,.27,.34][i]);for(let k=0;k<(i===2?5:2);k++)c.puff(.31+k*.045,1700-k*230-i*120,2.2,.05,.4,'bandpass',600);if(i===2)c.puff(.29,2600,.7,.1,.7,'bandpass',500)},
     c=>{c.puff(0,300,1,.4,.3,'bandpass',800,.3);thud(c,.42,1.2,96,34,.65);for(let i=0;i<4;i++)c.puff(.44+i*.07,1100-i*160,.9,.14,.5,'bandpass',220)},
     c=>{for(let i=0;i<3;i++){c.puff(i*.07,1500+i*400,3,.08,.6);c.tone(i*.07,midi(57+i*5),.3,.3,'triangle',.003)}}],
-  hunter:[(c,w,i)=>{c.tone(.08,200+i*12,.08,.25,'triangle',.06,330);c.tone(.15,540+i*38,.1,.6,'triangle',.002,250);c.puff(.155,2600+i*330,1.6,.14,.6,'bandpass',5600)},
+  hunter:[(c,w,i)=>{if(i<2){c.tone(.05,210+i*24,.07,.22,'triangle',.05,330);c.tone(.11,560+i*70,.1,.6,'triangle',.002,260);c.puff(.115,2700+i*420,1.6,.13,.6,'bandpass',5600)}
+      else{c.tone(.04,190,.22,.28,'triangle',.2,470,{glide:.9});c.tone(.26,430,.14,.7,'triangle',.002,170);c.puff(.262,1900,1.3,.15,.75,'bandpass',5200);c.tone(.262,1320,.13,.12,'sine',.002,1180)}},
     c=>{for(let i=0;i<3;i++){c.tone(.14+i*.032,460+i*90,.1,.5,'triangle',.002,250);c.puff(.14+i*.032,2400+i*500,1.6,.14,.5,'bandpass',5800)}},
     c=>{c.tone(0,240,.42,.35,'triangle',.36,880,{glide:.9});c.puff(0,900,1.4,.42,.4,'bandpass',4200,.38);c.puff(.42,7000,.9,.34,.9,'bandpass',1300);c.tone(.42,980,.4,.45,'sawtooth',.002,170)}],
-  shade:[(c,w,i)=>{if(i<2){const u=i===1;c.puff(.05,u?1500:3600,2.2,.12,.8,'bandpass',u?3900:1300);c.tone(.055,u?1180:1320,.11,.14,'sine',.002,u?1420:990)}else{for(const t of[.05,.1])c.puff(t,4300,1.9,.13,.8,'bandpass',1100);c.tone(.06,1760,.26,.2,'sine',.002,1700);c.tone(.06,2640,.2,.1,'sine',.002);c.tone(.07,240,.12,.4,'triangle',.002,110)}},
+  shade:[(c,w,i)=>{if(i<2){const u=i===1;c.puff(.05,u?1500:3600,2.2,.12,.8,'bandpass',u?3900:1300);c.tone(.055,u?1180:1320,.11,.14,'sine',.002,u?1420:990)}else{c.puff(.01,900,1.1,.1,.4,'bandpass',3400,.07);for(const t of[.08,.12])c.puff(t,4300,1.9,.13,.8,'bandpass',1100);c.tone(.09,1760,.26,.2,'sine',.002,1700);c.tone(.09,2640,.2,.1,'sine',.002);c.tone(.1,240,.12,.4,'triangle',.002,110)}},
     c=>{c.puff(0,700,1,.26,.8,'bandpass',4600,.08);c.tone(0,220,.22,.25,'sine',.01,660);c.puff(.21,3800,2,.14,.7,'bandpass',1200)},
     c=>{for(let i=0;i<5;i++)c.puff(.05+i*.1,3200-i*260,2,.13,.7,'bandpass',1100)}],
-  herb:[(c,w,i)=>{const n=[74,76,69][i];c.puff(.13,1300,1.6,.13,.45,'bandpass',2600,.03);c.tone(.155,midi(n),.2,.35,'sine',.004,midi(n+2));c.tone(.155,midi(n)*2.01,.09,.1,'sine',.003)},
+  herb:[(c,w,i)=>{const n=[69,74,76][i],t=i<2?.125:.19;c.puff(t-.025,1300,1.6,.13,.45,'bandpass',2600,.03);c.tone(t,midi(n),.2,.35,'sine',.004,midi(n+2));c.tone(t,midi(n)*2.01,.09,.1,'sine',.003);if(i===2)c.tone(t+.05,midi(81),.17,.2,'sine',.006)},
     c=>{bells(c,[62,67,69,74,79],.055,.8,.3);c.puff(0,1500,.8,.45,.25,'bandpass',4200,.1)},
     c=>{c.tone(0,midi(69),.7,.4,'sine',.03,midi(74));c.tone(.16,midi(81),.9,.3,'sine',.02)}],
-  bard:[(c,w,i)=>{const n=[62,67,69,74,64][i];c.tone(.095,midi(n),.45,.5,'triangle',.003);c.tone(.095,midi(n+12),.24,.16,'sawtooth',.002);c.tone(.095,midi(n)*3.01,.12,.1,'sine',.002)},
+  bard:[(c,w,i)=>{const n=[62,67,69,64,69,74][i];c.tone(.095,midi(n),.45,.5,'triangle',.003);c.tone(.095,midi(n+12),.24,.16,'sawtooth',.002);c.tone(.095,midi(n)*3.01,.12,.1,'sine',.002);if(i%3===2){c.tone(.12,midi(n-5),.42,.26,'triangle',.004);c.tone(.145,midi(n+12),.36,.12,'sine',.01)}},
     c=>bells(c,[74,69,67,62],.06,.8,.4,'triangle'),
     c=>bells(c,[62,67,69,74,81],.08,.7,.4,'triangle')]};
 for(const k in SFX){const s=SFX[k];s.id=k;if(k.startsWith('hit_'))Object.assign(s,{lv:-22,pri:0,gap:.045,max:3,n:3});if(!['big','block'].includes(k))s.sr??=/^(ult_|(roll|ash|creak|sweep|gate|bless|nova|crumble|wave|dim|revive)$)/.test(k)?24000:32000; // 길고 낮은 것은 더 작게
    // 아주 날카로운 소리만 그대로 담고 나머지는 작게
   if(k[0]==='w'&&k[1]==='_')Object.assign(s,{lv:-25,pri:1,gap:.12,max:2},s);if(k.startsWith('ult_'))Object.assign(s,{len:2.3,lv:-15,pri:2,gap:.3,max:2,wet:.4,duck:.3,dl:1,key:1},s)}
 for(let i=0;i<6;i++)Object.assign(SFX['link'+i],{len:.9,lv:-18.5,pri:2,gap:.12,max:2,wet:.35,key:i!==3});
-for(const r in SKILLS)SKILLS[r].forEach((f,i)=>{const tuned=r==='bard'||r==='herb'||r==='guard'&&i===1;SFX[r+i]={id:r+i,sr:32000,f,len:i?1.35:r==='bard'?.62:r==='stone'?.6:.42,lv:i?-19:-24,pri:1,gap:.08,max:2,wet:i?.25:.08,n:i?1:r==='bard'?5:3,key:tuned,late:1}});
+for(const r in SKILLS)SKILLS[r].forEach((f,i)=>{const tuned=r==='bard'||r==='herb'||r==='guard'&&i===1;SFX[r+i]={id:r+i,sr:32000,f,len:i?1.35:r==='bard'?.62:r==='stone'?.6:.42,lv:i?-19:-24,pri:1,gap:.08,max:2,wet:i?.25:.08,n:i?1:r==='bard'?6:3,key:tuned,late:1}});
 for(const r in SKILLS)SFX['ult_'+r].late=1;
 /* 내 공격이 닿는 순간 몸 소리 위에 살짝 얹는 무기 소리: 방패, 망치, 화살촉, 칼날, 씨앗, 울림 */
 const TIP={guard:c=>{c.tone(0,1660,.1,.4,'sine',.001,1620);c.tone(0,2490,.06,.2,'sine',.001)},stone:c=>{for(const t of[0,.035,.07])c.puff(t,2100-t*9000,2.4,.035,.7)},hunter:c=>{c.tone(0,1050,.05,.5,'triangle',.001,620);c.puff(0,4200,2,.03,.6)},

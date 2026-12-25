@@ -96,7 +96,7 @@ const relPal=(e,r)=>fighters().filter(o=>o!==e&&!o.down&&Math.hypot(o.x-e.x,o.y-
 function relHit(e,m,ult,from){if(e!==me||camp())return 1;const t=now();let k=1;
   if((me.stompT||0)>t)k*=REL.step.dmg;if(me.rel.alone&&!relPal(me,REL.alone.r).length)k*=REL.alone.dmg;
   if(me.rel.dusk&&'by'in m&&m!==G&&(from-m.x)*m.f<-m.w*.3)k*=REL.dusk.dmg;
-  if(!ult&&(me.breathT||0)>t){me.breathT=0;k*=REL.breath.k;ring(m.x,(m.y??ground(m.x))-(m.h||90)/2,90,'#e6ddff',.35,8);chime(5,.8)}return k}
+  if(!ult&&(me.breathT||0)>t){me.breathT=0;k*=REL.breath.k*(me.breathK||1);ring(m.x,(m.y??ground(m.x))-(m.h||90)/2,90,'#e6ddff',.35,8);chime(5,.8)}return k}
 /* hurt: 내가 맞을 때. 나눠 받거나 등 뒤에 숨은 몫을 뺀 피해를 돌려줘요 */
 function relTake(e,n,drip){if(camp())return n;
   if(fighters().some(o=>o!==e&&!o.down&&rel(o,'giant')&&(e.x-o.x)*o.f<0&&Math.abs(e.x-o.x)<REL.giant.r&&Math.abs(e.y-o.y)<130))n*=REL.giant.k;
@@ -107,7 +107,7 @@ function relUse(e,id,own){if(camp())return;const t=now();
   if(id===4&&e!==me&&me.rel.bell&&me.in&&!me.down&&t>(me.bellT||0)&&[1,2].some(i=>me.cd[i]>t)){me.bellT=t+REL.bell.cd;me.cd[1]=me.cd[2]=0;me.twice=0;pop(me.x,me.y-176,'종의 응답!','#c3dcd6',1);chime(4);soon(.1,()=>chime(2))}
   if(id===0&&rel(e,'blade')&&!e.g&&t>(e.bladeT||0)){e.bladeT=t+REL.blade.cd;after(e,.08,()=>shoot(e,e.f,{k:'windblade',vx:e.f*760,r:26,own,n:REL.blade.n,life:.62,pierce:1}))}
   if(e!==me)return;if(id===4&&me.rel.wick)relShout('wick');
-  if(id===0&&me.rel.breath&&t-(me.restT||t)>REL.breath.s)me.breathT=t+1.2;
+  if(id===0&&me.rel.breath&&t-(me.restT||t)>REL.breath.s){me.breathT=t+1.2;const C=JOBS[me.r].a.c;me.breathK=C.reduce((a,q)=>a+q[0],0)/C.length/chainOf(me.r,me.an?.s)[0]} // 쉬었다 치면 연속기의 첫 번이라서, 평균 한 방의 4배가 되게 맞춰요
   if(id<3||id===4)me.restT=t}
 /* 구를 때와 딱 맞게 피했을 때 */
 function relRoll(){if(!me.rel.cinder||camp())return;const a=me.x;soon(ROLL.d,()=>{if(!camp()&&!me.down)relShout('cinder',Math.round(a),Math.round(me.x))})}

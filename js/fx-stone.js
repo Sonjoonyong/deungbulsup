@@ -22,8 +22,8 @@ Object.assign(FXJOB,{
     const P=[];for(let i=0;i<=16;i++){const A=-1.57+TAU*k*i/16;P.push([e.x+Math.cos(A)*52,e.y-38+Math.sin(A)*52])}ribbon(P,w=>1.1+1.4*w,SUNC,.9)}});
 Object.assign(LAYER,{pillars:0});
 Object.assign(FXGLOW,{crack:(s,p)=>s.foe||s.by?null:[s.x,ground(clamp(s.x,0,W))-10,Math.min(330,s.r*1.1),STONEC,.75*(1-p)**1.6],pillars:(s,p)=>[s.x,ground(clamp(s.x,0,W))-30,240,STONEC,.7*(1-p)**1.4],slam3:s=>[s.e.x,s.e.y-40,200,STONEC,.7],heat:s=>[s.e.x,s.e.y-36,170,'#ffae3c',.55]});
-/* 망치: 묵직한 한 번. 자국이 두껍고 끝에서 먼지가 일어요 */
-const stoneSwing=(e,d,f,own)=>{const h=clamp((d-.17)/.13,0,1),k=clamp((d-.3)/.22,0,1);if(!own)fxCare(e);g.save();g.translate(e.x+f*18,e.y-32);g.scale(f,1);const z=212;fxLit('sweep',STONEC,k*.9,0,0,z,z,h*fadeOut(k,.3),-1.95+1.62*h*h+.18*k,.45);fxDraw('sweep',SUNC,Math.min(.99,k+.2),0,0,z*.82,z*.82,.6*h*(1-k),-2.1+1.62*h*h+.18*k,1);g.restore();fxDim=1};
+/* 망치: 묵직한 두 번. 첫째(n=1)는 아래에서 퍼 올리며 흙이 튀고, 둘째는 위에서 내려찍어 자국이 더 두꺼워요 */
+const stoneSwing=(e,d,f,own,n)=>{const h=clamp((d-.17)/.13,0,1),k=clamp((d-.3)/.22,0,1);if(!own)fxPal(e);const up=n===1;if(up&&k>0&&e.g)crags(k,.36,e.an.t0,{n:3,x:e.x+f*46,y:e.y-4,vx:110,vy:230,s:.42});g.save();g.translate(e.x+f*18,e.y-(up?64:32));g.scale(f,up?-1:1);const z=up?172:222;fxLit('sweep',STONEC,k*.9,0,0,z,z,h*fadeOut(k,.3),-1.95+1.62*h*h+.18*k,.45);if(!up)fxDraw('sweep',SUNC,Math.min(.99,k+.2),0,0,z*.82,z*.82,.6*h*(1-k),-2.1+1.62*h*h+.18*k,1);g.restore();fxDim=1};
 /* 돌갑옷: 돌판이 날아와 붙어 천천히 돌아요 */
 function drawArmor(e,t){const left=e.armor-t,on=calm?1:1-(1-clamp((4-left)/.3,0,1))**3,out=clamp(left/.35,0,1),y=e.y-38,hot=(e.ripo||0)>t;fxCare(e);
   halo(STONEC,e.x,y,64,.26*on*out);fxDraw('shell',hot?SUNC:STONEC,0,e.x,y,98,114,(hot?.6:.28)*on*out);if(hot)fxDraw('shell',SUNC,0,e.x,y,98,114,(.35+.2*Math.sin(t*8))*out,0,1);
