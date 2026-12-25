@@ -128,3 +128,4 @@ dd b{border-bottom-color:var(--line2);color:#f3ead4}dd u{background:none;color:v
 .touch.flat #party{background:linear-gradient(90deg,#05070ae0,#05070ad0 82%,transparent)}
 .slim #tip,.slim #toast{padding-left:18px;padding-right:18px;background:linear-gradient(90deg,transparent,#05070ad9 9%,#05070ad9 91%,transparent)}
 .slim #bless h2{letter-spacing:.05em;text-indent:0}
+body:not(.touch):not(.flat) #hud #cards button.bet{min-height:0;padding:14px 22px 14px 40px;gap:4px 16px}body:not(.touch):not(.flat) #cards .bet svg{width:32px;height:32px;margin:0}
