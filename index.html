@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/phone.css?v=7">
 <link rel="stylesheet" href="css/look.css?v=7">
 <link rel="stylesheet" href="css/map.css?v=7">
+<link rel="stylesheet" href="css/teamlamp.css?v=7">
 </head>
 <body>
 <div id="stage">
@@ -33,7 +34,7 @@
   <div id="zone"></div>
   <div id="tip" role="status"></div>
   <div id="toast" role="status"></div>
-  <div id="bless" hidden><h2 id="blessN"></h2><p id="blessL"></p><div id="cards"></div></div>
+  <div id="bless" hidden><h2 id="blessN"></h2><p id="blessL"></p><div id="cards"></div><button id="meltB" type="button" hidden>축복 녹이기</button></div>
   <div id="end" class="panel" hidden><div class="box"><button id="endGo" type="button">큰 나무로</button><h2 id="endT"></h2><p id="endS"></p><div id="endD" hidden></div><dl id="endL"></dl><div id="crew" hidden></div><div id="endF"></div><h3>이번 판의 축복</h3><p id="endB"></p></div></div>
   <div id="gift" class="panel" hidden><div class="box"><button id="giftX" type="button">닫기</button><h2>나무의 선물</h2><div id="tabs"><button type="button" data-k="gift">선물</button><button type="button" data-k="feat">도전</button><button type="button" data-k="hat">꾸미기</button><button type="button" data-k="tale">이야기</button><button type="button" data-k="log">기록</button></div><div id="p_gift"><p>숲에서 모은 빛조각으로 계속 남는 힘을 받아요. 지금 <b id="giftN"></b>개 있어요.</p><div id="gifts"></div><p id="tierD" hidden></p><div id="tiers" hidden></div></div><div id="p_feat" hidden></div><div id="p_hat" hidden></div><div id="p_tale" hidden></div><div id="p_log" hidden></div></div></div>
   <div id="pause" class="panel" role="dialog" hidden><div class="box" data-k=""></div></div>
@@ -187,6 +188,7 @@
 <script src="js/art-zones.js?v=7"></script><script src="js/art-soil.js?v=7"></script>
 <script src="js/art-forest.js?v=7"></script>
 <script src="js/art-wear.js?v=7"></script>
+<script src="js/art-grow.js?v=7"></script>
 <script src="js/art-hero.js?v=7"></script>
 <script src="js/players.js?v=7"></script>
 <script src="js/net-state.js?v=7"></script>
@@ -199,6 +201,7 @@
 <script src="js/bless.js?v=7"></script>
 <script src="js/forms.js?v=7"></script>
 <script src="js/relic.js?v=7"></script>
+<script src="js/paths.js?v=7"></script><script src="js/melt.js?v=7"></script>
 <script src="js/route.js?v=7"></script><script src="js/run.js?v=7"></script>
 <script src="js/gifts.js?v=7"></script>
 <script src="js/acts.js?v=7"></script>
@@ -206,6 +209,7 @@
 <script src="js/grit.js?v=7"></script>
 <script src="js/net-mobs.js?v=7"></script>
 <script src="js/links.js?v=7"></script>
+<script src="js/teamlamp.js?v=7"></script><script src="js/art-teamlamp.js?v=7"></script>
 <script src="js/terrain.js?v=7"></script>
 <script src="js/feats.js?v=7"></script>
 <script src="js/bits.js?v=7"></script>
@@ -215,6 +219,7 @@
 <script src="js/music.js?v=7"></script>
 <script src="js/art-fight.js?v=7"></script><script src="js/art-blows.js?v=7"></script><script src="js/art-links.js?v=7"></script>
 <script src="js/art-skills.js?v=7"></script>
+<script src="js/evolve.js?v=7"></script><script src="js/art-evolve.js?v=7"></script>
 <script src="js/art-beasts.js?v=7"></script>
 <script src="js/art-bosses.js?v=7"></script>
 <script src="js/art-small.js?v=7"></script>
@@ -222,6 +227,7 @@
 <script src="js/art-arena.js?v=7"></script>
 <script src="js/art-mobs.js?v=7"></script>
 <script src="js/art-relic.js?v=7"></script>
+<script src="js/art-paths.js?v=7"></script>
 <script src="js/art-foes.js?v=7"></script>
 <script src="js/lands.js?v=7"></script><script src="js/last.js?v=7"></script>
 <script src="js/scene.js?v=7"></script><script src="js/surprise.js?v=7"></script><script src="js/choice.js?v=7"></script><script src="js/art-choice.js?v=7"></script>

@@ -6,7 +6,7 @@
 const SCENE_AT=[.7,.35],SCENE_WARD=.12,HARD=.62,SOFT=1.45,SCENE_DOWN=5.6;
 const B2={
   angler:{tough:1,pow:2.6,rest:.42,scene:'deep',say:['물 밑으로 숨었어요','매달린 초롱을 모두 부숴요'],half:'물이 차올라요. 발판 위가 빨라요'},
-  knight:{tough:1,pow:2.1,rest:.46,scene:'bramble',say:['가시 울타리가 자라요','장미를 베면 울타리가 시들어요'],half:'가시 기사가 투구를 벗어 던졌어요'}};
+  knight:{tough:1,pow:2,rest:.46,scene:'bramble',say:['가시 울타리가 자라요','장미를 베면 울타리가 시들어요'],half:'가시 기사가 투구를 벗어 던졌어요'}};
 /* 장면에서 부수거나 돌보는 것들. calm이면 때릴 수 없어요 */
 const PROP2={bulb:{},rose:{}};
 /* 수정 거미, 서리 곰, 별 먹는 나방은 bosses3.js에서 이 표들에 더해요. DODGE2[공격]=피하는 법, DRAW2[보스]=그림, THINK2[물건]=움직임 */

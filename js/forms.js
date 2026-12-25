@@ -1,9 +1,9 @@
 /* ===== 기술 변형: 한 판에 두 번, 액티브의 쓰임새를 바꿔요 =====
-   두 번째 방을 깨면 액티브 1, 첫 보스를 깨면 액티브 2를 골라요. me.vr[번호] = 0 그대로, 1·2 변형.
+   첫 우두머리를 이기면 액티브 1, 두 번째 지역의 보스를 이기면 액티브 2를 골라요. me.vr[번호] = 0 그대로, 1·2 변형, 3부터는 진화(evolve.js).
    n=이름, k=버튼 이름, cd·an=쿨타임과 동작 시간, d=설명, i=그림, link=효과를 키우는 축복,
    aim=쓸 때 정하는 값(적 번호), go(누가, 내 것인지, x, y, 방향, 세기, 정한 값). 세기는 축복 단계마다 30% 늘어요. */
-/* 액티브 1, 2를 바꾸는 때(깬 방 수). 첫 판에서는 하나씩 익히도록 보스 뒤로 미뤄요 */
-const FORM_AT=[0,2,4],FORM_NEW=[0,4,8],novice=()=>!cnt('run');me.vr={};
+/* 액티브 1, 2를 바꾸는 때(깬 방 수). 진화(32, 48)까지 열두 방에서 열여섯 방마다 하나씩 새로 배우게 나눴어요. 첫 판에서는 보스 뒤로 미뤄요 */
+const formAt=()=>lastOf()<MAXD?novice()?[0,4,8]:[0,2,8]:novice()?[0,8,16]:[0,4,16],novice=()=>!cnt('run');me.vr={};
 const foeNear=(x,y,r,e)=>alive().filter(q=>Math.hypot(q.x-x,(q.y-q.h/2)-y)<r+q.w).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
 const strike=(o,e,x,y,r,n,big,seen)=>{if(o)for(const q of foes())if(!seen?.has(q.d)&&Math.hypot(q.x-x,(q.y-Math.min(q.h/2,60))-y)<r+q.w*.7){seen?.add(q.d);wound(q,n,e,big,0,x)}};
 const crack=(x,r)=>fx.push({k:'crack',x,y:ground(x),r,d:.6,t0:now()});
@@ -66,19 +66,19 @@ const FORMS={
       go(e,o,x,y,f,p){ring(x,y-36,310,'#7fdcff',.6,7);fx.push({k:'notes',x,y,c:'#7fdcff',d:1.1,t0:now()});near(x,y,320,a=>{a.chorus=Math.max(a.chorus||0,now()+5*p);pop(a.x,a.y-158,'쿨타임 단축','#7fdcff')})}},
     {n:'작은 무대',k:'무대',cd:13,an:.8,link:'cBeat',d:'그 자리에 7초 동안 무대를 펼쳐요. 위에 선 아군은 공격력이 30%, 이동 속도가 20% 늘고 1초마다 5씩 회복해요.',i:'M3 18h18M5 18v-4h14v4M12 14V8M9 5l3 3 3-3M4 9l2 1M20 9l-2 1',
       go(e,o,x,y,f,p){ring(x,y-10,190,'#ffd569',.6,7);zone({form:'stage',x,y,till:now()+7*Math.min(1.6,p),run(){near(x,y,185,a=>{a.cheer=Math.max(a.cheer||0,now()+.9);heal(a,2.5*p,1)})}})}}]]};
-const formOf=(r,id,v)=>v?FORMS[r]?.[id-1]?.[v-1]:null,vr=(e,id)=>e===me&&me.vr[id]||0;
+const formOf=(r,id,v)=>v>2?evoOf(r,id,v):v?FORMS[r]?.[id-1]?.[v-1]:null,vr=(e,id)=>e===me?me.vr[id]||0:e===bot?botV(id):0;
 /* 축복 설명도 바꾼 기술에 맞춰요 */
-const linked=k=>{for(const id of[1,2]){const q=formOf(me.r,id,me.vr[id]);if(q?.link===k)return q}return null};
+const linked=k=>{for(const id of[1,2]){const q=formOf(me.r,id,me.vr[id]);if(q?.link===k&&!q.root)return q}return null};
 const linkText=(k,l)=>{const q=linked(k);return q?`${q.n}의 효과가 ${30*l}% 강해져요.`:BLESS[k].d(l)};
 /* 지금 골라야 하는 액티브 번호. 늦게 들어왔거나 방을 놓쳤어도 깬 방 수로 셈해서 빠지지 않아요 */
-const formDue=()=>{if(camp()||!me.in)return 0;const n=R.clear&&R.k!=='halt'?R.d:R.d-1;return[1,2].find(id=>n>=(novice()?FORM_NEW:FORM_AT)[id]&&me.vr[id]===undefined)||0};
-function showForms(id){const j=JOBS[me.r],s=j.s[id-1],L=[...FORMS[me.r][id-1],{n:'그대로 쓰기',i:s.i,d:`${s.n}을 그대로 써요. 대신 쿨타임이 20% 줄어요.`.replace(/을 /,josa(s.n)),cd:s.cd*.8}];
+const formDue=()=>{if(camp()||!me.in)return 0;const n=R.clear&&R.k!=='halt'?R.d:R.d-1;return[1,2].find(id=>n>=formAt()[id]&&me.vr[id]===undefined)||evoDue(n)};
+function showForms(id){if(id>9){showEvos(id);return}const j=JOBS[me.r],s=j.s[id-1],L=[...FORMS[me.r][id-1],{n:'그대로 쓰기',i:s.i,d:`${s.n}을 그대로 써요. 대신 쿨타임이 20% 줄어요.`.replace(/을 /,josa(s.n)),cd:s.cd*.8}];
   $('blessN').textContent=`${s.n}, 어떻게 바꿀까요?`;$('blessL').textContent='이번 판 동안 이어지는 기술 변형이에요';
   $('cards').replaceChildren(...L.map((q,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--h',i<2?'#97fadf':'#c3dcd6');b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>쿨타임 ${+q.cd.toFixed(1)}초</i><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeForm(i);return b}));$('bless').hidden=false}
 const josa=w=>(w.charCodeAt(w.length-1)-0xac00)%28>0?'을 ':'를 ';
-function takeForm(i){const id=formDue();if(!id||i>2)return;me.vr[id]=i<2?i+1:0;if(i<2)gain(`v_${me.r}${id}${i+1}`);me.cd[id]=0;me.acted=1;const q=infoOf(me.r,id,me.vr[id]);skillButtons();toast(i<2?`이제 ${q.n}${josa(q.n)}쓸 수 있어요`:`${q.n}의 쿨타임이 줄었어요`);
+function takeForm(i){const id=formDue();if(id>9){takeEvo(i);return}if(!id||i>2)return;me.vr[id]=i<2?i+1:0;if(i<2)gain(`v_${me.r}${id}${i+1}`);me.cd[id]=0;me.acted=1;const q=infoOf(me.r,id,me.vr[id]);skillButtons();toast(i<2?`이제 ${q.n}${josa(q.n)}쓸 수 있어요`:`${q.n}의 쿨타임이 줄었어요`);
   chime(2);soon(.1,()=>chime(4));ring(me.x,me.y-36,170,'#97fadf',.6,7);burst(me.x,me.y-40,'#97fadf',20);askBless()}
-function skillButtons(){const j=JOBS[me.r];[j.a,infoOf(me.r,1,me.vr[1]),infoOf(me.r,2,me.vr[2]),j.u].forEach((s,i)=>{const b=$(['a0','a1','a2','a4'][i]);if(b.dataset.n===s.n)return;b.dataset.n=s.n;b.classList.remove('cool');b.innerHTML=`<kbd>${'ZXCV'[i]}</kbd>${svg(s.i)}<span>${s.k}</span><em></em>`;b.setAttribute('aria-label',s.n);b.title=`${s.n}: ${s.d}`})}
+function skillButtons(){const j=JOBS[me.r];[j.a,infoOf(me.r,1,me.vr[1]),infoOf(me.r,2,me.vr[2]),infoOf(me.r,4,me.vr[4])].forEach((s,i)=>{const b=$(['a0','a1','a2','a4'][i]);if(b.dataset.n===s.n)return;b.dataset.n=s.n;b.classList.remove('cool');b.innerHTML=`<kbd>${'ZXCV'[i]}</kbd>${svg(s.i)}<span>${s.k}</span><em></em>`;b.setAttribute('aria-label',s.n);b.title=`${s.n}: ${s.d}`})}
 
 /* 그리기: 바닥에 놓인 것들. drawForm(무엇, 지금) */
 function drawForm(q,n,lights){const a=clamp(Math.min((n-q.t0)*5,(q.till-n)*3),0,1),t=calm?0:n,x=q.x,y=q.y;g.save();g.globalAlpha=a;

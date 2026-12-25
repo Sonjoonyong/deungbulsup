@@ -1,9 +1,9 @@
 /* ===== 수정 거미, 서리 곰, 별 먹는 나방 =====
    틀(장면, 단단한 몸, 피하는 법을 부르는 곳)은 bosses2.js에 있어요. 여기는 세 보스의 공격과 그림만 있어요. */
 Object.assign(B2,{
-  spider:{tough:1,pow:3.6,rest:.35,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
-  bear:{tough:1,pow:1.85,rest:.55,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
-  moth:{pow:1.5,hard:.5,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
+  spider:{tough:1,pow:4.4,rest:.3,scene:'hall',say:['천장에서 빛을 엮어요','이어진 수정을 모두 깨요'],half:'수정에 비친 그림자가 함께 움직여요'},
+  bear:{tough:1,pow:1.7,rest:.55,scene:'den',say:['눈보라가 모든 불을 껐어요','모닥불 곁에 서서 다시 피워요'],half:'눈보라가 불어요. 바람을 거슬러 걸어요'},
+  moth:{pow:1.5,hard:.46,day:.33,scene:'feast',say:['땅에 떨어진 별을 먹으려 해요','별이 나방에게 닿기 전에 부숴요'],half:'밤이 두 번씩 와요. 별빛이 작아져요'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
 const flip2=x=>W-x; // 절반 아래의 수정 거미는 방 가운데를 사이에 두고 비친 자리에서도 함께 때려요
 
@@ -50,7 +50,7 @@ Object.assign(ACT,{
   snow:{w:.9,d:7,run(q,a,p){q.vx=0;const n=half2(q)?4:3;let out=1;for(let i=0;i<n;i++){const z=rollAt(a,i,p);if(!z){out=0;continue}const[x,,r]=z;if(x>-60&&x<W+60)out=0;hit2(q,a,'r'+i,14,e=>Math.abs(e.x-x)<r+8&&low(e,r*1.75))}if(out)done2(q)}},
   breath:{w:.95,d:3.5,go(q,a){a.f=q.f;a.two=half2(q);for(const e of mineL())e.frost=0},run(q,a,p){q.vx=0;const z=breathNow(q,a,p);if(a.two&&p>1.8)q.f=-a.f;if(!z){if(p>(a.two?3.1:2.7))done2(q);return}const k=p/.3|0;if(k===a.beat)return;a.beat=k;each2(e=>{const D=(e.x-q.x)*z[0];if(D>0&&D<z[1]&&low(e,170)){hurt(e,5*q.pow,null,1);e.frost=(e.frost|0)+1;if(e.frost>3){e.frost=0;e.held=now()+1;pop(e.x,e.y-150,'얼어붙음','#bfeaff',1)}}})}},
   den:{w:1.5,d:30,prep(q){q.sig='';q.vx=clamp((W/2-q.x)*3,-500,500)},go(q){openScene(q,'pyre',crowd2(2,1)+again2(q))},run(q,a,p){q.vx=0;sceneTick(q,a,p,'pyre');const dt=Math.min(.05,p-(a.was??p));a.was=p;
-      for(const z of propsOf('pyre')){let n=0;each2(e=>{if(Math.abs(e.x-z.x)<DEN.near&&e.y>z.y-90)n++});if(n)z.mine+=z.max*n*dt/(5.5*(1+.3*more()))}
+      for(const z of propsOf('pyre')){let n=0;each2(e=>{if(Math.abs(e.x-z.x)<DEN.near&&e.y>z.y-90)n++});if(n)z.mine+=z.max*n*dt/(4.6*(1+.3*more()))}
       if(p>DEN.cold){const k=p/1.1|0;if(k!==a.chill){a.chill=k;const L=fires2(a);each2(e=>{if(!L.some(z=>Math.abs(z.x-e.x)<DEN.warm))hurt(e,4.5*q.pow,null,1)})}}
       for(const[j,x,,r]of denBall(p))hit2(q,a,'b'+j,12,e=>Math.abs(e.x-x)<r+8&&low(e,r*1.75))}}});
 
