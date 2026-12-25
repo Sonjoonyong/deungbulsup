@@ -95,7 +95,7 @@ function addMob(id,k,x,el){
   if(k!=='moth'&&!B2[k]?.tough&&!/^(bulb|rose|gem|pyre)$/.test(k)){const i=B2[k]?4:kindNo(m,chief);q.max=Math.round(q.max*curve('hp',i));q.pow*=curve('pow',i)}else if(k==='moth'||B2[k]?.tough){q.max=Math.round(q.max*lateK(.6));q.pow*=lateK(.25)} // 나방은 moth.js에서, tough인 보스와 그 장면의 물건은 bosses2.js와 bosses3.js에서 따로 맞췄어요
   q.max=Math.round(q.max*relicHeft(q));
   if(chief){const L=m.fly?CHIEF.air:CHIEF.ground,i=R.seed+R.d;q.extra=L[i%L.length];q.extra2=L[(i+1)%L.length]}
-  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k]){q.pow*=B2[k].pow*(B2[k].tough?lone2(.52)*few2(k):1);if(dayOf(R.seed))q.max=Math.round(q.max*(B2[k].day||1))}q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
+  if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=lastOf()&&R.t>=6)q.max=Math.round(q.max*.6)}if(finale(q)){const two=R.t>=6;q.max=Math.round(q.max*(two?1+(LASTB[k].hp-1)*.4:LASTB[k].hp));q.pow*=(two?1:LASTB[k].pow)*(1+.2*more())}if(B2[k]){q.pow*=B2[k].pow*(B2[k].tough?lone2(.52)*few2(k):1);if(dayOf(R.seed))q.max=Math.round(q.max*(B2[k].day||1))}if(swarm())weaken(q);q.w=m.w*q.s;q.h=m.h*q.s;if(k==='gem')q.lift=id%2?34:158;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
 const TRAITS=[null,{n:'재빠른',c:'#7fdcff',d:'이동과 공격이 빠릅니다'},{n:'단단한',c:'#c3dcd6',d:'받는 피해 35% 감소'},{n:'불타는',c:'#ff9477',d:'가까이 있으면 화상을 입습니다'},{n:'되살아나는',c:'#b9f29a',d:'쓰러져도 한 번 되살아납니다'},
@@ -104,7 +104,7 @@ const traitNo=q=>1+(q.id+R.seed)%(R.t>0||R.d>4?8:4); // 처음에는 쉬운 넷�
 const traitOf=q=>q.el?TRAITS[traitNo(q)]:null,trait2=q=>q.chief?1+(traitNo(q)+2)%8:0,isT=(q,n)=>q.el&&(traitNo(q)===n||trait2(q)===n);
 function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑같이 나와요
   if(R.k==='nook'){fillNook();return}
-  mobs.length=0;R.fire=0;R.flies=R.k==='glow'?fliesFor():[];if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'||R.k==='twin'){if(R.k==='twin')R.lit=twinX().map(()=>0);if(R.k==='guard')R.lamp=R.lampMax=100+30*more();return}
+  mobs.length=0;R.fire=0;R.flies=R.k==='glow'?fliesFor():[];if(camp()||calmRoom()||R.k==='wave'||R.k==='guard'||R.k==='twin'||R.k==='horde'){if(R.k==='twin')R.lit=twinX().map(()=>0);if(R.k==='guard')R.lamp=R.lampMax=100+30*more();return}
   if(R.k==='walk'){R.wx=WALK.x0;R.wxT=undefined;R.go=false;R.lamp=R.lampMax=110+32*more();return}if(R.k==='nest'){fillNests();return}
   if(R.k==='chief'){const L=POOL[zoneOf(R.d)];addMob(1,L[(R.seed+R.d)%Math.min(4,L.length)][0],W*.66,3);return}
   if(R.k==='boss'){addMob(1,bossOf(R.d),W*.64);if(R.d>=lastOf()&&R.t>=6)addMob(2,BOSSES[3].find(k=>k!==bossOf(R.d)),W*.82);return}
@@ -115,10 +115,10 @@ function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑
 /* 길잡이만: 파도, 등불 지키기, 끝났는지 */
 const freeId=()=>mobs.reduce((a,q)=>Math.max(a,q.id),0)+1;
 function spawn(k,x,el){const q=addMob(freeId(),k,clamp(x,120,W-120),el);q.next=now()+.9;arrive(q);return q}
-const arrive=q=>{for(let i=0;i<2;i++)burst(q.x,q.y-20,'#ff9477',8);ring(q.x,q.y-q.h*.4,60,'#ff9477',.45,4)};
+const arrive=q=>{if(swarm()){burst(q.x,q.y-10,'#c9d8e6',4);return}for(let i=0;i<2;i++)burst(q.x,q.y-20,'#ff9477',8);ring(q.x,q.y-q.h*.4,60,'#ff9477',.45,4)};
 function goal(dt,t){
   if(R.k==='nook'){nookGoal(dt,t);return}
-  if(R.turn){turnGoal(dt,t);return}
+  if(R.turn){turnGoal(dt,t);return}if(R.k==='horde'){hordeGoal(dt,t);return}
   const L=POOL[zoneOf(R.d)],n=alive().length,big=more(),age=t-R.at,side=i=>i%2?W-140-Math.random()*170:140+Math.random()*170;
   if(R.k==='wave'){if(!n&&age>1.2){if(!R.quiet)R.quiet=t;if(t-R.quiet>(R.wave?1.3:.3)){R.quiet=0;if(R.wave>=3)return actDone(t);R.wave++;const c=Math.round(4+R.wave+rank()*.25+big*1.1);for(let i=0;i<c;i++)spawn(dice(Math.random,L),side(i))}}return}
   if(R.k==='guard'){if(!R.wave){R.wave=1;R.left=38;R.next=t+.8}R.left=Math.max(0,R.left-dt);
@@ -151,14 +151,15 @@ function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now(
 /* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
 function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
 function fall(q,quiet){ // 쓰러짐
-  if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))]||COOL[likeOf(zoneOf(R.d))];for(let i=0;i<(m.boss?7:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:8);
-  if(q.burn&&resoAny('불꽃')&&!quiet)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
-  if(quiet)return;dropBlue(q);teamPop(q);leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이 처치! 빛조각 +20')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔습니다`)}
+  if(q.dead)return;q.dead=now();q.gone=!quiet||MOBS[q.k].boss;q.act=null;const m=MOBS[q.k],c=['#a9ecd9','#a9ecd9','#d0acff','#ffb09a'][likeOf(zoneOf(R.d))]||COOL[likeOf(zoneOf(R.d))];const herd=swarm(),rich=quiet||procOk();for(let i=0;i<(m.boss?7:herd?1:2);i++)burst(q.x+(Math.random()-.5)*q.w*1.6,q.y-Math.random()*q.h,q.el?'#ffd569':c,m.boss?14:herd?5:8);
+  if(q.burn&&resoAny('불꽃')&&!quiet&&rich)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190&&!z.burn){z.burn={till:now()+3,tick:now()+.4,n:q.burn.n};burst(z.x,z.y-z.h/2,'#ff9477',6)}
+  if(quiet)return;hordeKill(q);dropBlue(q);if(rich){teamPop(q);leaveCoal(q)}eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이 처치! 빛조각 +20')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔습니다`)}
+  if(!rich)return; // 끝없는 무리에서는 덤 효과가 끝없이 이어지지 않게 묶어요(horde.js)
   relFall(q);pwFall(q);
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
   luckKill();if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0){me.cd[1]=me.twice=0;if(me.re)me.re[1]=null}
-  const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0&&!q.popped){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
+  const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0&&(!q.popped||swarm())){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
 /* 축복처럼 덤으로 주는 피해. 주는 피해를 늘리는 힘은 여기에 다시 곱하지 않아요
    폭발(min 이상): 보스와 중간 보스에게는 boss만큼만, 같은 적에게 gap초 안에 또 터지면 again만큼만. 잡몹은 시원하게 그대로 쓸려요
    폭발로 쓰러진 적은 다시 폭발을 부르지 않아요(popped) */
@@ -181,19 +182,19 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   if(lampRoom()&&D>190&&!(q.taunt?.[1]>t)){tx=lampX();ty=ground(tx)} // 가까이에 막는 사람이 없으면 등불로 가요
   if(m.boss&&t>q.next&&F.length>1&&!(q.taunt?.[1]>t)&&Math.random()<.45){const L=F.filter(e=>Math.abs(e.x-q.x)<760),v=L[Math.random()*L.length|0];if(v){tx=v.x;ty=v.y}} // 보스는 가끔 뒤에 있는 사람도 노려요
   const dx=tx-q.x,dist=Math.abs(dx),lamp=lampRoom()&&tx===lampX();
-  if(t>q.next&&dist<(q.chief?Math.max(620,m.see):m.see)&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
+  if(t>q.next&&!swarmBusy(q)&&dist<(q.chief?Math.max(620,m.see):m.see)&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
     L=L.filter(k=>L.length<2||k!==q.last);let k=L[Math.random()*L.length|0];if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=[...COMBO[q.k]];k=m.acts.at(-1)}q.last=k;
     const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1:eager())*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k&&Math.random()<.75)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
-  if(taught(q)&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
+  if(taught(q)&&!swarm()&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
-  let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
+  let sp=(omen('rush')?1.12:1)*(swarm()?HORDE.sp:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
   if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
   q.vx+=(go*sp+push-q.vx)*Math.min(1,dt*7);if(Math.abs(dx)>8)q.f=dx>0?1:-1;
 }
 function mobTick(dt){
-  takeFlies();terrainTick(dt);brandTick(now());feel2();ground2(now());field3(now(),dt);
+  takeFlies();hordeTick(dt);terrainTick(dt);brandTick(now());feel2();ground2(now());field3(now(),dt);
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
     knotTick(q,t);if(m.boss){lastStand(q);lastTick(q,t);boss2Tick(q,t);if(lead)gritTick(q,t,dt)}

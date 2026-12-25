@@ -125,7 +125,7 @@ function taskTick(dt){
 function huntTick(t,T){
   const n=ones(bitsOf()),q=mobs.find(q=>q.id===HUNTID);if(q)huntEp=R.ep;
   if(q&&q.dead&&mobHp(q)<=0&&!q.told){q.told=1;addBit(1<<Math.min(n,1))}
-  if(n>=T.need||R.clear||huntEp===R.ep||t-R.at<3||calmRoom()||R.k==='boss'||stepOf(R.d)<2)return;huntEp=R.ep;toast(withJosa(T.n,'이','가')+' 나타났다!');
+  if(n>=T.need||R.clear||huntEp===R.ep||t-R.at<3||calmRoom()||R.k==='boss'||R.k==='horde'||stepOf(R.d)<2)return;huntEp=R.ep;toast(withJosa(T.n,'이','가')+' 나타났다!');
   if(leads()){const L=POOL[zoneOf(R.d)],F=F1(),x=F?F.x<W/2?Math.min(W-220,F.x+600):Math.max(220,F.x-600):W/2,m=addMob(HUNTID,L[(R.seed+p7(R.d))%Math.min(3,L.length)][0],clamp(x,120,W-120),1);m.next=t+1.2;m.awake=true;arrive(m)}}
 const p7=d=>partOf(d)*7;
 /* 전해 주기: 한 사람만 다녀가도 모두 받아요 */

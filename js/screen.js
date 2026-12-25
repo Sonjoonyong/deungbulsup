@@ -117,7 +117,7 @@ function draw(t,dt){
   drawFrontWall(n,L,T);drawBlow(n,L,T);drawGuides(n,L,F);
   drawFx(n,2);
   for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Batang",serif`;g.lineWidth=3.5;g.strokeStyle='#04060ad0';const y=q.y-34*(1-(1-p)**2);g.strokeText(q.s,q.x,y);g.fillStyle=q.c;g.fillText(q.s,q.x,y);g.globalAlpha=1}
-  if(me.in)drawMeTop(n,L,T,F);
+  if(me.in)drawMeTop(n,L,T,F);drawHordeHud(n,K);
   labelChoice(vis,F);labelQuiz(vis,F); // 고르는 상자는 이름표와 이펙트보다도 위에
 }
 

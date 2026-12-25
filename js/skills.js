@@ -5,7 +5,7 @@ const tasks=[],shots=[],fx=[],nums=[],fields=[];let quake=0;
 let fxCtx=null;const fxAs=(c,fn)=>{const b=fxCtx;fxCtx=c;try{fn()}finally{fxCtx=b}};
 const soon=(s,fn)=>{const c=fxCtx;tasks.push([now()+s,c?()=>fxAs(c,fn):fn])};
 for(const L of[fx,fields,shots])L.push=(...a)=>{if(fxCtx)for(const s of a){s.who??=fxCtx.e;s.tier??=fxCtx.tier}return Array.prototype.push.apply(L,a)};
-const pop=(x,y,s,c,big)=>{nums.push({x:x+(Math.random()-.5)*56,y:y-(nums.length%3)*14,s:String(s),c,big,t0:now()});if(nums.length>40)nums.shift()};
+const pop=(x,y,s,c,big)=>{if(swarm()&&isNaN(s)&&nums.some(z=>z.s===s&&now()-z.t0<1.2))return;nums.push({x:x+(Math.random()-.5)*56,y:y-(nums.length%3)*14,s:String(s),c,big,t0:now()});if(nums.length>(swarm()?18:40))nums.shift()};
 const G={x:2420,life:1,mine:0,by:new Map(),n:0,ga:null,act:null,next:0,stun:0,taunt:null,hit:-9,dead:0};
 const dolls=[{x:1250,hit:-9},{x:1090,hit:-9}];
 const golemHp=()=>Math.max(0,RULE.golemHp-G.mine-[...G.by.values()].reduce((a,b)=>a+b,0));

@@ -33,8 +33,8 @@ function nestThink(q,t){ // 길잡이만. 남은 둥지가 적을수록 서두�
 /* 모두의 화면에서: 불씨가 부드럽게 따라오고, 곁의 아군을 조금씩 낫게 해요 */
 function wayTick(dt){if(R.k!=='walk')return;emberTick();if(!leads()&&R.wxT!==undefined)R.wx+=(R.wxT+(R.go?WALK.sp*.08:0)-R.wx)*Math.min(1,dt*6);
   if(!R.clear)for(const e of mineL())if(emberIn()?!e.down&&Math.abs(e.x-walkEnd())<WALK.near&&e.y>ground(walkEnd())-260:byEmber(e))heal(e,1.6*dt,1)}
-const wayNews=()=>R.k==='walk'?[Math.round(R.wx),R.go?1:0]:undefined;
-function hearWay(z){if(R.k!=='walk'||!Array.isArray(z)||!z.every(Number.isFinite))return;R.wxT=num(z[0],0,W);R.go=!!z[1];if(Math.abs(R.wxT-R.wx)>200)R.wx=R.wxT}
+const wayNews=()=>R.k==='walk'?[Math.round(R.wx),R.go?1:0]:hordeNews();
+function hearWay(z){if(R.k==='horde')hearHorde(z);if(R.k!=='walk'||!Array.isArray(z)||!z.every(Number.isFinite))return;R.wxT=num(z[0],0,W);R.go=!!z[1];if(Math.abs(R.wxT-R.wx)>200)R.wx=R.wxT}
 const wayGoal=h=>R.k==='walk'?`${h} · ${R.go?`${slimNow()?'불씨 호위':'길 끝 등불까지'} ${Math.round(walkP()*100)}%`:slimNow()?'곁에 서면 이동':'불씨 곁에 서면 이동합니다'}`:`${h} · 남은 둥지 ${nests().length}/${R.nests}`;
 /* 화면 밖을 가리키는 화살표 */
 const wayMark=seen=>{if(R.clear)return null;if(R.k==='walk')return seen(R.wx)?null:{x:R.wx};if(R.k==='nest'){const L=nests();return!L.length||L.some(q=>seen(q.x))?null:L.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a)}return null};

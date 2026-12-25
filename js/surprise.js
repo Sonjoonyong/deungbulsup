@@ -4,7 +4,7 @@ const OMENS=[{k:'moon',n:'보름달 밤',d:'궁극기 게이지가 1.5배 빨리
   {k:'gold',n:'금빛 밤',d:'빛조각 40% 증가, 적의 피해 10% 증가'},{k:'rush',n:'들뜬 밤',d:'아군도 적도 더 빨라집니다'},{k:'seed',n:'축복의 밤',d:'축복 1개를 더 받고 시작합니다'},{k:'storm',n:'별이 지는 밤',d:'별똥별이 떨어져 적과 아군 모두에게 피해를 줍니다'}];
 const omenOf=s=>OMENS[(s*2654435761>>>8)%OMENS.length],omen=k=>!camp()&&R.seed>0&&omensOf(R.seed).some(o=>o.k===k);
 const EVENTS={runner:'금빛 통통이 출현',stars:'별똥별 주의',altar:'그림자 제단 발견'};
-function eventFor(){if(camp()||calmRoom()||R.k==='boss'||R.d<2)return'';const r=rngOf(R.seed+R.d*177),L=['hunt','wave','elite'].includes(R.k)?['runner','altar','stars']:['runner','stars'];return r()<.5?L[r()*L.length|0]:''}
+function eventFor(){if(camp()||calmRoom()||R.k==='boss'||R.k==='horde'||R.d<2)return'';const r=rngOf(R.seed+R.d*177),L=['hunt','wave','elite'].includes(R.k)?['runner','altar','stars']:['runner','stars'];return r()<.5?L[r()*L.length|0]:''}
 const altarX=()=>W*.5;
 function setSurprise(){R.ev=eventFor();R.altar=0;R.pray=0;R.gone=0;R.volley=-1;
   if(R.ev==='altar')for(const L of[vents,dews])for(let i=L.length;i--;)if(Math.abs(L[i].x-altarX())<120)L.splice(i,1)}
