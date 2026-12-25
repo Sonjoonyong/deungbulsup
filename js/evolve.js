@@ -230,15 +230,15 @@ const botV=id=>!camp()&&id<3&&grown()>=id?3:0;
 
 /* ----- 싸움에 끼어드는 곳 ----- */
 /* 맞기 전에. 돌려주는 값이 0보다 작으면 없던 일이 돼요 */
-function evoTake(e,n,q,drip){if(e.down)return n;const t=now(),safe=(e.inv||0)>t;
+function evoTake(e,n,q,drip){e.evoK=1;if(e.down)return n;const t=now(),safe=(e.inv||0)>t;
   if((e.slip||0)>t&&!drip&&n>=ROLL.least){e.slip=0;e.windT=t+3;e.cd[1]=t+.12;pop(e.x,e.y-176,'바람을 탔다!','#a3edff',1);if(e===me)chime(4,.8)}
   if(safe)return n;
   if(inDome(e)){const z=fields.find(q=>q.store&&t<q.till&&Math.hypot(e.x-q.x,e.y-q.y)<q.dome);if(z&&!(t-(e.domeT||0)<.3)){e.domeT=t;tellEvo(e,'dome')}return n}
   if((e.mir||0)>t&&!drip&&n>=ROLL.least){e.mir=0;shieldUp(e,e.mirN);e.inv=t+.35;pop(e.x,e.y-176,'반사!','#c9f4ff',1);if(e===me)chime(5,.8);tellEvo(e,'mirror');return -1}
   if((e.ripo||0)>t&&!drip){e.ripoC=(e.ripoC||0)+1;e.ripoAt=t}
-  if((e.giant||0)>t)n*=.6;if((e.star||0)>t)n*=.7;if((e.bond||0)>t)n*=.75;return n}
+  const k=((e.giant||0)>t?.6:1)*((e.star||0)>t?.7:1)*((e.bond||0)>t?.75:1);e.evoK=k;return n*k}
 /* 때리기 전에: 피해에 곱하는 수 */
-function evoHit(e,m,ult){let k=1;const t=now();if((e.star||0)>t)k*=1.6;
+function evoHit(e,m,ult){let k=1;const t=now();
   if((m.dream||0)>t){m.dream=0;m.stun=Math.min(m.stun,t+.4);k*=2.5;pop(m.x,m.y-m.h-60,'기습!','#d0acff',1);fx.push({k:'shards',x:m.x,y:m.y-m.h/2,c:'#d0acff',d:.5,t0:t})}
   if((m.leech||0)>t&&!(t-(e.sipT||0)<.25)){e.sipT=t;heal(e,2,1)}return k}
 {const h=hurt,w=wound,p=perform,m=mobTick,d=drawForm,H=hero;
