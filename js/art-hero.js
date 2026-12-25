@@ -40,12 +40,13 @@ const GRIP={
   bard:(a,sw,lift,id,on,s)=>[lerp(8,9,a)+(s?Math.max(0,sw)*(s+1):0),lerp(-16,-47,a)-lift*6-(s?Math.max(0,sw)*(s*3-1):0),-.45-lift*.25-(s?sw*.07*s:0)+Math.sin(now()*(on?31:2))*(on?.065:.02)]};
 function gear(g,e,sw,S,back){ // S=이 단계의 구운 그림 한 벌. back은 몸 뒤에 메는 것(쉴 때의 망치)
   const r=e.r,a=LK.a,on=!!e.an,id=e.an?.id,s0=stepAn(e),age=on?now()-e.an.t0:0,lift=on&&id>0?Math.sin(Math.PI*clamp(age/e.an.d,0,1)):0,J=GWJOB[r],mitt=lerp(3.6,3,a),out=clamp(LK.m*2,0,1);
-  if(back){if(r==='stone'&&!on){const[x,y,k]=GRIP.stone(a,sw,0);g.save();g.translate(x,y);g.rotate(k);gwPut(g,S.arm);g.restore()}return}
+  if(back){if(r==='stone'&&!on){const[x,y,k]=GRIP.stone(a,sw,0);g.save();g.translate(x,y);g.rotate(k);gwPut(g,S.arm);g.restore()}if(r==='sword')swordGear(g,e,S,1);return}
   const hand=(x,y)=>{if(out>.1)oval(g,x,y,mitt+.8*out,mitt+.8*out,GWOUT);oval(g,x,y,mitt,mitt,gwMix(J.glove[0],J.glove[1],LK.m));oval(g,x-.8,y-.9,mitt*.45,mitt*.4,'#ffffff55')};
   /* 어깨에서 손까지. 처음에는 짧은 소매만 보여요 */
   const sleeve=(x,y)=>{const x0=lerp(5,7,a),y0=lerp(-28,-68,a),L=Math.hypot(x-x0,y-y0),mx=(x0+x)/2-L*.1,my=(y0+y)/2+L*.24,w=lerp(6,5.2,a),d=new Path2D(`M${x0} ${y0}Q${mx} ${my} ${x} ${y}`);if(out>.1){g.strokeStyle=GWOUT;g.lineWidth=w+1.7*out;g.stroke(d)}g.strokeStyle=gwMix(J.sleeve[0],J.sleeve[1],LK.m);g.lineWidth=w;g.stroke(d);g.save();g.translate(-.8,-.9);g.strokeStyle='#ffffff40';g.lineWidth=w*.35;g.stroke(d);g.restore()};
   g.save();g.lineCap='round';g.lineJoin='round';
-  if(r==='shade'){for(const k of[0,1]){const x=(k?lerp(18,19,a):lerp(3,2,a))+(on&&!k?sw*5:0)+(s0===3?Math.max(0,sw)*(k?7:4):0),y=lerp(-16,-40,a)+(k?0:lerp(1,3,a))-(s0===2?sw*5:0);if(k)sleeve(x,y);g.save();g.translate(x,y);g.rotate((k?.5:lerp(-.94,-1.75,a))+(on?s0===2?sw*(k?-1.7:1.5):s0===3?sw*(k?1.1:2.6):sw*(k?2.1:-2.1)+(id===2?age*13:0):Math.sin(now()*2+k)*.06));gwPut(g,S.arm);g.restore();hand(x,y)}}
+  if(r==='sword')swordGear(g,e,S,0,sleeve,hand);
+  else if(r==='shade'){for(const k of[0,1]){const x=(k?lerp(18,19,a):lerp(3,2,a))+(on&&!k?sw*5:0)+(s0===3?Math.max(0,sw)*(k?7:4):0),y=lerp(-16,-40,a)+(k?0:lerp(1,3,a))-(s0===2?sw*5:0);if(k)sleeve(x,y);g.save();g.translate(x,y);g.rotate((k?.5:lerp(-.94,-1.75,a))+(on?s0===2?sw*(k?-1.7:1.5):s0===3?sw*(k?1.1:2.6):sw*(k?2.1:-2.1)+(id===2?age*13:0):Math.sin(now()*2+k)*.06));gwPut(g,S.arm);g.restore();hand(x,y)}}
   else{
     const[x,y,rot]=GRIP[r](a,sw,lift,id,on,s0);if(r==='bard')sleeve(x+lerp(17,26,a),y-lerp(11,21,a));else if(r!=='guard')sleeve(x,y);
     g.save();g.translate(x,y);g.rotate(rot);if(r==='guard')g.scale(s0===1?1-.42*Math.min(1,Math.abs(sw)*1.4):1+lift*.16,1);

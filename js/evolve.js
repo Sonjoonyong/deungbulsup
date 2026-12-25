@@ -214,7 +214,7 @@ const EVO={
       aim:e=>{const L=fighters().filter(a=>a!==e&&!a.down).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));return(L.find(a=>JOBS[a.r].t==='dealer'&&Math.hypot(a.x-e.x,a.y-e.y)<900)||L[0]||e).u},
       go(e,o,x,y,f,p,t,l,u){ULTS.bard(e,o,x,y);const z=fighters().find(a=>a.u===u)||e;z.star=now()+10;fx.push({k:'grow',e:z,d:1.6,t0:now(),c:'#ffd569'});ring(z.x,z.y-36,200,'#ffd569',.8,11);pop(z.x,z.y-190,'오늘의 주인공','#ffd569',1)}}]}};
 /* 버튼 이름과 그림은 자라난 기술에서 이어받아요. 모서리의 별이 진화한 표시예요 */
-for(const r in EVO)for(const id of[1,2,4])EVO[r][id].forEach((q,i)=>{const b=id===4?JOBS[r].u:i?FORMS[r][id-1][i-1]:JOBS[r].s[id-1];q.k??=b.k;q.i=b.i+STARMARK;q.link??=b.link;q.from=b.n;q.evo=1});
+const evoDress=r=>{for(const id of[1,2,4])EVO[r][id].forEach((q,i)=>{const b=id===4?JOBS[r].u:i?FORMS[r][id-1][i-1]:JOBS[r].s[id-1];q.k??=b.k;q.i=b.i+STARMARK;q.link??=b.link;q.from=b.n;q.evo=1})};for(const r in EVO)evoDress(r);
 const evoOf=(r,id,v)=>EVO[r]?.[id]?.[v-3]||null;
 
 /* ----- 고르기 ----- */
@@ -237,6 +237,7 @@ function evoTake(e,n,q,drip){e.evoK=1;if(e.down)return n;const t=now(),safe=(e.i
   if(safe)return n;
   if(inDome(e)){const z=fields.find(q=>q.store&&t<q.till&&Math.hypot(e.x-q.x,e.y-q.y)<q.dome);if(z&&!(t-(e.domeT||0)<.3)){e.domeT=t;tellEvo(e,'dome')}return n}
   if((e.mir||0)>t&&!drip&&n>=ROLL.least){e.mir=0;shieldUp(e,e.mirN);e.inv=t+.35;pop(e.x,e.y-176,'반사!','#c9f4ff',1);if(e===me)chime(5,.8);tellEvo(e,'mirror');return -1}
+  if(e.r==='sword'&&swordTake(e,n,drip,t))return -1;
   if((e.ripo||0)>t&&!drip){e.ripoC=(e.ripoC||0)+1;e.ripoAt=t}
   const k=((e.giant||0)>t?.6:1)*((e.star||0)>t?.7:1)*((e.bond||0)>t?.75:1);e.evoK=k;return n*k}
 /* 때리기 전에: 피해에 곱하는 수 */
@@ -272,6 +273,7 @@ const evoSize=e=>{const t=now();let s=1;if((e.giant||0)>t)s=1+.55*clamp(Math.min
 /* ----- 지금 누르면 좋은 스킬 번호. 연습 친구와 자동 플레이가 함께 써요. 0이면 없음 ----- */
 const evoHold=(e,id)=>!!reOpen(e,id)||!!e.re?.[id]; // 다시 누를 때를 기다리는 중이면 아무 때나 누르지 않아요
 function evoCue(e){const t=now(),v=i=>vr(e,i),L=alive(),near1=r=>L.filter(q=>Math.abs(q.x-e.x)<r+q.w&&Math.abs(q.y-e.y)<230),soonHit=r=>near1(r).some(q=>q.act&&t-q.act.t0>ACT[q.act.k].w-.32&&t-q.act.t0<ACT[q.act.k].w+.1),ok=i=>e.cd[i]<=t;
+  if(e.r==='sword')return swordCue(e,near1,soonHit);
   const a=reOpen(e,1),b=reOpen(e,2);
   if(a&&ok(1)){if(e.r==='guard'&&v(1)===4)return 1;if(e.r==='guard'&&v(1)===5){const q=fields.find(q=>q.form==='wall'&&q.e===e);if(q&&(t-a.t0>3&&L.some(z=>(z.x-q.x)*e.f>0&&Math.abs(z.x-q.x)<420)||a.till-t<.3))return 1}
     if(e.r==='shade'&&v(1)===4&&near1(290).some(q=>(q.x-e.x)*e.f>0))return 1;if(e.r==='shade'&&v(1)===5&&(a.till-t<.9||soonHit(200)))return 1}

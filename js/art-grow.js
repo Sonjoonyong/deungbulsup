@@ -66,7 +66,7 @@ const gwGem=(q,x,y,r,c,ry=r)=>{q.save();q.shadowColor=c;q.shadowBlur=r*1.3*GWK;o
 const GROWN=new Map(),growKey=(r,n,c)=>r+n+'/'+c;
 function growSet(r,n,c){
   const k=growKey(r,n,c);let s=GROWN.get(k);if(s){if(GROWN.size>12){GROWN.delete(k);GROWN.set(k,s)}return s}
-  const keep=LK;LK=LOOKS[n];s={};try{for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p],b=A.map((v,i)=>lerp(v,B[i],LK.u));if(p==='tail'&&!GWTAILS[r])continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
+  const keep=LK;LK=LOOKS[n];s={};try{for(const p in GWDRAW){const[A,B]=p==='arm'?GWARMS[r]:p==='tail'&&r==='shade'?GWBOX.scarf:GWBOX[p+'_'+r]||GWBOX[p],b=A.map((v,i)=>lerp(v,B[i],LK.u));if(p==='tail'&&!GWTAILS[r])continue;s[p]=gwTile(...b,q=>GWDRAW[p](q,GWJOB[r],COLORS[c]||COLORS[0],r))}}finally{LK=keep}
   GROWN.set(k,s);growTrim(28);return s}
 /* 오래 안 쓴 것부터 n벌만 남겨요 */
 function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;for(const p in s)freeArt(s[p].c);GROWN.delete(k)}}
