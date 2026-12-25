@@ -61,13 +61,13 @@ const BOSSHINT={
   knight:{s:'다음 방에는 가시 기사가 있어. 성문의 등불을 지키던 등불지기야. 아무도 다치지 말라고 두른 가시가 너무 자라서, 저도 못 나오게 됐지.',joust:'달려오면 뛰어넘어. 지나간 자리에 남은 가시는 밟지 말고.',lances:'창이 비처럼 떨어지면, 먼저 꽂힌 자리로 옮겨 가.',whip:'채찍이 낮으면 뛰고, 높으면 그냥 서 있어.',guardup:'방패를 들면 앞에서 때리지 마. 등 뒤가 비어.',bramble:'울타리가 자라면 뛰어넘어서 장미를 베어. 장미가 지면 울타리도 시들어.'},
   spider:{s:'다음 방에는 수정 거미가 있어. 동굴에 빛을 엮어 길을 내던 등불지기야. 빛이 너무 많아지자, 어느 것이 진짜 등불인지 잊어버렸지.',zig:'꺾인 빛은 바닥에 닿는 곳만 위험해. 그 사이에 서.',web:'거미줄이 깔리면 곧 덮치러 와. 줄을 뛰어넘어 달아나.',drops:'천장에서 실이 내려오면 그 자리에서 비켜.',glass:'날아간 조각은 되돌아와. 두 번 뛰어.',hall:'천장에서 빛을 엮으면 이어진 수정을 모두 깨. 빛은 피하면서.'},
   bear:{s:'다음 방에는 서리 곰이 있어. 눈길에 모닥불을 피우던 등불지기야. 마지막 불이 꺼지던 밤, 몸으로 눈보라를 막다가 얼어붙었지.',maul:'앞발을 휘두르면 등 뒤로 돌아가.',belly:'배로 미끄러져 오면 뛰어넘어.',snow:'눈덩이가 굴러오면 하나씩 뛰어넘어.',breath:'서리 숨은 앞으로 길게 뻗어. 곰 뒤로 돌아가.',den:'눈보라가 불을 끄면 모닥불마다 나눠 서서 다시 피워.'},
-  moth:{s:'다음 방에는 별 먹는 나방이 있어. 떨어진 별을 하늘로 돌려보내던 등불지기야. 별이 식는 게 슬퍼서, 식기 전에 하나씩 삼켰지.',stare:'눈을 뜨면 그대로 멈춰. 움직이면 들켜.',gale:'바람이 불면 나방 쪽으로 걸어. 등을 돌리면 날아가.',feast:'나방이 별을 먹으려 하면, 별이 닿기 전에 부숴.'}};
+  moth:{s:'다음 방에는 별 먹는 나방이 있어. 떨어진 별을 하늘로 돌려보내던 등불지기야. 별이 식는 게 슬퍼서, 식기 전에 하나씩 삼켰지.',seed:'먼저 터진 별 자리로 옮겨 가.',floaty:'땅이 타오르기 전에 높이 뛰어.',plunge:'별을 든 사람 곁으로 떨어져. 든 사람은 끝까지 보다가 비켜.',dusk:'깜깜해지면 별빛 안으로 다 같이 모여.',stare:'눈을 뜨면 그대로 멈춰. 움직이면 들켜.',gale:'바람이 불면 나방 쪽으로 걸어. 등을 돌리면 날아가.',feast:'나방이 별을 먹으려 하면, 별이 닿기 전에 부숴.'}};
 const withJosa=(s,a,b)=>s+((s.charCodeAt(s.length-1)-0xac00)%28?a:b);
 /* 아직 이야기를 안 쓴 보스는 수첩의 사연과 화면의 피하는 법으로 대신해요 */
 const bossTalk=k=>{const H=BOSSHINT[k]||{},q=BOSSTALK[k]||{s:H.s||`다음 방에는 ${withJosa(MOBS[k].n,'이','가')} 있어. ${LORE[k]?.who||'등불을 잃은 등불지기'}였지.`,t:[...MOBS[k].acts,...(typeof B2==='object'&&B2[k]?.scene?[B2[k].scene]:[])].map(a=>H[a]||DODGE[a]&&DODGE[a]+'.').filter(Boolean)},x=DODGE[extraOf(k)];return{s:q.s,t:[...q.t,...(x?[`이번에는 못 보던 것도 쓴대. ${x}.`]:[])]}};
 
 /* ----- 누가 어디에 서 있는지 ----- */
-const folkRoom=()=>!camp()&&!!R.clear&&!dayOf(R.seed)&&now()-R.clearAt>.8;
+const folkRoom=()=>!camp()&&R.k!=='halt'&&!!R.clear&&!dayOf(R.seed)&&now()-R.clearAt>.8;
 function folkHere(){
   if(!folkRoom())return[];const s=stepOf(R.d),z=zoneOf(R.d),F=FOLK[z];
   if(s===1)return F?[{id:'ask',...F,x:spotsX('n'+z)[0]-190}]:[];
@@ -107,7 +107,7 @@ const addBit=v=>{const p=partOf(R.d);if((bitsOf(p)&v)===v)return;fates.b[p]=bits
 function taskOf(){if(camp()||dayOf(R.seed))return null;const d=(partOf(R.d)-1)*PER+1,o=optAt(d);if(!o||!FOLK[zoneOf(R.d)])return null;const n=ones(bitsOf());return{o,T:o.task,n,ok:!!o.task&&n>=o.task.need,done:!!(bitsOf()&DONE)}}
 let spotsMemo={ep:-1,L:[]},glim=0,huntEp=-1,shownBits=[0,0];
 function taskSpots(){ // 이 방에 있는 것들: [x, y, 비트]
-  const T=taskOf()?.T,s=stepOf(R.d);if(!T||T.k==='hunt'||s<2||s>6)return[];if(spotsMemo.ep===R.ep)return spotsMemo.L;
+  const T=taskOf()?.T,s=stepOf(R.d);if(!T||R.k==='halt'||T.k==='hunt'||s<2||s>6)return[];if(spotsMemo.ep===R.ep)return spotsMemo.L;
   const r=rngOf(R.seed+R.d*331),i=s-2,free=x=>Math.min(...R.gates.map(q=>Math.abs(q.x-x)),Math.abs(x-evX()),s===3?Math.abs(x-quizX())-300:900)>150;let L=[];
   if(T.k==='light'){let x=0;for(let k=0;k<12&&(!x||!free(x));k++)x=480+r()*(W-1000);L=[[Math.round(x),ground(x),1<<i]]}
   else{const A=upable().filter(p=>p.k==='b'&&p.x>380&&p.x<W-300&&(s!==3||Math.abs(p.x-quizX())>200));for(const k of[0,1]){const p=A.length?A.splice(r()*A.length|0,1)[0]:null,x=p?p.x:420+r()*(W-840);L.push([x,p?p.y-34:ground(x)-(k?120:46),1<<i*2+k])}}
