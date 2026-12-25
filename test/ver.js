@@ -6,7 +6,7 @@ const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=requ
 const VER=+/const VER=(\d+)/.exec(fs.readFileSync(path.join(ROOT,'js/ver.js'),'utf8'))[1];
 const kit=d=>{fs.mkdirSync(d+'/test',{recursive:true});for(const f of['stage.js','need.js'])fs.copyFileSync(path.join(__dirname,f),`${d}/test/${f}`);return d};
 const old=(n,c)=>{const d=path.join(TMP,n);fs.mkdirSync(d);execFileSync('tar',['x','-C',d],{input:execFileSync('git',['-C',ROOT,'archive',c],{maxBuffer:1e9})});return kit(d)};
-const next=()=>{const d=path.join(TMP,'next');for(const f of['js','css'])fs.cpSync(path.join(ROOT,f),`${d}/${f}`,{recursive:true});fs.copyFileSync(ROOT+'/index.html',d+'/index.html');const f=d+'/js/ver.js';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/const VER=\d+/,'const VER='+(VER+1)));return kit(d)};
+const next=()=>{const d=path.join(TMP,'next');for(const f of['js','css'])fs.cpSync(path.join(ROOT,f),`${d}/${f}`,{recursive:true});const src=ROOT+'/pack/index.src.html';fs.copyFileSync(fs.existsSync(src)?src:ROOT+'/index.html',d+'/index.html');const f=d+'/js/ver.js';fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/const VER=\d+/,'const VER='+(VER+1)));return kit(d)};
 let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'  OK  ':'  FAIL',n,v?'':JSON.stringify(x)??'')};
 const pals=w=>w.run('[...S.others.values()].map(o=>o.name)'),bar=w=>w.run("$('ver').hidden?'':$('ver').children[0].textContent+($('ver').children[1].hidden?'':' [새로고침]')");
 const ASK='새로고침해 주세요',OLD=/^옛 버전으로 들어온/,NEW=/^새 버전이 나왔어요/;

@@ -58,6 +58,7 @@
 | 배경, 땅, 캐릭터, 골렘과 이펙트 그림 | `js/art-*.js`, 화면에 그리는 순서는 `js/screen.js` |
 | 멀티: 주고받는 내용 / 연결 방법 | `js/net-state.js` / `js/net-link.js` |
 | 버전 번호, 새로고침 안내 | `js/ver.js` |
+| 켜질 때 큰 그림을 인트로 동안 나눠 굽기 | `js/bake.js` |
 | 조작, 조이스틱, 메뉴 | `js/controls.js` |
 | 인트로와 타이틀, 모험 준비 화면 | `js/opening.js`, `js/start.js` |
 | 소리 켜고 끄기와 믹서 / 효과음 / 음악 | `js/sound.js` / `js/sfx.js` / `js/music.js` |
@@ -78,3 +79,12 @@
 ## 새로 올릴 때
 
 `main`에 합치기 바로 전에 `node tools/ver.js`를 한 번 돌려 주세요. `js/ver.js`의 번호와 `index.html`의 `?v=`가 함께 하나 올라가요. 번호가 같아야 한 방에서 만나고, 브라우저에 남은 옛 파일과도 섞이지 않아요. 여러 갈래를 합쳐서 `?v=`가 어긋났으면 `node tools/ver.js same`으로 맞춰요. `node test/names.js`가 어긋난 곳을 알려 줘요.
+
+그다음 `node tools/pack.js`를 돌려 묶은 모습으로 커밋합니다. js 파일 전부가 `pack/game.js` 하나로, css가 `index.html` 안으로 들어가 첫 화면이 빨리 떠요. 설치할 것은 없습니다. 개발하는 갈래에는 묶은 것을 넣지 않아요. `main`이 이미 묶여 있으면 이 차례로 합니다.
+
+    node tools/pack.js undo      # main에서 먼저 풀고 커밋(안 풀면 index.html이 부딪혀요)
+    git merge 합칠_갈래
+    node tools/ver.js            # 번호 올리기
+    node tools/pack.js           # 묶기
+    node test/names.js           # 이름, 차례, 번호, 묶은 것이 지금 코드와 같은지
+    git add -A && git commit
