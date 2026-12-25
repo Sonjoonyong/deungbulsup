@@ -30,9 +30,9 @@ const SFX={
   up:{len:.14,lv:-31,pri:0,gap:.06,max:1,f(c){c.tone(0,250,.13,.5,'sine',.005,440);c.puff(0,900,.8,.07,.1,'bandpass',1800)}},
   land:{len:.1,lv:-28,pri:0,gap:.06,max:1,f(c){c.puff(0,420,.8,.09,.6,'lowpass',130);c.tone(0,120,.07,.3,'sine',.002,70)}},
   /* 보스의 예고: 두두둥 세 번 뒤에 공격이 와요. 음이 올라가면 뛰기, 내려가면 비키기, 길게 차오르면 자리 찾기 */
-  jump:{lv:-12.5,pri:3,gap:.2,max:2,wet:.12,key:1,cue:1,duck:.5,f(c,w){for(const[k,n]of[[0,62],[.42,69],[.74,74]]){c.tone(k*w,midi(n),.2,.5,'triangle',.004);c.tone(k*w,midi(n)*2,.12,.16,'square',.003)}c.puff(w*.6,500,1.4,w*.4,.45,'bandpass',2600,w*.36)}},
-  move:{lv:-12.5,pri:3,gap:.2,max:2,wet:.12,key:1,cue:1,duck:.5,f(c,w){for(const[k,n]of[[0,74],[.42,69],[.74,62]]){c.tone(k*w,midi(n),.22,.5,'triangle',.004);c.tone(k*w,midi(n)*.5,.2,.25,'square',.003)}c.puff(w*.55,1800,1.4,w*.45,.4,'bandpass',380,w*.4)}},
-  gather:{lv:-13.5,pri:3,gap:.5,max:1,wet:.4,key:1,cue:1,duck:.55,f(c,w){for(let k=0;k<5;k++)c.tone(k*w/5,midi([62,64,67,69,74][k]),w/5+.35,.3+.05*k,'triangle',.01);c.tone(0,midi(38),w,.5,'sawtooth',w*.8,midi(50),{glide:.95});c.puff(0,300,1.2,w,.8,'bandpass',3200,w*.92)}},
+  jump:{lv:-12.5,pri:3,gap:.2,max:2,wet:.12,key:1,cue:1,duck:.65,f(c,w){for(const[k,n]of[[0,62],[.42,69],[.74,74]]){c.tone(k*w,midi(n),.2,.5,'triangle',.004);c.tone(k*w,midi(n)*2,.12,.16,'square',.003)}c.puff(w*.6,500,1.4,w*.4,.45,'bandpass',2600,w*.36)}},
+  move:{lv:-12.5,pri:3,gap:.2,max:2,wet:.12,key:1,cue:1,duck:.65,f(c,w){for(const[k,n]of[[0,74],[.42,69],[.74,62]]){c.tone(k*w,midi(n),.22,.5,'triangle',.004);c.tone(k*w,midi(n)*.5,.2,.25,'square',.003)}c.puff(w*.55,1800,1.4,w*.45,.4,'bandpass',380,w*.4)}},
+  gather:{lv:-13.5,pri:3,gap:.5,max:1,wet:.4,key:1,cue:1,duck:.65,f(c,w){for(let k=0;k<5;k++)c.tone(k*w/5,midi([62,64,67,69,74][k]),w/5+.35,.3+.05*k,'triangle',.01);c.tone(0,midi(38),w,.5,'sawtooth',w*.8,midi(50),{glide:.95});c.puff(0,300,1.2,w,.8,'bandpass',3200,w*.92)}},
   /* 작은 적의 예고: 짧고 작게, 적마다 다르게 */
   w_moss:{len:.22,f(c){c.tone(0,210,.2,.5,'sine',.02,380);c.puff(0,700,1.5,.12,.2)}},
   w_thorn:{len:.42,f(c){for(const t of[0,.16])c.puff(t,480,1.6,.16,.8,'bandpass',260,.02);c.tone(0,120,.36,.3,'sawtooth',.03,150,{trem:.6,tr:30})}},

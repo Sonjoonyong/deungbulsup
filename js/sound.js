@@ -122,7 +122,7 @@ class Mixer{
     if(this.live.length>=this.cap){const q=this.live.reduce((a,b)=>b.pri<a.pri||(b.pri===a.pri&&b.end<a.end)?b:a);if(q.pri>=pri)return false;q.g.gain.setTargetAtTime(0,t,.008);q.s.stop(t+.05);this.live.splice(this.live.indexOf(q),1)}
     this.last[S.id]=t;const b=this.buf(key,make,S.sr),n=this.start(b,t,{v:v/Math.sqrt(1+same*.8),rate,pan,to:S.cue?this.cue:this.sfx,wet:S.wet||0,send:this.hallS,off});
     this.live.push({...n,id:S.id,pri,end:t+(b.duration-off)/rate});
-    if(S.duck){const k=S.cue?(b.duration-off)*.8:S.dl||.35;for(const[g,n]of S.cue?[[this.duck,S.duck],[this.low,S.duck*.8]]:[[this.duck,S.duck]]){const d=g.gain;d.cancelScheduledValues(t);d.setTargetAtTime(1-n*Math.min(1,v),t,.03);d.setTargetAtTime(1,t+k,.3)}}
+    if(S.duck&&(S.cue||t>(this.cueTill||0))){const k=S.cue?(b.duration-off)*.8:S.dl||.35;if(S.cue)this.cueTill=t+k;for(const[g,n]of S.cue?[[this.duck,S.duck],[this.low,S.duck]]:[[this.duck,S.duck]]){const d=g.gain;d.cancelScheduledValues(t);d.setTargetAtTime(1-n*Math.min(1,v),t,.03);d.setTargetAtTime(1,t+k,.3)}}
     return true}}
 let mixer=null;
 const mix1=()=>mixer??=new Mixer(ac,touch);
