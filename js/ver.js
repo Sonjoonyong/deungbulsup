@@ -3,7 +3,7 @@
    방 이름에 번호가 들어가서 다른 버전은 다른 방에 있어요. 대신 새 버전이 옛 방을 찾아가 새로고침하라고 알려요.
    여기를 바꿀 때: 이미 올라간 버전들이 알아듣는 말(방 이름, ghost, nv)은 그대로 둬요. */
 /* 작은 고침의 이름. 화면에 보여 주고 서로 견주기만 해요. 방은 나누지 않아요. `node tools/ver.js files`가 바뀐 파일의 ?v=와 함께 올려요 */
-const PATCH='9.1';
+const PATCH='9.2';
 const VER=9,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 /* 옛 버전들. 4~6은 방 이름으로 쓴 적이 없고, 여섯 번 넘게 지난 것은 찾지 않아요 */
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);

@@ -26,7 +26,16 @@ ward(s,p){const R=s.r||230,c=GUARDC,t=s.tier|0,f=fadeOut(p,.45),y=ground(clamp(s
     const k=.5+.5*p;halo(c,x,y,(60+70*p),.6*k);fxDraw('burst',c,.05,x,y,56+84*p*p,50+76*p*p,.6*k,p*5)},
   plates(s,p,o,a){if(!s.c)return stonePlates(s,p,a);const e=s.e;if(e.down)return;for(let i=0;i<6;i++){const v=i*TAU/6+p*1.2,R=(1-snap(p*2))*120+42;paneAt(i%2?GUARDC:SUNC,e.x+Math.cos(v)*R,e.y-40+Math.sin(v)*R*.36,.3+.08*Math.sin(v),.42,Math.min(1,a*2.2)*(Math.sin(v)>-.2?1:.55))}halo(GUARDC,e.x,e.y-38,80,.45*Math.sin(p*Math.PI))}});
 Object.assign(FXGLOW,{ward:(s,p)=>[s.x,s.y-40,240,GUARDC,.34*Math.min(1,p*8)*(1-p)],roar:(s,p)=>[s.x,s.y-40,280,SUNC,.6*(1-p)**1.4],glass:(s,p)=>[s.x,s.y-40,250,GUARDC,.5*(1-p)],pull:(s,p)=>[s.x,s.y-40,220,SUNC,.5*p*(1-p)*4],gulp:(s,p)=>[s.x,s.y,230,SUNC,.7*p]});
-/* 방패로 밀치기: 짧고 곧은 빛의 앞날 */
+/* 연속기 첫째, 방패 날로 베기: 위에서 아래로 곧게 그어지는 유리 금 */
+const guardCut=(s,p)=>{const z=s.big/70,c=GUARDC,f=fadeOut(p,.35),u=snap(p*1.5),R=.8,X=38*z,Y=-9;halo(c,X,Y,44*z,.4*f);
+  fxDraw('needle',c,p*.8,X,Y,(66+70*u)*z,27*z,.9*f,R);fxDraw('needle',c,p,X+2,Y-1,(58+66*u)*z,12*z,.75*f,R,1);fxDraw('needle',c,p,X-14*z,Y+7,(36+50*u)*z,8*z,.5*f,R,1);
+  paneAt(c,X+(u-.5)*30*z,Y+(u-.5)*32*z,.17*z,.5*z,.9*f,R-1.571);sparks(p,s.t0+1,{n:4,x:X+20*z,y:20,r:50*z,a0:-.2,a1:1.7,c})};
+/* 셋째, 크게 내려치기: 큰 유리판이 떨어지고 발치에 고리가 번져요 */
+const guardSlam=(s,p)=>{const z=s.big/70,c=GUARDC,f=fadeOut(p,.45),u=snap(p*2.1),X=42*z,Y=-58+62*u,q=clamp(p*1.35-.16,0,1);
+  for(const[x,L]of[[-20,.8],[2,1.15],[24,.9]])fxDraw('needle',c,p,X+x*z,Y-38*z,L*92*z*(1-p*.4),9*z,.75*(1-p),1.571,1);
+  fxDraw('front',c,p*.9,X,Y+18,74*z,128*z,.95*f,1.571);fxDraw('front',c,p,X,Y+10,52*z,104*z,.5*f,1.571,1);paneAt(c,X,Y-10*z,.74*z,.62*z*(.85+.15*u),.95*f);
+  if(q>0&&s.e.g){pool(c,X,38,86*z,.5*(1-q));fxDraw('wave',c,q,X,37,(70+110*snap(q))*z,(8+9*snap(q))*z,.8*(1-q),0,1);sparks(q,s.t0+3,{n:7,x:X,y:32,r:74*z,a0:-2.7,a1:-.45,g:40,c})}};
+/* 둘째, 방패로 밀치기: 짧고 곧은 빛의 앞날 */
 const guardBash=(s,p)=>{const z=s.big/70,u=snap(p*1.15),c=GUARDC,f=fadeOut(p,.4),X=12+u*s.big*.72;halo(c,X-6,2,62*z,.5*f);fxDraw('comet',c,0,X-44*z,2,150*z*(1-p*.35),92*z*(1-p*.3),.6*f);for(const[Y,L]of[[-26,.9],[-5,1.25],[18,1.05],[34,.7]])fxDraw('needle',c,p*.8,X-30*z,Y*z,s.big*L*(1-p*.35),8*z,.8*(1-p),0,1);
   fxDraw('front',c,p*.9,X-4,2,92*z*(1-p*.2),136*z*(.72+.28*u),f);fxDraw('front',c,p*.9,X-10,2,70*z,112*z*(.72+.28*u),.6*f,0,1);paneAt(c,X-8*z,2,.62*z*(1-p*.25),.72*z*(.8+.2*u),.95*f);if(s.tier>1)fxDraw('front',SUNC,p,X+12,2,46*z,92*z,.8*(1-p),0,1);sparks(p,s.f*3+s.t0,{n:7,x:X,y:2,r:70*z,a0:-.9,a1:.9,c})};
 /* 보호막: 얇은 빛 껍질. 많이 남을수록 진해요 */

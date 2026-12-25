@@ -23,8 +23,10 @@ const sfx=(k,v=1)=>sound(k,{v:Math.min(1.25,v)});
 const rung=[]; // 같은 음이 연달아 울리면(회복이 이어질 때) 한 번만
 function chime(i,v=1){if(!soundOn()||ac.currentTime-(rung[i]??-9)<.4)return;rung[i]=ac.currentTime;const{root,mode}=keyNow();sound('chime',{v,rate:2**((2+shiftOf(root)+FIVE[mode][clamp(i,0,5)])/12)})}
 const hopSound=up=>sound(up?'up':'land');
+/* 기본 공격의 소리는 연속기의 차례를 따라가요. 노래꾼은 올라가는 세 음이 두 가지이고, 첫 음에서 고른 것을 셋째까지 이어요 */
+const tuneOf=(e,s)=>(s|0)>1?e.tune3||0:e.tune3=Math.random()<.5?3:0;
 /* 기술 소리. 친구 것은 작게, 있는 쪽에서 들려요 */
-function voice(e,id,v=0,arg=0){const own=e===me,x=own?null:e.x;if(id===4)sound(SFX['evo_'+e.r+4+v]?'evo_'+e.r+4+v:'ult_'+e.r,{v:own?1:.7,x});else{const k=SFX['evo_'+e.r+id+v]?'evo_'+e.r+id+v:'form_'+e.r+id+(v>2?v-3:v);sound(v&&SFX[k]?k:e.r+id,{v:own?1:.45,x,n:id?undefined:e.r==='shade'?clamp((arg|0)-1,0,2):e.r==='stone'?e.rage?2:Math.random()*2|0:undefined})}}
+function voice(e,id,v=0,arg=0){const own=e===me,x=own?null:e.x;if(id===4)sound(SFX['evo_'+e.r+4+v]?'evo_'+e.r+4+v:'ult_'+e.r,{v:own?1:.7,x});else{const k=SFX['evo_'+e.r+id+v]?'evo_'+e.r+id+v:'form_'+e.r+id+(v>2?v-3:v);sound(v&&SFX[k]?k:e.r+id,{v:own?1:.45,x,n:id?undefined:e.r==='stone'&&e.rage?2:clamp((arg|0)-1,0,2)+(e.r==='bard'?tuneOf(e,arg):0),rate:id||e.r==='bard'||e.r==='herb'?1:.97+Math.random()*.06})}}
 
 /* 처음 들어오면 틈틈이 하나씩 미리 만들어 둬요. 한꺼번에 만들면 화면이 멈칫해요. 악기 음은 readySongs가 뒤에 이어 넣어요 */
 let bakedAll=false;
