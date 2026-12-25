@@ -19,7 +19,7 @@ function fitRun(q){
 /* 적어 둔 판이 깨졌거나 옛 버전에서 온 것이어도 열리게, 아는 값만 골라요 */
 function cleanRun(q,mates=true){
   q=obj(q);if(typeof q.k!=='string'||q.k==='camp'||!Object.hasOwn(JOBS,q.r)||!(q.seed>0)||!(q.d>=1))return null;
-  const seed=nat(q.seed),F=fitRun(q),bl=pack1(q.bl,k=>Object.hasOwn(BLESS,k),9),known=(L,T)=>Array.isArray(L)&&L.length&&L.every(k=>Object.hasOwn(T,k))?L.slice(0,3):null;for(const k in bl)if(!(bl[k]=Math.min(bl[k],BLESS[k].m)))delete bl[k];
+  const seed=nat(q.seed),F=fitRun(q),bl=pack1(q.bl,k=>Object.hasOwn(BLESS,k),9),known=(L,T)=>Array.isArray(L)&&L.length&&L.every(k=>Object.hasOwn(T,k))?L.slice(0,3):null;for(const k in bl)if(!(bl[k]=Math.min(bl[k],BLESS[k].m+(BLESS[k].m===3?1:0))))delete bl[k];
   const lost=q.v>=2?Object.entries(obj(q.bl)).reduce((a,[k,l])=>a+(Object.hasOwn(BLESS,k)?0:nat(l,9)),0):0; // 새 버전에서 없어진 축복은 다시 고를 수 있게 돌려줘요
   const T=obj(q.tally),tal={...run0};for(const k of[...Object.keys(run0),'links','got'])if(Number.isFinite(T[k]))tal[k]=T[k];tal.late=!!T.late;tal.kept=1;
   const x=obj(q.x),z={v:RUNV,len:lastOf(seed),over:F.over,code:/^[a-z0-9]{1,5}$/.test(q.code)?q.code:'',u:/^u[a-z0-9]{1,9}$/.test(q.u)?q.u:'',pid:/^p[a-z0-9]{4,12}$/.test(q.pid)?q.pid:'',name:String(q.name||'').slice(0,10),c:nat(q.c,5),ep:Math.max(1,nat(q.ep,1e6)),seed,d:F.d,k:F.k,n:Math.max(1,nat(q.n,8)),t:nat(q.t,TIERS),fl:Math.min(9,F.fl),clear:F.clear,r:q.r,

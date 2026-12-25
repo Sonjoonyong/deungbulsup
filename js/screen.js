@@ -51,7 +51,7 @@ function draw(t,dt){
   drawTerrain(n,vis,lights);drawLands(n,vis,lights);
   drawSurprise(n,vis,lights);drawTurn(n,vis,lights);
   drawMobs(n,vis,lights);
-  drawRelics(n,vis,lights);
+  drawRelics(n,vis,lights);drawPaths(n,vis,lights);
   if(camp()&&vis(G.x,220)){drawGolem(n);if(!G.dead)lights.push([G.x,ground(G.x)-140,G.act?230:130,G.act?'#ff9477':'#7fdcff',G.act?.9:.5])}
   drawFx(n,0);
   const caps=[];
