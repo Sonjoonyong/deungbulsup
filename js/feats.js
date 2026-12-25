@@ -22,6 +22,10 @@ const FEATS={
   duet:{n:'하나 된 빛',d:'합동 궁극기를 3번 터뜨려요',c:3,at:()=>cnt('duet'),l:50},
   pair:{n:'둘이 만나면',d:'짝 축복을 5번 받아요',c:5,at:()=>cnt('pair'),l:50},
   broke:{n:'틈을 노리는 눈',d:'보스를 20번 무너뜨려요',c:20,at:()=>cnt('broke'),l:50},
+  bet:{n:'도깨비 친구',d:'내기에서 10번 이겨요',c:10,at:()=>cnt('bet'),l:40},
+  bet3:{n:'세 번의 배짱',d:'멈추지 않고 걸어 축복 셋을 쌓아요',c:1,at:()=>cnt('bet3'),l:80},
+  dare:{n:'솜씨로 이기기',d:'솜씨 내기에서 3번 이겨요',c:3,at:()=>cnt('dare'),l:50},
+  oath:{n:'가벼운 목숨',d:'맹세를 5단계 넘게 지닌 채 끝까지 깨요',c:1,at:()=>cnt('oath'),l:120},
   forms1:{n:'다른 길로',d:'기술 변형 6가지를 써 봐요',c:6,at:formCount,l:40},
   forms2:{n:'모든 길로',d:'기술 변형 24가지를 모두 써 봐요',c:24,at:formCount,l:150},
   kill2:{n:'숲의 전설',d:'적을 1500마리 쓰러뜨려요',c:1500,at:()=>cnt('kill'),l:100},
@@ -40,7 +44,7 @@ function checkFeats(){for(const k in FEATS){const q=FEATS[k];if(save.feats[k]||q
 /* 판이 끝날 때 한꺼번에 셈해요 */
 function runFeats(end,d,sec,len=lastOf(tally.seed)){
   const j=save.job[me.r]??={};j.run=(j.run|0)+1;j.best=Math.max(j.best|0,end===2?len:d);cntAdd('run');
-  if(end===2){j.win=(j.win|0)+1;j.fast=Math.min(j.fast||1e9,Math.round(sec));if(tally.pals)cntAdd('party');if(!tally.downs)cntAdd('safe');if(sec<4200&&!dayOf(tally.seed))cntAdd('fast');save.n.deep=Math.max(cnt('deep'),R.t0)}
+  if(end===2){j.win=(j.win|0)+1;j.fast=Math.min(j.fast||1e9,Math.round(sec));if(tally.pals)cntAdd('party');if(!tally.downs)cntAdd('safe');if(tally.oath>=5)cntAdd('oath');if(sec<4200&&!dayOf(tally.seed))cntAdd('fast');save.n.deep=Math.max(cnt('deep'),R.t0)}
   checkFeats()}
 const cntAdd=k=>{save.n[k]=cnt(k)+1};
 function bossFeats(){const b=bossOf(R.d),j=save.job[me.r]??={};j.boss=(j.boss|0)+1;cntAdd('b_'+b);if(!tally.hitHere&&me.in)cntAdd('clean');if([...S.others.values()].some(o=>o.r&&o.ep===R.ep))tally.pals=1;checkFeats()}
