@@ -5,8 +5,8 @@
    여기 적힌 때(초)를 바꾸면 docs/DESIGN.md의 표도 고쳐요. */
 const SCENE_AT=[.7,.35],SCENE_WARD=.12,HARD=.62,SOFT=1.45,SCENE_DOWN=5.6;
 const B2={
-  angler:{tough:1,pow:2.6,rest:.48,scene:'deep',say:['물 밑으로 숨었어요','매달린 초롱을 모두 부숴요'],half:'물이 차올라요. 발판 위가 빨라요'},
-  knight:{tough:1,pow:2,rest:.52,scene:'bramble',say:['가시 울타리가 자라요','장미를 베면 울타리가 시들어요'],half:'가시 기사가 투구를 벗어 던졌어요'}};
+  angler:{tough:1,pow:2.6,rest:.48,scene:'deep',say:['물 밑으로 잠수!','매달린 초롱을 모두 부수세요'],half:'물이 차오릅니다! 발판 위가 더 빠릅니다'},
+  knight:{tough:1,pow:2,rest:.52,scene:'bramble',say:['가시 울타리가 자랍니다!','장미를 베면 울타리가 시듭니다'],half:'가시 기사가 투구를 벗어 던졌습니다'}};
 /* 장면에서 부수거나 돌보는 것들. calm이면 때릴 수 없어요 */
 const PROP2={bulb:{},rose:{}};
 /* 수정 거미, 서리 곰, 별 먹는 나방은 bosses3.js에서 이 표들에 더해요. DODGE2[공격]=피하는 법, DRAW2[보스]=그림, THINK2[물건]=움직임 */
@@ -21,7 +21,7 @@ const SHAKE2={add:.5,max:3,sec:14,mend:.45,cap:.2};
 const cap2=(e,q)=>.6+(q&&B2[q.k]?.tough&&(e.shkT||0)>now()?SHAKE2.cap*(e.shk-1):0); // 한 방에 6할까지. 흔들릴수록 늘어서 세 공격을 내리 맞으면 쓰러져요. 한 공격이 여러 번 때려도 한 번으로 세요
 const mend2=e=>(e.shkT||0)>now()?Math.max(.05,1-SHAKE2.mend*e.shk):1; // 흔들리는 동안에는 회복도 덜 돼요
 function shake2(e,q){if(!q||!B2[q.k]?.tough||camp())return 1;const t=now(),A=q.act?.t0||0,same=A&&e.shkA===A&&(e.shkT||0)>t,n=(e.shkT||0)>t?e.shk-(same?1:0):0;if(same){e.shkT=t+SHAKE2.sec;return 1+SHAKE2.add*n}e.shkA=A;e.shk=Math.min(SHAKE2.max,n+1);e.shkT=t+SHAKE2.sec;
-  if(n)pop(e.x,e.y-178,'흔들림 '+'·'.repeat(n),'#ffb09a',1);if(e===me&&n&&!save.n.shakeSay){save.n.shakeSay=1;keep();toast('연달아 맞으면 점점 더 아파요. 잠깐 물러나 14초를 피하면 풀려요')}return 1+SHAKE2.add*n}
+  if(n)pop(e.x,e.y-178,'흔들림 '+'·'.repeat(n),'#ffb09a',1);if(e===me&&n&&!save.n.shakeSay){save.n.shakeSay=1;keep();toast('연달아 맞으면 받는 피해가 점점 커집니다. 14초 동안 맞지 않으면 초기화됩니다')}return 1+SHAKE2.add*n}
 /* 보스 방에서 쓰러진 친구를 일으키는 빠르기(보통 방은 5). 곁에 오래 서 있어야 해서 누가 갈지 정해야 해요 */
 /* 혼자(연습 친구와 둘)일 때는 나눠 맡을 사람이 없어서 조금 덜 아프고 덜 몰아쳐요 */
 const lone2=v=>R.n<2?v:1,few2=()=>lerp(.68,1,clamp(more()/4,0,1)); // 사람이 적으면 막아 줄 보호막도 적어서 덜 아파요
@@ -29,9 +29,9 @@ const tough2=()=>!!B2[boss2()?.k]?.tough;
 const RAISE2=2,FALLS2=3;
 /* 새 보스 방에서는 한 사람이 세 번째 쓰러지면 그 방이 끝날 때까지 못 일어나요(약초사의 세계수만 일으켜요). 모두 쓰러지면 다시 켜기예요 */
 const out2=e=>tough2()&&e.fallEp===R.ep&&(e.falls|0)>=FALLS2;
-function fall2(e){if(!tough2()||camp())return;if(e.fallEp!==R.ep){e.fallEp=R.ep;e.falls=0}e.falls++;e.shkT=0;if(e===me){const n=FALLS2-e.falls;toast(n>0?`쓰러졌어요. 아군이 곁에 오래 있어야 일어나요. 이 방에서 ${n}번 더 쓰러지면 못 일어나요`:'세 번 쓰러져서 이 방에서는 더 일어날 수 없어요. 남은 아군을 응원해요')}}
+function fall2(e){if(!tough2()||camp())return;if(e.fallEp!==R.ep){e.fallEp=R.ep;e.falls=0}e.falls++;e.shkT=0;if(e===me){const n=FALLS2-e.falls;toast(n>0?`쓰러졌습니다! 아군이 곁에 있어야 부활합니다. 이 방에서 ${n}번 더 쓰러지면 부활할 수 없습니다`:'세 번 쓰러져 이 방에서는 부활할 수 없습니다. 남은 아군을 응원하세요')}}
 /* 장면을 못 끝내면 다음에 무너질 때까지 화가 나 있어요 */
-const MAD2=1.3,mad2=(q,on)=>{if(!B2[q.k]?.tough||!!q.mad===!!on)return;q.mad=on?1:0;q.pow*=on?MAD2:1/MAD2;if(on){pop(q.x,q.y-Math.min(q.h,150)-20,'화가 났어요!','#ff9477',1);if(me.in&&Math.abs(me.x-q.x)<1600)toast('보스가 화났어요. 틈을 벌려 무너뜨리면 가라앉아요')}};
+const MAD2=1.3,mad2=(q,on)=>{if(!B2[q.k]?.tough||!!q.mad===!!on)return;q.mad=on?1:0;q.pow*=on?MAD2:1/MAD2;if(on){pop(q.x,q.y-Math.min(q.h,150)-20,'분노!','#ff9477',1);if(me.in&&Math.abs(me.x-q.x)<1600)toast('보스가 분노했습니다. 무력화하면 가라앉습니다')}};
 const laneOf=(a,i,gap)=>a.tx%gap+i*gap,lanes2=gap=>Math.ceil(W/gap);
 /* 때가 되기 전에 끝난 공격은 바로 접어요 */
 const done2=q=>{q.act=null;q.vx=0;if(leads())q.next=Math.min(q.next,now()+.9)};
@@ -109,14 +109,14 @@ Object.assign(ACT,{
 
 ACTS.push('tide','lamps','bubble','breach','deep','gnaw','joust','lances','whip','guardup','bramble');
 Object.assign(COMBO,{angler:['breach','tide'],knight:['joust','whip']});
-Object.assign(DODGE,{tide:'물결이 닿을 때 뛰어요',lamps:'초롱이 켜진 차례대로 물어요. 문 자리로 가요',bubble:'낮은 물방울은 뛰고 높은 것은 그냥 보내요',breach:'뛰어오르는 몸 아래로 들어가요',deep:'초롱 바로 밑은 비켜서 때려요',
-  joust:'달려오면 뛰어넘고 가시를 밟지 않아요',lances:'창이 꽂힌 자리로 옮겨 가요',whip:'낮은 채찍은 뛰고 높은 채찍은 서 있어요',guardup:'앞을 때리면 찔려요. 등 뒤로 돌아가요',bramble:'울타리를 뛰어넘어 장미를 베어요'});
+Object.assign(DODGE,{tide:'물결이 닿는 순간 점프',lamps:'초롱이 켜진 순서대로 공격. 문 자리로 이동',bubble:'낮은 물방울은 점프, 높은 물방울은 그대로',breach:'뛰어오르는 몸 아래로 이동',deep:'초롱 바로 밑을 피해서 공격',
+  joust:'돌진하면 점프, 남은 가시는 밟지 않기',lances:'창이 꽂힌 자리로 이동',whip:'낮은 채찍은 점프, 높은 채찍은 그대로',guardup:'정면 공격은 반격당함. 등 뒤로 이동',bramble:'울타리를 뛰어넘어 장미 베기'});
 FOE_WARN.jump.push('tide','joust');FOE_WARN.gather.push('deep','bramble');FOE_ROAR.push('breach','joust','deep','bramble');
 Object.assign(FOE_HIT,{tide:'sweep',lamps:'thump',bubble:'gas',breach:'leap',joust:'hooves',lances:'shards',whip:'cleave',guardup:'creak'});
 Object.assign(ROAR,{angler:.7,knight:.94});Object.assign(BODY,{angler:'soft',knight:'rock',bulb:'soft',rose:'wood'});
 Object.assign(LORE,{
   angler:{who:'물길을 비추던 등불지기',bye:'물이 맑아졌구나. 바닥까지 보인다.',at:560,s:.5,d:'안개 낀 밤마다 물 밑에서 초롱을 흔들어 배를 불러들였어요. 마지막 배가 돌아오지 않자 더 깊이 내려가 기다렸어요.',say:['발밑을 비춰 줄게.','물은 돌아오는 길을 알아.']},
-  knight:{who:'성문의 등불을 지키던 등불지기',bye:'문을 열겠다. 들어오너라.',at:2420,s:.5,d:'아무도 다치지 않게 성을 가시로 둘렀어요. 가시가 너무 자라 저도 나오지 못했어요.',say:['이제 문은 열려 있다.','가시는 바깥이 아니라 안에서 자란다.']}});
+  knight:{who:'성문의 등불을 지키던 등불지기',bye:'문을 열겠다. 들어오너라.',at:2420,s:.5,d:'아무도 다치지 않게 성을 가시로 둘렀어요. 가시가 너무 자라 자신도 나오지 못했어요.',say:['이제 문은 열려 있다.','가시는 바깥이 아니라 안에서 자란다.']}});
 
 /* ===== 피하는 법: 연습 친구와 시험용 자동 플레이가 함께 써요. still=멈추기, hold=때리지 않기 ===== */
 const hold2=e=>{const q=field2;return!!q&&guarding(q)&&(e.x-q.x)*q.f>0};

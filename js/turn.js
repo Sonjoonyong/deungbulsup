@@ -3,16 +3,16 @@
    길잡이가 진행을 셈해서 S.en으로 알려요: [몇 번째 막, 진행 0~1000, 자리 x, 방향, 표시한 것들]
    R.turn=막 번호(0은 첫 목표), R.tk=막 종류, R.tp=진행, R.tx·tf=움직이는 것의 자리와 방향, R.tb=모은 것이나 울린 횟수 */
 const TURN={
-  ambush:{n:'매복',d:'양쪽에서 몰려와요. 등을 맞대고 막아요',c:'#ff9477'},
-  chase:{n:'밀려오는 어둠',d:'어둠보다 먼저 반대쪽 끝까지 달려요',c:'#b48cff'},
-  seal:{n:'어둠의 말뚝',d:'지키는 정예를 떼어 놓거나 쓰러뜨리고 말뚝을 부숴요',c:'#c98bff'},
-  carry:{n:'흩어진 불씨',d:'불씨를 주워 가운데 등불에 넣어요',c:'#ffc270'},
-  ring:{n:'떠도는 빛',d:'움직이는 빛 안에 함께 머물러요',c:'#9fe6ff'},
-  twins:{n:'이어진 둘',d:'둘을 9초 안에 함께 쓰러뜨려요. 하나만 쓰러지면 다시 일어나요',c:'#ffb7c5'},
-  bells:{n:'잠든 종',d:'흩어져서 모든 종을 한꺼번에 울려요',c:'#ffe2a0'}};
+  ambush:{n:'매복',d:'양쪽에서 적이 몰려옵니다. 등을 맞대고 막아 내세요',c:'#ff9477'},
+  chase:{n:'밀려오는 어둠',d:'어둠보다 먼저 반대쪽 끝까지 달리세요',c:'#b48cff'},
+  seal:{n:'어둠의 말뚝',d:'지키는 정예를 유인하거나 처치하고 말뚝을 부수세요',c:'#c98bff'},
+  carry:{n:'흩어진 불씨',d:'불씨를 주워 가운데 등불에 넣으세요',c:'#ffc270'},
+  ring:{n:'떠도는 빛',d:'움직이는 빛 안에 함께 머무르세요',c:'#9fe6ff'},
+  twins:{n:'이어진 둘',d:'둘을 9초 안에 함께 처치하세요. 하나만 쓰러지면 되살아납니다',c:'#ffb7c5'},
+  bells:{n:'잠든 종',d:'흩어져서 모든 종을 동시에 울리세요',c:'#ffe2a0'}};
 /* 지역마다 나오는 막과, 그 지역에서만 쓰는 이름 */
 const TURNS_IN=[null,['carry','ambush','bells','seal'],['ambush','ring','twins','carry'],['chase','twins','seal','ring'],['chase','ring','carry','bells'],['seal','twins','ambush','bells'],['bells','ring','seal','carry'],['chase','twins','ring','ambush'],['carry','chase','bells','twins']];
-const TURN_AS={'3chase':['번지는 불길','불길보다 먼저 반대쪽 끝까지 달려요','#ff7a3c'],'4chase':['차오르는 물','물이 차오르기 전에 반대쪽 끝까지 달려요','#58a8e8'],'7chase':['눈보라 벽','눈보라에 갇히기 전에 반대쪽 끝까지 달려요','#d8f0ff'],'8carry':['떨어진 별 조각','별 조각을 주워 가운데 등불에 넣어요','#ffe98a'],'5seal':['가시 심장','지키는 정예를 떼어 놓거나 쓰러뜨리고 심장을 부숴요','#e06a8a']};
+const TURN_AS={'3chase':['번지는 불길','불길보다 먼저 반대쪽 끝까지 달리세요','#ff7a3c'],'4chase':['차오르는 물','물이 차오르기 전에 반대쪽 끝까지 달리세요','#58a8e8'],'7chase':['눈보라 벽','눈보라에 갇히기 전에 반대쪽 끝까지 달리세요','#d8f0ff'],'8carry':['떨어진 별 조각','별 조각을 주워 가운데 등불에 넣으세요','#ffe98a'],'5seal':['가시 심장','지키는 정예를 유인하거나 처치하고 심장을 부수세요','#e06a8a']};
 const turnInfo=(k=R.tk)=>{const a=TURN_AS[zoneOf(R.d)+k];return a?{n:a[0],d:a[1],c:a[2]}:TURN[k]};
 function turnsOf(d=R.d,k=R.k){
   if(d<2||k==='boss'||k==='chief'||k==='camp'||calmRoom(k))return[];
@@ -84,7 +84,7 @@ function hearTurn(z){const n=Array.isArray(z)&&z.every(Number.isFinite)?num(z[0]
 const loadNews=()=>R.tk==='carry'&&!camp()?[R.ep,R.tb,me.load??-1]:undefined;
 function hearLoad(o,z){o.load=-1;if(!Array.isArray(z)||z[0]!==R.ep||R.tk!=='carry')return;const b=num(z[1],0,65535)|0;for(let i=0;i<R.spots.length;i++)if(b>>i&1)putIn(i);o.load=num(z[2],-1,15,-1)|0}
 const slowLoad=e=>(e===me?me.load>=0:e.load>=0)&&R.tk==='carry'?.86:1;
-const turnGoalText=h=>{const p=Math.round(R.tp*100),n=turnInfo().n;return R.tk==='ambush'?`${h} · ${n} ${Math.max(1,R.tb)}/${R.n>2?3:2} · 남은 적 ${movers().length}`:R.tk==='carry'?`${h} · ${n} ${R.spots.length-spotsLeft()}/${R.spots.length}${me.load>=0&&!slimNow()?' · 가운데 등불로':''}`:R.tk==='bells'?`${h} · ${n} ${Math.min(R.tb+1,R.n>2?4:2)}/${R.n>2?4:2}번째`:R.tk==='seal'?`${h} · ${n} ${alive().filter(q=>q.k==='stake').length}개 남음`:R.tk==='twins'?`${h} · ${n}${R.tp>0?` · ${Math.ceil((1-R.tp)*TWIN_BACK)}초 뒤 다시 일어나요`:''}`:R.tk==='chase'?`${h} · ${n}${R.tp>=1?` · 남은 적 ${movers().length}`:' · 달려요'}`:`${h} · ${n} ${p}%`};
+const turnGoalText=h=>{const p=Math.round(R.tp*100),n=turnInfo().n;return R.tk==='ambush'?`${h} · ${n} ${Math.max(1,R.tb)}/${R.n>2?3:2} · 남은 적 ${movers().length}`:R.tk==='carry'?`${h} · ${n} ${R.spots.length-spotsLeft()}/${R.spots.length}${me.load>=0&&!slimNow()?' · 가운데 등불로':''}`:R.tk==='bells'?`${h} · ${n} ${Math.min(R.tb+1,R.n>2?4:2)}/${R.n>2?4:2}번째`:R.tk==='seal'?`${h} · ${n} ${alive().filter(q=>q.k==='stake').length}개 남음`:R.tk==='twins'?`${h} · ${n}${R.tp>0?` · ${Math.ceil((1-R.tp)*TWIN_BACK)}초 뒤 부활`:''}`:R.tk==='chase'?`${h} · ${n}${R.tp>=1?` · 남은 적 ${movers().length}`:' · 달리세요!'}`:`${h} · ${n} ${p}%`};
 /* 화면 밖을 가리키는 화살표가 갈 곳 */
 function turnMark(seen){const near=L=>L.length&&!L.some(q=>seen(q.x))?L.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a):null;
   if(R.tk==='carry')return me.load>=0?seen(W/2)?null:{x:W/2}:near(R.spots.map((q,i)=>({x:q[0],i})).filter(q=>!(R.tb>>q.i&1)&&!carried(q.i)));
@@ -100,7 +100,7 @@ function stillThink(q,t){q.vx=0;if(q.k==='bell'||t<q.next)return;q.next=t+(q.k==
 const KNOT_AT=q=>B2[q.k]?[]:q.chief?[.66,.33]:R.d>=lastOf()?[.5]:[.7,.35];
 function knotTick(q,t){
   if(!MOBS[q.k].boss&&!q.chief)return;const v=veiled(q),s=KNOT_AT(q).filter(p=>mobHp(q)<q.max*p).length;if(v)q.kn=Math.max(q.kn|0,s); // 길잡이가 바뀌어도 같은 매듭을 또 부르지 않게 모두가 기억해요
-  if(v){q.act=null;q.next=Math.max(q.next,t+1);if(!q.veilAt){q.veilAt=t;q.dropAt=t+1.6;if(Math.abs(me.x-q.x)<1600){title('어둠의 매듭','매듭을 모두 풀면 다시 때릴 수 있어요. 발밑을 봐요',2600);sound('surge',{x:q.x})}}
+  if(v){q.act=null;q.next=Math.max(q.next,t+1);if(!q.veilAt){q.veilAt=t;q.dropAt=t+1.6;if(Math.abs(me.x-q.x)<1600){title('어둠의 매듭','매듭을 모두 풀면 다시 공격할 수 있습니다. 발밑을 조심하세요',2600);sound('surge',{x:q.x})}}
     /* 숨어 있는 동안 어둠이 발밑에 떨어져요. 각자 자기 것만 */
     if(t>q.dropAt){q.dropAt=t+3;for(const e of mineL())if(!e.down&&coals.length<8)coals.push({x:e.x,y:ground(e.x),t,ep:R.ep})}}
   else if(q.veilAt){q.veilAt=0;if(MOBS[q.k].boss){if(leads()){crumble(q,GRIT.down);me.acted=1}}else q.stun=Math.max(q.stun,t+3)}
@@ -125,4 +125,4 @@ for(const k of['stake','knot'])BODY[k]='dark';BODY.bell='rock';
 const AID={step:.1,max:.4};
 keepRun('aid',{get:()=>me.aid,set:v=>{me.aid=v},clean:v=>Array.isArray(v)&&v.length===2?[num(v[0]|0,0,MAXD),num(v[1]|0,0,99)]:[0,0],back:(was,v)=>v});
 const aidK=()=>camp()||!me.aid||me.aid[0]!==checkOf(R.d)||R.t>4?0:clamp((me.aid[1]-1)*AID.step,0,AID.max);
-function aidStep(again){if(camp()){me.aid=[0,0];return}const c=checkOf(R.d);if(me.aid[0]!==c)me.aid=[c,0];if(!again)return;me.aid=[c,me.aid[1]+1];const k=Math.round(aidK()*100);if(k&&me.in)soon(4.4,()=>{if(aidK())toast(`숲이 힘을 보태요. 받는 피해 ${k}% 감소, 주는 피해 ${k}% 증가`)})}
+function aidStep(again){if(camp()){me.aid=[0,0];return}const c=checkOf(R.d);if(me.aid[0]!==c)me.aid=[c,0];if(!again)return;me.aid=[c,me.aid[1]+1];const k=Math.round(aidK()*100);if(k&&me.in)soon(4.4,()=>{if(aidK())toast(`숲이 힘을 보탭니다! 받는 피해 ${k}% 감소, 주는 피해 ${k}% 증가`)})}

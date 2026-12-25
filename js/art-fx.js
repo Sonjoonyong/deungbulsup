@@ -53,17 +53,19 @@ const FXT={
   plume:[96,128,5,k=>(x,y)=>{const u=(1-y)/2,b=x+(nz(u*30+k*51.2*5,33)-.5)*1.1*u**1.4,w=.6*Math.sin(Math.PI*Math.min(1,u**.62))**.85+.002,v=Math.abs(b)/w;if(v>=1)return 0;const n=nz(b*20+11,u*-30+k*204.8+200);fxHeat=(1-v)*1.15*(1-u*.75)+n*.24-.05;return sm(.02,.5,(1-v)*(1.2-u*.7)+(n-.5)*.75*u)*sm(1,.8,u)}]};
 const fxBaked={},fxCount={n:0,px:0};
 const fxSize=touch?.72:1; // 휴대폰은 화면이 작아서 조각도 작게 구워요
-const fxTex=(name,c,k=0)=>{const d=FXT[name],i=Math.min(d[2]-1,Math.max(0,k*d[2]|0)),L=(fxBaked[name+c]??=[]);return L[i]??=(()=>{noiseOf();const w=Math.round(d[0]*fxSize),h=Math.round(d[1]*fxSize),o=mk(w,h),q=o.getContext('2d'),z0=q.createImageData?.(w,h),im=z0?.data?z0:q.getImageData(0,0,w,h),D=im.data,T=toneOf(c),f=d[3](d[2]>1?i/(d[2]-1):0);let p=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++,p+=4){const a=f((x+.5)/w*2-1,(y+.5)/h*2-1);if(a<=.004)continue;const z=(fxHeat<0?0:fxHeat>1?255:fxHeat*255|0)*3;D[p]=T[z];D[p+1]=T[z+1];D[p+2]=T[z+2];D[p+3]=a*255}q.putImageData(im,0,0);fxCount.n++;fxCount.px+=w*h;return o})()};
+/* 눈으로 가르기 어려운 색은 한 그림을 나눠 써서 메모리를 아껴요 */
+const FXSAME={'#ffd569':'#ffd98a','#ffe2a0':'#ffd98a','#fff2c4':'#ffd98a','#ffc85a':'#ffc46b','#ffc466':'#ffc46b','#7fdcff':'#8fdcff','#9fe8ff':'#a8ecff','#d8f4ff':'#a8ecff','#d0acff':'#b48cff','#dfeaff':'#bcd4ff','#a6e88a':'#b9f29a','#c6f59a':'#b9f29a'};
+const fxTex=(name,c,k=0)=>{c=FXSAME[c]||c;const d=FXT[name],i=Math.min(d[2]-1,Math.max(0,k*d[2]|0)),L=(fxBaked[name+c]??=[]);return L[i]??=(()=>{noiseOf();const w=Math.round(d[0]*fxSize),h=Math.round(d[1]*fxSize),o=mk(w,h),q=o.getContext('2d'),z0=q.createImageData?.(w,h),im=z0?.data?z0:q.getImageData(0,0,w,h),D=im.data,T=toneOf(c),f=d[3](d[2]>1?i/(d[2]-1):0);let p=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++,p+=4){const a=f((x+.5)/w*2-1,(y+.5)/h*2-1);if(a<=.004)continue;const z=(fxHeat<0?0:fxHeat>1?255:fxHeat*255|0)*3;D[p]=T[z];D[p+1]=T[z+1];D[p+2]=T[z+2];D[p+3]=a*255}q.putImageData(im,0,0);fxCount.n++;fxCount.px+=w*h;return o})()};
 
 /* ----- 누가 쓴 것인지: 친구 것은 옅게, 여럿이 겹치면 더 옅게 ----- */
 let fxDim=1,fxLoad=0;
 /* 입자의 수는 모두 이 값 하나로 줄이고 늘려요(1=컴퓨터, .6=휴대폰). 느린 기기와 친구 것은 더 줄어요 */
 let fxMany=touch?.6:1;
-const fxN=n=>Math.max(1,Math.ceil(n*fxMany*(quality<.6?.5:1)*(fxDim<1?.65:1)));
+const fxN=n=>Math.max(1,Math.ceil(n*fxMany*(quality<.6?.5:1)*(fxDim<1?.6:1)*clamp(1.2-.035*fxLoad,.5,1)));
 const fxCare=e=>{fxDim=!e||e===me?1:clamp(.76-.03*fxLoad,.46,.76)};
 const fxA=a=>{g.globalAlpha=a<=0?0:Math.min(1,a)*fxDim};
-const halo=(c,x,y,r,a=1)=>{if(a<=0||r<=0)return;fxA(a);g.drawImage(glow(c),x-r,y-r,r*2,r*2)};
-const fxDraw=(name,c,k,x,y,w,h,a=1,rot=0,add=0)=>{if(a<=.01)return;fxA(a);if(add)g.globalCompositeOperation='lighter';const t=fxTex(name,c,k);if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(t,-w/2,-h/2,w,h);g.restore()}else g.drawImage(t,x-w/2,y-h/2,w,h);if(add)g.globalCompositeOperation='source-over'};
+const halo=(c,x,y,r,a=1)=>{if(a*fxDim<=.03||r<=0)return;fxA(a);g.drawImage(glow(c),x-r,y-r,r*2,r*2)};
+const fxDraw=(name,c,k,x,y,w,h,a=1,rot=0,add=0)=>{if(a*fxDim<=.02)return;fxA(a);if(add)g.globalCompositeOperation='lighter';const t=fxTex(name,c,k);if(rot){g.save();g.translate(x,y);g.rotate(rot);g.drawImage(t,-w/2,-h/2,w,h);g.restore()}else g.drawImage(t,x-w/2,y-h/2,w,h);if(add)g.globalCompositeOperation='source-over'};
 /* 빛나는 조각: 그림 위에 같은 색 빛을 한 겹 더해요 */
 const fxLit=(name,c,k,x,y,w,h,a=1,rot=0,add=.4)=>{fxDraw(name,c,k,x,y,w,h,a,rot);if(add)fxDraw(name,c,k,x,y,w,h,a*add,rot,1)};
 /* 굵기가 변하는 붓 선. P=[[x,y],…], w=(0~1)=>굵기의 절반 */
@@ -78,6 +80,7 @@ const motes=(t,seed,{n=8,x=0,y=0,w=80,h=80,c='#ffe2a0',s=1,a=1}={})=>{n=calm?Mat
 /* 땅에 비치는 빛: 납작한 빛 웅덩이 */
 const pool=(c,x,y,r,a=1)=>{if(a<=0)return;g.save();g.globalCompositeOperation='lighter';fxA(a);g.drawImage(glow(c),x-r,y-r*.16,r*2,r*.32);g.restore()};
 /* 가는 빛 테: 남은 때나 맞출 때를 알리는 표시에만 써요. to=얼마나 채웠는지 0~1 */
-const hoop=(x,y,r,c,w=2,a=1,to=1,ky=1)=>{if(a<=.02||r<=0||to<=0)return;const p=new Path2D();p.ellipse(x,y,r,r*ky,0,-1.571,-1.571+TAU*Math.min(1,to));g.lineCap='round';for(const[k,C,b]of[[4.2,c,.16],[2,c,.4],[1,c,1],[.36,'#fffdf4',.9]]){fxA(a*b);g.strokeStyle=C;g.lineWidth=w*k;g.stroke(p)}};
+const HOOPS=[[[4.2,null,.16],[2,null,.4],[1,null,1],[.36,'#fffdf4',.9]],[[3,null,.25],[1,null,1]]];
+const hoop=(x,y,r,c,w=2,a=1,to=1,ky=1)=>{if(a<=.02||r<=0||to<=0)return;const p=new Path2D();p.ellipse(x,y,r,r*ky,0,-1.571,-1.571+TAU*Math.min(1,to));g.lineCap='round';for(let[k,C,b]of fxDim<1?HOOPS[1]:HOOPS[0]){C??=c;fxA(a*b);g.strokeStyle=C;g.lineWidth=w*k;g.stroke(p)}};
 /* 완급: 짧게 웅크렸다가 확 터지고 천천히 사라져요 */
 const snap=p=>1-(1-clamp(p,0,1))**4,fadeOut=(p,h=.35)=>p<h?1:1-((p-h)/(1-h))**1.6;

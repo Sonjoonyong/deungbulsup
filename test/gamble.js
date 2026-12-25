@@ -4,7 +4,7 @@ require('./page.js')(async p=>{
   p.on('pageerror',e=>ok('오류 없음',false,e.message));const w=ms=>p.waitForTimeout(ms),shot=n=>dir&&p.screenshot({path:`${dir}/${n}.png`});
   /* 다음 결과를 정해 두는 도구예요. 새로 고치면 사라져서 방을 열 때마다 다시 넣어요 */
   const tools=()=>{window.__rig=win=>{for(let s=1;;s++){me.luck=s;const v=luckNext()<betP();if(v===win){me.luck=s;return}}};window.__win=()=>{win(now());for(const q of mobs)q.dead=q.gone=1}};
-  const room=async(k,d,f='')=>{await p.evaluate(tools);return p.evaluate(([k,d,f])=>{if(tale)stopTale();save.n.t_pro=1;save.n.run=5;tipped=TIPS.map(q=>q.k);me.pot=me.offer=me.bet=me.dare=null;me.oath=0;toss=null;if(camp())goRoom('hunt');R.d=d-1;goRoom(k);bot=null;window.__solo=1;me.vr={1:0,2:0};me.picks=0;me.deals=null;me.bl={edge:1};me.inv=now()+999;eval(f)},[k,d,f])};
+  const room=async(k,d,f='')=>{await p.evaluate(tools);return p.evaluate(([k,d,f])=>{if(tale)stopTale();save.n.t_pro=1;save.n.run=5;tipped=TIPS.map(q=>q.k);me.pot=me.offer=me.bet=me.dare=null;me.oath=0;toss=null;if(camp()||R.k==='halt')goRoom('hunt');R.d=d-1;goRoom(k);bot=null;window.__solo=1;me.vr={1:0,2:0};me.picks=0;me.deals=null;me.bl={edge:1};me.inv=now()+999;eval(f)},[k,d,f])};
   await p.evaluate(tools);
   let q=await p.evaluate(()=>{me.luck=7;let a=0;for(let i=0;i<20000;i++)a+=luckNext()<.5;let b=0;for(let s=1;s<20000;s++){me.luck=s*99991;b+=luckNext()<.5}return[a/20000,b/20000]});ok('반반의 확률',q.every(v=>Math.abs(v-.5)<.012),q);
   q=await p.evaluate(()=>{me.bl={};let n=0;for(let i=0;i<300;i++)if(offer().some(k=>BLESS[k].g==='금빛'))n++;return n});ok('금빛 축복은 보통 카드에 나오지 않음',!q);

@@ -33,16 +33,16 @@ function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.a
 SAYS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=touch?s:`${i+1} ${s}`;b.onclick=()=>{speak(i);b.blur()};$('says').append(b)});
 $('talk').onclick=()=>{$('says').hidden=!$('says').hidden;$('talk').blur()};
 $('inv').onclick=async()=>{const url=location.href.split('#')[0]+'#'+NET.code;$('inv').blur();
-  if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text:'숲에서 만나자! 누르면 바로 들어와져',url});return}catch(e){if(e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(url);toast('초대 링크를 복사했어요. 친구에게 보내 주세요')}catch{toast(url)}};
+  if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text:'숲에서 만나자! 링크를 누르면 바로 들어올 수 있어',url});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('초대 링크 복사 완료! 친구에게 보내 주세요')}catch{toast(url)}};
 $('mute').textContent=muted?'소리 켜기':'소리 끄기';
 $('mute').onclick=()=>{setMute(!muted);$('mute').blur()};
 /* 메뉴: 조작법, 스킬 설명, 초대, 소리, 직업·방 바꾸기. 열려 있어도 게임은 계속돼요 */
 const dl=L=>L.map(([a,b,c,d])=>`<dt>${a}</dt><dd>${b?`<b>${b}</b> `:''}${c}${d?`<u>${d}</u>`:''}</dd>`).join('');
-const sheetOf=j=>[['기본 공격',j.a.n,j.a.d],['패시브',j.p.n,j.p.d],...j.s.map((s,i)=>{const q=j===JOBS[me.r]&&formOf(me.r,i+1,me.vr[i+1])||s,k=j===JOBS[me.r]&&me.vr[i+1]===0?.8:1;return['액티브 '+(i+1),q.n,q.d,`쿨타임 ${+(q.cd*k).toFixed(1)}초`]}),['궁극기',...(q=>[q.n,q.d])(j===JOBS[me.r]?infoOf(me.r,4,me.vr[4]):j.u),'게이지 100%']];
-const menu=on=>{$('menu').hidden=!on;$('more').setAttribute('aria-expanded',on);$('says').hidden=true;letGo();if(on){$('inv').hidden=!(NET.code&&/^http/.test(location.protocol));$('full').hidden=!document.fullscreenEnabled;$('full').textContent=document.fullscreenElement?'전체 화면 끄기':'전체 화면';$('quit').hidden=$('autoSave').hidden=camp();$('stopB').hidden=camp();anewMenu();const j=JOBS[me.r];$('myjob').textContent=`내 직업 · ${j.n} (${TYPES[j.t]}, 체력 ${j.hp})`;$('mine').innerHTML=dl(sheetOf(j));$('blessed').innerHTML=dl(Object.entries(me.bl).map(([k,l])=>[BLESS[k].g,BLESS[k].n+(l>1?` ${l}단계`:''),linkText(k,l)]).concat(Object.keys(RESO).filter(resoAny).map(c=>['공명',c,RESO[c]])))||'<dd>숲길에서 방을 깨면 하나씩 받아요.</dd>';$('states').innerHTML=dl([...quizFx().map(q=>['퀴즈 효과',q.n,q.d]),...STATES.map(q=>[q[0],'',q[1]]),['빛 자국','','액티브를 쓰면 적에게 남아요. 다른 사람이 그 곁에서 액티브를 쓰면 터져요.'],...Object.values(LINKS).map((q,i)=>['연계',q.n+` (${['탱커+딜러','탱커+힐러','딜러+힐러','탱커 둘','딜러 둘','힐러 둘'][i]})`,q.d]),['합동 궁극기','','5초 안에 두 사람이 궁극기를 이어 쓰면 적은 85의 피해를 받고, 아군은 회복하고 보호막을 받아요. 40초에 한 번이에요.']]);
+const sheetOf=j=>[['기본 공격',j.a.n,j.a.d],['패시브',j.p.n,j.p.d],...j.s.map((s,i)=>{const q=j===JOBS[me.r]&&formOf(me.r,i+1,me.vr[i+1])||s,k=j===JOBS[me.r]&&me.vr[i+1]===0?.8:1;return['스킬 '+(i+1),q.n,q.d,`쿨타임 ${+(q.cd*k).toFixed(1)}초`]}),['궁극기',...(q=>[q.n,q.d])(j===JOBS[me.r]?infoOf(me.r,4,me.vr[4]):j.u),'게이지 100%']];
+const menu=on=>{$('menu').hidden=!on;$('more').setAttribute('aria-expanded',on);$('says').hidden=true;letGo();if(on){$('inv').hidden=!(NET.code&&/^http/.test(location.protocol));$('full').hidden=!document.fullscreenEnabled;$('full').textContent=document.fullscreenElement?'전체 화면 끄기':'전체 화면';$('quit').hidden=$('autoSave').hidden=camp();$('stopB').hidden=camp();anewMenu();const j=JOBS[me.r];$('myjob').textContent=`내 직업 · ${j.n} (${TYPES[j.t]}, 체력 ${j.hp})`;$('mine').innerHTML=dl(sheetOf(j));$('blessed').innerHTML=dl(Object.entries(me.bl).map(([k,l])=>[BLESS[k].g,BLESS[k].n+(l>1?` ${l}단계`:''),linkText(k,l)]).concat(Object.keys(RESO).filter(resoAny).map(c=>['공명',c,RESO[c]])))||'<dd>방을 클리어하면 하나씩 얻습니다.</dd>';$('states').innerHTML=dl([...quizFx().map(q=>['퀴즈 효과',q.n,q.d]),...STATES.map(q=>[q[0],'',q[1]]),['빛의 표식','','스킬을 쓰면 적에게 남습니다. 다른 사람이 그 적 곁에서 스킬을 쓰면 연계가 발동합니다.'],...Object.values(LINKS).map((q,i)=>['연계',q.n+` (${['탱커+딜러','탱커+힐러','딜러+힐러','탱커 둘','딜러 둘','힐러 둘'][i]})`,q.d]),['합동 궁극기','','두 사람이 5초 안에 궁극기를 이어 쓰면 적에게 85의 피해를 주고, 아군은 회복과 보호막을 받습니다. 40초마다 발동합니다.']]);
   relicSheet();showPathSheet();
-  $('how').innerHTML=dl(touch?[['이동','','왼쪽을 누른 채 밀기'],['점프','','점프 버튼'],['내려가기','','아래로 민 채 점프 버튼'],['구르기','','구르기 버튼. 닿는 순간에 구르면 보상'],['공격','','공격 버튼을 누르고 있기'],['스킬','','오른쪽 동그란 버튼']]:[['이동','','← →'],['점프','','스페이스'],['내려가기','','↓'],['구르기','','Shift. 닿는 순간에 구르면 보상'],['공격','','Z (누르고 있기)'],['액티브','','X, C'],['궁극기','','V'],['말하기','','1, 2, 3, 4'],['메뉴','','Esc']]);$('sheet').scrollTop=0}};
+  $('how').innerHTML=dl(touch?[['이동','','화면 왼쪽을 누른 채 밀기'],['점프','','점프 버튼'],['내려가기','','아래로 민 채 점프 버튼'],['구르기','','구르기 버튼. 공격이 닿는 순간 구르면 저스트 회피'],['공격','','공격 버튼 길게 누르기'],['스킬','','오른쪽 원형 버튼']]:[['이동','','← →'],['점프','','스페이스'],['내려가기','','↓'],['구르기','','Shift. 공격이 닿는 순간 구르면 저스트 회피'],['공격','','Z (길게 누르기)'],['스킬','','X, C'],['궁극기','','V'],['말하기','','1, 2, 3, 4'],['메뉴','','Esc']]);$('sheet').scrollTop=0}};
 $('more').onclick=()=>{menu($('menu').hidden);$('more').blur()};$('shut').onclick=()=>menu(false);$('menu').onclick=e=>{if(e.target===$('menu'))menu(false)};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else wide(true);menu(false)};
 $('swap').onclick=()=>{menu(false);me.maxWas=maxHp(me);me.in=false;me.out=true;me.acted=1;letGo();tasks.length=shots.length=fx.length=fields.length=0;me.an=null;bot=null;$('hud').hidden=true;$('bless').hidden=true;$('start').hidden=false;if(NET.code)$('code').value=NET.code;size();pick();contButtons()};
@@ -55,7 +55,7 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&me.in)menu($('menu').hidden
 let tt=0;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 function wide(ask){ // 휴대폰: 전체 화면 + 가로 고정. 안 되는 휴대폰은 size()가 화면을 돌려 그려요
   if(!touch&&!ask)return;try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}
-  setTimeout(()=>{if(turned)toast('휴대폰을 옆으로 돌려 주세요')},900)}
+  setTimeout(()=>{if(turned)toast('휴대폰을 가로로 돌려 주세요')},900)}
 /* 휴대폰 화면이 저절로 꺼지면 친구와 연결이 끊겨요. 게임을 하는 동안은 켜 둬요 */
 let awake=null;async function stayAwake(){if(!touch||!me.in||document.hidden||awake)return;try{awake=await navigator.wakeLock?.request('screen')||null;awake?.addEventListener('release',()=>{awake=null})}catch{}}
 document.addEventListener('visibilitychange',stayAwake);addEventListener('pointerup',stayAwake);
@@ -65,7 +65,7 @@ for(const id of['name','code'])$(id).addEventListener('blur',()=>setTimeout(()=>
 $('name').addEventListener('keydown',e=>{if(touch&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur()}});
 /* 버튼 크기: 손이 크거나 자주 빗나가면 크게 */
 let big=false;try{big=localStorage.dbs_big==='1'}catch{}
-const bigButtons=()=>{document.body.classList.toggle('big',big);$('bigB').textContent=big?'버튼 보통으로':'버튼 크게'};
+const bigButtons=()=>{document.body.classList.toggle('big',big);$('bigB').textContent=big?'버튼 기본 크기':'버튼 크게'};
 $('bigB').hidden=!touch;$('bigB').onclick=()=>{big=!big;try{localStorage.dbs_big=big?'1':'0'}catch{}bigButtons();$('bigB').blur()};bigButtons();
 const buzzText=()=>{$('buzzB').textContent=buzzOn?'진동 끄기':'진동 켜기'};
 $('buzzB').hidden=!canBuzz;$('buzzB').onclick=()=>{buzzOn=!buzzOn;try{localStorage.dbs_buzz=buzzOn?'1':'0'}catch{}buzzText();buzz(30);$('buzzB').blur()};buzzText();

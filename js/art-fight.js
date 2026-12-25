@@ -258,7 +258,7 @@ function drawFx(t,layer){g.lineCap='round';if(layer<0){fxLoad=0;for(const s of f
     glint(g,-edge,-9,14);glint(g,edge,-9,14)
   }
   else if(s.k==='crack'&&(s.foe||foeCrack(s))){g.globalAlpha=1;drawCrack(s,p,a,t)}
-  else(FXJOB[s.k]||MOBFX[s.k]||SPELLFX[s.k])?.(s,p,o,a,t);
+  else(FXJOB[s.k]||MOBFX[s.k])?.(s,p,o,a,t);
   fxDim=1;g.restore();hazFx(s,o,a)}}
 /* 적이 만든 고리: 가는 진홍빛 */
 function foeWave(s,p,o,a,t){
