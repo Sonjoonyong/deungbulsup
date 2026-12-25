@@ -665,3 +665,10 @@ keepRun('relic',{get:()=>me.relic,set:v=>{me.relic=v},clean:v=>아는것만(v)||
 - 우리 편의 기술, 큰 등불, 유물, 축복, 진화 기술, 줍는 것에는 붉은색과 분홍을 쓰지 않아요. 금색, 하늘색, 연두, 연보라를 써요. 내가 맞은 숫자와 줄어든 체력만 붉어요.
 - 안전한 자리는 민트색(`safeSpot`)이에요.
 - `node test/danger.js`가 이 규칙을 살펴요.
+
+## 스킬 이펙트
+- 그리는 도구는 `js/art-fx.js`(구운 조각 `fxTex`, 빛 `halo`, 띠 `ribbon`, 불티 `sparks`), 여섯 직업이 함께 쓰는 것은 `js/art-cast.js`, 직업마다의 그림은 `js/fx-guard.js`, `fx-stone.js`, `fx-hunter.js`, `fx-shade.js`, `fx-herb.js`, `fx-bard.js`에 있어요.
+- `FXJOB`은 한 번 터지는 것, `FXZONE`은 자리에 남는 것, `FXSHOT`은 날아가는 것, `FXHIT`은 맞은 순간, `FXGLOW`와 `FXZLIT`은 둘레에 비치는 빛이에요.
+- 색은 깊은 색, 제 색, 밝은 색, 흰 심지로 이어지고, 굵기가 고른 선과 한 가지 색으로 칠한 도형은 쓰지 않아요. 그림의 크기는 판정 범위와 같아요.
+- 매 프레임 그림자나 새 그라데이션을 만들지 않아요. 조각은 한 번만 굽고, `js/warm.js`의 `FXWARM`이 방이 조용할 때 미리 구워 둬요.
+- 입자의 수는 `fxMany` 하나로 줄이고 늘려요. 친구의 이펙트는 `fxDim`만큼 옅고, 적의 붉은 예고는 늘 이펙트 위에 그려요.
