@@ -46,7 +46,7 @@ function drawArena(n,vis){const x=W/2;if(arena.at!==land){arena.at=land;arena.ne
   for(const s of[-1,1])for(const d of[270,560]){const X=x+s*d;if(!vis(X,120))continue;const Y=ground(X)+4,on=!R.clear;g.save();g.translate(X,Y);put2(bowlArt);if(on){shine(g,FIRE[k][1],0,-100,70+60*p,.75);flames([[-13,-80],[13,-80],[0,-79]],n+d,20+34*p,0,FIRE[k])}g.restore()}}
 /* 같은 지역이라도 방마다 빛이 조금씩 달라요: 둘째 방은 따뜻한 햇무리, 셋째 방은 낮게 깔린 안개 */
 const ROOMLIGHT=[null,[null,['#c98a3a',.42,0],['#0b3a7a',.62,1]],[null,['#c04a80',.4,0],['#1a5ab8',.55,1]],[null,['#a86a20',.4,0],['#6a1438',.6,1]]];
-function drawMood(){const m=ROOMLIGHT[land.zone]?.[(R.d-1)%4];if(!m)return;const h=cv.height,[c,a,low]=m;g.save();g.setTransform(1,0,0,1,0,0);const d=g.createLinearGradient(0,low?h*.75:0,0,low?h*.1:h*.7);d.addColorStop(0,c);d.addColorStop(1,c+'00');g.globalAlpha=low?a:a*1.25;if(!low)g.globalCompositeOperation='lighter';g.fillStyle=d;g.fillRect(0,0,cv.width,h);g.restore()}
+function drawMood(){const m=ROOMLIGHT[land.zone]?.[(R.d-1)%4];if(!m)return;const h=cv.height,[c,a,low]=m;g.save();g.setTransform(1,0,0,1,0,0);const d=g.createLinearGradient(0,low?h*.75:0,0,low?h*.1:h*.7);d.addColorStop(0,c);d.addColorStop(1,c+'00');g.globalAlpha=low?a:a*1.25;if(!low)g.globalCompositeOperation='lighter';g.fillStyle=d;g.fillRect(0,low?h*.1:0,cv.width,low?h*.9:h*.7);g.restore()}
 /* ----- 보스가 나타나는 순간: 저마다 다르게. 자리와 판정은 처음부터 그대로고 보이는 것만 달라요 ----- */
 const ENTER=1.35;
 function bossEnter(q,n){const u=(n-R.at)/ENTER;if(calm||R.k!=='boss'||R.clear||q.act||u<0||u>=1.5)return false;const p=clamp(u,0,1),e=1-(1-p)**3,k=q.k,y=q.y+2,c=FIRE[k][1];
