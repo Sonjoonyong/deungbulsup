@@ -24,9 +24,7 @@ function luckNext(){me.luck=(me.luck||newLuck())*48271%2147483647;return(me.luck
 
 /* 금빛 축복의 힘 */
 const ashPow=(l,n=tally.lost|0)=>LUCKY.ash[l-1]+LUCKY.fuel[l-1]*Math.min(LUCKY.full,n);
-/* 늘 붙는 몫은 다른 힘과 더하고(luckAdd), 때릴 때마다 달라지는 것만 곱해요 */
-function luckAdd(e){let k=0,l;if((l=bl(e,'yRope'))&&e.hp<maxHp(e)*.5)k+=LUCKY.rope[l-1];if(l=bl(e,'yAsh'))k+=ashPow(l);if(l=bl(e,'yClover'))k+=LUCKY.clover[l-1];return k}
-function luckHit(e){let k=1,l;if(l=bl(e,'yDie'))k+=Math.random()*(LUCKY.die[l-1]-.5)-.5;if((l=bl(e,'ySeven'))&&(e.sevens=(e.sevens|0)+1)%7===0)k+=LUCKY.seven[l-1]-1;return k}
+function luckHit(e){let k=1,l;if(l=bl(e,'yDie'))k+=Math.random()*(LUCKY.die[l-1]-.5)-.5;if((l=bl(e,'ySeven'))&&(e.sevens=(e.sevens|0)+1)%7===0)k+=LUCKY.seven[l-1]-1;if((l=bl(e,'yRope'))&&e.hp<maxHp(e)*.5)k+=LUCKY.rope[l-1];if(l=bl(e,'yAsh'))k+=ashPow(l);if(l=bl(e,'yClover'))k+=LUCKY.clover[l-1];return k}
 function luckKill(){const l=me.bl.yPurse;if(!l||me.down)return;if(Math.random()<.5)heal(me,LUCKY.sip[l-1]);else for(const i of[1,2])me.cd[i]-=LUCKY.tick[l-1]}
 
 /* ----- 걸린 것: 금빛 한 단계. 금빛이 모두 끝 단계면 가진 축복 하나를 끝 단계까지 ----- */

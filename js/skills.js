@@ -20,11 +20,11 @@ function heal(e,n,quiet){if(e.down||dim2(e))return;n*=mend2(e)*(1-.3*bl(e,'oDry'
 function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 피해라서 딱 맞게 피하기로 셈하지 않아요
   if(e.down)return;if((e.inv||0)>now()){if(!drip)justDodge(e,n,q);return}
   if(inDome(e)){pop(e.x,e.y-158,'무적','#ffe2a0');return}
-  n*=shake2(e,q);charge(e,n*ULT.hurt);const raw=n/(e.evoK||1),k0=(lack('tank')?.82:1)*(1-aidK())*(1+rough('dmg'))*mild()*(1+.1*bl(e,'oHurry'));
+  n*=shake2(e,q);charge(e,n*ULT.hurt);const raw=n/(e.evoK||1),k0=(lack('tank')?.82:1)*(1-aidK())*(1+rough('dmg'))*mild(q)*(1+.1*bl(e,'oHurry'));
   if(e.r==='guard'&&e.g&&Math.abs(e.vx)<20)n*=.6;
   if((e.armor||0)>now()){e.kept=(e.kept||0)+n*.7;n*=.3}
   if((e.ripo||0)>now()&&!(now()-(e.ripoT||0)<.3)){e.ripoT=now();ring(e.x,e.y-36,175,'#ffd569',.35,8);strike(true,e,e.x,e.y-36,175,e.ripoN,1)}
-  if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK())*(1+rough('dmg'))*mild();
+  if(lack('tank'))n*=.82;n=teamHurt(n)*(1-aidK())*(1+rough('dmg'))*mild(q);
 n*=(1+.1*bl(e,'oHurry'))*(1-.18*bl(e,'oHeavy'));if(bl(e,'oAlone'))e.sh=0;
   if(bl(e,'hearth')&&cosy(e))n*=1-.09*bl(e,'hearth');
   n*=(1-.1*bl(e,'bark'))*quizSoft(e);if(reso(e,'덩굴')&&e.hp<maxHp(e)*.5)n*=.7;n=Math.max(n,raw*k0*STACK.guard);if(e===me&&me.fury)n*=1+me.fury*.6;
@@ -49,10 +49,10 @@ function wound(q,n,e,big,ult,from=e.x){if(q.d.dead)return;const T=tough(q.d);if(
   n*=relHit(e,q.d,ult,from);
   /* 피해를 늘리는 것은 두 묶음으로 나눠 묶음 안에서는 더하고 묶음끼리만 곱해요. 모두 곱하면 몇 개만 겹쳐도 열 배가 넘어요
      own=내가 고른 힘(축복, 선물, 맹세, 유물, 길, 융합), team=함께 만든 때(응원, 표식, 함께 공격, 큰 등불, 기절과 무력화) */
-  const own=1+.15*bl(e,'edge')+giftDmg(e)+oathPow(e)+(e===me?me.fury||0:0)+quizMul(e)-1+luckAdd(e)+relAdd(e,m,from)+(mob?pwAdd(e,m)+mixAdd(e,m,ult):0)+(bl(e,'xRun')&&Math.abs(e.vx)>60?.25:0),
+  const own=Math.max(.3,1+.15*bl(e,'edge')+giftDmg(e)+oathPow(e)+(e===me?me.fury||0:0)+quizMul(e)-1+luckHit(e)-1+relAdd(e,m,from)+(mob?pwAdd(e,m)+mixAdd(e,m,ult):0)+(bl(e,'xRun')&&Math.abs(e.vx)>60?.25:0)),
     team=1+(cheerOn(e)?.3:0)+((m.prey||0)>now()?.25:0)+(starred(e)?.25:0)+(duo?duoK()-1:0)+(mob?teamHit()-1:0)+(mob&&m.burn&&reso(e,'불꽃')?.2:0)+((e.star||0)>now()?.6:0)+(lack('dealer')?.2:0)+(dizzy?.3+.18*bl(e,'gap'):0);
   const sneak=!ult&&((e.hide||0)>now()||now()-(e.hideHit||-9)<.03);if(sneak){if(e.hide)e.hideHit=now();e.hide=0;n*=e.hideN;big=1}
-  n=Math.round(n*own*team*(1+aidK())*(lucky&&fifth?3:lucky||fifth?2:1)*luckHit(e)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(mob&&warded(m)?.5:1)*(mob?ward2(m,e,from):1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
+  n=Math.round(n*(own>STACK.own?STACK.own+(own-STACK.own)*.5:own)*team*(1+aidK())*(lucky&&fifth?3:lucky||fifth?2:1)*(block?.25:1)*(mob&&isT(m,2)?.65:1)*(mob&&warded(m)?.5:1)*(mob?ward2(m,e,from):1)*(.94+Math.random()*.12));if(lucky||fifth)big=1;if(block)pop(q.x+m.f*30,q.y-q.h-26,'막힘','#c3dcd6');
   if(mob){m.awake=true;if(bl(e,'burn'))m.burn={till:now()+3,tick:m.burn?.tick||now()+.5,n:5*bl(e,'burn')};
     if(big&&bl(e,'bind')&&now()-m.bindAt>5){m.bindAt=now();bindMob(m,bl(e,'bind')>1?1.6:1,true)}
     if(bl(e,'xWick')&&!ult&&n<60)charge(e,.8);
