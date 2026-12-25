@@ -2,7 +2,7 @@
    내 정보(내 모습, 스킬, 지금까지 얻은 것), 친구(함께 있는 사람), 도움말(조작법, 상태, 연계), 설정(소리와 화면, 모험을 바꾸는 버튼).
    열려 있어도 게임은 계속돼요. 싸우는 버튼(공격, 스킬, 구르기, 점프)을 누르면 바로 닫히면서 그 동작이 나가요. ← →는 탭, ↑ ↓는 밀어 보기, A와 D로는 걸을 수 있어요.
    설정에 새 버튼을 넣으려면 index.html의 #mbtn 안에 button을 하나 넣고 knob('아이디','이름','켜짐')만 불러요(base.js). 모험을 바꾸는 버튼은 #mrun에 넣어요.
-   축복은 GAINS의 갈래마다 한 줄이고, 나머지(짝, 융합, 전설, 금빛, 맹세, 새로 생긴 갈래)는 '특별' 한 줄에 모여요. */
+   축복은 GAINS의 갈래마다 한 줄이고, 나머지(짝, 융합, 전설, 금빛, 맹세, 새로 생긴 갈래)는 '기타' 한 줄에 모여요. */
 const TABS=['me','pals','help','set'],GAINS=['공격','불꽃','덩굴','생명','바람','직업'];
 let tabNow='me',tileNow='s0',helpNow=0,meKey='',palKey='',faceAt=0;try{if(TABS.includes(localStorage.dbs_tab))tabNow=localStorage.dbs_tab}catch{}
 const PASSIVE='M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z';
@@ -14,9 +14,9 @@ function skillTiles(){
     return{k:'s'+i,n,d,i:q.i,c:'#e6d3a3',t:[t,u].filter(Boolean).join(' · '),x:v>2&&q.from?[`${q.from}에서 진화한 스킬입니다.`]:v?['변형한 스킬입니다.']:[]}})}
 const pathTiles=()=>{const L=pathSheet();return Object.keys(me.pw).map((k,i)=>{const q=pwCard(k),[t,n,d,no]=L[i],s=pwPart(k);return{k:'p'+k,n,d,i:q.i,c:q.c,t:t==='길'?'큰 축복':`큰 축복 · ${t}`,l:s==='z'?3:+s[0],m:s==='0'?0:3,x:no?[no]:[]}})};
 const relicTiles=()=>Object.keys(me.rel).map(k=>{const q=RELIC[k];return{k:'r'+k,n:q.n,d:q.d,i:q.i,c:q.c,t:q.w?'협동 유물':'개인 유물'}});
-const kindOfGain=k=>BLESS[k].j?'직업':GAINS.includes(BLESS[k].g)?BLESS[k].g:'특별';
+const kindOfGain=k=>BLESS[k].j?'직업':GAINS.includes(BLESS[k].g)?BLESS[k].g:'기타';
 function blessTiles(){
-  const by=new Map([...GAINS,'특별'].map(g=>[g,[]]));for(const[k,l]of Object.entries(me.bl)){const q=BLESS[k];if(!q||!l)continue;const g=kindOfGain(k),m=capOf(k),off=q.j&&q.j!==me.r,z=!off&&kin(k),n=z&&RESO[z]?Math.min(3,kinSum(z)):0;
+  const by=new Map([...GAINS,'기타'].map(g=>[g,[]]));for(const[k,l]of Object.entries(me.bl)){const q=BLESS[k];if(!q||!l)continue;const g=kindOfGain(k),m=capOf(k),off=q.j&&q.j!==me.r,z=!off&&kin(k),n=z&&RESO[z]?Math.min(3,kinSum(z)):0;
     by.get(g).push({k:'b'+k,n:q.n,d:linkText(k,l),i:q.i,c:q.g==='맹세'?'#d9a684':hueOf(q),l,m:m>1?m:0,off,t:`${q.g==='융합한'?`융합 · ${q.mix.join(' + ')}`:q.two?`짝 · ${q.two.map(z=>BLESS[z].n).join(' + ')}`:q.g}${m>1?` · ${l}/${m}단계`:''}`,
       x:off?['지금 직업에서는 효과가 없습니다.']:z&&RESO[z]?[n>2?`${z} 공명 발동 중. ${RESO[z]}`:`${z} 공명 ${n}/3. 3이 되면 발동합니다.`]:[]})}
   return[...by].filter(([,L])=>L.length)}
@@ -40,7 +40,7 @@ function drawFace(c,e,t,lit){const k=Math.min(2,devicePixelRatio||1),w=(c.client
   if(lit)shine(q,'#e2b35a',0,-44,62,.34);oval(q,0,1,24,4.5,'#0007');q.lineCap=q.lineJoin='round';hero(q,{r:e.r,c:e.c,hat:e.hat,vx:0,vy:0,f:1,g:true,seed:e.seed||1,walk:0},t)}
 
 /* ----- 친구 ----- */
-function linkSay(o){const T=performance.now(),q=T-o.at;if(q>4000)return['연결 끊김',1];if(q>1500)return['응답 대기 중',1];if(o.lob)return['대기방에 있음',0];return[(NET.kind==='code'&&T-(o.p2p??-1e9)>1500?'우회 연결':'연결됨')+(o.rtt!=null?` · ${Math.round(o.rtt)}ms`:''),0]}
+function linkSay(o){const T=performance.now(),q=T-o.at;if(q>4000)return['연결 끊김',1];if(q>1500)return['응답 대기 중',1];if(o.lob)return['대기방에 있음',0];return[(NET.kind==='code'&&T-(o.p2p??-1e9)>1500?'우회 연결':'연결 양호')+(o.rtt!=null?` · ${Math.round(o.rtt)}ms`:''),0]}
 function showPals(){
   const P=[...S.others.values()].filter(o=>o.r&&o.u!==GHOST),out=camp()?[]:missing(),n=P.length+1;$('palNet').textContent=n>1?`${n}명이 함께하는 중${NET.code?` · 방 코드 ${NET.code}`:''}`:NET.msg||'혼자 플레이 중';
   const row=(e,name,say,bad,ver,old,rel)=>({e,name,job:`${JOBS[e.r].n} · ${TYPES[JOBS[e.r].t]}`,say,bad,ver,old,rel}),L=[row(me,me.name,'나',0,`버전 ${PATCH}`,behind(),me.rel),...P.map(o=>{const[s,b]=linkSay(o);return row(o,o.name,s,b,!o.heard?'':(o.pv|0)===MYPATCH?`버전 ${PATCH}`:verSay(o),(o.pv|0)<MYPATCH,o.rel)}),...(bot?[row(bot,bot.name||'연습 친구','연습 친구',0,'',0,{})]:[]),...out.map(z=>({...row(z,z.name||'나그네','자리 비움',1,'',0,Object.fromEntries((z.x?.rel||[]).map(k=>[k,1]))),gone:1}))];
