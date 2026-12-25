@@ -9,7 +9,7 @@ const golemHp=()=>Math.max(0,RULE.golemHp-G.mine-[...G.by.values()].reduce((a,b)
 const fighters=()=>me.in?[me,...allies()]:allies(), mineL=()=>me.in?(bot?[me,bot]:[me]):[];
 const near=(x,y,r,fn)=>{for(const e of mineL())if(!e.down&&Math.hypot(e.x-x,e.y-y)<r)fn(e)};
 const ring=(x,y,r,c,d=.55,w=5)=>fx.push({k:'ring',x,y,r,c,d,w,t0:now()});
-const foes=()=>{const a=camp()?dolls.map(d=>({d,x:d.x,y:ground(d.x),w:26,h:92})):[];if(camp()&&!G.dead)a.push({d:G,x:G.x,y:ground(G.x),w:62,h:150});for(const q of mobs)if(!q.dead)a.push({d:q,x:q.x,y:q.y,w:q.w,h:q.h});return a};
+const foes=()=>{const a=camp()?dolls.map(d=>({d,x:d.x,y:ground(d.x),w:26,h:92})):[];if(camp()&&!G.dead)a.push({d:G,x:G.x,y:ground(G.x),w:62,h:150});for(const q of mobs)if(!q.dead&&!q.hid)a.push({d:q,x:q.x,y:q.y,w:q.w,h:q.h});return a};
 
 const charge=(e,n)=>{if(e&&(e===me||e===bot))e.ult=Math.min(100,(e.ult||0)+n*(1+.2*bl(e,'wick')+.5*bl(e,'oDry'))*(omen('moon')?1.5:1))};
 const inDome=e=>fields.some(q=>q.dome&&now()<q.till&&Math.hypot(e.x-q.x,e.y-q.y)<q.dome);
@@ -28,7 +28,7 @@ function hurt(e,n,q,drip){ // q=때린 적, drip=머무는 동안 거듭 닿는 
   if(bl(e,'xThorn')&&q&&!q.dead&&now()-q.bindAt>5){q.bindAt=now();bindMob(q,1,true)}
   if(e.r==='stone')e.rage=true;
   if(e.sh>0&&e.shT>now()){const a=Math.min(e.sh,n);e.sh-=a;n-=a;if(a>=1)pop(e.x,e.y-176,'막음 '+Math.round(a),'#7fdcff')}
-  if(bl(e,'yShell')&&n>=1&&Math.random()<.25){n=0;e.inv=Math.max(e.inv||0,now()+.35);pop(e.x,e.y-158,'빗나감','#ffd24a',1)}
+  if(bl(e,'yShell')&&n>=1&&Math.random()<LUCKY.shell[bl(e,'yShell')-1]){n=0;e.inv=Math.max(e.inv||0,now()+.35);pop(e.x,e.y-158,'빗나감','#ffd24a',1)}
   n=Math.round(Math.min(n,maxHp(e)*.6));e.hurtT=now(); // 한 방에 6할 넘게는 닳지 않아요
   if(n>0){e.hp-=n;pop(e.x,e.y-158,'-'+n,'#ff9477',1);burst(e.x,e.y-36,'#ff9477',8);if(q||n>=12)e.inv=Math.max(e.inv||0,now()+(n>maxHp(e)*.25?.8:.35));if(e===me){if(q||n>=12)dareHit();tally.hitHere=1;quake=.35;me.acted=1;sfx('hurt')}}
   if(e.hp<=0&&bl(e,'last')&&e.saved!==R.ep+1){e.saved=R.ep+1;e.hp=1;e.inv=now()+2;pop(e.x,e.y-176,'마지막 불씨','#ffd569',1);ring(e.x,e.y-34,120,'#ffd569',.6,7)}
@@ -92,7 +92,7 @@ function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·
   if(F)arg=`${F.aim?.(e)||0}*${bl(e,F.link)}`;
   if(F?.k==='두 번'&&!e.echo){if(e.twice>t)e.twice=0;else{const back=e.cd[1];e.twice=t+1.6;e.cd[1]=t+.24;soon(1.6,()=>{if(e.twice){e.twice=0;e.cd[1]=back}})}}
   if((id===1||id===2)&&reso(e,'바람')&&Math.random()<.2){e.cd[id]=now()+.3;if(id===1)e.twice=0;pop(e.x,e.y-176,'한 번 더!','#7fdcff',1)}
-  if(id===4&&reso(e,'직업'))e.ult=25;if(id===4&&bl(e,'yFlame')&&Math.random()<.5){e.ult=60;pop(e.x,e.y-176,'불꽃이 남았어요','#ffd24a',1)}
+  if(id===4&&reso(e,'직업'))e.ult=25;if(id===4&&bl(e,'yFlame')&&Math.random()<LUCKY.flame[bl(e,'yFlame')-1]){e.ult=60;pop(e.x,e.y-176,'불꽃이 남았어요','#ffd24a',1)}
   const x=Math.round(e.x),y=Math.round(e.y);
   if(id===4&&e.r==='hunter'){const q=foes().filter(q=>(q.x-e.x)*e.f>-40&&Math.abs(q.x-e.x)<640).sort((a,b)=>b.w-a.w||Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];arg=Math.round(q?q.x:clamp(e.x+e.f*300,90,W-90))}
   if(e===me){S.cs=[...S.cs,[++S.csN,id+v*10,x,y,e.f,arg]].slice(-6);me.acted=1;if(id===4)[0,2,3,5].forEach((n,i)=>soon(i*.09,()=>chime(n,.9)))}

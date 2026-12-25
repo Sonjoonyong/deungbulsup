@@ -14,7 +14,7 @@ process.env.SOUND=1;require('./page.js')(async p=>{let bad=0;const ok=(n,v,x='')
   await p.evaluate(()=>{for(let i=0;i<3;i++)goRoom('camp',1)});await w(700);ok('졌을 때 가락',(await took()).includes('sting:lose'));await w(2500);ok('졌을 때 결과 화면 음악',(await at()).song==='ashes',(await at()).song);await p.evaluate(()=>$('endGo').click());await w(3200);ok('마을로 돌아옴',(await at()).song==='camp',(await at()).song);
   for(const[k,v]of[['pro','pro'],['end','dawn'],['night','dusk']]){await p.evaluate(k=>playTale(k),k);await w(3400);q=await at();ok('이야기 음악 '+k,q.song===v,JSON.stringify(q))}await p.evaluate(()=>stopTale());
   for(const k of['rest','spring','trade']){await room(k,3);await w(3000);q=await at();ok(k+' 방 음악',q.song===k,JSON.stringify(q))}
-  await p.evaluate(()=>{R.d=11;goRoom('boss')});await w(3000);await p.evaluate(()=>{for(const m of alive())m.mine=1e7});await w(5600);q=await at();ok('마지막 보스를 이기면 숲이 깨어남',q.song==='dawn'&&q.heat===2,JSON.stringify(q));
+  await p.evaluate(()=>{R.d=63;goRoom('boss')});await w(3000);await p.evaluate(()=>{for(const m of alive())m.mine=1e7});await w(5600);q=await at();ok('마지막 보스를 이기면 숲이 깨어남',q.song==='dawn'&&q.heat===2,JSON.stringify(q));
   await p.evaluate(()=>goRoom('camp',2));await w(2500);q=await at();ok('이긴 결과까지 이어짐',q.song==='dawn',JSON.stringify(q));await p.evaluate(()=>{if(tale)stopTale();$('end').hidden=true});await w(2500);q=await at();ok('밀린 적 없음',q.late===0,q.late);
   await w(4000);const mem=await p.evaluate(()=>[...mixer.bufs.values()].reduce((a,b)=>a+b.length*4/1e6,0));ok('소리 메모리 22MB 아래',mem<22,mem.toFixed(1)+'MB');ok('숲의 배경 소리',await p.evaluate(()=>air?.name)==='camp');
   console.log(bad?bad+'개 실패':'모두 통과')});

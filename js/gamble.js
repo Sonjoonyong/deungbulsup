@@ -3,16 +3,18 @@
    이기면 챙기거나 한 번 더 걸 수 있어요(pot). 도깨비 내기판(dice)에서는 다른 것도 걸어요.
    결과는 저장되는 숫자 me.luck에서 차례로 나와서, 껐다 켜도 바뀌지 않아요. 게임 안의 것만 걸어요. */
 const BET={p:.5,clover:.6,most:3,spin:1,show:.9,coin:[40,60],dare:3,dareTank:5,dareBoss:4,scar:15};
-/* 금빛 축복: 내기로만 얻어요. 하나가 보통 축복 두 단계 남짓의 힘이에요 */
+/* 금빛 축복: 내기로만 얻어요. 하나가 보통 축복 두 단계 남짓의 힘이에요.
+   세 단계까지 자라서 64방 내내 걸 것이 남아요. 피해는 서로 곱하지 않고 더해서, 다 모아도 한없이 커지지 않아요 */
+const LUCKY={die:[2.1,2.4,2.7],seven:[3.5,4.5,6],rope:[.6,.8,1],ash:[.12,.18,.24],fuel:[.02,.03,.04],full:20,shell:[.25,.33,.4],flame:[.5,.65,.8],sip:[14,21,28],tick:[1.5,2,2.5],clover:[.15,.25,.35]};
 Object.assign(BLESS,{
-  yDie:{n:'도깨비 주사위',g:'금빛',m:1,d:()=>'공격할 때마다 피해가 0.5배에서 2.1배 사이로 바뀌어요.',i:'M5 5h14v14H5zM9 9h.1M15 9h.1M12 12h.1M9 15h.1M15 15h.1'},
-  ySeven:{n:'일곱 번째 행운',g:'금빛',m:1,d:()=>'일곱 번째 공격마다 피해가 3.5배가 돼요.',i:'M7 5h10l-6 14M9 12h7M3 9l1 2M21 13l-1 2'},
-  yRope:{n:'외줄 타기',g:'금빛',m:1,d:()=>'체력이 절반 아래면 주는 피해가 60% 증가해요.',i:'M2 17q10 4 20 0M12 18V9M12 9l-5 3M12 9l5 3M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4'},
-  yAsh:{n:'재 먹는 불',g:'금빛',m:1,d:()=>`피해가 12% 증가해요. 이번 판에 내기에서 질 때마다 8%씩, 모두 52%까지 늘어요.${me.in&&tally.lost?` 지금은 ${Math.round(100*ashPow())}%예요.`:''}`,i:'M12 20c-4 0-6-2-5-6 1-3 3-4 3-7 4 2 7 5 7 8 0 3-2 5-5 5M4 21h16M5 5l1 2M19 6l-1 2'},
-  yShell:{n:'알 수 없는 껍질',g:'금빛',m:1,d:()=>'맞을 때 25% 확률로 피해를 받지 않아요.',i:'M4 15a8 8 0 0 1 16 0zM8 15q0-5 4-8q4 3 4 8M3 19h18'},
-  yFlame:{n:'꺼지다 만 불꽃',g:'금빛',m:1,d:()=>'궁극기를 쓰면 50% 확률로 게이지가 60% 남아요.',i:'M12 21c-4 0-6-3-5-6 1-3 4-4 4-9 4 3 6 6 6 9 0 4-2 6-5 6M12 21c-2-2-1-4 0-6 1 2 2 4 0 6'},
-  yPurse:{n:'동전 던지기',g:'금빛',m:1,d:()=>'적이 쓰러질 때마다 반반의 확률로 체력을 14 회복하거나 액티브 쿨타임이 1.5초 줄어요.',i:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 4v16M8 10v4M16 10v4'},
-  yClover:{n:'네잎 등불',g:'금빛',m:1,d:()=>'모든 내기의 확률이 50%에서 60%로 오르고, 주는 피해가 15% 증가해요.',i:'M12 12c-6-1-6-8-1-7 1 0 1 1 1 2 0-1 0-2 1-2 5-1 5 6-1 7M12 12c-6 1-6 8-1 7l1-2 1 2c5 1 5-6-1-7M12 13l3 8'}});
+  yDie:{n:'도깨비 주사위',g:'금빛',m:3,d:l=>`공격할 때마다 피해가 0.5배에서 ${LUCKY.die[l-1]}배 사이로 바뀌어요.`,i:'M5 5h14v14H5zM9 9h.1M15 9h.1M12 12h.1M9 15h.1M15 15h.1'},
+  ySeven:{n:'일곱 번째 행운',g:'금빛',m:3,d:l=>`일곱 번째 공격마다 피해가 ${LUCKY.seven[l-1]}배가 돼요.`,i:'M7 5h10l-6 14M9 12h7M3 9l1 2M21 13l-1 2'},
+  yRope:{n:'외줄 타기',g:'금빛',m:3,d:l=>`체력이 절반 아래면 주는 피해가 ${pct(LUCKY.rope[l-1])} 증가해요.`,i:'M2 17q10 4 20 0M12 18V9M12 9l-5 3M12 9l5 3M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4'},
+  yAsh:{n:'재 먹는 불',g:'금빛',m:3,d:l=>`피해가 ${pct(LUCKY.ash[l-1])} 증가해요. 이번 판에 내기에서 질 때마다 ${pct(LUCKY.fuel[l-1])}씩, 모두 ${pct(ashPow(l,LUCKY.full))}까지 늘어요.${me.in&&tally.lost?` 지금은 ${pct(ashPow(l))}예요.`:''}`,i:'M12 20c-4 0-6-2-5-6 1-3 3-4 3-7 4 2 7 5 7 8 0 3-2 5-5 5M4 21h16M5 5l1 2M19 6l-1 2'},
+  yShell:{n:'알 수 없는 껍질',g:'금빛',m:3,d:l=>`맞을 때 ${pct(LUCKY.shell[l-1])} 확률로 피해를 받지 않아요.`,i:'M4 15a8 8 0 0 1 16 0zM8 15q0-5 4-8q4 3 4 8M3 19h18'},
+  yFlame:{n:'꺼지다 만 불꽃',g:'금빛',m:3,d:l=>`궁극기를 쓰면 ${pct(LUCKY.flame[l-1])} 확률로 게이지가 60% 남아요.`,i:'M12 21c-4 0-6-3-5-6 1-3 4-4 4-9 4 3 6 6 6 9 0 4-2 6-5 6M12 21c-2-2-1-4 0-6 1 2 2 4 0 6'},
+  yPurse:{n:'동전 던지기',g:'금빛',m:3,d:l=>`적이 쓰러질 때마다 반반의 확률로 체력을 ${LUCKY.sip[l-1]} 회복하거나 액티브 쿨타임이 ${LUCKY.tick[l-1]}초 줄어요.`,i:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 4v16M8 10v4M16 10v4'},
+  yClover:{n:'네잎 등불',g:'금빛',m:3,d:l=>`모든 내기의 확률이 50%에서 60%로 오르고, 주는 피해가 ${pct(LUCKY.clover[l-1])} 증가해요.`,i:'M12 12c-6-1-6-8-1-7 1 0 1 1 1 2 0-1 0-2 1-2 5-1 5 6-1 7M12 12c-6 1-6 8-1 7l1-2 1 2c5 1 5-6-1-7M12 13l3 8'}});
 HUES.금빛='#ffd24a';
 const GOLD=Object.keys(BLESS).filter(k=>BLESS[k].g==='금빛'),betP=()=>me.bl.yClover?BET.clover:BET.p,pct=p=>Math.round(p*100)+'%';
 Object.assign(me,{luck:0,bet:null,pot:null,dare:null});
@@ -21,18 +23,18 @@ const newLuck=()=>1+Math.random()*2147483645|0;
 function luckNext(){me.luck=(me.luck||newLuck())*48271%2147483647;return(me.luck*40503>>>0)%1e6/1e6}
 
 /* 금빛 축복의 힘 */
-const ashPow=()=>Math.min(.52,.12+.08*(tally.lost|0));
-function luckHit(e){let k=1;if(bl(e,'yDie'))k*=.5+Math.random()*1.6;if(bl(e,'ySeven')&&(e.sevens=(e.sevens|0)+1)%7===0)k*=3.5;if(bl(e,'yRope')&&e.hp<maxHp(e)*.5)k*=1.6;if(bl(e,'yAsh'))k*=1+ashPow();if(bl(e,'yClover'))k*=1.15;return k}
-function luckKill(){if(!me.bl.yPurse||me.down)return;if(Math.random()<.5)heal(me,14);else for(const i of[1,2])me.cd[i]-=1.5}
+const ashPow=(l,n=tally.lost|0)=>LUCKY.ash[l-1]+LUCKY.fuel[l-1]*Math.min(LUCKY.full,n);
+function luckHit(e){let k=1,l;if(l=bl(e,'yDie'))k+=Math.random()*(LUCKY.die[l-1]-.5)-.5;if((l=bl(e,'ySeven'))&&(e.sevens=(e.sevens|0)+1)%7===0)k+=LUCKY.seven[l-1]-1;if((l=bl(e,'yRope'))&&e.hp<maxHp(e)*.5)k+=LUCKY.rope[l-1];if(l=bl(e,'yAsh'))k+=ashPow(l);if(l=bl(e,'yClover'))k+=LUCKY.clover[l-1];return k}
+function luckKill(){const l=me.bl.yPurse;if(!l||me.down)return;if(Math.random()<.5)heal(me,LUCKY.sip[l-1]);else for(const i of[1,2])me.cd[i]-=LUCKY.tick[l-1]}
 
-/* ----- 걸린 것: 아직 없는 금빛 하나. 다 모았으면 가진 축복 하나를 끝 단계까지 ----- */
+/* ----- 걸린 것: 금빛 한 단계. 금빛이 모두 끝 단계면 가진 축복 하나를 끝 단계까지 ----- */
 const inPot=k=>me.pot?.some(q=>q.k===k);
 function betFor(){
-  const G=GOLD.filter(k=>!me.bl[k]&&!inPot(k));if(G.length)return{k:G[Math.random()*G.length|0],n:1};
-  const L=Object.keys(BLESS).filter(k=>me.bl[k]&&plain(k)&&(!BLESS[k].j||BLESS[k].j===me.r)&&BLESS[k].m-me.bl[k]>1&&!inPot(k)),k=L[Math.random()*L.length|0];return k?{k,n:BLESS[k].m-me.bl[k]}:null}
-const betOk=q=>q&&!inPot(q.k)&&(BLESS[q.k].g==='금빛'?!me.bl[q.k]:me.bl[q.k]&&(!BLESS[q.k].j||BLESS[q.k].j===me.r)&&me.bl[q.k]+q.n<=BLESS[q.k].m);
+  const G=GOLD.filter(k=>(me.bl[k]|0)<BLESS[k].m&&!inPot(k));if(G.length)return{k:G[Math.random()*G.length|0],n:1};
+  const L=Object.keys(BLESS).filter(k=>me.bl[k]&&plain(k)&&(!BLESS[k].j||BLESS[k].j===me.r)&&BLESS[k].m>me.bl[k]&&!inPot(k)),k=L[Math.random()*L.length|0];return k?{k,n:BLESS[k].m-me.bl[k]}:null}
+const betOk=q=>q&&!inPot(q.k)&&(BLESS[q.k].g==='금빛'?(me.bl[q.k]|0)<BLESS[q.k].m:me.bl[q.k]&&(!BLESS[q.k].j||BLESS[q.k].j===me.r)&&me.bl[q.k]+q.n<=BLESS[q.k].m);
 const betNow=()=>betOk(me.bet)?me.bet:me.bet=betFor();
-const betSay=q=>`${BLESS[q.k].n}${q.n>1||BLESS[q.k].g!=='금빛'?` ${(me.bl[q.k]|0)+q.n}단계`:''}`,betText=q=>linkText(q.k,(me.bl[q.k]|0)+q.n);
+const betSay=q=>`${BLESS[q.k].n}${me.bl[q.k]?` ${me.bl[q.k]+q.n}단계`:''}`,betText=q=>linkText(q.k,(me.bl[q.k]|0)+q.n);
 /* 고르는 중이면 갈림길에서 기다려 줘요 */
 const choosing=()=>me.picks>0||!!me.deals||!!me.pot||!!toss||!!formDue();
 
@@ -82,7 +84,7 @@ Object.assign(DEALS,{
   stake:{n:'축복 걸기',c:'#d0acff',get d(){const k=stakeOf();return k?`${BLESS[k].n}${josa2(BLESS[k].n,'을','를')} 걸어요. ${pct(betP())}로 두 단계 자라고, 지면 한 단계 줄어요.`:''},i:BLESS.yPurse.i,ok:()=>!!stakeOf(),
     go(){const k=stakeOf(),turn=n=>{const h=maxHp(me);me.bl[k]+=n;if(me.bl[k]<1)delete me.bl[k];me.mh=extraHp();me.hp=me.down?me.hp:clamp(me.hp+Math.max(0,maxHp(me)-h),1,maxHp(me));return me.bl[k]|0};wager(()=>`${BLESS[k].n}: ${turn(2)}단계가 됐어요`,()=>{const l=turn(-1);return l?`${BLESS[k].n}: ${l}단계로 줄었어요`:`${BLESS[k].n}${josa2(BLESS[k].n,'을','를')} 잃었어요`})}},
   coins:{n:'빛조각 걸기',c:'#ffd569',get d(){return`${pct(betP())}로 이번 판에서 받을 빛조각이 ${BET.coin[1]} 늘고, 지면 ${BET.coin[0]} 줄어요.`},i:'M8 5a6 3 0 1 0 .1 0M2 8v8q6 5 12 0V8M2 12q6 5 12 0M18 9v8M15 12l3-3 3 3',go(){wager(()=>{me.debt=(me.debt||0)-BET.coin[1];return`빛조각 ${BET.coin[1]}개를 땄어요`},()=>{me.debt=(me.debt||0)+BET.coin[0];return`빛조각 ${BET.coin[0]}개를 잃었어요`})}},
-  dare:{n:'솜씨 내기',c:'#ff9477',get d(){const n=JOBS[me.r].t==='tank'?BET.dareTank:BET.dare;return`다음에 싸우는 방에서 ${n}번(보스는 ${n+BET.dareBoss}번)까지만 맞고 이기면 금빛 축복을 받아요. 더 맞으면 이번 판의 최대 체력이 ${BET.scar} 줄어요.`},i:'M4 20L16 8M13 5l6 6M4 20l3-1M12 3l1 2M21 12l-2-1',ok:()=>R.d<LAST-1&&!!betNow(),
+  dare:{n:'솜씨 내기',c:'#ff9477',get d(){const n=JOBS[me.r].t==='tank'?BET.dareTank:BET.dare;return`다음에 싸우는 방에서 ${n}번(보스는 ${n+BET.dareBoss}번)까지만 맞고 이기면 금빛 축복을 받아요. 더 맞으면 이번 판의 최대 체력이 ${BET.scar} 줄어요.`},i:'M4 20L16 8M13 5l6 6M4 20l3-1M12 3l1 2M21 12l-2-1',ok:()=>R.d<lastOf()-1&&!!betNow(),
     go(){me.dare={n:0};toast('솜씨 내기를 걸었어요. 다음 싸움에서 보여 줘요');stash()}},
   watch:{n:'구경만 하기',c:'#97fadf',d:'아무것도 걸지 않아요. 체력을 25% 회복해요.',i:BLESS.clear.i,go(){HEAL(.25)}}});
 /* 솜씨 내기: 맞을 때마다 세고, 넘으면 그 자리에서 져요 */

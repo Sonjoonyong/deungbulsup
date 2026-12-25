@@ -12,12 +12,12 @@ function mobParts(k){
   return L}
 const warmMob=(J,k)=>{if(!warm.seen.has(k))J.push(()=>{warm.seen.add(k);J.push(...mobParts(k))})};
 function warmPlan(){
-  const J=[],d=camp()?1:R.d+1,z=zoneOf(d);if(d>LAST)return J;
+  const J=[],d=camp()?1:R.d+1,Z=zoneOf(d),z=likeOf(Z);if(d>lastOf())return J;
   /* 큰 나무에서는 지난 판의 지역 배경이 안 보이니 그 캔버스를 다시 써요 */
   if(zoneArt.zone!==z&&SKIES[z]){const s=zoneArt.soon?.zone===z?zoneArt.soon:zoneArt.soon={zone:z,backs:[]};for(let i=0;i<4;i++)if(!s.backs[i])J.push(()=>{if(zoneArt.soon!==s)return;let c;if(camp()){c=zoneArt.backs[i];zoneArt.backs[i]=null;zoneArt.zone=0}s.backs[i]=settle(zoneBack(z,i,c||undefined))})}
   if(R.gates?.some(q=>q.k==='boss')){const k=bossOf(d);if(R.k!=='boss')J.push(()=>{setArena(k);settle(arena.c)},()=>bowlArt.c);warmMob(J,k)}
   /* 그 지역에 나오는 적과 맨 앞의 그림자 */
-  J.push(()=>frontArt(z),...PROPS[z].map(a=>()=>settle(a.c)));for(const[k]of POOL[z])warmMob(J,k);if(d>1)warmMob(J,'nest')
+  J.push(()=>frontArt(z),...PROPS[z].map(a=>()=>settle(a.c)));for(const[k]of POOL[Z])warmMob(J,k);if(d>1)warmMob(J,'nest')
   return J}
 /* 문 앞에서 떠나기를 기다리는 동안 그 문 너머의 땅을 한 장에 하나씩 그려요. 숲의 모양을 잠깐 바꿨다가 그대로 되돌려요 */
 function warmAhead(){
@@ -38,3 +38,6 @@ function warmTick(){
   const key=R.ep+'/'+R.d+'/'+R.k;if(warm.key!==key){warm.key=key;warm.jobs=warmPlan()}
   /* 이미 그린 조각은 금방 끝나니 이어서 해요 */
   const t=performance.now();while(warm.jobs.length&&performance.now()-t<2){try{warm.jobs.shift()()}catch{}}}
+
+/* 아직 그림이 없는 적은 as에 적힌 적의 그림을 빌려 써요 */
+for(const k in MOBS){const a=MOBS[k].as;if(a){MART[k]??=MART[a];SELF[k]??=SELF[a];if(!SELF[k])delete SELF[k]}}

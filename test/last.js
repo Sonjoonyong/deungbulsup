@@ -4,7 +4,7 @@ require('./party')().then(async({b,P,join,all,w,snap})=>{
   for(let i=0;i<3;i++){await join(i);await w(300)}await w(3500);
   for(const k of["stag","owl"]){
     await all(()=>{window.__acts=[];clearInterval(window.__see);window.__see=setInterval(()=>{me.inv=now()+9;const a=alive().find(finale)?.act;if(a&&a!==window.__a){window.__a=a;__acts.push(a.k)}},20)});
-    await Promise.all(P.filter(Boolean).map(p=>p.evaluate(k=>{if(!leads())return;let s=100;while(BOSSES[2][(s>>3)&1]!==k)s++;enterRoom([R.ep+1,s,12,'boss',3,0,0],true)},k)));await w(4500);
+    await Promise.all(P.filter(Boolean).map(p=>p.evaluate(k=>{if(!leads())return;let s=100;while((R.seed=s,bossOf(64))!==k)s++;enterRoom([R.ep+1,s,64,'boss',3,0,0],true)},k)));await w(4500);
     const hit=f=>all(new Function(`const q=alive().find(finale);if(leads()&&q){q.mine=Math.max(q.mine,Math.round(q.max*${f}));q.next=now();q.awake=true;me.acted=1}`)),see=()=>all(()=>{const q=alive().find(finale);return{k:q?.k,s:q?.stage|0,a:q?.act?.k,broke:q?.broke|0,rim:Math.round(rimHalf()),acts:__acts.join()}});
     await hit(.4);let L;for(let i=0;i<60;i++){await w(150);L=await see();if(L.every(q=>/gulp|curtain/.test(q.acts)))break}
     ok(k+': 66%에서 모두에게 같은 새 공격',L.every(q=>q.k===k&&q.s===1&&/gulp|curtain/.test(q.acts)),JSON.stringify(L.map(q=>q.acts)));

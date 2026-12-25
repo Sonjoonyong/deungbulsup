@@ -81,7 +81,7 @@ function askBless(force){
   if(me.pot&&me.in&&(R.clear||force||R.d===1)){showPot();return}
   if(me.deals&&me.in&&me.picks<=0){showDeals();return}
   if(me.picks<=0||!me.in||!(R.clear||camp()||R.d===1||force)){box.hidden=true;return}
-  const fresh=!me.offer||!betOk(me.bet)||!oathOk(me.oath);if(!me.offer)me.offer=offer();if(!me.offer.length){me.picks=0;box.hidden=true;return}
+  const fresh=!me.offer||!betOk(me.bet)||!oathOk(me.oath);if(!me.offer)me.offer=offer();if(!me.offer.length&&!betNow()){me.picks=0;box.hidden=true;return}
   $('blessN').textContent=me.picks>1?`축복을 고르세요 · ${me.picks}번 남음`:'축복을 고르세요';
   $('blessL').textContent=Object.keys(RESO).filter(c=>kinSum(c)>(novice()?1:0)).map(c=>resoAny(c)?`${c} 공명`:`${c} ${kinSum(c)}/3`).join(' · ');
   $('cards').replaceChildren(...me.offer.map((k,i)=>{const q=BLESS[k],l=(me.bl[k]||0)+1,b=document.createElement('button');b.type='button';b.style.setProperty('--h',hueOf(q));
