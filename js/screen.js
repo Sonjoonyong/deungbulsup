@@ -51,6 +51,7 @@ function draw(t,dt){
   drawTerrain(n,vis,lights);drawLands(n,vis,lights);
   drawSurprise(n,vis,lights);drawTurn(n,vis,lights);drawBlues(n,vis,lights);drawChoice(n,vis,lights);drawTask(n,vis,lights);drawFolks(n,vis,lights);drawQuiz(n,vis,lights);
   drawSecret(n,vis,lights);
+  drawFx(n,-1);
   drawMobs(n,vis,lights);
   drawRelics(n,vis,lights);drawPaths(n,vis,lights);
   if(camp()&&vis(G.x,220)){drawGolem(n);if(!G.dead)lights.push([G.x,ground(G.x)-140,G.act?230:130,G.act?'#ff9477':'#7fdcff',G.act?.9:.5])}
@@ -72,6 +73,7 @@ function draw(t,dt){
     g.globalAlpha=lit?1:.5;g.drawImage(lanternArt,x-11,y-16,22,32);g.globalAlpha=1;
     if(lit)lights.push([x,y,91,'#ffd376',.65])});
   if(land.camp)lights.push([TX,-130,235,'#ffc270',.84]);
+  fxLights(n,vis,lights);
   /* 빛 지도: 어두운 숲 위에 빛이 닿은 곳만 밝혀요 */
   const mood=MOOD[land.zone],a=[lerp(104,238,bright)*mood[0],lerp(150,250,bright)*mood[1],lerp(168,236,bright)*mood[2]].map(v=>Math.min(255,Math.round(v)));
   lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.fillStyle=`rgb(${a})`;lg.fillRect(0,0,lm.width,lm.height);frameDark();
@@ -88,8 +90,8 @@ function draw(t,dt){
   else for(const[x,y,r,c,al]of lights)shine(g,c,x,y,r*.55,al*.46);
   for(let i=bits.length;i--;){const b=bits[i];b.l-=dt;if(b.l<=0){bits.splice(i,1);continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=130*dt;shine(g,b.c,b.x,b.y,10,Math.min(1,b.l*2))}
   if(camp()&&vis(G.x,210))impactSpark(n);
-  g.globalCompositeOperation='source-over';drawTraits(n);drawTells(n);
-  drawFx(n,1);
+  g.globalCompositeOperation='source-over';drawTraits(n);
+  drawFx(n,1);drawTells(n); // 적의 예고는 우리 편 이펙트보다 위에
   /* 이펙트가 겹쳐도 내 캐릭터는 그 위에 한 번 더 비쳐요 */
   if(!camp()&&me.in&&!me.down&&vis(me.x,80)&&!((me.hide||0)>n)&&!ghostly(me,n)){g.save();g.globalAlpha=folk.length>2?.88:fx.length?.62:.4;g.translate(me.x,me.y+2);relScale(me);hero(g,me,t);g.restore()}
   g.setTransform(K,0,0,K,0,0);g.globalCompositeOperation='source-over';drawFront(L,T);g.globalCompositeOperation='lighter';

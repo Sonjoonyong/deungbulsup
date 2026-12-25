@@ -1,7 +1,7 @@
 /* ===== 수정 거미, 서리 곰, 별 먹는 나방 =====
    틀(장면, 단단한 몸, 피하는 법을 부르는 곳)은 bosses2.js에 있어요. 여기는 세 보스의 공격과 그림만 있어요. */
 Object.assign(B2,{
-  spider:{tough:1,pow:5,rest:.35,scene:'hall',say:['천장에서 빛을 엮습니다!','이어진 수정을 모두 부수세요'],half:'수정에 비친 그림자가 함께 움직입니다'},
+  spider:{tough:1,few:.32,pow:5,rest:.35,scene:'hall',say:['천장에서 빛을 엮습니다!','이어진 수정을 모두 부수세요'],half:'수정에 비친 그림자가 함께 움직입니다'},
   bear:{tough:1,pow:1.95,rest:.5,scene:'den',say:['눈보라가 모든 불을 껐습니다!','모닥불 곁에 서서 다시 피우세요'],half:'눈보라가 불어옵니다! 바람을 거슬러 걸으세요'},
   moth:{pow:1.5,hard:.43,day:.33,scene:'feast',say:['땅에 떨어진 별을 먹으려 합니다!','별이 나방에게 닿기 전에 부수세요'],half:'밤이 두 번씩 찾아옵니다. 별빛이 작아집니다'}});
 Object.assign(PROP2,{gem:{},pyre:{calm:1},starlet:{}});
@@ -13,7 +13,7 @@ const ZIG={step:98,top:330,r:32,T:[1.2,1.85,2.5,3.1,3.7]},zigN=q=>half2(q)?5:4;
 const zigPts=(a,i)=>{const L=[],o=a.tx%(ZIG.step*2)+((a.n+i)%2)*ZIG.step-ZIG.step*2;for(let j=0;o+j*ZIG.step<W+ZIG.step*2;j++){const x=o+j*ZIG.step,y=ground(clamp(x,0,W));L.push([x,j%2?y-ZIG.top:y-4])}return L};
 const segHit=(A,B,x,y,r)=>{const dx=B[0]-A[0],dy=B[1]-A[1],u=clamp(((x-A[0])*dx+(y-A[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(A[0]+dx*u-x,A[1]+dy*u-y)<r},lineHit=(L,x,y,r)=>L.some((B,i)=>i&&Math.abs((L[i-1][0]+B[0])/2-x)<Math.abs(L[i-1][0]-B[0])/2+r+4&&segHit(L[i-1],B,x,y,r));
 /* 거미줄: 겨눈 곳 둘레 네 곳에 줄을 깔고 덮쳐요. 줄을 뛰어넘어 달아나요 */
-let webs=[];const WEB={at:[-265,-95,95,265],stay:5,r:185,land:1.95};
+let webs=[];const WEB={at:[-265,-95,95,265],stay:8,r:185,land:1.95};
 /* 떨어지기: 천장에서 네 번. 실이 먼저 내려와요 */
 const PLUNGE={T:[1.6,2.3,3,3.7],r:185,warn:.7},plungeX=(a,i)=>{const s=a.n%2?1:-1;return clamp(a.tx+[0,s*215,-s*120,s*60][i],150,W-150)};
 /* 되돌아오는 조각: 멀리 갔다가 거미에게 돌아와요. 한쪽에 넷, 그 가운데 하나만 높게 날아요 */
@@ -82,7 +82,7 @@ THINK2.starlet=(q,t)=>{const D=W/2-q.x;if(Math.abs(D)<54){if(!q.ate){q.ate=1;q.a
 /* ----- 땅과 하늘: 거미줄, 바람, 발밑 별. mobTick이 ground2 다음에 불러요 ----- */
 function field3(t,dt){
   if(webs.length)webs=webs.filter(b=>b.ep===R.ep&&b.till>t&&!R.clear);const q=field2;if(!q){drops2.length=0;return}
-  if(webs.length)each2(e=>{if(low(e,16)&&!((e.webT||0)>t)&&webs.some(b=>t>b.t0+.4&&Math.abs(b.x-e.x)<38)){const b=webs.find(b=>Math.abs(b.x-e.x)<38);b.till=0;e.webT=t+1.5;hurt(e,4*q.pow,null,1);e.held=t+.9;pop(e.x,e.y-150,'거미줄','#dfe8ff',1)}});
+  if(webs.length)each2(e=>{if(low(e,16)&&!((e.webT||0)>t)&&webs.some(b=>t>b.t0+.4&&Math.abs(b.x-e.x)<38)){const b=webs.find(b=>Math.abs(b.x-e.x)<38);b.till=0;e.webT=t+1.5;hurt(e,8*q.pow,q,1);e.held=t+1.2;pop(e.x,e.y-150,'거미줄','#dfe8ff',1)}});
   const calmNow=isScene(q.act?.k)||q.stun>t;
   if(q.k==='bear'&&half2(q)&&!calmNow){const s=gust2(t);each2(e=>{if(!inDome(e)&&!(e.dash>0))e.x=clamp(e.x+s*78*dt,70,W-70)})}
   if(q.k==='moth')mothTick(q,t);
