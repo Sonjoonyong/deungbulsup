@@ -28,7 +28,7 @@ function burstLink(k,L,e,own=true){const q0=L[0],w=LINKS[LINK_KEYS[k]];if(!q0||!
   if(k===4)for(const q of L)hit(q,42);
   if(k===5)cared(x,620,a=>heal(a,18));
   nums.push({x,y:q0.y-q0.h-74,s:w.n,c:w.c,big:1,t0:now()});
-  const mineIn=own||by===uid||by===bot?.u;if(mineIn){tally.links=(tally.links|0)+1;gain('link');charge(own?e:by===uid?me:bot,5);if(own&&by===uid)charge(me,5)}
+  const mineIn=own||by===uid||by===bot?.u;if(mineIn){tally.links=(tally.links|0)+1;gain('link');charge(own?e:by===uid?me:bot,5);if(own&&by===uid)charge(me,5);const kn=own?bl(e,'knot'):0;if(kn){for(const i of[1,2])e.cd[i]-=1.2*kn;heal(e,6*kn)}}
   if(Math.abs(me.x-x)<900){const v=mineIn?.8:.35;sfx('link'+k,v);if(mineIn)quake=Math.max(quake,.18)}}
 /* 합동 궁극기: 5초 안에 다른 사람이 궁극기를 이어 쓰면 모두에게 큰 힘이 돼요 */
 let lastUlt=null,duetAt=-99; // 모두의 합동 궁극기는 40초에 한 번
