@@ -38,7 +38,7 @@ function hear(p,via='p2p'){ // 받은 값은 믿지 않고 범위를 확인해�
   hearRoom(o,p);
   /* 상대가 쓴 공격과 스킬: 번호가 새로운 것만 한 번씩 */
   if(Array.isArray(p.cs)){let top=o.csN??-1;for(const q of p.cs.slice(-6)){if(!Array.isArray(q)||!(q[0]>top))continue;top=num(q[0],0,1e9);
-    if(o.heard)perform(o,num(q[1],0,22)|0,num(q[2],0,W,o.x),num(q[3],-3000,200,o.y),q[4]<0?-1:1,false,typeof q[5]==='string'?q[5].slice(0,14):num(q[5],0,W))}o.csN=Math.max(o.csN??-1,top)}
+    if(o.heard)perform(o,num(q[1],0,59)|0,num(q[2],0,W,o.x),num(q[3],-3000,200,o.y),q[4]<0?-1:1,false,typeof q[5]==='string'?q[5].slice(0,14):num(q[5],0,W))}o.csN=Math.max(o.csN??-1,top)}
   /* 골렘: 각자 준 피해를 더해서 체력을 셈하니 모두 같은 숫자가 나와요 */
   if(Array.isArray(p.gd)){const L=num(p.gd[0],1,99999,1)|0;if(L>G.life)rise(L);if(L===G.life){const put=(k,v)=>G.by.set(k,Math.max(G.by.get(k)||0,num(v,0,5000)));put(id,p.gd[1]);if(p.gd[2]&&typeof p.gd[2]==='object')for(const[k,v]of Object.entries(p.gd[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(k)&&k!==uid&&!S.others.has(k))put(k,v)}} // 나간 사람이 준 피해도 이어서 셈해요
   if(Array.isArray(p.ga)&&p.ga[0]>G.n){G.n=num(p.ga[0],0,1e9);if(o.heard&&!G.dead&&camp())golemDo(p.ga[1]?1:0,num(p.ga[2],0,W,G.x),num(p.ga[3],-3000,200,0))}

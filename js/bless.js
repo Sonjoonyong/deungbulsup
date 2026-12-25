@@ -75,7 +75,7 @@ function offer(){ // 보기 셋: 최대 단계인 것은 빼고, 이미 고른 �
     const k=pool.splice(i,1)[0];if(out.filter(q=>BLESS[q].g===BLESS[k].g).length<2||pool.length<2)out.push(k)}
   return out}
 function askBless(force){
-  const box=$('bless');const due=formDue();$('blessB').hidden=!me.in||me.picks<=0&&!due;$('blessB').textContent=due?'기술 변형':`축복 ${me.picks}`;
+  const box=$('bless');const due=formDue();$('blessB').hidden=!me.in||me.picks<=0&&!due;$('blessB').textContent=due>9?'기술 진화':due?'기술 변형':`축복 ${me.picks}`;
   const F=me.in&&(R.clear||force||R.d===1)?formDue():0;if(F){showForms(F);return}
   if(me.deals&&me.in&&me.picks<=0){showDeals();return}
   if(me.picks<=0||!me.in||!(R.clear||camp()||R.d===1||force)){box.hidden=true;return}
