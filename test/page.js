@@ -1,5 +1,5 @@
 const {chromium}=require('./need')('playwright');
-module.exports=async(fn,o={})=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const c=await b.newContext({viewport:o.vp||{width:1280,height:720},hasTouch:!!o.touch,isMobile:!!o.touch});const p=await c.newPage();
+module.exports=async(fn,o={})=>{const b=await chromium.launch({args:['--use-gl=swiftshader',...(process.env.SOUND?['--autoplay-policy=no-user-gesture-required']:[])]});const c=await b.newContext({viewport:o.vp||{width:1280,height:720},hasTouch:!!o.touch,isMobile:!!o.touch});const p=await c.newPage();
 p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n').slice(1,4).join('|')));
 await p.addInitScript(()=>{window.PEER_OPTS={};window.__solo=0});
 await p.route(/^https:/,r=>r.abort());

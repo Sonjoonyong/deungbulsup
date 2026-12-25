@@ -53,6 +53,7 @@ const paintPlat=(p,i)=>{const c=mk((p.w+80)*PX,150*PX),g=c.getContext('2d'),r=rn
 let campArt=null;
 function paintLand(){
   zoneForest(land.zone);
+  if(campArt&&chunks[0]!==campArt[0][0])for(const c of[...chunks,...platArt])c.width=0; // 지난 방의 그림은 메모리를 바로 비워요. 휴대폰 브라우저는 늦게 치워요
   if(land.camp&&campArt){chunks.splice(0,9,...campArt[0]);platArt.splice(0,99,...campArt[1]);return}
   chunks.splice(0,9,...Array.from({length:Math.ceil(W/CH)},(_,i)=>paintChunk(i)));platArt.splice(0,99,...plats.map(paintPlat));
   if(land.camp)campArt=[[...chunks],[...platArt]];

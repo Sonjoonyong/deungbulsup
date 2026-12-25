@@ -13,15 +13,16 @@ const SCREENS=[
  ['title',async p=>{await p.evaluate(()=>showTitle(false));await p.waitForTimeout(500)}],
  ['start',async p=>{await p.evaluate(()=>{chooseHero();$('name').value='숲속나그네';$('code').value='ab3de'})}],
  ['tale',async p=>{await p.evaluate(()=>{me.name='숲속나그네';enter()});await p.waitForTimeout(1200)}],
- ['camp',async p=>{await p.evaluate(()=>{if(tale)stopTale();NET.code='ab3de';save.deep=6;save.tier=6;save.light=345});await p.evaluate(pals,5);await p.waitForTimeout(3800)}],
+ ['camp',async p=>{await p.evaluate(()=>{if(tale)stopTale();NET.code='ab3de';save.deep=6;save.tier=6;save.light=345});await p.evaluate(pals,5);await p.waitForTimeout(3000)}],
  ['says',async p=>{await p.evaluate(()=>{$('says').hidden=false})},async p=>p.evaluate(()=>{$('says').hidden=true})],
  ['menu',async p=>p.evaluate(()=>menu(true)),async p=>p.evaluate(()=>menu(false))],
  ...['gift','feat','hat','tale','log'].map(k=>['note-'+k,async p=>p.evaluate(k=>{showPage(k);$('gift').hidden=false},k),async p=>p.evaluate(()=>{$('gift').hidden=true})]),
  ['room-title',async p=>{await p.evaluate(room(3,'hunt'));await p.waitForTimeout(900)}],
  ['fight',async p=>{await p.waitForTimeout(4000);await p.evaluate(()=>{me.ult=100;me.cd=[0,now()+7,0];me.x=700})}],
+ ['big',async p=>{await p.evaluate(()=>{$('toast').classList.remove('on');document.body.classList.add('big')})},async p=>p.evaluate(()=>document.body.classList.remove('big'))],
  ['toast',async p=>{await p.evaluate(()=>toast('길이 열렸어요. 오른쪽 끝에서 다음 방을 골라요'));await p.waitForTimeout(300)}],
- ['twin',async p=>{await p.evaluate(room(7,'twin'));await p.waitForTimeout(4200)}],
- ['boss',async p=>{await p.evaluate(room(12,'boss'));await p.waitForTimeout(5200);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on')});await p.waitForTimeout(250)}],
+ ['twin',async p=>{await p.evaluate(room(7,'twin'));await p.waitForTimeout(3200)}],
+ ['boss',async p=>{await p.evaluate(room(12,'boss'));await p.waitForTimeout(3600);await p.evaluate(()=>{const e=$('bossH');if(!e.textContent)e.textContent='달빛 안으로 피하세요';e.classList.add('on');toast('서늘한 정예: 곁에 가면 걸음이 느려져요. 멀리서 싸우거나 기절시켜요')});await p.waitForTimeout(250)}],
  ['bless',async p=>{await p.evaluate(()=>{me.r='hunter';me.bl={burn:2,ember:0};delete me.bl.ember;save.n.run=3;R.clear=1;R.paid=1;me.vr={1:0,2:0};me.picks=2;const L=Object.keys(BLESS).filter(k=>!BLESS[k].j||BLESS[k].j===me.r).sort((a,b)=>linkText(b,1).length-linkText(a,1).length);me.offer=['burn',L[0],L[1]];R.k='hunt';askBless(true)});await p.waitForTimeout(200)}],
  ['forms',async p=>p.evaluate(()=>showForms(1)),async p=>p.evaluate(()=>{$('bless').hidden=true;me.picks=0;me.offer=null})],
  ['deals',async p=>p.evaluate(()=>{R.k='trade';me.deals=['sack','brew','chat'];showDeals()}),async p=>p.evaluate(()=>{me.deals=null;$('bless').hidden=true;R.k='hunt'})],
@@ -54,5 +55,5 @@ const Q=PHONES.filter(q=>q[0].includes(only)),work=async()=>{for(let q;q=Q.shift
  const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:ins[0],right:ins[1],bottom:ins[2],left:ins[3]}}).catch(e=>console.log(e.message));
  await p.goto('file://'+path.join(__dirname,'../index.html'));await p.waitForTimeout(400);
  for(const[s,go,back]of SCREENS){const shoot=s.includes(pickS);await go(p);if(shoot){await p.waitForTimeout(/bless|forms|deals/.test(s)?800:250);const L=await p.evaluate(audit,ins);total+=L.length;if(L.length)console.log(`\n${n} ${w}x${h} · ${s}\n`+L.map(q=>'  '+q.join(' | ')).join('\n'));if(out)await p.screenshot({path:`${out}/${n}-${s}.jpg`,type:'jpeg',quality:85})}if(back)await back(p)}
- await c.close()}};await Promise.all([work(),work(),work()]);
+ await c.close()}};await Promise.all([work(),work(),work(),work()]);
 console.log('\n모두',total);await b.close()})();
