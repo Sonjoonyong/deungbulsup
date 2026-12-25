@@ -72,7 +72,7 @@ const DODGE={slam:'옆으로 멀리 비켜요',roots:'뿌리가 다가오면 뛰
   roll:'굴러오면 뛰어넘어요',leap:'떨어질 곳에서 멀어져요',bounce:'쿵쿵 세 번, 멀리 비켜요',burst:'동그라미 사이에 서요',clouds:'안개 밖으로 나가요',ringshot:'불씨 사이로 피해요',sweep:'기둥이 지나간 자리로 가요',call:'작은 적을 불러요'};
 let dodged={},dodgeT=0;try{dodged=JSON.parse(localStorage.dbs_dodge||'{}')||{}}catch{}
 function teach(k){const e=$('bossH');clearTimeout(dodgeT);if(!DODGE[k]||(dodged[k]|0)>=3){e.classList.remove('on');return}dodged[k]=(dodged[k]|0)+1;try{localStorage.dbs_dodge=JSON.stringify(dodged)}catch{}e.textContent=DODGE[k];e.classList.add('on');dodgeT=setTimeout(()=>e.classList.remove('on'),2300)}
-function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(Math.abs(me.x-q.x)<800&&me.in)sfx(k==='call'||k==='nova'||k==='charge'||k==='roll'||k==='eclipse'?'roar':'warn',MOBS[q.k].boss?1.2:.5);if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐요. 달빛 안으로 들어가요!');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
+function mobDo(q,k,tx,ty,n,age=0){if(MOBS[q.k].boss&&me.in)teach(k);const T=now()-age;q.act={k,tx,ty,n,t0:T,on:0,seen:new Set()};if(k==='eclipse'&&Math.abs(me.x-q.x)<1400&&me.in)toast('어둠이 덮쳐요. 달빛 안으로 들어가요!');if(k!=='nova')q.f=tx>q.x?1:-1;else if(Math.abs(me.x-q.x)<1400&&me.in)toast('어둠 파동이 와요. 발판 위로 올라가요!')}
 /* 맞는 느낌: 모두의 화면에서 움찔하고, 길잡이 화면에서는 실제로 조금 밀려나요 */
 function jolt(q,from,n){const s=q.x>=from?1:-1,b=MOBS[q.k].boss;q.jolt=[now(),s,clamp(n/18,.5,1.6)*(b?.35:1)];if(!b&&!q.act&&leads()&&now()>q.root)q.vx+=s*Math.min(340,70+n*8)*(q.el?.4:1)}
 function fall(q,quiet){ // 쓰러짐
@@ -89,6 +89,9 @@ function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(
 /* ===== 매 순간 ===== */
 /* 체력이 절반 아래인 보스는 두 공격을 이어서 쓰고, 그 뒤에는 오래 숨을 골라요 */
 const COMBO={oldroot:['slam','roots'],queen:['swoop','pillar'],stag:['charge','spikes'],turtle:['leap','burst'],king:['bounce','clouds'],owl:['swoop','sweep']};
+/* 정예와 깊은 곳의 적은 공격을 하나 더 할 줄 알아요. [공격, 가까운 끝, 먼 끝] */
+const MORE={moss:['puff',0,110],thorn:['lob',150,430],shroom:['lob',150,460],bat:['orb',90,360],guardian:['dash',120,330],wolf:['hop',60,220],wisp:['puff',0,110]};
+const taught=q=>MORE[q.k]&&(q.el&&R.d>4||R.d>9||R.t>2);
 function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇을 할지
   if(q.k==='goldy'){flee(q,t,dt);return}if(q.k==='nest'){nestThink(q,t);return}
   const m=MOBS[q.k];let F=fighters().filter(e=>!e.down&&(e===me||e===bot||e.ep===R.ep));if(F.length>1||!m.boss)F=F.filter(e=>!((e.hide||0)>t));if(!F.length){q.vx=0;return}
@@ -101,8 +104,9 @@ function think(q,t,dt){ // 길잡이 화면에서만: 누구에게 가고 무엇
   if(t>q.next&&dist<m.see&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
     let L=[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');
     if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
-    L=L.filter(k=>L.length<2||k!==q.last);let k=L[Math.random()*L.length|0];const tail=q.then;if(tail){k=tail;q.then=null}q.last=k;
-    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(tail)q.next+=1.3;else if(m.boss&&p<.5&&COMBO[q.k][0]===k&&Math.random()<.75){q.then=COMBO[q.k][1];q.next=t+ACT[k].d+.2}q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+    L=L.filter(k=>L.length<2||k!==q.last);let k=L[Math.random()*L.length|0];const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=[...COMBO[q.k]];k=m.acts.at(-1)}q.last=k;
+    const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+lerp(...m.gap,Math.random())*rush*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k&&Math.random()<.75)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}
+  if(taught(q)&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
   const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.far+(q.id%3)*14,go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
   let sp=(omen('rush')?1.12:1)*m.sp*(q.el?isT(q,1)?1.6:1.12:1);for(const o of mobs)if(o!==q&&!o.dead&&o.k===q.k&&Math.abs(o.x-q.x)<26&&(o.id<q.id))sp*=.45;
   if(!m.sp&&lamp&&dist>60&&q.g){sp=70}let push=0;for(const o of mobs)if(o!==q&&!o.dead&&!!MOBS[o.k].fly===!!m.fly&&!m.boss){const d=q.x-o.x,need=(q.w+o.w)*.8;if(Math.abs(d)<need)push+=(d||q.id-o.id>0?Math.sign(d||q.id-o.id):0)*(1-Math.abs(d)/need)*90}
@@ -112,7 +116,7 @@ function mobTick(dt){
   takeFlies();terrainTick();
   const t=now(),lead=leads();
   for(const q of mobs){if(q.dead)continue;const m=MOBS[q.k];
-    if(m.boss&&lead)gritTick(q,t,dt);
+    if(m.boss){lastStand(q);if(lead)gritTick(q,t,dt)}
     if(q.burn){if(t>q.burn.till)q.burn=null;else if(t>q.burn.tick){q.burn.tick=t+.5;harm(q,q.burn.n/2,'#ff9477')}}
     if(isT(q,3)&&q.awake!==undefined&&t>(q.fireAt||0)){q.fireAt=t+.7;for(const e of mineL())if(!e.down&&Math.hypot(e.x-q.x,e.y-30-(q.y-q.h/2))<q.w+58)hurt(e,5*q.pow)}
     if(mobHp(q)<=0){if(isT(q,4)&&!q.again){q.again=1;q.max=Math.round(q.max*1.4);q.stun=0;ring(q.x,q.y-q.h/2,110,'#b9f29a',.6,7);mark(q,'되살아남','#b9f29a',0)}else{fall(q);continue}}
