@@ -94,7 +94,7 @@ function runTick(dt){
 function cleared(){
   if(tally.got===R.d){soon(.6,askBless);return}tally.got=R.d; // 깬 뒤에 닫았다가 돌아온 방은 두 번 받지 않아요
   tally.rooms++;const n=R.clear===2?0:picksOf(R.k,R.d)+(R.altar?1:0);if(R.altar)gain('altar');if(R.k==='boss')bossFeats();if(R.d<lastOf())me.picks+=n;if(calmRoom())me.deals=dealsFor();
-  if(R.k!=='boss'&&(R.d<3||R.clear===2))toast(R.clear===2?'등불이 꺼졌습니다. 이 방에서는 축복을 받을 수 없습니다':R.k==='rest'?'쉼터에 도착했습니다. 잠시 쉬어 가세요':R.k==='spring'?'샘이 무언가를 속삭입니다':R.k==='trade'?'상인이 짐을 풀었습니다':'길이 열렸습니다. 오른쪽 끝에서 다음 방을 선택하세요');
+  if(R.k!=='boss'&&(R.d<3||R.clear===2))toast(R.clear===2?'등불이 꺼졌습니다. 이 방의 축복은 없습니다':R.k==='rest'?'쉼터에 도착했습니다. 잠시 쉬어 가세요':R.k==='spring'?'샘이 무언가를 속삭입니다':R.k==='trade'?'상인이 짐을 풀었습니다':'길이 열렸습니다! 오른쪽에서 다음 방을 선택하세요');
   if(R.k!=='boss'){sfx(R.clear===2?'dim':'gate');if(R.clear!==2)[0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.6)))}for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*((lack('healer')?.35:.12)+lampHeal()))}
   if(R.k==='boss'){flash();const n=partOf(R.d),b=mobs.find(q=>MOBS[q.k].boss),x=b?b.x:W/2;title(R.d>=lastOf()?'숲이 깨어납니다':`${['첫','두','세','네','다섯','여섯','일곱','여덟'][n-1]} 번째 큰 등불을 되찾았습니다`,b?`${MOBS[b.k].n}: ${LORE[b.k].bye}`:'어둠이 한 겹 걷혔습니다',3300);fx.push({k:'dawn',x,y:ground(x),d:4.5,t0:now()})}
   soon(calmRoom()?.6:R.k==='boss'?3.6:1.1,()=>{$('toast').classList.remove('on');askBless()});stash()}

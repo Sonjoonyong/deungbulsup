@@ -5,7 +5,7 @@ const LINKS={
   dealertank:{n:'깨뜨리기',c:'#ffd569',d:'표식이 있던 적에게 48, 주변 적에게 24의 피해를 줍니다.'},
   healertank:{n:'지키는 빛',c:'#7fdcff',d:'주변 아군 모두가 피해를 22까지 막는 보호막을 얻습니다.'},
   dealerhealer:{n:'번지는 빛',c:'#b9f29a',d:'빛이 적 넷에게 번져 24씩 피해를 주고, 아군은 10 회복합니다.'},
-  tanktank:{n:'겹친 바위',c:'#c3dcd6',d:'적을 1.2초 동안 기절시키고 22의 피해를 줍니다.'},
+  tanktank:{n:'겹친 바위',c:'#c3dcd6',d:'적을 1.2초 기절시키고 22의 피해를 줍니다.'},
   dealerdealer:{n:'엇갈린 빛',c:'#ff9477',d:'표식이 있던 적에게 42의 피해를 줍니다.'},
   healerhealer:{n:'겹친 노래',c:'#ffb7c5',d:'주변 아군이 모두 18 회복합니다.'}},LINK_KEYS=Object.keys(LINKS),LHUE={tank:'#7fdcff',dealer:'#ff9477',healer:'#b9f29a'};
 S.lk=[];S.lkN=0;

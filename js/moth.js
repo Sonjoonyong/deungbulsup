@@ -63,7 +63,7 @@ function mothTick(q,t){
   if(t>q.lodeAt&&!q.act&&!(q.stun>t)){q.lodeAt=t+LODE.every;const P=[.1,.26,.74,.9].map(v=>v*W).filter(x=>Math.abs(x-q.x)>380&&!L.some(z=>Math.abs(z.x-x)<700));if(P.length)spawn('lodestar',P[Math.random()*P.length|0])}}
 
 /* ----- 피하는 법과 소리 ----- */
-Object.assign(DODGE,{plunge:'별을 든 사람에게서 떨어지기. 든 사람은 끝까지 보고 피하기',dusk:'별빛 안으로 모이기',gobble:'삼키기 전에 별 줍기'});
+Object.assign(DODGE,{plunge:'별을 든 아군과 거리 두기. 든 사람은 마지막에 피하기',dusk:'별빛 안으로 모이기',gobble:'삼키기 전에 별 줍기'});
 FOE_WARN.gather.push('dusk');FOE_ROAR.push('plunge','dusk');Object.assign(FOE_HIT,{plunge:'thump',dusk:'nova',gobble:'gas'});BODY.lodestar='rock';
 Object.assign(DODGE2,{
   plunge(e,q,a,p){const i=PLUMB.T.findIndex(T=>p<T);if(i<0||i>=plumbN({two:half2(q)}))return;const mine=baitOf(q),X=a.X?.[i];

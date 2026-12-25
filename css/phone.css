@@ -78,7 +78,7 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .squat #bless p{margin:-6px 0 4px 4px}
 .squat #hud #cards button{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:1px 8px;padding:8px 10px;min-height:120px}
 .squat #cards svg{width:24px;height:24px;grid-row:1/3;align-self:center}
-.squat #cards :is(span,em){grid-column:1/-1}.squat #cards span{margin-top:4px}
+.squat #cards :is(span,em){grid-column:1/-1}.squat #cards span{margin-top:4px;font-size:12.5px;line-height:1.32}
 .squat #cards em{font-size:13px;line-height:1.3;padding:2px 8px}
 
 /* 결과와 수첩: 가로 화면을 넓게 쓰고 닫기 버튼은 늘 보이게 */

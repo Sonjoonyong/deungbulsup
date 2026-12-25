@@ -64,17 +64,17 @@ const EVO={
         for(const q of alive())if(readying(q)&&Math.abs(q.x-x)<330+q.w)stun(q,1);near(x,y,420,a=>{a.cheer=Math.max(a.cheer||0,now()+4)})}},
     {n:'별을 삼키는 외침',cd:9,an:.6,d:'적을 내 앞으로 끌어온 뒤 0.8초 뒤에 폭발시킵니다. 24의 피해에, 모인 적 하나마다 9씩 더해집니다. 많이 모아서 쓰세요.',
       go(e,o,x,y,f,p){FORMS.guard[1][0].go(e,o,x,y,f,p);fx.push({k:'gulp',x,y:y-42,r:420,d:.85,t0:now()});after(e,.8,()=>{const L=liveIn(x,y-40,190),n=Math.min(8,L.filter(q=>!MOBS[q.k].boss).length);ring(x,y-40,210+n*12,'#ffd569',.55,12);fx.push({k:'nova2',x,y:y-42,r:200+n*14,c:'#ffd569',d:.6,t0:now()});shakeAt(x,.2+n*.04);strike(o,e,x,y-40,195,(24+9*n)*p,1);for(const q of L)stun(q,.7)})}},
-    {n:'달빛 반격',cd:9,an:.4,d:'3초 동안 버티며 받는 피해가 70% 감소하고, 맞을 때마다 38의 피해를 되돌려줍니다. 다시 누르면 맞은 횟수만큼(최대 다섯 번) 모은 힘이 폭발합니다. 맞은 직후 0.5초 안에 누르면 피해가 1.5배가 됩니다.',
+    {n:'달빛 반격',cd:9,an:.4,d:'3초 동안 받는 피해가 70% 감소하고, 맞을 때마다 38의 피해를 되돌려줍니다. 다시 누르면 맞은 횟수만큼(최대 다섯 번) 힘이 폭발합니다. 맞은 직후 0.5초 안이면 피해가 1.5배입니다.',
       aim(e){const r=used(e,2);if(r)return 1+Math.min(5,e.ripoC||0)+(now()-(e.ripoAt||0)<.5?10:0);again(e,2,3);e.ripoC=0;e.ripoAt=0;return 0},
       go(e,o,x,y,f,p,t){if(!t){FORMS.guard[1][1].go(e,o,x,y,f,p);e.armor=e.ripo=now()+3;return}const n=(t-1)%10,sure=t>10;e.armor=e.ripo=0;fx.push({k:'crescent',x,y:y-42,r:200+n*34,d:.6,t0:now(),gold:sure});ring(x,y-40,210+n*34,sure?'#ffd569':'#cfe6ff',.5,10);if(sure)pop(x,y-190,'반격!','#ffd569',1);shakeAt(x,.12+n*.06);strike(o,e,x,y-40,200+n*34,(26+30*n)*(sure?1.5:1)*p,1)}}],
   4:[
-    {n:'빛을 돌려주는 성벽',an:.7,d:'6초 동안 안의 아군이 모두 무적이 되는 돔을 세웁니다. 막아 낸 공격마다 빛이 모이고(최대 12번), 끝날 때 폭발해 80에 하나마다 28씩 더한 피해를 줍니다.',
+    {n:'빛을 돌려주는 성벽',an:.7,d:'6초 동안 안의 아군이 무적이 되는 돔을 세웁니다. 막아 낸 공격마다 빛이 모이고(최대 12번), 끝날 때 폭발해 80에 하나마다 28씩 더한 피해를 줍니다.',
       go(e,o,x,y){ULTS.guard(e,o,x,y);const q=fields.at(-1);q.store=1;q.n=0;soon(5.95,()=>{const n=q.n||0;ring(x,y-40,430,'#ffe2a0',.8,14);fx.push({k:'nova2',x,y:y-60,r:300+n*14,c:'#ffe2a0',d:.9,t0:now()});shakeAt(x,.3+n*.03);ultHit(o,e,x,y-50,410,80+28*n)})}},
     {n:'함께 걷는 성벽',an:.7,d:'돔이 7초 동안 나를 따라 움직입니다. 안의 아군은 무적이 되고 공격력이 30% 증가합니다. 범위가 조금 좁으니 뭉쳐서 밀고 나가세요.',
       go(e,o,x,y){fields.push({dome:205,x,y,t0:now(),till:now()+7,tick:0,walk:e});ring(x,y-30,300,'#ffe2a0',.7,9)}}]},
 
   stone:{1:[
-    {n:'하늘에서 내려치기',link:'sAfter',root:1,cd:7.2,an:.6,d:'땅 울리기를 공중에서 쓰면 곧장 떨어지며 내려찍습니다. 높을수록 범위와 피해가 커져 최대 94의 피해를 주고 더 오래 기절시킵니다. 발판에서 뛰어 보세요.',
+    {n:'하늘에서 내려치기',link:'sAfter',root:1,cd:7.2,an:.6,d:'땅 울리기를 공중에서 쓰면 곧장 내려찍습니다. 높을수록 범위와 피해가 커져 최대 94의 피해를 주고 더 오래 기절시킵니다. 발판에서 뛰어 보세요.',
       aim:e=>clamp(Math.floor((ground(e.x)-e.y)/55),0,4),
       go(e,o,x,y,f,p,h,l){if(!h){DO.stone[1](e,o,x,y,f);return}if(o){e.vy=1150;e.g=false;e.on=null;e.hop=0;e.slam=now()+.24}fx.push({k:'slam3',e,d:.26,t0:now()});
         after(e,.24,()=>{const X=e.x,G0=ground(X),r=205+h*34;if(o){e.y=G0;e.vy=0;e.g=true;e.on=null}fx.push({k:'crack',x:X,y:G0,r,d:.8,t0:now()});ring(X,G0-10,r+20,'#ffd569',.45,10);shakeAt(X,.3+h*.08);strike(o,e,X,G0-30,r,26+17*h,1);stunAll(X,r+10,1.5+.25*h);lure(e,X,r+10);
@@ -117,12 +117,12 @@ const EVO={
     {n:'끝까지 당긴 화살',link:'hPierce',cd:7.2,an:.5,d:'한 번 누르면 활을 당기고, 다시 누르면 쏩니다. 줄어들던 고리가 금빛으로 빛나는 순간(1초 뒤)에 놓으면 135, 어긋나면 50이나 75의 피해를 줍니다. 모든 적을 관통합니다.',
       aim(e){const r=used(e,2);if(r){const u=now()-r.t0;return u>.82&&u<1.24?3:u>.5?2:1}again(e,2,1.9);const q=reOpen(e,2);if(q)soon(1.6,()=>{if(reOpen(e,2)===q&&!e.down)cast(e,2)});return e.echo?2:0},
       go(e,o,x,y,f,p,t){if(!t){fx.push({k:'draw',e,d:1.6,t0:now()});return}for(const s of fx)if(s.k==='draw'&&s.e===e)s.d=.01;const sure=t===3;shoot(e,f,{k:'beam',vx:f*(sure?1700:1350),r:sure?30:18,own:o,n:[0,50,75,135][t]*p,pierce:1,life:.9,big:1,on:d=>{if(sure&&'by'in d)stun(d,.6)}});fx.push({k:'pierce',x,y,f,d:sure?.6:.4,t0:now()});if(sure){pop(x,y-176,'완벽한 조준!','#ffd569',1);ring(x,y-38,130,'#ffd569',.4,9);fx.push({k:'nova2',x:x+f*30,y:y-38,r:120,c:'#ffd569',d:.4,t0:now()});shakeAt(x,.35,400)}}},
-    {n:'이어진 덫',cd:6,an:.4,d:'덫을 셋까지 설치하고, 덩굴이 덫끼리 이어집니다. 하나가 밟히면 모두 함께 폭발해 48의 피해를 주고 2초 동안 속박합니다. 덫과 덫 사이의 적도 30의 피해를 받고 속박됩니다.',
+    {n:'이어진 덫',cd:6,an:.4,d:'덫을 셋까지 설치하고, 덩굴이 덫끼리 이어집니다. 하나가 밟히면 모두 함께 폭발해 48의 피해를 주고 2초 속박합니다. 덫과 덫 사이의 적도 30의 피해를 받고 속박됩니다.',
       go(e,o,x,y,f,p){const own=()=>fields.filter(q=>q.form==='trap'&&q.e===e&&q.till>now());const L=own();if(L.length>2)L[0].till=0;const Y=e.on?.y??ground(x);
         zone({form:'trap',evo:1,e,x,y:Y,till:now()+20,every:.1,tick:now()+.3,run(q){if(!alive().some(z=>!MOBS[z.k].still&&Math.abs(z.x-x)<36+z.w*.6&&Math.abs(z.y-Y)<90))return;const A=own(),a=Math.min(...A.map(q=>q.x)),b=Math.max(...A.map(q=>q.x)),hit=new Set();
           for(const t of A){t.till=0;ring(t.x,t.y-20,140,'#b9f29a',.45,8);fx.push({k:'thorns',x:t.x,y:t.y,r:120,d:.8,t0:now()});if(o)for(const z of foes())if(!hit.has(z.d)&&Math.hypot(z.x-t.x,z.y-z.h/2-t.y+30)<130+z.w){hit.add(z.d);wound(z,48*p,e,1,0,t.x)}for(const z of foeNear(t.x,t.y-30,130))bindMob(z,2)}
           if(b-a>60){fx.push({k:'thorns',x:(a+b)/2,y:ground((a+b)/2),r:(b-a)/2,d:.8,t0:now()});for(const z of alive())if(z.x>a-20&&z.x<b+20&&z.y>ground(z.x)-190&&!hit.has(z)&&!(z.root>now()+1.5)){hitOne(o,e,z,30*p,q.x);bindMob(z,1.2)}}}})}},
-    {n:'모두의 사냥감',cd:9,an:.5,d:'가장 튼튼한 적을 맞혀 42의 피해를 주고 7초 동안 표시합니다. 모두가 그 적에게 주는 피해가 25% 증가하고, 끝날 때 그동안 깎인 체력의 15%만큼 추가 피해를 줍니다. 쓰러지면 표시가 옆의 적에게 옮겨 갑니다.',
+    {n:'모두의 사냥감',cd:9,an:.5,d:'가장 튼튼한 적에게 42의 피해를 주고 7초 동안 표시합니다. 모두가 그 적에게 주는 피해가 25% 증가하고, 끝날 때 그동안 깎인 체력의 15%만큼 더 피해를 줍니다. 쓰러지면 옆으로 옮겨 갑니다.',
       aim:e=>FORMS.hunter[1][1].aim(e),
       go(e,o,x,y,f,p,id){FORMS.hunter[1][1].go(e,o,x,y,f,p,id);const q=alive().find(q=>q.id===id);if(!q)return;const till=now()+7*Math.min(1.6,p);
         zone({form:'hunt',e,q,x:q.x,y:q.y,hp:mobHp(q),sum:0,last:mobHp(q),till:till+.3,every:.1,run(z){const h=mobHp(z.q);z.sum+=Math.max(0,z.last-h);z.last=h;if(z.q.dead){const n=liveIn(z.x,z.y,520).sort((a,b)=>mobHp(b)-mobHp(a))[0];if(!n){z.till=0;return}fx.push({k:'bolt',x:z.x,y:z.y-40,X:n.x,Y:n.y-n.h/2,d:.3,t0:now()});z.q=n;z.last=mobHp(n);n.prey=till;mark(n,'사냥감','#ffd569',0)}z.x=z.q.x;z.y=z.q.y;
@@ -160,7 +160,7 @@ const EVO={
     {n:'모두의 그림자',cd:9,an:.3,d:'나와 주변 아군이 모두 2.6초 동안 은신합니다. 은신 중 처음 적중한 공격의 피해는 나는 4배, 아군은 2.2배가 됩니다. 다 함께 가장 강한 스킬로 기습하세요.',
       go(e,o,x,y,f,p){for(const a of fighters())if(!a.down&&Math.hypot(a.x-x,a.y-y)<250){fx.push({k:'smoke',x:a.x,y:a.y,d:.9,t0:now()});burst(a.x,a.y-34,'#d0acff',10);for(const q of alive())if(q.taunt?.[0]===a.u)q.taunt=null}ring(x,y-36,250,'#8a6ae0',.6,8);near(x,y,250,a=>{a.hide=now()+2.6;a.hideN=a===e?3+p:2.2;if(a!==e)pop(a.x,a.y-158,'은신','#d0acff')})}}],
   4:[
-    {n:'그믐달 춤',an:1.5,d:'달 속으로 사라져 주변 적을 여덟 번, 한 번에 17씩 베고 마지막 일격으로 끝냅니다. 마지막 일격은 50, 체력이 35% 아래인 적에게는 160의 피해를 줍니다. 처치한 적마다 게이지를 15 돌려받습니다(최대 45).',
+    {n:'그믐달 춤',an:1.5,d:'달 속으로 사라져 주변 적을 여덟 번, 17씩 베고 마지막 일격을 날립니다. 마지막은 50, 체력 35% 아래인 적에게는 160의 피해를 줍니다. 처치한 적마다 게이지가 15 찹니다(최대 45).',
       go(e,o,x,y){fx.push({k:'moon',x,y,d:1.7,t0:now()});if(o)e.inv=now()+1.65;const L=()=>foes().filter(q=>Math.abs(q.x-x)<430);for(let i=0;i<8;i++)after(e,.18+i*.13,()=>{const A=L();for(const q of A){fx.push({k:'cut',x:q.x,y:q.y-q.h*.5,a:i*2.3+.4,d:.3,t0:now()});if(o)wound(q,17,e,i%2,1);else q.d.hit=now()}if(!A.length)fx.push({k:'cut',x:x+Math.cos(i*2.4)*110,y:y-50+Math.sin(i*2.4)*40,a:i*2.3,d:.3,t0:now()})});
         after(e,1.45,()=>{fx.push({k:'crescent',x,y:y-70,r:430,d:.6,t0:now(),dark:1});shakeAt(x,.4);for(const q of L()){const weak='by'in q.d&&q.d!==G&&mobHp(q.d)<q.d.max*.35;fx.push({k:'cut',x:q.x,y:q.y-q.h*.5,a:-.6,d:.45,t0:now()});if(!o)continue;wound(q,weak?160:50,e,1,1);if(weak&&'by'in q.d&&mobHp(q.d)<=0)e.reap=Math.min(45,(e.reap||0)+15)}if(o&&e.reap){e.ult=Math.min(100,(e.ult||0)+e.reap);pop(e.x,e.y-176,`게이지 +${e.reap}`,'#ffd569',1);e.reap=0}})}},
     {n:'세 그림자의 춤',an:1.3,d:'보름달 춤 뒤에 그림자 둘이 9초 동안 내 양옆에 섭니다. 내가 벨 때마다 그림자도 함께 베어 9씩 피해를 줍니다. 적 무리 한가운데로 들어가세요.',
@@ -169,9 +169,9 @@ const EVO={
   herb:{1:[
     {n:'만개하는 꽃밭',link:'bBloom',root:1,cd:8,an:.5,d:'5초 동안 꽃밭을 만들어 위의 아군이 1초마다 10씩 회복합니다. 아군이 셋 이상(두 명이 플레이하면 둘) 모이면 활짝 피어, 회복이 두 배가 되고 공격력이 30% 증가합니다.',
       go(e,o,x,y,f,p,t,l){DO.herb[1](e,o,x,y,f,l);zone({form:'full',x,y,till:fields.at(-1).till,every:.5,run(q){const n=fighters().filter(a=>!a.down&&Math.abs(a.x-x)<140&&Math.abs(a.y-y)<95).length,was=q.on;q.on=n>=Math.min(3,Math.max(2,fighters().length));if(!q.on)return;if(!was){ring(x,y-20,190,'#ffd0dc',.6,10);fx.push({k:'flower',x,y:y-40,r:170,d:.9,t0:now()})}for(const a of mineL())if(!a.down&&Math.abs(a.x-x)<140&&Math.abs(a.y-y)<95){heal(a,5,1);a.cheer=Math.max(a.cheer||0,now()+.9)}}})}},
-    {n:'옮겨 피는 꽃',cd:11,an:.5,d:'꽃잎이 6초 동안 나를 따라다니며 주변을 1초마다 8씩 회복시킵니다. 스친 아군에게도 꽃이 옮겨 피어, 5초 동안 1초마다 8씩 회복하고 18의 보호막을 얻습니다. 모두를 스쳐 가세요.',
+    {n:'옮겨 피는 꽃',cd:11,an:.5,d:'꽃잎이 6초 동안 나를 따라다니며 주변을 1초마다 8씩 회복시킵니다. 스친 아군에게도 꽃이 피어, 5초 동안 1초마다 8씩 회복하고 18의 보호막을 얻습니다. 모두를 스쳐 가세요.',
       go(e,o,x,y,f,p){FORMS.herb[0][0].go(e,o,x,y,f,p);const got=new Set([e]);zone({form:'spread',e,x,y,till:now()+6,every:.08,run(q){if(e.down){q.till=0;return}q.x=e.x;for(const a of fighters())if(!a.down&&!got.has(a)&&Math.hypot(a.x-e.x,a.y-e.y)<92){got.add(a);zone({form:'petals',e:a,x:a.x,y:a.y,till:now()+5,every:9,tick:now()});fx.push({k:'vine',e,z:a,d:.6,t0:now()});if(mineIs(a)){a.bloom=Math.max(a.bloom||0,now()+5);shieldUp(a,18*p,5);pop(a.x,a.y-158,'꽃이 옮겨 피었습니다','#ffb7c5')}if(Math.abs(me.x-a.x)<700)chime(got.size,.5)}}})}},
-    {n:'번지는 꽃망울',cd:9,an:.5,d:'꽃봉오리가 1.4초 뒤 폭발해 아군을 34 회복시키고 적에게 40의 피해를 줍니다. 맞은 적 둘에게 작은 꽃망울이 옮겨 붙어, 두 번 더 번지며 24의 피해와 12의 회복을 줍니다. 적이 모인 곳에 심으세요.',
+    {n:'번지는 꽃망울',cd:9,an:.5,d:'꽃봉오리가 1.4초 뒤 폭발해 아군을 34 회복시키고 적에게 40의 피해를 줍니다. 맞은 적 둘에게 꽃망울이 옮겨 붙어, 두 번 더 번지며 24의 피해와 12의 회복을 줍니다. 적이 모인 곳에 심으세요.',
       go(e,o,x,y,f,p){FORMS.herb[0][1].go(e,o,x,y,f,p);const been=new Set(),next=(X,Y,r,deep)=>{for(const q of liveIn(X,Y,r).filter(q=>!been.has(q)).sort((a,b)=>Math.abs(a.x-X)-Math.abs(b.x-X)).slice(0,2)){been.add(q);zone({form:'sprout',q,x:q.x,y:q.y,till:now()+.8,every:.03,run(z){z.x=q.x;z.y=q.y}});soon(.78,()=>{const A=q.x,B=q.y-q.h/2;ring(A,B,140,'#ffb09a',.4,7);fx.push({k:'flower',x:A,y:B,r:115,d:.6,t0:now()});near(A,q.y,170,a=>heal(a,12*p));strike(o,e,A,B,130,24*p,1);if(deep<2)next(A,B,190,deep+1)})}};soon(1.42,()=>next(x,y-30,215,1))}}],
   2:[
     {n:'되살리는 새순',link:'bCare',root:1,cd:4.8,an:.5,d:'가장 다친 아군을 40 회복시킵니다. 체력이 30% 아래였으면 80을 회복하고 잠시 무적이 됩니다. 쓰러진 아군이 가까이 있으면 바로 부활시키며, 그때는 쿨타임이 16초가 됩니다.',
@@ -179,36 +179,36 @@ const EVO={
       go(e,o,x,y,f,p,t,l,u){const z=fighters().find(q=>q.u===u)||e;fx.push({k:'vine',e,z,d:.6,t0:now()},{k:'care',e:z,d:1.1,wait:.15,t0:now()});after(e,.18,()=>{for(const q of mineL())if(q.u===u){const low=q.down||q.hp<maxHp(q)*.3;if(q.down){q.down=0;q.hp=maxHp(q)*.35;q.inv=now()+1.6;fx.push({k:'grow',e:q,d:1.3,t0:now(),c:'#b9f29a'});if(q===me){me.acted=1;toast(`${e===me?'나':e.name}의 새순으로 부활!`)}}else{heal(q,low?80:40);if(low){q.inv=Math.max(q.inv||0,now()+1);pop(q.x,q.y-176,'아슬아슬!','#b9f29a',1)}}if(low)ring(q.x,q.y-36,120,'#b9f29a',.5,9);if(l)shieldUp(q,25*l)}})}},
     {n:'얽힌 새순',cd:8,an:.5,d:'주변 아군을 모두 25 회복시키고 6초 동안 덩굴로 잇습니다. 나와 가까이 있는 동안 이어진 아군은 받는 피해가 25% 감소하고 1초마다 4씩 회복합니다. 멀어지면 끊어집니다.',
       go(e,o,x,y,f,p){FORMS.herb[1][0].go(e,o,x,y,f,p);zone({form:'bond',e,x,y,r:310,till:now()+6,every:.2,run(q){if(e.down){q.till=0;return}q.x=e.x;q.y=e.y;near(e.x,e.y,q.r,a=>{a.bond=now()+.35;heal(a,.8*p,1)})}})}},
-    {n:'함께 마시는 덩굴',cd:6,an:.5,d:'가까운 적을 셋까지 휘감아 28씩 피해를 주고 1.2초 동안 속박합니다. 휘감은 적 하나마다 주변 아군이 6씩 회복합니다. 4초 동안 휘감긴 적을 공격하는 아군은 공격할 때마다 2씩 회복합니다.',
+    {n:'함께 마시는 덩굴',cd:6,an:.5,d:'가까운 적을 셋까지 휘감아 28씩 피해를 주고 1.2초 속박합니다. 휘감은 적 하나마다 주변 아군이 6씩 회복합니다. 4초 동안 휘감긴 적을 공격하는 아군은 공격할 때마다 2씩 회복합니다.',
       aim:e=>FORMS.herb[1][1].aim(e),
       go(e,o,x,y,f,p,id){const q=alive().find(q=>q.id===id);if(!q)return;const L=[q,...alive().filter(z=>z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<270).sort((a,b)=>Math.abs(a.x-q.x)-Math.abs(b.x-q.x)).slice(0,2)];for(const z of L)fx.push({k:'vine',e,z,d:.6,t0:now()});after(e,.16,()=>{for(const z of L){if(z.dead)continue;z.leech=now()+4;bindMob(z,1.2);hitOne(o,e,z,28*p,x);fx.push({k:'thorns',x:z.x,y:z.y,r:46,d:.7,t0:now()})}near(x,y,460,a=>heal(a,6*L.length*p))})}}],
   4:[
-    {n:'열매 맺는 세계수',an:1,d:'쓰러진 아군을 모두 부활시키고 60 회복시킵니다. 이후 10초 동안 열매 넷이 열립니다. 열매마다 한 사람에 한 번씩, 35 회복하고 궁극기 게이지가 7 찹니다. 달려가서 주우세요.',
+    {n:'열매 맺는 세계수',an:1,d:'쓰러진 아군을 모두 부활시키고 60 회복시킵니다. 이후 10초 동안 열매 넷이 열립니다. 열매마다 한 사람에 한 번씩, 체력 35와 궁극기 게이지 7을 얻습니다. 달려가서 주우세요.',
       go(e,o,x,y){ULTS.herb(e,o,x,y);soon(1,()=>{for(const s of[-300,-150,150,300]){const X=clamp(x+s,80,W-80);zone({form:'fruit',x:X,y:ground(X),till:now()+10,every:.05,got:new Set(),run(q){for(const a of mineL())if(!a.down&&!q.got.has(a)&&Math.abs(a.x-X)<44&&a.y>q.y-110){q.got.add(a);heal(a,35);charge(a,7);burst(X,q.y-40,'#ffd569',12);if(a===me){q.mine=1;sfx('dew')}}}})}})}},
-    {n:'가시 세계수',an:1,d:'쓰러진 아군을 모두 부활시키고 60 회복시킵니다. 뿌리가 주변 적을 2.5초 동안 속박하고 다섯 번 솟아올라 한 번에 28의 피해를 줍니다. 위험할 때도, 몰아칠 때도 유용합니다.',
+    {n:'가시 세계수',an:1,d:'쓰러진 아군을 모두 부활시키고 60 회복시킵니다. 뿌리가 주변 적을 2.5초 속박하고 다섯 번 솟아올라 28씩 피해를 줍니다. 위험할 때도, 몰아칠 때도 유용합니다.',
       go(e,o,x,y){ULTS.herb(e,o,x,y);for(let i=0;i<5;i++)soon(.45+i*.42,()=>{const L=alive().filter(q=>Math.hypot(q.x-x,q.y-y)<480+q.w);fx.push({k:'thorns',x,y:ground(x),r:460,d:.7,t0:now(),seed:i});for(const q of L){if(!i)bindMob(q,2.5);fx.push({k:'thorns',x:q.x,y:q.y,r:54,d:.6,t0:now()});hitOne(o,e,q,28,x,1)}shakeAt(x,.2)})}}]},
 
   bard:{1:[
     {n:'화답하는 노래',link:'cRing',root:1,cd:6.4,an:.8,d:'나와 주변 아군을 28 회복시킵니다. 이후 3초 안에 스킬을 쓴 아군은 노래로 화답해, 그 주변의 아군이 10 회복하고 적이 22의 피해를 받습니다. 다 함께 화답해 주세요.',
       go(e,o,x,y){DO.bard[1](e,o,x,y);for(const a of fighters())if(a!==e&&!a.down&&Math.hypot(a.x-x,a.y-y)<330)a.reply=now()+3}},
-    {n:'깊은 자장가',cd:11,an:.8,d:'주변 적을 4.5초 동안 재우고 아군을 16 회복시킵니다. 잠든 적은 맞으면 깨지만, 깨우는 첫 공격은 피해가 2.5배가 됩니다. 가장 강한 스킬로 깨우세요. 보스는 무력화 게이지가 크게 쌓입니다.',
+    {n:'깊은 자장가',cd:11,an:.8,d:'주변 적을 4.5초 재우고 아군을 16 회복시킵니다. 잠든 적은 맞으면 깨지만, 깨우는 첫 공격의 피해는 2.5배입니다. 가장 강한 스킬로 깨우세요. 보스는 무력화 게이지가 크게 쌓입니다.',
       go(e,o,x,y,f,p){for(let i=0;i<4;i++)soon(i*.13,()=>ring(x,y-36,350,'#d0acff',.8,4));fx.push({k:'notes',x,y,c:'#d0acff',d:1.1,t0:now()});soon(.2,()=>{for(const q of alive())if(Math.hypot(q.x-x,q.y-y)<360+q.w){if(MOBS[q.k].boss){stun(q,2.3);continue}stun(q,4.5);q.dream=now()+4.5;q.dreamHp=mobHp(q)}near(x,y,350,a=>heal(a,16*p))})}},
-    {n:'커지는 돌림노래',cd:9,an:.8,d:'노래가 여섯 번 반복되며 점점 커집니다. 그때마다 아군은 7에서 14 회복하고 적은 9에서 19의 피해를 받습니다. 끝날 때까지 내가 한 번도 맞지 않으면 큰 화음이 22의 회복과 50의 피해를 줍니다.',
+    {n:'커지는 돌림노래',cd:9,an:.8,d:'노래가 여섯 번 반복되며 점점 커집니다. 그때마다 아군은 7에서 14 회복하고 적은 9에서 19의 피해를 받습니다. 내가 한 번도 맞지 않으면 끝날 때 큰 화음이 22의 회복과 50의 피해를 줍니다.',
       go(e,o,x,y,f,p){const t0=now();fx.push({k:'choirup',e,d:4,t0});for(let i=0;i<6;i++)after(e,.1+i*.65,()=>{ring(e.x,e.y-36,240+i*26,['#b9f29a','#ffe2a0','#ffb09a','#d0acff'][i%4],.6,5+i);fx.push({k:'notes',x:e.x,y:e.y,c:'#b9f29a',d:.7,t0:now(),few:1});near(e.x,e.y,240+i*26,a=>heal(a,(7+1.4*i)*p));strike(o,e,e.x,e.y-36,225+i*26,(9+2*i)*p);if(i===5&&o&&e.hurtT<t0)soon(.3,()=>tellEvo(e,'chord'))})}}],
   2:[
-    {n:'박자 맞추는 응원가',link:'cBeat',root:1,cd:11.2,an:.8,d:'6초 동안 나와 주변 아군의 공격력이 30% 증가합니다. 이후 1초마다, 줄어든 고리가 몸에 닿는 박자에 다시 누르면 아군이 8 회복하고 응원이 1.5초 길어집니다. 네 박자까지 이어집니다.',
+    {n:'박자 맞추는 응원가',link:'cBeat',root:1,cd:11.2,an:.8,d:'6초 동안 나와 주변 아군의 공격력이 30% 증가합니다. 이후 1초마다, 고리가 몸에 닿을 때 다시 누르면 아군이 8 회복하고 응원이 1.5초 길어집니다(최대 네 박자).',
       aim(e){const r=used(e,2);if(!r){e.beat0=now();again(e,2,1.24,1,.3);return 0}const ok=Math.abs(now()-e.beat0-r.n)<.24;if(ok&&r.n<4)again(e,2,e.beat0+r.n+1.24-now(),r.n+1,.3);return ok?r.n:-1},
       go(e,o,x,y,f,p,t,l){if(!t){DO.bard[2](e,o,x,y,f,l);for(const q of fields)if(q.form==='tempo'&&q.e===e)q.till=0;zone({form:'tempo',e,x,y,n:0,till:now()+4.3,every:.05,run(q){q.x=e.x;q.y=e.y;if(e.down||now()-q.t0>q.n+1.3)q.till=0}});return}
         const q=fields.find(q=>q.form==='tempo'&&q.e===e);if(t<0){if(q)q.till=0;pop(e.x,e.y-170,'엇박','#c3dcd6');return}if(q)q.n=t;ring(x,y-36,280+t*20,'#ffd569',.5,8+t);fx.push({k:'beat',x,y,c:'#ffd569',d:.7,t0:now(),few:1});if(Math.abs(me.x-x)<900)chime(t+1,.7);
         near(x,y,330,a=>{heal(a,t>3?16:8);a.cheer=Math.max(a.cheer||0,now())+1.5;charge(a,2)});strike(o,e,x,y-36,300,t>3?44:16,t>3)}},
     {n:'주고받는 장단',cd:15,an:.8,d:'5초 동안 나와 주변 아군의 쿨타임이 2배 빨리 줄고 1초마다 5씩 회복합니다. 그동안 한 명이 스킬을 쓸 때마다 다른 아군의 쿨타임이 0.6초씩 더 감소합니다. 번갈아 쏟아부으세요.',
       go(e,o,x,y,f,p){FORMS.bard[1][0].go(e,o,x,y,f,p);for(const a of fighters())if(!a.down&&Math.hypot(a.x-x,a.y-y)<330){a.trade=now()+5*p;fx.push({k:'choirup',e:a,d:5*p,t0:now(),c:'#7fdcff'})}}},
-    {n:'막이 오르는 무대',cd:13,an:.8,d:'그 자리에 8초 동안 무대를 펼칩니다. 위의 아군은 공격력이 30% 증가하고 1초마다 5씩 회복합니다. 무대 위에서 궁극기를 쓰면 게이지 30을 돌려받고 모두 20 회복합니다. 궁극기에 맞춰 펼치세요.',
+    {n:'막이 오르는 무대',cd:13,an:.8,d:'8초 동안 무대를 펼칩니다. 위의 아군은 공격력이 30% 증가하고 1초마다 5씩 회복합니다. 무대 위에서 궁극기를 쓰면 게이지 30을 돌려받고 모두 20 회복합니다. 궁극기에 맞춰 펼치세요.',
       go(e,o,x,y,f,p){FORMS.bard[1][1].go(e,o,x,y,f,p);const q=fields.at(-1);q.till=now()+8*Math.min(1.6,p);q.evo=1;q.took=new Set()}}],
   4:[
     {n:'모두의 합창',an:1.2,d:'10초 동안 모두의 쿨타임이 2배 빨리 줄고 1초마다 5씩 회복합니다. 그동안 아군이 쓴 스킬마다 목소리가 쌓이고(최대 15번), 끝날 때 40에 목소리마다 14씩 더한 큰 화음이 울립니다.',
       go(e,o,x,y){ULTS.bard(e,o,x,y);zone({form:'voices',e,x,y,n:0,till:now()+10.2,every:.05,run(q){q.x=e.x;q.y=e.y;if(now()-q.t0<10||q.done)return;q.done=1;const n=q.n,X=e.x,Y=e.y;for(let i=0;i<5;i++)soon(i*.08,()=>ring(X,Y-40,260+i*110,['#ffb09a','#ffe2a0','#b9f29a','#7fdcff','#d0acff'][i],.9,11));fx.push({k:'nova2',x:X,y:Y-50,r:300+n*20,c:'#ffe2a0',d:1,t0:now()});shakeAt(X,.2+n*.02);if(Math.abs(me.x-X)<1000)[0,2,4,5].forEach(i=>chime(i,.8));near(X,Y,700,a=>heal(a,15+2*n));ultHit(o,e,X,Y-40,640,40+14*n)}})}},
-    {n:'주인공의 노래',an:1.2,d:'가장 가까운 딜러(없으면 다른 아군) 한 명이 10초 동안 주인공이 됩니다. 주인공은 주는 피해가 60% 증가하고 받는 피해가 30% 감소합니다. 모두의 쿨타임도 2배 빨리 줄어듭니다. 원하는 친구 옆에 가서 부르세요.',
+    {n:'주인공의 노래',an:1.2,d:'가장 가까운 딜러(없으면 다른 아군)가 10초 동안 주인공이 됩니다. 주는 피해가 60% 증가하고 받는 피해가 30% 감소합니다. 모두의 쿨타임도 2배 빨리 줄어듭니다. 원하는 친구 옆에서 부르세요.',
       aim:e=>{const L=fighters().filter(a=>a!==e&&!a.down).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));return(L.find(a=>JOBS[a.r].t==='dealer'&&Math.hypot(a.x-e.x,a.y-e.y)<900)||L[0]||e).u},
       go(e,o,x,y,f,p,t,l,u){ULTS.bard(e,o,x,y);const z=fighters().find(a=>a.u===u)||e;z.star=now()+10;fx.push({k:'grow',e:z,d:1.6,t0:now(),c:'#ffd569'});ring(z.x,z.y-36,200,'#ffd569',.8,11);pop(z.x,z.y-190,'오늘의 주인공','#ffd569',1)}}]}};
 /* 버튼 이름과 그림은 자라난 기술에서 이어받아요. 모서리의 별이 진화한 표시예요 */
