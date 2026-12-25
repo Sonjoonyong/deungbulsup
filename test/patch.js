@@ -3,7 +3,7 @@ const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=requ
 let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,v?'':JSON.stringify(x)??'')};
 const NOW=/const PATCH='(\d+)\.(\d+)'/.exec(fs.readFileSync(ROOT+'/js/ver.js','utf8')),up=NOW[1]+'.'+(+NOW[2]+1),kit=d=>{fs.mkdirSync(d+'/test',{recursive:true});for(const f of['stage.js','need.js'])fs.copyFileSync(path.join(__dirname,f),`${d}/test/${f}`);return d};
 const next=path.join(TMP,'next');for(const f of['js','css'])fs.cpSync(path.join(ROOT,f),`${next}/${f}`,{recursive:true});fs.copyFileSync(ROOT+'/index.html',next+'/index.html');fs.writeFileSync(next+'/js/ver.js',fs.readFileSync(next+'/js/ver.js','utf8').replace(/const PATCH='[^']*'/,`const PATCH='${up}'`));kit(next);
-const old=path.join(TMP,'old');fs.mkdirSync(old);execFileSync('tar',['x','-C',old],{input:execFileSync('git',['-C',ROOT,'archive','5d28866'],{maxBuffer:1e9})});kit(old); // 작은 버전을 알리기 전의 화면
+const old=path.join(TMP,'old');fs.cpSync(next,old,{recursive:true});fs.writeFileSync(old+'/js/me.js',fs.readFileSync(old+'/js/me.js','utf8').replace(',pv:PATCH','')); // 작은 버전을 알리기 전의 화면
 const bar=w=>w.run("$('ver').hidden?'':$('ver').children[0].textContent+($('ver').children[1].hidden?'':' ['+$('ver').children[1].textContent+']')"),pals=w=>w.run('[...S.others.values()].map(o=>o.name).join()'),list=w=>w.run("$('verL').textContent");
 (async()=>{const x=fakenet({}),a=x.add(ROOT,{name:'가'});await x.go(2);const b=x.add(ROOT,{r:'guard',name:'나'});await x.go(8);
 ok('같은 버전이면 조용해요',!bar(a)&&!bar(b)&&!a.toasts.some(t=>/이전 버전/.test(t)),[bar(a),a.toasts]);ok('메뉴에 모두 같다고 나와요',/모두 같은 버전입니다$/.test(list(a)),list(a));
