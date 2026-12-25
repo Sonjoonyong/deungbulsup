@@ -24,8 +24,8 @@ const mobs=[];
 const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math.max(0,s)};
 const flyY=q=>ground(q.x)-(MOBS[q.k].fly||0);
 function addMob(id,k,x,el){
-  const m=MOBS[k],d=Math.max(1,R.d),n=heft(),q={id,k,el:el?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:el?1.32:1,
-    max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(el?2.7:1)*(1+.14*R.t)),pow:(1.6+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.045:.058)*(d-1))*(1+(.09+.055*n)*R.t)*(el?1.25:1)};
+  const m=MOBS[k],d=Math.max(1,R.d),n=heft(),q={id,k,el:el===1?1:0,half:el===2?1:0,x,y:0,vx:0,vy:0,f:-1,g:true,ex:0,ey:0,hit:-9,stun:0,root:0,taunt:null,act:null,an:0,next:now()+1+(id*37%10)/9,mine:0,by:new Map(),dead:0,at:now(),bindAt:-9,burn:null,s:el===1?1.32:1,
+    max:Math.round(m.hp*(m.boss?1.12:1.22)*(1+(m.boss?.065:.145)*(d-1))*(1+(m.boss?.92:.58)*n)*(el===1?2.7:el===2?.7:1)*(1+.14*R.t)),pow:(1.6+.34*n)*(omen('gold')?1.1:1)*(1+(m.boss?.045:.058)*(d-1))*(1+(.09+.055*n)*R.t)*(el===1?1.25:1)};
   if(m.boss){q.extra=extraOf(k);if(R.t>=2)q.extra2=extraOf(k,1);if(R.k==='boss'&&R.d>=LAST&&R.t>=6)q.max=Math.round(q.max*.6)}q.w=m.w*q.s;q.h=m.h*q.s;q.y=flyY(q);mobs.push(q);return q}
 const dice=(r,L)=>{let s=r()*L.reduce((a,q)=>a+q[1],0);for(const q of L)if((s-=q[1])<=0)return q[0];return L[0][0]};
 /* 정예는 저마다 성질이 하나 있어요 */
@@ -43,7 +43,7 @@ function fillRoom(){ // 방에 처음 서 있는 적. 모두의 화면에서 똑
 
 /* 길잡이만: 파도, 등불 지키기, 끝났는지 */
 const freeId=()=>mobs.reduce((a,q)=>Math.max(a,q.id),0)+1;
-function spawn(k,x){const q=addMob(freeId(),k,clamp(x,120,W-120));q.next=now()+.9;arrive(q);return q}
+function spawn(k,x,el){const q=addMob(freeId(),k,clamp(x,120,W-120),el);q.next=now()+.9;arrive(q);return q}
 const arrive=q=>{for(let i=0;i<2;i++)burst(q.x,q.y-20,'#ff9477',8);ring(q.x,q.y-q.h*.4,60,'#ff9477',.45,4)};
 function goal(dt,t){
   const L=POOL[zoneOf(R.d)],n=alive().length,big=more(),age=t-R.at,side=i=>i%2?W-140-Math.random()*170:140+Math.random()*170;
@@ -81,7 +81,7 @@ function fall(q,quiet){ // 쓰러짐
   if(quiet)return;leaveCoal(q);eliteFall(q);if(q.mine>0)tally.kills++;if(q.k==='goldy'){tally.bonus+=20;cntAdd('gold');toast('금빛 통통이를 잡았어요. 빛조각 20개를 더 받아요')}if(q.mine>0)gain('kill');sfx(m.boss?'boom':'pop',Math.abs(q.x-me.x)<900?1:.3);if(m.boss){quake=.8;toast(`${MOBS[q.k].n}에게서 어둠이 걷혔어요`)}
   if(q.mine>0&&JOBS[me.r].t==='dealer')heal(me,6,1);
   for(const e of mineL())if(bl(e,'dew'))heal(e,6*bl(e,'dew'),1);
-  if(me.bl.hRhythm)for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(me.bl.aChain&&q.mine>0)me.cd[1]=0;
+  if(bl(me,'hRhythm'))for(const i of[1,2])me.cd[i]-=.8*me.bl.hRhythm;if(bl(me,'aChain')&&q.mine>0)me.cd[1]=me.twice=0;
   const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0){ring(q.x,q.y-q.h*.5,B-10,'#ffd569',.4,6);const x=q.x,y=q.y;soon(.12,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-y)<B){harm(z,24*b,'#ffd569');if(me.bl.xBoom)z.burn={till:now()+3,tick:now()+.4,n:5*(me.bl.burn||1)}}})}}
 /* 축복처럼 덤으로 주는 피해 */
 function harm(d,n,c='#ffe2a0'){if(d.dead)return;n=Math.round(n);d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d)d.mine+=n;tally.dmg+=n;me.acted=1}

@@ -41,8 +41,8 @@ function stopTale(){const d=tale?.done;tale=null;$('tale').hidden=true;$('stage'
 function drawTale(t){if(!camp()){stopTale();return}const q=now()-tale.t0;if(q>4.8){nextTale();if(!tale)return}
   drawTitle(t);const k=cv.height/640,w=cv.width/k;g.save();g.setTransform(k,0,0,k,0,0);tale.L[tale.i].go(now()-tale.t0,w);const f=clamp(1-(now()-tale.t0)/.5,0,1);if(f)dusk(w,f);g.restore()}
 $('tale').addEventListener('click',nextTale);$('taleX').onclick=e=>{e.stopPropagation();stopTale()};
-addEventListener('keydown',e=>{if(!tale)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')stopTale();else if(['Space','Enter','ArrowRight','KeyZ'].includes(e.code))nextTale()},true);
-const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>title('큰 나무','모두 나무 앞에 서면 출발해요'))}};
+addEventListener('keydown',e=>{if(!tale||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')stopTale();else if(['Space','Enter','ArrowRight','KeyZ'].includes(e.code))nextTale()},true);
+const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>{if(camp())title('큰 나무','모두 나무 앞에 서면 출발해요')})}};
 /* 끝까지 깬 뒤: 처음이면 마지막 장면, 가장 깊은 숲을 처음 깼으면 밤의 이야기 */
 function endTale(then){const k=!cnt('t_end')?'end':R.t0>=TIERS&&!nightHome()?'night':'';if(!k){then();return}save.n['t_'+k]=1;keep();playTale(k,then)}
 
