@@ -172,6 +172,9 @@ const SFX={
   ult_stone:{f(c){c.puff(0,240,1,.9,.7,'bandpass',900,.7);c.tone(0,60,.92,.5,'triangle',.6,130,{glide:.95});thud(c,.93,1.7,92,27,1.05);for(let i=0;i<6;i++)c.puff(.95+i*.07,1500-i*170,1.1,.16,.6-.07*i,'bandpass',240)}},
   ult_hunter:{f(c){for(let i=0;i<14;i++){const n=[86,81,79,76,74,69][i%6];c.tone(.12+i*.125,midi(n),.28,.3,'sine',.004,midi(n)*.6);c.puff(.12+i*.125,4600,1.4,.12,.25,'bandpass',1500)}bells(c,[74,81],.05,.9,.35)}},
   ult_shade:{f(c){c.tone(0,midi(50),1.7,.4,'sine',.3,midi(45));for(let i=0;i<8;i++){const t=.16+i*.13;c.puff(t,4200-(i%2)*1300,2,.13,.7,'bandpass',1000);c.tone(t,1660+(i%3)*240,.16,.1,'sine',.002,1250)}bells(c,[74],0,1.6,.3)}},
+  ult_sword:{f(c){c.puff(0,420,.9,.78,.35,'bandpass',5200,.7);c.tone(0,midi(74),.8,.22,'sine',.6,midi(81),{glide:.95});bells(c,[62,69,74,81],.06,1,.22,'triangle',.05);thud(c,.79,1.3,104,30,.9);c.puff(.79,5200,1.2,.2,.8,'bandpass',900);for(const f of[587,880,1319])c.tone(.8,f,1.1,.2,'sine',.002,f*.99);c.puff(1.74,2600,.8,.4,.7,'bandpass',420);thud(c,1.74,.9,92,36,.5)}},
+  /* 되받아치는 순간: 맑은 쇳소리와 무거운 바람 */
+  parry:{len:.9,lv:-15,pri:2,gap:.1,max:2,wet:.3,f(c){for(const[k,v]of[[1,.5],[1.5,.3],[2.76,.2],[4.1,.1]])c.tone(0,880*k,.7/k**.6,v,'sine',.001,874*k);c.puff(0,5200,1.5,.05,.8);c.puff(.06,900,1.1,.22,.8,'bandpass',4200,.05);thud(c,.1,.6,140,52,.25)}},
   ult_herb:{f(c){[50,57,62,64,69,74,76].forEach((n,i)=>{c.tone(i*.09,midi(n),1.5,.3,'triangle',.05);c.tone(i*.09,midi(n)*2,.9,.1,'sine',.03)});c.puff(0,700,.8,1.4,.2,'bandpass',4800,.6)}},
   ult_bard:{f(c){[[0,62],[.2,67],[.4,69],[.6,74]].forEach(([t,n])=>{for(const k of[0,7,12])c.tone(t,midi(n+(k===7&&n===74?5:k)),.9,.22,'triangle',.006);c.puff(t,3000,1,.09,.12)});c.tone(.8,midi(81),.9,.25,'sine',.02,0,{vib:.004})}}};
 /* 직업마다 다른 기술 소리: 기본 공격, 액티브 1, 액티브 2 */
@@ -191,6 +194,11 @@ const SKILLS={
   shade:[(c,w,i)=>{if(i<2){const u=i===1;c.puff(.05,u?1500:3600,2.2,.12,.8,'bandpass',u?3900:1300);c.tone(.055,u?1180:1320,.11,.14,'sine',.002,u?1420:990)}else{c.puff(.01,900,1.1,.1,.4,'bandpass',3400,.07);for(const t of[.08,.12])c.puff(t,4300,1.9,.13,.8,'bandpass',1100);c.tone(.09,1760,.26,.2,'sine',.002,1700);c.tone(.09,2640,.2,.1,'sine',.002);c.tone(.1,240,.12,.4,'triangle',.002,110)}},
     c=>{c.puff(0,700,1,.26,.8,'bandpass',4600,.08);c.tone(0,220,.22,.25,'sine',.01,660);c.puff(.21,3800,2,.14,.7,'bandpass',1200)},
     c=>{for(let i=0;i<5;i++)c.puff(.05+i*.1,3200-i*260,2,.13,.7,'bandpass',1100)}],
+  /* 대검: 낮고 긴 바람, 땅을 치는 셋째, 모아 베기 둘은 더 낮고 넓게 */
+  sword:[(c,w,i)=>{const t=[.1,.1,.22,.02,.04][i],h=[.24,.24,.36,.16,.2][i];c.puff(t,[700,1500,520,620,420][i],1,h-t+.13,[.7,.7,.75,.85,1][i],'bandpass',[2600,900,2100,3000,3400][i],h-t);c.tone(t,[150,190,120,140,96][i],h-t+.1,.35,'triangle',h-t,[90,130,64,80,54][i]);
+      if(i!==1)c.tone(h,[1240,0,990,1320,1480][i],[.2,0,.24,.34,.5][i],.13,'sine',.002);if(i===2||i===4){thud(c,h,i>2?1.1:.9,[0,0,116,0,102][i],[0,0,40,0,32][i],.34);c.puff(h,2300,1,.1,.6,'bandpass',500)}if(i>2){c.tone(h,880,.4,.16,'sine',.002,872);c.puff(h,5600,1.6,.12,.5,'bandpass',1800)}},
+    c=>{c.puff(0,420,.9,.3,.9,'bandpass',2900,.2);c.tone(0,110,.28,.4,'triangle',.16,70);c.puff(.23,3600,1.5,.16,.9,'bandpass',900);c.tone(.24,1180,.4,.2,'sine',.002,1160);thud(c,.25,.5,120,50,.24)},
+    c=>{c.puff(0,2200,1.8,.09,.5,'bandpass',4600,.04);for(const f of[988,1482])c.tone(.03,f,.5,.22,'sine',.002,f*1.004);c.tone(0,247,.3,.25,'triangle',.02,262)}],
   herb:[(c,w,i)=>{const n=[69,74,76][i],t=i<2?.125:.19;c.puff(t-.025,1300,1.6,.13,.45,'bandpass',2600,.03);c.tone(t,midi(n),.2,.35,'sine',.004,midi(n+2));c.tone(t,midi(n)*2.01,.09,.1,'sine',.003);if(i===2)c.tone(t+.05,midi(81),.17,.2,'sine',.006)},
     c=>{bells(c,[62,67,69,74,79],.055,.8,.3);c.puff(0,1500,.8,.45,.25,'bandpass',4200,.1)},
     c=>{c.tone(0,midi(69),.7,.4,'sine',.03,midi(74));c.tone(.16,midi(81),.9,.3,'sine',.02)}],
@@ -201,11 +209,11 @@ for(const k in SFX){const s=SFX[k];s.id=k;if(k.startsWith('hit_'))Object.assign(
    // 아주 날카로운 소리만 그대로 담고 나머지는 작게
   if(k[0]==='w'&&k[1]==='_')Object.assign(s,{lv:-25,pri:1,gap:.12,max:2},s);if(k.startsWith('ult_'))Object.assign(s,{len:2.3,lv:-15,pri:2,gap:.3,max:2,wet:.4,duck:.3,dl:1,key:1},s)}
 for(let i=0;i<6;i++)Object.assign(SFX['link'+i],{len:.9,lv:-18.5,pri:2,gap:.12,max:2,wet:.35,key:i!==3});
-for(const r in SKILLS)SKILLS[r].forEach((f,i)=>{const tuned=r==='bard'||r==='herb'||r==='guard'&&i===1;SFX[r+i]={id:r+i,sr:32000,f,len:i?1.35:r==='bard'?.62:r==='stone'?.6:.42,lv:i?-19:-24,pri:1,gap:.08,max:2,wet:i?.25:.08,n:i?1:r==='bard'?6:3,key:tuned,late:1}});
+for(const r in SKILLS)SKILLS[r].forEach((f,i)=>{const tuned=r==='bard'||r==='herb'||r==='guard'&&i===1;SFX[r+i]={id:r+i,sr:32000,f,len:i?1.35:r==='bard'?.62:r==='stone'?.6:r==='sword'?.9:.42,lv:i?-19:r==='sword'?-22:-24,pri:1,gap:.08,max:2,wet:i?.25:.08,n:i?1:r==='bard'?6:r==='sword'?5:3,key:tuned,late:1}});
 for(const r in SKILLS)SFX['ult_'+r].late=1;
 /* 내 공격이 닿는 순간 몸 소리 위에 살짝 얹는 무기 소리: 방패, 망치, 화살촉, 칼날, 씨앗, 울림 */
 const TIP={guard:c=>{c.tone(0,1660,.1,.4,'sine',.001,1620);c.tone(0,2490,.06,.2,'sine',.001)},stone:c=>{for(const t of[0,.035,.07])c.puff(t,2100-t*9000,2.4,.035,.7)},hunter:c=>{c.tone(0,1050,.05,.5,'triangle',.001,620);c.puff(0,4200,2,.03,.6)},
-  shade:c=>{c.puff(0,5200,2.4,.07,.8,'bandpass',2600);c.tone(0,3100,.08,.12,'sine',.001,2800)},herb:c=>{c.tone(0,620,.07,.6,'sine',.002,1150);c.puff(.02,2400,2.4,.05,.4)},bard:c=>{c.tone(0,1175,.11,.45,'sine',.004);c.tone(0,1760,.09,.25,'sine',.004)}};
+  shade:c=>{c.puff(0,5200,2.4,.07,.8,'bandpass',2600);c.tone(0,3100,.08,.12,'sine',.001,2800)},sword:c=>{c.puff(0,3000,1.7,.06,.8,'bandpass',900);c.tone(0,1480,.1,.25,'sine',.001,1440);c.tone(0,190,.07,.5,'triangle',.001,110)},herb:c=>{c.tone(0,620,.07,.6,'sine',.002,1150);c.puff(.02,2400,2.4,.05,.4)},bard:c=>{c.tone(0,1175,.11,.45,'sine',.004);c.tone(0,1760,.09,.25,'sine',.004)}};
 for(const r in TIP)SFX['tip_'+r]={id:'tip_'+r,len:.13,sr:32000,lv:-27,pri:0,gap:.06,max:2,late:1,key:r==='bard',f:TIP[r]};
 
 /* ===== 새 지역 적의 공격 =====
@@ -339,6 +347,10 @@ const FORM_SOUND={
       [.8,0,c=>{c.puff(0,4800,1.4,.12,.6,'bandpass',500,.01);c.tone(0,900,.12,.35,'sine',.004,130);c.tone(.1,180,.08,.4,'sine',.01,620);c.puff(.13,5600,2,.16,.9,'bandpass',1300);c.tone(.13,2100,.3,.16,'sine',.002,1980)}]],
     [[2.2,0,c=>{for(let i=0;i<10;i++){c.puff(.04+i*.2,2300+(i%2)*900,2.4,.17,.6*(1-i*.04),'bandpass',1200,.06);c.tone(.04+i*.2,1175,.16,.1,'sine',.02,1100)}}],
       [1.1,0,c=>{c.puff(0,3600,1,.85,.7,'bandpass',260,.03);c.tone(0,587,1,.3,'sine',.03,196,{glide:.9});c.tone(0,880,.6,.12,'sine',.03,294)}]]],
+  sword:[[[.9,0,c=>{c.puff(.06,700,1.1,.16,.7,'bandpass',3200,.12);c.puff(.2,2600,1.6,.6,.7,'bandpass',5600,.05);c.tone(.2,1320,.6,.2,'sine',.01,980)}],
+      [1.1,0,c=>{c.puff(0,500,1,.32,.5,'bandpass',2400,.28);thud(c,.36,1,116,38,.5);c.puff(.36,3200,1.1,.12,.8,'bandpass',600);c.tone(.36,990,.4,.16,'sine',.002,980)}]],
+    [[1,0,c=>{for(const f of[196,294,392])c.tone(0,f,.8,.3,'triangle',.05,f*1.01);c.puff(0,900,1.2,.4,.4,'bandpass',300,.2);c.tone(.1,1175,.6,.14,'sine',.01)}],
+      [1.2,0,c=>{for(let i=0;i<3;i++){c.puff(.06+i*.2,600+i*120,1.1,.22,.85,'bandpass',2600,.09);c.tone(.08+i*.2,130,.16,.35,'triangle',.05,84);c.tone(.13+i*.2,1240+i*90,.18,.12,'sine',.002)}}]]],
   herb:[[[1.4,1,c=>{bells(c,[74,79,81,86,81,86],.12,.6,.32);c.puff(0,2600,.9,1.1,.12,'bandpass',5600,.4)}],
       [2.1,1,c=>{for(let i=0,t=0;i<7;i++){c.tone(t,midi(62+[0,2,5,7,12,14,17][i]),.14,.22+.03*i,'sine',.006);t+=.28*.86**i}c.puff(.3,600,1.3,1.08,.25,'bandpass',3600,.95);c.tone(1.4,midi(62),.6,.7,'sine',.002,midi(50));c.puff(1.4,2600,.8,.3,.7,'bandpass',500);bells(c,[74,81,86],.04,.6,.3,'sine',1.42)}]],
     [[1.4,1,c=>{[62,69,74,76,81].forEach((n,i)=>c.tone(i*.09,midi(n),.9,.32,'triangle',.06,0,{vib:.004}));c.puff(0,900,1.2,.6,.2,'bandpass',3200,.3)}],

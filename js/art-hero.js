@@ -46,7 +46,7 @@ const bone=(g,a,[x,y],[X,Y],k)=>{g.save();g.translate(x,y);g.rotate(Math.atan2(Y
 /* 이번 장면의 손과 무기 자리 */
 function rigOf(e,sw,st,run){
   const r=e.r,a=LK.a,on=!!e.an,id=e.an?.id,s=stepAn(e),age=on?now()-e.an.t0:0,lift=on&&id>0?Math.sin(Math.PI*clamp(age/e.an.d,0,1)):0,[N,F]=LK.sh,L=LK.arm,full=L[0]+L[1],air=e.g===false?1:0;
-  const rest=(S,k)=>[S[0]-full*.05+st*run*k*full*.34-air*full*.22,S[1]+full*(.93-.1*run-.16*air)],R={on,id,s,age,lift,N,F};
+  const rest=(S,k)=>[S[0]-full*.05+st*run*k*full*.34-air*full*.22,S[1]+full*(.93-.1*run-.16*air)],R={on,id,s,age,lift,N,F};if(r==='sword')return swordRig(e,R);
   if(r==='shade'){R.arms=[0,1].map(k=>[(k?lerp(18,19,a):lerp(3,2,a))+(on&&!k?sw*5:0)+(s===3?Math.max(0,sw)*(k?7:4):0),lerp(-16,-40,a)+(k?0:lerp(1,3,a))-(s===2?sw*5:0),(k?.5:lerp(-.94,-1.75,a))+(on?s===2?sw*(k?-1.7:1.5):s===3?sw*(k?1.1:2.6):sw*(k?2.1:-2.1)+(id===2?age*13:0):Math.sin(now()*2+k)*.06)]);R.n=R.arms[0];R.f=R.arms[1];return R}
   const[x,y,rot]=R.w=GRIP[r](a,sw,lift,id,on,s),at=(X,Y)=>{const p=turnBy(X,Y,rot);return[x+p[0],y+p[1]]},mix2=(p,q,k)=>[lerp(p[0],q[0],k),lerp(p[1],q[1],k)],busy=clamp(Math.abs(sw)*2.4,0,1);
   R.f=[x,y];R.n=rest(N,1);
@@ -58,13 +58,14 @@ function rigOf(e,sw,st,run){
   return R}
 const armTop=(g,S,k,sh,h)=>{const E=elbow(sh,h,LK.arm,k?.7:-.6);bone(g,k?S.up2:S.up,sh,E,E[2])},armEnd=(g,S,k,sh,h)=>{const E=elbow(sh,h,LK.arm,k?.7:-.6);bone(g,k?S.fo2:S.fo,E,h,E[2])};
 /* 몸 뒤: 쉴 때 메는 망치와 뒤쪽 팔 */
-function gearBack(g,e,S,R){if(e.r==='stone'&&!R.on){const[x,y,k]=R.w;g.save();g.translate(x,y);g.rotate(k);gwPut(g,S.arm);g.restore()}armTop(g,S,1,R.F,R.f);if(e.r==='guard')armEnd(g,S,1,R.F,R.f)}
+function gearBack(g,e,S,R){if(R.lay===0)swordPut(g,e,S,R);if(e.r==='stone'&&!R.on){const[x,y,k]=R.w;g.save();g.translate(x,y);g.rotate(k);gwPut(g,S.arm);g.restore()}armTop(g,S,1,R.F,R.f);if(e.r==='guard')armEnd(g,S,1,R.F,R.f)}
 /* 몸과 머리 사이: 앞쪽 위팔과 그 위를 덮는 어깨 장비 */
-function gearMid(g,S,R){armTop(g,S,0,R.N,R.n);if(S.pad)gwPut(g,S.pad)}
+function gearMid(g,S,R){armTop(g,S,0,R.N,R.n);if(S.pad)gwPut(g,S.pad);if(R.lay===1)swordPut(g,R.e,S,R)}
 /* 맨 앞: 무기와 그것을 쥔 손 */
 function gear(g,e,sw,S,R){
   const r=e.r,a=LK.a,{on,s,age}=R;g.save();g.lineCap='round';g.lineJoin='round';
   if(r==='shade'){for(const k of[1,0]){const[x,y,rot]=R.arms[k];g.save();g.translate(x,y);g.rotate(rot);gwPut(g,S.arm);g.restore();armEnd(g,S,k,k?R.F:R.N,R.arms[k])}}
+  else if(r==='sword'){swordPut(g,e,S,R,R.lay<2);armEnd(g,S,1,R.F,R.f);armEnd(g,S,0,R.N,R.n)}
   else{const[x,y,rot]=R.w;if(r==='guard')armEnd(g,S,0,R.N,R.n);
     g.save();g.translate(x,y);g.rotate(rot);if(r==='guard')g.scale(s===1?1-.42*Math.min(1,Math.abs(sw)*1.4):1+R.lift*.16,1);
     if(r==='hunter'){const[bx,by]=BOWTIP(),pull=R.pull;gwPut(g,S.arm);path(g,`M${bx} ${-by}L${bx-(on?pull:0)} 0L${bx} ${by}`,null,'#fffbe8',1.2);

@@ -14,7 +14,7 @@ const freed=k=>cnt('b_'+k)>0,nightHome=()=>cnt('t_night')>0;
 const actor=(k,x,y,s,f=1,t=now())=>{g.save();g.translate(x,y);g.scale(s,s);const m=MOBS[k];drawMob({id:3,k,el:0,x:0,y:0,vx:0,vy:0,f,g:true,s:1,w:m.w,h:m.h,hit:-9,stun:0,root:0,act:null,burn:null,max:1,mine:0,by:new Map(),trait:0},t);g.restore()};
 const bigLamp=(x,y,s,a)=>{g.save();g.globalAlpha=.35+.65*a;g.translate(x,y);g.rotate(calm?0:.03*Math.sin(now()*1.1+x));g.scale(s,s);g.drawImage(lanternArt,-20,-29,40,58);g.restore();if(a>0){g.save();g.globalCompositeOperation='lighter';shine(g,'#ff9c21',x,y,120*s*.8,.5*a);shine(g,'#ffe2a0',x,y,50*s,.6*a);g.restore()}};
 const dusk=(w,a)=>{g.fillStyle=`rgba(1,12,22,${a})`;g.fillRect(-9,-9,w+18,660)};
-const walkers=(x,y,s,t,gap=84)=>{const L=Object.keys(JOBS).filter(r=>r!==me.r);[...L.map((r,i)=>({r,c:i%6})),{r:me.r,c:me.c,hat:me.hat}].forEach((q,i)=>{const X=x+(i-3)*gap;shine(g,COLORS[q.c],X,y-34*s,95*s,.5);g.save();g.translate(X,y);g.scale(s,s);hero(g,{seed:i,vx:calm?0:150,vy:0,f:1,g:true,walk:t*7+i,...q},t);g.restore()})};
+const walkers=(x,y,s,t,gap=84)=>{const L=Object.keys(JOBS).filter(r=>r!==me.r&&r!=='sword').slice(0,5);[...L.map((r,i)=>({r,c:i%6})),{r:me.r,c:me.c,hat:me.hat}].forEach((q,i)=>{const X=x+(i-3)*gap;shine(g,COLORS[q.c],X,y-34*s,95*s,.5);g.save();g.translate(X,y);g.scale(s,s);hero(g,{seed:i,vx:calm?0:150,vy:0,f:1,g:true,walk:t*7+i,...q},t);g.restore()})};
 /* 여덟 지역의 등불과, 그 곁에 선 등불지기(지역마다 하나씩) */
 const eight=LONG.map((_,i)=>[(i+.7)/(LONG.length+.4),i%2?282:222]),KEEP=()=>LONG.map(z=>BOSSES[z][0]).filter(Boolean);
 const keepers=(w,on,t)=>{const L=KEEP(),n=L.length,s=Math.min(.8,3.1/n);eight.forEach(([x,y],i)=>bigLamp(x*w,y-92,1.15,on(i)));L.forEach((k,i)=>actor(k,(i+.7)/(n+.4)*w,MOBS[k].fly?440:524,s,i<n/2?1:-1));return[L,n,s]};

@@ -8,7 +8,7 @@ Error.stackTraceLimit=14;
 const path=require('path'),fs=require('fs'),E=process.env,{performance:real}=require('perf_hooks');
 const only=new RegExp(process.argv[2]||'.'),mode=process.argv[3]||'js',N=+(process.argv[4]||240),base=E.ROOT_?path.resolve(E.ROOT_,'test'):__dirname;
 const stage=require(path.join(base,'stage')),{SETUP,PILOT,rngOf}=require('./fast');
-const TEAM=['guard','stone','hunter','shade','herb','bard'];
+const TEAM=(process.env.TEAM||'guard,stone,hunter,shade,herb,bard').split(',');
 /* [이름, 방, 종류, 몇 초 뒤부터] */
 const SCENES=[['큰 나무',0,'camp',2],['사냥 3',3,'hunt',5],['버섯 14',14,'wave',7],['안개 22',22,'hunt',6],['가시 30',30,'wave',7],['수정 38',38,'hunt',6],['서리 46',46,'wave',7],['별 54',54,'hunt',6],['마지막 숲 62',62,'wave',8],['무리 22',22,'horde',30],['무리 30',30,'horde',30],['무리 54',54,'horde',30],['무리 62',62,'horde',30],['보스 8',8,'boss',6],['보스 32',32,'boss',6],['보스 48',48,'boss',6],['보스 56',56,'boss',6],['마지막 보스 64',64,'boss',8],['놀이 바위 5',5,'mini',30],['놀이 오르기 13',13,'mini',30],['놀이 헤엄 21',21,'mini',45.5],['놀이 가시벽 29',29,'mini',30],['놀이 등불 61',61,'mini',30],['놀이 거울 37',37,'mini',30],['놀이 썰매 45',45,'mini',44],['놀이 별 53',53,'mini',48]];
 const q=(L,p)=>L.slice().sort((a,b)=>a-b)[Math.min(L.length-1,L.length*p|0)],f1=v=>v.toFixed(v<10?2:1);
