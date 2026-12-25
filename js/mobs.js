@@ -54,7 +54,7 @@ const flyY=q=>ground(q.x)-(q.lift??MOBS[q.k].fly??0);
 const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['ringshot','dust','pillar']};
 /* 깊이의 셈: 처음 방은 0, 64번째 방은 1. 축복이 쌓이는 만큼 적도 자라요. 오늘의 숲은 짧아서 덜 자라고, 둘과 혼자는 덜 세져요
    hp=[보통, 우두머리, 옛 보스, 마지막 보스, 새 보스]의 [처음, 깊어질수록 더하는 만큼], pow는 아픈 정도. 쓰러지면 일어나는 데 걸리는 시간도 깊을수록 길어요 */
-const CURVE={hp:[[1.35,3],[4,9],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1.2,7],[1.4,6],[2.8,10],[1.5,4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5]};
+const CURVE={hp:[[1.35,3],[3.2,9.6],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1,7.4],[1.4,6],[2.8,10],[1.5,4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5]};
 const deepOf=(d=R.d)=>clamp((d-1)/(MAXD-1),0,1),crewK=(w='pow')=>R.n>2?1:CURVE.few[w][R.n-1]??1;
 /* 축복, 유물, 진화가 다 모이는 마지막 두 지역에서 한 번 더 가팔라져요. 저마다 따로 맞춘 새 보스는 lateK만 곱해요 */
 const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();
