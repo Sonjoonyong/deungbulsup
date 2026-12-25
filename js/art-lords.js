@@ -5,14 +5,17 @@
 const GEST={
   angler:{tide:'gulp',lamps:'lure',bubble:'spit',breach:'dive',deep:'dive',call:'gulp'},
   knight:{joust:'thrust',lances:'plant',whip:'lash',guardup:'guard',bramble:'plant',call:'raise'},
-  spider:{call:'web'},bear:{call:'roar'},moth:{call:'stars'}};
+  spider:{zig:'burst',web:'leap',drops:'leap',glass:'web',hall:'leap',call:'web'},
+  bear:{maul:'swipe',belly:'slide',snow:'slam',breath:'breath',den:'roar',call:'roar'},
+  moth:{seed:'stars',floaty:'dust',stare:'stare',gale:'gale',feast:'eat',gobble:'eat',plunge:'plunge',dusk:'dusk',call:'stars'}};
 /* 한 공격 안에서 여러 번 때리는 때(초)와, 절반 아래가 아닐 때의 횟수. bosses2.js의 때와 같아요 */
-const BEATS={tide:[[1,2.3],1],lamps:[[2.1,2.76,3.42,4.08],4],lances:[[1.05,2,2.95],2],whip:[[.85,1.6,2.35,3.1],3]};
+const BEATS={tide:[[1,2.3],1],lamps:[[2.1,2.76,3.42,4.08],4],lances:[[1.05,2,2.95],2],whip:[[.85,1.6,2.35,3.1],3],zig:[[1.25,1.95,2.65,3.35],3],maul:[[.75,1.45,2.15,2.85],3]};
 /* 몸짓의 세기: 예고 동안 0→1(w), 나간 뒤 빠르게 1→0(s), 나간 뒤 지난 시간(u) */
 const gest=(q,a,wind,go,p,fade=2)=>{let u=go?p-ACT[a.k].w:0;const B=go&&BEATS[a.k];if(B){const L=mobHp(q)<q.max*.5?B[0]:B[0].slice(0,B[1]),i=L.findIndex(T=>p<T);if(i>0&&L[i]-p<.42){go=false;wind=1-(L[i]-p)/.42}else u=p-L.at(i<0?-1:Math.max(0,i-1))}return{k:a?GEST[q.k][a.k]||'any':'',w:a&&!go?wind:0,s:go?Math.max(0,1-u*fade):0,u,go}};
 Object.assign(RIM,{angler:'#9fe0ff',knight:'#efe2a0',spider:'#8ff6ff',bear:'#eaf8ff',moth:'#ffd98a'});
 Object.assign(FIRE,{angler:['#2f6f9a','#a9e6ff','#f4ffff'],knight:['#a8842a','#ffe08a','#fffbe0'],spider:['#2a5fd0','#8ff6ff','#ffe0ff'],bear:['#5f9fd8','#dff4ff','#ffffff'],moth:['#c08a2a','#ffe08a','#ffffff']});
-const part=(a,rim,h)=>{put2(rimOf(a,rim));put2(a);flashOn(a,h)};
+/* rimOf의 그림에는 몸도 들어 있어서 한 번만 그려요 */
+const rimmed=(a,rim)=>{const r=rimOf(a,rim);put2(r.c===BLANK?a:r)},part=(a,rim,h)=>{rimmed(a,rim);flashOn(a,h)};
 
 /* ----- 초롱아귀: 물에 잠긴 등불지기. 이마의 낚싯대에 등불을 달고 큰 턱으로 삼켜요 ----- */
 const ANL='#07131c',skinA=(q,a,b)=>grad(q,a,b,'#7f9aa0','#486470','#213742','#0f1e29');
@@ -52,7 +55,7 @@ function drawAngler(q,n,a,wind,go,p,h,tint,hot){
   if(G.k==='dive'){sink=clamp(p/.3,0,1)*(G.w?1:0);tip+=G.go&&!q.g?clamp(q.vy/1500,-.75,.75):.3*G.w;jaw+=G.go&&!q.g?.4:0;y+=sink*sink*230}
   if(s){jaw=.24*s;tip=.16*s;y=8*s-4;lure=-s}
   g.save();if(sink){g.beginPath();g.rect(-400,-600,800,606);g.clip()}g.translate(x,y);turn(-60,-40,tip,()=>{
-    turn(-112,-92,Math.sin(t*(2.2+run*5))*(.14+.2*run),()=>{g.translate(-112,-92);put2(rimOf(tailA,RIM.angler));put2(tailA)});
+    turn(-112,-92,Math.sin(t*(2.2+run*5))*(.14+.2*run),()=>{g.translate(-112,-92);rimmed(tailA,RIM.angler)});
     put2(throatA);if(hot||gulp)shine(g,'#ff9a6a',30,-60,90*(.5+jaw),.7);
     turn(-10,-46,jaw,()=>part(anglerJaw,RIM.angler,h));part(anglerBody,RIM.angler,h);g.globalAlpha=clamp(.55+.3*Math.sin(t*2.2)+.4*(G.w+G.s)-s*.4,.1,1);put2(spotsA);g.globalAlpha=1;
     turn(-34,-50,.1+Math.sin(t*2.4)*.16-run*.2-G.w*.4+s*.4,()=>{g.translate(-34,-50);part(pecA,RIM.angler,h)});
@@ -64,8 +67,8 @@ function drawAngler(q,n,a,wind,go,p,h,tint,hot){
   g.restore();dizzy(40,-196,50,n,s)}
 
 /* ----- 가시 기사: 빈 갑옷에 가시가 자랐어요. 가슴 안에 등불이 있어요 ----- */
-const KNL='#0d120d',iron=(q,a,b)=>grad(q,a,b,'#c9c6a4','#8a8c72','#4c5444','#20281f');
-const cloakN=art2(230,210,120,196,q=>{ink(q,'M-30 -184C-60 -150 -84 -90 -104 4L-88 -14 -78 6 -62 -12 -48 8 -34 -10 -18 8 -4 -8 14 8 30 -10 46 6 56 -20C52 -90 44 -150 26 -184Z',grad(q,-184,8,'#5a5a34','#33391f','#141a10'),KNL,3);ink(q,'M-34 -160Q-62 -80 -74 -16M-14 -160Q-30 -70 -34 -20M10 -160Q12 -70 10 -10M-54 -120Q-74 -60 -90 -10',null,'#a89e5a55',2.6);ink(q,'M-70 -60l8 14 -4 12M20 -70l-6 16 8 10',null,'#0d120d',3)});
+const KNL='#0d120d',iron=(q,a,b)=>grad(q,a,b,'#fff6d2','#c6c29a','#7d8468','#363f30');
+const cloakN=art2(230,210,120,196,q=>{ink(q,'M-30 -184C-60 -150 -84 -90 -104 4L-88 -14 -78 6 -62 -12 -48 8 -34 -10 -18 8 -4 -8 14 8 30 -10 46 6 56 -20C52 -90 44 -150 26 -184Z',grad(q,-184,8,'#a8924a','#6c6234','#2c2f1a'),KNL,3);ink(q,'M-34 -160Q-62 -80 -74 -16M-14 -160Q-30 -70 -34 -20M10 -160Q12 -70 10 -10M-54 -120Q-74 -60 -90 -10',null,'#e6d08a66',2.6);ink(q,'M-70 -60l8 14 -4 12M20 -70l-6 16 8 10',null,'#0d120d',3)});
 function paintKnight(q){
   for(const s of[-1,1]){ink(q,`M${s*20-17} -78L${s*22-15} -36H${s*22+15}L${s*20+17} -78Z`,iron(q,-78,-36),KNL,2.8);ink(q,`M${s*22-17} -38L${s*24-15} -4H${s*24+17}L${s*22+17} -38Z`,iron(q,-40,0),KNL,2.8);ink(q,`M${s*24-16} -10Q${s*24+8} -18 ${s*24+30} 2H${s*24-18}Z`,iron(q,-16,3),KNL,2.6);ink(q,`M${s*22-18} -42Q${s*22} -58 ${s*22+18} -42Q${s*22+8} -28 ${s*22} -26Q${s*22-8} -28 ${s*22-18} -42Z`,iron(q,-56,-26),KNL,2.4);ink(q,`M${s*22} -56V-28`,null,'#f0e8c077',1.8)}
   ink(q,'M-44 -92L-52 -52 -34 -60 -24 -44 -8 -58 0 -40 10 -58 26 -44 36 -60 54 -52 44 -92Z',iron(q,-92,-40),KNL,2.8);ink(q,'M-40 -78H40',null,'#e0d49a88',2);
@@ -129,7 +132,7 @@ const fangS=art2(40,64,18,10,q=>{ink(q,'M-11 -4Q-14 20 -4 34Q2 44 12 50Q6 30 12 
 const geodeS=art2(260,260,130,190,paintGeode),headS=art2(140,130,62,86,paintSpiderHead);
 /* 엉덩이와 발끝만 주면 무릎을 위로 꺾어 이어요 */
 function legS(hx,hy,fx,fy,k,far,h){const L1=98*k,L2=118*k,dx=fx-hx,dy=fy-hy,d=clamp(Math.hypot(dx,dy),30,L1+L2-2),b=Math.atan2(dy,dx),c=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1)),A=dx<0?b+c:b-c,kx=hx+Math.cos(A)*L1,ky=hy+Math.sin(A)*L1;
-  for(const[a,x,y,X,Y,l]of[[femurS,hx,hy,kx,ky,L1/100],[tibiaS,kx,ky,fx,fy,Math.hypot(fx-kx,fy-ky)/112]]){g.save();g.translate(x,y);g.rotate(Math.atan2(Y-y,X-x));g.scale(l,dx<0?-1:1);if(far)g.globalAlpha=.96;else put2(rimOf(a,RIM.spider));put2(far?shadeOf(a):a);if(!far)flashOn(a,h);g.restore()}}
+  for(const[a,x,y,X,Y,l]of[[femurS,hx,hy,kx,ky,L1/100],[tibiaS,kx,ky,fx,fy,Math.hypot(fx-kx,fy-ky)/112]]){g.save();g.translate(x,y);g.rotate(Math.atan2(Y-y,X-x));g.scale(l,dx<0?-1:1);if(far)put2(shadeOf(a));else part(a,RIM.spider,h);g.restore()}}
 /* 멀리 있는 다리: 같은 그림을 어둡게 한 번만 */
 const shadeOf=a=>a.far??(artWait?(artWait.push(()=>a.c,()=>shadeOf(a)),a):a.far=(()=>{const c=mk(a.c.width,a.c.height),q=c.getContext('2d');q.drawImage(a.c,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.62;q.fillStyle='#070b22';q.fillRect(0,0,c.width,c.height);return{c,w:a.w,h:a.h,ax:a.ax,ay:a.ay}})());
 const LEGS8=[[-22,-150,0],[8,-92,2.2],[36,96,.9],[56,168,3.1]];
@@ -139,7 +142,8 @@ function drawSpider(q,n,a,wind,go,p,h,tint,hot){
   if(G.k==='any'||G.k==='stab'){rear=G.go?Math.max(0,1-G.u*6):G.w;y-=16*G.w;tip-=.18*rear-.1*G.s;fang+=.4*G.w}
   if(G.k==='web'){ab-=.55*G.w+.55*G.s;y+=10*G.w;glow+=.4*G.w}
   if(G.k==='burst'){y+=26*G.w-14*G.s;glow+=.6*(G.w+G.s);ab+=(calm?0:Math.sin(n*46)*.03)*G.w}
-  if(G.k==='leap'){y+=G.go?0:30*G.w;if(air)tip=clamp(-q.vy/5200,-.2,.24)}
+  if(G.k==='leap'){y+=G.go||air?0:30*G.w;if(air)tip=clamp(-q.vy/5200,-.2,.24);if(a.k==='hall'){tip=Math.sin(t*1.3)*.05;glow+=.5}
+    if(a.k==='hall'&&air){ink(g,`M-34 ${y-60}V${y-1000}`,null,'#c9f4ff',2.6);shine(g,'#8ff6ff',-34,y-70,40,.7)}}
   if(s){y=-46;tip=.05*s;glow*=.4;fang=.3}
   const foot=(i,far)=>{const[,fx,o]=LEGS8[i],v=q.x*.05+o+(far?1.6:0),lift=Math.max(0,Math.cos(v))*run;let X=fx*(1+(s?.18*s:0))+(far?16:0)+Math.sin(v)*20*run,Y=-lift*26;if(air){X*=.8;Y=-30-Math.abs(fx)*.1+ (i%2?14:0)}if(rear&&i>1&&!(far&&i===2)){X=lerp(X,fx*.62+70,rear);Y=lerp(Y,-150-(i-2)*22-(far?16:0),rear)}if(G.go&&i>1&&(G.k==='any'||G.k==='stab')&&G.u<.4){X+=46*Math.max(0,1-G.u*2.5)}return[X,Y]};
   for(let i=0;i<4;i++){const[X,Y]=foot(i,1);legS(LEGS8[i][0]+8,y-6,X,Y,.92,1,h)}
@@ -173,13 +177,15 @@ function drawBear(q,n,a,wind,go,p,h,tint,hot){
   if(G.k==='any'||G.k==='slam'){up=G.go?Math.max(0,1-G.u*7):1-(1-G.w)**2;jaw=.3*G.w+.2*G.s;y+=G.go?9*G.s*+(G.u>.12):0}
   if(G.k==='swipe'){sw=G.go?-1.5*Math.max(0,1-Math.abs(G.u-.08)*5):1.1*G.w;up=.22*G.w+.12*G.s;jaw=.3*(G.w+G.s)}
   if(G.k==='roar'){roar=G.w*.6+G.s;head-=.4*roar;jaw=.12+.44*(G.go?G.s:G.w*.4);up=.12*roar;glow+=.5*roar}
+  if(G.k==='breath'){const on=G.go&&(typeof breathNow==='function'?!!breathNow(q,a,p):p<2.7);roar=on?1:G.w*.4;up=.2*G.w+.1*+on;head-=.3*G.w-.16*+on;jaw=on?.6:.1+.2*G.w;glow+=.6*(on?1:G.w)}
+  let slide=0;if(G.k==='slide'){slide=G.go?clamp(G.u*6,0,1)*clamp((3.6-p)*3,0,1):0;up=.5*G.w;y+=52*slide;head-=.12*slide;jaw=.1+.3*slide}
   if(G.k==='charge'){head+=.34*(G.go?1:G.w);y+=G.go?0:10*G.w;jaw=.1}
   if(G.k==='roll'){head+=.5*(G.go?1:G.w)}
-  if(s){up=0;y=30*s;head=.34*s;jaw=.2*s;glow=.15}
-  const leg=(x,o,far,front)=>{const k=run*Math.sin(v+o),lift=Math.max(0,run*Math.cos(v+o))*12+(air?14:0);g.save();g.translate(x+(s?Math.sign(x)*18*s:0),-104-lift+(s?26*s:0)+(front?0:4));g.rotate(-k*.42+(front?-up*.5+(far?-.1:0)*up+(!far?sw*-.8:0):0));g.scale(far?.92:1,(far?.95:1)*(s?1-.2*s:1));if(far)put2(shadeOf(armB));else part(armB,RIM.bear,h);g.restore()};
+  if(s){up=0;y=50*s;head=.44*s;jaw=.2*s;glow=.15}
+  const leg=(x,o,far,front)=>{const k=run*Math.sin(v+o),lift=Math.max(0,run*Math.cos(v+o))*12+(air?14:0);g.save();g.translate(x+(s?Math.sign(x)*18*s:0),-104-lift+26*Math.max(s,slide)+(front?0:4));g.rotate(-k*.42*(1-slide)+(front?-1:1)*.9*slide+(front?-up*.5+(far?-.1:0)*up+(!far?sw*-.8:0):0));g.scale(far?.92:1,(far?.95:1)*(s||slide?1-.42*Math.max(s,slide):1));if(far)put2(shadeOf(armB));else part(armB,RIM.bear,h);g.restore()};
   g.save();g.translate(0,y);leg(-92,1.6,1,0);leg(-70,0,0,0);
   turn(-78,-40,-up*.62,()=>{leg(52,.5,1,1);
-    put2(rimOf(spikesB,RIM.bear));put2(spikesB);shine(g,'#cfeeff',-12,-196,90+50*(glow-.4),clamp(glow,0,1));part(bearBody,RIM.bear,h);shine(g,'#ffcf7a',-14,-184,46,.8*(1-s*.6));g.globalAlpha=.9;g.drawImage(lanternArt,-31,-212,34,49);g.globalAlpha=.45;ink(g,'M-34 -222L-14 -236 8 -220 10 -166 -12 -156 -36 -168Z','#cfeeff');g.globalAlpha=1;ink(g,'M-34 -222L-14 -236 8 -220M-28 -210L-28 -176',null,'#ffffffcc',2);
+    rimmed(spikesB,RIM.bear);shine(g,'#cfeeff',-12,-196,90+50*(glow-.4),clamp(glow,0,1));part(bearBody,RIM.bear,h);shine(g,'#ffcf7a',-14,-184,46,.8*(1-s*.6));g.globalAlpha=.9;g.drawImage(lanternArt,-31,-212,34,49);g.globalAlpha=.45;ink(g,'M-34 -222L-14 -236 8 -220 10 -166 -12 -156 -36 -168Z','#cfeeff');g.globalAlpha=1;ink(g,'M-34 -222L-14 -236 8 -220M-28 -210L-28 -176',null,'#ffffffcc',2);
     turn(88,-112,head+up*.34,()=>{g.translate(112,-118);g.scale(1.18,1.18);g.save();g.translate(22,8);g.rotate(jaw);put2(jawB);g.restore();put2(fangB);part(headB,RIM.bear,h);shine(g,hot?'#ffb080':'#a9e6ff',26,-16,hot?26:18,.9);oval(g,26,-16,4.4,q.stun>n?.9:hot?2.6:3.6,'#f4ffff',-.2)});
     leg(76,2.4,0,1)});
   if(roar&&!calm){for(let i=0;i<5;i++){const u=(n*1.4+i/5)%1;g.globalAlpha=roar*(1-u)*.5;puff('#eaf6ff',180+u*110,-150+Math.sin(i*2.1)*26*u,14+34*u,1)}g.globalAlpha=1}
@@ -204,23 +210,28 @@ function paintMoth(q){ // 가슴 털과 머리
 const mothBody=art2(220,170,110,150,paintMoth);
 function drawMoth(q,n,a,wind,go,p,h,tint,hot){
   const t=calm?0:n,s=slumpOf(q,n),G=gest(q,a,wind,go,p,1.6),rush=G.k==='swoop'&&G.go,b=calm?.3:Math.sin(n*(rush?15:4.4));
-  let open=.9+.12*b,rot=-.02+.13*b,lag=.88+.14*Math.sin(t*4.4-.9),lean=clamp(q.vx*q.f/1600,-.42,.42),y=-58+s*clamp(ground(q.x)-q.y-20,-10,64)+b*4,eat=0,glow=.55+.25*Math.sin(t*1.8),bel=Math.sin(t*1.6)*.05;
+  let open=.9+.12*b,rot=-.02+.13*b,lag=.88+.14*Math.sin(t*4.4-.9),lean=clamp(q.vx*q.f/1600,-.42,.42),y=-86+s*clamp(ground(q.x)-q.y-20,-30,64)+b*4,eat=0,shut=0,wide=0,glow=.55+.25*Math.sin(t*1.8),bel=Math.sin(t*1.6)*.05;
   if(G.k==='any'||G.k==='dust'){rot+=G.go?.5*G.s:-.46*G.w;open=G.go?1.06:.92-.2*G.w;glow+=.4*(G.w+G.s)}
   if(rush){open=.6;rot=.32+.05*b;lean=.46}else if(G.k==='swoop'){rot-=.44*G.w;open-=.24*G.w;y-=14*G.w}
+  if(G.k==='gale'){const f=G.go&&p<4.1?Math.sin(n*(calm?0:17)):0;rot=G.go?.34*f:-.4*G.w;open=1.06;lag=1;glow+=.3*(G.w+G.s);y-=10*G.w}
+  /* 눈을 뜨고 감아요: 감으면 날개를 접고, 뜨면 날개의 눈까지 활짝 */
+  if(G.k==='stare'){const E=typeof STARE==='object'?STARE.open.find(z=>p>z[0]-.3&&p<z[1]+.2):0,o=E?Math.min(clamp((p-E[0]+.3)/.3,0,1),clamp((E[1]+.2-p)/.2,0,1)):0;shut=1-o;open=lerp(.42,1.1,o);rot=lerp(.3,-.06,o);lag=lerp(.6,1,o);wide=o;glow+=.6*o}
+  if(G.k==='plunge'){const f=clamp(q.vy/900,0,1),on=q.vy===0&&G.go?1:0;open=lerp(on?1.1:.95,.5,f);rot=lerp(on?.42:-.3+.1*b,.1,f);lean=0;glow+=.5;y+=on?-24:0}
+  if(G.k==='dusk'){const o=clamp(p/.9,0,1);open=1.1;rot=lerp(0,-.24,o)+(G.go?.5*G.s:0);glow+=.8*o;y-=10*o;wide=.6*o}
   if(G.k==='stars'){open=1.08;rot=-.3*(G.w+G.s);glow+=.7*(G.w+G.s);y-=16*G.w}
   if(G.k==='eat'){eat=G.w||(G.go?Math.max(0,1.3-G.u):0);open=.92+.1*Math.sin(n*22)*eat;rot=.24*eat;glow+=eat;bel-=.2*eat}
   if(s){rot=.6*s;open=.9-.12*s;lag=.92;lean=.12*s;glow=.15}
-  g.save();g.translate(0,y);if(glow>.9)shine(g,'#ffe08a',0,-10,230,.4*(glow-.7));
+  g.save();g.translate(0,y);if(glow>.9)shine(g,'#ffe08a',0,-10,170,.5*(glow-.7));
   turn(0,-20,lean,()=>{
     turn(0,0,bel-lean*.5,()=>{part(bellyM,RIM.moth,h);shine(g,'#ffd98a',0,52,62+26*Math.max(0,glow-.5),clamp(.5+glow*.4,0,1))});
-    for(const e of[-1,1]){g.save();g.scale(e,1);turn(6,-10,rot*.55+s*.1,()=>{g.translate(6,-8);part(hindM,RIM.moth,h);g.globalAlpha=clamp(glow,0,1);put2(starsM2);g.globalAlpha=1},lag);turn(6,-30,rot,()=>{g.translate(6,-26);part(foreM,RIM.moth,h);g.globalAlpha=clamp(glow,0,1);put2(starsM);g.globalAlpha=1;shine(g,hot?'#ff9a70':'#ffe08a',134,-85,hot?56:34,hot?.9:.5*(1-s))},open);g.restore()}
+    for(const e of[-1,1]){g.save();g.scale(e,1);turn(6,-10,rot*.55+s*.1,()=>{g.translate(6,-8);part(hindM,RIM.moth,h);g.globalAlpha=clamp(glow,0,1);put2(starsM2);g.globalAlpha=1},lag);turn(6,-30,rot,()=>{g.translate(6,-26);part(foreM,RIM.moth,h);g.globalAlpha=clamp(glow,0,1);put2(starsM);g.globalAlpha=1;shine(g,hot?'#ff9a70':'#ffe08a',134,-85,(hot?56:34)+46*wide,Math.max(wide,hot?.9:.5*(1-s)))},open);g.restore()}
     part(mothBody,RIM.moth,h);g.drawImage(lanternArt,-13,-46,26,38);shine(g,'#ffcf7a',0,-26,44,.8*(1-s*.5));
-    for(const e of[-1,1]){shine(g,hot?'#ffb080':'#ffcf7a',e*21,-78,hot?30:22,.85);oval(g,e*21,-79,7,q.stun>n?1.2:hot?4.4:6,hot?'#fff0d0':'#ffe9b0',e*-.4)}
+    for(const e of[-1,1]){shine(g,hot?'#ffb080':'#ffcf7a',e*21,-78,hot?30:22,.85);oval(g,e*21,-79,7+3*wide,q.stun>n?1.2:Math.max(1.2,(hot&&!wide?4.4:6+4*wide)*(1-shut)),hot?'#fff0d0':'#ffe9b0',e*-.4)}
     /* 말린 대롱: 삼킬 때 풀려요 */
     const c=eat?`M0 -64Q${6+Math.sin(t*6)*4} -34 ${40*eat} ${-20+30*eat}T${96*eat} ${30*eat}`:'M0 -64Q3 -52 0 -46Q-8 -40 -8 -50Q-6 -56 -1 -52';ink(g,c,null,MTL,6);ink(g,c,null,'#c9a25a',3)});
   if(!calm&&!s)for(let i=0;i<10;i++){const v=(n*.24+i*.1)%1;shine(g,'#ffe6a0',Math.sin(i*2.4+n*.4)*170*(1-v*.3),-90+v*190,7*Math.sin(v*Math.PI),.9)}
   if(eat&&!calm)for(let i=0;i<12;i++){const v=1-(n*1.1+i/12)%1,A=i*2.4;glint(g,Math.cos(A)*230*v,-30+Math.sin(A)*170*v,12*v+3)}
-  g.restore();dizzy(0,-128+y,50,n,s)}
+  g.restore();dizzy(0,-118+y,50,n,s)}
 
 /* ----- 정지한 모습: 하얗게 빛날 때와 큰 나무에서 살 때 써요 ----- */
 const segS=(q,a,x,y,X,Y,k)=>{q.save();q.translate(x,y);q.rotate(Math.atan2(Y-y,X-x));q.scale(k,X<x?-1:1);still(q,a);q.restore()};
@@ -229,7 +240,7 @@ Object.assign(MART,{
   knight:art2(300,340,160,328,q=>{still(q,cloakN,-14,0);gauntArm(q,-34,-154,-46,-104,1);q.save();q.translate(42,-112);q.rotate(-.62);still(q,swordN);q.restore();still(q,knightBody);q.drawImage(lanternArt,-13,-150,26,38);still(q,ribN);still(q,helmN);for(const x of[2,24])oval(q,x,-200,5,2.6,'#fffbe0');gauntArm(q,36,-152,42,-112);q.save();q.translate(38,-154);q.rotate(.22);q.scale(.74,.7);still(q,shoulderN);q.restore()}),
   spider:art2(440,330,215,318,q=>{const y=-92,leg=(i,o)=>{const[hx,fx]=LEGS8[i],kx=lerp(hx,fx,.52)+o,ky=y-62;segS(q,femurS,hx,y,kx,ky,Math.hypot(kx-hx,ky-y)/100);segS(q,tibiaS,kx,ky,fx+o,0,Math.hypot(fx+o-kx,ky)/112)};for(let i=0;i<4;i++)leg(i,14);still(q,geodeS,-70,y-34);q.drawImage(lanternArt,-95,y-80,38,55);for(const e of[0,1])still(q,fangS,78+e*13,y+12);still(q,headS,44,y-2);for(let i=0;i<4;i++)leg(i,0)}),
   bear:art2(400,310,170,296,q=>{const leg=x=>still(q,armB,x,-104);leg(-92);leg(52);still(q,spikesB);still(q,bearBody);q.drawImage(lanternArt,-31,-212,34,49);leg(-70);q.save();q.translate(112,-118);q.scale(1.18,1.18);still(q,jawB,22,8);still(q,headB);oval(q,26,-16,4.4,3.6,'#f4ffff');q.restore();leg(76)}),
-  moth:art2(500,360,250,244,q=>{q.translate(0,-58);still(q,bellyM);for(const e of[-1,1]){q.save();q.scale(e,1);still(q,hindM,6,-8);still(q,foreM,6,-26);q.restore()}still(q,mothBody);q.drawImage(lanternArt,-13,-46,26,38);for(const e of[-1,1])oval(q,e*21,-79,7,6,'#ffe9b0',e*-.4)})});
+  moth:art2(500,390,250,274,q=>{q.translate(0,-86);still(q,bellyM);for(const e of[-1,1]){q.save();q.scale(e,1);still(q,hindM,6,-8);still(q,foreM,6,-26);q.restore()}still(q,mothBody);q.drawImage(lanternArt,-13,-46,26,38);for(const e of[-1,1])oval(q,e*21,-79,7,6,'#ffe9b0',e*-.4)})});
 Object.assign(SELF,{angler:drawAngler,knight:drawKnight,spider:drawSpider,bear:drawBear,moth:drawMoth});
 
 /* ----- 보스마다 다른 무대. art-arena.js의 ARENA와 같은 약속: 가운데 바닥이 (0,0) ----- */

@@ -1,18 +1,18 @@
 /* ===== 다 같이 멈추고 다시 모이기 =====
-   오늘은 여기까지: 한 명이 누르면 방을 깬 뒤 모두에게 창이 떠요. 저장이 됐는지 서로 보이고, 저마다 나가면 돼요.
+   오늘은 여기까지: 누른 사람에게는 바로, 친구들에게는 방을 깬 뒤 창이 떠요. 저장이 됐는지 서로 보이고, 저마다 나가면 돼요.
    모닥불(halt): 싸우던 방을 이어하면 그 방 문 앞에서 모여요. 문으로 가면 온 사람 수로 방이 열려요.
    친구의 모습(crew): 저마다 자기 판의 모습을 알리고 서로 저장에 적어 둬요. 다른 기기로 오거나 저장이 지워진 친구가 골라서 이어요.
    pid는 판마다 한 사람에게 하나인 이름표예요. 기기를 바꿔도 이어하면 같아요 */
-Object.assign(S,{crew:new Map,rk:null,ask:null,met:null,wish:0,rest:0});
+Object.assign(S,{crew:new Map,rk:null,cp:null,ask:null,met:null,wish:0,rest:0,quit:0});
 const newPid=()=>'p'+Math.random().toString(36).slice(2,10).padEnd(6,'0');me.pid=newPid();
 const nearby=()=>{const T=performance.now();return[...S.others.values()].filter(o=>o.r&&T-o.at<4000)};
 const missing=()=>{const P=nearby();return[...S.crew.values()].filter(z=>z.pid!==me.pid&&!P.some(o=>o.pid===z.pid))},namesOf=(L,n=3)=>L.slice(0,n).map(z=>z.name||'나그네').join(', ')+(L.length>n?` 외 ${L.length-n}명`:'');
-const newerOf=(a,b)=>a.d!==b.d?a.d>b.d:!!a.clear!==!!b.clear?a.clear>b.clear:a.sec>b.sec+5;
+const newerOf=(a,b)=>farOf(a.bk,a.d)!==farOf(b.bk,b.d)?farOf(a.bk,a.d)>farOf(b.bk,b.d):!!a.clear!==!!b.clear?a.clear>b.clear:a.sec>b.sec+5;
 
 /* ----- 내 모습을 알리고, 친구 모습을 적어 두기 ----- */
 let mateN=0,mateKey='',mateT=-1e9;
 function tellMe(z){
-  if(S.ask){S.rk=null;return}const{code,at,n,len,...m}=z,k=JSON.stringify([m.d,m.k,m.clear,m.r,m.name,m.bl,m.vr,m.picks,m.cut,m.fury,m.debt,m.x]),T=performance.now();
+  if(S.ask?.fresh){S.rk=null;return}const{code,at,n,len,cp,...m}=z;if(S.ask)m.j=1;const k=JSON.stringify([m.j,m.bk,m.d,m.k,m.clear,m.r,m.name,m.bl,m.vr,m.picks,m.cut,m.fury,m.debt,m.x]),T=performance.now();
   if(k===mateKey&&T-mateT<8000)return;mateKey=k;mateT=T;S.rk=[++mateN,m]}
 /* 한 번에 하나씩만 보내요. 직접 연결은 한 소식이 16KB를 넘으면 버려져요 */
 const sentMate=new Map();let mateOut=-1e9,relayMate=-1e9,turnAt=0,turnI=0;
@@ -25,14 +25,15 @@ function crewTurn(T,every){
 function matePart(light){
   if(!me.in||camp())return{};const T=performance.now();if(light)return{rk:S.rk||undefined,cr:crewTurn(T,150)};
   const cr=crewTurn(T,400),o={};if(cr&&cr!==matePart.cr)o.cr=matePart.cr=cr;else if(T-relayMate>2500&&S.rk){relayMate=T;o.rk=S.rk}return o}
-function addMate(z){
-  const old=S.crew.get(z.pid);if(old&&newerOf(old,z))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
+/* maybe=막 돌아와서 더 새로운 모습이 있는지 알아보는 중. 다른 기기에서 적힌 모습을 덮지 않아요 */
+function addMate(z,maybe){
+  const old=S.crew.get(z.pid);if(old&&(newerOf(old,z)||maybe&&old.u!==z.u))return;z.at=Date.now();S.crew.delete(z.pid);S.crew.set(z.pid,z);
   if(z.pid===me.pid&&z.u!==uid&&S.ask?.mine&&newerOf(z,S.ask.mine)){beMate(z);toast('다른 기기에서 더 멀리 간 모습으로 이어졌어요')}}
 function hearMate(o,p){
-  o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';o.sv=p.sv?1:0;const by=p.by?1:0;
+  o.ask=num(p.nw,0,2)|0;o.pid=typeof p.pd==='string'?p.pd.slice(0,13):'';o.sv=p.sv?1:0;o.quit=p.qt&&p.rn?.[1]===R.seed?1:0;const by=p.by?1:0;
   if(camp()||p.rn?.[1]!==R.seed){o.by=by;return}
   if(by&&!o.by){S.rest=R.seed;toast(`${o.name}님이 오늘은 여기까지 하재요${R.clear?'':'. 이 방을 깨면 함께 멈춰요'}`)}o.by=by;
-  for(const f of['rk','cr']){const q=p[f];if(!Array.isArray(q)||!Number.isFinite(q[0])||o[f+'N']===q[0])continue;o[f+'N']=q[0];const z=cleanRun(q[1],false);if(!z?.pid||z.seed!==R.seed)continue;addMate(z)}}
+  for(const f of['rk','cr']){const q=p[f];if(!Array.isArray(q)||!Number.isFinite(q[0])||o[f+'N']===q[0])continue;o[f+'N']=q[0];const z=cleanRun(q[1],false);if(!z?.pid||z.seed!==R.seed)continue;addMate(z,!!q[1].j)}}
 
 /* ----- 새로 들어온 사람: 하던 사람인지, 처음인지 ----- */
 function newMate(own){me.pid=newPid();S.crew=new Map;S.rk=null;S.ask=!own&&R.d>1?{fresh:1,at:now()}:null}
@@ -40,6 +41,7 @@ function newMate(own){me.pid=newPid();S.crew=new Map;S.rk=null;S.ask=!own&&R.d>1
 function beMate(z){
   const q=tellRoom();me.r=z.r;wakeRun(z);S.ask=null;enterRoom(q,false);hidePause();
   $('jobn').textContent=JOBS[me.r].n;$('pas').textContent=`패시브 · ${JOBS[me.r].p.n}`;skillButtons();me.acted=1;mateKey='';stash()}
+function firstTime(){S.ask=null;hidePause();lightCheck();stash()}
 /* 밀린 축복이 많으면 셋만 남기고 알아서 받아요. 하나씩 고르는 동안 모두가 문 앞에서 기다리지 않게 */
 const PILE=6;
 function pickFast(leave=3){
@@ -47,31 +49,32 @@ function pickFast(leave=3){
   if(!n)return;const h=me.hp/maxHp(me);me.mh=extraHp();me.hp=maxHp(me)*h;if(bot)bot.mh=me.mh;me.acted=1;toast(`밀린 축복 ${n}개는 알아서 받았어요. 남은 ${me.picks}개를 골라요`);askBless();stash()}
 function askWho(){
   const L=missing().sort((a,b)=>(b.name===me.name)-(a.name===me.name)),box=$('pause').firstElementChild,key='who'+L.map(z=>z.pid+z.d).join();if(!L.length||box.dataset.k===key&&!$('pause').hidden)return L.length;
-  box.dataset.k=key;box.replaceChildren(el('h2','이 판에 있던 사람인가요?'),el('p','자리를 비운 친구들이에요. 고르면 하던 직업과 축복 그대로 이어요.'),...L.map(z=>{const b=el('button');b.type='button';b.className='run';b.append(el('b',z.name||'나그네'),el('span',`${JOBS[z.r].n} · 축복 ${Object.values(z.bl).reduce((a,v)=>a+v,0)}단계 · ${runText(z)}`));b.onclick=()=>beMate(z);return b}),btn('처음 왔어요',()=>{S.ask=null;hidePause();stash()},1));
+  box.dataset.k=key;box.replaceChildren(el('h2','이 판에 있던 사람인가요?'),el('p','자리를 비운 친구들이에요. 고르면 하던 직업과 축복 그대로 이어요.'),...L.map(z=>{const b=el('button');b.type='button';b.className='run';b.append(el('b',z.name||'나그네'),el('span',`${JOBS[z.r].n} · 축복 ${Object.values(z.bl).reduce((a,v)=>a+v,0)}단계 · ${runText(z)}`));b.onclick=()=>beMate(z);return b}),btn('처음 왔어요',firstTime,1));
   $('pause').hidden=false;return L.length}
 
 /* ----- 오늘은 여기까지 ----- */
 const el=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;return e},btn=(s,f,no)=>{const b=el('button',s);b.type='button';if(no)b.className='no';b.onclick=()=>f(b);return b};
 function hidePause(){$('pause').hidden=true;$('pause').firstElementChild.dataset.k=''}
-function endPause(){S.wish=S.rest=0;hidePause()}
-function askStop(){S.wish=S.rest=R.seed;me.acted=1;if(!R.clear)toast('이 방까지만 하고 쉬어요. 방을 깨면 함께 멈춰요');mateTick()}
+function endPause(){S.wish=S.rest=S.quit=0;hidePause()}
+function askStop(){S.wish=S.rest=R.seed;me.acted=1;mateTick()}
 function crewRows(){
   const P=nearby().filter(o=>o.ep===R.ep),out=missing().filter(z=>z.d===R.d&&(R.k==='halt'||z.clear));
   return[[me.name,savedNow()?'저장됐어요':savedAt<0?'이 브라우저에는 저장이 안 돼요':'저장하는 중'],...P.map(o=>[o.name,o.sv?'저장됐어요':'저장하는 중']),...(R.k==='halt'?[]:out.map(z=>[z.name||'나그네','저장하고 나갔어요']))]}
 function showPause(){
-  const box=$('pause').firstElementChild,L=crewRows(),key='rest'+JSON.stringify(L);if(box.dataset.k===key)return;const web=NET.code&&/^http/.test(location.protocol),at=runText({d:R.d,seed:R.seed});
-  if(!box.dataset.k.startsWith('rest')){
-    box.replaceChildren(el('h2','오늘은 여기까지'),el('p',R.k==='halt'?`다음에는 ${at} 앞에서 이어서 해요.`:`${at}까지 깼어요. 다음에는 여기 갈림길에서 이어서 해요.`),el('div'),el('p',`${web?'다음에 이 링크를 열고':'다음에'} '이어하기'를 누르면 다시 모여요. 몇 명만 와도 되고, 다른 기기로 와도 하던 모습을 고를 수 있어요.`),
-      btn('저장하고 나가기',()=>$('quit').click()),...(web?[btn('다시 모일 링크 복사',async b=>{const url=location.href.split('#')[0]+'#'+NET.code,text=`등불숲 이어하기 · ${at}`;if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='복사했어요'}catch{b.textContent=url}},1)]:[]),btn('조금 더 하기',endPause,1));box.children[2].className='crew'}
+  const box=$('pause').firstElementChild,L=crewRows(),kind='rest'+(R.clear?1:0),key=kind+JSON.stringify(L);if(box.dataset.k===key)return;const web=NET.code&&/^http/.test(location.protocol),at=runText({d:R.d,seed:R.seed});
+  if(!box.dataset.k.startsWith(kind)){
+    box.replaceChildren(el('h2','오늘은 여기까지'),el('p',!R.clear?`지금 나가면 다음에 ${at} 앞에서 이어서 해요.${nearby().length?' 이 방을 깨면 친구들에게도 이 창이 떠요.':''}`:R.k==='halt'?`다음에는 ${at} 앞에서 이어서 해요.`:`${at}까지 깼어요. 다음에는 여기 갈림길에서 이어서 해요.`),el('div'),el('p',NET.code?`${web?'다음에 이 링크를 열고':'다음에'} '이어하기'를 누르면 다시 모여요. 몇 명만 와도 되고, 다른 기기로 와도 하던 모습을 고를 수 있어요.`:"다음에 '이어하기'를 누르면 돼요."),
+      btn('저장하고 나가기',()=>$('quit').click()),...(web?[btn('다시 모일 링크 복사',async b=>{const url=location.href.split('#')[0]+'#'+NET.code,text=`등불숲 이어하기 · ${at}`;if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='복사했어요'}catch{b.textContent=url}},1)]:[]),btn('조금 더 하기',endPause,1),btn('이 판 끝내고 빛조각 받기',b=>{if(b.dataset.sure){S.quit=R.seed;me.acted=1;mateTick();return}b.dataset.sure=1;b.textContent=nearby().length?'모두의 판이 끝나요. 한 번 더 누르면 끝내요':'이어할 수 없게 돼요. 한 번 더 누르면 끝내요'},1));box.children[2].className='crew'}
   box.dataset.k=key;box.children[2].replaceChildren(...L.map(([a,b])=>{const e=el('div');e.append(el('b',a),el('span',b));return e}));if(savedAt<0&&!box.querySelector('.warn')){const e=el('p','이 브라우저는 저장을 막아 두었어요. 친구들 저장에 내 모습이 남아 있으니, 다음에 와서 내 이름을 고르면 돼요.');e.className='warn';box.children[2].after(e)}
   $('pause').hidden=false}
 /* 1초에 두 번: 멈출 때가 됐는지, 새로 온 사람에게 물어볼 것이 있는지 */
 function mateTick(){
   if(!me.in||camp()||NET.kind==='test')return;
-  if(S.ask?.fresh){if(!askWho()&&now()-S.ask.at>4){S.ask=null;hidePause();stash()}return}
+  if(S.ask?.fresh){if(!askWho()&&now()-S.ask.at>4)firstTime();return}
   if(S.ask&&nearby().length&&(S.ask.t+=.5)>5){S.ask=null;stash()} // 친구가 내 더 새로운 모습을 가지고 있는지 5초쯤 기다려 봐요
   if(me.picks>PILE&&!S.ask)pickFast();
-  if(S.rest!==R.seed)return;if(R.k!=='halt'&&R.d>=lastOf()){S.wish=S.rest=0;return}if(R.clear)showPause()}
+  if(leads()&&(S.quit===R.seed||nearby().some(o=>o.quit))){goRoom('camp',1);return}
+  if(S.rest!==R.seed)return;if(R.k!=='halt'&&R.clear&&R.d>=lastOf()){endPause();return}if(R.clear||S.wish===R.seed)showPause()}
 setInterval(mateTick,500);
 $('stopB').onclick=()=>{menu(false);askStop()};
 
@@ -80,8 +83,8 @@ const haltTitle=()=>{const L=missing();title('모닥불',L.length?`아직 안 �
 function haltGoal(){const L=missing(),n=1+nearby().length;return R.hold>0?`모닥불 · 출발까지 ${Math.ceil(R.want-R.hold)}`:n>1||L.length?`모닥불 · ${n}명 모였어요${L.length&&!slimNow()?` · 아직: ${namesOf(L)}`:''}`:`모닥불 · ${slimNow()?'문으로 가서 이어하기':'오른쪽 문으로 가면 이어서 해요'}`}
 /* 따로따로 이어하기를 눌러 생긴 모닥불들을 하나로. 가장 멀리 간 쪽, 같으면 이미 싸우고 있는 쪽으로 모여요. true면 여기서 다 처리한 것 */
 function meetHalt(v){
-  if(camp()||v[1]!==R.seed||v[3]==='camp')return false;const h=v[3]==='halt',mine=R.k==='halt';
-  if(h&&(mine?v[2]<R.d:v[2]<=R.d))return true; // 뒤처진 모닥불은 그 친구가 우리를 따라와요
-  if(mine&&(v[2]>R.d||v[2]===R.d&&!h)){enterRoom(v,false);return true}
-  if(mine&&v[2]<R.d){if(v[0]>=R.ep)enterRoom([v[0]+1,...tellRoom().slice(1)],true);return true} // 뒤에서 싸우고 있으면 데려와요
+  if(camp()||v[1]!==R.seed||v[3]==='camp')return false;const h=v[3]==='halt',mine=R.k==='halt',a=farOf(v[9],v[2]),b=farOf(R.bk,R.d);
+  if(h&&(mine?a<b:a<=b))return true; // 뒤처진 모닥불은 그 친구가 우리를 따라와요
+  if(mine&&(a>b||a===b&&!h)){enterRoom(v,false);return true}
+  if(mine&&a<b){if(v[0]>=R.ep)enterRoom([v[0]+1,...tellRoom().slice(1)],true);return true} // 뒤에서 싸우고 있으면 데려와요
   return false}
