@@ -53,7 +53,10 @@ const waterDeep=()=>miniPic('deep',()=>{const c=mk(8,256),q=c.getContext('2d'),d
 /* 물낯에서 내려오는 어른거리는 빛 그물 */
 const waterNet=()=>miniPic('net',()=>{const c=mk(512,160),q=c.getContext('2d'),r=rngOf(21);q.lineCap='round';for(let i=0;i<34;i++){const x=r()*512,y=r()*r()*r()*150,w=24+r()*60;for(const X of[x-512,x,x+512]){q.strokeStyle=`rgba(214,236,244,${(.08+r()*.12)*(1-y/160)})`;q.lineWidth=.8+r()*1.8;q.beginPath();q.moveTo(X-w,y);q.quadraticCurveTo(X-w*.4,y+7+r()*6,X,y);q.quadraticCurveTo(X+w*.45,y-6-r()*5,X+w,y+2);q.stroke()}}return c});
 function drawSwim(t,dt){const m=mini,D=m.D,BED=474;miniRoom(t,dt,{way:D,gy:BED,swim:1,dim:.92,veil:'#122a38',
-  back(n,lights){const{L,T}=MV;g.drawImage(waterDeep(),L,T,vw+1,vh+1);miniScenery(BED,D,lights,9);miniGround(BED,D);
+  hue:[.86,.97,1.08],
+  /* 물빛: 먼 배경 위에 깊이와 어른거리는 빛 그물을 함께 깔아요 */
+  far(q){q.drawImage(waterDeep(),0,0,vw+1,vh+1);q.globalCompositeOperation='lighter';const net=waterNet(),w=720;for(const[k,v,a]of[[0,.35,.7],[1,.6,.5]]){q.globalAlpha=a;const off=((D*v+t*(k?16:-11)+k*300)%w+w)%w;for(let x=-off;x<vw;x+=w)q.drawImage(net,x,-4-k*10,w,170+k*50)}q.globalAlpha=1;q.globalCompositeOperation='source-over'},
+  back(n,lights){miniScenery(BED,D,lights,9);miniGround(BED,D);
     m.q.laps.forEach((s,i)=>{if(i)miniLine(s-D+SWIM.x,D>=s-6,lights,0,BED)})},
   body(n,lights){const{x0,x1}=MV,wx=X=>W/2+X,seen=(X,w)=>X>x0-w&&X<x1+w;
     for(const o of m.O){const X=o.k==='b'?swBiteX(o,D):o.s-D;if(!seen(X,80))continue;
@@ -64,8 +67,6 @@ function drawSwim(t,dt){const m=mini,D=m.D,BED=474;miniRoom(t,dt,{way:D,gy:BED,s
       else{miniMob('eel'+Math.round(o.s),'eel',X,o.y+30,-1);lights.push([wx(X),o.y-500,125,'#8fd8ff',.6])}}
     miniGems(m,lights);swChase(m,D,t,n,lights);
     for(const b of swBubs)if(b.x>MV.L-9&&b.x<MV.L+vw+9){g.globalAlpha=Math.min(1,b.l*1.6);swDot(b.x+Math.sin(t*4+b.p)*2,b.y,b.r)}g.globalAlpha=1},
-  /* 물빛: 모든 것 위에 옅게 깔리고, 위쪽에는 빛 그물이 어른거려요 */
-  wash(n){const{L,T}=MV;g.globalAlpha=.16;g.fillStyle='#2c566e';g.fillRect(L,T,vw+1,vh+1);g.globalCompositeOperation='lighter';const net=waterNet(),w=720;for(const[k,v,a]of[[0,.35,.5],[1,.6,.34]]){g.globalAlpha=a;const off=((D*v+t*(k?16:-11)+k*300)%w+w)%w;for(let x=-off;x<vw;x+=w)g.drawImage(net,L+x,T-4-k*10,w,170+k*50)}g.globalAlpha=1;g.globalCompositeOperation='source-over'},
   /* 닿으면 안 되는 끝에만 가는 선 */
   over(n){const{x0,x1}=MV,jaw=swJaw(m,D).x;for(const o of m.O){const X=o.k==='b'?swBiteX(o,D):o.s-D;if(jaw>-480&&X<jaw+50)continue;if(o.k==='p'&&X>x0-50&&X<x1+50){const h=swGap(o,m)/2,Y=swSway(o,D)-500,r=SWIM.pill,x=W/2+X;miniEdgeRed(()=>{g.arc(x,Y+h+r,r,Math.PI*1.14,-Math.PI*.14)},.5,1.2);miniEdgeRed(()=>{g.arc(x,Y-h-r,r,Math.PI*.14,Math.PI*.86)},.5,1.2)}
       else if(o.k==='b'&&X>=x1-20&&X<x1+560)swWarn(x1,o.y,1-(X-x1)/560,t);else if((o.k==='j'||o.k==='m')&&X>x0-40&&X<x1+40)miniEdgeRed(()=>o.k==='j'?g.ellipse(W/2+X,swJel(o,D)-500-3,SWIM.jelly+5,SWIM.jelly+4,0,.15*Math.PI,.85*Math.PI):g.arc(W/2+X,o.y-500,SWIM.mine+9,0,TAU),o.k==='j'?.42:.34,1)}

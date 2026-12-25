@@ -25,7 +25,7 @@ const miniPlay=()=>miniHere()&&!mini.landed&&(mini.ph===0?mini.at>=MINI.swap:min
 /* 막 목록의 마지막을 놀이로 바꿔요. 앞에 남는 막은 비슷한 것(밀려오는 물)을 빼요 */
 const withMini=(d,L)=>miniAt(d)&&L.length?[...L.slice(0,-1).map(k=>k==='chase'?'carry':k),'mini']:L;
 /* 구간마다 정한 빠르기로 나아가요. 다시 하는 구간은 조금 느려요 */
-function miniPos(q,base,at,m){let D=base,t=at,i=0;const n=q.v.length;while(i<n-1&&D>=q.laps[i+1])i++;for(let first=1;;i++,first=0){const v=q.v[i]*(first?.96**Math.min(4,m.tries):1),e=i<n-1?q.laps[i+1]:1e9,T=(e-D)/v;if(t<=T)return D+v*t;t-=T;D=e}}
+function miniPos(q,base,at,m){const w=q.soft||0;let D=base,t=at<w?at*at/w/2:at-w/2,i=0;const n=q.v.length;while(i<n-1&&D>=q.laps[i+1])i++;for(let first=1;;i++,first=0){const v=q.v[i]*(first?.96**Math.min(4,m.tries):1),e=i<n-1?q.laps[i+1]:1e9,T=(e-D)/v;if(t<=T)return D+v*t;t-=T;D=e}}
 const miniLap=(q,D)=>{let i=0;while(i<q.laps.length-2&&D>=q.laps[i+1])i++;return i};
 const miniEase=(m,lap)=>lap===miniLap(m.q,m.base)?m.tries:0; // 다시 하는 구간만 쉬워져요
 
@@ -64,11 +64,12 @@ function miniGoal(dt,t){ // turnGoal이 불러요
 
 /* ----- 갇히기와 구하기 ----- */
 function trapMini(e,fell){if(e.bub||(e.inv||0)>now()&&!fell||mini.ph!==1)return;if(fell)e.y=-70;e.bub=1;e.bubAt=now();e.trapN=(e.trapN|0)+1;e.vx*=.2;e.vy*=.2;bubFx(e,0);if(e===me){quake=Math.max(quake,.25);buzz(30);sound('sip');me.acted=1}}
-function freeMini(e,quiet){if(!e.bub)return;e.bub=0;e.inv=now()+MINI.safe;e.vy=-150;if(e===me)me.acted=1;if(!quiet)bubFx(e,1)}
+function freeMini(e,quiet){if(!e.bub)return;e.bub=0;e.inv=now()+MINI.safe;e.vy=mini.q.solid?-560:-150;e.hop=0;e.coy=.35;e.cold=0;if(e===me)me.acted=1;if(!quiet)bubFx(e,1)}
 const bubFx=(e,free)=>{const y=e.y-40;burst(e.x,y,'#d8f6ff',free?18:10);ring(e.x,y,free?96:60,free?'#ffe2a0':'#bfeaff',.5,5);if(free){sound('pop',{x:e===me?null:e.x});chime(4,.8);pop(e.x,y-70,'구조!','#ffe2a0',1)}else if(e!==me)sound('gas',{x:e.x,v:.5})};
+const miniNear=()=>MINI.near+(mini.q.solid?14:0); // 땅 위에서는 뛰어서 닿아야 하니 조금 넉넉하게
 function rescueMini(t){const F=fighters();for(const e of mineL()){if(e.bub){ // 내 화면에서 친구가 나에게 닿았으면 바로 풀려요
-      if(t-e.bubAt>MINI.grace&&F.some(o=>o!==e&&!o.bub&&Math.hypot(o.x-e.x,o.y-e.y)<MINI.near))freeMini(e);continue}
-    for(const o of F)if(o!==e&&o.bub&&o!==me&&o!==bot&&t-(o.bubAt||0)>MINI.grace&&Math.hypot(o.x-e.x,o.y-e.y)<MINI.near){o.freed=o.trapN;o.bub=0;S.fr=[...S.fr,[o.u,o.trapN]].slice(-6);me.acted=1;bubFx(o,1)}}}
+      if(t-e.bubAt>MINI.grace&&F.some(o=>o!==e&&!o.bub&&Math.hypot(o.x-e.x,o.y-e.y)<miniNear()))freeMini(e);continue}
+    for(const o of F)if(o!==e&&o.bub&&o!==me&&o!==bot&&t-(o.bubAt||0)>MINI.grace&&Math.hypot(o.x-e.x,o.y-e.y)<miniNear()){o.freed=o.trapN;o.bub=0;S.fr=[...S.fr,[o.u,o.trapN]].slice(-6);me.acted=1;bubFx(o,1)}}}
 
 /* ----- 매 순간: 모두의 화면에서 ----- */
 function miniTick(dt){
@@ -95,8 +96,8 @@ function miniStep(e,k,dt){const q=mini.q;
 /* ----- 놀이들이 함께 쓰는 움직임 -----
    놀이판은 어느 놀이나 가로 -500~500, 세로 0~500이에요. 숲 좌표로는 W/2+가로, 세로-500(발끝 기준) */
 const mnX=e=>e.x-W/2,mnY=e=>e.y+500;
-/* 물방울 속에서 떠다니기. 놀이가 막는 왼쪽 끝(q.lo)보다는 오른쪽에 있어요 */
-function miniFloat(e,k,dt){const m=mini,t=now(),x=mnX(e),y=mnY(e)-40,lo=Math.max(-445,m.q.lo?.(m)??-445);e.g=false;e.on=null;e.pf=-1;e.vx+=clamp(((k.r?1:0)-(k.l?1:0))*75+clamp(-x,-1,1)*14-e.vx,-420*dt,420*dt);e.vy+=clamp((250-y)*.35+Math.sin(t*1.7+(e.seed||0))*26+(k.d?70:0)-(k.j?70:0)-e.vy,-420*dt,420*dt);k.jp=false;
+/* 물방울 속에서 떠다니기. 가까운 친구 쪽으로 천천히 흘러가요. 놀이가 막는 왼쪽 끝(q.lo)보다는 오른쪽에 있어요 */
+function miniFloat(e,k,dt){const m=mini,t=now(),x=mnX(e),y=mnY(e)-40,lo=Math.max(-445,m.q.lo?.(m)??-445);const f=fighters().filter(o=>o!==e&&!o.bub).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0],go=k.r||k.l;e.g=false;e.on=null;e.pf=-1;e.vx+=clamp(((k.r?1:0)-(k.l?1:0))*85+(f?go?0:clamp(f.x-e.x,-1,1)*46:clamp(-x,-1,1)*14)-e.vx,-420*dt,420*dt);e.vy+=clamp(((f?clamp(mnY(f)-40,90,390):250)-y)*(f?.6:.35)+Math.sin(t*1.7+(e.seed||0))*26+(k.d?70:0)-(k.j?70:0)-e.vy,-420*dt,420*dt);k.jp=false;
   e.x=W/2+clamp(x+e.vx*dt,lo,455);e.y=clamp(e.y+e.vy*dt,-420,-60)}
 /* 땅과 발판이 있는 놀이의 걷기와 점프. 보통 숲과 같은 빠르기와 높이예요(직업, 축복, 유물의 힘은 빼고).
    q.solid(m,D)=[[가로, 윗면, 너비, 종류]...] 차례가 늘 같아야 해요. 종류 'm'은 튀는 버섯. 발판이 움직이면 위에 선 사람도 함께 가요 */
@@ -104,8 +105,8 @@ function runSim(e,k,dt,P,P0){const R0=RULE,want=(k.r?1:0)-(k.l?1:0),ac=e.g?2600:
   e.coy=e.g?.1:(e.coy||0)-dt;e.buf=k.jp?.12:(e.buf||0)-dt;k.jp=false;let up=0;
   if(e.buf>0&&e.coy>0){e.vy=-R0.jump;e.g=false;e.coy=e.buf=0;e.hop=1;e.pf=-1;up=1}if(!k.j&&e.vy<-260&&e.hop)e.vy+=2600*dt;
   e.vy=Math.min(e.vy+R0.gravity*dt,1000);let x=e.x-W/2,y=e.y+500;const oy=y,on=e.g?e.pf:-1;
-  if(on>=0&&P[on]&&P0[on]){x+=P[on][0]-P0[on][0]}
-  x=clamp(x+e.vx*dt,-470,470);y+=e.vy*dt;e.g=false;
+  if(on>=0&&P[on]&&P0[on]&&!P[on][4])x+=P[on][0]-P0[on][0]; // 다섯째 값이 1이면 흘러가는 땅이라 함께 가지 않아요(제자리에서 달리는 놀이)
+  x=clamp(x+e.vx*dt,-470,470);y+=e.vy*dt;if(y<64){y=64;e.vy=Math.max(0,e.vy)}e.g=false;
   if(on>=0&&P[on]&&e.vy>=0&&!k.d&&Math.abs(x-P[on][0])<P[on][2]/2+6){y=P[on][1];e.g=true;e.pf=on;e.vy=0}
   else if(e.vy>=0)for(let i=0;i<P.length;i++){const q=P[i],p=P0[i]||q;if(k.d&&q[3]!=='f'&&i===on||Math.abs(x-q[0])>q[2]/2+6||oy>p[1]+3||y<q[1])continue;
     if(q[3]==='m'){y=q[1];e.vy=-1000;e.hop=0;up=2;break}y=q[1];e.vy=0;e.g=true;e.pf=i;break}
@@ -136,7 +137,7 @@ function miniBot(dt){miniPress(bot,bk,.62,dt);miniStep(bot,bk,dt)}
 
 /* ----- 끝: 모은 구슬과 갇힌 횟수로 보상이 달라져요. 못해도 하나는 받아요 ----- */
 function payMini(){const m=mini,q=m.q;if(m.paid)return;m.paid=1;const all=q.pearls(m).length,got=gemsOf(m.bits),n=Math.max(1,fighters().filter(e=>e!==bot).length);let falls=0;for(const e of fighters())falls+=e.trapN|0;
-  const g=(got>=all*.7?1:0)+(!m.wipes&&falls<=n?1:0),light=MINI.light[g];m.grade=g;tally.bonus+=light;for(const e of mineL()){e.bub=0;heal(e,maxHp(e)*MINI.heal[g],1)}
+  const g=(got>=all*.5?1:0)+(!m.wipes&&falls<=n?1:0),light=MINI.light[g];m.grade=g;tally.bonus+=light;for(const e of mineL()){e.bub=0;heal(e,maxHp(e)*MINI.heal[g],1)}
   cntAdd('mini_'+q.k);title(g>1&&!falls?`한 번도 갇히지 않고 ${q.win}`:q.win,`${q.gem} ${got}/${all} · 빛조각 ${light}개, 체력 ${MINI.heal[g]*100}% 회복`,3400);sound('gate');[0,2,4,5].forEach((k,i)=>soon(i*.1,()=>chime(k,.9)));me.acted=1}
 
 /* ----- 멀티: mn=[방, 갇힌 횟수, 지금 갇혔는지, 터뜨린 물방울들, 모은 구슬, 길잡이의 셈] -----
