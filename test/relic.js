@@ -4,7 +4,7 @@ const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,x)};
 const team=['guard','hunter','herb'],Q=[];
 const W=team.map((r,i)=>{const w=stage();w.join({r,name:'P'+i,c:i});return w});
 W.forEach((w,i)=>{w.win.__send=s=>Q.push([now+50,i,s]);w.run(`draw=drawTitle=warmTick=()=>{};NET.kind='test';NET.put=()=>window.__send(JSON.stringify(mine(true)));save.n.run=1;save.n.t_pro=1;window.__hear=s=>hear(JSON.parse(s))`)});
-const go=(s,each)=>{for(let k=s*50;k>0;k--){now+=20;while(Q.length&&Q[0][0]<=now){const[,i,s]=Q.shift();W.forEach((w,j)=>j!==i&&w.win.__hear(s))}each?.();for(const w of W)w.step(20)}};
+const go=(s,each)=>{for(let k=s*50;k>0;k--){now+=20;while(Q.length&&Q[0][0]<=now){const[,i,s]=Q.shift();W.forEach((w,j)=>j!==i&&w.win.__hear(s))}each?.();for(const w of W){w.run('tale&&stopTale();0');w.step(20)}}};
 const all=s=>W.map(w=>w.run(s)),on=(i,s)=>W[i].run(s);
 /* 방 하나를 열고, 적은 하나만 세워 가만히 둬요 */
 const room=(rels,k='hunt',d=9)=>{const ep=Math.max(...all('R.ep'))+1;all(`tally.got=0;me.picks=0;0`);W.forEach((w,i)=>{w.run(`enterRoom([${ep},777,${d},'${k}',3,0,0,1],${i===0});0`)});
