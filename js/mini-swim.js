@@ -4,7 +4,7 @@
      코스 자리 s  →  놀이판 가로 s-D (D=어디까지 왔는지)  →  숲 좌표 W/2+가로, 세로-500
    점프는 위로 한 번 젓기(누르고 있으면 이어서 저어요), 이동은 앞뒤, 아래는 잠수예요. 가만히 있으면 가라앉아요 */
 const SWIM={r:17,x:-230,top:26,bot:468,run:235,acc:1150,fall:620,kick:-265,again:.3,dive:1500,down:335,sink:455,
-  laps:[0,2900,6600,11200],v:[185,212,236],slow:.96,wide:.13,pill:39,jelly:29,mine:23,bite:[42,19],bitev:.72,rest:-640,reach:-178};
+  laps:[0,2900,6600,11200],v:[185,212,236],wide:.13,pill:39,jelly:29,mine:23,bite:[42,19],bitev:.72,rest:-640,reach:-178};
 const swX=(e)=>e.x-W/2,swY=e=>e.y+460; // 몸 한가운데의 놀이판 좌표
 /* 코스는 판의 씨앗으로 정해서 모두 같아요. 한 구간의 첫 장애물은 중간 지점에서 500 넘게 떨어져 있어서 다시 시작해도 볼 틈이 있어요 */
 function swimCourse(r){
@@ -48,13 +48,11 @@ function swimHit(m,D,x,y,r){
     else{const[a,b]=SWIM.bite;if(((X-x)/(a+r))**2+((o.y-y)/(b+r))**2<1)return'b'}}
   return''}
 MINIS[4]={k:'swim',n:'물이 차오릅니다!',d:'점프로 헤엄쳐 장애물을 피하세요',c:'#8fd8e8',go:'헤엄치기',gem:'물빛 구슬',win:'호수를 헤엄쳐 건넜습니다',laps:SWIM.laps,
-  /* 구간마다 조금씩 빨라져요. 다시 하는 구간은 조금 느려요 */
-  pos(base,at,m){const S=SWIM;let D=base,t=at,i=0;while(i<S.v.length-1&&D>=S.laps[i+1])i++;for(let first=1;i<S.v.length;i++,first=0){const v=S.v[i]*(first?S.slow**Math.min(4,m.tries):1),e=i<S.v.length-1?S.laps[i+1]:1e9,T=(e-D)/v;if(t<=T)return D+v*t;t-=T;D=e}return D},
-  set:swimCourse,
+  v:SWIM.v,
+  set:swimCourse,lo:m=>swJaw(m,m.D).x+70,
   start(e,i){e.x=W/2+SWIM.x+[0,-58,58,-30,30,-88][i%6];e.y=-460+[225,195,195,275,275,250][i%6]},
   step(e,k,dt){const S=SWIM,ph=mini.ph,want=(k.r?1:0)-(k.l?1:0),t=now();
-    if(e.bub){const x=swX(e),y=swY(e),lo=Math.max(-445,swJaw(mini,mini.D).x+70);e.vx+=clamp(want*75-26-e.vx,-420*dt,420*dt);e.vy+=clamp((250-y)*.35+Math.sin(t*1.7+(e.seed||0))*26+(k.d?70:0)-(k.j?70:0)-e.vy,-420*dt,420*dt);k.jp=false;
-      e.x=W/2+clamp(x+e.vx*dt,lo,455);e.y+=e.vy*dt;return swEdge(e)}
+    if(e.bub)return miniFloat(e,k,dt);
     if(ph!==1&&ph!==0){e.vx+=clamp(want*120-(ph===2?90:0)-e.vx,-900*dt,900*dt);e.vy+=clamp((250-swY(e))*.8-e.vy,-900*dt,900*dt);k.jp=false}
     else{e.vx+=clamp(want*S.run-e.vx,-S.acc*dt,S.acc*dt);e.f=1;
       /* 젓기: 누른 순간과, 누르고 있는 동안 0.3초마다 */
@@ -79,7 +77,7 @@ MINIS[4]={k:'swim',n:'물이 차오릅니다!',d:'점프로 헤엄쳐 장애물�
     return{x:W/2+tx,y:ty-460}},
   press(e,k,z){const dx=z.x-e.x,dy=z.y-e.y;k.l=dx<-16?1:0;k.r=dx>16?1:0;const t=now();k.d=dy>75?1:0;
     if(t-(e.pressAt||0)>.13&&swKick(dy,e.vy)){k.jp=true;e.pressAt=t}},
-  draw:(t,dt)=>drawSwim(t,dt),flood:(n,L,T)=>drawFlood(n,L,T),free:()=>swFree()};
+  draw:(t,dt)=>drawSwim(t,dt),flood:(n,L,T)=>drawFlood(n,L,T),free:()=>miniFree()};
 const swKick=(dy,vy)=>dy<14&&vy>-20+clamp(dy,-60,0)*2||dy<30&&vy>200; // 저을 때인지: 가려는 높이보다 낮고, 떠오르는 힘이 떨어졌을 때
 function swEdge(e){const y=swY(e),S=SWIM;if(y<S.top){e.y=S.top-460;if(e.vy<0)e.vy=0}else if(y>S.bot){e.y=S.bot-460;if(e.vy>0)e.vy=0}}
 /* 작은 물거품: 화면 장식이라 서로 나누지 않아요 */

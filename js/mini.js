@@ -7,11 +7,13 @@
      막힘 없음 같은 자리에서 다시 할수록 조금씩 쉬워지고(ease), MINI.skip번을 넘기면 다음 중간 지점으로 데려다줘요
      보상      빛조각과 회복만. 축복은 주지 않아서 난이도가 흔들리지 않아요
    직업, 축복, 유물은 힘을 쓰지 못해요. 놀이 동안 fight()는 miniFight만 돌려서 싸움의 셈은 쉬어요.
+   그림     js/art-mini.js의 miniRoom이 원래 그 방의 배경, 땅, 발판, 빛을 그대로 그려요. 놀이는 사물의 자리만 정해요
    어디까지 왔는지(D)는 때가 시작한 자리(base)와 흐른 시간(at)으로만 정해서 모두의 화면이 같아요. 닿았는지는 각자 자기 화면에서 정해요 */
 const MINIS={};
-/* 놀이 하나: {k 이름표, n 제목, d 설명, c 색, laps 중간 지점들(마지막은 끝), pos(base,at,m) 어디까지 왔는지, set(r) 처음 값,
+/* 놀이 하나: {k 이름표, n 제목, d 설명, c 색, laps 중간 지점들(마지막은 끝), v 구간마다의 빠르기, set(r) 처음 값,
      start(e,i) 서는 자리, step(e,k,dt) 움직임, hit(e,m) 닿았는지, tick(m,dt,t), pearls(m) 빛 구슬 [[x,y]...], draw(t,dt), flood(n,L,T) 땅에서 보이는 물,
-     wish(e,m) 자동 플레이가 누를 것, free() 방을 나갈 때, win 끝났을 때의 제목, gem 모으는 것, go 하는 일} */
+     wish(e,m)·press 자동 플레이,
+     solid(m,D) 땅과 발판이 있으면 이것을 쓰고 step·hit·wish 대신 bad(m,D,x,y,r) 위험한 자리, goal(m,D,x,y) 자동 플레이가 갈 자리, v 구간마다의 빠르기, wide 자동 플레이가 벌려 서는 너비, free() 방을 나갈 때, win 끝났을 때의 제목, gem 모으는 것, go 하는 일} */
 const MINI={step:5,in:3.5,swap:2.6,back:1.9,out:3.3,land:1.2,near:64,grace:.35,safe:1.6,skip:4,all:.5,light:[8,16,26],heal:[.15,.25,.35]};
 const miniOf=(d=R.d)=>d>0?MINIS[zoneOf(d)]:null,miniAt=d=>stepOf(d)===MINI.step&&!!miniOf(d);
 const gemsOf=b=>{let n=0;for(;b;b&=b-1)n++;return n}; // 모은 구슬의 수
@@ -22,6 +24,8 @@ const miniHere=()=>!!mini&&mini.ep===R.ep&&R.tk==='mini'&&R.turn>0;
 const miniPlay=()=>miniHere()&&!mini.landed&&(mini.ph===0?mini.at>=MINI.swap:mini.ph<3||mini.at<MINI.land);
 /* 막 목록의 마지막을 놀이로 바꿔요. 앞에 남는 막은 비슷한 것(밀려오는 물)을 빼요 */
 const withMini=(d,L)=>miniAt(d)&&L.length?[...L.slice(0,-1).map(k=>k==='chase'?'carry':k),'mini']:L;
+/* 구간마다 정한 빠르기로 나아가요. 다시 하는 구간은 조금 느려요 */
+function miniPos(q,base,at,m){let D=base,t=at,i=0;const n=q.v.length;while(i<n-1&&D>=q.laps[i+1])i++;for(let first=1;;i++,first=0){const v=q.v[i]*(first?.96**Math.min(4,m.tries):1),e=i<n-1?q.laps[i+1]:1e9,T=(e-D)/v;if(t<=T)return D+v*t;t-=T;D=e}}
 const miniLap=(q,D)=>{let i=0;while(i<q.laps.length-2&&D>=q.laps[i+1])i++;return i};
 const miniEase=(m,lap)=>lap===miniLap(m.q,m.base)?m.tries:0; // 다시 하는 구간만 쉬워져요
 
@@ -59,7 +63,7 @@ function miniGoal(dt,t){ // turnGoal이 불러요
   if(m.at>=MINI.out)actDone(t)}
 
 /* ----- 갇히기와 구하기 ----- */
-function trapMini(e){if(e.bub||(e.inv||0)>now()||mini.ph!==1)return;e.bub=1;e.bubAt=now();e.trapN=(e.trapN|0)+1;e.vx*=.2;e.vy*=.2;bubFx(e,0);if(e===me){quake=Math.max(quake,.25);buzz(30);sound('sip');me.acted=1}}
+function trapMini(e,fell){if(e.bub||(e.inv||0)>now()&&!fell||mini.ph!==1)return;if(fell)e.y=-70;e.bub=1;e.bubAt=now();e.trapN=(e.trapN|0)+1;e.vx*=.2;e.vy*=.2;bubFx(e,0);if(e===me){quake=Math.max(quake,.25);buzz(30);sound('sip');me.acted=1}}
 function freeMini(e,quiet){if(!e.bub)return;e.bub=0;e.inv=now()+MINI.safe;e.vy=-150;if(e===me)me.acted=1;if(!quiet)bubFx(e,1)}
 const bubFx=(e,free)=>{const y=e.y-40;burst(e.x,y,'#d8f6ff',free?18:10);ring(e.x,y,free?96:60,free?'#ffe2a0':'#bfeaff',.5,5);if(free){sound('pop',{x:e===me?null:e.x});chime(4,.8);pop(e.x,y-70,'구조!','#ffe2a0',1)}else if(e!==me)sound('gas',{x:e.x,v:.5})};
 function rescueMini(t){const F=fighters();for(const e of mineL()){if(e.bub){ // 내 화면에서 친구가 나에게 닿았으면 바로 풀려요
@@ -74,9 +78,9 @@ function miniTick(dt){
   if(m.ph===0&&m.at>=MINI.swap&&!m.put)putMini();
   if(m.ph===3&&m.at>=MINI.land&&!m.landed)landMini();
   if(m.landed)return;
-  if(m.ph===1){m.D=Math.min(q.laps.at(-1),q.pos(m.base,m.at,m));const L=miniLap(q,m.D);
+  if(m.ph===1){m.D=Math.min(q.laps.at(-1),miniPos(q,m.base,m.at,m));const L=miniLap(q,m.D);
     if(L>m.lap){m.lap=L;for(const e of mineL())freeMini(e,1);sound('lit');for(const i of[0,2,4])soon(i*.07,()=>chime(i,.8));toast(`중간 지점 도착! ${L}/${q.laps.length-1}`)}
-    for(const e of mineL())if(!e.bub&&q.hit(e,m))trapMini(e);rescueMini(t);
+    for(const e of mineL())if(!e.bub&&(q.solid?mnY(e)>545?'fall':q.reach?.(e,m,dt)||miniBody(q,m,m.D,mnX(e),mnY(e)):q.hit(e,m)))trapMini(e,mnY(e)>545);rescueMini(t);
     q.pearls(m).forEach(([x,y],i)=>{if(!(m.bits>>i&1)&&mineL().some(e=>!e.bub&&Math.hypot(e.x-x,e.y-40-y)<50))pearlMini(i,x,y,1)})}
   if(m.ph===2){const u=clamp(m.at/MINI.back,0,1);m.D=lerp(m.from??m.base,miniDest(m),u*u*(3-2*u))}
   if(m.ph===3)m.D=q.laps.at(-1)+m.at*120;
@@ -85,9 +89,47 @@ function pearlMini(i,x,y,own){const m=mini;if(m.bits>>i&1)return;m.bits|=1<<i;if
 /* 놀이 동안의 싸움 셈: 예약한 일과 방의 진행만 */
 function miniFight(dt){if(!miniPlay())return false;const t=now();K.a=0;me.an=null;for(let i=tasks.length;i--;)if(t>=tasks[i][0]){const f=tasks[i][1];tasks.splice(i,1);f()}
   runTick(dt);if(R.tk==='mini')turnTick(dt);return true}
-function miniStep(e,k,dt){mini.q.step(e,k,dt);e.g=false;e.on=null;e.dash=0;e.walk=(e.walk||0)+(3+Math.abs(e.vx)*.02)*dt}
+function miniStep(e,k,dt){const q=mini.q;
+  if(q.solid){if(e.bub)miniFloat(e,k,dt);else miniRun(e,k,dt);e.dash=0;return}
+  q.step(e,k,dt);e.g=false;e.on=null;e.dash=0;e.walk=(e.walk||0)+(3+Math.abs(e.vx)*.02)*dt}
+/* ----- 놀이들이 함께 쓰는 움직임 -----
+   놀이판은 어느 놀이나 가로 -500~500, 세로 0~500이에요. 숲 좌표로는 W/2+가로, 세로-500(발끝 기준) */
+const mnX=e=>e.x-W/2,mnY=e=>e.y+500;
+/* 물방울 속에서 떠다니기. 놀이가 막는 왼쪽 끝(q.lo)보다는 오른쪽에 있어요 */
+function miniFloat(e,k,dt){const m=mini,t=now(),x=mnX(e),y=mnY(e)-40,lo=Math.max(-445,m.q.lo?.(m)??-445);e.g=false;e.on=null;e.pf=-1;e.vx+=clamp(((k.r?1:0)-(k.l?1:0))*75+clamp(-x,-1,1)*14-e.vx,-420*dt,420*dt);e.vy+=clamp((250-y)*.35+Math.sin(t*1.7+(e.seed||0))*26+(k.d?70:0)-(k.j?70:0)-e.vy,-420*dt,420*dt);k.jp=false;
+  e.x=W/2+clamp(x+e.vx*dt,lo,455);e.y=clamp(e.y+e.vy*dt,-420,-60)}
+/* 땅과 발판이 있는 놀이의 걷기와 점프. 보통 숲과 같은 빠르기와 높이예요(직업, 축복, 유물의 힘은 빼고).
+   q.solid(m,D)=[[가로, 윗면, 너비, 종류]...] 차례가 늘 같아야 해요. 종류 'm'은 튀는 버섯. 발판이 움직이면 위에 선 사람도 함께 가요 */
+function runSim(e,k,dt,P,P0){const R0=RULE,want=(k.r?1:0)-(k.l?1:0),ac=e.g?2600:1900;e.vx+=clamp(want*R0.speed-e.vx,-ac*dt,ac*dt);if(want)e.f=want;
+  e.coy=e.g?.1:(e.coy||0)-dt;e.buf=k.jp?.12:(e.buf||0)-dt;k.jp=false;let up=0;
+  if(e.buf>0&&e.coy>0){e.vy=-R0.jump;e.g=false;e.coy=e.buf=0;e.hop=1;e.pf=-1;up=1}if(!k.j&&e.vy<-260&&e.hop)e.vy+=2600*dt;
+  e.vy=Math.min(e.vy+R0.gravity*dt,1000);let x=e.x-W/2,y=e.y+500;const oy=y,on=e.g?e.pf:-1;
+  if(on>=0&&P[on]&&P0[on]){x+=P[on][0]-P0[on][0]}
+  x=clamp(x+e.vx*dt,-470,470);y+=e.vy*dt;e.g=false;
+  if(on>=0&&P[on]&&e.vy>=0&&!k.d&&Math.abs(x-P[on][0])<P[on][2]/2+6){y=P[on][1];e.g=true;e.pf=on;e.vy=0}
+  else if(e.vy>=0)for(let i=0;i<P.length;i++){const q=P[i],p=P0[i]||q;if(k.d&&q[3]!=='f'&&i===on||Math.abs(x-q[0])>q[2]/2+6||oy>p[1]+3||y<q[1])continue;
+    if(q[3]==='m'){y=q[1];e.vy=-1000;e.hop=0;up=2;break}y=q[1];e.vy=0;e.g=true;e.pf=i;break}
+  if(!e.g)e.pf=-1;e.x=W/2+x;e.y=y-500;return up}
+function miniRun(e,k,dt){const m=mini,q=m.q,D=m.D;if(e.pD===undefined||e.pEp!==m.ep||Math.abs(D-e.pD)>90){e.pD=D;e.pEp=m.ep}
+  const fell=e.vy,wasG=e.g,up=runSim(e,k,dt,q.solid(m,D),q.solid(m,e.pD));e.pD=D;e.on=null;
+  if(up===2){sound('boing',{v:e===me?1:.4,x:e===me?null:e.x})}else if(up&&e===me)hopSound(1);else if(e.g&&!wasG&&fell>380&&e===me)hopSound(0);
+  if(m.ph!==1&&e.y>-20){e.y=-300;e.vy=0} // 놀이 앞뒤에는 떨어져도 바로 돌아와요
+  e.walk=(e.walk||0)+(Math.abs(e.vx+(e.g&&q.run?q.run(m):0)))*dt*.052}
+/* 몸에 닿았는지: 발에서 가슴까지 두 군데 */
+const miniBody=(q,m,D,x,y,r=15)=>q.bad(m,D,x,y-20,r)||q.bad(m,D,x,y-46,r);
+/* 땅이 있는 놀이의 자동 플레이: 몇 가지 움직임을 미리 흘려 보고 가장 덜 위험한 것을 골라요 */
+function miniPlan(e,m){const q=m.q,v=q.v[miniLap(q,m.D)],st=.05,n=26,S=[];for(let i=0;i<=n;i++)S.push(q.solid(m,m.D+v*st*i));
+  const F=fighters().filter(o=>o!==e&&o.bub).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0],no=[...(e.u||(e===bot?'b':uid))].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0,off=(no%5-2)*q.wide;
+  let best=1e9,out={d:0,j:0};const end=q.goal(m,m.D+v*st*n,mnX(e),mnY(e)),gx=F?mnX(F):end[0]+off,gy=F?mnY(F)-10:end[1];
+  for(const d of[0,1,-1])for(const hold of[.35,1.3])for(const J of[9,0,.12,.25,.4,.6]){if(!d&&hold<1)continue;const s={x:e.x,y:e.y,vx:e.vx,vy:e.vy,g:e.g,pf:e.pf,coy:e.coy,buf:0,hop:e.hop};let c=J<9?6:0,first=0;
+    for(let i=1;i<=n;i++){const u=i*st,D=m.D+v*u,x=s.x-W/2,dir=u<=hold?d:Math.abs(gx-x)<22?0:gx>x?1:-1;runSim(s,{l:dir<0,r:dir>0,j:1,jp:J<9&&Math.abs(u-st-J)<st*.55,d:0},st,S[i],S[i-1]);
+      const X=s.x-W/2,Y=s.y+500;if(Y>560||miniBody(q,m,D,X,Y,20)){c+=900/(.15+u);break}if(miniBody(q,m,D,X,Y,32))c+=26/(.2+u);if(q.keep)c+=q.keep(m,D,X,Y)*st*60}
+    const X=s.x-W/2,Y=s.y+500;c+=Math.abs(X-gx)*.16+Math.abs(Y-gy)*(q.tall??.1)+(q.need?.(m,X,Y,s)??0);if(c<best){best=c;out={d,j:J===0?1:0}}}
+  return out}
+
 /* 자동 플레이. 연습 친구와 시험(test/pilot.js)이 함께 써요. skill=실력 0~1 */
 function miniPress(e,k,skill,dt){const m=mini,z=e.mw??={t:0,x:e.x,y:e.y};k.l=k.r=k.j=k.d=0;k.jp=false;if(m.ph===0||m.ph===3)return;
+  if(m.q.solid){z.t-=dt;if(e.bub){const x=mnX(e);k.r=x<-40?1:0;k.l=x>40?1:0;return}if(z.t<=0){z.t=.08+(1-skill)*.3*Math.random();const w=miniPlan(e,m);z.d=Math.random()<(1-skill)*.12?0:w.d;z.j=w.j}k.r=z.d>0?1:0;k.l=z.d<0?1:0;k.j=1;if(z.j){k.jp=true;z.j=0}return}
   z.t-=dt;if(z.t<=0){z.t=.1+(1-skill)*.6*Math.random();const w=m.q.wish(e,m),s=(1-skill)*150*(Math.random()+Math.random()-1);z.x=w.x;z.y=w.y+s}
   m.q.press(e,k,z)}
 function miniBot(dt){miniPress(bot,bk,.62,dt);miniStep(bot,bk,dt)}
