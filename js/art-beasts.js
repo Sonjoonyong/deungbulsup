@@ -30,7 +30,7 @@ const flames=(L,n,h0,b,cs=['#d2452e','#ff9a4a','#ffe0a0'])=>{const a0=g.globalAl
   if(!calm&&!touch){const u=(n*.8+i*.37)%1;g.globalAlpha=a0*(1-u);oval(g,x+b*u+Math.sin(i*4+u*5)*8,y-h*(.6+u),1.3,1.3,cs[2])}});g.restore();g.globalAlpha=a0};
 const stagBody=art2(260,140,130,205,paintStag),stagRibs=art2(120,80,40,170,paintRibs),stagHead=art2(200,270,10,370,paintStagHead);
 function drawStag(q,n,a,wind,go,p,hurtP,tint,hot){
-  const k=a?.k,t=calm?0:n,run=Math.min(1,Math.abs(q.vx)/60),v=q.x*(k==='charge'?.017:.03),w=go?Math.max(0,1-(p-ACT[k].w)*3):wind;
+  const k=POSE[a?.k]||a?.k,t=calm?0:n,run=Math.min(1,Math.abs(q.vx)/60),v=q.x*(k==='charge'?.017:.03),w=go?Math.max(0,1-(p-ACT[k].w)*3):wind;
   let neck=Math.sin(t*1.5)*.03+run*.04,pitch=0,rear=0;
   if(k==='charge'){neck=.62*(go?1:wind);pitch=.05*wind;rear=go?0:.7*Math.max(0,Math.sin(n*13))*wind}
   if(k==='spikes'){pitch=-.3*w;rear=w*1.5;neck=-.1*w}

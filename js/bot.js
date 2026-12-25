@@ -15,6 +15,7 @@ function runBot(dt){
     if((b.ult||0)>=100&&g&&(tank?Math.abs(b.x-T.x)<200:b.r==='herb'?me.down||me.hp/maxHp(me)<.6:true))cast(b,4);
     const A=T?.act;if(A&&!b.root&&(A.k==='eclipse'||A.k==='clouds')){let go=null;if(A.k==='eclipse'){const[u,v]=[moonX(A,0),moonX(A,1)];go=Math.abs(u-b.x)<Math.abs(v-b.x)?u:v}else for(let i=0;i<4;i++)if(Math.abs(cloudX(A,i)-b.x)<100)go=cloudX(A,i)+(b.x<cloudX(A,i)?-104:104);if(go!==null){bk.l=go<b.x-20?1:0;bk.r=go>b.x+20?1:0}}
     if(b.g&&T?.act&&/roots|spikes|nova|dash|charge|swoop|roll/.test(T.act.k)&&Math.random()<dt*2.2){bk.jp=true;bk.j=1}
+    {const z=lastDodge(b,.3);if(z.go!==null){bk.l=z.go<b.x-14?1:0;bk.r=z.go>b.x+14?1:0}if(z.jump&&b.g&&Math.random()<dt*14){bk.jp=true;bk.j=1}}
     if(b.g&&!q&&(bk.l||bk.r)&&Math.random()<dt*.35){bk.jp=true;bk.j=1}}
   step(b,bk,dt);
 }

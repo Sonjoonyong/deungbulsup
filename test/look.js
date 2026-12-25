@@ -22,6 +22,9 @@ for(const[d,ks]of[[4,['oldroot','turtle']],[8,['queen','king']],[12,['stag','owl
   add(`boss-${k}`,({d,k})=>{__room(d,'boss');mobs.length=0;__put(W/2-190);__mob(k,W/2+90);__run(.4)},{d,k});
   add(`boss-${k}-down`,({d,k})=>{__room(d,'boss');mobs.length=0;__put(W/2-190);const q=__mob(k,W/2+90);__run(.2);q.act=null;q.stun=now()+4;__run(.8)},{d,k});
   for(let i=0;i<4;i++)for(const[n,u]of[['warn',.75],['hit',1.12]])add(`boss-${k}-${i}-${n}`,({d,k,i,u})=>{const a=MOBS[k].acts[i];if(!a)return 1;__room(d,'boss');mobs.length=0;__put(W/2-190);const q=__mob(k,W/2+90);__run(.2);mobDo(q,a,me.x,me.y,1);__run(ACT[a].w*u+(u>1?.12:0))},{d,k,i,u})}
+/* 마지막 보스가 단계마다 배우는 공격과 좁아지는 땅 */
+for(const[k,a,L]of[['stag','gallop',[.5,1.2,1.85,2.95]],['stag','gulp',[1.2,2.1,2.4]],['owl','curtain',[.9,1.3,2.1,3.3]],['owl','moonwalk',[1,2.3,4.4]]])for(const t of L)add(`last-${k}-${a}-${t}`,({k,a,t})=>{__room(12,'boss');mobs.length=0;__put(W/2-190);const q=__mob(k,W/2+90);__run(.2);mobDo(q,a,me.x,me.y,3);__run(t)},{k,a,t});
+for(const k of['stag','owl'])for(const at of[.5,.77])add(`last-${k}-rim-${at*100}`,({k,at})=>{__room(12,'boss');mobs.length=0;__put(W*at);const q=__mob(k,W*at+170);q.stage=1;q.mine=q.max*.72;__run(.2);brandAt=now()+3.6;__run(4.1)},{k,at});
 /* 정예 성질 여덟 */
 for(const[z,ks]of[[1,['moss','thorn','wisp','moss']],[3,['wolf','guardian','ember','wolf']]])for(const h of[0,1])add(`elite${z}-${h}`,({z,ks,h})=>{__room(z*4-1,'hunt');mobs.length=0;__put(W/2-230);ks.forEach((k,i)=>{const q=__mob(k,W/2-110+i*125);q.id=(h*4+i-R.seed%8+16)%8+16;q.el=1;q.s=1.35;q.next=1e9});__run(.3)},{z,ks,h});
 /* 직업 여섯이 나란히: 서 있기, 달리기 */
