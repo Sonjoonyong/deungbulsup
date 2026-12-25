@@ -58,7 +58,7 @@ function drawMob(q,n){
   if(q.k==='stag'){const run=Math.abs(q.vx)>30;g.translate(0,run?-Math.abs(Math.sin(q.x*.022))*12:0);if(a?.k==='charge')g.rotate(F*(go?.1:-.07*wind))}
   if(q.k==='bat'){if(go&&a?.k!=='orb')g.rotate(-F*.5);wing(0,-4,44,34,.75+.3*Math.sin(n*(go?30:16)+q.id),'#5a46a0','#c9b2ff','#ffd2f0')}
   if(m.boss&&mobHp(q)<q.max*.34)shine(g,'#ff4a2a',0,-q.h*.5,q.h*(1.05+.08*Math.sin(n*6)),.42);
-  g.scale(F*sx,sy);if(SELF[q.k])SELF[q.k](q,n,a,wind,go,p,hurtP,tint,hot);else{const P=SMALL[q.k],W=go?a&&p<A.w+.35?1:0:wind;elitePart(q,n,'back');P?.back(q,n,a,W,go,t);if(RIM[q.k])put2(rimOf(q.k==='wolf'?wolfBody:art,RIM[q.k]));if(q.k==='wolf')drawBeast(q,n);else put2(art);P?.front(q,n,a,W,go,t);elitePart(q,n,'front');flashOn(art,hurtP)}
+  g.scale(F*sx,sy);if(SELF[q.k])SELF[q.k](q,n,a,wind,go,p,hurtP,tint,hot);else{const P=SMALL[q.k],W=go?a&&p<A.w+.35?1:0:wind;elitePart(q,n,'back');P?.back?.(q,n,a,W,go,t);if(RIM[q.k])put2(rimOf(q.k==='wolf'?wolfBody:art,RIM[q.k]));if(q.k==='wolf')drawBeast(q,n);else put2(art);P?.front?.(q,n,a,W,go,t);elitePart(q,n,'front');flashOn(art,hurtP)}
   if(q.k==='moss'||q.k==='goldy')eyes(q,6,-24,8,4,tint,hot);if(q.k==='thorn')eyes(q,30,-27,6,3.2,tint,hot);if(q.k==='wisp')eyes(q,2,-4,5,3,tint,hot);if(q.k==='shroom')eyes(q,3,-22,6,3,tint,hot);
   if(q.k==='bat')eyes(q,1,-11,4.500,2.800,tint,hot);if(q.k==='bloom')eyes(q,3,-71,6,3.4,tint,hot);if(q.k==='wolf')eyes(q,46,-47,5,2.800,tint,hot);if(q.k==='ember')eyes(q,4,-30,8,3.6,tint,hot);
   if(q.k==='guardian'){eyes(q,4,-94,6,2.800,tint,hot);g.save();g.translate(24,-48);if(go)g.translate(8,14);g.drawImage(shieldArt,-19,-28,40,58);g.restore()}
@@ -106,11 +106,11 @@ function drawMobs(n,vis,lights){
 function drawTells(n){drawOmens(n,1);
   g.lineCap='round';drawBlows(n);drawTies(n);for(const s of fx)if(s.k==='dawn'&&s.d===2.2&&n>=s.t0&&n-s.t0<s.d)drawDuet(s,(n-s.t0)/s.d,n); // 큰 그림은 예고보다 아래
   for(const q of mobs)if(!q.dead&&q.act&&n-q.act.t0<ACT[q.act.k].w)TELL[q.act.k]?.(q,q.act,clamp((n-q.act.t0)/ACT[q.act.k].w,0,1));
-  drawLast(n);
+  drawLast(n);drawB2(n);
 }
 function labelMobs(n,vis,F){
   for(const q of mobs){if(q.dead||q.hid||!vis(q.x,150))continue;const m=MOBS[q.k],Y0=q.y-q.h-(m.boss?(q.stun>n?{oldroot:96,stag:84,king:78,turtle:78,queen:26,owl:14}[q.k]:{oldroot:92,stag:150,king:124,turtle:92,owl:70}[q.k]||60):(q.k==='guardian'?46:20)),y=q.el&&CROWN_AT[q.k]?Math.min(Y0,q.y+(CROWN_AT[q.k][1]-24)*q.s-12):Y0,hp=mobHp(q),L=[];
-    if(!m.boss&&(hp<q.max||q.el||q.act))bar(q.x,y,q.el?92:50,hp/q.max,0,q.el?'#d8bd84':'#c8584a');
+    if(!m.boss&&q.k!=='bell'&&(hp<q.max||q.el||q.act))bar(q.x,y,q.el?92:50,hp/q.max,0,q.el?'#d8bd84':'#c8584a');
     if(q.el){g.font=F(14);g.lineWidth=3;g.strokeStyle='#04060acc';const s=`${q.chief?'우두머리 ':''}${traitOf(q).n} ${m.n}`;g.strokeText(s,q.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,q.x,y-8)}
     if(q.act&&n-q.act.t0<ACT[q.act.k].w&&!m.boss){const u=clamp((n-q.act.t0)/.14,0,1),z=26*(1.5-.5*u);g.font=`900 ${fz(z)}px sans-serif`;g.lineWidth=6;g.strokeStyle='#2a0d08';const Y=y-(q.el?fz(14)+16:10);g.strokeText('!',q.x,Y);g.fillStyle='#ffcf5a';g.fillText('!',q.x,Y)}
     if(q.stun>n)L.push([m.boss?'무너짐':'기절','#ffe2a0']);else if(q.root>n)L.push(['속박','#b9f29a']);else if(q.taunt?.[1]>n&&q.taunt[0]===uid)L.push(['도발','#ff9477']); // 가장 센 것 하나만
@@ -126,7 +126,7 @@ function drawGates(n,vis,lights){
   for(const q of R.gates){if(!vis(q.x,140))continue;const y=ground(q.x),open=camp()||R.clear,c=GHUE[q.k];if(camp()&&q.k!=='day'){shine(g,'#ffd98a',q.x,y-60,90+12*Math.sin(n*2),.5);continue}
     const here=me.gate>=0&&R.gates[me.gate]===q,l=q.k==='day'?drawDayDoor(q,n,here):drawDoor(q,n,open,here);if(open)lights.push(l)}}
 function drawFoeShot(s,t,a){
-  if(s.k==='orb'){shine(g,'#ff5fa0',0,0,30,.95);oval(g,0,0,9,9,'#fff0f6');g.rotate(t*6);ink(g,'M0 -15Q3 -3 15 0Q3 3 0 15Q-3 3 -15 0Q-3 -3 0 -15Z','#ff9ac4cc')}
+  if(SHOT2[s.k])SHOT2[s.k](s,t);else if(s.k==='orb'){shine(g,'#ff5fa0',0,0,30,.95);oval(g,0,0,9,9,'#fff0f6');g.rotate(t*6);ink(g,'M0 -15Q3 -3 15 0Q3 3 0 15Q-3 3 -15 0Q-3 -3 0 -15Z','#ff9ac4cc')}
   else if(s.k==='pod'){shine(g,'#ff7046',0,0,26,.8);g.rotate(t*8);ink(g,'M0 -13Q14 -4 9 9Q0 16 -9 9Q-14 -4 0 -13Z','#7a4a3a','#ffc49a',2);ink(g,'M-8 -7Q0 -14 8 -7Q0 -3 -8 -7Z','#c98a5a')}
   else{g.rotate(a+Math.PI/2);ink(g,'M0 14Q-15 6 -9 -10Q-3 -4 0 -30Q5 -6 10 -10Q15 6 0 14Z','#ff7a3c','#ffd9a0',1.5);ink(g,'M0 9Q-7 4 -3 -5L0 -14Q7 -2 5 4Q3 8 0 9Z','#fff2cf')}}
 /* 달빛 기둥: 가장자리가 부드러운 빛 */
@@ -147,10 +147,11 @@ const PROPS={1:[art2(150,220,75,208,q=>{const st=grad(q,-196,6,'#a9c0ae','#5f807
     art2(120,150,60,142,q=>{for(const[x,h,w]of[[-26,62,20],[20,96,28],[44,46,15]]){ink(q,`M${x-5} 8L${x-3} ${-h}H${x+4}L${x+6} 8Z`,'#a98fe0');ink(q,`M${x-w} ${-h+5}Q${x-w} ${-h-w*1.300} ${x} ${-h-w*1.300}Q${x+w} ${-h-w*1.300} ${x+w} ${-h+5}Q${x} ${-h+12} ${x-w} ${-h+5}Z`,grad(q,-h-w*1.3,-h+8,'#b6f4ff','#4a6fd0'),'#241c57',2)}})],
   3:[art2(210,330,100,320,q=>{const b=grad(q,-310,0,'#2a1518','#120a10');ink(q,'M-30 10C-14 -40 -24 -120 -16 -190L-60 -262 -54 -268 -12 -218 -6 -306 4 -306 8 -212 52 -276 60 -270 20 -186C16 -120 24 -50 36 10Z',b,'#0a0508',2.500);ink(q,'M-6 -40L4 -84 -4 -120 6 -160M8 -20L14 -60',null,'#ff7a35',3);ink(q,'M-6 -40L4 -84 -4 -120 6 -160',null,'#ffd08a',1);ink(q,'M20 -186L84 -214 86 -208 26 -164M-18 -150L-70 -166 -70 -160 -18 -134',b)}),
     art2(120,90,60,80,q=>{ink(q,'M-38 8C-30 -20 -34 -40 -30 -58L-14 -48 -4 -66 8 -50 24 -60C24 -36 30 -16 42 8Z',grad(q,-66,6,'#3a2024','#150b11'),'#0a0508',2);ink(q,'M-20 -46L-12 -28 -18 -8M8 -44L4 -24 12 -4',null,'#ff7a35',2.5)})]};
+const PROPGLOW={}; // 새 지역 풍경의 빛 (art-lands.js)
 let scene=[],sceneFor=null;
 function drawScenery(n,vis){
   const L=PROPS[land.zone];if(!L)return;drawMood();drawOmens(n);if(R.k==='boss')drawArena(n,vis);if(sceneFor!==land){sceneFor=land;const r=rngOf(land.seed+5);scene=[];for(let x=120;x<W-60;x+=190+r()*330)if(R.k!=='boss'||Math.abs(x-W/2)>620)scene.push({x,a:L[r()<.6?0:1],s:.75+r()*.7,f:r()<.5?-1:1})}
-  for(const q of scene){if(!vis(q.x,170))continue;g.save();g.translate(q.x,ground(q.x)+4);g.scale(q.s*q.f,q.s);g.globalAlpha=.92;put2(q.a);if(land.zone===1)shine(g,q.a===L[0]?'#a9ffd8':'#3fd6a0',0,-q.a.ay*.58,q.a===L[0]?64:80,q.a===L[0]?.6+.12*Math.sin(n*1.7+q.x):.2);else if(land.zone===2)shine(g,'#7fb4ff',0,-q.a.ay*.78,110,.3+.1*Math.sin(n+q.x));else shine(g,'#ff6a2a',0,-q.a.ay*.3,70,.25+.12*Math.sin(n*2+q.x));g.restore()}}
+  for(const q of scene){if(!vis(q.x,170))continue;g.save();g.translate(q.x,ground(q.x)+4);g.scale(q.s*q.f,q.s);g.globalAlpha=.92;put2(q.a);if(PROPGLOW[land.zone])PROPGLOW[land.zone](q,n,q.a===L[0]);else if(land.zone===1)shine(g,q.a===L[0]?'#a9ffd8':'#3fd6a0',0,-q.a.ay*.58,q.a===L[0]?64:80,q.a===L[0]?.6+.12*Math.sin(n*1.7+q.x):.2);else if(land.zone===2)shine(g,'#7fb4ff',0,-q.a.ay*.78,110,.3+.1*Math.sin(n+q.x));else shine(g,'#ff6a2a',0,-q.a.ay*.3,70,.25+.12*Math.sin(n*2+q.x));g.restore()}}
 
 /* 쓰러진 아군을 일으키는 고리, 화면 밖을 가리키는 화살표 */
 function drawGuides(n,L,F){
@@ -160,6 +161,7 @@ function drawGuides(n,L,F){
   const hurtPal=allies().find(e=>e.down&&!seen(e.x));if(hurtPal){T=hurtPal;c='#ffe2a0'}
   else if(choiceOpen()&&!pick2.met){if(!seen(evX())){T={x:evX()};c='#ffd98a'}}
   else if(R.clear){if(R.gates.length&&!R.gates.some(q=>seen(q.x))){T=R.gates[0];c='#97fadf'}}
+  else if(R.turn&&!R.clear){const z=turnMark(seen);if(z){T=z;c=turnInfo().c}}
   else if(R.k==='twin'&&!R.clear){const L2=twinX().map((x,i)=>({x,i})).filter(q=>R.lit[q.i]<1),L3=L2.filter(q=>!fighters().some(e=>e!==me&&atLamp(e,q.x)));const z=(L3.length?L3:L2)[0];if(z&&!seen(z.x)){T=z;c='#ffc270'}}
   else if((R.k==='walk'||R.k==='nest')&&!R.clear){const z=wayMark(seen);if(z){T=z;c=GHUE[R.k]}}
   else if(R.k==='glow'){const L2=R.flies.map((q,i)=>({x:q[0],i})).filter(q=>!(R.fire>>q.i&1));if(L2.length&&!L2.some(q=>seen(q.x))){T=L2.reduce((a,b)=>Math.abs(b.x-me.x)<Math.abs(a.x-me.x)?b:a);c='#ffe98a'}}

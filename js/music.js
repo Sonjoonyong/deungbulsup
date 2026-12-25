@@ -150,7 +150,7 @@ function playSting(kind,t){const got=new Set(),b=ghostBand(got);b.key=tune.key;b
 let tune=null,songOn=true;try{songOn=localStorage.dbs_song!=='0'}catch{}
 const taleSong={pro:'pro',end:'dawn',night:'dusk'},calmSong={rest:'rest',trade:'trade',spring:'spring'};
 /* 아직 노래가 없는 지역과 보스는 닮은 곳의 노래를 빌려요 */
-const songOf=(k,or)=>SONGS[k]?k:or,zoneSong=d=>{const s=['','b','c'][(stepOf(d)-1)%3],z=zoneOf(d);return songOf('z'+z+s,songOf('z'+z,'z'+likeOf(z)+s))};
+const songOf=(k,or)=>SONGS[k]?k:or,zoneSong=d=>{const s=['','b','c'][(stepOf(d)-1)%3],z=zoneOf(d);return songOf('z'+z+s,songOf('z'+z,'z'+soundLike(z)+s))};
 const songNow=()=>{if(!me.in)return'title';if(typeof tale!=='undefined'&&tale&&camp())return taleSong[tale.k]||'camp';if(camp())return $('end').hidden?'camp':R.end===2?'dawn':'ashes';if(calmRoom())return calmSong[R.k]||'camp';if(R.k==='boss'&&R.clear&&R.d>=lastOf())return'dawn';if(R.k==='boss'&&!R.clear)return R.d>=lastOf()&&R.t>=6?'stag':songOf(bossOf(R.d),'king');return zoneSong(R.d)};
 /* 다음에 나올 만한 곡 */
 const songNext=()=>{if(!me.in)return'camp';if(camp())return'z1';const d=R.d+1;return d>lastOf()?'dawn':stepOf(d)<PER?zoneSong(d):songOf(bossOf(d),'king')};
@@ -170,7 +170,7 @@ function moments(t){const s=heard,ult=me.ult>=100,room=R.ep===s.ep;
   if(lampRoom()&&!R.clear&&R.lampMax&&R.lamp<R.lampMax*.35&&t>(s.alarm||0)){s.alarm=t+4;sound('alarm')}
   if(!me.down&&!camp()&&me.hp<maxHp(me)*.28&&t>(s.beat||0)){s.beat=t+1.1;sound('heart')}
   if(room&&R.clear&&!s.clear&&!calmRoom()&&R.clear!==2&&tune)songOn&&playSting(R.k==='boss'?'boss':'win',t+(R.k==='boss'?.92:.05));if(!room&&camp()&&R.end===1&&s.ep!==undefined&&tune&&songOn)playSting('lose',t+.05);
-  if(!room&&R.k==='boss')bakeBoss();
+  if(!room&&(R.k==='boss'||R.k==='chief'))bakeBoss();
   Object.assign(s,{ult,ep:R.ep,wave:R.wave,picks:me.picks,down:me.down,clear:R.clear})}
 /* 지금 곡과 다음 곡의 악기 음만 들고 있어요. 나머지는 비워서 휴대폰 메모리를 아껴요 */
 function readySongs(now1,next){const L=songParts(now1),N=songParts(next),all=new Set([...L,...N]),song=k=>!k.includes('/');for(const k of mixer.bufs.keys())if(song(k)&&!all.has(k))mixer.bufs.delete(k);

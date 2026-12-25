@@ -7,16 +7,16 @@ const S={say:null,cs:[],csN:0,others:new Map()};
 // 직업을 바꾸는 중인 친구(away)는 숲에 서 있지 않은 것으로 봐요
 const allies=()=>{const a=[...S.others.values()].filter(o=>o.r&&!o.away&&(o.ep??R.ep)===R.ep);if(bot)a.push(bot);return a};
 const maxHp=e=>JOBS[e.r].hp+(e.mh||0);
-const cheerOn=e=>(e.cheer||0)>now(),pace=e=>(JOBS[e.r]?.spd??1)*(cheerOn(e)?1.2:1)*(omen('rush')?1.1:1)*(chilled(e)?.72:1)*((e.held||0)>now()?.08:1)*(e===me||e===bot?1+.1*(me.bl.fox||0):1+(e.sp||0)/100);
+const cheerOn=e=>(e.cheer||0)>now(),pace=e=>(JOBS[e.r]?.spd??1)*(cheerOn(e)?1.2:1)*(omen('rush')?1.1:1)*(chilled(e)?.72:1)*tread2(e)*((e.held||0)>now()?.08:1)*slowLoad(e)*mire(e)*(e===me||e===bot?1+.1*(me.bl.fox||0):1+(e.sp||0)/100);
 
 function step(e,k,dt){ // 걷기, 점프, 발판
-  const acc=e.g?2600:1900,want=(k.r?1:0)-(k.l?1:0);
+  const acc=(e.g?2600:1900)*slick(e),want=(k.r?1:0)-(k.l?1:0);
   e.vx+=clamp(want*RULE.speed*pace(e)-e.vx,-acc*dt,acc*dt);if(want&&!(e.dash>0))e.f=want;
   e.coy=e.g?.1:e.coy-dt;e.buf=k.jp?.12:e.buf-dt;k.jp=false;
   if(e.buf>0){if(e.coy>0){e.vy=-RULE.jump*(omen('wind')?1.14:1);e.g=false;e.coy=0;e.buf=0;e.dj=0;e.hop=1;e.acted=1;if(e===me)hopSound(1)}
     else if((e.dj|0)<(e.r==='hunter'?1:0)+bl(e,'plume')){e.vy=-RULE.jump*.92;e.hop=1;e.dj=(e.dj|0)+1;e.buf=0;e.acted=1;if(!e.ghost)burst(e.x,e.y,COLORS[e.c],9)}}
   if(!k.j&&e.vy<-260&&e.hop)e.vy+=2600*dt;
-  e.vy=Math.min(e.vy+RULE.gravity*dt,1150);
+  e.vy=Math.min(e.vy+RULE.gravity*lift()*dt,1150);
   if(e.dash>0){e.dash-=dt;e.vx=(e.df||e.f)*(e.dash>0?1150:RULE.speed);if(e.dash<=0)e.df=0;e.vy=0}
   const oy=e.y,fell=e.vy;e.x=clamp(e.x+e.vx*dt,70,W-70);e.y+=e.vy*dt;const wasG=e.g;e.g=false;
   const gy=ground(e.x);if(e.y>=gy||(wasG&&e.vy>=0&&gy-e.y<14&&!e.on)){e.y=gy;e.vy=0;e.g=true;e.on=null}
