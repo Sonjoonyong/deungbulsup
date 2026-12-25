@@ -4,7 +4,7 @@
    길잡이가 나가면 다음 길잡이가 보던 줄부터 이어 가요. 3초 넘게 소식이 없는 사람은 셈에서 빼요. 나중에 들어온 사람은 보던 줄부터 같이 봐요.
    cine: seq=바뀔 때마다 커지는 번호, k=장면, i=몇째 줄, past=이 방에서 이미 나온 장면, live=이 방이 깨지는 것을 직접 봤는지 */
 let cine={ep:-1,seq:0,k:'',i:0,t0:0,from:0,past:[],live:false,skip:0},endThen=null;
-const sceneOn=()=>!!cine.k&&cine.ep===R.ep,SHOWN=()=>[...LONG.flatMap(z=>['in','note','free'].map(k=>k+z)),'end','night'];
+const sceneOn=()=>!!cine.k&&cine.ep===R.ep,SHOWN=()=>[...LONG.flatMap(z=>['in','note','free'].map(k=>k+z)),'end','night','pro']; // 차례가 소식의 자릿수라 새것은 끝에만 더해요
 const seenBits=()=>SHOWN().reduce((a,k,i)=>a+(cnt('t_'+k)?2**i:0),0),sawIt=(b,k)=>{const i=SHOWN().indexOf(k);return i<0||Math.floor(b/2**i)%2===1};
 const crewHere=()=>{const T=performance.now();return[{skip:cine.skip,sk:seenBits()},...[...S.others.values()].filter(o=>o.r&&!o.away&&T-o.at<3000&&o.ep===R.ep).map(o=>({skip:o.sn?.[0]===R.ep&&o.sn?.[1]===cine.k,sk:o.sk}))]};
 const halfUp=n=>Math.floor(n/2)+1; // 과반수: 6명이면 4명, 2명이면 2명
@@ -14,7 +14,7 @@ function dueCine(t){
   if(P.some(q=>q.sk===undefined)&&age<4)return''; // 친구가 무엇을 봤는지 들을 때까지
   if(camp())return endThen&&!cine.past.length&&age>.8?want('end')?'end':R.t0>=TIERS&&want('night')?'night':'':'';
   if(dayOf(R.seed)||R.k==='halt')return'';const z=zoneOf(R.d);
-  if(!R.clear){const late=partyN()-(bot?1:0)>P.length&&age<2.5;return stepOf(R.d)===1&&age>.5&&!late&&want('in'+z)?'in'+z:''}
+  if(!R.clear){const late=partyN()-(bot?1:0)>P.length&&age<2.5;return stepOf(R.d)===1&&age>.5&&!late?R.d===1&&want('pro')?'pro':want('in'+z)?'in'+z:'':''} // 대기방에서 바로 떠났으면 첫 이야기부터 함께
   if(!cine.live)return'';const k=R.k==='chief'?'note'+z:R.k==='boss'&&R.d<lastOf()?'free'+z:'';return k&&t-R.clearAt>(R.k==='boss'?3.4:1)&&want(k)?k:''}
 const sayScene=()=>{cine.seq++;me.acted=1};
 function openCine(k){if(cine.past.length>7)cine.past.shift();cine.past.push(k);showCine(k,0);sayScene()}

@@ -28,7 +28,7 @@ function drawFar(g,t,K,L,T,low){ // 하늘, 배경 네 겹, 안개, 빛줄기. l
 function draw(t,dt){
   dipTick(dt);
   const n=now(),Z=SCENE[land.zone];
-  const K=sc*dpr,qk=calm?0:quake,bot0=footY()+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
+  const K=sc*dpr,qk=calm?0:quake,bot0=lowEdge()+Math.sin(t*71)*qk*16,L=cam.x-vw/2+Math.sin(t*83)*qk*16,T=bot0-vh; // 화면 왼쪽 위의 숲 좌표
   /* 먼 배경: 땅에 가려질 아래쪽은 그리지 않고, 선명한 화면에서는 배경 그림의 해상도에 맞춘 작은 캔버스에 모아 그린 뒤 한 번에 펼쳐요 */
   let low=vh;if(L>=0&&L+vw<=chunks.length*CH){low=0;for(let x=L;x<L+vw+24;x+=24)low=Math.max(low,ground(x));low=Math.min(vh,low+14-T)}
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';

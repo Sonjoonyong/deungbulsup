@@ -47,12 +47,12 @@ $('swap').onclick=()=>{menu(false);me.maxWas=maxHp(me);me.in=false;me.out=true;m
 /* 공격 버튼을 연달아 누르던 손가락이 막 뜬 카드를 잘못 고르지 않게, 카드가 바뀐 직후의 누르기는 넘겨요 */
 {let at=-1e9;const box=$('bless'),c=$('cards'),up=()=>{at=performance.now();c.classList.remove('ready');clearTimeout(up.t);up.t=setTimeout(()=>c.classList.add('ready'),CARD_WAIT)};new MutationObserver(up).observe(c,{childList:true});new MutationObserver(()=>{if(!box.hidden)up()}).observe(box,{attributes:true,attributeFilter:['hidden']});
   c.addEventListener('click',e=>{if(touch&&performance.now()-at<CARD_WAIT){e.stopPropagation();e.preventDefault()}},true)}
-let tt=0;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+let tt=0;function toast(s){if(LOB.on){lobNote(s);return}const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 function wide(ask){ // 휴대폰: 전체 화면 + 가로 고정. 안 되는 휴대폰은 size()가 화면을 돌려 그려요
   if(!touch&&!ask)return;try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}
   setTimeout(()=>{if(turned)toast('휴대폰을 가로로 돌려 주세요')},900)}
 /* 휴대폰 화면이 저절로 꺼지면 친구와 연결이 끊겨요. 게임을 하는 동안은 켜 둬요 */
-let awake=null;async function stayAwake(){if(!touch||!me.in||document.hidden||awake)return;try{awake=await navigator.wakeLock?.request('screen')||null;awake?.addEventListener('release',()=>{awake=null})}catch{}}
+let awake=null;async function stayAwake(){if(!touch||!me.in&&!LOB.on||document.hidden||awake)return;try{awake=await navigator.wakeLock?.request('screen')||null;awake?.addEventListener('release',()=>{awake=null})}catch{}}
 document.addEventListener('visibilitychange',stayAwake);addEventListener('pointerup',stayAwake);
 /* 글자판이 닫힌 뒤 화면이 밀려 있지 않게 되돌려요(아이폰) */
 for(const id of['name','code'])$(id).addEventListener('blur',()=>setTimeout(()=>scrollTo(0,0),60));

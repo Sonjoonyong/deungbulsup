@@ -53,7 +53,7 @@ module.exports=(o={})=>{
   const loc={hash:o.hash||'',protocol:'http:',pathname:'/',search:'',get href(){return'http://game/'+this.hash},reload(){win.reloaded=1}};
   const clock={now:()=>T},rnd=o.random||Math.random,M=Object.create(Math,{random:{value:()=>rnd()}});for(const k of Object.getOwnPropertyNames(Math))if(k!=='random')Object.defineProperty(M,k,{value:Math[k]});
   const setT=(f,ms=0,...a)=>{timers.push({id:++tid,at:T+Math.max(0,ms||0),f:()=>f(...a)});return tid},setI=(f,ms)=>{timers.push({id:++tid,at:T+ms,every:Math.max(1,ms),f});return tid},clr=i=>{timers=timers.filter(q=>q.id!==i)};
-  const win={PEER_OPTS:{},...listen(winOn)};class Quiet{observe(){}disconnect(){}takeRecords(){return[]}}
+  const win={PEER_OPTS:{},...o.win,...listen(winOn)};class Quiet{observe(){}disconnect(){}takeRecords(){return[]}}
   const DateX=class extends Date{constructor(...a){a.length?super(...a):super(DateX.now())}static now(){return(o.date||1798200000000)+T}};
   const env={window:win,document:doc,localStorage:store,sessionStorage:o.session||{removeItem:noop},location:loc,history:{replaceState(a,b,u){const i=String(u).indexOf('#');loc.hash=i<0?'':String(u).slice(i)}},navigator:{userAgent:'node',onLine:true},performance:clock,Math:M,Date:DateX,matchMedia:q=>({matches:/coarse/.test(q)?!!o.touch:/reduced/.test(q)?!!o.calm:false,addEventListener:noop}),
     requestAnimationFrame:f=>frames.push(f),cancelAnimationFrame:noop,setTimeout:setT,setInterval:setI,clearTimeout:clr,clearInterval:clr,addEventListener:win.addEventListener,removeEventListener:win.removeEventListener,scrollTo:noop,getComputedStyle:()=>({}),MutationObserver:Quiet,ResizeObserver:Quiet,Path2D:real?real.Path2D:PATH(),

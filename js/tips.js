@@ -1,9 +1,10 @@
 /* 처음 하는 사람에게 하나씩 알려 주는 말. 해 보면 다음으로 넘어가고, 한 번 끝낸 말은 다시 나오지 않아요 */
+const first=()=>camp()||R.d===1; // 대기방에서 바로 떠나면 큰 나무 앞을 거치지 않아서 첫 방에서도 알려 줘요
 const TIPS=[
-  {k:'move',at:()=>camp(),s:touch?'화면 왼쪽을 누른 채 밀어 이동하세요':'← → 키로 이동하세요',ok:()=>Math.abs(me.x-tip.x)>90},
-  {k:'jump',at:()=>camp(),s:touch?'점프 버튼으로 발판에 올라가세요':'스페이스로 점프해 발판에 올라가세요',ok:()=>me.y<ground(me.x)-40},
-  {k:'hit',at:()=>camp(),s:touch?'공격 버튼으로 허수아비를 공격하세요':'Z 키로 허수아비를 공격하세요',ok:()=>me.cd[0]>now()},
-  {k:'skill',at:()=>camp(),s:touch?'공격 옆의 두 버튼은 스킬입니다. 하나를 사용해 보세요':'X와 C는 스킬입니다. 하나를 사용해 보세요',ok:()=>me.cd[1]>now()||me.cd[2]>now()},
+  {k:'move',at:first,s:touch?'화면 왼쪽을 누른 채 밀어 이동하세요':'← → 키로 이동하세요',ok:()=>Math.abs(me.x-tip.x)>90},
+  {k:'jump',at:first,s:touch?'점프 버튼으로 발판에 올라가세요':'스페이스로 점프해 발판에 올라가세요',ok:()=>me.y<ground(me.x)-40},
+  {k:'hit',at:first,s:touch?'공격 버튼을 눌러 공격하세요':'Z 키를 눌러 공격하세요',ok:()=>me.cd[0]>now()},
+  {k:'skill',at:first,s:touch?'공격 옆의 두 버튼은 스킬입니다. 하나를 사용해 보세요':'X와 C는 스킬입니다. 하나를 사용해 보세요',ok:()=>me.cd[1]>now()||me.cd[2]>now()},
   {k:'go',at:()=>camp(),s:'준비되면 큰 나무 앞에 서세요. 모두 모이면 출발합니다',ok:()=>!camp()},
   {k:'red',at:()=>!camp()&&!R.clear&&alive().length>0,s:'붉은 표시는 공격 예고입니다. 점프하거나 피하세요',d:7},
   {k:'roll',at:()=>!camp()&&!R.clear&&alive().some(q=>q.act&&Math.abs(q.x-me.x)<420),s:touch?'공격이 닿는 순간 구르기 버튼을 누르면 저스트 회피!':'공격이 닿는 순간 Shift로 구르면 저스트 회피!',ok:()=>(tally.rolls|0)>0},

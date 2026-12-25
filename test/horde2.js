@@ -16,7 +16,7 @@ const PARTS={
     x.add(ROOT,{r:'bard',name:'다시'});await x.go(8,MS,keep);{const w=x.W.at(-1);w.run("for(const b of document.querySelectorAll('#pause button'))if(/처음 왔어요/.test(b.textContent))b.click()")}await x.go(4,MS,keep);a=see();ok('늦게 온 사람도 같은 수와 시간',a.length===6&&near(a,1,8)&&near(a,2,1)&&near(a,3,0),a);
     for(const w of x.W)w.run('me.picks=0;me.offer=null;tally.bonus=0;0');L().run('R.hk=Math.max(R.hk,600);R.left=1.5;0');await x.go(5,MS,keep);a=x.W.map(w=>w.run('[R.clear,hordeTier(),tally.bonus,me.picks,R.hk]'));ok('여섯이 같은 보상을 받아요',a.every(q=>q[0]===1&&q[1]===2&&q[2]===30&&q[3]>=2&&q[4]===a[0][4]),a);
     for(const w of x.W)for(const e of w.errs.slice(0,2))ok('오류 없음',0,e.stack||String(e))},
-  '이어'(){const st={},w=stage({store:st});w.join({r:'hunter'});const r=w.run;r("save.n.t_pro=1;window.__notale=1;R.d=21;enterRoom([R.ep+1,4242,22,'horde',5,0,0,0],true);0");w.go(6);r('stash&&0');
+  '이어'(){const st={},w=stage({store:st});w.join({r:'hunter'});const r=w.run;r("save.n.t_pro=1;window.__notale=1;R.d=21;enterRoom([R.ep+1,4242,22,'horde',5,0,0,0],true);0");r('me.inv=now()+99;0');w.go(6);r('stash&&0');
     const z=r('JSON.stringify(snapRun())'),q=JSON.parse(z);ok('싸우던 방이 그대로 적혀요',q.k==='horde'&&q.d===22&&!q.clear,[q.k,q.d,q.clear]);
     w.win.__z=q;r('enterRoom([R.ep+1,0,0,"camp",1,0,0],true);0');w.go(1);r('openRun(window.__z);0');w.go(1);ok('이어하면 그 방 문 앞의 모닥불',r("R.k==='halt'&&R.after==='horde'"),r('[R.k,R.after]'));
     r('goRoom(R.gates[0].k);0');w.go(3);ok('다시 들어가면 처음부터',r("R.k==='horde'&&R.d===22&&(R.hk|0)<20&&R.left>95"),r('[R.k,R.d,R.hk|0,R.left]'));

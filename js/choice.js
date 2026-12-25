@@ -121,7 +121,7 @@ const choiceCam=x=>{if(!choiceSeen())return x;const d=Math.abs(me.x-evX());retur
 let dip=0;const pickSpots=()=>boxOn()?spotsX(choiceKey()):quizSeen()?[0,1,2,3].map(ansX):null;
 function dipTick(dt){const X=me.in?pickSpots():null,low=Math.min(cam.y+vh*.5,touch?175:Math.max(118,126/sc));let to=0;if(X){const y=Math.max(...X.map(ground))+42;if(touch||quizLow())to=boxOn()?Math.max(0,low-y-16/sc):Math.min(0,low-y-(touch?72:0)/sc);else if(!touch&&((X[0]+X.at(-1))/2-X[0]>vw/2-350/sc))to=Math.min(0,low-y-134/sc)}dip+=(to-dip)*(1-Math.exp(-4*dt))}
 /* 화면 맨 아래의 숲 좌표 */
-const footY=()=>Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(118,126/sc):150)-dip;
+const lowEdge=()=>Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(118,126/sc):150)-dip;
 /* 글이 화면 옆으로 잘리지 않는 자리: x에 두되 폭의 반(h)만큼 안쪽으로 */
 const inX=(x,h,l=0)=>clamp(x,cam.x-vw/2+h+8+l,cam.x+vw/2-h-8),partyW=()=>quizLow()?164/sc:0,inView=x=>Math.abs(x-cam.x)<vw/2-6;
 /* 고리의 번호와 앞쪽 반: 불꽃과 이펙트보다 위에 그려요. 땅 아래는 화면이 끝날 수 있어서 번호만 두고, 긴 글은 위쪽 상자에 적어요 */

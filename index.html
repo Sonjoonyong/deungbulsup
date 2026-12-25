@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/map.css?v=10">
 <link rel="stylesheet" href="css/teamlamp.css?v=10">
 <link rel="stylesheet" href="css/awards.css?v=10">
-<link rel="stylesheet" href="css/tidy.css?v=10"><link rel="stylesheet" href="css/again.css?v=10"><link rel="stylesheet" href="css/menu.css?v=10">
+<link rel="stylesheet" href="css/tidy.css?v=10"><link rel="stylesheet" href="css/again.css?v=10"><link rel="stylesheet" href="css/menu.css?v=10"><link rel="stylesheet" href="css/lobby.css?v=10">
 <!-- 두 번 누르거나 두 손가락으로 벌려도 화면이 커지지 않게. 이미 커져 있으면(zoomed) 오므려서 되돌릴 수 있게 둬요 -->
 <style>html,:where(body *){touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}html.zoomed,html.zoomed *{touch-action:pan-x pan-y pinch-zoom!important}</style>
 <script>(()=>{const V=window.visualViewport,big=()=>!!V&&V.scale>1.02,no=e=>{if(!big()&&e.cancelable)e.preventDefault()},o={passive:false};let t=0,x=0,y=0,X=0,Y=0;
@@ -185,8 +185,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
   <div id="prep">
   <div id="top"><div><label for="name">이름</label>
     <input id="name" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="숲에서 불릴 이름"></div>
-  <div id="roomBox" hidden><label for="code">친구와 함께할 방 코드</label>
-    <div id="rooms"><input id="code" maxlength="5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="방 코드 (비우면 혼자)"><button id="mk" type="button">새 코드</button></div></div></div>
+  <div id="roomBox" hidden><label for="code">친구의 방 코드</label>
+    <div id="rooms"><input id="code" maxlength="5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="코드가 있으면 입력"></div></div></div>
   <div id="setup">
     <div><div id="roles" role="group" aria-label="직업"></div>
       <span class="lab">빛 색깔</span><div id="cols"></div>
@@ -194,8 +194,21 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
     <section id="detail"><h2 id="roleName"></h2><dl id="info"></dl></section>
   </div>
   </div>
-  <div id="goBox"><button id="cont2" type="button" hidden></button><button id="go" type="submit">숲으로 들어가기</button></div>
-</form></div>
+  <div id="goBox"><button id="cont2" type="button" hidden></button><button id="go" type="submit">숲으로 들어가기</button><button id="solo" type="button" hidden>혼자 하기</button></div>
+</form>
+<section id="lobby" aria-label="대기방" hidden>
+  <header id="lobT"><button id="lobX" type="button">‹ 나가기</button><h1>대기방</h1><button id="lobC" type="button"><span>방 코드</span><b></b><i>초대</i></button></header>
+  <div id="lobS"></div>
+  <div id="lobM">
+    <div id="lobJ" role="group" aria-label="직업"></div>
+    <div id="lobK" role="group" aria-label="빛 색깔"></div>
+    <div id="lobP" role="group" aria-label="모험"></div>
+    <button id="lobG" type="button"></button>
+  </div>
+  <div id="lobL"><p id="lobW" role="status"></p><p id="lobR"></p><p id="lobN"></p></div>
+  <div id="lobB"><button id="lobH" type="button" hidden>합류하기</button><button id="lobA" type="button" hidden>혼자 시작</button><button id="lobY" type="button">준비</button></div>
+</section></div>
+<p id="lobSay" role="status" hidden></p>
 
 <script src="js/base.js?v=10"></script><script src="js/bake.js?v=10"></script>
 <script src="js/jobs.js?v=10"></script>
@@ -210,7 +223,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 <script src="js/players.js?v=10"></script>
 <script src="js/net-state.js?v=10"></script>
 <script src="js/net-link.js?v=10"></script>
-<script src="js/ver.js?v=10"></script>
+<script src="js/ver.js?v=10"></script><script src="js/landing.js?v=10"></script>
 <script src="js/skills.js?v=10"></script>
 <script src="js/foes.js?v=10"></script>
 <script src="js/dodge.js?v=10"></script>
@@ -272,6 +285,6 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 <script src="js/main.js?v=10"></script>
 <script src="js/pace.js?v=10"></script>
 <script src="js/opening.js?v=10"></script>
-<script src="js/start.js?v=10"></script>
+<script src="js/lobby.js?v=10"></script><script src="js/start.js?v=10"></script>
 </body>
 </html>
