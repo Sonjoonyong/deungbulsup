@@ -123,7 +123,7 @@ Object.assign(DODGE2,{
   bear(e,q,a,p,react,z){if(half2(q)&&z.go===null&&Math.random()<.5)return{go:e.x-gust2(now())*30}},
   spider(e){if(e.g&&webs.some(b=>(b.x-e.x)*(e.vx||0)>0&&Math.abs(b.x-e.x)<82))return{jump:1};for(const s of shots)if(s.k==='glass'&&s.way&&Math.abs(s.x-e.x)<105&&(e.x-s.x)*s.way>0&&s.y>ground(s.x)-60)return{jump:1}},
   moth(e,q,a,p,react){const b=react<9&&drops2.find(b=>b.e===e&&now()-b.t>.3&&Math.abs(b.x-e.x)<74);const r={};if(b)r.go=b.x+(e.x<b.x?-96:96);if(e.g&&alive().some(z=>z.k==='starlet'&&z.act&&now()-z.act.t0>.62))r.jump=1;if(r.go===undefined&&!p2busy(q))r.go=DODGE2.lodestar(e,react)??undefined;return r}});
-const p2busy=q=>!!q.act&&/plunge|dusk|stare|gale|floaty|seed/.test(q.act.k);
+const p2busy=q=>!!q.act&&/plunge|dusk|stare/.test(q.act.k);
 
 /* ===== 그림: 예고 ===== */
 const poly2=(L,w,c,al,dash)=>{g.save();g.globalAlpha=al;g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';if(dash)g.setLineDash(dash);g.beginPath();L.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.restore()};
