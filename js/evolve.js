@@ -27,7 +27,7 @@ const SAID={
   /* 세 번 걷기의 마지막 */
   cross(e,o,x,y){fx.push({k:'crescent',x,y:y-40,r:150,d:.55,t0:now()});for(const a of[.7,2.4])fx.push({k:'cut',x,y:y-44,a,d:.35,t0:now()});if(o)strike(true,e,x,y-36,150,60,1)},
   /* 돌림노래의 마지막 화음 */
-  chord(e,o,x,y){for(let i=0;i<4;i++)soon(i*.07,()=>ring(x,y-36,200+i*70,['#b9f29a','#ffe2a0','#ffb09a','#d0acff'][i],.7,9));fx.push({k:'notes',x,y,c:'#ffe2a0',d:1.2,t0:now()});near(x,y,390,a=>heal(a,22));if(o)strike(true,e,x,y-36,390,50,1);if(Math.abs(me.x-x)<900){chime(0,.8);chime(2,.8);chime(4,.8)}},
+  chord(e,o,x,y){for(let i=0;i<4;i++)soon(i*.07,()=>ring(x,y-36,200+i*70,['#b9f29a','#ffe2a0','#ffb09a','#d0acff'][i],.7,9));fx.push({k:'notes',x,y,c:'#ffe2a0',d:1.2,t0:now()});near(x,y,390,a=>heal(a,22));if(o)strike(true,e,x,y-36,390,36,1);if(Math.abs(me.x-x)<900){chime(0,.8);chime(2,.8);chime(4,.8)}},
   /* 진화한 순간. v=스킬 번호와 진화 번호 */
   grow(e,o,x,y,f,v){fx.push({k:'grow',e,d:2.4,t0:now()});ring(x,y-36,260,'#ffe2a0',.9,10);burst(x,y-44,'#ffe2a0',26);if(e!==me){const q=formOf(e.r,v%10,v/10|0);if(q)toast(`${e.name}님의 스킬 진화: ${q.n}`)}}};
 const SAID_KEYS=Object.keys(SAID);
@@ -43,9 +43,9 @@ const EVO={
   guard:{1:[
     {n:'되비추는 방벽',link:'gWall',root:1,cd:8,an:.5,d:'나와 주변 아군에게 45의 보호막을 부여합니다. 사용 후 1초 안에 받는 공격을 무효화하고, 맞은 사람마다 주변 적에게 55의 피해를 되돌려줍니다. 공격이 닿기 직전에 쓰세요.',
       go(e,o,x,y,f,p,t,l){DO.guard[1](e,o,x,y,f,l);fx.push({k:'glass',x,y,r:230,d:1,t0:now()});near(x,y,230,a=>{a.mir=now()+1;a.mirN=45+20*l})}},
-    {n:'주고받는 방패',cd:6,an:.4,d:'방패가 오갈 때 20씩 피해를 주고, 스친 아군에게 18의 보호막을 줍니다. 돌아온 방패를 받자마자 다시 누르면 더 세게 던집니다. 세 번째는 46의 피해를 줍니다.',
+    {n:'주고받는 방패',cd:6,an:.4,d:'방패가 오갈 때 18씩 피해를 주고, 스친 아군에게 18의 보호막을 줍니다. 돌아온 방패를 받자마자 다시 누르면 더 세게 던집니다. 세 번째는 38의 피해를 줍니다.',
       aim(e){const r=used(e,1);return r?r.n:0},
-      go(e,o,x,y,f,p,t){t=clamp(t|0,0,2);if(mineIs(e))shieldUp(e,25*p,5);const gave=new Set([e]),n=[20,32,46][t]*p,sp=820+t*140;
+      go(e,o,x,y,f,p,t){t=clamp(t|0,0,2);if(mineIs(e))shieldUp(e,25*p,5);const gave=new Set([e]),n=[18,26,38][t]*p,sp=820+t*140;
         shoot(e,f,{k:'shield',vx:f*sp,r:24+t*7,own:o,n,big:t>1,pierce:1,life:1.7,t0:now(),glow:t,on:q=>{if(q.taunt!==undefined)lureOne(q,e)},
           mv(s){const a=now()-s.t0;s.y=Math.min(s.y,ground(s.x)-30);for(const z of mineL())if(!z.down&&!gave.has(z)&&Math.abs(z.x-s.x)<46&&Math.abs(z.y-38-s.y)<70){gave.add(z);shieldUp(z,18*p);ring(z.x,z.y-36,60,'#7fdcff',.35,5)}
             if(a>.45){if(!s.back){s.back=1;s.seen.clear()}const dx=e.x-s.x,dy=e.y-38-s.y,D=Math.hypot(dx,dy)||1;s.vx=dx/D*(960+t*90);s.vy=dy/D*(960+t*90);if(D<36&&s.life>0){s.life=0;ring(e.x,e.y-36,70+t*20,'#ffe2a0',.35,7);if(o&&t<2&&!e.down){again(e,1,.75,t+1,0);if(e===me)chime(2+t*2,.8)}}}}})}},
@@ -62,8 +62,8 @@ const EVO={
       aim:e=>alive().filter(q=>readying(q)&&Math.abs(q.x-e.x)<300+q.w).length,
       go(e,o,x,y,f,p,t){DO.guard[2](e,o,x,y);if(!t)return;fx.push({k:'shards',x,y:y-60,c:'#ffd569',d:.7,t0:now(),big:1});pop(x,y-190,'기선 제압!','#ffd569',1);ring(x,y-40,420,'#ffd569',.55,11);shakeAt(x,.25);
         for(const q of alive())if(readying(q)&&Math.abs(q.x-x)<330+q.w)stun(q,1);near(x,y,420,a=>{a.cheer=Math.max(a.cheer||0,now()+4)})}},
-    {n:'별을 삼키는 외침',cd:9,an:.6,d:'적을 내 앞으로 끌어온 뒤 0.8초 뒤에 폭발시킵니다. 24의 피해에, 모인 적 하나마다 9씩 더해집니다. 많이 모아서 쓰세요.',
-      go(e,o,x,y,f,p){FORMS.guard[1][0].go(e,o,x,y,f,p);fx.push({k:'gulp',x,y:y-42,r:420,d:.85,t0:now()});after(e,.8,()=>{const L=liveIn(x,y-40,190),n=Math.min(8,L.filter(q=>!MOBS[q.k].boss).length);ring(x,y-40,210+n*12,'#ffd569',.55,12);fx.push({k:'nova2',x,y:y-42,r:200+n*14,c:'#ffd569',d:.6,t0:now()});shakeAt(x,.2+n*.04);strike(o,e,x,y-40,195,(24+9*n)*p,1);for(const q of L)stun(q,.7)})}},
+    {n:'별을 삼키는 외침',cd:9,an:.6,d:'적을 내 앞으로 끌어온 뒤 0.8초 뒤에 폭발시킵니다. 20의 피해에, 모인 적 하나마다 7씩 더해집니다. 많이 모아서 쓰세요.',
+      go(e,o,x,y,f,p){FORMS.guard[1][0].go(e,o,x,y,f,p);fx.push({k:'gulp',x,y:y-42,r:420,d:.85,t0:now()});after(e,.8,()=>{const L=liveIn(x,y-40,190),n=Math.min(8,L.filter(q=>!MOBS[q.k].boss).length);ring(x,y-40,210+n*12,'#ffd569',.55,12);fx.push({k:'nova2',x,y:y-42,r:200+n*14,c:'#ffd569',d:.6,t0:now()});shakeAt(x,.2+n*.04);strike(o,e,x,y-40,195,(20+7*n)*p,1);for(const q of L)stun(q,.7)})}},
     {n:'달빛 반격',cd:9,an:.4,d:'3초 동안 받는 피해가 70% 감소하고, 맞을 때마다 38의 피해를 되돌려줍니다. 다시 누르면 맞은 횟수만큼(최대 다섯 번) 힘이 폭발합니다. 맞은 직후 0.5초 안이면 피해가 1.5배입니다.',
       aim(e){const r=used(e,2);if(r)return 1+Math.min(5,e.ripoC||0)+(now()-(e.ripoAt||0)<.5?10:0);again(e,2,3);e.ripoC=0;e.ripoAt=0;return 0},
       go(e,o,x,y,f,p,t){if(!t){FORMS.guard[1][1].go(e,o,x,y,f,p);e.armor=e.ripo=now()+3;return}const n=(t-1)%10,sure=t>10;e.armor=e.ripo=0;fx.push({k:'crescent',x,y:y-42,r:200+n*34,d:.6,t0:now(),gold:sure});ring(x,y-40,210+n*34,sure?'#ffd569':'#cfe6ff',.5,10);if(sure)pop(x,y-190,'반격!','#ffd569',1);shakeAt(x,.12+n*.06);strike(o,e,x,y-40,200+n*34,(26+30*n)*(sure?1.5:1)*p,1)}}],
@@ -89,7 +89,7 @@ const EVO={
       go(e,o,x,y,f,p,t,l){DO.stone[2](e);if(mineIs(e))e.cheer=Math.max(e.cheer||0,now()+4);const seen=new Map();zone({form:'roll',e,x,y,till:now()+4,every:.04,run(q){if(e.down){q.till=0;return}q.x=e.x;q.y=e.y;if(Math.abs(e.vx)<130)return;for(const z of alive())if(Math.abs(z.x-e.x)<48+z.w&&Math.abs(z.y-e.y)<100&&!(now()-seen.get(z)<1)){seen.set(z,now());hitOne(o,e,z,28,e.x);stun(z,.6);burst(z.x,z.y-z.h/2,'#e8a85a',8);if(!MOBS[z.k].boss)z.vx=Math.sign(e.vx)*260;shakeAt(z.x,.16)}}})}},
     {n:'화산 갑옷',cd:11,an:.45,d:'4초 동안 받는 피해가 70% 감소합니다. 다시 누르면 바로 폭발하고, 막아 낸 만큼 강해집니다. 폭발한 자리에는 4초 동안 용암이 남습니다. 큰 공격을 막은 직후에 누르세요.',
       aim(e){if(used(e,2))return 1;again(e,2,3.95);return 0},
-      go(e,o,x,y,f,p,t){const boom=()=>{e.lava=0;const n=(34+Math.min(170,(e.kept||0)*1.9))*p;e.armor=0;crack(e.x,240);ring(e.x,e.y-36,255,'#ff9477',.55,12);fx.push({k:'nova2',x:e.x,y:e.y-40,r:240,c:'#ff9a4a',d:.7,t0:now()});shakeAt(e.x,.5);if(Math.abs(me.x-e.x)<600)sfx('boom',.8);strike(o,e,e.x,e.y-36,240,n,1);stunAll(e.x,240,.9);
+      go(e,o,x,y,f,p,t){const boom=()=>{e.lava=0;const n=(30+Math.min(135,(e.kept||0)*1.5))*p;e.armor=0;crack(e.x,240);ring(e.x,e.y-36,255,'#ff9477',.55,12);fx.push({k:'nova2',x:e.x,y:e.y-40,r:240,c:'#ff9a4a',d:.7,t0:now()});shakeAt(e.x,.5);if(Math.abs(me.x-e.x)<600)sfx('boom',.8);strike(o,e,e.x,e.y-36,240,n,1);stunAll(e.x,240,.9);
           const X=e.x;zone({form:'lava',x:X,y:ground(X),till:now()+4,every:.5,run(){strike(o,e,X,ground(X)-24,190,10*p)}})};
         if(t){if(e.lava)boom();return}e.armor=now()+4;e.kept=0;const no=e.lava=now();ring(x,y-34,100,'#ff9477',.4);fx.push({k:'heat',e,d:4,t0:now(),no});after(e,4,()=>{if(e.lava===no)boom()})}},
     {n:'한 몸 갑옷',cd:12,an:.45,d:'나와 주변 아군 모두가 3.5초 동안 받는 피해가 70% 감소합니다. 끝날 때 저마다 주변 적에게 24의 피해를 주고, 막아 낸 만큼 강해집니다.',
@@ -104,9 +104,9 @@ const EVO={
   hunter:{1:[
     {n:'활짝 피는 화살',link:'hTwin',cd:4,an:.4,d:'화살 셋을 부채꼴로 쏴 한 발에 13의 피해를 줍니다. 셋이 한 적에게 모두 적중하면 꽃처럼 터져 주변에 42의 피해를 더 줍니다. 가까이 다가가서 쏘세요.',
       go(e,o,x,y,f,p){after(e,.15,()=>{const C=new Map();for(const v of[-250,-95,45])shoot(e,f,{k:'arrow',vx:f*860,vy:v,g:260,own:o,n:13*p,glow:1,on(d,s){const c=(C.get(d)||0)+1;C.set(d,c);if(c<3)return;const X=d.x,Y=(d.y??ground(d.x))-Math.min(60,(d.h||100)/2);fx.push({k:'flower',x:X,y:Y,r:135,d:.7,t0:now()});ring(X,Y,140,'#ff9fb8',.45,8);strike(o,e,X,Y,125,42*p,1)}})})}},
-    {n:'바람을 타는 화살',cd:5,an:.4,d:'뒤로 미끄러지며 화살 셋을 쏴 한 발에 15의 피해를 줍니다. 그 순간 적의 공격을 피하면 바로 다시 쓸 수 있고, 다음 화살은 다섯 발이 되어 한 발에 21의 피해를 줍니다.',
+    {n:'바람을 타는 화살',cd:5,an:.4,d:'뒤로 미끄러지며 화살 셋을 쏴 한 발에 17의 피해를 줍니다. 그 순간 적의 공격을 피하면 바로 다시 쓸 수 있고, 다음 화살은 다섯 발이 되어 한 발에 24의 피해를 줍니다.',
       aim(e){const t=(e.windT||0)>now()?1:0;e.windT=0;return t},
-      go(e,o,x,y,f,p,t){for(const v of t?[-130,-85,-45,-10,25]:[-60,-25,10])shoot(e,f,{k:'arrow',vx:f*(t?1080:940),vy:v,g:120,own:o,n:(t?21:15)*p,big:!!t,glow:t});fx.push({k:'trail',e,x,y,X:x,d:.36,t0:now()},{k:'gust',x,y:y-36,f,d:.5,t0:now(),big:t});if(o){e.dash=.17;e.df=-f;e.inv=now()+.42;e.slip=now()+.42}}},
+      go(e,o,x,y,f,p,t){for(const v of t?[-130,-85,-45,-10,25]:[-60,-25,10])shoot(e,f,{k:'arrow',vx:f*(t?1080:940),vy:v,g:120,own:o,n:(t?24:17)*p,big:!!t,glow:t});fx.push({k:'trail',e,x,y,X:x,d:.36,t0:now()},{k:'gust',x,y:y-36,f,d:.5,t0:now(),big:t});if(o){e.dash=.17;e.df=-f;e.inv=now()+.42;e.slip=now()+.42}}},
     {n:'별을 먹은 화살',cd:6,an:.4,d:'화살이 적 사이를 다섯 번 튕기며 25의 피해를 줍니다. 튕길 때마다 15% 강해지고, 날아가다 아군 곁을 스치면 한 번 더 튕깁니다(최대 네 번). 아군이 섞여 있을 때 쏘세요.',
       go(e,o,x,y,f,p){after(e,.12,()=>{shoot(e,f,{k:'arrow',vx:f*960,vy:-20,own:o,n:25*p,big:1,pierce:1,life:.8,left:5,glow:1,fed:new Set([e]),
         mv(s){if(s.fed.size<5)for(const a of fighters())if(!a.down&&!s.fed.has(a)&&Math.hypot(a.x-s.x,a.y-38-s.y)<74){s.fed.add(a);s.left++;s.n*=1.15;s.r=Math.min(18,s.r+2);ring(a.x,a.y-36,64,'#ffe98a',.35,6);if(Math.abs(me.x-a.x)<700)chime(s.fed.size,.35)}},
@@ -117,10 +117,10 @@ const EVO={
     {n:'끝까지 당긴 화살',link:'hPierce',cd:7.2,an:.5,d:'한 번 누르면 활을 당기고, 다시 누르면 쏩니다. 줄어들던 고리가 금빛으로 빛나는 순간(1초 뒤)에 놓으면 135, 어긋나면 50이나 75의 피해를 줍니다. 모든 적을 관통합니다.',
       aim(e){const r=used(e,2);if(r){const u=now()-r.t0;return u>.82&&u<1.24?3:u>.5?2:1}again(e,2,1.9);const q=reOpen(e,2);if(q)soon(1.6,()=>{if(reOpen(e,2)===q&&!e.down)cast(e,2)});return e.echo?2:0},
       go(e,o,x,y,f,p,t){if(!t){fx.push({k:'draw',e,d:1.6,t0:now()});return}for(const s of fx)if(s.k==='draw'&&s.e===e)s.d=.01;const sure=t===3;shoot(e,f,{k:'beam',vx:f*(sure?1700:1350),r:sure?30:18,own:o,n:[0,50,75,135][t]*p,pierce:1,life:.9,big:1,on:d=>{if(sure&&'by'in d)stun(d,.6)}});fx.push({k:'pierce',x,y,f,d:sure?.6:.4,t0:now()});if(sure){pop(x,y-176,'완벽한 조준!','#ffd569',1);ring(x,y-38,130,'#ffd569',.4,9);fx.push({k:'nova2',x:x+f*30,y:y-38,r:120,c:'#ffd569',d:.4,t0:now()});shakeAt(x,.35,400)}}},
-    {n:'이어진 덫',cd:6,an:.4,d:'덫을 셋까지 설치하고, 덩굴이 덫끼리 이어집니다. 하나가 밟히면 모두 함께 폭발해 48의 피해를 주고 2초 속박합니다. 덫과 덫 사이의 적도 30의 피해를 받고 속박됩니다.',
+    {n:'이어진 덫',cd:6,an:.4,d:'덫을 셋까지 설치하고, 덩굴이 덫끼리 이어집니다. 하나가 밟히면 모두 함께 폭발해 56의 피해를 주고 2초 속박합니다. 덫과 덫 사이의 적도 30의 피해를 받고 속박됩니다.',
       go(e,o,x,y,f,p){const own=()=>fields.filter(q=>q.form==='trap'&&q.e===e&&q.till>now());const L=own();if(L.length>2)L[0].till=0;const Y=e.on?.y??ground(x);
         zone({form:'trap',evo:1,e,x,y:Y,till:now()+20,every:.1,tick:now()+.3,run(q){if(!alive().some(z=>!MOBS[z.k].still&&Math.abs(z.x-x)<36+z.w*.6&&Math.abs(z.y-Y)<90))return;const A=own(),a=Math.min(...A.map(q=>q.x)),b=Math.max(...A.map(q=>q.x)),hit=new Set();
-          for(const t of A){t.till=0;ring(t.x,t.y-20,140,'#b9f29a',.45,8);fx.push({k:'thorns',x:t.x,y:t.y,r:120,d:.8,t0:now()});if(o)for(const z of foes())if(!hit.has(z.d)&&Math.hypot(z.x-t.x,z.y-z.h/2-t.y+30)<130+z.w){hit.add(z.d);wound(z,48*p,e,1,0,t.x)}for(const z of foeNear(t.x,t.y-30,130))bindMob(z,2)}
+          for(const t of A){t.till=0;ring(t.x,t.y-20,140,'#b9f29a',.45,8);fx.push({k:'thorns',x:t.x,y:t.y,r:120,d:.8,t0:now()});if(o)for(const z of foes())if(!hit.has(z.d)&&Math.hypot(z.x-t.x,z.y-z.h/2-t.y+30)<130+z.w){hit.add(z.d);wound(z,56*p,e,1,0,t.x)}for(const z of foeNear(t.x,t.y-30,130))bindMob(z,2)}
           if(b-a>60){fx.push({k:'thorns',x:(a+b)/2,y:ground((a+b)/2),r:(b-a)/2,d:.8,t0:now()});for(const z of alive())if(z.x>a-20&&z.x<b+20&&z.y>ground(z.x)-190&&!hit.has(z)&&!(z.root>now()+1.5)){hitOne(o,e,z,30*p,q.x);bindMob(z,1.2)}}}})}},
     {n:'모두의 사냥감',cd:9,an:.5,d:'가장 튼튼한 적에게 42의 피해를 주고 7초 동안 표시합니다. 모두가 그 적에게 주는 피해가 25% 증가하고, 끝날 때 그동안 깎인 체력의 15%만큼 더 피해를 줍니다. 쓰러지면 옆으로 옮겨 갑니다.',
       aim:e=>FORMS.hunter[1][1].aim(e),
@@ -141,9 +141,9 @@ const EVO={
       go(e,o,x,y,f,p){const W0=new Set(alive().filter(readying));fx.push({k:'trail',e,x,y,X:x,d:.42,t0:now()});if(o){e.f=f;e.dash=.21;e.inv=now()+.34}
         after(e,.21,()=>{const a=Math.min(x,e.x)-24,b=Math.max(x,e.x)+34;let hit=0;for(const q of foes())if(q.x+q.w>a&&q.x-q.w<b&&q.y>e.y-120&&q.y-q.h<e.y+12){const s=W0.has(q.d);if(s){hit++;fx.push({k:'cut',x:q.x,y:q.y-q.h*.5,a:f>0?.3:2.8,d:.35,t0:now()},{k:'crescent',x:q.x,y:q.y-q.h*.5,r:90,d:.45,t0:now()})}if(o)wound(q,(s?78:26)*p,e,1,0,x)}
           if(hit&&o){e.cd[1]=Math.min(e.cd[1],now()+.35);pop(e.x,e.y-176,'빈틈!','#ffd569',1);if(e===me)chime(5,.7)}})}},
-    {n:'세 번 걷기',cd:6,an:.26,d:'1.5초 안에 다시 눌러 세 번까지 연속으로 돌진합니다. 한 번에 24의 피해를 줍니다. 세 번 모두 적을 베면 달빛이 교차하며 주변에 60의 피해를 더 줍니다.',
+    {n:'세 번 걷기',cd:6,an:.26,d:'1.5초 안에 다시 눌러 세 번까지 연속으로 돌진합니다. 한 번에 22의 피해를 줍니다. 세 번 모두 적을 베면 달빛이 교차하며 주변에 60의 피해를 더 줍니다.',
       aim(e){const r=used(e,1),n=r?r.n:0;if(!n)e.cuts=0;if(n<2)again(e,1,1.5,n+1);return n},
-      go(e,o,x,y,f,p,t){fx.push({k:'trail',e,x,y,X:x,d:.42,t0:now()},{k:'gust',x,y:y-36,f:-f,d:.3,t0:now(),c:'#d0acff'});if(!o)return;e.f=f;e.dash=.21;e.inv=now()+.32;after(e,.21,()=>{if(swing(e,24*p,40,Math.abs(e.x-x)+24,1))e.cuts=(e.cuts||0)+1;if(t===2&&e.cuts>2)tellEvo(e,'cross')})}},
+      go(e,o,x,y,f,p,t){fx.push({k:'trail',e,x,y,X:x,d:.42,t0:now()},{k:'gust',x,y:y-36,f:-f,d:.3,t0:now(),c:'#d0acff'});if(!o)return;e.f=f;e.dash=.21;e.inv=now()+.32;after(e,.21,()=>{if(swing(e,22*p,40,Math.abs(e.x-x)+24,1))e.cuts=(e.cuts||0)+1;if(t===2&&e.cuts>2)tellEvo(e,'cross')})}},
     {n:'뒤바뀌는 그림자',cd:6,an:.3,d:'적의 등 뒤로 순간 이동해 46의 피해를 주고, 있던 자리에 그림자를 남깁니다. 2.6초 안에 다시 누르면 그림자와 자리를 바꾸고, 두 곳이 함께 폭발해 44의 피해를 줍니다.',
       aim(e){if(used(e,1))return -1;again(e,1,2.6,0,.35);return FORMS.shade[0][1].aim(e)||0},
       go(e,o,x,y,f,p,id){if(id!==-1){zone({form:'shade',e,x,y,f,till:now()+2.7,every:9,tick:now()});FORMS.shade[0][1].go(e,o,x,y,f,p,id);return}
@@ -171,8 +171,8 @@ const EVO={
       go(e,o,x,y,f,p,t,l){DO.herb[1](e,o,x,y,f,l);zone({form:'full',x,y,till:fields.at(-1).till,every:.5,run(q){const n=fighters().filter(a=>!a.down&&Math.abs(a.x-x)<140&&Math.abs(a.y-y)<95).length,was=q.on;q.on=n>=Math.min(3,Math.max(2,fighters().length));if(!q.on)return;if(!was){ring(x,y-20,190,'#ffd0dc',.6,10);fx.push({k:'flower',x,y:y-40,r:170,d:.9,t0:now()})}for(const a of mineL())if(!a.down&&Math.abs(a.x-x)<140&&Math.abs(a.y-y)<95){heal(a,5,1);a.cheer=Math.max(a.cheer||0,now()+.9)}}})}},
     {n:'옮겨 피는 꽃',cd:11,an:.5,d:'꽃잎이 6초 동안 나를 따라다니며 주변을 1초마다 8씩 회복시킵니다. 스친 아군에게도 꽃이 피어, 5초 동안 1초마다 8씩 회복하고 18의 보호막을 얻습니다. 모두를 스쳐 가세요.',
       go(e,o,x,y,f,p){FORMS.herb[0][0].go(e,o,x,y,f,p);const got=new Set([e]);zone({form:'spread',e,x,y,till:now()+6,every:.08,run(q){if(e.down){q.till=0;return}q.x=e.x;for(const a of fighters())if(!a.down&&!got.has(a)&&Math.hypot(a.x-e.x,a.y-e.y)<92){got.add(a);zone({form:'petals',e:a,x:a.x,y:a.y,till:now()+5,every:9,tick:now()});fx.push({k:'vine',e,z:a,d:.6,t0:now()});if(mineIs(a)){a.bloom=Math.max(a.bloom||0,now()+5);shieldUp(a,18*p,5);pop(a.x,a.y-158,'꽃이 옮겨 피었습니다','#ffb7c5')}if(Math.abs(me.x-a.x)<700)chime(got.size,.5)}}})}},
-    {n:'번지는 꽃망울',cd:9,an:.5,d:'꽃봉오리가 1.4초 뒤 폭발해 아군을 34 회복시키고 적에게 40의 피해를 줍니다. 맞은 적 둘에게 꽃망울이 옮겨 붙어, 두 번 더 번지며 24의 피해와 12의 회복을 줍니다. 적이 모인 곳에 심으세요.',
-      go(e,o,x,y,f,p){FORMS.herb[0][1].go(e,o,x,y,f,p);const been=new Set(),next=(X,Y,r,deep)=>{for(const q of liveIn(X,Y,r).filter(q=>!been.has(q)).sort((a,b)=>Math.abs(a.x-X)-Math.abs(b.x-X)).slice(0,2)){been.add(q);zone({form:'sprout',q,x:q.x,y:q.y,till:now()+.8,every:.03,run(z){z.x=q.x;z.y=q.y}});soon(.78,()=>{const A=q.x,B=q.y-q.h/2;ring(A,B,140,'#ffb09a',.4,7);fx.push({k:'flower',x:A,y:B,r:115,d:.6,t0:now()});near(A,q.y,170,a=>heal(a,12*p));strike(o,e,A,B,130,24*p,1);if(deep<2)next(A,B,190,deep+1)})}};soon(1.42,()=>next(x,y-30,215,1))}}],
+    {n:'번지는 꽃망울',cd:9,an:.5,d:'꽃봉오리가 1.4초 뒤 폭발해 아군을 34 회복시키고 적에게 40의 피해를 줍니다. 맞은 적 둘에게 꽃망울이 옮겨 붙어, 두 번 더 번지며 20의 피해와 12의 회복을 줍니다. 적이 모인 곳에 심으세요.',
+      go(e,o,x,y,f,p){FORMS.herb[0][1].go(e,o,x,y,f,p);const been=new Set(),next=(X,Y,r,deep)=>{for(const q of liveIn(X,Y,r).filter(q=>!been.has(q)).sort((a,b)=>Math.abs(a.x-X)-Math.abs(b.x-X)).slice(0,2)){been.add(q);zone({form:'sprout',q,x:q.x,y:q.y,till:now()+.8,every:.03,run(z){z.x=q.x;z.y=q.y}});soon(.78,()=>{const A=q.x,B=q.y-q.h/2;ring(A,B,140,'#ffb09a',.4,7);fx.push({k:'flower',x:A,y:B,r:115,d:.6,t0:now()});near(A,q.y,170,a=>heal(a,12*p));strike(o,e,A,B,130,20*p,1);if(deep<2)next(A,B,190,deep+1)})}};soon(1.42,()=>next(x,y-30,215,1))}}],
   2:[
     {n:'되살리는 새순',link:'bCare',root:1,cd:4.8,an:.5,d:'가장 다친 아군을 40 회복시킵니다. 체력이 30% 아래였으면 80을 회복하고 잠시 무적이 됩니다. 쓰러진 아군이 가까이 있으면 바로 부활시키며, 그때는 쿨타임이 16초가 됩니다.',
       aim(e){const L=fighters().filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<480),d=L.find(q=>q.down);if(d){e.cd[2]=now()+16;return d.u}return L.filter(q=>!q.down).sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0]?.u||e.u},
@@ -193,14 +193,14 @@ const EVO={
       go(e,o,x,y){DO.bard[1](e,o,x,y);for(const a of fighters())if(a!==e&&!a.down&&Math.hypot(a.x-x,a.y-y)<330)a.reply=now()+3}},
     {n:'깊은 자장가',cd:11,an:.8,d:'주변 적을 4.5초 재우고 아군을 16 회복시킵니다. 잠든 적은 맞으면 깨지만, 깨우는 첫 공격의 피해는 2.5배입니다. 가장 강한 스킬로 깨우세요. 보스는 무력화 게이지가 크게 쌓입니다.',
       go(e,o,x,y,f,p){for(let i=0;i<4;i++)soon(i*.13,()=>ring(x,y-36,350,'#d0acff',.8,4));fx.push({k:'notes',x,y,c:'#d0acff',d:1.1,t0:now()});soon(.2,()=>{for(const q of alive())if(Math.hypot(q.x-x,q.y-y)<360+q.w){if(MOBS[q.k].boss){stun(q,2.3);continue}stun(q,4.5);q.dream=now()+4.5;q.dreamHp=mobHp(q)}near(x,y,350,a=>heal(a,16*p))})}},
-    {n:'커지는 돌림노래',cd:9,an:.8,d:'노래가 여섯 번 반복되며 점점 커집니다. 그때마다 아군은 7에서 14 회복하고 적은 9에서 19의 피해를 받습니다. 내가 한 번도 맞지 않으면 끝날 때 큰 화음이 22의 회복과 50의 피해를 줍니다.',
-      go(e,o,x,y,f,p){const t0=now();fx.push({k:'choirup',e,d:4,t0});for(let i=0;i<6;i++)after(e,.1+i*.65,()=>{ring(e.x,e.y-36,240+i*26,['#b9f29a','#ffe2a0','#ffb09a','#d0acff'][i%4],.6,5+i);fx.push({k:'notes',x:e.x,y:e.y,c:'#b9f29a',d:.7,t0:now(),few:1});near(e.x,e.y,240+i*26,a=>heal(a,(7+1.4*i)*p));strike(o,e,e.x,e.y-36,225+i*26,(9+2*i)*p);if(i===5&&o&&e.hurtT<t0)soon(.3,()=>tellEvo(e,'chord'))})}}],
+    {n:'커지는 돌림노래',cd:9,an:.8,d:'노래가 여섯 번 반복되며 점점 커집니다. 그때마다 아군은 6에서 12 회복하고 적은 7에서 13의 피해를 받습니다. 내가 한 번도 맞지 않으면 끝날 때 큰 화음이 22의 회복과 36의 피해를 줍니다.',
+      go(e,o,x,y,f,p){const t0=now();fx.push({k:'choirup',e,d:4,t0});for(let i=0;i<6;i++)after(e,.1+i*.65,()=>{ring(e.x,e.y-36,240+i*26,['#b9f29a','#ffe2a0','#ffb09a','#d0acff'][i%4],.6,5+i);fx.push({k:'notes',x:e.x,y:e.y,c:'#b9f29a',d:.7,t0:now(),few:1});near(e.x,e.y,240+i*26,a=>heal(a,(6+1.2*i)*p));strike(o,e,e.x,e.y-36,225+i*26,(7+1.2*i)*p);if(i===5&&o&&e.hurtT<t0)soon(.3,()=>tellEvo(e,'chord'))})}}],
   2:[
-    {n:'박자 맞추는 응원가',link:'cBeat',root:1,cd:11.2,an:.8,d:'6초 동안 나와 주변 아군의 공격력이 30% 증가합니다. 이후 1초마다, 고리가 몸에 닿을 때 다시 누르면 아군이 8 회복하고 응원이 1.5초 길어집니다(최대 네 박자).',
+    {n:'박자 맞추는 응원가',link:'cBeat',root:1,cd:11.2,an:.8,d:'6초 동안 나와 주변 아군의 공격력이 30% 증가합니다. 이후 1초마다, 고리가 몸에 닿을 때 다시 누르면 아군이 8 회복하고 적이 10의 피해를 받으며, 응원이 1.5초 길어집니다(최대 네 박자).',
       aim(e){const r=used(e,2);if(!r){e.beat0=now();again(e,2,1.24,1,.3);return 0}const ok=Math.abs(now()-e.beat0-r.n)<.24;if(ok&&r.n<4)again(e,2,e.beat0+r.n+1.24-now(),r.n+1,.3);return ok?r.n:-1},
       go(e,o,x,y,f,p,t,l){if(!t){DO.bard[2](e,o,x,y,f,l);for(const q of fields)if(q.form==='tempo'&&q.e===e)q.till=0;zone({form:'tempo',e,x,y,n:0,till:now()+4.3,every:.05,run(q){q.x=e.x;q.y=e.y;if(e.down||now()-q.t0>q.n+1.3)q.till=0}});return}
         const q=fields.find(q=>q.form==='tempo'&&q.e===e);if(t<0){if(q)q.till=0;pop(e.x,e.y-170,'엇박','#c3dcd6');return}if(q)q.n=t;ring(x,y-36,280+t*20,'#ffd569',.5,8+t);fx.push({k:'beat',x,y,c:'#ffd569',d:.7,t0:now(),few:1});if(Math.abs(me.x-x)<900)chime(t+1,.7);
-        near(x,y,330,a=>{heal(a,t>3?16:8);a.cheer=Math.max(a.cheer||0,now())+1.5;charge(a,2)});strike(o,e,x,y-36,300,t>3?44:16,t>3)}},
+        near(x,y,330,a=>{heal(a,t>3?16:8);a.cheer=Math.max(a.cheer||0,now())+1.5;charge(a,2)});strike(o,e,x,y-36,300,t>3?32:10,t>3)}},
     {n:'주고받는 장단',cd:15,an:.8,d:'5초 동안 나와 주변 아군의 쿨타임이 2배 빨리 줄고 1초마다 5씩 회복합니다. 그동안 한 명이 스킬을 쓸 때마다 다른 아군의 쿨타임이 0.6초씩 더 감소합니다. 번갈아 쏟아부으세요.',
       go(e,o,x,y,f,p){FORMS.bard[1][0].go(e,o,x,y,f,p);for(const a of fighters())if(!a.down&&Math.hypot(a.x-x,a.y-y)<330){a.trade=now()+5*p;fx.push({k:'choirup',e:a,d:5*p,t0:now(),c:'#7fdcff'})}}},
     {n:'막이 오르는 무대',cd:13,an:.8,d:'8초 동안 무대를 펼칩니다. 위의 아군은 공격력이 30% 증가하고 1초마다 5씩 회복합니다. 무대 위에서 궁극기를 쓰면 게이지 30을 돌려받고 모두 20 회복합니다. 궁극기에 맞춰 펼치세요.',
@@ -218,7 +218,7 @@ const evoOf=(r,id,v)=>EVO[r]?.[id]?.[v-3]||null;
 /* ----- 고르기 ----- */
 const grown=()=>Object.values(me.vr).filter(v=>v>2).length;
 /* 지금 키울 차례면 11이나 12. 깬 방 수로 셈하니 늦게 온 사람도 빠지지 않아요 */
-const evoDue=n=>{const k=grown()+1;return k<3&&n>=EVO_AT()[k]&&me.vr[1]!==undefined&&me.vr[2]!==undefined?10+k:0};
+function evoDue(n){const k=grown()+1;return k<3&&n>=EVO_AT()[k]&&me.vr[1]!==undefined&&me.vr[2]!==undefined?10+k:0}
 const evoPicks=()=>{const L=[1,2].filter(id=>!(me.vr[id]>2)).map(id=>[id,3+(me.vr[id]|0)]);return grown()?[...L,[4,3],[4,4]].slice(0,3):L};
 function showEvos(k){const L=evoPicks();$('blessN').textContent=k===11?'진화할 스킬을 선택하세요':'한 번 더 진화할 스킬을 선택하세요';$('blessL').textContent=k===11?'앞에서 고른 스킬이 진화합니다. 여섯 번째 큰 등불을 되찾으면 한 번 더 진화합니다':'이번 모험의 마지막 진화입니다';
   $('cards').replaceChildren(...L.map(([id,v],i)=>{const q=evoOf(me.r,id,v),b=document.createElement('button');b.type='button';b.className='evo';b.style.setProperty('--h',id===4?'#ffd569':'#ffc6f0');b.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${id===4?'궁극기':`스킬 ${id} · 쿨타임 ${q.cd}초`} · ${q.from}에서</i><span>${q.d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeForm(i);return b}));$('bless').hidden=false}

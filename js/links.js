@@ -42,7 +42,7 @@ function hearLinks(o,L){if(!Array.isArray(L))return;let top=o.lkN??-1;for(const 
   const ms=s[3].slice(0,12).map(id=>alive().find(q=>q.id===id)).filter(Boolean);
   if(s[1]===1)setLink(ms,o);else if(s[1]===2)burstLink(num(s[2],0,5)|0,ms,o,false);else if(s[1]===3){const x=num(s[3][0],0,W);lastUlt=null;soon(.6,()=>duet(x,o,false))}}o.lkN=top}
 /* 구해 주면 둘 다 잠깐 단단해져요 */
-function saved(a,by){relSaved(a,by);if(flameLv(1)&&(a===me||a===bot))lampSay(1,a.x);for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.shT>now()?e.sh:0,30);e.shT=now()+6;charge(e,10)}fx.push({k:'vine',e:by,z:a,d:.7,t0:now()});ring(a.x,a.y-34,120,'#ffe2a0',.6,8);if(by===me){pop(a.x,a.y-170,'구출!','#ffe2a0',1);chime(3);soon(.09,()=>chime(5))}}
+function saved(a,by){relSaved(a,by);if(flameLv(1)&&(a===me||a===bot))lampSay(1,a.x);relSaved(a,by);for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.shT>now()?e.sh:0,30);e.shT=now()+6;charge(e,10)}fx.push({k:'vine',e:by,z:a,d:.7,t0:now()});ring(a.x,a.y-34,120,'#ffe2a0',.6,8);if(by===me){pop(a.x,a.y-170,'구출!','#ffe2a0',1);chime(3);soon(.09,()=>chime(5))}}
 
 /* 떨어진 등불: 등불마다 누가 서 있어야 밝아져요. 다 밝힌 등불은 꺼지지 않아요 */
 const twinX=()=>(R.n>=4?[.24,.5,.76]:[.32,.68]).map(k=>Math.round(W*k)),atLamp=(e,x)=>!e.down&&Math.abs(e.x-x)<125&&e.y>ground(x)-210;

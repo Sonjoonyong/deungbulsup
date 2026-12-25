@@ -14,6 +14,9 @@ add('omen-day-crowd',()=>{__room(3,'wave');mobs.length=0;R.seed=[...Array(3000).
 /* 적: 지역마다 셋씩, 가만히 / 예고 / 공격 */
 for(const[z,ks]of[[1,['moss','thorn','wisp']],[2,['shroom','bat','bloom']],[3,['wolf','guardian','ember']]])for(const[n,s]of[['idle',0],['warn',.3],['act',.75]])
   add(`mob${z}-${n}`,({z,ks,s})=>{__room(z*4-3,'hunt');mobs.length=0;__put(1000);ks.forEach((k,i)=>{const q=__mob(k,1120+i*130);if(k==='bat')q.y+=90});__run(.3);if(s){for(const q of mobs)mobDo(q,MOBS[q.k].acts[0],me.x,me.y,1);__run(s)}},{z,ks,s});
+/* 새 지역의 적: 지역마다 셋씩 */
+for(const[d,ks]of[[17,['frog','lily','eel']],[25,['hedge','vine','page']],[33,['shard','mole','prism']],[41,['hare','snowolf','icicle']],[49,['star','scarab','shadow']]])for(const[n,s]of[['idle',0],['warn',.8],['act',1.12]])
+  add(`wild${(d-1)/8+2}-${n}`,({d,ks,s})=>{__room(d,'hunt');mobs.length=0;__put(1000);ks.forEach((k,i)=>{const q=__mob(k,1110+i*150);if(MOBS[k].fly>100)q.y+=70});__run(.3);for(const q of mobs)if(s){const a=MOBS[q.k].acts[0];mobDo(q,a,me.x,me.y,1);q.act.t0=now()+.9-ACT[a].w*s}__run(s?.9:.1)},{d,ks,s});
 /* 새 방: 불씨의 네 표정, 둥지 */
 for(const[n,u]of[['wait',0],['go',1],['fear',2],['home',3]])add(`walk-${n}`,({u})=>{__room(5,'walk');mobs.length=0;R.next=1e9;R.wx=u===3?walkEnd()-60:900;__put(R.wx-(u?90:300));if(u===2)R.lamp=R.lampMax*.3;if(u===3){R.wx=walkEnd();R.clear=1;mobs.length=0}__run(.9)},{u});
 for(const[n,u]of[['idle',6],['pang',1.1]])add(`nest-${n}`,({u})=>{__room(5,'nest');const q=nests()[0];__put(q.x-170);for(const z of nests()){z.awake=true;z.next=now()+u}for(const z of mobs)if(z.k!=='nest')z.dead=z.gone=1;__run(.8)},{u});

@@ -1,14 +1,35 @@
 /* ===== 헌책 장수의 퀴즈 =====
    지역마다 3번째 방을 깬 뒤에 만나요. 과반수가 곁에 모이면 시작하고, 모이기 싫으면 그냥 지나가도 돼요. 한 번에 두 문제예요.
    답은 바닥의 자리 넷 가운데 하나에 서서 골라요. 시간이 끝나면 서 있는 사람의 표만 세요.
-   과반수가 맞히면 모두 작은 선물, 과반수가 틀리면 모두 아주 작은 벌, 어느 쪽도 아니면 아무 일도 없어요.
+   과반수가 맞히면 모두 좋은 효과, 과반수가 틀리면 모두 아주 약한 나쁜 효과, 어느 쪽도 아니면 아무 일도 없어요.
    둘 이상이면 그중 두 사람에게만 "이건 아니다" 하는 귀띔이 하나씩 보여요. 서로 말해 줘야 도움이 돼요.
    문제는 quiz-bank.js에 있어요. 판의 씨앗 숫자로 섞어서 한 판에 같은 문제가 두 번 나오지 않아요 */
-const QUIZZER={k:'modori',n:'헌책 장수 모도리',a:['책은 무겁고 답은 가볍지. 문제 둘만 풀고 가지 않겠나?','답이라고 생각하는 자리에 서면 돼. 여럿이 맞히면 선물이 있고, 여럿이 틀리면 책 먼지를 좀 마실 거야.','절반 넘게 내 곁에 모이면 시작하지.'],idle:'모르면 물어봐. 나 말고, 옆 사람한테.'};
+const QUIZZER={k:'modori',n:'헌책 장수 모도리',a:['책은 무겁고 답은 가볍지. 문제 둘만 풀고 가지 않겠나?','답이라고 생각하는 자리에 서면 돼. 여럿이 맞히면 이 지역 보스를 이길 때까지 힘이 되고, 여럿이 틀리면 그때까지 조금 고생할 거야.','절반 넘게 내 곁에 모이면 시작하지.'],idle:'모르면 물어봐. 나 말고, 옆 사람한테.'};
 const QUIZ={ask:22,hurry:3.2,show:7.5,gather:4,near:330,n:2};
-/* 맞히면 받는 것과 틀리면 받는 벌. 문제마다 하나씩 정해져 있어요 */
-const PRIZE=[{d:'빛조각 +15',go(){coins(15)}},{d:'체력 30% 회복',go(){gainHp(maxHp(me)*.3)}},{d:'궁극기 게이지 +30',go(){me.ult=Math.min(100,(me.ult||0)+30)}},{d:'피해를 40까지 막는 보호막 획득',go(){me.sh=Math.max(me.shT>now()?me.sh:0,40);me.shT=now()+90}}];
-const FINE=[{d:'책 먼지를 마셔 체력 8% 감소',go(){lose(.08)}},{d:'김이 빠져 궁극기 게이지 -15',go(){me.ult=Math.max(0,(me.ult||0)-15)}},{d:'책값으로 빛조각 -5',go(){coins(-5)}}];
+/* ----- 퀴즈 효과 -----
+   회복으로 지워지지 않고, 그 지역의 보스를 이기거나 지역이 바뀌면 끝나요. 한 지역의 두 문제는 서로 다른 종류를 줘요.
+   그래서 같은 수치가 두 번 더해지지 않고, 아무리 나빠도 아래 적힌 값까지예요. 정예도 지역에 한 마리뿐이에요.
+   k=이름표, n=화면에 늘 보이는 글, d=설명. 0~2가 맞혔을 때, 3~5가 틀렸을 때 */
+const QFX=[{k:'pow',n:'공격력 +6%',d:'주는 피해가 6% 증가합니다.'},{k:'quick',n:'쿨타임 -6%',d:'스킬 쿨타임이 6% 감소합니다.'},{k:'redraw',n:'축복 다시 뽑기 1회',d:'축복을 고를 때 보기를 한 번 바꿀 수 있습니다.'},
+  {k:'soft',n:'받는 피해 +5%',d:'받는 피해가 5% 증가합니다.'},{k:'slow',n:'쿨타임 +5%',d:'스킬 쿨타임이 5% 증가합니다.'},{k:'hound',n:'정예 추격',d:'다음 일반 전투에 정예 하나가 더 나옵니다.'}];
+/* 저장: p=지역, L=걸린 것들. 체크포인트로 돌아가도 지금 값 그대로예요 */
+keepRun('quiz',{get:()=>me.qz,set:v=>{me.qz=v},back:(was,cur)=>cur,clean:v=>({p:num(Math.floor(v?.p),0,99),L:[...new Set(Array.isArray(v?.L)?v.L:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<QFX.length).slice(0,QUIZ.n)})});
+const OWED=1<<11,CAME=1<<12,HOUNDID=91; // 정예가 올 차례인지와 이미 왔는지는 부탁과 같은 자리(fates.b)에 적어서 모두 같아요
+const quizOn=()=>!camp()&&me.qz.p===partOf(R.d)&&!(R.k==='boss'&&R.clear===1),quizFx=()=>quizOn()?me.qz.L.filter(i=>i!==5||!(bitsOf()&CAME)).map(i=>QFX[i]):[],quizHas=(e,i)=>(e===me||e===bot)&&quizOn()&&me.qz.L.includes(i);
+const quizMul=e=>quizHas(e,0)?1.06:1,quizSoft=e=>quizHas(e,3)?1.05:1,quizCd=e=>(quizHas(e,1)?.94:1)*(quizHas(e,4)?1.05:1);
+function quizGive(res,j){const p=partOf(R.d),i=(res===2?3:0)+(R.seed+p+j)%3;if(me.qz.p!==p)me.qz={p,L:[]};if(!me.qz.L.includes(i))me.qz.L.push(i);if(i===5)addBit(OWED);return QFX[i]}
+/* 축복 다시 뽑기: 되도록 지금 보기에 없던 것으로 */
+const redraws=()=>quizHas(me,2)?1:0;
+function redraw(){if(!redraws()||!me.offer?.length)return;const was=me.offer;let best=null,low=9;for(let k=0;k<12&&low;k++){const L=offer(),n=L.filter(q=>was.includes(q)).length;if(n<low){low=n;best=L}}me.offer=best;me.qz.L=me.qz.L.filter(i=>i!==2);me.acted=1;sound('cards');askBless(1);stash()}
+{const b=document.createElement('button');b.id='redrawB';b.type='button';b.hidden=true;b.textContent='다시 뽑기 1회';b.onclick=redraw;$('meltB').after(b)}
+/* 정예: 우두머리와 보스 방은 건너뛰고, 다음 일반 전투에 한 번. 길잡이만 불러요 */
+function houndTick(t){
+  if(quizHas(me,5))addBit(OWED);const v=bitsOf();if(!(v&OWED)||v&CAME||R.clear||t-R.at<3||calmRoom()||R.k==='boss'||R.k==='chief'||!leads())return;addBit(CAME);
+  const L=POOL[zoneOf(R.d)],F=F1(),x=F?F.x<W/2?Math.min(W-220,F.x+600):Math.max(220,F.x-600):W/2,m=addMob(HOUNDID,L[(R.seed+R.d)%Math.min(3,L.length)][0],clamp(x,120,W-120),1);m.next=t+1.2;m.awake=true;arrive(m)}
+/* 걸려 있는 효과는 체력 막대 위에 늘 보여요 */
+const qfxBox=document.createElement('div');qfxBox.id='qfx';$('me').prepend(qfxBox);let qfxKey='';
+setInterval(()=>{const L=me.in?quizFx():[],k=L.map(q=>q.k).join();if(k===qfxKey)return;qfxKey=k;qfxBox.replaceChildren(...L.map(q=>{const e=document.createElement('span');e.className=QFX.indexOf(q)<3?'up':'down';e.title=q.d;e.textContent=q.n;return e}))},200);
+
 let quiz={ep:-1,seq:0,ph:'',j:0,res:0,t0:0,h:0,at:[],of:0,say:0,only:0};
 /* 이 방의 j번째 문제: 씨앗 숫자로 섞은 차례에서 지역마다 둘씩 */
 const quizMemo={s:-1,L:[]},quizAt=(d,j)=>{if(quizMemo.s!==R.seed){const r=rngOf(R.seed*13+5),L=BANK.map((_,i)=>i);for(let i=L.length;--i>0;){const k=r()*(i+1)|0;[L[i],L[k]]=[L[k],L[i]]}Object.assign(quizMemo,{s:R.seed,L})}return BANK[quizMemo.L[((partOf(d)-1)*QUIZ.n+j)%BANK.length]]};
@@ -19,8 +40,10 @@ const crewP=()=>{const T=performance.now();return[me,...[...S.others.values()].f
 const quizNews=()=>quiz.ep===R.ep&&quiz.seq?[quiz.ep,quiz.seq,quiz.ph,quiz.j,quiz.res,quiz.at]:undefined;
 const quizGo=(ph,j,res=0)=>{Object.assign(quiz,{ph,j,res,t0:now(),h:0});quiz.seq++;me.acted=1;quizSound(ph,res)};
 const quizSound=(ph,res)=>{if(ph==='ask')sound('cards');if(ph==='show'){if(res===1)[0,2,4,5].forEach((n,i)=>soon(i*.09,()=>chime(n,.8)));else sound(res===2?'nope':'tap')}};
+/* 체크포인트로 돌아와 같은 방을 다시 깨도, 이미 푼 문제는 다시 내지 않아요 */
+const quizWas=()=>{const n=clamp(me.fd[4]-R.d*4,0,QUIZ.n);return n>=QUIZ.n?{ph:'done',j:n-1}:{j:n}};
 function quizTick(dt){
-  if(quiz.ep!==R.ep)quiz={ep:R.ep,seq:0,ph:'',j:0,res:0,t0:0,h:0,at:[],of:0,say:0,only:0};if(!quizRoom()||!me.in)return;
+  if(quiz.ep!==R.ep)quiz={ep:R.ep,seq:0,ph:'',j:0,res:0,t0:0,h:0,at:[],of:0,say:0,only:0,...quizWas()};houndTick(now());if(!quizRoom()||!me.in)return;
   for(const o of S.others.values())if(o.qz&&o.ep===R.ep){if(leader()===o.u)hearQuiz(o.qz);o.qz=null}
   const t=now(),P=crewP(),X=quizX(),near=P.filter(e=>Math.abs(e.x-X)<QUIZ.near),q=quiz,age=t-q.t0;q.of=P.length;
   if(!q.ph||q.ph==='wait'){const on=near.length*2>P.length&&(P.length>1||chat.id==='quiz'&&chat.i>=chat.L.length-1);q.near=near.length;q.h=on?q.h+dt:Math.max(0,q.h-dt*2);
@@ -29,7 +52,7 @@ function quizTick(dt){
   if(q.ph==='ask'){const at=[0,0,0,0];for(const e of P){let i=-1;for(let k=0;k<4;k++)if(Math.abs(ansX(k)-e.x)<SPOT&&e.y>ground(e.x)-70)i=k;e.ans=i;if(i>=0)at[i]++}q.at=at;const n=at.reduce((a,b)=>a+b,0);
     if(n===P.length){if(!q.all)q.all=t}else q.all=0;
     if(leads()&&(age>QUIZ.ask||q.all&&t-q.all>QUIZ.hurry&&age>5)){const right=at[quizAt(R.d,q.j).a];quizGo('show',q.j,!n?0:right*2>n?1:(n-right)*2>n?2:0)}return}
-  if(q.ph==='show'){const mark=R.d*4+q.j+1;if(me.fd[4]<mark){me.fd[4]=mark;const L=q.res===1?PRIZE:q.res===2?FINE:null;q.got='';if(L){const z=L[(R.seed+R.d+q.j)%L.length];z.go();q.got=z.d;if(q.res===1)gain('quiz')}else q.got=q.at.some(Boolean)?'의견이 갈려 아무 일도 일어나지 않았습니다':'아무도 답하지 않았습니다';stash()}
+  if(q.ph==='show'){const mark=R.d*4+q.j+1;if(me.fd[4]<mark){me.fd[4]=mark;if(q.res){const z=quizGive(q.res,q.j);q.got=`${z.n} · 이 지역 보스를 이길 때까지`;if(q.res===1)gain('quiz')}else q.got=q.at.some(Boolean)?'의견이 갈려 아무 일도 없습니다':'답한 사람이 없습니다';stash()}
     if(leads()&&age>QUIZ.show){if(q.j+1<QUIZ.n)quizGo(near.length*2>P.length?'ask':'wait',q.j+1);else quizGo('done',q.j)}}}
 function hearQuiz(v){if(!Array.isArray(v)||v[0]!==R.ep||!(v[1]>quiz.seq)||!['ask','show','wait','done'].includes(v[2]))return;const seen=quiz.ph+quiz.j;Object.assign(quiz,{seq:num(v[1],0,1e6),ph:v[2],j:num(v[3],0,QUIZ.n-1)|0,res:num(v[4],0,2)|0,t0:now(),h:0,all:0});if(Array.isArray(v[5]))quiz.at=[0,1,2,3].map(i=>num(v[5][i],0,8)|0);if(quiz.ph+quiz.j!==seen)quizSound(quiz.ph,quiz.res)}
 /* 귀띔: 문제마다 두 사람에게 틀린 보기 하나씩 */

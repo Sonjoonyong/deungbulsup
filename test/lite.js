@@ -36,7 +36,10 @@ class Page{constructor(ctx,o){this.ctx=ctx;this.o=o;this.init=[];this.on_={};thi
     for(const f of files)try{code(f).runInContext(cx)}catch(e){err(Object.assign(new Error(f+': '+e.message),{stack:e.stack}))}
     vm.runInContext('if(!window.__draw){draw=()=>{};drawTitle=()=>{}}',cx)}
   async evaluate(f,a){const w=this.win;if(!w)throw Error('닫힌 화면');const v=await vm.runInContext(typeof f==='string'?f:`(${f})(${a===undefined?'':JSON.stringify(a)})`,this.cx);return v===undefined?undefined:JSON.parse(JSON.stringify(v)??'null')}
+  get keyboard(){return{press:async k=>{await this.evaluate(k=>{const o={key:k==="Space"?' ':k,code:k==='Shift'?'ShiftLeft':/^[a-z]$/i.test(k)?'Key'+k.toUpperCase():k,bubbles:true,cancelable:true};for(const t of['keydown','keyup'])(document.activeElement||document.body).dispatchEvent(new KeyboardEvent(t,o))},k)}}}
+  async click(q,o={}){await this.evaluate(([q,p])=>{const e=document.querySelector(q),b={bubbles:true,cancelable:true,clientX:p?.x||0,clientY:p?.y||0};if(!e||e.closest('[hidden]'))throw Error('안 보이는 단추: '+q);e.dispatchEvent(new MouseEvent('pointerdown',b));e.dispatchEvent(new MouseEvent('pointerup',b));e.dispatchEvent(new MouseEvent('click',b))},[q,o.position])}
   async close(){this.shut()}}
 class Ctx{constructor(o){this.o=o;this.local=new Map();this.pages=[]}async newPage(){const p=new Page(this,this.o);this.pages.push(p);return p}async close(){for(const p of this.pages)p.shut()}}
-exports.chromium={launch:async()=>({newContext:async(o={})=>new Ctx(o),newPage:async(o={})=>new Ctx(o).newPage(),close:async()=>{}})};
+let on=0; // 연 것을 다 닫으면 끝나요
+exports.chromium={launch:async()=>{const all=[],add=o=>{const c=new Ctx(o);all.push(c);return c};on++;return{newContext:async(o={})=>add(o),newPage:async(o={})=>add(o).newPage(),close:async()=>{for(const c of all)await c.close();if(!--on)setTimeout(()=>{if(!on)process.exit()},300)}}}};
 exports.PeerServer=()=>{};

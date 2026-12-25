@@ -64,7 +64,7 @@ function showPot(){
   const next=me.pot.length<BET.most?betNow():null;if(!next){bankPot();return}
   $('blessN').textContent='받고 끝낼까요, 한 번 더 걸까요?';$('blessL').textContent=me.pot.length>1?`지금까지 ${me.pot.length}개 쌓음`:'';
   const card=(i,c,ic,n,s,d)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--h',c);b.innerHTML=`${svg(ic)}<b>${n}</b><i>${s}</i><span>${d}</span>${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b},last=me.pot.at(-1);
-  $('cards').replaceChildren(card(0,'#b9f29a',BLESS[last.k].i,'받고 끝내기',me.pot.map(betSay).join(', '),betText(last)),card(1,HUES.금빛,BLESS[next.k].i,'한 번 더 걸기',`${pct(betP())}확률로 ${betSay(next)}까지`,`${betText(next)} 지면 쌓은 축복을 모두 잃습니다.`));$('bless').hidden=false}
+  $('cards').replaceChildren(card(0,'#b9f29a',BLESS[last.k].i,'받고 끝내기',me.pot.map(betSay).join(', '),betText(last)),card(1,HUES.금빛,BLESS[next.k].i,'한 번 더 걸기',`${pct(betP())} 확률로 ${betSay(next)}까지`,`${betText(next)} 지면 쌓은 축복을 모두 잃습니다.`));$('bless').hidden=false}
 function takePot(i){
   if(i===0){bankPot();return}const q=me.pot.length<BET.most&&betNow();if(i!==1||!q)return;me.bet=null;
   wager(()=>{me.pot.push(q);if(me.pot.length>=BET.most)gain('bet3');return`${betSay(q)}까지 쌓았습니다`},()=>{const n=me.pot.length;me.pot=null;return n>1?`쌓은 축복 ${n}개를 모두 잃었습니다`:'얻었던 축복을 잃었습니다'})}
@@ -81,9 +81,9 @@ function grant(k,n=1){
 const stakeOf=()=>{const L=Object.keys(me.bl).filter(k=>plain(k)&&!BLESS[k].mix&&BLESS[k].m-me.bl[k]>1).sort();return L[(R.seed+R.d)%L.length]};
 const dareMax=()=>(JOBS[me.r].t==='tank'?BET.dareTank:BET.dare)+(R.k==='boss'?BET.dareBoss:0);
 Object.assign(DEALS,{
-  stake:{n:'축복 걸기',c:'#d0acff',get d(){const k=stakeOf();return k?`${BLESS[k].n}${josa2(BLESS[k].n,'을','를')} 겁니다. ${pct(betP())}확률로 두 단계 강화되고, 지면 한 단계 낮아집니다.`:''},i:BLESS.yPurse.i,ok:()=>!!stakeOf(),
+  stake:{n:'축복 걸기',c:'#d0acff',get d(){const k=stakeOf();return k?`${BLESS[k].n}${josa2(BLESS[k].n,'을','를')} 겁니다. ${pct(betP())} 확률로 두 단계 강화되고, 지면 한 단계 낮아집니다.`:''},i:BLESS.yPurse.i,ok:()=>!!stakeOf(),
     go(){const k=stakeOf(),turn=n=>{const h=maxHp(me);me.bl[k]+=n;if(me.bl[k]<1)delete me.bl[k];me.mh=extraHp();me.hp=me.down?me.hp:clamp(me.hp+Math.max(0,maxHp(me)-h),1,maxHp(me));return me.bl[k]|0};wager(()=>`${BLESS[k].n}: ${turn(2)}단계로 강화`,()=>{const l=turn(-1);return l?`${BLESS[k].n}: ${l}단계로 하락`:`${BLESS[k].n}${josa2(BLESS[k].n,'을','를')} 잃었습니다`})}},
-  coins:{n:'빛조각 걸기',c:'#ffd569',get d(){return`${pct(betP())}확률로 이번 모험에서 받을 빛조각이 ${BET.coin[1]} 증가하고, 지면 ${BET.coin[0]} 감소합니다.`},i:'M8 5a6 3 0 1 0 .1 0M2 8v8q6 5 12 0V8M2 12q6 5 12 0M18 9v8M15 12l3-3 3 3',go(){wager(()=>{me.debt=(me.debt||0)-BET.coin[1];return`빛조각 ${BET.coin[1]}개 획득`},()=>{me.debt=(me.debt||0)+BET.coin[0];return`빛조각 ${BET.coin[0]}개 손실`})}},
+  coins:{n:'빛조각 걸기',c:'#ffd569',get d(){return`${pct(betP())} 확률로 이번 모험에서 받을 빛조각이 ${BET.coin[1]} 증가하고, 지면 ${BET.coin[0]} 감소합니다.`},i:'M8 5a6 3 0 1 0 .1 0M2 8v8q6 5 12 0V8M2 12q6 5 12 0M18 9v8M15 12l3-3 3 3',go(){wager(()=>{me.debt=(me.debt||0)-BET.coin[1];return`빛조각 ${BET.coin[1]}개 획득`},()=>{me.debt=(me.debt||0)+BET.coin[0];return`빛조각 ${BET.coin[0]}개 손실`})}},
   dare:{n:'솜씨 내기',c:'#ff9477',get d(){const n=JOBS[me.r].t==='tank'?BET.dareTank:BET.dare;return`다음 전투 방에서 ${n}번(보스는 ${n+BET.dareBoss}번)까지만 맞고 이기면 금빛 축복을 받습니다. 더 맞으면 이번 모험의 최대 체력이 ${BET.scar} 감소합니다.`},i:'M4 20L16 8M13 5l6 6M4 20l3-1M12 3l1 2M21 12l-2-1',ok:()=>R.d<lastOf()-1&&!!betNow(),
     go(){me.dare={n:0};toast('솜씨 내기 시작! 다음 전투에서 실력을 보여 주세요');stash()}},
   watch:{n:'구경만 하기',c:'#97fadf',d:'아무것도 걸지 않습니다. 체력을 25% 회복합니다.',i:BLESS.clear.i,go(){HEAL(.25)}}});

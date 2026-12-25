@@ -3,16 +3,17 @@
    긴 숲에서는 둘째 지역의 우두머리부터 일곱 번: 길 → 갈림 → 갈림 → 곁길 → (완성이나 곁길의 갈림) 세 번. 오늘의 숲은 첫 우두머리부터 세 번이에요.
    갈림은 a와 b 가운데 하나만. 고르지 않은 쪽은 그 판에서 막혀요. 첫 길은 가까운 갈래(near)의 축복을 4단계까지 키우고, 먼 갈래(far)의 축복은 더 나오지 않게 해요.
    가진 것은 me.pw={이름:1}, 고른 차례 그대로예요. 몇 개를 더 고를지는 이긴 우두머리 수로 셈해서(pwDue) 늦게 온 사람도 빠지지 않아요.
-   큰 축복 하나마다 길의 피해, 회복, 보호막이 10%씩 세져요(pwN). 숫자는 PW에서 바꿔요.
+   길의 피해는 pwN, 회복과 보호막은 pwS로 셈해요. 숫자는 PW에서 바꿔요.
    멀티: 가진 것은 pl(번호 목록), 일어난 일은 px([순번, 종류, ...])로 알려요. 피해는 저마다 자기 화면에서만 줘요. 연습 친구에게는 길이 없어요. */
-const PW={more:.1,max:7,
-  fire:{hold:5,max:5,big:8,n:12,near:120,full:1.5,cool:.3,pool:9,poolS:3},
-  ice:{need:6,boss:10,hold:4,s:1.4,rest:7,crack:52,sh:16,spread:3,wind:3,winter:8},
-  bolt:{per:9.5,n:24,hops:4,far:330,pal:.25,cool:.5,air:1.4,roll:45,fourth:78},
-  rock:{max:80,least:15,k:1.15,r:235,calm:6,sh:22,firm:.75,full:1.5,face:.35,faceCd:4,hold:40,holdCd:30},
-  leaf:{s:8,max:3,r:130,heal:4,n:7,link:7,gap:520,dmg:1.18,burst:62,cure:24},
-  dark:{s:3,n:8,r:270,pull:340,both:1.3,pop:38,cut:42}};
-const pwK=()=>1+PW.more*Math.max(0,Object.keys(me.pw).length-1),pwN=n=>Math.round(n*pwK());
+const PW={more:.25,soft:.1,hp:12,max:7,
+  fire:{hold:5,max:5,big:8,n:20,near:120,full:1.5,cool:.3,pool:15,poolS:3},
+  ice:{need:6,boss:10,hold:4,s:1.4,rest:7,crack:95,sh:18,spread:3,wind:3,winter:8},
+  bolt:{per:9.5,n:40,hops:4,far:330,pal:.25,cool:.5,air:1.4,roll:45,fourth:130},
+  rock:{max:80,least:15,k:1.9,r:235,calm:6,sh:24,firm:.75,full:1.5,face:.35,faceCd:4,hold:40,holdCd:30},
+  leaf:{s:8,max:3,r:130,heal:4,n:12,link:12,gap:520,dmg:1.18,burst:105,cure:26},
+  dark:{s:3,n:18,r:270,pull:340,both:1.3,pop:65,cut:75}};
+/* 큰 축복 하나마다 길의 피해는 25%, 회복과 보호막은 10%씩 세지고(적의 체력도 그만큼 늘어요), 최대 체력이 12 늘어요 */
+const pwGot=()=>Object.keys(me.pw).length,pwK=()=>1+PW.more*Math.max(0,pwGot()-1),pwN=n=>Math.round(n*pwK()),pwS=n=>Math.round(n*(1+PW.soft*Math.max(0,pwGot()-1))),pwHp=()=>me.pw?PW.hp*pwGot():0;
 const PATHS={
   fire:{n:'불의 길',c:'#ffb45e',near:'불꽃',far:'덩굴',say:'심고 터뜨리기',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M12 21c-2-1-2-4 0-6 2 2 2 5 0 6',
     0:['불의 길',()=>`적을 공격하면 불씨가 심깁니다. 다섯 개까지 쌓입니다. 스킬을 쓰면 주변 불씨가 모두 폭발해 하나에 ${pwN(PW.fire.n)}의 피해를 줍니다.`],
@@ -24,7 +25,7 @@ const PATHS={
   ice:{n:'서리의 길',c:'#bfeaff',near:'덩굴',far:'불꽃',say:'느리게 하고 얼리기',i:'M12 2v20M3.500 7l17 10M20.500 7l-17 10M12 6l-3-2M12 6l3-2M12 18l-3 2M12 18l3 2',
     0:['서리의 길','적을 공격하면 서리가 쌓여 느려집니다. 가득 쌓이면 1.4초 빙결됩니다. 보스는 빙결되는 대신 무력화 게이지가 쌓입니다. 같은 적에게는 7초마다 발동합니다.'],
     '1a':['깨지는 얼음',()=>`빙결된 적 곁에서 스킬을 쓰면 얼음이 깨지며 ${pwN(PW.ice.crack)}의 피해를 줍니다. 주변 적은 절반의 피해를 받습니다.`],
-    '1b':['얼음 껍질',()=>`적이 빙결되면 나와 주변 아군이 피해를 ${pwN(PW.ice.sh)}까지 막는 보호막을 얻습니다.`],
+    '1b':['얼음 껍질',()=>`적이 빙결되면 나와 주변 아군이 피해를 ${pwS(PW.ice.sh)}까지 막는 보호막을 얻습니다.`],
     '2a':['긴 겨울','적이 빙결되면 주변 적에게도 서리가 절반쯤 쌓입니다.'],
     '2b':['숨 멎는 순간','공격을 준비하는 적에게는 서리가 3배로 쌓입니다. 예고를 보고 공격하세요.'],
     z:['한겨울','궁극기를 쓰면 주변의 모든 적이 1초 빙결되고, 8초 동안 서리가 2배로 쌓입니다.']},
@@ -36,19 +37,19 @@ const PATHS={
     '2b':['번개 걸음','구르면 번개가 바로 절반쯤 모입니다. 저스트 회피에 성공하면 가득 모입니다.'],
     z:['폭풍의 눈',()=>`네 번째 번개마다 하늘에서도 벼락이 떨어져 넓은 범위에 ${pwN(PW.bolt.fourth)}의 피해를 주고 0.8초 기절시킵니다.`]},
   rock:{n:'산의 길',c:'#d9c9a0',near:'덩굴',far:'바람',say:'받아서 되갚기',i:'M2 20L9 7l4 6 3-4 6 11zM9 7l1 5 3 1M16 9l-1 4',
-    0:['산의 길',()=>`받거나 막은 피해가 힘으로 쌓입니다. 스킬을 쓰면 힘이 폭발해 주변 적에게 최대 ${pwN(PW.rock.max*PW.rock.k)}의 피해를 줍니다. 6초 동안 맞지 않으면 보호막 ${pwN(PW.rock.sh)}을 얻습니다.`],
+    0:['산의 길',()=>`받거나 막은 피해가 힘으로 쌓입니다. 스킬을 쓰면 힘이 폭발해 주변 적에게 최대 ${pwN(PW.rock.max*PW.rock.k)}의 피해를 줍니다. 6초 동안 맞지 않으면 보호막 ${pwS(PW.rock.sh)}을 얻습니다.`],
     '1a':['버티는 산','힘이 가득 차 있는 동안 받는 피해가 25% 감소합니다. 아껴 두고 버텨 보세요.'],
     '1b':['무너지는 산','힘을 가득 채워 터뜨리면 피해가 1.5배가 되고, 주변 적을 1초 기절시킵니다.'],
     '2a':['맞서기','적의 공격이 닿기 직전에 스킬을 쓰면 피해를 받지 않고 힘이 가득 찹니다. 4초마다 발동합니다.'],
     '2b':['나누는 산','힘을 터뜨리면 주변 아군이 그 절반만큼 피해를 막는 보호막을 얻습니다.'],
     z:['꺼지지 않는 산','치명적인 피해를 받을 때 힘이 40을 넘으면, 힘을 모두 터뜨리고 버팁니다. 30초마다 발동합니다.']},
   leaf:{n:'꽃의 길',c:'#b9f29a',near:'생명',far:'공격',say:'심어서 자리 만들기',i:'M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 5c-1-2 0-3 0-3s1 1 0 3M9 8c-2 1-4 0-4 0s1-2 4-1M15 8c2 1 4 0 4 0s-1-2-4-1M12 11v10M12 18c-4 0-6-2-6-4 4 0 6 2 6 4M12 16c4 0 6-2 6-4-4 0-6 2-6 4',
-    0:['꽃의 길',()=>`스킬을 쓰면 발밑에 꽃이 피어 8초 동안 유지됩니다. 세 송이까지 피웁니다. 꽃 주변의 아군은 1초마다 ${pwN(PW.leaf.heal)} 회복하고, 적은 0.5초마다 ${pwN(PW.leaf.n)}의 피해를 받습니다.`],
+    0:['꽃의 길',()=>`스킬을 쓰면 발밑에 꽃이 피어 8초 동안 유지됩니다. 세 송이까지 피웁니다. 꽃 주변의 아군은 1초마다 ${pwS(PW.leaf.heal)} 회복하고, 적은 0.5초마다 ${pwN(PW.leaf.n)}의 피해를 받습니다.`],
     '1a':['가시 꽃','꽃이 주는 피해가 2배가 되고, 꽃 주변의 적이 느려집니다.'],
     '1b':['이슬 꽃','꽃이 주는 회복이 2배가 되고, 꽃 곁에 쓰러진 아군은 훨씬 빨리 부활합니다.'],
     '2a':['덩굴 울타리',()=>`가까운 꽃끼리 덩굴로 이어집니다. 덩굴 위의 적은 0.5초마다 ${pwN(PW.leaf.link)}의 피해를 받습니다. 적을 사이에 두고 심어 보세요.`],
     '2b':['꽃가루 바람','꽃 곁에서 싸우는 아군은 누구나 피해가 18% 증가합니다.'],
-    z:['만개',()=>`궁극기를 쓰면 내 꽃이 모두 폭발해 송이마다 ${pwN(PW.leaf.burst)}의 피해를 주고 주변 아군을 ${pwN(PW.leaf.cure)} 회복시킨 뒤 다시 피어납니다.`]},
+    z:['만개',()=>`궁극기를 쓰면 내 꽃이 모두 폭발해 송이마다 ${pwN(PW.leaf.burst)}의 피해를 주고 주변 아군을 ${pwS(PW.leaf.cure)} 회복시킨 뒤 다시 피어납니다.`]},
   dark:{n:'그림자의 길',c:'#c7a6ff',near:'공격',far:'생명',say:'굴러서 그림자 남기기',i:'M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 21c0-5 2-8 6-8s6 3 6 8M15 5a4 4 0 0 1 0 6M17 13c3 1 4 4 4 8',
     0:['그림자의 길',()=>`구르면 그 자리에 그림자가 3초 동안 남습니다. 내가 적을 공격할 때마다 그림자도 주변 적을 베어 ${pwN(PW.dark.n)}의 피해를 줍니다.`],
     '1a':['미끼 그림자','보스가 아닌 적은 가까운 그림자를 먼저 노립니다. 적의 시선을 돌려 보세요.'],
@@ -76,13 +77,13 @@ function pwOffers(){
 function showPaths(){
   const L=pwOffers(),n=Object.keys(me.pw).length,road=pwPart(L[0])==='0',P=PATHS[pwPath(L[0])],one=L.every(k=>pwPath(k)===pwPath(L[0]));
   $('blessN').textContent=road?n?'갈림길을 하나 선택하세요':'길을 선택하세요':one?`${P.n}, 갈림을 선택하세요`:'강화할 효과를 선택하세요';
-  $('blessL').textContent=road?n?`${PATHS[pwRoads()[0]].n}에 더해 하나를 추가합니다. 나머지 길은 막힙니다`:'선택한 길은 이번 모험이 끝날 때까지 유지되며, 다음 중간 보스마다 더 깊어집니다':'하나를 선택하면 같은 갈림의 다른 쪽은 이번 모험에서 막힙니다';
+  $('blessL').textContent=road?n?`${PATHS[pwRoads()[0]].n}에 더해 하나를 추가합니다. 나머지 길은 막힙니다`:'선택한 길은 중간 보스를 이길 때마다 더 깊어지고, 그때마다 최대 체력도 증가합니다':'하나를 선택하면 같은 갈림의 다른 쪽은 이번 모험에서 막힙니다';
   $('cards').replaceChildren(...L.map((k,i)=>{const q=pwCard(k),p=PATHS[pwPath(k)],b=document.createElement('button'),pals=allies().filter(o=>o.pw?.[k]).map(o=>o.name),add=(t,s)=>b.append(Object.assign(document.createElement(t),{textContent:s}));b.type='button';b.className='path';b.style.setProperty('--h',q.c);b.innerHTML=svg(q.i);
     add('b',q.n);add('i',road?p.say:pwPart(k)==='z'?`${p.n}의 끝`:`${p.n} · 갈림`);add('span',q.d);
     if(road&&!n)add('em',`${p.near} 축복은 4단계까지 강화되고, ${p.far} 축복은 더 나오지 않습니다`);
     if(pals.length)add('em',`${pals[0]}님${pals.length>1?` 외 ${pals.length-1}명`:'도'} 선택`);if(!touch)add('kbd',i+1);b.onclick=()=>takeBless(i);return b}));
   $('bless').hidden=false}
-function takePath(i){const k=pwOffers()[i];if(!k)return;const first=!Object.keys(me.pw).length;me.pw[k]=1;me.pwOffer=null;if(first)me.offer=null;me.acted=1;const q=pwCard(k);toast(pwPart(k)==='0'?`${q.n}${josa(q.n).trim()} 선택!`:`${q.n}강화!`);
+function takePath(i){const k=pwOffers()[i];if(!k)return;const first=!pwGot(),h0=maxHp(me);me.pw[k]=1;me.mh=extraHp();me.hp+=me.down?0:maxHp(me)-h0;if(bot)bot.mh=me.mh;me.pwOffer=null;if(first)me.offer=null;me.acted=1;const q=pwCard(k);toast(pwPart(k)==='0'?`${q.n}${josa(q.n).trim()} 선택!`:`${q.n}강화!`);
   [0,3,5].forEach((n,j)=>soon(j*.1,()=>chime(n,.9)));for(let j=0;j<2;j++)soon(j*.14,()=>ring(me.x,me.y-36,160+j*90,q.c,.8,9));burst(me.x,me.y-40,q.c,30);askBless()}
 function clearPaths(){me.pw={};me.pwOffer=null;S.px=[];for(const k in pwLeft)pwLeft[k].length=0;Object.assign(me,{volt:0,voltN:0,force:0,faceT:0,castT:0,holdT:0,winter:0,calmT:0})}
 /* 저장: 고른 것과 지금 보기. 아는 이름만, 그리고 갈림의 한쪽만 남겨요 */
@@ -128,7 +129,7 @@ function freeze(q,s){q.iced=now()+(MOBS[q.k].boss?2:s);stun(q,s);burst(q.x,q.y-q
 function frost(m,w){const Q=PW.ice,t=now(),f=m.frost??={n:0,till:0,rest:0,say:0};if(m.dead||t<f.rest)return;if(t>f.till)f.n=0;
   if(pw('ice2b')&&winding(m))w*=Q.wind;if((me.winter||0)>t)w*=2;f.n+=w;f.till=t+Q.hold;if(t>f.say){f.say=t+1.5;pwShout('slow',m.id)}
   if(f.n<(MOBS[m.k].boss?Q.boss:Q.need))return;f.n=0;f.rest=t+Q.rest;pwShout('ice',m.id,Q.s*10);if(Math.abs(m.x-me.x)<700)sfx('link1',.4);
-  if(pw('ice1b'))pwShout('guard',me.x,me.y,pwN(Q.sh));if(pw('ice2a'))for(const z of alive())if(z!==m&&Math.hypot(z.x-m.x,z.y-m.y)<175+z.w)frost(z,Q.spread)}
+  if(pw('ice1b'))pwShout('guard',me.x,me.y,pwS(Q.sh));if(pw('ice2a'))for(const z of alive())if(z!==m&&Math.hypot(z.x-m.x,z.y-m.y)<175+z.w)frost(z,Q.spread)}
 
 /* ----- 싸움에 끼어드는 곳: 기존 코드가 불러요 ----- */
 /* 때리는 빠르기가 직업마다 달라서, 느린 직업은 한 번에 더 많이 쌓여요 */
@@ -152,12 +153,12 @@ function strikeBolt(m){const Q=PW.bolt,t=now();me.volt=0;me.voltN=(me.voltN|0)+1
 /* perform: 누가 액티브나 궁극기를 쓸 때, 모두의 화면에서 */
 function pwUse(e,id,own){if(camp()||R.clear||!me.in||!id||id===3)return;const mine=e===me,t=now();
   if(id===4){if(!mine)return;if(pw('icez')){me.winter=t+PW.ice.winter;pwShout('icy',me.x)}
-    if(pw('leafz')&&pwLeft.flowers.some(q=>q.own)){const n=pwN(PW.leaf.burst);for(const q of pwLeft.flowers)if(q.own)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190+z.w)harm(z,n,PWC[4]);pwShout('bloom',pwN(PW.leaf.cure))}return}
+    if(pw('leafz')&&pwLeft.flowers.some(q=>q.own)){const n=pwN(PW.leaf.burst);for(const q of pwLeft.flowers)if(q.own)for(const z of alive())if(Math.hypot(z.x-q.x,z.y-q.y)<190+z.w)harm(z,n,PWC[4]);pwShout('bloom',pwS(PW.leaf.cure))}return}
   if(pw('fire0')&&(mine||pw('firez')))soon(.35,()=>{if(!e.down)embers(e)});
   if(!mine||me.echo)return;me.castT=t;
   if(pw('ice1a'))soon(.3,()=>{if(me.down)return;for(const q of alive())if((q.iced||0)>now()&&inReach(me,q)){q.iced=0;const n=pwN(PW.ice.crack);harm(q,n,PWC[1]);for(const z of alive())if(z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<140+z.w)harm(z,n/2,PWC[1]);pwShout('pop',q.x,q.y-q.h/2,140,1);sfx('link0',.5)}});
   if(pw('rock0')&&(me.force||0)>=PW.rock.least)release();
-  if(pw('leaf0'))pwShout('flower',me.x,me.on?.y??ground(me.x),pwN(PW.leaf.heal),(pw('leaf1a')?1:0)|(pw('leaf1b')?2:0)|(pw('leaf2b')?4:0)|(pw('leaf2a')?8:0));
+  if(pw('leaf0'))pwShout('flower',me.x,me.on?.y??ground(me.x),pwS(PW.leaf.heal),(pw('leaf1a')?1:0)|(pw('leaf1b')?2:0)|(pw('leaf2b')?4:0)|(pw('leaf2a')?8:0));
   if(pw('darkz'))for(const q of pwLeft.shades)if(q.own){q.cut=t;for(let i=0;i<3;i++)soon(i*.09,()=>slash({x:q.x,y:q.y},i%2?1:-1,PWC[5],150));for(const z of alive())if(Math.hypot(z.x-q.x,z.y-z.h/2-q.y+34)<200+z.w)harm(z,pwN(PW.dark.cut),PWC[5])}}
 function embers(e){const Q=PW.fire,t=now(),L=alive().filter(q=>q.ember&&t<q.ember.till&&q.ember.n>=1&&inReach(e,q));let sum=0;
   for(const q of L){const n=Math.floor(q.ember.n),full=pw('fire1b')&&n>=Q.big,v=pwN(Q.n*n*(full?Q.full:1));q.ember.n=0;sum+=n;harm(q,v,PWC[0]);for(const z of alive())if(z!==q&&Math.hypot(z.x-q.x,z.y-q.y)<Q.near+z.w)harm(z,v*.35,PWC[0]);
@@ -165,7 +166,7 @@ function embers(e){const Q=PW.fire,t=now(),L=alive().filter(q=>q.ember&&t<q.embe
   if(sum&&pw('fire2b'))for(const i of[1,2])me.cd[i]-=Math.min(3,Q.cool*sum);if(sum&&Math.abs(e.x-me.x)<900)sfx('boom',Math.min(.8,.2+sum*.05))}
 /* 산: 모은 힘 터뜨리기 */
 function release(k=1){const Q=PW.rock,v=me.force||0,full=v>=Q.max;me.force=0;const n=pwN(v*Q.k*k*(full&&pw('rock1b')?Q.full:1));for(const z of alive())if(Math.hypot(z.x-me.x,z.y-z.h/2-me.y+36)<Q.r+z.w)harm(z,n,PWC[3]);
-  pwShout('pop',me.x,me.y-36,Q.r,3);fx.push({k:'crack',x:me.x,y:ground(me.x),r:Q.r*.8,d:.5,t0:now()});sfx('boom',.3+v/160);if(full&&pw('rock1b'))pwShout('stun',me.x,Q.r,10);if(pw('rock2b'))pwShout('guard',me.x,me.y,pwN(v*.45))}
+  pwShout('pop',me.x,me.y-36,Q.r,3);fx.push({k:'crack',x:me.x,y:ground(me.x),r:Q.r*.8,d:.5,t0:now()});sfx('boom',.3+v/160);if(full&&pw('rock1b'))pwShout('stun',me.x,Q.r,10);if(pw('rock2b'))pwShout('guard',me.x,me.y,pwS(v*.45))}
 const force=n=>{if(pw('rock0')&&!camp())me.force=Math.min(PW.rock.max,(me.force||0)+n)};
 /* hurt: 막기 전의 피해를 받아 줄여서 돌려줘요. 0이면 맞지 않은 것 */
 function pwTake(e,n){if(e!==me||camp())return n;const t=now(),Q=PW.rock;
@@ -199,7 +200,7 @@ function pathTick(t,dt){
   if(t>pwNextBeat){pwNextBeat=t+.5;if(pw('leaf2a'))for(const[a,b]of flowerLinks())if(a.own)for(const z of alive())if(z.x>a.x-z.w&&z.x<b.x+z.w&&z.y>lerp(a.y,b.y,clamp((z.x-a.x)/(b.x-a.x),0,1))-100)harm(z,pwN(PW.leaf.link),PWC[4])}
   if(me.down){me.volt=0;return}if(R.clear)return;
   if(pw('bolt0')){const was=me.volt||0;me.volt=Math.min(100,was+Math.abs(me.vx)*dt/PW.bolt.per*(!me.g&&pw('bolt2a')?2:1));if(was<100&&me.volt>=100)chime(5,.5)}
-  if(pw('rock0')&&t-Math.max(me.hurtT,me.calmT||0,R.at-3)>PW.rock.calm){me.calmT=t;relShield(me,pwN(PW.rock.sh),12)}}
+  if(pw('rock0')&&t-Math.max(me.hurtT,me.calmT||0,R.at-3)>PW.rock.calm){me.calmT=t;relShield(me,pwS(PW.rock.sh),12)}}
 /* 메뉴와 결과 화면 */
 const pathNames=()=>Object.keys(me.pw).map(k=>pwCard(k).n),pathSheet=()=>Object.keys(me.pw).map(k=>{const q=pwCard(k),s=pwPart(k),o=s==='0'?s:s[0]+(s[1]==='a'?'b':'a');return[pwPart(k)==='0'?'길':PATHS[pwPath(k)].n,q.n,q.d,s!=='0'&&s!=='z'?`막힌 쪽: ${PATHS[pwPath(k)][o][0]}`:'']});
 keepRun('pw',{get:()=>({k:Object.keys(me.pw),o:me.pwOffer?.L||[]}),set:v=>{me.pw=Object.fromEntries(v.k.map(k=>[k,1]));me.pwOffer=v.o.length?{n:v.k.length,L:v.o}:null},
