@@ -22,7 +22,7 @@ const MIXES={
   '34':['봄바람','달리는 사람 곁의 온기',()=>`달리는 동안 체력이 서서히 회복되고, 아군을 스치면 그 아군이 ${pwS(MIX.springTouch)} 회복합니다. 5초마다 발동합니다.`,'M3 9h10a3 3 0 1 0-3-3M3 13h14a3 3 0 1 1-3 3M6 18c1-1 2-1 3 0-1 1-2 1-3 0M18 6h.1'],
   '44':['회오리','스킬을 따라가는 바람',()=>`스킬을 쓰면 회오리가 앞으로 나아가며 닿은 적에게 0.3초마다 ${pwN(MIX.gustN)}의 피해를 줍니다.`,'M4 5h16M6 9h12M8 13h8M10 17h5M12 21h1']};
 for(const id in MIXES){const[n,h,d,i]=MIXES[id];BLESS['mix'+id]={n,g:'융합한',mix:[...id].map(j=>KINS[j]),h,m:1,d,i}}
-HUES.합친='#f1c98b';
+HUES.융합한='#f1c98b';
 const mixOf=(a,b)=>'mix'+[a,b].map(k=>KINS.indexOf(kin(k))).sort().join(''),mx=id=>me.bl['mix'+id]?1:0;
 me.gone=[];me.bird=0; // 녹은 축복, 불새가 마지막으로 일어난 지역
 const meltable=()=>Object.keys(me.bl).filter(k=>BLESS[k].m===3&&me.bl[k]>=3&&kin(k)&&KINS.includes(kin(k))&&!Object.keys(me.bl).some(z=>BLESS[z].two?.includes(k)));
@@ -46,11 +46,11 @@ function showMelt(){
 function meltPot(){
   const L=meltable(),kids=[...$('cards').children],out=kids.at(-1),[a,b]=meltSel,k=b?mixOf(a,b):'',q=BLESS[k];L.forEach((z,i)=>kids[i]?.setAttribute('aria-pressed',meltSel.includes(z)));out.replaceChildren();
   if(!b)out.append(mkEl('span',a?`${BLESS[a].g}에 융합할 축복을 하나 더 선택하세요`:'3단계까지 강화한 축복 2개를 선택하세요'));
-  else{const own=!!me.bl[k],seen=seenMix(k);out.style.setProperty('--h',HUES.합친);out.innerHTML=svg(seen?q.i:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.1');out.append(mkEl('i',`${BLESS[a].g} + ${BLESS[b].g}`),mkEl('b',seen?q.n:'???'),mkEl('span',own?'이미 보유한 축복입니다. 다른 둘을 선택하세요':seen?q.d():`힌트: ${q.h}`));
+  else{const own=!!me.bl[k],seen=seenMix(k);out.style.setProperty('--h',HUES.융합한);out.innerHTML=svg(seen?q.i:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.1');out.append(mkEl('i',`${BLESS[a].g} + ${BLESS[b].g}`),mkEl('b',seen?q.n:'???'),mkEl('span',own?'이미 보유한 축복입니다. 다른 둘을 선택하세요':seen?q.d():`힌트: ${q.h}`));
     if(!own){const go=mkEl('button','융합하기','go');go.type='button';go.onclick=()=>{if(melt(a,b)){meltSel=[];meltOn=0;showMixed(k)}};out.append(go)}}
   const no=mkEl('button','취소','no');no.type='button';no.onclick=()=>{meltSel=[];$('bless').hidden=true;askBless()};out.append(no)}
 /* 만든 것을 한 번 크게 보여 줘요 */
-function showMixed(k){const q=BLESS[k],e=document.createElement('button');e.type='button';e.style.setProperty('--h',HUES.합친);e.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.mix.join(' + ')}</i><span>${q.d()}</span>`;e.onclick=()=>askBless();$('blessN').textContent='새 축복 획득';$('blessL').textContent='';$('cards').className='one';$('cards').replaceChildren(e);$('meltB').hidden=true;$('bless').hidden=false}
+function showMixed(k){const q=BLESS[k],e=document.createElement('button');e.type='button';e.style.setProperty('--h',HUES.융합한);e.innerHTML=`${svg(q.i)}<b>${q.n}</b><i>${q.mix.join(' + ')}</i><span>${q.d()}</span>`;e.onclick=()=>askBless();$('blessN').textContent='새 축복 획득';$('blessL').textContent='';$('cards').className='one';$('cards').replaceChildren(e);$('meltB').hidden=true;$('bless').hidden=false}
 /* 시험용: 아무거나 녹여요 */
 function meltAny(){const L=meltPairs();return L.length&&meltReady()?melt(...L[Math.random()*L.length|0]):false}
 function clearMelt(){me.gone=[];me.bird=0;meltOn=0;meltSel=[];Object.assign(me,{focus:null,focusN:0,tipK:0,rush:0,spikeT:0,wingT:0,stillT:0,shareN:0,beatN:0,springT:0,vyWas:0,birdUp:0})}
