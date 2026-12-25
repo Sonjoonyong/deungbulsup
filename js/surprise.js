@@ -12,7 +12,7 @@ function setSurprise(){R.ev=eventFor();R.altar=0;R.pray=0;R.gone=0;R.volley=-1;
 const STAR={every:3.8,warn:1.25,r:56},starry=()=>!R.clear&&!calmRoom()&&(R.ev==='stars'||omen('storm')&&R.k!=='boss');
 const starX=(k,i)=>{const r=rngOf(R.seed+R.d*911+k*31+i*7)();return clamp(i*420+40+r*340,90,W-90)};
 function surpriseTick(dt){
-  coalTick(now());if(camp())return;const t=now(),age=t-R.at;
+  coalTick(now());metTick();folkTick(dt);choiceTick(dt);quizTick(dt);if(camp())return;const t=now(),age=t-R.at;
   if(starry()&&age>3){const k=Math.floor((age-3)/STAR.every),p=(age-3)%STAR.every;if(p>=STAR.warn&&R.volley!==k){R.volley=k;for(let i=0;i*420<W-90;i++){const x=starX(k,i),y=ground(x);if(Math.abs(x-me.x)<900){fx.push({k:'comet',x,y,d:.45,t0:t});burst(x,y-10,'#ffe98a',10);}
       for(const e of mineL())if(!e.down&&Math.hypot(e.x-x,e.y-20-y)<STAR.r+14)hurt(e,15);
       if(leads())for(const z of alive())if(!MOBS[z.k].boss&&Math.abs(z.x-x)<STAR.r+z.w&&z.y>y-130)harm(z,42,'#ffe98a')}}}

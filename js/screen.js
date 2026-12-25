@@ -49,7 +49,7 @@ function draw(t,dt){
   if(camp())drawHomes(n,vis,lights);
   if(camp())for(const q of dolls)if(vis(q.x,80))drawDoll(q,n);
   drawTerrain(n,vis,lights);
-  drawSurprise(n,vis,lights);
+  drawSurprise(n,vis,lights);drawChoice(n,vis,lights);drawTask(n,vis,lights);drawFolks(n,vis,lights);drawQuiz(n,vis,lights);
   drawMobs(n,vis,lights);
   if(camp()&&vis(G.x,220)){drawGolem(n);if(!G.dead)lights.push([G.x,ground(G.x)-140,G.act?230:130,G.act?'#ff9477':'#7fdcff',G.act?.9:.5])}
   drawFx(n,0);
@@ -101,7 +101,7 @@ function draw(t,dt){
     if(!e.down&&(!busy||e.hp<maxHp(e)*.95||e.shT>n))bar(e.x,y-3,64,e.hp/maxHp(e),e.shT>n?e.sh/60:0,e.hp/maxHp(e)<.35?'#d9694f':JOBS[e.r].t==='healer'?'#b5d08a':'#93b99a');
     if(e.saying&&e.saying[1]>n){g.font=F(17);const w=g.measureText(e.saying[0]).width+26,h=fz(17)+15,Y=y-fz(15)-22-h;g.fillStyle='#07090de6';g.beginPath();g.roundRect(e.x-w/2,Y,w,h,2);g.moveTo(e.x-6,Y+h-1);g.lineTo(e.x+6,Y+h-1);g.lineTo(e.x,Y+h+8);g.fill();g.strokeStyle='#c9a96a80';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d0';g.fillText(e.saying[0],e.x,Y+h/2+fz(17)*.36)}}
   if(camp())labelHome(n,F);
-  labelMobs(n,vis,F);labelSurprise(vis,F);
+  labelMobs(n,vis,F);labelSurprise(vis,F);labelChoice(vis,F);labelFolk(vis,F);labelQuiz(vis,F);
   if(camp()&&vis(G.x,220)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04060acc';const s=G.dead?'다시 일어나는 중':`수련용 골렘 ${golemHp()}`;g.strokeText(s,G.x,y-8);g.fillStyle='#ffe2a0';g.fillText(s,G.x,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
       const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);tags(L,G.x,y-14-fz(15),14)}}
   drawGuides(n,L,F);

@@ -6,7 +6,7 @@ const TIERS=6;
 const calmRoom=(k=R.k)=>k==='rest'||k==='spring'||k==='trade';
 /* 다시 켜기: 모두 쓰러지면 하나를 쓰고 같은 방을 처음부터 다시 해요. 판을 시작할 때 start번, 보스를 이길 때마다 하나 더, max번까지 모여요. 깊이 5부터는 deep번까지예요 */
 const RELIT={start:1,max:2,deep:1},relitMax=t=>t>=5?Math.min(RELIT.max,RELIT.deep):RELIT.max;
-const relits=()=>camp()?0:Math.min(relitMax(R.t),(R.fl|0)+(R.k==='boss'&&R.clear===1?1:0)); // 지금 이긴 보스의 몫까지
+const relits=()=>camp()?0:Math.min(relitMax(R.t),(R.fl|0)+(R.k==='boss'&&R.clear===1?1:0)+relitGift()); // 지금 이긴 보스의 몫과, 이 방에서 별에게 빈 몫까지
 const R={fl:0,lit:[],fire:0,flies:[],t:0,ep:0,seed:0,d:0,k:'camp',n:2,end:0,at:0,own:true,clear:0,wave:0,left:0,lamp:0,gates:[{x:TX,k:'hunt'}],hold:0,holdAt:0,next:0,wipe:0};
 const run0={rolls:0,just:0,t0:0,dmg:0,kills:0,heal:0,rooms:0,downs:0,seed:0,spare:0,bonus:0,hitHere:0,pals:0,got:0,relit:0};let tally={...run0};
 const ROOM=R; // net-state의 core 안에서는 R이 반올림이라 다른 이름이 필요해요

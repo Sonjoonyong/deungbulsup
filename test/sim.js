@@ -7,7 +7,7 @@ await p.addInitScript(()=>{window.PEER_OPTS={};let T=5000;performance.now=()=>T;
 await p.route(/^https:/,r=>r.abort());await p.goto('file://'+require('path').join(__dirname,'../index.html'));
 await p.evaluate(({r,skill,TIER,GIFTS,VR,NEW,RE})=>{if(RE)RELIT.start=RELIT.max=+RE-1;document.querySelector('#opening').hidden=true;document.querySelector('#start').hidden=false;document.querySelector(`[data-r=${r}]`).click();document.querySelector('#name').value='시험';document.querySelector('#card').requestSubmit();window.__VR=VR;save.n.run=+!NEW;draw=()=>{};save.deep=save.tier=+(TIER);if(GIFTS)for(const k in GIFT)save.up[k]=GIFT[k].m;me.mh=extraHp();drawTitle=()=>{};
  window.__log=[];window.__die=[];{const h=hurt;hurt=(e,n,q)=>{const d=e.down,b0=e.hp;if(e===me&&b0>=maxHp(me)*.7)window.__full=[now(),0];h(e,n,q);if(e===me&&e.hp<b0&&window.__full)__full[1]++;if(e===me&&!d&&e.down)__die.push(`<${(now()-__full[0]).toFixed(1)}초${__full[1]}대>`+R.d+(q?q.k+'/'+(q.act?.k||'-'):'땅/shot')+Math.round(n))}}let ep=-1,hp0=0,react=new Map();const near0=__t;const G=()=>__t.alive();
- window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;
+ window.__pilot=()=>{const {me,K,R,alive,cast,JOBS,takeBless}=__t,t=__t.now();K.l=K.r=K.j=K.d=K.a=0;if(sceneOn()){skipScene();return}
   if(R.ep!==ep){__log.push({d:R.d,k:R.k,b:R.k==='boss'?'b-'+bossOf(R.d)+'-':'',t,hp:Math.round(me.hp),end:R.end,downs:__t.tally.downs});ep=R.ep;react.clear()}
   if(__VR&&!R.clear)me.vr={1:__VR[0],2:__VR[1]};if(me.down)return;if(!document.querySelector('#bless').hidden&&Math.random()<.02)takeBless(Math.random()*3|0);
   const range={hunter:330,herb:230,bard:150,guard:62,stone:78,shade:62}[me.r],L=alive();let go=null,jump=0,drop=0;

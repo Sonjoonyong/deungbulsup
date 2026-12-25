@@ -11,7 +11,7 @@ function cleanRun(q){
   const bl=pack1(q.bl,k=>Object.hasOwn(BLESS,k),9),known=(L,T)=>Array.isArray(L)&&L.length&&L.every(k=>Object.hasOwn(T,k))?L.slice(0,3):null;for(const k in bl)if(!(bl[k]=Math.min(bl[k],BLESS[k].m)))delete bl[k];
   const T=obj(q.tally),tal={...run0};for(const k of[...Object.keys(run0),'links','got'])if(Number.isFinite(T[k]))tal[k]=T[k];tal.late=!!T.late;tal.kept=1;
   return{code:/^[a-z0-9]{1,5}$/.test(q.code)?q.code:'',ep:Math.max(1,nat(q.ep,1e6)),seed:nat(q.seed),d:nat(q.d,MAXD),k:q.k,n:Math.max(1,nat(q.n,8)),t:nat(q.t,TIERS),fl:nat(q.fl,9),clear:nat(q.clear,2),r:q.r,
-    hp:num(q.hp,1,9999,9999),ult:num(q.ult,0,100),bl,vr:pack1(q.vr,k=>k==='1'||k==='2',2),picks:nat(q.picks,40),offer:known(q.offer,BLESS),deals:known(q.deals,DEALS),cut:num(q.cut,-600,600),fury:num(q.fury,0,5),debt:num(q.debt,-2000,2000),tally:tal,sec:num(q.sec,0,1e6),at:num(q.at,0,1e14)}}
+    hp:num(q.hp,1,9999,9999),ult:num(q.ult,0,100),bl,vr:pack1(q.vr,k=>k==='1'||k==='2',2),picks:nat(q.picks,40),offer:known(q.offer,BLESS),deals:known(q.deals,DEALS),cut:num(q.cut,-600,600),fury:num(q.fury,0,5),debt:num(q.debt,-2000,2000),ch:Array.isArray(q.ch)?q.ch:null,fd:[0,1,2,3,4].map(i=>nat(obj(q).fd?.[i],i===4?MAXD*4+8:MAXD)),tally:tal,sec:num(q.sec,0,1e6),at:num(q.at,0,1e14)}}
 function readRun(){try{return cleanRun(JSON.parse(localStorage.dbs_run||'null'))}catch{return null}}
 const dropRun=()=>{if(!frozen)try{localStorage.removeItem('dbs_run')}catch{}};
 /* 적기. 싸우는 중이면 이 방에 들어올 때의 체력과 셈을 적어요(걸린 시간은 지금까지) */
@@ -21,7 +21,7 @@ function stash(){
   if(!tally.kept){tally.kept=1;const z=readRun();if(z&&(z.seed!==R.seed||z.d>R.d))closeRun(z)} // 이어하지 않고 새로 떠났으면 옛 판은 여기서 접어요
   if(atDoor?.ep!==R.ep)atDoor={ep:R.ep,hp:me.hp,ult:me.ult||0,tally:{...tally}};
   const q=R.clear?{hp:me.down?1:me.hp,ult:me.ult||0,tally:{...tally}}:atDoor;
-  try{localStorage.dbs_run=JSON.stringify({code:NET.kind==='code'?NET.code:'',ep:R.ep,seed:R.seed,d:R.d,k:R.k,n:R.n,t:R.t,fl:R.fl|0,clear:R.clear,r:me.r,hp:q.hp,ult:q.ult,tally:q.tally,bl:me.bl,vr:me.vr,picks:me.picks,offer:me.offer,deals:me.deals,cut:me.cut,fury:me.fury,debt:me.debt,sec:now()-tally.t0,at:Date.now()})}catch{}}
+  try{localStorage.dbs_run=JSON.stringify({code:NET.kind==='code'?NET.code:'',ep:R.ep,seed:R.seed,d:R.d,k:R.k,n:R.n,t:R.t,fl:R.fl|0,clear:R.clear,r:me.r,hp:q.hp,ult:q.ult,tally:q.tally,bl:me.bl,vr:me.vr,picks:me.picks,offer:me.offer,deals:me.deals,cut:me.cut,fury:me.fury,debt:me.debt,ch:packFates(),fd:me.fd,sec:now()-tally.t0,at:Date.now()})}catch{}}
 setInterval(stash,3000);addEventListener('pagehide',stash);document.addEventListener('visibilitychange',()=>{if(document.hidden)stash()});
 /* 접은 판도 거기까지의 빛조각과 기록은 받아요 */
 function closeRun(z){
@@ -33,7 +33,7 @@ function myRun(q,own){if(own||R.seed===q[1])return null;const z=readRun();return
 /* 하던 판의 나로 되돌려요. 방은 enterRoom이 열어요 */
 function wakeRun(z){
   Object.assign(R,{seed:z.seed,d:z.d,k:z.k,n:z.n,t:z.t,fl:z.fl,clear:z.clear,paid:z.clear?1:0});tally={...z.tally,t0:now()-z.sec,seed:z.seed};
-  Object.assign(me,{bl:z.bl,vr:z.r===me.r?z.vr:{},vrOf:me.r,picks:z.picks,offer:z.offer,deals:z.deals,cut:z.cut,fury:z.fury,debt:z.debt,back:{hp:z.hp,ult:z.ult,d:z.d}});me.mh=extraHp();news=[];if(me.in)skillButtons()}
+  Object.assign(me,{bl:z.bl,vr:z.r===me.r?z.vr:{},vrOf:me.r,picks:z.picks,offer:z.offer,deals:z.deals,cut:z.cut,fury:z.fury,debt:z.debt,back:{hp:z.hp,ult:z.ult,d:z.d}});me.mh=extraHp();news=[];if(me.in)skillButtons();fates={seed:z.seed,m:{},b:{}};mergeFates(z.ch);me.fd=z.fd}
 function wearBack(){const b=me.back;me.back=null;if(!b)return;me.hp=b.d===R.d&&!camp()?clamp(b.hp,1,maxHp(me)):maxHp(me);me.ult=b.ult}
 
 /* ----- 이어하기 버튼: 타이틀과 모험 준비에 하나씩 ----- */
