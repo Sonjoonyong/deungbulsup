@@ -24,6 +24,7 @@ function step(e,k,dt){ // 걷기, 점프, 발판
     if(p.k==='m'){e.y=p.y;e.vy=-1010;e.hop=0;e.dj=0;if(!e.ghost)p.sq=1;if(e===me)sound('boing')}else{e.y=p.y;e.vy=0;e.g=true;e.on=p}break}
   if(!e.g)e.on=null;
   if(e===me&&e.g&&!wasG&&fell>380)hopSound(0);
+  relMove(e,oy,fell,wasG,k);
   e.walk+=Math.abs(e.vx)*dt*.052;
 }
 

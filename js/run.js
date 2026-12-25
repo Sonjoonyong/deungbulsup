@@ -87,7 +87,7 @@ function runTick(dt){
   /* 갈림길: 모두 모이면 잠깐 뒤, 절반 넘게 모이면 조금 더 기다렸다가 떠나요 */
   if(camp()||R.clear){
     const T=performance.now(),P=[me,...[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0&&o.ep===R.ep)].filter(e=>!e.down),at=R.gates.map(()=>0);let busy=0;
-    for(const e of P){const i=R.gates.findIndex(q=>Math.abs(q.x-e.x)<62&&e.y>ground(q.x)-(camp()?60:320));e.gate=i;if(i>=0)at[i]++;if(e===me?me.picks>0||me.deals||formDue():e.pk)busy++}
+    for(const e of P){const i=R.gates.findIndex(q=>Math.abs(q.x-e.x)<62&&e.y>ground(q.x)-(camp()?60:320));e.gate=i;if(i>=0)at[i]++;if(e===me?me.picks>0||me.deals||formDue()||relicDue():e.pk)busy++}
     const sum=at.reduce((a,b)=>a+b,0),all=sum===P.length&&!busy&&(!camp()||Math.max(...at)===sum),want=all?(camp()?2.6:R.k==='halt'&&missing().length?5:1.3):sum*2>P.length?9:0;R.sum=sum;R.of=P.length;
     if(want&&sum){R.hold+=dt;R.want=want;if(lead&&R.hold>=want)goRoom(R.gates[at.indexOf(Math.max(...at))].k)}else R.hold=0}
 }
@@ -106,6 +106,7 @@ function finish(end,d){ // 결과 화면
   const crew=[...S.others.values()].filter(o=>o.r&&o.ty),row=(n,r,c,t)=>{const e=document.createElement('div');for(const s of[n,JOBS[r].n,...t.map((v,i)=>`${['피해','처치','회복'][i]} ${Math.round(v)}`)])e.append(Object.assign(document.createElement('span'),{textContent:s}));e.firstChild.style.color=mix(COLORS[c],'#ffffff',.35);return e};
   $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[tally.dmg,tally.kills,tally.heal]),...crew.map(o=>row(o.name,o.r,o.c,o.ty.slice(0,3))));[...$('crew').children].forEach((r,i,A)=>{for(let j=2;j<5;j++){const v=q=>+q.children[j].textContent.split(' ').at(-1);if(v(r)>0&&A.every(q=>v(q)<=v(r)))r.children[j].className='top'}});for(const o of crew)o.ty=null;
   $('endB').textContent=[1,2].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'받은 축복이 없어요';
+  relicEnd();
   clearBless();if(waking)$('end').hidden=false;else if(me.in)end===2?endTale(()=>{$('end').hidden=!camp()}):$('end').hidden=false}
 /* 판 사이에 남는 것 */
 let save={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}

@@ -15,7 +15,7 @@ function tick(ms){
   if(touch&&ms/1000-prev<.01&&ms/1000>prev){requestAnimationFrame(tick);return} // 초당 120장 휴대폰은 한 장씩 걸러 60장으로: 덜 뜨거워지고 배터리도 덜 써요
   const raw=ms/1000-prev;if(opening.hidden&&prev&&raw<1&&!document.hidden&&!window.__solo&&easeUp(raw))size();
   const t=ms/1000,dt=Math.min(.033,Math.max(.001,t-prev));prev=t;
-  if(me.in){const kd=K.d;K.d=dropping();step(me,me.down?{...REST}:K,dt);K.d=kd;if(!sceneOn())runBot(dt)}
+  if(me.in){const kd=K.d;K.d=dropping();step(me,me.down&&!relWalks()?{...REST}:K,dt);K.d=kd;if(!sceneOn())runBot(dt)}
   for(const o of S.others.values()){const h=o.sd;if(!h)continue;const late=performance.now()-o.at>450;
     if(!late)step(h,o.keys,dt);else if(!h.g||Math.abs(h.vx)>5)step(h,{...REST},dt);
     const q=Math.exp(-13*dt);o.ex*=q;o.ey*=q;if(h.g&&Math.abs(o.ey)<2)o.ey=0;
