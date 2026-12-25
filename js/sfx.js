@@ -40,7 +40,7 @@ function bakeBoss(){const m=mix1(),B=mobs.filter(q=>MOBS[q.k].boss||q.chief);if(
 const FOE_WARN={jump:['roots','spikes','charge','roll','swoop'],gather:['nova','eclipse']},
   FOE_HIT={dash:'whoosh',orb:'orb',puff:'gas',dive:'whoosh',lob:'lob',bite:'bite',cleave:'cleave',slam:'thump',roots:'creak',acorn:'lob',call:'call',dust:'spray',swoop:'whoosh',pillar:'beam',charge:'hooves',spikes:'shards',rain:'ash',nova:'nova',roll:'roll',leap:'leap',bounce:'leap',burst:'lob',clouds:'gas',ringshot:'spray',sweep:'sweep',eclipse:'nova'};
 /* 큰 공격 앞의 울음: 보스마다 높이가 달라요 */
-const FOE_ROAR=['call','nova','charge','roll','eclipse'],ROAR={oldroot:.86,turtle:.76,queen:1.6,king:1.15,stag:1,owl:1.4};
+const FOE_ROAR=['call','nova','charge','roll','eclipse'],ROAR={oldroot:.86,turtle:.76,queen:1.6,king:1.15,stag:1,owl:1.4,angler:.7,knight:.94,spider:1.75,bear:.62,moth:1.5};
 /* 맞는 쪽의 몸 */
 const BODY={frog:'soft',lily:'soft',eel:'dark',hedge:'fur',vine:'wood',page:'rock',shard:'glass',mole:'fur',prism:'glass',hare:'fur',snowolf:'fur',icicle:'glass',star:'glass',scarab:'rock',shadow:'dark',angler:'soft',knight:'rock',spider:'glass',bear:'fur',moth:'fur',thorn:'rock',turtle:'rock',oldroot:'wood',nest:'wood',bat:'fur',wolf:'fur',owl:'fur',wisp:'dark',guardian:'dark',ember:'dark',stag:'dark'},bodyOf=m=>'hit_'+(m===G?'rock':m.k?BODY[m.k]||'soft':'wood');
 /* 때린 순간: 내 것은 또렷하게, 아군 것은 작게 그쪽에서. 센 한 방에는 묵직한 소리를 얹어요 */
@@ -59,7 +59,7 @@ function foeSounds(){
   otherSounds(t);spotSounds(t);
   for(const q of mobs){if((q.broke|0)>(q.rang|0)){q.rang=q.broke;sound('crumble',{x:q.x})}const a=q.act;const boss=MOBS[q.k].boss;if(q.dead||!a||!boss&&Math.abs(q.x-me.x)>1150)continue;const A=ACT[a.k];if(!A)continue;
     if(!a.told){a.told=1;const late=Math.max(0,t-a.t0);if(late<A.w){if(boss&&FOE_ROAR.includes(a.k))sound('roar',{x:q.x,rate:ROAR[q.k]||1});const small=!boss&&FOE_SMALL[a.k];if(small)sound('w_'+small,{x:q.x,v:q.el?1.2:1});else if(a.k!=='call'&&(boss||q.chief)){const k=warnOf(a.k);sound(k,{x:k==='gather'?null:clamp(lerp(me.x,q.x,.6),me.x-400,me.x+400),w:A.w,off:late})}}}
-    if(a.on&&!a.rang){a.rang=1;const k=FOE_HIT[a.k];if(k)sound(k,{x:boss?clamp(q.x,me.x-620,me.x+620):q.x,v:boss?1:.6})}}}
+    if(a.on&&!a.rang){a.rang=1;const k=SFX['a_'+a.k]?'a_'+a.k:FOE_HIT[a.k];if(k)sound(k,{x:boss?clamp(q.x,me.x-620,me.x+620):q.x,v:boss?1:.6})}}}
 /* 보스의 틈, 불씨, 둥지, 정예처럼 따로 부르는 곳이 없는 소리 */
 const ears={};
 function otherSounds(t){

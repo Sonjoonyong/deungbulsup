@@ -18,6 +18,7 @@ function loud(ch){const K=ch.map(kw),n=SR*.4,h=n/4,H=[],L=[];for(let i=0;i+h<=K[
 function peak(d){let p=0;for(let i=2;i<d.length-3;i++){p=Math.max(p,Math.abs(d[i]));if(Math.abs(d[i])>.5)for(const t of[.25,.5,.75]){const a=d[i-1],b=d[i],c=d[i+1],e=d[i+2];p=Math.max(p,Math.abs(b+.5*t*(c-a+t*(2*a-5*b+4*c-e+t*(3*(b-c)+e-a)))))}}return p}
 /* 딱 소리: 둘레보다 갑자기 튀는 한 칸 */
 function clicks(d){let n=0,s=0,skip=0;const w=200,J=new Float32Array(d.length);for(let i=1;i<d.length-1;i++)J[i]=Math.abs(d[i+1]-2*d[i]+d[i-1]);
+  for(let i=1;i<w;i++)s+=J[i];
   for(let i=w+1;i<d.length-1;i++){s+=J[i-1]-J[i-1-w];if(i<skip||J[i]<.12||J[i]<40*s/w+.05)continue;n++;skip=i+2000;if(process.env.WHERE)console.log('   딱',(i/SR-.006).toFixed(3),J[i].toFixed(3))}return n}
 function wav(file,ch){const n=ch[0].length,b=Buffer.alloc(44+n*4);b.write('RIFF',0);b.writeUInt32LE(36+n*4,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(2,22);b.writeUInt32LE(SR,24);b.writeUInt32LE(SR*4,28);b.writeUInt16LE(4,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*4,40);for(let i=0;i<n;i++)for(let k=0;k<2;k++)b.writeInt16LE(Math.max(-1,Math.min(1,(ch[k]||ch[0])[i]))*32767|0,44+i*4+k*2);fs.writeFileSync(path.join(dir,file),b)}
 const un=s=>{const b=Buffer.from(s,'base64');return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
