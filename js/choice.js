@@ -115,8 +115,34 @@ function fateTick(t,age){
 /* ----- 이름표 ----- */
 const wrapText=(s,w)=>{const L=[''];for(const v of s.split(' ')){const z=L.at(-1)?L.at(-1)+' '+v:v;if(g.measureText(z).width>w&&L.at(-1))L.push(v);else L[L.length-1]=z}return L};
 const choiceSeen=()=>me.in&&choiceOpen()&&Math.abs(me.x-evX())<560;
+/* 고르는 자리가 모두 보이게: 다가갈수록 자리의 가운데를 비추고, 바닥의 번호가 버튼에 가리지 않게 땅을 조금 올리거나 내려요. 보는 자리만 옮기고 판정은 그대로예요 */
+const boxOn=()=>choiceSeen()&&!sceneOn()&&!(quizLow()&&chat.id); // 휴대폰에서는 말풍선이 먼저. 자리로 걸어가면 상자가 나와요
+const choiceCam=x=>{if(!choiceSeen())return x;const d=Math.abs(me.x-evX());return clamp(lerp(x,evX(),clamp((560-d)/220,0,1)),me.x-vw*.42,me.x+vw*.42)};
+let dip=0;const pickSpots=()=>boxOn()?spotsX(choiceKey()):quizSeen()?[0,1,2,3].map(ansX):null;
+function dipTick(dt){const X=me.in?pickSpots():null,low=Math.min(cam.y+vh*.5,touch?175:Math.max(118,126/sc));let to=0;if(X){const y=Math.max(...X.map(ground))+42;if(touch||quizLow())to=boxOn()?Math.max(0,low-y-16/sc):Math.min(0,low-y-(touch?72:0)/sc);else if(!touch&&((X[0]+X.at(-1))/2-X[0]>vw/2-350/sc))to=Math.min(0,low-y-134/sc)}dip+=(to-dip)*(1-Math.exp(-4*dt))}
+/* 화면 맨 아래의 숲 좌표 */
+const footY=()=>Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(118,126/sc):150)-dip;
+/* 글이 화면 옆으로 잘리지 않는 자리: x에 두되 폭의 반(h)만큼 안쪽으로 */
+const inX=(x,h,l=0)=>clamp(x,cam.x-vw/2+h+8+l,cam.x+vw/2-h-8),partyW=()=>quizLow()?164/sc:0,inView=x=>Math.abs(x-cam.x)<vw/2-6;
+/* 고리의 번호와 앞쪽 반: 불꽃과 이펙트보다 위에 그려요. 땅 아래는 화면이 끝날 수 있어서 번호만 두고, 긴 글은 위쪽 상자에 적어요 */
+function spotMark(x,no,on,dim,F,more){if(!vw||Math.abs(x-cam.x)>vw/2+SPOT)return;const y=ground(x);g.save();g.globalAlpha=dim?.4:1;g.lineCap='butt';for(const[w,c]of[[5,'#04060acc'],[2.4,on?'#ffd569':'#c9dcff']]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.ellipse(x,y+2,SPOT-8,11,0,.12,Math.PI-.12);g.stroke()}
+  if(Math.abs(x-cam.x)>vw/2-24){g.restore();return}g.globalAlpha=dim?.5:1;g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#04060ad9';g.font=`700 ${Math.min(fz(16),20)}px "Gowun Batang",serif`;const s=no+(more?` · ${more}`:'');g.strokeText(s,x,y+33);g.fillStyle=on?'#ffe2a0':'#f1fbf5';g.fillText(s,x,y+33);g.restore()}
+/* 고르는 상자: 칸마다 바닥의 자리 바로 위에 와요. 화면 끝이나 윗줄 버튼에 닿으면 안쪽으로 비켜요 */
 function labelChoice(vis,F){
-  if(!choiceOpen())return;const k=choiceKey(),x=evX();if(!vis(x,460))return;const C=CHOICES[k],L=shownOpts(k),X=spotsX(k),c=pick2,near=Math.abs(me.x-x)<560,h=fz(13)+5,text=(s,x,y,col)=>{g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};g.textAlign='center';g.lineWidth=4;g.strokeStyle='#04060ad9';
-  const top=quizLow()?Math.max(ground(x)-232,yOf(80)):ground(x)-232;g.font=`700 ${fz(21)}px "Gowun Batang",serif`;text(C.n,x,top,'#f3cf86');g.font=F(14);wrapText(C.s,460).forEach((s,i)=>text(s,x,top+(i+1)*(fz(14)+6),'#efe6d0'));if(!near)return;
-  L.forEach((o,i)=>{const on=c.i===i,y=ground(X[i])+30,ok=canPick(o),mine=me.spot===i&&choiceOpen();g.globalAlpha=ok?1:.55;g.font=F(16);text(o.n,X[i],y+fz(16),on||mine?'#ffe2a0':'#f1fbf5');g.font=F(13);let Y=y+fz(16)+h;for(const s of wrapText(ok?o.d:o.no,gapOf(L.length)-22)){text(s,X[i],Y,'#c9d6cf');Y+=h}
-    const n=c.at[i]|0,s=!n||c.of<2?'':o.one?n>1?'한 명만 가능':'':`${n}/${c.of}명`;if(s)text(s,X[i],Y,'#ffd98a');g.globalAlpha=1;if(on&&c.want)bar(X[i],ground(X[i])-94,96,Math.min(1,c.h/c.want),0,'#ffd569')})}
+  if(!choiceOpen()||sceneOn())return;const k=choiceKey(),x=evX(),C=CHOICES[k],L=shownOpts(k),X=spotsX(k),c=pick2,low=quizLow(),serif=s=>`700 ${fz(s)}px "Gowun Batang",serif`;g.textAlign='center';
+  const text=(s,x,y,col)=>{g.lineWidth=4;g.strokeStyle='#04060ad9';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};
+  if(boxOn())L.forEach((o,i)=>spotMark(X[i],i+1,c.i===i||me.spot===i,!canPick(o),F));
+  if(!choiceSeen()){if(!inView(x))return;const y=low?Math.max(ground(x)-232,yOf(80)):ground(x)-232;g.font=serif(21);text(C.n,inX(x,g.measureText(C.n).width/2,partyW()),y,'#f3cf86');g.font=F(14);wrapText(C.s,460).forEach((s,i)=>text(s,inX(x,g.measureText(s).width/2,partyW()),y+(i+1)*(fz(14)+6),'#efe6d0'));return}
+  if(!boxOn())return;
+  const n=L.length,side=partyW(),most=vw-(low?side+16/sc:24),gap=Math.min(gapOf(n),(most-20)/n),w=gap*n+20,f=fz(16),d=fz(13),lh=d+5;
+  g.font=F(16);const N=L.map(o=>wrapText(o.n,gap-34)),nl=Math.max(...N.map(a=>a.length));g.font=F(13);const D=L.map(o=>wrapText(canPick(o)?o.d:o.no,gap-26)),dl=Math.max(...D.map(a=>a.length)),tw=(g.font=serif(19),g.measureText(C.n).width),sw=(g.font=F(13),g.measureText(C.s).width),row=(low||touch)&&tw+sw+50<w,S=row?[]:wrapText(C.s,w-40),many=c.of>1;
+  const head=12+fz(19)+S.length*lh+9,h=head+12+nl*(f+4)+4+dl*lh+(many?lh+2:0)+8,px=clamp(x,cam.x-vw/2+w/2+8+side,cam.x+vw/2-w/2-8);
+  const py=Math.max(ground(x)-262-h,yOf(low?56:touch?64:84)),x0=px-w/2,by=py+head;
+  g.fillStyle='#07090df0';g.fillRect(x0,py,w,h);g.strokeStyle='#c9a96a99';g.lineWidth=1.4;g.strokeRect(x0,py,w,h);
+  g.font=serif(19);g.fillStyle='#f3cf86';g.fillText(C.n,row?px-sw/2-6:px,py+10+fz(19)*.9);g.font=F(13);g.fillStyle='#d8d2c2';if(row)g.fillText(C.s,px+tw/2+6,py+9+fz(19)*.9);S.forEach((s,i)=>g.fillText(s,px,py+12+fz(19)+(i+1)*lh-2));
+  g.fillStyle='#c9a96a4d';g.fillRect(x0+12,by,w-24,1);
+  L.forEach((o,i)=>{const on=c.i===i,mine=me.spot===i,ok=canPick(o),X0=x0+10+i*gap,X1=X0+gap/2;
+    if(on||mine){g.fillStyle=on?'#ffd5691f':'#ffd56912';g.fillRect(X0,by+1,gap,h-head-1)}if(i){g.fillStyle='#c9a96a33';g.fillRect(X0,by+12,1,h-head-24)}
+    if(on&&c.want){g.fillStyle='#ffd569';g.fillRect(X0,py+h-3,gap*Math.min(1,c.h/c.want),3)}
+    g.globalAlpha=ok?1:.55;let Y=by+12;g.font=F(16);g.fillStyle=on||mine?'#ffe2a0':'#f1fbf5';N[i].forEach((s,j)=>{g.fillText(j?s:`${i+1}. ${s}`,X1,Y+f*.86);Y+=f+4});Y+=4;g.font=F(13);g.fillStyle='#c9d6cf';for(const s of D[i]){g.fillText(s,X1,Y+d*.86);Y+=lh}
+    const m=c.at[i]|0,s=!m||!many?'':o.one?m>1?'한 명만 가능':'한 명 서 있음':`${m}/${c.of}명`;if(s){g.fillStyle='#ffd98a';g.fillText(s,X1,by+12+nl*(f+4)+4+dl*lh+2+d*.86)}g.globalAlpha=1})}

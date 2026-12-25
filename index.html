@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/map.css?v=9">
 <link rel="stylesheet" href="css/teamlamp.css?v=9">
 <link rel="stylesheet" href="css/awards.css?v=9">
-<link rel="stylesheet" href="css/tidy.css?v=9"><link rel="stylesheet" href="css/again.css?v=9">
+<link rel="stylesheet" href="css/tidy.css?v=9.1"><link rel="stylesheet" href="css/again.css?v=9">
 <!-- 두 번 누르거나 두 손가락으로 벌려도 화면이 커지지 않게. 이미 커져 있으면(zoomed) 오므려서 되돌릴 수 있게 둬요 -->
 <style>html,:where(body *){touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}html.zoomed,html.zoomed *{touch-action:pan-x pan-y pinch-zoom!important}</style>
 <script>(()=>{const V=window.visualViewport,big=()=>!!V&&V.scale>1.02,no=e=>{if(!big()&&e.cancelable)e.preventDefault()},o={passive:false};let t=0,x=0,y=0,X=0,Y=0;
@@ -58,7 +58,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
   <div id="acts"><button id="a0" type="button"></button><button id="a1" type="button"></button><button id="a2" type="button"></button><button id="a3" type="button" aria-label="구르기" title="구르기: 짧게 미끄러지며 0.28초 동안 무적이 됩니다. 공격이 닿는 순간 구르면 저스트 회피! 궁극기 게이지가 차고 그 적이 약해집니다"><kbd>Shift</kbd><svg viewBox="0 0 24 24"><path d="M3 15a8 8 0 1 1 9 5M3 15l-1.500-4M3 15l4-1.500M14 20h7M17 16h4"/></svg><span>구르기</span><em></em></button><button id="a4" type="button"></button></div>
   <div id="menu" hidden><div id="sheet">
     <div id="mtop"><h2>메뉴</h2><button id="shut" type="button">닫기</button></div>
-    <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="song" type="button">음악 끄기</button><button id="bigB" type="button" hidden>버튼 크게</button><button id="buzzB" type="button" hidden>진동 끄기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button><button id="anewB" type="button" hidden>다 함께 처음부터</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div>
+    <div id="mbtn"><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button><button id="mute" type="button">소리 끄기</button><button id="song" type="button">음악 끄기</button><button id="bigB" type="button" hidden>버튼 크게</button><button id="buzzB" type="button" hidden>진동 끄기</button><button id="ecoB" type="button">절전 켜기</button><button id="full" type="button" hidden>전체 화면</button><button id="swap" type="button">직업·방 바꾸기</button><button id="anewB" type="button" hidden>다 함께 처음부터</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div>
     <p id="verL"></p>
     <p id="autoSave" hidden>자동으로 저장됩니다. 전투 중에 나가면 그 방의 처음부터 이어집니다.</p>
     <div id="mcol"><section><h3>조작법</h3><dl id="how"></dl><h3>보유 축복</h3><dl id="blessed"></dl><h3>상태 효과</h3><dl id="states"></dl></section><section><h3 id="myjob"></h3><dl id="mine"></dl></section></div>
@@ -197,76 +197,77 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </form></div>
 
 <script src="js/base.js?v=9"></script><script src="js/bake.js?v=9"></script>
-<script src="js/jobs.js?v=9"></script>
+<script src="js/jobs.js?v=9.1"></script>
 <script src="js/world.js?v=9"></script>
 <script src="js/art-tools.js?v=9"></script>
-<script src="js/art-fx.js?v=9"></script><script src="js/art-zones.js?v=9"></script><script src="js/art-soil.js?v=9"></script>
+<script src="js/art-fx.js?v=9.1"></script><script src="js/art-zones.js?v=9"></script><script src="js/art-soil.js?v=9"></script>
 <script src="js/art-forest.js?v=9"></script>
 <script src="js/art-wear.js?v=9"></script>
 <script src="js/art-grow.js?v=9"></script>
 <script src="js/art-looks.js?v=9"></script>
 <script src="js/art-hero.js?v=9"></script>
 <script src="js/players.js?v=9"></script>
-<script src="js/net-state.js?v=9"></script>
-<script src="js/net-link.js?v=9"></script>
-<script src="js/ver.js?v=9"></script>
-<script src="js/skills.js?v=9"></script>
+<script src="js/net-state.js?v=9.1"></script>
+<script src="js/net-link.js?v=9.1"></script>
+<script src="js/ver.js?v=9.1"></script>
+<script src="js/skills.js?v=9.1"></script>
 <script src="js/foes.js?v=9"></script>
 <script src="js/dodge.js?v=9"></script>
 <script src="js/bot.js?v=9"></script>
-<script src="js/bless.js?v=9"></script>
+<script src="js/bless.js?v=9.1"></script>
 <script src="js/forms.js?v=9"></script>
-<script src="js/relic.js?v=9"></script>
-<script src="js/paths.js?v=9"></script><script src="js/melt.js?v=9"></script>
+<script src="js/relic.js?v=9.1"></script>
+<script src="js/paths.js?v=9.1"></script><script src="js/melt.js?v=9.1"></script>
 <script src="js/oath.js?v=9"></script><script src="js/gamble.js?v=9"></script>
-<script src="js/route.js?v=9"></script><script src="js/run.js?v=9"></script>
+<script src="js/route.js?v=9"></script><script src="js/run.js?v=9.1"></script>
 <script src="js/gifts.js?v=9"></script>
-<script src="js/acts.js?v=9"></script>
-<script src="js/mobs.js?v=9"></script>
-<script src="js/grit.js?v=9"></script>
+<script src="js/acts.js?v=9.1"></script>
+<script src="js/mobs.js?v=9.1"></script>
+<script src="js/grit.js?v=9.1"></script>
 <script src="js/net-mobs.js?v=9"></script>
-<script src="js/links.js?v=9"></script>
-<script src="js/teamlamp.js?v=9"></script><script src="js/art-teamlamp.js?v=9"></script>
+<script src="js/links.js?v=9.1"></script>
+<script src="js/teamlamp.js?v=9.1"></script><script src="js/art-teamlamp.js?v=9.1"></script>
 <script src="js/terrain.js?v=9"></script>
 <script src="js/feats.js?v=9"></script>
 <script src="js/bits.js?v=9"></script>
 <script src="js/clay.js?v=9"></script>
-<script src="js/sound.js?v=9"></script>
-<script src="js/sfx.js?v=9"></script>
+<script src="js/sound.js?v=9.1"></script>
+<script src="js/sfx.js?v=9.1"></script>
 <script src="js/music.js?v=9"></script>
 <script src="js/art-fight.js?v=9"></script><script src="js/art-blows.js?v=9"></script><script src="js/art-links.js?v=9"></script>
 <script src="js/art-skills.js?v=9"></script>
-<script src="js/evolve.js?v=9"></script><script src="js/art-evolve.js?v=9"></script><script src="js/art-cast.js?v=9"></script>
+<script src="js/evolve.js?v=9.1"></script><script src="js/art-evolve.js?v=9"></script><script src="js/art-cast.js?v=9"></script>
 <script src="js/fx-guard.js?v=9"></script><script src="js/fx-stone.js?v=9"></script><script src="js/fx-hunter.js?v=9"></script><script src="js/fx-shade.js?v=9"></script><script src="js/fx-herb.js?v=9"></script><script src="js/fx-bard.js?v=9"></script>
 <script src="js/art-beasts.js?v=9"></script>
 <script src="js/art-bosses.js?v=9"></script>
 <script src="js/art-small.js?v=9"></script>
-<script src="js/art-rooms.js?v=9"></script>
+<script src="js/art-rooms.js?v=9.1"></script>
 <script src="js/art-arena.js?v=9"></script>
-<script src="js/art-mobs.js?v=9"></script>
+<script src="js/art-mobs.js?v=9.1"></script>
 <script src="js/art-relic.js?v=9"></script>
 <script src="js/art-paths.js?v=9"></script>
 <script src="js/art-foes.js?v=9"></script><script src="js/art-wild.js?v=9"></script>
-<script src="js/lands.js?v=9"></script><script src="js/last.js?v=9"></script>
-<script src="js/scene.js?v=9"></script><script src="js/surprise.js?v=9"></script><script src="js/choice.js?v=9"></script><script src="js/art-choice.js?v=9"></script>
-<script src="js/folk.js?v=9"></script><script src="js/art-folk.js?v=9"></script><script src="js/quiz-bank.js?v=9"></script><script src="js/quiz.js?v=9"></script>
-<script src="js/ways.js?v=9"></script>
+<script src="js/lands.js?v=9"></script><script src="js/last.js?v=9.1"></script>
+<script src="js/scene.js?v=9"></script><script src="js/surprise.js?v=9"></script><script src="js/choice.js?v=9.1"></script><script src="js/art-choice.js?v=9"></script>
+<script src="js/folk.js?v=9.1"></script><script src="js/art-folk.js?v=9"></script><script src="js/quiz-bank.js?v=9"></script><script src="js/quiz.js?v=9.1"></script>
+<script src="js/ways.js?v=9.1"></script>
 <script src="js/turn.js?v=9"></script>
-<script src="js/art-ways.js?v=9"></script><script src="js/art-dice.js?v=9"></script>
-<script src="js/art-turn.js?v=9"></script>
+<script src="js/art-ways.js?v=9.1"></script><script src="js/art-dice.js?v=9"></script>
+<script src="js/art-turn.js?v=9.1"></script>
 <script src="js/secret.js?v=9"></script><script src="js/art-secret.js?v=9"></script>
 <script src="js/daily.js?v=9"></script><script src="js/art-day.js?v=9"></script>
-<script src="js/keep.js?v=9"></script><script src="js/mates.js?v=9"></script><script src="js/again.js?v=9"></script>
+<script src="js/keep.js?v=9"></script><script src="js/mates.js?v=9.1"></script><script src="js/again.js?v=9"></script>
 <script src="js/art-title.js?v=9"></script>
-<script src="js/art-front.js?v=9"></script><script src="js/art-lands.js?v=9"></script><script src="js/art-lords.js?v=9"></script><script src="js/me.js?v=9"></script><script src="js/screen.js?v=9"></script>
+<script src="js/art-front.js?v=9"></script><script src="js/art-lands.js?v=9"></script><script src="js/art-lords.js?v=9"></script><script src="js/me.js?v=9.1"></script><script src="js/screen.js?v=9.1"></script>
 <script src="js/controls.js?v=9"></script>
 <script src="js/story.js?v=9"></script><script src="js/road.js?v=9"></script>
-<script src="js/bosses2.js?v=9"></script><script src="js/bosses3.js?v=9"></script><script src="js/moth.js?v=9"></script>
+<script src="js/bosses2.js?v=9"></script><script src="js/bosses3.js?v=9"></script><script src="js/moth.js?v=9.1"></script>
 <script src="js/tips.js?v=9"></script>
 <script src="js/map.js?v=9"></script>
 <script src="js/awards.js?v=9"></script><script src="js/art-awards.js?v=9"></script>
 <script src="js/warm.js?v=9"></script>
-<script src="js/main.js?v=9"></script>
+<script src="js/main.js?v=9.1"></script>
+<script src="js/pace.js?v=9.1"></script>
 <script src="js/opening.js?v=9"></script>
 <script src="js/start.js?v=9"></script>
 </body>

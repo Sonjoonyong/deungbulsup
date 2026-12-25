@@ -85,7 +85,7 @@ const voteText=()=>{const L=voters();return`큰 등불 투표 ${L.filter(e=>vote
 const surge=()=>flameLv(0)>4&&!R.clear&&(now()-R.at)%20>15,duoK=()=>flameLv(0)>0?1.2:1.15,teamHit=()=>(1+.03*flameLv(0))*(surge()?1.3:1),teamHurt=n=>n*(1-.03*flameLv(2)),teamUlt=()=>1+.05*flameLv(3);
 const duetGap=()=>flameLv(3)>2?30:40,duetSpan=()=>flameLv(3)>2?8:5,lampHeal=()=>.04*flameLv(1);
 /* 함께 때린 적이 쓰러질 때: 같이 때린 사람마다 자기 몫을 터뜨려요 */
-function teamPop(q){if(flameLv(0)<3||!q.who)return;const t=now(),n=Object.values(q.who).filter(v=>t-v<3).length;if(n<2)return;const x=q.x,y=q.y-q.h/2;ring(x,y,150,'#ffb84a',.45,8);if(!(t-q.who[uid]<3))return;soon(.1,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-z.h/2-y)<165+z.w)harm(z,20,'#ffc46b')})}
+function teamPop(q){if(flameLv(0)<3||!q.who||q.popped)return;const t=now(),n=Object.values(q.who).filter(v=>t-v<3).length;if(n<2)return;const x=q.x,y=q.y-q.h/2;ring(x,y,150,'#ffb84a',.45,8);if(!(t-q.who[uid]<3))return;soon(.1,()=>{for(const z of alive())if(Math.hypot(z.x-x,z.y-z.h/2-y)<165+z.w)harm(z,20,'#ffc46b')})}
 function teamLink(x){if(flameLv(3)>0)cared(x,620,e=>{for(const i of[1,2])if(e.cd[i]>now())e.cd[i]-=.3})}
 function teamDuet(x){if(flameLv(3)>4)cared(x,1200,e=>{e.ult=Math.min(100,(e.ult||0)+25)})}
 /* 쓰러질 순간에 등불이 감싸 줘요. 모두가 함께 쓰는 횟수예요 */

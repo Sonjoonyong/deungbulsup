@@ -5,13 +5,13 @@ const keysOf=()=>me.down&&!relWalks()?0:K.l|K.r<<1|K.j<<2|dropping()<<3;let seqN
 const core=()=>{const t=now(),R=Math.round;return{u:uid,name:me.name,r:me.r,c:me.c,x:R(me.x),y:R(me.y),vx:R(me.vx),vy:R(me.vy),f:me.f,g:me.g?1:0,k:keysOf(),hq:me.hop?1:0,dj:me.dj|0,ds:me.dash>0&&!me.df?R(me.dash*1000):0,
   nk:secretNews(),
   say:S.say,lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0)|((me.hide||0)>t?128:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
-  rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,fg:loadNews(),st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:choosing()?1:0,gb:S.gb,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0)-10*(me.bl.oHeavy||0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined,...relicNews(),...pathNews(),...lampNews(),...meNews(),aw:me.in?0:1,az:S.az,nw:S.ask?S.ask.fresh?1:2:undefined,pd:me.in&&!camp()&&!S.ask?.fresh?me.pid:undefined,by:S.wish&&S.wish===ROOM.seed?1:undefined,ra:anewNews(),qt:S.quit&&S.quit===ROOM.seed?1:undefined,sv:me.in&&!camp()&&savedNow()?1:undefined,ch:camp()?undefined:packFates(),sc:sceneNews(),sn:skipNews(),sk:seenBits(),qz:camp()?undefined:quizNews()}};
+  rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,fg:loadNews(),st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:choosing()?1:0,gb:S.gb,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0)-10*(me.bl.oHeavy||0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined,...relicNews(),...pathNews(),...lampNews(),...meNews(),aw:me.in?0:1,az:S.az,nw:S.ask?S.ask.fresh?1:2:undefined,mq:NET.mq,pd:me.in&&!camp()&&!S.ask?.fresh?me.pid:undefined,by:S.wish&&S.wish===ROOM.seed?1:undefined,ra:anewNews(),qt:S.quit&&S.quit===ROOM.seed?1:undefined,sv:me.in&&!camp()&&savedNow()?1:undefined,ch:camp()?undefined:packFates(),sc:sceneNews(),sn:skipNews(),sk:seenBits(),qz:camp()?undefined:quizNews()}};
 /* q: 순번(늦게 온 옛 소식은 버려요), t와 e: 내 시각과 되돌려 준 상대 시각(오가는 데 걸린 시간을 재요) */
 let lastE=0,coreNow=null; // coreNow: share가 막 만든 것을 다시 써요
 const mine=light=>{const T=performance.now(),m={...(coreNow||core()),q:++seqN,t:Math.round(T),...matePart(light)};if(light&&T-lastE<250)return m;if(light)lastE=T;
   m.e={};for(const o of S.others.values())if(o.pt!=null&&T-o.at<3000)m.e[o.u]=[o.pt,Math.round(T-o.ptAt)];return m};
 /* 이름, 체력처럼 가끔 바뀌는 것(SLOW)은 바뀐 것만 보내고 1초마다 모두 다시 보내요. 모두 보낸 소식에만 r이 있어요 */
-const SLOW=['name','r','c','say','lf','sh','bf','ko','cs','gd','ga','rn','dm','ff','fg','st','lk','ld','pk','tr','ty','mh','sp','ht','dy','tl','te','aw','gb','nw','pd','by','ra','qt','sv','sn','ch','sc','sk','qz','jt','id','pv'],packed=new Map();
+const SLOW=['name','r','c','say','lf','sh','bf','ko','cs','gd','ga','rn','dm','ff','fg','st','lk','ld','pk','tr','ty','mh','sp','ht','dy','tl','te','aw','gb','nw','pd','by','ra','qt','sv','sn','ch','sc','sk','qz','jt','id','pv','mq'],packed=new Map();
 let slowSet=null;const isSlow=k=>(slowSet?.size===SLOW.length?slowSet:slowSet=new Set(SLOW)).has(k); // 다른 파일도 SLOW에 더 넣어요
 const sentEn=new Map(),AGAIN=40; // 연결은 차례를 지키지 않아서 늦게 온 소식은 버려져요. 바뀐 값은 다음 소식에도 한 번 더 실어요
 /* 매번 가는 것은 이름 없이 한 줄로: [x,y,vx,vy,누른 것과 방향,q,t,dj,ds]. 끝의 0은 빼요 */
@@ -33,7 +33,8 @@ function hear(p,via='p2p'){p=fat(p); // 받은 값은 믿지 않고 범위를 �
   if(!Object.hasOwn(JOBS,p.r))return null;
   const id=p.u,T=performance.now(),t=T/1000;let o=S.others.get(id);
   if(o&&via==='relay'){o.relay=T;if(T-(o.p2p??-1e9)<1500)return id}
-  if(o&&Number.isFinite(p.q)&&p.q<=o.q&&o.q-p.q<500){o[via]=T;return id}const x=num(p.x,0,W,TX),y=num(p.y,-3000,200,0);
+  if(o&&Number.isFinite(p.q)&&p.q<=o.q&&o.q-p.q<500){o[via]=T;if(news.rk||news.cr)takeMate(o,p);return id} // 늦게 온 소식이라도 친구의 모습은 한 번만 오니 챙겨요
+  const x=num(p.x,0,W,TX),y=num(p.y,-3000,200,0);
   if(!o){if(S.others.size>=24)return null;o=body(x,{y,u:p.u,r:p.r});S.others.set(id,o);toast(`${String(p.name||'누군가').slice(0,10)}님이 입장했습니다`);chime(4)}
   if(!some)o.raw={};for(const k in news)if(isSlow(k))o.raw[k]=news[k];o[via]=T;Object.assign(o,{name:String(p.name||'누군가').slice(0,10),r:p.r,c:num(p.c,0,5)|0,q:num(p.q,0,1e9),at:T});
   if(Number.isFinite(p.t)){o.pt=p.t;o.ptAt=T}
@@ -46,6 +47,7 @@ function hear(p,via='p2p'){p=fat(p); // 받은 값은 믿지 않고 범위를 �
   o.keys={l:kb&1,r:kb>>1&1,j:kb>>2&1,d:kb>>3&1};
   let ahead=clamp((o.rtt??60)/2000,0,.22);while(ahead>0){const d=Math.min(ahead,.016);step(h,o.keys,d);ahead-=d}
   o.ex=o.x-h.x;o.ey=o.y-h.y;if(Math.hypot(o.ex,o.ey)>420)o.ex=o.ey=0;
+  o.mq=p.mq===0||p.mq===1?p.mq:undefined;if(!p.en&&o.full?.en)p.en=o.full.en;o.full=p;
   hearRoom(o,p);hearLamp(o,p);hearWho(o,p);
   hearRelic(o,p);hearPath(o,p);
   /* 상대가 쓴 공격과 스킬: 번호가 새로운 것만 한 번씩. 다른 방에 있는 사람의 것은 안 보여요(보이는 사람은 allies와 같아요) */

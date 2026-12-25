@@ -14,18 +14,18 @@ function wires(rnd,lag){
   /* 화면이 멈춘 동안 온 소식은 깨어난 뒤에 받아요 */
   class Bus{constructor(){this.h={};this.c=cur}on(k,f){(this.h[k]??=[]).push(f);return this}emit(k,...a){const c=this.c;if(c.dead)return;if(c.frozen){(c.later??=[]).push(()=>this.emit(k,...a));return}inside(c,()=>{for(const f of this.h[k]||[])f(...a)})}}
   class Conn extends Bus{constructor(peer){super();this.peer=peer;this.open=false;this.last=0;this.held=[]}
-    send(d){if(!this.open||!this.mate)return;const s=JSON.stringify(d);wires.bytes=(wires.bytes||0)+s.length;const m=this.mate,put=()=>{if(m.open)m.emit('data',JSON.parse(s))},t=Math.max(this.last,now+lag*(.7+rnd()*.6));this.last=t+.01;at(t-now,()=>{if(m.c.cut||this.c.cut)this.held.push(put);else put()})}
+    send(d){if(!this.open||!this.mate||this.mute||this.mate.mute)return;const s=JSON.stringify(d);wires.bytes=(wires.bytes||0)+s.length;const m=this.mate,put=()=>{if(m.open)m.emit('data',JSON.parse(s))},t=Math.max(this.last,now+lag*(.7+rnd()*.6));this.last=t+.01;at(t-now,()=>{if(m.c.cut||this.c.cut)this.held.push(put);else put()})}
     flush(){const L=this.held;this.held=[];for(const f of L)f()}
     shut(far=1){if(this.done)return;this.done=1;this.open=false;all.delete(this);this.emit('close');const m=this.mate;if(m&&far)at(lag,()=>{if(!off(this.c)&&!m.c.cut)m.shut(0)})}
     close(){this.shut()}}
   class Peer extends Bus{constructor(id,o){super();if(typeof id!=='string')id='g'+ ++n;this.id=id;this.destroyed=this.disconnected=false;this.conns=[];at(lag*2+20,()=>this.sign())}
-    sign(){const c=this.c,h=ids.get(this.id);if(this.destroyed||c.dead)return;if(c.cut){this.disconnected=true;return this.emit('error',{type:'network'})}if(h&&h!==this)return this.emit('error',{type:'unavailable-id'});ids.set(this.id,this);this.disconnected=false;this.emit('open',this.id)}
+    sign(){const c=this.c,h=ids.get(this.id);if(this.destroyed||c.dead)return;if(c.cut){this.disconnected=true;return this.emit('error',{type:'network'})}if(h&&h!==this)return this.emit('error',{type:'unavailable-id'});ids.set(this.id,this);this.disconnected=this.lostSock=false;this.emit('open',this.id)}
     connect(id){const a=new Conn(id);this.conns.push(a);at(lag*4+60,()=>{const h=ids.get(id);if(this.destroyed||this.c.dead)return;if(!h)return this.emit('error',{type:'peer-unavailable'});if(off(h.c)||this.c.cut)return;
       if(api.bad?.(this.c,h.c)){const p=cur;cur=h.c;const b=new Conn(this.id);cur=p;h.emit('connection',b);return} // 직접 연결이 막힌 사이: 방장은 누가 왔다는 것만 알고, 끝내 안 열려요
       
       const p=cur;cur=h.c;const b=new Conn(this.id);cur=p;a.mate=b;b.mate=a;h.conns.push(b);all.add(a);all.add(b);h.emit('connection',b);a.open=b.open=true;b.emit('open');a.emit('open')});return a}
     reconnect(){if(!this.disconnected||this.destroyed)return;at(lag*2+20,()=>this.sign())}
-    destroy(){if(this.destroyed)return;this.destroyed=true;if(ids.get(this.id)===this)ids.delete(this.id);for(const c of this.conns)c.shut();this.emit('close')}}
+    destroy(){if(this.destroyed)return;this.destroyed=true;if(ids.get(this.id)===this){if(this.lostSock)ghost(this.id);else ids.delete(this.id)}for(const c of this.conns)c.shut();this.emit('close')}}
   /* 우회로: 접속이 끊기면 유언(will)이 나가고, 다시 이어지면 connect가 또 와요 */
   class Relay extends Bus{constructor(o){super();this.o=o;this.connected=false;this.subs=[];this.up()}
     up(){at(lag*3+150,()=>{if(this.c.dead||this.connected)return;if(this.c.cut)return this.up();this.connected=true;subs.add(this);this.emit('connect')})}
@@ -34,10 +34,17 @@ function wires(rnd,lag){
     lost(){if(!this.connected)return;this.connected=false;subs.delete(this);const w=this.o.will;for(const q of subs)if(!off(q.c)&&q.subs.some(p=>w.topic.startsWith(p)))q.emit('message',w.topic,new Uint8Array(w.payload))}
     end(f,o,cb){this.connected=false;subs.delete(this);this.subs=[];cb&&at(20,()=>inside(this.c,cb))}
     reconnect(){this.up()}}
+  /* 서버가 아직 모르는 채 사라진 이름: 1분 동안 아무도 못 쓰고, 불러도 대답이 없어요 */
+  const ghost=(id,ms=60000)=>{const g={c:{dead:1,cut:1},conns:[]};ids.set(id,g);at(ms,()=>{if(ids.get(id)===g)ids.delete(id)})};
   const drop=c=>{for(const[k,p]of[...ids])if(p.c===c){ids.delete(k);p.disconnected=true}for(const q of[...all])if(q.c===c||q.mate?.c===c){if(q.c===c)q.shut(0);else if(!off(q.c))q.shut(0)}for(const r of[...subs])if(r.c===c){r.lost();r.up()}};
   const api={peerFor:c=>function(a,b){return inside(c,()=>new Peer(a,b))},mqttFor:c=>({connect:(u,o)=>inside(c,()=>new Relay(o))}),inside,run(t){now=t;while(Q.length&&Q[0][0]<=now)Q.shift()[1]()},
     /* 화면이 갑자기 사라짐: 직접 연결의 상대는 9초쯤 뒤에, 서버들은 바로 알아요 */
     kill(c){c.dead=true;for(const[k,p]of[...ids])if(p.c===c)ids.delete(k);for(const r of[...subs])if(r.c===c)r.lost();for(const q of[...all])if(q.c===c){const m=q.mate;q.open=false;all.delete(q);at(9000,()=>m?.shut(0))}},
+    /* 말없이 사라짐: 상대는 모르고, 서버에도 이름이 1분 남아요 */
+    vanish(c,hold=60000){const mine=[...ids].filter(([k,p])=>p.c===c).map(([k])=>k);api.kill(c);for(const k of mine)ghost(k,hold)},
+    /* 와이파이에서 데이터로: gap 동안 끊기고, 옛 직접 연결은 아무 말 없이 죽어 있다가 20~30초 뒤에야 닫혀요. 서버와의 줄은 sock 뒤에 끊긴 것을 알아요 */
+    swap(c,gap=2000,sock=1000){c.cut=1;at(gap,()=>{c.cut=0});for(const q of[...all])if(q.c===c||q.mate?.c===c){q.mute=1;q.held=[];at(20000+rnd()*10000,()=>q.shut(0))}
+      for(const[k,p]of[...ids])if(p.c===c){p.lostSock=true;at(sock,()=>{if(!p.destroyed&&p.lostSock)p.disconnected=true})}for(const r of[...subs])if(r.c===c)at(sock,()=>{if(subs.has(r)){r.lost();at(4000,()=>r.up())}})},
     cut(c,ms){c.cut=1;if(ms>8000)at(8000,()=>drop(c));at(ms,()=>{c.cut=0;for(const q of[...all])if(q.c===c||q.mate?.c===c)q.flush()})},
     freeze(c,ms){c.frozen=1;if(ms>25000)at(25000,()=>drop(c))},
     thaw(c){c.frozen=0;const L=c.later||[];c.later=null;for(const f of L)f()}};return api}

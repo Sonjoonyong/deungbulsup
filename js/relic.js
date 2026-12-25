@@ -93,9 +93,10 @@ function hearRelic(o,p){
 /* ----- 싸움에 끼어드는 곳: 기존 코드가 불러요 ----- */
 const relPal=(e,r)=>fighters().filter(o=>o!==e&&!o.down&&Math.hypot(o.x-e.x,o.y-e.y)<r);
 /* wound: 내가 때릴 때 피해에 곱하는 수 */
-function relHit(e,m,ult,from){if(e!==me||camp())return 1;const t=now();let k=1;
-  if((me.stompT||0)>t)k*=REL.step.dmg;if(me.rel.alone&&!relPal(me,REL.alone.r).length)k*=REL.alone.dmg;
-  if(me.rel.dusk&&'by'in m&&m!==G&&(from-m.x)*m.f<-m.w*.3)k*=REL.dusk.dmg;
+function relAdd(e,m,from){if(e!==me||camp())return 0;let k=0; // 더하는 몫
+  if((me.stompT||0)>now())k+=REL.step.dmg-1;if(me.rel.alone&&!relPal(me,REL.alone.r).length)k+=REL.alone.dmg-1;
+  if(me.rel.dusk&&'by'in m&&m!==G&&(from-m.x)*m.f<-m.w*.3)k+=REL.dusk.dmg-1;return k}
+function relHit(e,m,ult,from){if(e!==me||camp())return 1;const t=now();let k=1; // 한 번에 터지는 몫
   if(!ult&&(me.breathT||0)>t){me.breathT=0;k*=REL.breath.k;ring(m.x,(m.y??ground(m.x))-(m.h||90)/2,90,'#e6ddff',.35,8);chime(5,.8)}return k}
 /* hurt: 내가 맞을 때. 나눠 받거나 등 뒤에 숨은 몫을 뺀 피해를 돌려줘요 */
 function relTake(e,n,drip){if(camp())return n;

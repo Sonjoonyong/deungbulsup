@@ -3,7 +3,7 @@ const stage=require('./stage'),only=process.argv[2];let now=5000,bad=0;
 const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK  ':'FAIL',n,x)};
 const team=['guard','hunter','herb'],Q=[];
 const W=team.map((r,i)=>{const w=stage();w.join({r,name:'P'+i,c:i});return w});
-W.forEach((w,i)=>{w.win.__send=s=>Q.push([now+50,i,s]);w.run(`draw=drawTitle=warmTick=()=>{};CURVE.rough.dmg=[0,0,0,0,0,0];NET.kind='test';NET.put=()=>window.__send(JSON.stringify(mine(true)));save.n.run=1;save.n.t_pro=1;window.__hear=s=>hear(JSON.parse(s))`)});
+W.forEach((w,i)=>{w.win.__send=s=>Q.push([now+50,i,s]);w.run(`draw=drawTitle=warmTick=()=>{};CURVE.rough.dmg=[0,0,0,0,0,0];EASE.hit.fill(1);EASE.mob.fill(1);EASE.boss.fill(1);NET.kind='test';NET.put=()=>window.__send(JSON.stringify(mine(true)));save.n.run=1;save.n.t_pro=1;window.__hear=s=>hear(JSON.parse(s))`)});
 const go=(s,each)=>{for(let k=s*50;k>0;k--){now+=20;while(Q.length&&Q[0][0]<=now){const[,i,s]=Q.shift();W.forEach((w,j)=>j!==i&&w.win.__hear(s))}each?.();for(const w of W)w.step(20)}};
 const all=s=>W.map(w=>w.run(s)),on=(i,s)=>W[i].run(s);
 /* 방 하나를 열고, 가만히 선 적만 둬요. ways=사람마다 가진 길, bl=사람마다 가진 축복 */
@@ -42,9 +42,9 @@ T.rock=()=>{room([[],['rock0','rock1b','rock2b'],[]]);at(1290,1330,2200);on(1,'h
   room([[],['rock0'],[]]);at(300,900,2200);on(1,'me.hurtT=now()-9;R.at=now()-20');go(.3,still);ok('쉬면 보호막',on(1,'me.sh')>=22)};
 T.leaf=()=>{room([[],['leaf0','leaf1a','leaf2a'],[]]);at(1300,1200,2200);on(0,'me.hp=50');on(1,'cast(me,1)');go(.3,still);ok('꽃이 모두에게',all('pwLeft.flowers.length').join()==='1,1,1');at(1200,1200,2200);const h=on(0,'me.hp');go(2,still);ok('곁의 아군이 회복',on(0,'me.hp')-h>=7,on(0,'me.hp')-h);
   at(300,1560,2200);on(1,'me.cd=[0,0,0];cast(me,2)');let a=hp();go(1.6,still);ok('덩굴 울타리',a-hp()>=14,a-hp());for(let i=0;i<3;i++){on(1,'me.cd=[0,0,0];cast(me,1)');go(.5,still)}ok('세 송이까지',on(0,'pwLeft.flowers.length')===3);
-  room([[],['leaf0','leaf1b','leaf2b'],[]]);at(1320,1300,2200);on(1,'cast(me,1)');go(.3,still);at(1320,1300,2200);ok('꽃가루 바람: 누구나',on(0,'pwMul(me,mobs[0])')>1.1&&on(2,'pwMul(me,mobs[0])')===1);on(0,'me.hp=0;me.down=12');at(1320,2000,2200);go(2,still);ok('이슬 꽃: 빨리 일어남',on(0,'me.down')<7,on(0,'me.down'));
+  room([[],['leaf0','leaf1b','leaf2b'],[]]);at(1320,1300,2200);on(1,'cast(me,1)');go(.3,still);at(1320,1300,2200);ok('꽃가루 바람: 누구나',on(0,'(1+pwAdd(me,mobs[0]))')>1.1&&on(2,'(1+pwAdd(me,mobs[0]))')===1);on(0,'me.hp=0;me.down=12');at(1320,2000,2200);go(2,still);ok('이슬 꽃: 빨리 일어남',on(0,'me.down')<7,on(0,'me.down'));
   room([[],['leaf0','leafz'],[]]);at(1300,1330,2200);on(1,'cast(me,1)');go(.4,still);on(0,'me.hp=40');a=hp();on(1,'me.ult=100;cast(me,4)');go(.2,still);ok('만개',a-hp()>=62&&on(0,'me.hp')>=62,[a-hp(),on(0,'me.hp')].join())};
-T.dark=()=>{room([[],['dark0','dark1a','dark2a'],[]]);at(300,1300,2200);on(1,'K.r=1;roll()');go(.1,still);on(1,'K.r=0');ok('그림자가 모두에게',all('pwLeft.shades.length').join()==='1,1,1');on(1,'me.dash=0;me.x=1500;me.y=ground(1500)');go(.1,still);ok('앞뒤로 베기',on(1,'pwMul(me,mobs[0])')===1.3);let a=hp();hit(1);ok('그림자도 벰',a-hp()>=16,a-hp());ok('미끼',on(0,'!!pwDecoy(mobs[0])'));go(3,still);ok('3초 뒤 사라짐',all('pwLeft.shades.length').join()==='0,0,0');
+T.dark=()=>{room([[],['dark0','dark1a','dark2a'],[]]);at(300,1300,2200);on(1,'K.r=1;roll()');go(.1,still);on(1,'K.r=0');ok('그림자가 모두에게',all('pwLeft.shades.length').join()==='1,1,1');on(1,'me.dash=0;me.x=1500;me.y=ground(1500)');go(.1,still);ok('앞뒤로 베기',on(1,'(1+pwAdd(me,mobs[0]))')===1.3);let a=hp();hit(1);ok('그림자도 벰',a-hp()>=16,a-hp());ok('미끼',on(0,'!!pwDecoy(mobs[0])'));go(3,still);ok('3초 뒤 사라짐',all('pwLeft.shades.length').join()==='0,0,0');
   room([[],['dark0','dark1b','dark2b','darkz'],[]]);at(300,1300,2200);on(1,'roll()');go(.5,still);a=hp();on(1,'cast(me,1)');go(.05,still);ok('그림자 군무',a-hp()>=42,a-hp());at(300,1800,2200);on(1,'roll()');go(.2,still);ok('자리 바꾸기',Math.abs(on(1,'me.x')-1300)<30&&Math.abs(on(0,'pwLeft.shades[0].x')-1800)<30,on(1,'me.x')+' '+on(0,'pwLeft.shades[0]?.x'));at(300,2300,2200);on(1,'pwLeft.shades[0].x=1400;pwLeft.shades[0].y=ground(1400);0');a=hp();go(3,still);ok('터지는 그림자',a-hp()>=38,a-hp())};
 /* 합치기 */
 T.melt=()=>{room([[],[],[]]);on(1,`me.bl={edge:3,haste:3,burn:3,spark:3,fox:2,bind:2,crit:3,xStorm:1};R.clear=1;0`);ok('녹일 수 있는 것',on(1,'meltable().sort().join()')==='burn,edge,haste',on(1,'meltable().join()'));ok('다 키우지 않으면 안 됨',on(1,`melt('fox','edge')`)===false);
@@ -52,11 +52,11 @@ T.melt=()=>{room([[],[],[]]);on(1,`me.bl={edge:3,haste:3,burn:3,spark:3,fox:2,bi
   {const v=on(1,`(()=>{const z=cleanRun(JSON.parse(JSON.stringify(snapRun())));return[z.bl.mix01,z.x.melt.g.join(),z.bl.haste]})()`);ok('저장',v[0]===1&&v[1]==='edge,burn'&&v[2]===3,v.join())}
   ok('세 번까지',on(1,`(()=>{me.gone=['a','b','c','d','e','f'];const v=meltReady();me.gone=[];return v})()`)===false);on(1,`$('meltB').onclick();$('blessB').onclick();0`);const n=on(1,'Object.keys(MIXES).length');ok('열다섯 가지',n===15&&on(1,`Object.keys(MIXES).every(id=>BLESS['mix'+id].d().length>9)`));on(1,'R.clear=0;0')};
 const one=(id,f,foes)=>{room([[],[],[]],[[],['mix'+id],[]],foes);f()};
-T.mix=()=>{let a;const mul=()=>on(1,'mixMul(me,mobs[0],0)');
-  one('00',()=>{at(300,1330,2200);hit(1,8);ok('겹친 칼날',mul()>1.3,mul());ok('다른 적이면 처음부터',on(1,'mixMul(me,{by:new Map,k:"moss"},0)')===1)});
+T.mix=()=>{let a;const mul=()=>on(1,'1+mixAdd(me,mobs[0],0)');
+  one('00',()=>{at(300,1330,2200);hit(1,8);ok('겹친 칼날',mul()>1.3,mul());ok('다른 적이면 처음부터',on(1,'1+mixAdd(me,{by:new Map,k:"moss"},0)')===1)});
   one('01',()=>{at(300,1330,2200);a=hp();hit(1,7);ok('터지는 칼끝',a-hp()>=7*8+46,a-hp())});
   one('02',()=>{at(300,1330,2200);on(1,'mobs[0].mine=mobs[0].max*.9');hit(1);go(.2,still);ok('사냥하는 덩굴',all('mobs[0].dead>0').every(Boolean))});
-  one('03',()=>{at(300,1330,2200);ok('피로 벼린 날',mul()>1.3&&on(1,'(()=>{me.hp=50;return mixMul(me,mobs[0],0)})()')===1)});
+  one('03',()=>{at(300,1330,2200);ok('피로 벼린 날',mul()>1.3&&on(1,'(()=>{me.hp=50;return 1+mixAdd(me,mobs[0],0)})()')===1)});
   one('04',()=>{at(300,900,2200);on(1,'cast(me,1);me.cd[0]=now()+1');go(.4,still);ok('숨 돌릴 틈',on(1,'me.cd[0]-now()')<.3,on(1,'me.cd[0]-now()'))});
   one('11',()=>{at(300,1330,2200);a=hp();go(1.1,still);ok('타는 공기',a-hp()>=16,a-hp())});
   one('12',()=>{at(300,1330,2200);a=hp();on(1,'hurt(me,20,mobs[0])');go(.1,still);ok('가시 불꽃',a-hp()===on(1,'pwN(MIX.spikeN)'),a-hp())});
