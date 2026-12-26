@@ -1351,7 +1351,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.19';
+const PATCH='11.20';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10082,15 +10082,16 @@ q.step(e,k,dt);e.g=false;e.on=null;e.dash=0;e.walk=(e.walk||0)+(3+Math.abs(e.vx)
 const mnX=e=>e.x-W/2,mnY=e=>e.y+500;
 function miniFloat(e,k,dt){const m=mini,t=now(),x=mnX(e),y=mnY(e)-40,lo=Math.max(-445,m.q.lo?.(m)??-445);const f=fighters().filter(o=>o!==e&&!o.bub).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0],go=k.r||k.l;e.g=false;e.on=null;e.pf=-1;e.vx+=clamp(((k.r?1:0)-(k.l?1:0))*85+(f?go?0:clamp(f.x-e.x,-1,1)*46:clamp(-x,-1,1)*14)-e.vx,-420*dt,420*dt);e.vy+=clamp(((f?clamp(mnY(f)-40,90,390):250)-y)*(f?.6:.35)+Math.sin(t*1.7+(e.seed||0))*26+(k.d?70:0)-(k.j?70:0)-e.vy,-420*dt,420*dt);k.jp=false;
 e.x=W/2+clamp(x+e.vx*dt,lo,455);e.y=clamp(e.y+e.vy*dt,-420,-60)}
+const GONE=8e3;
 function runSim(e,k,dt,P,P0){const R0=RULE,want=(k.r?1:0)-(k.l?1:0),ac=e.g?2600:1900;e.vx+=clamp(want*R0.speed-e.vx,-ac*dt,ac*dt);if(want)e.f=want;
 e.coy=e.g?.1:(e.coy||0)-dt;e.buf=k.jp?.12:(e.buf||0)-dt;k.jp=false;let up=0;
 if(e.buf>0&&e.coy>0){e.vy=-R0.jump;e.g=false;e.coy=e.buf=0;e.hop=1;e.pf=-1;up=1}if(!k.j&&e.vy<-260&&e.hop)e.vy+=2600*dt;
-e.vy=Math.min(e.vy+R0.gravity*dt,1000);let x=e.x-W/2,y=e.y+500;const oy=y,on=e.g?e.pf:-1;
+e.vy=Math.min(e.vy+R0.gravity*dt,1000);let x=e.x-W/2,y=e.y+500;const oy=y,on=e.g&&P[e.pf]?.[1]<GONE?e.pf:-1;
 if(on>=0&&P[on]&&P0[on]&&!P[on][4])x+=P[on][0]-P0[on][0];
 x=clamp(x+e.vx*dt,-470,470);y+=e.vy*dt;if(y<64){y=64;e.vy=Math.max(0,e.vy)}e.g=false;
 if(k.d&&on>=0&&P[on]&&P[on][3]!=='f')y=Math.max(y,P[on][1]+4);
 if(on>=0&&P[on]&&e.vy>=0&&!k.d&&Math.abs(x-P[on][0])<P[on][2]/2+6){y=P[on][1];e.g=true;e.pf=on;e.vy=0}
-else if(e.vy>=0)for(let i=0;i<P.length;i++){const q=P[i],p=P0[i]||q;if(k.d&&q[3]!=='f'&&i===on||Math.abs(x-q[0])>q[2]/2+6||oy>p[1]+3||y<q[1])continue;
+else if(e.vy>=0)for(let i=0;i<P.length;i++){const q=P[i],p=P0[i]||q;if(k.d&&q[3]!=='f'&&i===on||p[1]>GONE||Math.abs(x-q[0])>q[2]/2+6||oy>p[1]+3||y<q[1])continue;
 if(q[3]==='m'){y=q[1];e.vy=-1000;e.hop=0;up=2;break}y=q[1];e.vy=0;e.g=true;e.pf=i;break}
 if(!e.g)e.pf=-1;e.x=W/2+x;e.y=y-500;return up}
 function miniRun(e,k,dt){const m=mini,q=m.q,D=m.D;if(e.pD===undefined||e.pEp!==m.ep||Math.abs(D-e.pD)>90){e.pD=D;e.pEp=m.ep}
@@ -10490,7 +10491,7 @@ draw:(t,dt)=>drawRock(t,dt),flood:(n,L,T)=>{if(mini.ph===0&&miniBakeOne()===0)RK
 function drawDust(n,L,T,c){const m=mini,u=m.ph===0?clamp((m.at-.5)/(MINI.swap-.5),0,1):m.ph===3?1-clamp((m.at-MINI.land)/1.5,0,1):0;if(u<=0)return;const t=now();g.save();const d=grad(g,T,T+vh,'#0000',c+'55');g.globalAlpha=u;g.fillStyle=d;g.fillRect(L,T,vw,vh);
 for(let i=0;i<7;i++){const x=L+((i*.37+t*.045*(1+i%3))%1.3-.15)*vw,y=T+vh*(.98-u*(.25+.11*(i%5)));shine(g,c,x,y,vw*(.26+.05*(i%3)),.5*u)}g.globalAlpha=u*u*u;g.fillStyle='#0b1c1e';g.fillRect(L,T,vw,vh);g.restore()}
 ;
-const CLIMB={floor:420,row:92};
+const CLIMB={floor:420,row:92,step:110};
 const clX=(q,D)=>q[0]+(q[4]?Math.sin(D/62+q[5])*q[4]:0),clY=(h,D)=>CLIMB.floor-(h-D);
 function climbCourse(r){const T=[],P=[],O=[];const near=(a,m)=>a+(r()*2-1)*m;let h=0,c=0;
 const add=(x,h,w,k='b',sw=0)=>T.push([clamp(x,-380+sw,380-sw),h,w,k,sw,r()*TAU]),gem=(x,h)=>P.push([x,h+44]),bat=(at,y,s)=>O.push({k:'b',at,y,s}),puff=(i,ph)=>{const q=T[i];O.push({k:'p',x:q[0]+(q[0]>c?1:-1)*q[2]*.3,h:q[1],ph})};
@@ -10500,7 +10501,8 @@ while(h+CLIMB.row<end){h+=CLIMB.row;j++;const s=r()<.5?-1:1;let x=clamp(c+s*(90+
 if(j%4===3){
 add(x,h,122,'m');add(x-Math.sign(x||1)*(230+r()*50),h+8,w-20);c=x;gem(x,h+112);h+=CLIMB.row+16;x=clamp(c+s*(60+r()*90),-280,280);add(x,h,w+10);add(x>0?x-270:x+270,h-22,w-20);c=x}
 else{add(x,h,w,'b',i&&j%3===1?46+i*14:0);add(x>0?x-250-r()*60:x+250+r()*60,h+near(0,12),w-10);if(j%2)gem(x,h);c=x;if(i&&j%4===1)puff(n+1,r()*TAU)}
-if(i&&j%3===2){bat(h-300+r()*40,130+r()*170,r()<.5?-1:1)}if(i>1&&j%3===0)bat(h-250,110+r()*150,r()<.5?-1:1)}}
+if(i&&j%3===2){bat(h-300+r()*40,130+r()*170,r()<.5?-1:1)}if(i>1&&j%3===0)bat(h-250,110+r()*150,r()<.5?-1:1)}
+const top=laps[i+1]+(i<2?60:40),n=Math.ceil((top-h)/CLIMB.step),up=(top-h)/n;for(let a=1;a<n;a++){const x=c>0?c-150:c+150,w=i?172:200;T.push([x,h+up*a,w,'b',0,0],[x>0?x-270:x+270,h+up*a-8,w-20,'b',0,0]);c=x}}
 wideRow(laps[3]+40);return{T,P:P.slice(0,28),O,laps}}
 const BATV=3.3,batX=(o,D)=>-o.s*(540-(D-o.at)*BATV),batY=(o,D)=>o.y+Math.sin((D-o.at)*.11)*16;
 const puffAt=(o,D)=>{const u=((D+o.ph*20)%126)/126;return u<.5?{w:u/.5,go:0}:u<.78?{w:0,go:1-(u-.5)/.28}:{w:0,go:0}},PUFF=60;
@@ -10766,7 +10768,8 @@ s=S.laps[3]+S.x-230;star(s,360,110);isle(S.laps[3]+S.x+220,640);
 return{O,P:P.slice(0,28),C,L,lit:{},mgSeq:0}}
 const stLap=s=>s<STEP8.laps[1]+STEP8.x?0:s<STEP8.laps[2]+STEP8.x?1:2;
 const stFade=(m,o)=>{const l=stLap(o.s),v=STEP8.v[l];return(STEP8.fade[l]+STEP8.each*(Math.max(1,R.n|0)-1)+.12*miniEase(m,l))*v},stBack=o=>STEP8.back*STEP8.v[stLap(o.s)];
-function stAt(m,o,i,D){const u=clamp((o.s-D-250)/STEP8.come,0,1),d=m.lit[i],a=d===undefined?-1:D-d,f=stFade(m,o),b=stBack(o);let hot=0,off=0;if(o.k==='s'&&a>=0){if(a<f)hot=a/f;else if(a<f+b)off=(a-f)/b||.001}
+function stAt(m,o,i,D){const u=o.k==='i'?0:clamp((o.s-D-250)/STEP8.come,0,1),
+d=m.lit[i],a=d===undefined?-1:D-d,f=stFade(m,o),b=stBack(o);let hot=0,off=0;if(o.k==='s'&&a>=0){if(a<f)hot=a/f;else if(a<f+b)off=(a-f)/b||.001}
 return{x:o.s-D,y:o.y+(o.sw?Math.sin(D/88+o.ph)*o.sw:0)+hot*hot*22,on:u<=0&&!off,u:1-u,hot,off}}
 const stLit=(m,i,D)=>{const o=m.O[i],d=m.lit[i];if(!o||o.k!=='s')return;if(d===undefined||D-d>stFade(m,o)+stBack(o)*.9||D<d&&d-D<stFade(m,o)){m.lit[i]=D;return 1}};
 const COMET8={warn:330,v:2.9},stComet=(c,D)=>(c[0]-D)*COMET8.v+STEP8.x*(1-COMET8.v);
