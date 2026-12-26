@@ -46,7 +46,7 @@ const slLog=art2(400,470,352,436,q=>{const L='#0f1829',r=rngOf(70);
   icicles(q,-15,28,-60,r,13);icicles(q,-96,-54,-142,r,34);icicles(q,-190,-150,-222,r,34)},{gray:.1,dark:'#7084b0',lit:'#ffffff'});
 /* 굴러오는 눈덩이, 갇히는 눈덩이 */
 const slBallArt=art2(84,84,42,42,q=>{const d=q.createRadialGradient(-9,-11,3,0,0,32);d.addColorStop(0,'#ffffff');d.addColorStop(.55,'#dbe7f2');d.addColorStop(1,'#7f9dc4');oval(q,0,0,31,31,d);const r=rngOf(6);for(let i=0;i<16;i++){const a=r()*TAU,l=r()*25;oval(q,Math.cos(a)*l,Math.sin(a)*l,2+r()*6,1.6+r()*3.4,i%3?'#8fabcc66':'#ffffffcc',a)}ink(q,'M-20 6q8 5 14 -2M4 16q8 0 11 -8',null,'#5f7fa899',2);ink(q,'M12 -20l9 -7M-14 20l-6 8',null,'#4a4050',2.6)},{gray:.06,dark:'#7f94c0',lit:'#ffffff'});
-const slShell=fxArt(130,130,65,65,q=>{const d=q.createRadialGradient(-12,-16,12,0,0,58);d.addColorStop(0,'rgba(236,246,255,.1)');d.addColorStop(.62,'rgba(206,226,244,.3)');d.addColorStop(.88,'rgba(236,246,255,.82)');d.addColorStop(1,'rgba(150,180,214,.95)');oval(q,0,0,54,54,d);const r=rngOf(12);for(let i=0;i<30;i++){const a=r()*TAU,l=36+r()*15;oval(q,Math.cos(a)*l,Math.sin(a)*l,4+r()*8,3+r()*4,r()<.5?'#ffffffaa':'#a9c4e077',a+1.57)}brush(q,130*1.7,130*1.7,.5,.7)});
+const slShell=fxArt(130,130,65,65,q=>{const d=q.createRadialGradient(-12,-16,12,0,0,58);d.addColorStop(0,'rgba(236,246,255,.1)');d.addColorStop(.62,'rgba(206,226,244,.3)');d.addColorStop(.88,'rgba(236,246,255,.82)');d.addColorStop(1,'rgba(150,180,214,.95)');oval(q,0,0,54,54,d);const r=rngOf(12);for(let i=0;i<30;i++){const a=r()*TAU,l=36+r()*15;oval(q,Math.cos(a)*l,Math.sin(a)*l,4+r()*8,3+r()*4,r()<.5?'#ffffffaa':'#a9c4e077',a+1.57)}brush(q,130*1.7,130*1.7,.22,.7)});
 /* ----- 눈사태: 뭉게뭉게 구르는 눈 머리 셋과 휩쓸린 것들을 매번 다르게 쌓아 올려요. 되풀이되는 그림이 없어요 ----- */
 const slHeads=[0,1,2].map(v=>art2(210,190,105,100,q=>{const r=rngOf(300+v*7);
   /* 둥근 등을 여럿 겹친 눈구름 한 층. 위는 하얗고 밑으로 갈수록 푸른 그늘에 녹아요 */
@@ -56,7 +56,7 @@ const slHeads=[0,1,2].map(v=>art2(210,190,105,100,q=>{const r=rngOf(300+v*7);
   bank(-26+v*20,22,62,50,6,['#f6fafd','#cddcec','#8aa6cc','#5a7aaa']);bank(34-v*26,-14,48,40,5,['#ffffff','#e3ecf6','#a9c0dd','#7694c0']);bank(-40+v*34,-26,34,28,5,['#ffffff','#f0f5fa','#c0d2e6','#8fabcf']);bank(24-v*8,38,44,32,5,['#eef4fa','#bccfe4','#7f9dc6','#55749f']);
   for(let i=0;i<5;i++)curl((r()-.5)*110,-20+r()*56,12+r()*14,Math.PI*(1.05+r()*.3));
   for(let i=0;i<16;i++){const a=-Math.PI*r(),l=74+r()*22;oval(q,Math.cos(a)*l*1.06,Math.sin(a)*l*.92,.8+r()*2.4,.7+r()*2,'#ffffff')}
-  q.globalCompositeOperation='destination-in';q.fillStyle=grad(q,18,88,'#000','#0000');q.fillRect(-105,-100,210,190);q.globalCompositeOperation='source-over'},{gray:.04,dark:'#a9b9da',lit:'#ffffff',brush:.7}));
+  q.globalCompositeOperation='destination-in';q.fillStyle=grad(q,18,88,'#000','#0000');q.fillRect(-105,-100,210,190);q.globalCompositeOperation='source-over'},{gray:.02,dark:'#c6d1e6',lit:'#ffffff',brush:.28}));
 /* 구르는 눈덩이 조각과 부러진 전나무 */
 const slChunk=art2(72,58,36,29,q=>{ink(q,'M-30 4L-22 -15 -5 -11 6 -23 20 -14 30 1 17 9 11 21 -7 14 -19 19Z',grad(q,-22,20,'#ffffff','#eef4fa','#9fb8d8'));ink(q,'M-30 4L-10 2 -7 14 -19 19ZM-10 2L12 -2 17 9 11 21 -7 14ZM12 -2L30 1 17 9Z','#7f9cc488')},{gray:.02,dark:'#a9bcdc',lit:'#ffffff',brush:.5});
 const slTree=art2(110,200,55,180,q=>{fir(q,0,8,176,88,rngOf(12),['#1d3350','#28486a','#e6eff8','#7f9dbe']);ink(q,'M-9 14L-6 -10H6L10 14 4 8 1 18 -4 9Z','#6b5148','#141d30',2);for(const s of[-1,1])ink(q,`M0 -20L${s*26} -34`,null,'#1a2439',3)},SLO);
@@ -84,8 +84,8 @@ const slDeep=art2(250,300,125,6,q=>{const r=rngOf(23);q.fillStyle=grad(q,-6,230,
   for(let i=0;i<8;i++){const x=-112+i*30+r()*10,y=r()*40;ink(q,`M${x} ${y}l${-6+r()*12} ${30+r()*30} ${-8+r()*16} ${30+r()*40}`,null,i%2?'#cfeaff55':'#0b1f4299',1.6)}
   for(const[x,y,h]of[[-84,150,60],[-30,190,46],[44,160,70],[92,196,50]])prism(q,x,y+h*.6,h,h*.17,(r()-.5)*.5,['#4f86b4','#2f5a88','#1d3c68','#8fc6ea']);
   for(const[x,y]of[[-60,120],[30,150],[84,110]])shine(q,'#6fc8ff',x,y,56,.3);q.fillStyle=grad(q,110,250,'#070f1f00','#070f1f');q.fillRect(-125,110,250,184);
-  /* 건너편 가장자리의 눈 */
-  icicles(q,-122,122,8,r,26);let e='M-126 -6';for(let x=-126;x<=126;x+=18)e+=`L${x} ${-5+Math.sin(x*.05)*2}`;for(let x=126;x>=-126;x-=21)e+=`q-10 ${6+r()*8} -21 0`;ink(q,e.replace(/L126 [^q]*/,m=>m+'L126 9'),grad(q,-6,18,'#dfe9f4','#a9c0da','#7f9dc4'))},0);
+  /* 위쪽은 스며들어 사라져요. 눈길처럼 보이면 밟을 수 있는 땅으로 착각해요 */
+  q.globalCompositeOperation='destination-in';q.fillStyle=grad(q,-6,44,'#0000','#000');q.fillRect(-125,-6,250,302);q.globalCompositeOperation='source-over'},0);
 /* 틈의 왼쪽 가장자리(오른쪽은 뒤집어 써요). 가로 0이 떨어지는 자리. 눈 처마 밑으로 얼음 벽이 안쪽으로 꺾여 들어가요 */
 const slCliff=art2(96,300,56,24,q=>{const r=rngOf(18);
   ink(q,'M0 2L22 20 17 58 25 104 15 160 20 214 6 276H-2L-6 180 -3 90Z',grad(q,0,200,'#d9effc','#7fb4da','#33608f','#152d50','#0c1a30','#0a1628'));ink(q,'M22 20L17 58 25 104',null,'#cfeaff99',1.6);ink(q,'M0 4L7 60 -1 118M12 14L10 62 17 104',null,'#ffffff44',1.4);
@@ -110,7 +110,7 @@ function drawSled(t,dt){const m=mini,D=m.D,S=SLED,soil=slGround(),at=X=>slY(X,D)
       /* 넘어진 나무를 받친 나무: 눈 뒤에 서 있어요 */
       for(const o of m.O)if(o.k==='b'){const f=o.v?-1:1,X=o.s-D;if(!onView(X-f*112,130))continue;const x=X-f*112;if(gaps.some(([p,q])=>x>p-30&&x<q+30))continue;g.save();g.translate(x,at(x)+8);g.scale(f,1);put2(slProp);g.restore()}
       /* 갈라진 틈의 깊은 곳 */
-      for(const[a,b]of gaps){const y=Math.min(at(a),at(b)),w=b-a+16;g.drawImage(slDeep.c,(125-w/2)*1.7,0,w*1.7,300*1.7,a-8,y+2,w,Math.max(300,y1-y+20));lit((a+b)/2,y+70,130,'#7fcfff',.5)}
+      for(const[a,b]of gaps){const y=at(a),w=b-a;g.save();g.transform(1,(at(b)-y)/w,0,1,0,0);g.drawImage(slDeep.c,(125-w/2)*1.7,0,w*1.7,300*1.7,a,y-(at(b)-y)/w*a+16,w,Math.max(300,y1-y+20));g.restore();lit((a+b)/2,y+100,130,'#7fcfff',.5)}
       g.save();g.transform(1,S.slope,0,1,0,S.base);let s=D+x0;for(const[a,b]of[...gaps,[x1+9,0]]){const e=Math.min(D+x1,D+a);if(e>s)soil.draw(D,s,e);s=D+b}g.restore();
       for(const[a,b]of gaps){putAt(slCliff,a,at(a));g.save();g.translate(b,at(b));g.scale(-1,1);putAt(slCliff,0,0);g.restore()}
       /* 썰매가 지나간 자국 */

@@ -91,7 +91,7 @@ function swFar(q,D,t){const H=vh,W0=vw;q.drawImage(waterDeep(),0,0,vw+1,vh+1);co
   /* 물고기 떼는 앞쪽을 바라보고 저마다 조금씩 처지며 헤엄쳐요 */
   const fish=swFish();for(let k=0;k<2;k++){const N=trim?6:10,span=W0+560,X=span-((D*(.42+k*.1)+t*14+k*640)%span)-160,Y=H*(.3+k*.3)+Math.sin(t*.4+k*2)*20;if(X>W0+90)continue;for(let i=0;i<N;i++){const a=i*2.4+k,x=X+Math.cos(a)*(18+i*7.5)+Math.sin(t*.8+i)*5,y=Y+Math.sin(a)*(9+i*2.7)+Math.sin(t*1.1+i*1.7)*4,s=.68+(i*7%5)*.09+k*.12,f=1+(calm?0:Math.sin(t*9+i*2)*.08);q.globalAlpha=.8;q.drawImage(fish,x-17*s*f,y-8*s,34*s*f,16*s)}}
   q.globalAlpha=.72;swRow(D*.52,210,-90,W0+60,(x,i)=>swSwayPut(q,swWeed(i&1),x+(i*37%60),low+6,.72+(i*13%7+7)%7*.05,t+i,.6));q.globalAlpha=1;
-  q.globalCompositeOperation='lighter';const net=waterNet();for(const[y,k,v,a,W]of[[0,H*.36,.35,.85,560],[H*.2,H*.5,.5,.3,860]].slice(0,touch?1:2)){q.globalAlpha=a;swTile(q,net,D*v+t*(W>600?17:-12),0,W0,W,y,k,touch&&MV.S>FAR?FAR:MV.S)}q.globalAlpha=1;q.globalCompositeOperation='source-over'}
+  q.globalCompositeOperation='lighter';const net=waterNet();for(const[y,k,v,a,W]of[[0,H*.36,.35,.5,640],[H*.2,H*.5,.5,.16,900]].slice(0,touch?1:2)){q.globalAlpha=a;swTile(q,net,D*v+t*(W>600?17:-12),0,W0,W,y,k,touch&&MV.S>FAR?FAR:MV.S)}q.globalAlpha=1;q.globalCompositeOperation='source-over'}
 /* 물풀 하나: 밑동을 붙잡고 위쪽이 물살에 밀려요 */
 const swSwayPut=(q,c,x,y,s,t,k=1)=>{q.save();q.translate(x,y);q.transform(1,0,.12+(calm?0:Math.sin(t*1.1)*.13+Math.sin(t*2.3+1)*.04)*k,1,0,0);q.scale(s,s);q.drawImage(c,-60,-296,120,300);q.restore()};
 function drawSwim(t,dt){const m=mini,D=m.D,BED=474,tm=calm?0:t;miniRoom(t,dt,{way:D,gy:BED,swim:1,dim:.96,veil:'#122a38',

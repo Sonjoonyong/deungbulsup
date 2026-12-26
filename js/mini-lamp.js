@@ -25,4 +25,4 @@ MINIS[3]={k:'lamp',n:'빛이 사라집니다!',d:'떠가는 등불 곁에서 떨
   /* 구슬은 등불이 지나가는 때에만 그 자리에 있어요 */
   pearls:m=>m.P.map(([d,x,y])=>[Math.abs(d-m.D)<230?W/2+x-(m.D-d)*.55:-9e4,y-500]),
   tick(m,dt,t){if(me.cold>.3&&!me.bub&&!m.chill){m.chill=1;sound('dim',{v:.6})}if(!(me.cold>0))m.chill=0;for(const o of m.O)if(o.k==='w'&&!o.cry&&wfX(o,m.D)*-o.dir<760&&wfX(o,m.D)*-o.dir>0){o.cry=1;sound('w_wolf',{v:.55,x:W/2-o.dir*400})}else if(o.k==='e'&&!o.hit&&m.D>=o.at&&m.D<o.at+40){o.hit=1;burst(W/2+emX(o,m.D),LMP.floor-508,'#ff9a5a',7);sound('ember_stop',{v:.4,x:W/2+emX(o,m.D)})}},
-  draw:(t,dt)=>drawLampRun(t,dt),flood:(n,L,T)=>drawDust(n,L,T,'#3a1712'),free:()=>miniFree()};
+  draw:(t,dt)=>drawLampRun(t,dt),flood:(n,L,T)=>miniVeil(n,L,T,'#a8482c','#0d0507'),free:()=>miniFree()};

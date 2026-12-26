@@ -25,7 +25,7 @@ MINIS[1]={k:'rock',n:'바위가 굴러옵니다!',d:'앞으로 달리며 바위�
   pearls:m=>m.P.map(([s,y])=>[W/2+s-m.D,y-500]),
   tick(m,dt,t){const b=rkBig(m,m.D);if(b.warn&&!m.growl){m.growl=1;sound('crumble',{v:.6});toast('큰 바위가 덮쳐 옵니다! 앞으로 달리세요')}if(b.go&&m.growl===1){m.growl=2;quake=Math.max(quake,.4);sound('boom',{v:.7})}if(!b.warn&&!b.go)m.growl=0;
     for(const o of m.O)if(o.k==='f'&&!o.hit&&m.D>=o.at&&m.D<o.at+60){o.hit=1;const x=W/2+o.s-m.D;burst(x,ROCK.floor-510,'#9fd0b0',10);sound('crack',{x,v:.5});quake=Math.max(quake,.14)}},
-  draw:(t,dt)=>drawRock(t,dt),flood:(n,L,T)=>drawDust(n,L,T,'#8fc4b4'),free:()=>miniFree()};
+  draw:(t,dt)=>drawRock(t,dt),flood:(n,L,T)=>miniVeil(n,L,T,'#8fc4b4'),free:()=>miniFree()};
 
 /* 땅에서 보는 앞뒤: 먼지와 안개가 화면을 덮었다가 걷혀요. 물이 차는 헤엄치기 말고는 모두 이것을 써요 */
 function drawDust(n,L,T,c){const m=mini,u=m.ph===0?clamp((m.at-.5)/(MINI.swap-.5),0,1):m.ph===3?1-clamp((m.at-MINI.land)/1.5,0,1):0;if(u<=0)return;const t=now();g.save();const d=grad(g,T,T+vh,'#0000',c+'55');g.globalAlpha=u;g.fillStyle=d;g.fillRect(L,T,vw,vh);

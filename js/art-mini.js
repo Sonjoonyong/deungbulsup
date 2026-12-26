@@ -139,7 +139,7 @@ function miniFloor(e){const P=MV.floors??=mini.q.solid?.(mini,mini.D)||[],x=mnX(
 function miniHero(e,n,t,lights,o){const y=e.y-40,own=e===me,safe=!e.bub&&own&&(e.inv||0)>n,z=miniLean[e.u||'me']??={a:0},vy=clamp((e.vy||0)/520,-1,1),aim=e.bub?.22*Math.sin(t*1.3+(e.seed||0)):o.swim?1.12+vy*.5:0;z.a+=clamp(aim-z.a,-.16,.16);
   const run=o.run&&!e.bub&&e.g?o.run:0,h=Object.create(e,{vx:{value:e.bub?0:o.swim?260:run?Math.max(120,run+e.vx):e.vx||0},g:{value:o.swim&&!e.bub||e.g&&!e.bub},on:{value:null},an:{value:null},x:{value:e.x},y:{value:e.y},f:{value:o.swim||run?1:e.f<0?-1:1}});
   const land=!o.swim&&!e.bub,ringed=own&&land&&e.g&&fighters().length>1;
-  if(land){const fl=e.g?e.y:miniFloor(e);if(fl!==null){const k=clamp(1-(fl-e.y)/265,0,1);if(k>0)oval(g,e.x,fl+1,12+15*k,2+3*k,'#060a18a0')}
+  if(land){const fl=e.g?e.y:miniFloor(e);if(fl!==null){const k=clamp(1-(fl-e.y)/265,0,1);if(k>0)oval(g,e.x,fl+1,12+15*k,2+3*k,'#042d3890')}
     /* 흙먼지: 달리는 발뒤꿈치와, 내려앉은 자리 */
     if(!calm){if(e.g&&z.g===false&&z.vy>330)miniPuff(e.x,e.y,run,7);else if(e.g&&(run||Math.abs(e.vx||0)>150)&&n>(z.at||0)){z.at=n+(trim?.3:.13);miniPuff(e.x-(h.f<0?-1:1)*13,e.y,run,1)}}}
   z.g=e.g;z.vy=e.vy||0;
