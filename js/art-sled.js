@@ -51,9 +51,9 @@ const slShell=fxArt(130,130,65,65,q=>{const d=q.createRadialGradient(-12,-16,12,
 const slHeads=[0,1,2].map(v=>art2(210,190,105,100,q=>{const r=rngOf(300+v*7);
   /* 둥근 등을 여럿 겹친 눈구름 한 층. 위는 하얗고 밑으로 갈수록 푸른 그늘에 녹아요 */
   const bank=(x,y,w,h,n,c)=>{q.fillStyle=grad(q,y-h*1.25,y+h*.8,...c);q.beginPath();for(let i=0;i<n;i++){const u=i/(n-1),a=Math.PI*(1+u),R=h*(.42+r()*.24),X=x+Math.cos(a)*(w-R*.8),Y=y+Math.sin(a)*h*.72;q.moveTo(X+R,Y);q.arc(X,Y,R,0,TAU)}q.ellipse(x,y,w*.86,h*.8,0,0,TAU);q.fill()},
-    curl=(x,y,R,a)=>{q.lineCap='round';for(const[w,c,o]of[[7,'#5f7fae55',2.5],[2.6,'#ffffffcc',0]]){q.strokeStyle=c;q.lineWidth=w;q.beginPath();q.arc(x+o,y+o,R,a,a+1.7);q.stroke()}};
-  bank(0,4,96,78,8,['#e9f1f9','#b4c9e2','#6f8fbc','#4a6a9a']);
-  bank(-26+v*20,22,62,50,6,['#f6fafd','#cddcec','#8aa6cc','#5a7aaa']);bank(34-v*26,-14,48,40,5,['#ffffff','#e3ecf6','#a9c0dd','#7694c0']);bank(-40+v*34,-26,34,28,5,['#ffffff','#f0f5fa','#c0d2e6','#8fabcf']);bank(24-v*8,38,44,32,5,['#eef4fa','#bccfe4','#7f9dc6','#55749f']);
+    curl=(x,y,R,a)=>{q.lineCap='round';for(const[w,c,o]of[[9,'#7f9cc633',2.5],[4,'#ffffff55',0]]){q.strokeStyle=c;q.lineWidth=w;q.beginPath();q.arc(x+o,y+o,R,a,a+1.7);q.stroke()}};
+  bank(0,4,96,78,8,['#eef4fa','#c3d4e8','#93aed2','#7f9cc6']);
+  bank(-26+v*20,22,62,50,6,['#f6fafd','#d3e0ee','#a3bbda','#8ba6cc']);bank(34-v*26,-14,48,40,5,['#ffffff','#e8f0f8','#bccfe6','#a0b8d8']);bank(-40+v*34,-26,34,28,5,['#ffffff','#f0f5fa','#c0d2e6','#8fabcf']);bank(24-v*8,38,44,32,5,['#f2f7fb','#ccdaea','#9fb8d8','#8aa5ca']);
   for(let i=0;i<5;i++)curl((r()-.5)*110,-20+r()*56,12+r()*14,Math.PI*(1.05+r()*.3));
   for(let i=0;i<16;i++){const a=-Math.PI*r(),l=74+r()*22;oval(q,Math.cos(a)*l*1.06,Math.sin(a)*l*.92,.8+r()*2.4,.7+r()*2,'#ffffff')}
   q.globalCompositeOperation='destination-in';q.fillStyle=grad(q,18,88,'#000','#0000');q.fillRect(-105,-100,210,190);q.globalCompositeOperation='source-over'},{gray:.02,dark:'#c6d1e6',lit:'#ffffff',brush:.28}));
@@ -65,7 +65,7 @@ const slFace=(h,H)=>h<120?0:-(((h-120)/H)**1.35)*H*.52;
 /* x,y=맨 앞의 땅, H=높이, k=크기, t=시각. 뒤쪽은 어둡고 큰 겹, 앞쪽은 밝고 빠르게 말려 올라가요 */
 function slPour(x,y,H,t,k,layer,back,lim=-1e9){const few=trim>1?.6:trim?.8:1,N=Math.round((layer?15:11)*few*(H/560)**.6);
   if(!layer){ /* 속: 깊은 그늘 */
-    const lo=back>900?80:12;g.fillStyle=back>900?'#c3d3e6':'#4a6792';g.beginPath();g.moveTo(x-back,y+lo-(back>900?0:back*SLED.slope));g.lineTo(x-back,y-H*1.02);for(let i=10;i>=0;i--){const h=H*i/10;g.lineTo(x-46*k+slFace(h,H)*1.06,y-h)}g.lineTo(x-(lo>50?190:120)*k,y+lo);g.fill();
+    const lo=back>900?80:12;g.fillStyle=back>900?'#c3d3e6':'#4a6792';g.beginPath();g.moveTo(x-back,y+lo-(back>900?0:back*SLED.slope));g.lineTo(x-back,y-H*1.02);for(let i=10;i>=0;i--){const h=H*i/10;g.lineTo(x-(46+(back>900?130*(1-i/10)**3:0))*k+slFace(h,H)*1.06,y-h)}g.lineTo(x-(lo>50?330:120)*k,y+lo);g.fill();
     /* 휩쓸린 나무: 앞면을 타고 거꾸로 넘어가요 */
     for(let i=0;i<3;i++){const u=(t*.16+i/3+.08)%1,h=H*(.1+u*.72);g.save();g.translate(x-58*k+slFace(h,H)-u*50,y-h);g.rotate(1.1-u*3.4+i);const s=(1.05-u*.25)*k;g.scale(s,s);g.globalAlpha=Math.min(1,u*7,(1-u)*5);g.drawImage(slTree.c,-55,-120,110,200);g.restore()}g.globalAlpha=1}
   /* 위의 것부터 그려야 아래 덩이의 하얀 등이 위 덩이의 그늘을 덮어요. id는 덩이마다 변하지 않는 번호 */
@@ -75,6 +75,9 @@ function slPour(x,y,H,t,k,layer,back,lim=-1e9){const few=trim>1?.6:trim?.8:1,N=M
   /* 튀어 나가는 조각과 눈가루 */
   for(let i=0;i<(trim?5:10);i++){const v=(t*(.75+i%3*.16)+i*.271)%1,h=(i*137%100)/100*H*.62,s=(.34+i%4*.17)*k,X=x+slFace(h,H)-22+v*(74+i%3*22),Y=y-h-Math.sin(v*2.6)*46+v*v*96;if(Y>y+6||X<lim)continue;g.save();g.translate(X,Y);g.rotate(i+t*(5+i%3));g.scale(s,s);g.globalAlpha=Math.min(1,v*8,(1-v)*4);g.drawImage(slChunk.c,-36,-29,72,58);g.restore()}g.globalAlpha=1;
   for(let i=0;i<(trim?6:13);i++){const v=(t*(.8+i%3*.2)+i*.137)%1,h=(i*83%100)/100*H;const X=x+slFace(h,H)-10+v*56,r=(36+i%4*18)*(.5+v*.7)*k;if(X+r>lim)shine(g,'#ffffff',X,y-h-v*30,r,.7*(1-v)*Math.min(1,v*6))}
+  /* 덩이 사이를 메우는 눈가루: 겹친 비늘처럼 또렷하지 않게 */
+  if(trim<2)for(let i=0;i<(trim?6:11);i++){const h=H*(.06+i%6*.17),X=x+slFace(h,H)-46-(i*53%100)*1.5*k+Math.sin(t*1.3+i*2)*12;if(X+120>lim)shine(g,i%3?'#eef4fb':'#c9d9ec',X,y-h+Math.sin(t+i)*8,(92+i%4*26)*k,.42)}
+  if(back>900)for(let i=5;i>=0;i--){const s=(1.05-i%2*.2)*k;g.save();g.translate(x-70*k-i*62*k,y+6+i*14+Math.sin(t*2+i)*5);g.scale(i%2?s:-s,s);g.drawImage(slHeads[i%3].c,-105,-100,210,190);g.restore()}
   /* 바닥을 훑는 눈안개 */
   for(let i=0;i<9;i++){const X=x+34-i*46;if(X+80>lim)shine(g,'#f2f8ff',X+Math.sin(t*3+i*2)*10,y-8-(x-X)*SLED.slope,(48+i%3*20)*k,.75)}}
 /* ----- 갈라진 틈 ----- */
