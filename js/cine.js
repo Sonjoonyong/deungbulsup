@@ -20,10 +20,10 @@ function cineFree(){for(const k in cineArt)freeArt(cineArt[k]);cineArt={};freeAr
 
 /* ----- 층: f=0은 하늘처럼 멈춰 있고 1은 인물이 선 자리, 1보다 크면 카메라 앞 ----- */
 function lay(f,fn){const n=Math.min(f,1),k=1+(CN.k-1)*(f>1?f:lerp(.25,1,n));g.save();g.translate(CN.w/2,CP);g.scale(k,k);g.translate(-CN.x*f,(CG-CP)*lerp(.62,1,n)-CN.y*lerp(.3,1,n)*(f>1?f:1));fn(k);g.restore()}
-const lamp1=(x,y,r,c='#ffc270',a=.8)=>{if(a>.01&&CN.on)CN.L.push([x,y,r,c,a])}; // 빛 하나: 어둠을 밝히고 둘레에 번져요
+const lamp1=(x,y,r,c='#ffc270',a=.8,flat=0)=>{if(a>.01&&CN.on)CN.L.push([x,y,r,c,a,flat])}; // 빛 하나: 어둠을 밝히고 둘레에 번져요. flat이면 밝히기만 해요
 
 /* 이 장면의 지역. 수첩에서 다시 볼 때는 큰 나무에 있으니 그 지역의 그림을 잠깐 빌려 와요 */
-function inZone(z,fn){if(land.zone===z&&!land.camp||!z&&land.camp)return fn();const k=land;land=z?{...land,camp:false,zone:z}:{...land,camp:true,zone:1};try{if(z&&zoneArt.zone!==z){zoneForest(z);warm.key=''}return fn()}finally{land=k}}
+function inZone(z,fn){if(land.zone===z&&!land.camp||!z&&land.camp)return fn();const k=land;land=z?{...land,camp:false,zone:z,q:land.q||[0,1,0,0,1,0]}:{...land,camp:true,zone:1};try{if(z&&zoneArt.zone!==z){zoneForest(z);warm.key=''}return fn()}finally{land=k}}
 /* 하늘과 먼 배경. o.ox=배경을 옆으로 옮긴 만큼(좋은 구도를 골라요), o.far=그릴 층 수, o.fog=안개의 세기 */
 function setBack(t,o={}){const w=CN.w,Z=SCENE[land.zone],ox=o.ox||0;g.drawImage(skyNow(),0,0,w,640);
   const O=o.orb===0||land.zone<2?null:orbArt[land.zone];lay(.05,()=>{const x=(o.orbX??.16)*w,y=-330+(o.orbY||0);shine(g,Z.sun,x,y,420,.6);if(O)g.drawImage(O,x-O.width*.62,y-O.height*.62,O.width*1.24,O.height*1.24)});
@@ -45,12 +45,12 @@ function floor1(bend,ox=0){const c=floorArt(),S=c.width/FLW,W2=CN.w/2/CN.k+30,x0
 function castLight(amb,edge=1){const k=lm.width/CN.w,L=CN.L,on=([x,y])=>[CN.w/2+(x-CN.x)*CN.k,CP+(y+CG-CP-CN.y)*CN.k];
   lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.globalAlpha=1;lg.fillStyle=amb;lg.fillRect(0,0,lm.width,lm.height);
   if(edge){const w=lm.width,h=lm.height,d=lg.createRadialGradient(w*.5,h*.46,h*.3,w*.5,h*.46,Math.hypot(w,h)*.56);d.addColorStop(0,'#02061200');d.addColorStop(.6,'#02061255');d.addColorStop(1,'#020612e0');lg.globalAlpha=edge;lg.fillStyle=d;lg.fillRect(0,0,w,h);lg.globalAlpha=1}
-  lg.setTransform(k,0,0,k,0,0);lg.globalCompositeOperation='lighter';const P=L.map(q=>[...on(q),q[2]*CN.k,q[3],q[4]]);for(const[x,y,r,c,a]of P)if(x+r*2>0&&x-r*2<CN.w)shine(lg,c,x,y,r*1.9,Math.min(1,a*.85));
-  g.save();g.globalAlpha=1;g.globalCompositeOperation='multiply';g.imageSmoothingQuality='medium';g.drawImage(lm,0,0,CN.w,640);g.globalCompositeOperation='lighter';if(trim<2)for(const[x,y,r,c,a]of P)shine(g,c,x,y,r*.6,Math.min(1,a*.42));g.restore()}
+  lg.setTransform(k,0,0,k,0,0);lg.globalCompositeOperation='lighter';const P=L.map(q=>[...on(q),q[2]*CN.k,q[3],q[4],q[5]]);for(const[x,y,r,c,a]of P)if(x+r*2>0&&x-r*2<CN.w)shine(lg,c,x,y,r*1.9,Math.min(1,a*.85));
+  g.save();g.globalAlpha=1;g.globalCompositeOperation='multiply';g.imageSmoothingQuality='medium';g.drawImage(lm,0,0,CN.w,640);g.globalCompositeOperation='lighter';if(trim<2)for(const[x,y,r,c,a,flat]of P)if(!flat)shine(g,c,x,y,r*.6,Math.min(1,a*.42));g.restore()}
 /* 떠다니는 가루: 이 지역의 빛가루나 정한 색. 가까운 것은 크고 흐려요 */
 function drift2(t,o={}){const Z=SCENE[land.zone],C=o.c||Z.mote,n=Math.round((o.n??34)*(trim?.5:1)),v=o.v??(Z.fall||-1);g.save();g.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const s=(i*.618)%1,p=i*2.4,near=i%9===0,q=near?2.2:.4+s,x=((i*.381*CN.w*1.3-CN.x*q*.8+wob(t,.35,p)*36)%(CN.w+80)+CN.w+80)%(CN.w+80)-40,y=((i*.733*600+(calm?0:t)*v*(9+s*20)*(near?1.7:1)-CN.y*q*.5)%600+600)%600;shine(g,C[i%C.length],x,y,near?26+s*20:4+s*8,(near?.14:.6)*(o.a??1)*(.6+.4*wob(t,1.5,p)))}g.restore()}
 /* 맨 앞의 흐린 풀과 가지. 카메라보다 앞이라 가장 빨리 지나가요 */
-function nearDark(a=.94,o={}){if(trim>1)return;const F=frontArt(land.zone),s=1.05,w=FW*s,h=FH*s;g.save();g.globalAlpha=a;g.imageSmoothingQuality='medium';const k=1+(CN.k-1)*1.5,x0=-((((CN.x*1.5+(o.ox||0))%w)+w)%w);g.translate(CN.w/2,CP);g.scale(k,k);g.translate(-CN.w/2,-CP);for(let x=x0-w*(k>1?0:1);x<CN.w+w*.2;x+=w){if(o.low!==0)g.drawImage(F.low,x,CG+58-h*.5-CN.y*1.2,w+1,h);if(o.top!==0)g.drawImage(F.top,x,BAR0-h*.2-CN.y*.8,w+1,h)}g.restore()}
+function nearDark(a=.94,o={}){if(trim>1)return;const F=frontArt(land.zone||1),s=1.05,w=FW*s,h=FH*s;g.save();g.globalAlpha=a;g.imageSmoothingQuality='medium';const k=1+(CN.k-1)*1.5,x0=-((((CN.x*1.5+(o.ox||0))%w)+w)%w);g.translate(CN.w/2,CP);g.scale(k,k);g.translate(-CN.w/2,-CP);for(let x=x0-w*(k>1?0:1);x<CN.w+w*.2;x+=w){if(o.low!==0)g.drawImage(F.low,x,CG+58-h*.5-CN.y*1.2,w+1,h);if(o.top!==0)g.drawImage(F.top,x,BAR0-h*.2-CN.y*.8,w+1,h)}g.restore()}
 
 /* ----- 한 컷 -----
    o={z:지역(0은 큰 나무), cam:[[초,x,y,배율]], amb:어둠의 색, back:먼 배경 설정이나 직접 그리는 함수, mid(t):땅보다 뒤, main(t):인물, glowing(t):빛의 지도 위에 얹는 것, over(t):맨 앞, floor:0이면 땅 없음, dust, near} */
@@ -83,7 +83,7 @@ function cineVeil(w){const L=tale.L[tale.i],q=now()-tale.t0,by=L.by||(cineWas.fi
 /* 정한 때에 소리를 내요 */
 function cineCue(){const L=tale.L[tale.i],C=L.cue,q=now()-tale.t0;if(C)while(cineWas.cued<C.length&&q>=C[cineWas.cued][0]){const[,k,v,r]=C[cineWas.cued++];k==='chime'?chime(v|0,.7):sound(k,{v:v??.7,rate:r||1})}}
 /* 지역의 제목: 몇 번째 등불인지, 어디인지 */
-function chapter(t,z){const i=LONG.indexOf(z),a=span(t,.7,1.5)*(1-span(t,4.4,5.2));if(a<=0)return;const w=CN.w,y=BAR0+92;g.save();g.textAlign='center';g.globalAlpha=a;const d=g.createRadialGradient(w/2,y,10,w/2,y,330);d.addColorStop(0,'#01060ccc');d.addColorStop(1,'#01060c00');g.fillStyle=d;g.fillRect(w/2-340,y-110,680,220);
+function chapter(t,z){const i=LONG.indexOf(z),a=span(t,.7,1.5)*(1-span(t,4.4,5.2));if(a<=0)return;const w=CN.w,y=BAR0+92;g.save();g.textAlign='center';g.globalAlpha=a;g.save();g.translate(w/2,y+8);g.scale(1,.34);const d=g.createRadialGradient(0,0,10,0,0,330);d.addColorStop(0,'#01060cd0');d.addColorStop(.5,'#01060c80');d.addColorStop(1,'#01060c00');g.fillStyle=d;g.fillRect(-340,-340,680,680);g.restore();
   g.font='700 46px "Gowun Batang",serif';g.fillStyle='#fff2c4';g.shadowColor='#000a';g.shadowBlur=12;g.fillText(ZONES[z].n,w/2,y+12-6*(1-a));g.shadowBlur=0;lampRow(w/2,y+42,i,0,t);g.restore()}
 /* 되찾은 등불을 세는 작은 줄. n=지금까지 되찾은 수, pop=방금 켜진 것(0~1) */
-function lampRow(x,y,n,pop2=0,t=0){const a=g.globalAlpha;for(let i=0;i<8;i++){const X=x+(i-3.5)*30,on=i<n||i===n&&pop2>0,u=i===n?pop2:1;if(on)shine(g,'#ffb84a',X,y,24*u+(i===n?30*Math.sin(Math.min(1,u)*Math.PI):0),.75*a);g.globalAlpha=a*(on?1:.4);const s=.4*(i===n&&pop2?1+.5*Math.sin(Math.min(1,u)*Math.PI):1);g.drawImage(on?lanternArt:deadLamp,X-20*s,y-29*s,40*s,58*s);g.globalAlpha=a}}
+function lampRow(x,y,n,pop2=0,t=0){const a=g.globalAlpha;for(let i=0;i<8;i++){const X=x+(i-3.5)*38,on=i<n||i===n&&pop2>0,u=i===n?pop2:1;if(on)shine(g,'#ffb84a',X,y,30*u+(i===n?40*Math.sin(Math.min(1,u)*Math.PI):0),.75*a);g.globalAlpha=a*(on?1:.4);const s=.56*(i===n&&pop2?1+.5*Math.sin(Math.min(1,u)*Math.PI):1);g.drawImage(on?lanternArt:deadLamp,X-20*s,y-29*s,40*s,58*s);g.globalAlpha=a}}
