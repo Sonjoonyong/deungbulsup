@@ -1,9 +1,0 @@
-:root{color-scheme:dark;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--deep:#062630;--mist:#a9ecd9;--ink:#f1fbf5;--coral:#ff9477;--gold:#ffe2a0}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:#0e4552;color:var(--ink);font:16px/1.5 "Forest Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-[hidden]{display:none!important}
-#view{position:absolute;inset:0;width:100%;height:100%;display:block}
