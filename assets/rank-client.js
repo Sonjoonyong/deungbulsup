@@ -30,17 +30,18 @@
   }
   const pending=()=>{try{return JSON.parse(load(queueKey)||'[]').filter(v=>v.deadline>Date.now())}catch{return []}};
   function update(row,forget=false) {
-    const rows=pending().filter(v=>v.data.run!==row.data.run);
+    const rows=pending().filter(v=>v.data.run!==row.data.run||(v.op||'finish')!==row.op);
     if(!forget)rows.push(row);
-    try{localStorage.setItem(queueKey,JSON.stringify(rows.slice(-8)))}catch{}
+    try{localStorage.setItem(queueKey,JSON.stringify(rows.slice(-16)))}catch{}
   }
-  async function finish(row) {
+  // finish: 결과 확인(비공개), share: 본인이 올리기를 눌렀을 때 이름과 직업 공개. 끊기면 마감 전까지 차례대로 다시 보낸다
+  async function send(row) {
     update(row);
-    try{const res=await request('finish',row.data);update(row,true);return res}
+    try{const res=await request(row.op,row.data);update(row,true);return res}
     catch(err){if(err.code)update(row,true);throw err}
   }
-  const retry=async()=>{if(!identity(false))return;for(const item of pending())try{await finish(item)}catch{}};
-  window.forestRank={request,finish,known:()=>!!identity(false),retry};
+  const retry=async()=>{if(!identity(false))return;for(const item of pending())try{await send({...item,op:item.op||'finish'})}catch{}};
+  window.forestRank={request,finish:row=>send({...row,op:'finish'}),share:row=>send({...row,op:'share'}),known:()=>!!identity(false),retry};
   window.addEventListener('online',retry);
   if(load(queueKey))retry();
 })();

@@ -78,7 +78,7 @@
     for(const r of shown){
       const entry=el('details',''),title=el('summary','');
       title.append(el('b',r.rank+'위'),el('span',r.players.map(p=>p.name).join(' · ')),el('strong',points(r.score)));
-      entry.append(title,el('p',stamp(r.day)+'  ·  '+r.players.map(p=>p.name+' ('+roles[p.job]+')').join(' · ')+' / '+r.rooms+'개 방 '+(r.win?'완주':'통과')+' · '+Math.floor(r.seconds/60)+'분 '+pad(r.seconds%60)+'초 · 깊이 '+r.deep+' · 재시작 '+r.relit+'회'));
+      entry.append(title,el('p',stamp(r.day)+'  ·  '+r.players.map(p=>p.job?p.name+' ('+roles[p.job]+')':p.name).join(' · ')+' / '+r.rooms+'개 방 '+(r.win?'완주':'통과')+' · '+Math.floor(r.seconds/60)+'분 '+pad(r.seconds%60)+'초 · 깊이 '+r.deep+' · 재시작 '+r.relit+'회'));
       list.append(entry);
     }
     const gathering=Date.now()<(activeDay+8)*ms-kst+7200000;

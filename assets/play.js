@@ -3,32 +3,19 @@
   'use strict';
   const api = window.forestRank;
   if (!api) return;
-  const opt = document.createElement('label');
-  opt.style.cssText='display:flex;align-items:center;gap:9px;line-height:1.45;font-size:14px;cursor:pointer;flex-wrap:wrap';
-  const checkbox=document.createElement('input');
-  checkbox.type='checkbox';checkbox.autocomplete='off';
-  checkbox.style.cssText='width:19px;height:19px;padding:0;flex:none;accent-color:#80dfbf';
-  const info=document.createElement('a');
-  info.href='../rank/index.html';info.target='_blank';info.rel='noopener';info.textContent='기준·철회';info.style.color='#9deacb';
-  opt.append(checkbox,'다음 오늘의 숲 기록 공개 동의 · 이름, 직업, 팀 점수와 시간 (최근 4주) ',info);
-  document.getElementById('goBox').before(opt);
   let run=null, current=0, restoring=false;
   const originalRoom=enterRoom, originalPanel=dayPanel, originalWake=wakeRun;
   const crew=()=>[uid,...[...S.others.values()].filter(o=>o.r && performance.now()-o.at<5500 &&
     (!o.lob||now()-(LOB.went??-99)<8)).map(o=>o.u)].sort();
-  const say=text=>{try{toast(text)}catch{}};
+  // 오늘의 숲을 처음부터 시작하면 이름 없이 출발 시각만 서버에 알린다. 공개 여부는 끝난 뒤 묻는다.
   function begin(){
-    const members=crew();
-    if(!checkbox.checked)return;
-    checkbox.checked=false;
-    if(members.length!==R.n || !me.in || tally.late || R.bk || R.k==='halt'){
-      say('시작 인원을 확인할 수 없어 개인 기록만 남아요');return;
-    }
-    const d=dayOf(R.seed), attempt={d,members,deep:R.t,path:[],id:++current,failed:false};
+    const d=dayOf(R.seed), members=crew(), attempt={d,members,deep:R.t,path:[],id:++current,failed:''};
     run=attempt;
-    const request={day:d,ep:R.ep,deep:R.t,members,seat:uid,name:me.name,job:me.r};
-    attempt.ready=api.request('start',request).then(reply=>reply.run).catch(()=>{
-      attempt.failed=true;say('순위 등록에 실패했어요. 개인 기록은 유지돼요');return null;
+    if(members.length!==R.n || !me.in || tally.late || R.bk || R.k==='halt'){
+      attempt.failed='시작 인원을 확인할 수 없어 이번 판은 랭킹에 올릴 수 없어요.';return;
+    }
+    attempt.ready=api.request('start',{day:d,ep:R.ep,deep:R.t,members,seat:uid}).then(reply=>reply.run).catch(()=>{
+      attempt.failed='출발할 때 순위 서버에 연결하지 못해 이번 판은 랭킹에 올릴 수 없어요.';return null;
     });
   }
   wakeRun=function(...args){restoring=true;run=null;return originalWake.apply(this,args)};
@@ -41,7 +28,7 @@
       if(run && !run.failed) {
         if(dayOf(R.seed)!==run.d || run.deep!==R.t || R.n!==run.members.length ||
            crew().join(',')!==run.members.join(',') || R.k==='halt'||tally.late) {
-          run.failed=true;say('팀 구성이 달라져 개인 기록만 남아요');
+          run.failed='도중에 팀 구성이 달라져 이번 판은 랭킹에 올릴 수 없어요.';
         } else {
           const state=R.d+100*R.bk;
           if(run.path.at(-1)!==state)run.path.push(state);
@@ -50,28 +37,53 @@
     }catch{run=null;restoring=false}
     return answer;
   };
-  async function submit(a,z,count,node) {
-    const tell=text=>{if(current===a.id)node.textContent=text};
-    try{
-      const id=await a.ready;
-      if(!id||a.failed||a.deep!==z.deep||a.d!==z.D){
-        tell('개인 기록만 저장했어요.');return;
-      }
-      const data={run:id,day:z.D,win:z.win,rooms:z.rooms,relit:count,path:a.path};
-      const result=await api.finish({data,deadline:(z.D+1)*86400000-7*3600000});
-      if(result.status==='published')tell('공식 '+result.score.toLocaleString('ko-KR')+'점 · '+result.seconds+'초');
-      else if(result.status==='pending')tell('팀원의 결과를 기다리고 있어요. 전체 순위에서 확인하세요.');
-      else tell('팀원 모두의 기록이 일치해야 공개돼요. 개인 기록은 저장했어요.');
-    }catch(e){tell(e.code?'공개 조건을 충족하지 않아 개인 기록만 남아요.':'전송이 늦어지고 있어요. 재접속 시 마감 전까지 다시 시도해요.')}
+  const LATE='접수가 마감됐거나 조건이 맞지 않아 올리지 못했어요. 개인 기록은 저장했어요.';
+  const points=r=>r.score.toLocaleString('ko-KR')+'점';
+  async function submit(a,z,count,box) {
+    const live=()=>current===a.id;
+    const tell=text=>{if(live()){box.textContent=text}};
+    const deadline=(z.D+1)*86400000-7*3600000;
+    const id=await a.ready;
+    if(!id||a.failed||a.deep!==z.deep||a.d!==z.D){
+      tell(a.failed||'이번 판은 랭킹에 올릴 수 없어요. 개인 기록은 저장했어요.');return;
+    }
+    let result={status:'pending'};
+    try{result=await api.finish({data:{run:id,day:z.D,win:z.win,rooms:z.rooms,relit:count,path:a.path},deadline})}
+    catch(e){if(e.code){tell(LATE);return}}
+    if(result.status==='mismatch'){tell('팀원끼리 결과가 달라 랭킹에 올릴 수 없어요. 개인 기록은 저장했어요.');return}
+    if(!live())return;
+    ask(a,id,z,result,deadline,box,tell);
+  }
+  // 답하지 않거나 창을 닫으면 올리지 않은 것이다
+  function ask(a,id,z,result,deadline,box,tell){
+    const team=a.members.length>1;
+    const text=document.createElement('b');
+    text.textContent=result.status==='published'?'친구가 팀 기록을 랭킹에 올렸어요. 내 이름도 공개할까요?':'이번 기록을 이주의 랭킹에 올릴까요?';
+    const note=document.createElement('small');
+    note.style.cssText='display:block;margin:4px 0 8px;line-height:1.5';
+    note.textContent=(result.score===undefined?'':'공식 '+points(result)+' · ')+'올리면 이름과 직업, 점수가 공개돼요.'+
+      (team?' 한 명만 올려도 팀 점수가 올라가고, 올리지 않은 사람은 익명으로 나와요.':'');
+    const yes=document.createElement('button'),no=document.createElement('button');
+    yes.type=no.type='button';yes.textContent='올리기';no.textContent='안 올리기';no.style.marginLeft='8px';
+    yes.onclick=async()=>{
+      yes.disabled=no.disabled=true;yes.textContent='올리는 중…';
+      try{
+        const r=await api.share({data:{run:id,day:z.D,name:me.name,job:a.job},deadline});
+        tell(r.status==='published'?'랭킹에 올렸어요. 공식 '+points(r):r.status==='pending'?'올리기로 했어요. 팀원 모두의 결과가 모이면 순위에 나와요.':'팀원끼리 결과가 달라 랭킹에 올릴 수 없어요.');
+      }catch(e){tell(e.code?LATE:'지금은 연결이 안 돼요. 마감 전에 이 브라우저로 다시 열면 자동으로 올릴게요.')}
+    };
+    no.onclick=()=>tell('랭킹에 올리지 않았어요. 개인 기록은 이 기기에 남아요.'+(team?' 친구가 올리면 나는 익명으로 나와요.':''));
+    box.replaceChildren(text,note,yes,no);
   }
   dayPanel=function(z){
     const result=originalPanel.apply(this,arguments);
     const a=run;run=null;
     if(z&&a&&!tally.late){
-      const status=document.createElement('span');status.textContent='공식 기록 확인 중…';
-      const link=document.createElement('a');link.href='../rank/index.html';link.textContent='전체 순위 ↗';link.target='_blank';link.rel='noopener';link.style.color='#9deacb';
-      document.getElementById('endD').append(status,link);
-      submit(a,z,tally.relit,status);
+      a.job=me.r;
+      const box=document.createElement('div');box.style.cssText='flex:1 1 100%';box.setAttribute('role','status');box.textContent='랭킹 기록 확인 중…';
+      const link=document.createElement('a');link.href='../rank/index.html';link.textContent='랭킹 보기 ↗';link.target='_blank';link.rel='noopener';link.style.color='#9deacb';
+      document.getElementById('endD').append(box,link);
+      submit(a,z,tally.relit,box);
     }
     return result;
   };
