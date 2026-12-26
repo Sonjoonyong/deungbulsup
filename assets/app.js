@@ -34,6 +34,23 @@
     button.onclick=()=>{asked=film.paused;if(asked)start();else film.pause()};
     new IntersectionObserver(([e])=>{if(!e.isIntersecting)film.pause();else if(asked!==false)start()},{threshold:.35}).observe(film);
   }
+  // 소식: 다섯 개씩 끊어 쪽 번호로 넘긴다. 쪽 수는 글 수에서 나오니 글을 더해도 손댈 것이 없다. ?page=2는 그 쪽을, #v11.5는 그 글이 있는 쪽을 연다
+  if($('pager')) {
+    const EACH=5,SHOW=5,items=all('.articles li'),bar=$('pager'),last=Math.ceil(items.length/EACH);
+    const draw=()=>{
+      const aim=items.findIndex(el=>'#'+el.id===location.hash),asked=Number(new URLSearchParams(location.search).get('page'));
+      const now=aim>=0?Math.floor(aim/EACH)+1:Math.min(last,Math.max(1,Math.floor(asked)||1));
+      items.forEach((el,i)=>el.hidden=Math.floor(i/EACH)+1!==now);
+      const from=Math.max(1,Math.min(now-(SHOW>>1),last-SHOW+1));
+      const link=(n,text,label)=>{const a=document.createElement('a');a.textContent=text;a.href='?page='+n;a.setAttribute('aria-label',label);if(text===String(now))a.setAttribute('aria-current','page');
+        a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();history.pushState(null,'',a.href);draw();document.querySelector('.articles').scrollIntoView();bar.querySelector('[aria-current]').focus({preventScroll:true})};return a};
+      const row=[];for(let n=from;n<=Math.min(last,from+SHOW-1);n++)row.push(link(n,String(n),n+'쪽'));
+      if(now>1)row.unshift(link(now-1,'이전','이전 쪽'));if(now<last)row.push(link(now+1,'다음','다음 쪽'));
+      bar.replaceChildren(...row);bar.hidden=last<2;
+      if(aim>=0)items[aim].scrollIntoView();
+    };
+    draw();window.addEventListener('popstate',draw);
+  }
   if(!$('board'))return;
   const api=window.forestRank;
   const roles={hunter:'사냥꾼',guard:'수호자',herb:'약초꾼',stone:'바위지기',shade:'달그림자',bard:'노래꾼',sword:'새벽지기'};
