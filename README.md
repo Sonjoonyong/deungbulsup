@@ -46,7 +46,10 @@
 | 땅에 닿는 스킬(내리꽂기, 발밑에 놓기) | `js/landing.js` |
 | 골렘과 전투 진행, 연습 친구 | `js/foes.js`, `js/bot.js` |
 | 한 판의 진행, 방 종류, 빛조각과 저장 | `js/run.js` |
-| 이야기 장면, 등불지기 | `js/story.js` |
+| 이야기의 대본(글만 모아 보기) | `docs/STORY.md` |
+| 이야기 장면의 글과 연출: 처음 / 지역 1·2·4 / 5·6 / 7·8·3 / 끝과 밤 | `js/tale-pro.js` / `js/tale-a.js` / `js/tale-b.js` / `js/tale-c.js` / `js/tale-end.js` |
+| 장면의 카메라, 빛, 자막 / 장면에만 나오는 그림 | `js/cine.js` / `js/cine-art.js` |
+| 장면을 넘기는 틀, 큰 나무에 사는 등불지기 | `js/story.js` |
 | 직업 연계, 합동 궁극기, 떨어진 등불 | `js/links.js` |
 | 기술 변형 28가지 | `js/forms.js`, `js/sword.js` |
 | 축복, 쉼터와 샘의 선택 / 나무의 선물 | `js/bless.js` / `js/gifts.js` |
