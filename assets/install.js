@@ -89,7 +89,7 @@
     return [step(`<div class="pic"><div class="bar"><i>${addr}</i><i class="hit">${SHARE}</i></div></div>`, `주소창 옆이나 메뉴의 <b>공유</b>를 누르세요. 없으면 사파리로 열어 주세요.`), pick, add];
   }
   // show: 다른 기기에서 순서만 볼 때(게임 안내 쪽의 단추)
-  function guide(show) {
+  function guide(show, sorry) {
     const ol = make('ol', {}, ...steps(show)); let carry = null;
     if (ios && !inside && show !== 'android') {
       write('dbs_app', '1');
@@ -100,7 +100,7 @@
       }
     }
     const hide = game && !read('dbs_noapp') ? button('게임에서 이 버튼 숨기기', () => { write('dbs_noapp', '1'); shut(); refresh(); }, 'plain') : null;
-    sheet('홈 화면에 등불숲 설치하기', '아이콘을 누르면 주소창 없이 바로 열립니다.', carry, ol, make('div', {className: 'row2'}, ...[hide, button('닫기', shut, 'plain')].filter(Boolean)));
+    sheet('홈 화면에 추가해 전체 화면으로 하기', '아이콘으로 열면 주소창이 사라집니다.' + (sorry ? ' 아직 개발 중이라 직접 추가해 주셔야 하는 점 양해 부탁드립니다.' : ''), carry, ol, make('div', {className: 'row2'}, ...[hide, button('닫기', shut, 'plain')].filter(Boolean)));
   }
 
   /* ----- 설치 단추 ----- */
@@ -108,7 +108,7 @@
   // 크롬은 30초쯤 둘러본 뒤에야 설치 창을 허락한다. 그 전에 누르면 메뉴로 설치하는 길을 알려 준다
   const can = () => !app && !inside && !got && (!!ask || ios || android);
   async function install() {
-    if (!ask) { guide(); return; }
+    if (!ask) { guide(undefined, !game); return; }
     const e = ask; ask = null;
     try { await e.prompt(); await e.userChoice; } catch { guide(); }
     refresh();
@@ -169,9 +169,9 @@
     if (game) { const b = $('homeB'); if (b) b.hidden = !can() || !!read('dbs_noapp'); return; }
     const row = $('appRow'); if (!row) return;
     row.hidden = !(can() || inside);
-    if (inside) { $('appText').textContent = `${inside} 안에서 열려 있어요. 브라우저로 열면 화면을 넓게 써요.`; $('appButton').textContent = '브라우저로 열기'; }
+    if (inside) { $('appText').textContent = `${inside} 안에서 열려 있어요. 전체 화면으로 하려면 먼저 브라우저로 열어 주세요.`; $('appButton').textContent = '브라우저로 열기'; }
     else if (!ios && !android) { $('appText').textContent = '앱처럼 따로 열 수 있어요.'; $('appButton').textContent = '설치'; }
-    else if (ios) $('appButton').textContent = '방법 보기';
+    else $('appButton').textContent = ask ? '설치' : '방법 보기';
   }
   if (app) D.documentElement.classList.add('inApp');
   if (game) {
@@ -183,6 +183,8 @@
     if (inside && !read('dbs_in', 'sessionStorage') && !/^#save\./.test(location.hash)) outside();
     else if (ios && !app && !inside && room && read('dbs_app') && !read('dbs_in', 'sessionStorage')) { write('dbs_in', '1', 'sessionStorage'); invited(); }
   } else if ($('appButton')) $('appButton').onclick = () => inside ? leave(played()) : install();
-  for (const b of D.querySelectorAll('[data-app]')) b.onclick = () => guide(b.dataset.app);
+  // 지금 쓰는 휴대폰의 단추면 그 브라우저에 맞는 순서를, 아니면 대표 순서를 보여 준다
+  for (const b of D.querySelectorAll('[data-app]')) b.onclick = () => guide((b.dataset.app === 'android' ? android : ios) ? undefined : b.dataset.app);
+  if (android && $('wayAndroid')) $('wayIphone').before($('wayAndroid'));
   refresh();
 })();
