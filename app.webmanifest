@@ -1,0 +1,70 @@
+{
+ "id": "/play/",
+ "name": "등불숲",
+ "short_name": "등불숲",
+ "description": "꺼진 등불 여덟 개를 되찾으러 떠나는 2D 협동 액션 게임",
+ "lang": "ko",
+ "start_url": "play/",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#062630",
+ "theme_color": "#062630",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "assets/keeper-1.webp",
+   "sizes": "640x800",
+   "type": "image/webp",
+   "label": "이끼 숲"
+  },
+  {
+   "src": "assets/keeper-2.webp",
+   "sizes": "640x800",
+   "type": "image/webp",
+   "label": "버섯 골짜기"
+  },
+  {
+   "src": "assets/keeper-8.webp",
+   "sizes": "640x800",
+   "type": "image/webp",
+   "label": "별이 지는 언덕"
+  },
+  {
+   "src": "assets/play.webp",
+   "sizes": "960x540",
+   "type": "image/webp",
+   "form_factor": "wide",
+   "label": "여섯 등불지기의 전투"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "app.webmanifest",
+   "id": "https://deungbulsup.pages.dev/play/"
+  }
+ ]
+}

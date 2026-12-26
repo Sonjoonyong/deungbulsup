@@ -1329,7 +1329,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.11';
+const PATCH='11.12';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -7414,8 +7414,8 @@ const sumUp=q=>[`빛조각 ${q.s.light}개`,`모험 클리어 ${q.s.wins|0}번`,
 function askCarry(q){
 $('carry')?.remove();const e=document.createElement('div'),clear=()=>{e.remove();if(/^#save\./.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}};e.id='carry';e.setAttribute('role','dialog');
 if(!q){e.innerHTML='<div><h2>기록을 읽을 수 없습니다</h2><p>링크가 중간에 잘렸을 수 있습니다. 이전 기기에서 링크를 다시 보내 주세요.</p><button type="button">닫기</button></div>';e.querySelector('button').onclick=clear;document.body.append(e);return}
-const mine=allNow(),col=(n,z)=>`<section><h3>${n}</h3>${sumUp(z).map(s=>`<p>${s}</p>`).join('')}</section>`;
-e.innerHTML=`<div><h2>이 기록을 가져올까요?</h2><div>${col('현재 기기',mine)}${col('가져올 기록',q)}</div><p>현재 기록이 가져올 기록으로 바뀝니다. 큰 나무의 '나무의 선물 → 기록'에서 되돌릴 수 있습니다.</p><button type="button">가져오기</button><button type="button" class="no">취소</button></div>`;
+const mine=allNow(),far=z=>[z.s.wins|0,Object.keys(z.s.feats||{}).length,z.s.best|0,z.s.deep|0],ahead=far(mine).some((v,i)=>v>far(q)[i])||!!mine.r&&!q.r,col=(n,z)=>`<section><h3>${n}</h3>${sumUp(z).map(s=>`<p>${s}</p>`).join('')}</section>`;
+e.innerHTML=`<div><h2>이 기록을 가져올까요?</h2><div>${col('현재 기기',mine)}${col('가져올 기록',q)}</div>${ahead?'<p><b>현재 기기의 기록이 더 앞선 부분이 있습니다. 다시 확인하세요.</b></p>':''}<p>현재 기록이 가져올 기록으로 바뀝니다. 큰 나무의 '나무의 선물 → 기록'에서 되돌릴 수 있습니다.</p><button type="button">가져오기</button><button type="button" class="no">취소</button></div>`;
 const[a,b]=e.querySelectorAll('button');a.onclick=()=>putAll(q,mine);b.onclick=clear;document.body.append(e)}
 async function carryLink(){if(!/^#save\./.test(location.hash))return false;const h=location.hash;askCarry(await readCarry(h));return true}
 addEventListener('hashchange',carryLink);
@@ -8283,6 +8283,7 @@ dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight
 st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);document.body.classList.toggle('flat',h<=480);document.body.classList.toggle('squat',h<=330);document.body.classList.toggle('slim',w<660);
 glade=null;cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:690),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
 addEventListener('resize',size);size();
+{let w=innerWidth,h=innerHeight;setInterval(()=>{if(innerWidth!==w||innerHeight!==h){w=innerWidth;h=innerHeight;size()}},800)}
 let lead=0;
 function leadX(dt){const b=R.k==='boss'&&mobs.find(q=>MOBS[q.k].boss&&!q.dead),to=clamp(me.f*46+me.vx*.16+(b?clamp((b.x-me.x)*.24,-130,130):0),-vw*.2,vw*.2);return lead+=(to-lead)*(1-Math.exp(-2.2*dt))}
 const bright=.3,ghostly=(e,n)=>(e.inv||0)>n&&e.r==='shade'&&(e.an?.id===1||e.an?.id===4);
@@ -8440,8 +8441,9 @@ c.addEventListener('click',e=>{if(touch&&performance.now()-at<CARD_WAIT){e.stopP
 const st=$('stage');let on=false;new MutationObserver(()=>{const v=st.classList.contains('telling');if(on&&!v){sceneShut=performance.now();up()}on=v}).observe(st,{attributes:true,attributeFilter:['class']});
 $('hud').addEventListener('click',e=>{if(e.isTrusted&&justShut()){e.stopPropagation();e.preventDefault()}},true)}
 let tt=0;function toast(s){if(LOB.on){lobNote(s);return}const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+const inApp=navigator.standalone===true||matchMedia('(display-mode:fullscreen)').matches;
 function wide(ask){
-if(!touch&&!ask)return;try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}
+if(!touch&&!ask)return;if(!inApp)try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}
 setTimeout(()=>{if(turned)toast('휴대폰을 가로로 돌려 주세요')},900)}
 let awake=null;async function stayAwake(){if(!touch||!me.in&&!LOB.on||document.hidden||awake)return;try{awake=await navigator.wakeLock?.request('screen')||null;awake?.addEventListener('release',()=>{awake=null})}catch{}}
 document.addEventListener('visibilitychange',stayAwake);addEventListener('pointerup',stayAwake);
@@ -8506,7 +8508,7 @@ const keysHtml=s=>s.split(' ').map(k=>`<kbd>${k}</kbd>`).join(''),HELPS=[
 function showHelp(i=helpNow){helpNow=i;[...$('helpNav').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('how').className=i?'':'keys';$('how').innerHTML=HELPS[i][1]().map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('how').scrollTop=0}
 $('helpNav').append(...HELPS.map(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=e=>{showHelp(i);if(e?.detail)b.blur()};return b}));
 const fullText=()=>knob('full','전체 화면',document.fullscreenElement?'켜짐':'꺼짐');
-function showSet(){$('full').hidden=!document.fullscreenEnabled;fullText();$('quit').hidden=$('autoSave').hidden=$('stopB').hidden=camp();anewMenu()}
+function showSet(){$('full').hidden=inApp||!document.fullscreenEnabled;fullText();$('quit').hidden=$('autoSave').hidden=$('stopB').hidden=camp();anewMenu()}
 document.addEventListener('fullscreenchange',fullText);
 function showTab(k=tabNow){
 if(k!==tabNow){tabNow=k;try{localStorage.dbs_tab=k}catch{}}for(const b of $('mtabs').children)b.setAttribute('aria-selected',b.dataset.k===k);for(const z of TABS)$('m_'+z).hidden=z!==k;
@@ -11832,6 +11834,7 @@ const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Ma
 const codeNow=()=>$('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
 function goText(){const lob=lobbyOk()&&!me.out;$('go').textContent=me.out?'숲으로 돌아가기':!lob?runsFor().length&&!me.in&&!R.d?'새로 시작하기':'숲으로 들어가기':codeNow()?'방 들어가기':'방 만들기';$('solo').hidden=!lob}
 $('code').addEventListener('input',goText);
+$('code').addEventListener('paste',e=>{const m=/#([a-z0-9]{3,5})\s*$/i.exec(e.clipboardData?.getData('text')||'');if(m){e.preventDefault();$('code').value=m[1].toLowerCase();goText()}});
 $('solo').onclick=()=>{if(waking||me.out)return;me.name=$('name').value.trim().slice(0,10)||'나그네';enableAudio();try{history.replaceState(null,'',location.pathname+location.search)}catch{}enter();wide()};
 function enter(quiet){bakeUp(2);glade=null;const j=JOBS[me.r];me.in=true;me.out=false;me.acted=1;const hp0=!camp()&&me.vrOf?me.hp/((me.maxWas||me.hp)||1):1;
 if(me.vrOf!==me.r){me.vr={};me.vrOf=me.r;me.offer=null;me.pot&&=me.pot.filter(q=>!BLESS[q.k].j||BLESS[q.k].j===me.r);if(!me.pot?.length)me.pot=null}if(camp())me.down=0;me.mh=extraHp();me.hp=me.down?0:Math.max(1,maxHp(me)*Math.min(1,hp0));if(!camp()){me.x=120+standAt()*50;me.y=ground(me.x)}me.cd=[0,0,0];me.ult=0;wearBack();askKeep();settledSay();me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=`패시브 · ${j.p.n}`;
