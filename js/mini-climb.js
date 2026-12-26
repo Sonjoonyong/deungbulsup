@@ -24,20 +24,4 @@ MINIS[2]={k:'climb',n:'독안개가 차오릅니다!',d:'버섯과 덩굴을 밟
   need(m,X,Y,s){return s.g?0:s.vy>0?60:22},
   pearls:m=>m.P.map(([x,h])=>[W/2+x,clY(h,m.D)-500]),
   tick(m,dt,t){for(const o of m.O)if(o.k==='b'&&!o.cry&&m.D>o.at-60&&m.D<o.at){o.cry=1;sound('w_bat',{v:.4,x:W/2-o.s*400})}},
-  draw:(t,dt)=>drawClimb(t,dt),flood:(n,L,T)=>drawDust(n,L,T,'#b48ce0'),free:()=>miniFree()};
-/* ----- 그림 ----- */
-function drawClimb(t,dt){const m=mini,D=m.D,F=CLIMB.floor;miniRoom(t,dt,{way:300,up:D*.17,gy:F,front:'top',veil:'#150c2a',
-  back(n,lights){if(D<420){miniScenery(F+D,300,lights,4);miniGround(F+D,300)}
-    /* 골짜기의 큰 버섯 기둥이 천천히 내려가요 */
-    const big=PROPS[2][0];for(let i=0;i<40;i++){const h=260+i*230,r=rngOf(i*31+7),y=F-(h-D*.72)+120;if(y<-60||y>900)continue;const s=(i%2?-1:1),x=s*(330+r()*110),k=1.15+r()*.5;g.save();g.translate(W/2+x,y-500);g.scale(k*s,k);g.globalAlpha=.55;put2(big);g.restore();g.globalAlpha=1;lights.push([W/2+x,y-500-200*k,170,'#9fdcff',.32])}
-    m.laps.forEach((s,i)=>{if(!i)return;const y=clY(s+60,D);if(y<-120||y>600)return;for(const x of[-330,-165,0,165,330])if(D>=s-6||i===3){lights.push([W/2+x,y-572,100,'#ffd376',.75]);}for(const x of[-330,-165,0,165,330]){g.globalAlpha=D>=s-6?1:.6;g.drawImage(lanternArt,W/2+x-10,y-588,20,29);g.globalAlpha=1;ink(g,`M${W/2+x} ${y-500}V${y-560}`,null,'#c9b98a66',1.4)}});
-    m.T.forEach((q,i)=>{const y=clY(q[1],D);if(y<-90||y>640)return;const x=clX(q,D),W2=Math.round(q[2]);if(W2>600)for(let k=-2;k<=2;k++)miniPlat(x+k*165,y,205,'b',k+2);else miniPlat(x,y,W2,q[3],i%3);if(q[3]==='m')lights.push([W/2+x,y-500,120,'#ffb8e8',.5])})},
-  body(n,lights){miniGems(m,lights);for(const o of m.O){if(o.k==='b'){const X=batX(o,D);if(Math.abs(X)>MV.x1+60)continue;miniMob('bat'+Math.round(o.at),'bat',X,batY(o,D)+14,o.s);lights.push([W/2+X,batY(o,D)-500,110,'#c9b2ff',.6])}
-      else{const y=clY(o.h,D);if(y<-90||y>620)continue;const p=puffAt(o,D),a=p.w>.05||p.go?{k:'puff',t0:n-(p.go?ACT.puff.w+(1-p.go)*.4:p.w*ACT.puff.w),n:0,seen:new Set()}:null;miniMob('sh'+Math.round(o.h),'shroom',o.x,y,o.x>0?-1:1,{act:a});lights.push([W/2+o.x,y-540,120,'#d9a0ff',.5]);
-        if(p.go){const u=1-p.go;for(let i=0;i<9;i++){const a=i/9*TAU+o.ph,l=PUFF*(.35+.6*ease(Math.min(1,u*2)));shine(g,'#c98fe8',W/2+o.x+Math.cos(a)*l,y-526+Math.sin(a)*l*.8,30,.5*p.go)}}}}},
-  wash(n,lights){ /* 차오르는 독안개 */
-    const{L}=MV,B=MV.y1-500,H=118;for(let i=0;i<5;i++){const x=L+(((i*.31+t*.03*(1+i%3))%1.3+1.3)%1.3-.15)*vw;shine(g,i%2?'#a44fc8':'#5f2f9c',x,B-6+Math.sin(t*.9+i)*8,150+i%3*36,.6)}const d=grad(g,B-H,B,'rgba(110,40,150,0)','rgba(74,20,110,.82)');g.fillStyle=d;g.fillRect(L,B-H,vw,H+2)},
-  over(n){for(const o of m.O){if(o.k==='b'){const u=1-(o.at-D)/80;if(u>0&&u<1)climbWarn(o.s,o.y,u,t);continue}const y=clY(o.h,D);if(y<-90||y>620)continue;const p=puffAt(o,D);if(p.w>.12||p.go)miniEdgeRed(()=>g.arc(W/2+o.x,y-526,PUFF-6,-Math.PI/2,-Math.PI/2+TAU*(p.go?1:p.w)),p.go?.75:.3+.35*p.w,1.6)}
-    miniEdgeRed(()=>{for(let x=-520;x<=520;x+=16){const X=W/2+x,Y=MV.y1-534+Math.sin(x*.03+t*1.6)*5;x<=-520?g.moveTo(X,Y):g.lineTo(X,Y)}},.34,1.1)}})}
-/* 옆에서 날아올 자리의 가는 표시. s=1 왼쪽에서, -1 오른쪽에서 */
-function climbWarn(s,y,u,t){const a=(.3+.6*clamp(u,0,1))*(calm?1:.75+.25*Math.sin(t*16)),x=s>0?MV.x0:MV.x1;miniEdgeRed(()=>{for(const o of[0,11]){const X=W/2+x+s*(20+o);g.moveTo(X,y-511);g.lineTo(X+s*11,y-500);g.lineTo(X,y-489)}},a,2)}
+  draw:(t,dt)=>drawClimb(t,dt),flood:(n,L,T)=>{if(mini.ph===0)clBakeOne();drawDust(n,L,T,'#b48ce0')},free:()=>miniFree()};
