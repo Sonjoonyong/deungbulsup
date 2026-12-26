@@ -2,10 +2,10 @@
 
 친구와 직업을 나눠 함께 숲 깊은 곳까지 들어가는 2D 협동 로그라이크입니다. (1~6명)
 
-- 홈페이지: https://sonjoonyong.github.io/deungbulsup/
-- 바로 하기: https://sonjoonyong.github.io/deungbulsup/play/
-- 이주의 랭킹: https://sonjoonyong.github.io/deungbulsup/rank/
-- 게임 안내: https://sonjoonyong.github.io/deungbulsup/guide/
+- 홈페이지: https://deungbulsup.pages.dev/
+- 바로 하기: https://deungbulsup.pages.dev/play/
+- 이주의 랭킹: https://deungbulsup.pages.dev/rank/
+- 게임 안내: https://deungbulsup.pages.dev/guide/
 
 친구와 할 때는 '방 만들기'를 누르고 방 코드나 초대 링크를 보내면 됩니다. 예전에 받은 초대 링크와 저장 링크도 그대로 열립니다.
 

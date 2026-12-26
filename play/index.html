@@ -2,6 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>(function () {
+  var home = 'https://deungbulsup.pages.dev/', old = new URL('https://sonjoonyong.github.io/deungbulsup/');
+  if (!home || location.hostname !== old.hostname) return;
+  if (location.pathname.toLowerCase().indexOf(old.pathname) !== 0) return;
+  window.forestMoved = true;
+  var to = location.pathname.slice(old.pathname.length).replace(/(^|\/)index\.html$/, '$1') + location.search + location.hash;
+  var data = {}, any = false;
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^dbs_\w{1,24}$/.test(k)) { data[k] = localStorage.getItem(k); any = true; }
+    }
+  } catch (e) {}
+  location.replace(home + (any ? 'move/#' + encodeURIComponent(JSON.stringify({to: to, data: data})) : to));
+})();
+</script>
 <!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.4 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">

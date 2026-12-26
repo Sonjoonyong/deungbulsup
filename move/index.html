@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>등불숲</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07191c;color:#e9e3cf;font:16px/1.7 sans-serif;word-break:keep-all}main{max-width:26rem;padding:1.5rem}h1{font-size:1.35rem}a{color:#9deacb}button{display:block;width:100%;margin:.7rem 0;padding:.8rem 1rem;border:1px solid #3b6b62;border-radius:.6rem;background:#103036;color:inherit;font:inherit;text-align:left;cursor:pointer}button b{display:block;color:#9deacb}</style></head>
+<body><main><p id="wait">기록을 새 주소로 옮기는 중이에요. <a href="../">홈페이지로 가기</a></p>
+<div id="ask" hidden><h1>어느 기록으로 이어 할까요?</h1><p>등불숲 주소가 바뀌었는데, 이전 주소와 새 주소에 모두 기록이 있어요.</p>
+<button type="button" id="take"><b>이전 주소의 기록</b><span id="theirs"></span></button><button type="button" id="keep"><b>새 주소의 기록</b><span id="mine"></span></button>
+<p>고르지 않은 기록은 게임 안 '나무의 선물 → 기록'의 '가져오기 취소'로 되돌릴 수 있어요.</p></div><script>(async () => {
+  'use strict';
+  const old = new URL('https://sonjoonyong.github.io/deungbulsup/'), root = new URL('../', location.href);
+  let pack = null;
+  try { pack = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch {}
+  try { history.replaceState(null, '', location.pathname); } catch {} // 기록이 주소창과 방문 기록에 남지 않게
+  let to = root;
+  try { const u = new URL(String(pack?.to ?? ''), root); if (u.origin === root.origin && !/\/move\//.test(u.pathname)) to = u; } catch {}
+  const go = (u = to) => location.replace(u.href);
+  const data = {};
+  if (pack?.data && typeof pack.data === 'object')
+    for (const [k, v] of Object.entries(pack.data)) if (/^dbs_\w{1,24}$/.test(k) && k !== 'dbs_moved' && typeof v === 'string') data[k] = v;
+  const parse = (from, k) => { try { return JSON.parse(from[k] || 'null'); } catch { return null; } };
+  const bundle = from => ({s: parse(from, 'dbs_save') || {}, m: parse(from, 'dbs_me') || {}, p: parse(from, 'dbs_tip') || [], r: parse(from, 'dbs_run') || undefined, k: parse(from, 'dbs_park') || []});
+  const played = b => !!(b.s.light || b.s.wins || b.s.best || b.s.deep || Object.keys(b.s.n || {}).length || Object.keys(b.s.feats || {}).length || b.r || b.k.length);
+  if (!Object.keys(data).length) return go();
+
+  if (!document.referrer.startsWith(old.origin + '/')) {
+    if (!played(bundle(data))) return go();
+    let bytes = new TextEncoder().encode(JSON.stringify(bundle(data))), kind = 'a';
+    if (window.CompressionStream) try { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); kind = 'b'; } catch {}
+    let s = ''; for (const b of bytes) s += String.fromCharCode(b);
+    return go(new URL('play/#save.' + kind + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), root));
+  }
+
+  let store;
+  try { store = localStorage; store.getItem('dbs_save'); } catch { return go(); }
+  let sig = 5381;
+  for (const c of JSON.stringify(Object.entries(data).sort(([a], [b]) => a < b ? -1 : 1))) sig = (sig * 33 ^ c.codePointAt(0)) >>> 0;
+  sig = String(sig);
+  if (store.getItem('dbs_moved') === sig) return go();
+  const now = {};
+  for (let i = 0; i < store.length; i++) { const k = store.key(i); if (k.startsWith('dbs_')) now[k] = store.getItem(k); }
+  const theirs = bundle(data), mine = bundle(now);
+  const put = keep => {
+    try {
+      if (keep) store.setItem('dbs_old', JSON.stringify(theirs)); // 고르지 않은 쪽은 게임의 '가져오기 취소'로 되돌릴 수 있다
+      else {
+        for (const k of ['dbs_save', 'dbs_run', 'dbs_park']) store.removeItem(k);
+        for (const [k, v] of Object.entries(data)) store.setItem(k, v);
+        if (played(mine)) store.setItem('dbs_old', JSON.stringify(mine));
+      }
+      store.setItem('dbs_moved', sig);
+    } catch {}
+    go();
+  };
+  if (!played(mine)) return put(false);
+  if (!played(theirs)) { try { store.setItem('dbs_moved', sig); } catch {} return go(); }
+  const say = b => `빛조각 ${b.s.light | 0}개 · 클리어 ${b.s.wins | 0}번${b.r || b.k.length ? ' · 진행 중인 모험 있음' : ''}`;
+  document.getElementById('theirs').textContent = say(theirs);
+  document.getElementById('mine').textContent = say(mine);
+  document.getElementById('wait').hidden = true;
+  document.getElementById('ask').hidden = false;
+  document.getElementById('take').onclick = () => put(false);
+  document.getElementById('keep').onclick = () => put(true);
+})();
+</script></main></body></html>

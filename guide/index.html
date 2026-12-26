@@ -1,5 +1,22 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function () {
+  var home = 'https://deungbulsup.pages.dev/', old = new URL('https://sonjoonyong.github.io/deungbulsup/');
+  if (!home || location.hostname !== old.hostname) return;
+  if (location.pathname.toLowerCase().indexOf(old.pathname) !== 0) return;
+  window.forestMoved = true;
+  var to = location.pathname.slice(old.pathname.length).replace(/(^|\/)index\.html$/, '$1') + location.search + location.hash;
+  var data = {}, any = false;
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^dbs_\w{1,24}$/.test(k)) { data[k] = localStorage.getItem(k); any = true; }
+    }
+  } catch (e) {}
+  location.replace(home + (any ? 'move/#' + encodeURIComponent(JSON.stringify({to: to, data: data})) : to));
+})();
+</script>
+<link rel="canonical" href="https://deungbulsup.pages.dev/guide/">
 <!-- js/ver.js?v=11.4 -->
 
 <title>게임 안내 · 등불숲</title>
