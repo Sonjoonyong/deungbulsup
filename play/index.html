@@ -18,7 +18,7 @@
   location.replace(home + (any ? 'move/#' + encodeURIComponent(JSON.stringify({to: to, data: data})) : to));
 })();
 </script>
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.8 -->
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.9 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -702,6 +702,7 @@ body:not(.flat) #hud:has(#nowB:not([hidden]):not(.low)) #toast{top:132px}
 @media(max-width:1180px){body:not(.touch):not(.flat) #goal{max-width:calc(100% - 690px);padding-left:20px;padding-right:20px;text-wrap:balance}}
 body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:8px;z-index:3}
 @media(max-height:760px){body:not(.flat) #hud:has(#bless:not([hidden])) :is(#goal,#errand,#bits){opacity:0;transition-delay:0s}}
+@media(max-width:1180px){body:not(.touch):not(.flat) #hud:not(:has(:is(#boss,#bless):not([hidden]))):has(:is(#errand,#bits):not(:empty)) :is(#tip,#toast){top:max(17%,112px)}}
 #wipeP{position:absolute;left:50%;top:calc(15% + var(--st));transform:translateX(-50%);width:min(440px,64%);text-align:center;pointer-events:none;word-break:keep-all;color:#ece4cf;text-shadow:0 1px 3px #000,0 0 14px #000c;padding:10px 44px 12px;background:linear-gradient(90deg,transparent,#05070ad0 20%,#05070ad0 80%,transparent)}
 #wipeP[hidden]{display:none}
 #wipeP i{display:block;font-style:normal;font-size:13px;letter-spacing:.06em;color:#ff8f98}
@@ -1113,7 +1114,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="../pack/game.js?v=11.8"></script>
+<script src="../pack/game.js?v=11.9"></script>
 <script src="../assets/settings.js?v=7693e0d9"></script><script src="../assets/rank-client.js?v=54569edf"></script><script src="../assets/play.js?v=745582ed"></script>
 </body>
 </html>
