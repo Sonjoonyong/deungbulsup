@@ -21,7 +21,7 @@
       if(!/^[a-z0-9]{3,5}$/.test(code)||code==='perf')return say('방 코드는 영문과 숫자 3~5자리예요. 다시 확인해 주세요.');
       location.assign($('playButton').href+'#'+code);
     };
-    try{if(['dbs_run','dbs_park'].some(k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return (Array.isArray(v)?v:[v]).some(x=>x?.d&&!x.over)})){$('playButton').textContent='이어하기';$('saved').hidden=false}}catch{}
+    try{if(['dbs_run','dbs_park'].some(k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return (Array.isArray(v)?v:[v]).some(x=>x?.d&&!x.over)})){$('playButton').textContent='이어하기';$('saved').hidden=false;$('fresh').hidden=true}}catch{}
   }
   // 실제 플레이 영상: 화면에 들어올 때 받아서 틀고, 멈춤 단추를 둔다. 조각 요청을 받지 않는 서버에서도 사파리가 틀 수 있게 통째로 받아 넘긴다
   if($('film')) {
