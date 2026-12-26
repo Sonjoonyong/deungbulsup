@@ -24,7 +24,6 @@ function closeCine(){
   if(!cine.k)return;const k=cine.k,t=now(),d=t-cine.from;cine.k='';cine.skip=0;if(tale?.shared)stopTale();
   /* 멈춰 있던 만큼 시계를 되돌려요 */
   if(!camp()){if(R.clear)R.clearAt+=d;else{R.at+=d;for(const q of mobs)q.next=Math.max(q.next+d,t+.8);for(const e of mineL())e.inv=t+1.5;title(`${ZONES[zoneOf(R.d)].n} · ${ROOMS[R.k].n}`,ZONES[zoneOf(R.d)].d)}}}
-const lineTime=L=>clamp(1.9+String(typeof L.s==='function'?L.s():L.s).length*.085,3.4,6);
 /* 매 순간. 장면이 나오는 동안 참을 돌려주고, 그동안 foes.js의 fight는 아무것도 하지 않아요 */
 function cineTick(){
   const t=now();if(cine.ep!==R.ep){if(tale?.shared)stopTale();cine={ep:R.ep,seq:0,k:'',i:0,t0:t,from:t,past:[],live:camp()||!R.clear,skip:0}}

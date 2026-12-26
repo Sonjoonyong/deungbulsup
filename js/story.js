@@ -15,22 +15,7 @@ const actor=(k,x,y,s,f=1,t=now())=>{g.save();g.translate(x,y);g.scale(s,s);const
 const bigLamp=(x,y,s,a)=>{g.save();g.globalAlpha=.35+.65*a;g.translate(x,y);g.rotate(calm?0:.03*Math.sin(now()*1.1+x));g.scale(s,s);g.drawImage(lanternArt,-20,-29,40,58);g.restore();if(a>0){g.save();g.globalCompositeOperation='lighter';shine(g,'#ff9c21',x,y,120*s*.8,.5*a);shine(g,'#ffe2a0',x,y,50*s,.6*a);g.restore()}};
 const dusk=(w,a)=>{g.fillStyle=`rgba(1,12,22,${a})`;g.fillRect(-9,-9,w+18,660)};
 const walkers=(x,y,s,t,gap=84)=>{const L=Object.keys(JOBS).filter(r=>r!==me.r&&r!=='sword').slice(0,5);[...L.map((r,i)=>({r,c:i%6})),{r:me.r,c:me.c,hat:me.hat}].forEach((q,i)=>{const X=x+(i-3)*gap;shine(g,COLORS[q.c],X,y-34*s,95*s,.5);g.save();g.translate(X,y);g.scale(s,s);hero(g,{seed:i,vx:calm?0:150,vy:0,f:1,g:true,walk:t*7+i,...q},t);g.restore()})};
-/* 여덟 지역의 등불과, 그 곁에 선 등불지기(지역마다 하나씩) */
-const eight=LONG.map((_,i)=>[(i+.7)/(LONG.length+.4),i%2?282:222]),KEEP=()=>LONG.map(z=>BOSSES[z][0]).filter(Boolean);
-const keepers=(w,on,t)=>{const L=KEEP(),n=L.length,s=Math.min(.8,3.1/n);eight.forEach(([x,y],i)=>bigLamp(x*w,y-92,1.15,on(i)));L.forEach((k,i)=>actor(k,(i+.7)/(n+.4)*w,MOBS[k].fly?440:524,s,i<n/2?1:-1));return[L,n,s]};
-const TALES={
-  pro:[{s:'숲의 밤을 지키던 큰 등불이 여덟 있었어요.',go(t,w){dusk(w,.35);eight.forEach(([x,y],i)=>bigLamp(x*w,y,1.5,clamp(t*2.2-i*.28,0,1)))}},
-    {s:'등불마다 등불지기가 곁을 지켰어요.',go(t,w){dusk(w,.35);keepers(w,()=>1,t)}},
-    {s:'어느 밤, 등불지기들이 등불을 품에 숨긴 채 어둠에 잠겼어요.',go(t,w){dusk(w,.35);const[L,n,s]=keepers(w,i=>clamp(1-(t-.3-i*.22)*2,0,1),t);dusk(w,clamp(t*.3,0,.66));if(t>1.9)L.forEach((k,i)=>shine(g,'#ff5a3c',(i+.7)/(n+.4)*w,(MOBS[k].fly?440:524)-MOBS[k].h*s*.62,30,.75*clamp(t-1.9,0,1)))}},
-    {s:'작은 빛을 든 우리가 데리러 가요.',go(t,w){dusk(w,.72);walkers(w*.42+t*(calm?0:26),524,1.25,t,Math.min(92,w/8))}}],
-  end:[{s:'불은 꺼지지 않았어요. 등불지기가 품고 있었어요.',go(t,w){dusk(w,.72);const k=bossOf(lastOf()),o=clamp(t/2.6,0,1);actor(k,w/2,k==='owl'?470:530,1.05);g.save();g.globalCompositeOperation='lighter';shine(g,'#ffc043',w/2,k==='owl'?390:400,120+300*o,.8*o);g.restore()}},
-    {s:'큰 등불 여덟이 다시 켜지고, 숲에 길이 돌아왔어요.',go(t,w){const o=clamp(t/2,0,1);g.save();g.globalCompositeOperation='lighter';eight.forEach(([x,y],i)=>shine(g,'#ffd98a',x*w,y,300*clamp(t*1.8-i*.22,0,1),.42*o));g.restore();eight.forEach(([x,y],i)=>bigLamp(x*w,y,1.5,clamp(t*2.2-i*.24,0,1)));walkers(w/2,524,1.05,t,Math.min(80,w/8))}},
-    {s:'등불지기들은 이제 문을 닫지 않기로 했어요.',go(t,w){dusk(w,.12);const L=Object.keys(LORE).filter(freed),n=Math.max(1,L.length),s=Math.min(.5,3.4/n);L.forEach((k,i)=>actor(k,w*(i+.7)/(n+.4),LORE[k].fly?455:522,s,i<n/2?1:-1))}},
-    {s:()=>warmEnd()?'우리가 비워 둔 자리에, 작은 발자국이 앉았다 간 자국이 있어요.':'발자국의 주인은 끝내 만나지 못했어요.',go(t,w){dusk(w,.6);prints(t+1,w,.14,.86,9,560)}},
-    {s:'더 깊은 숲에서, 누군가 등불을 보고 있어요.',go(t,w){dusk(w,.8);const o=clamp((t-.8)/1.4,0,1);nightArt(w*.5,330,1.5,o*.9,t)}}],
-  night:[{s:'숲의 가장 깊은 곳에서 발자국의 주인을 만났어요. 밤이었어요.',go(t,w){dusk(w,.86);prints(t+3,w,.1,.4,5,560);nightArt(w*.56,380,2.3,clamp(t/1.6,0,1),t)}},
-    {s:'밤은 등불을 끄려던 게 아니었어요. 가까이서 보고 싶었대요.',go(t,w){dusk(w,.7);nightArt(w*.6,410,2,1,t);bigLamp(w*.36,360,1.6,clamp(t,0,1));}},
-    {s:'그날부터 큰 나무에는 밤이 앉을 자리가 생겼어요.',go(t,w){dusk(w,.25);nightArt(w*.7,490,.9,1,t);walkers(w*.36,524,1,t*0,Math.min(70,w/9))}}]};
+const TALES={}; // 장면들: 처음 이야기는 tale-pro.js, 지역은 tale-*.js, 끝과 밤은 tale-end.js
 /* 밤: 별이 비치는 둥근 어둠 */
 function nightArt(x,y,s,a,t){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);shine(g,'#7f8dff',0,-20,150,.5*a);g.globalAlpha=a;path(g,'M-62 34Q-84 -34 -46 -66Q-34 -96 -22 -72Q0 -82 22 -72Q34 -96 46 -66Q84 -34 62 34Q34 46 0 42Q-34 46 -62 34Z','#0d1238','#5d6ad0',2.5);const r=rngOf(5);for(let i=0;i<16;i++){const X=(r()-.5)*96,Y=-50+r()*78;shine(g,'#dfe4ff',X,Y,5,.4+.5*Math.sin((calm?0:t)*2+i))}
   const b=!calm&&t%4<.13?.12:1;for(const k of[-1,1]){oval(g,k*20,-22,9,11*b,'#fff2c4');oval(g,k*20+2,-21,4,6*b,'#1a1f4d')}g.restore()}
@@ -38,12 +23,16 @@ function nightArt(x,y,s,a,t){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s
 /* 장면 틀: 누르면 다음으로, 건너뛰기로 끝. 싸움과는 겹치지 않고, 친구가 먼저 떠나면 바로 끝나요 */
 let tale=null;
 function playTale(k,done){if(tale)stopTale();$('taleX').textContent='건너뛰기';letGo();tale={k,L:k==='road'?roadTale:TALES[k],i:0,t0:now(),ep:R.ep,done};$('tale').hidden=false;$('stage').classList.add('telling');taleText()}
-function taleText(){const e=$('taleT');const s=tale.L[tale.i].s;e.textContent=typeof s==='function'?s():s;if(!calm)e.animate({opacity:[0,1],transform:['translateY(8px)','none']},{duration:600,fill:'both'});[[0,2],[1,3],[2,4],[3,5]][tale.i%4].forEach((n,j)=>soon(.1+j*.28,()=>chime(n,.7)))}
+/* 자막: 말하는 이가 있으면 이름을 앞에, 말은 따옴표 안에 */
+const sayOf=L=>typeof L.s==='function'?L.s():L.s,whoOf=L=>typeof L.who==='function'?L.who():L.who;
+const lineTime=L=>L.d||clamp(2.4+String(sayOf(L)).length*.09,4,7);
+function taleText(){const e=$('taleT'),L=tale.L[tale.i],who=whoOf(L),s=document.createElement('span');s.textContent=who?`“${sayOf(L)}”`:sayOf(L);e.replaceChildren(...who?[Object.assign(document.createElement('b'),{textContent:who})]:[],s);if(!calm)e.animate({opacity:[0,0,1],transform:['translateY(6px)','translateY(6px)','none']},{duration:900,fill:'both'});if(!L.cue)[[0,2],[1,3],[2,4],[3,5]][tale.i%4].forEach((n,j)=>soon(.1+j*.28,()=>chime(n,.5)))}
 function nextTale(){if(tale?.shared){tapScene();return}if(!tale||now()-tale.t0<.35)return;tale.i++;tale.t0=now();if(tale.i>=tale.L.length)stopTale();else taleText()}
-function stopTale(){const d=tale?.done;tale=null;$('tale').hidden=true;$('stage').classList.remove('telling');d?.()}
+function stopTale(){const d=tale?.done;tale=null;$('tale').hidden=true;$('stage').classList.remove('telling');cineFree();d?.()}
 function drawTale(t){if(R.ep!==tale.ep){stopTale();return}
-  const q=now()-tale.t0;if(q>4.8&&!tale.shared){nextTale();if(!tale)return}
-  if(camp()||tale.k==='pro')drawTitle(t);const k=cv.height/640,w=cv.width/k;g.save();g.setTransform(k,0,0,k,0,0);tale.L[tale.i].go(now()-tale.t0,w);const f=clamp(1-(now()-tale.t0)/.5,0,1);if(f)dusk(w,f);g.restore()}
+  const q=now()-tale.t0,L=tale.L[tale.i];if(q>lineTime(L)&&!tale.shared){nextTale();if(!tale)return}
+  cineCut();cineCue();const k=cv.height/640,w=cv.width/k;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(tale.k==='sword')drawTitle(t);g.setTransform(k,0,0,k,0,0);
+  if(tale.k!=='sword'){g.fillStyle='#010408';g.fillRect(-9,-9,w+18,660)}tale.L[tale.i].go(now()-tale.t0,w);g.globalAlpha=1;g.globalCompositeOperation='source-over';cineVeil(w);g.restore()}
 $('tale').addEventListener('click',nextTale);$('taleX').onclick=e=>{e.stopPropagation();tale?.shared?skipScene():stopTale()};
 addEventListener('keydown',e=>{if(!tale||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')tale.shared?skipScene():stopTale();else if(['Space','Enter','ArrowRight','KeyZ'].includes(e.code))nextTale()},true);
 const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>{if(camp())title('큰 나무','큰 나무 앞에 모두 모이면 출발합니다')})}};
