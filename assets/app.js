@@ -27,26 +27,27 @@
   const roles={hunter:'사냥꾼',guard:'수호자',herb:'약초꾼',stone:'바위지기',shade:'달그림자',bard:'노래꾼',sword:'새벽지기'};
   const input=$('dateFilter'),search=$('search'),tabs=all('[data-n]');
   const pad=x=>String(x).padStart(2,'0'), ms=86400000, kst=32400000, today=()=>Math.floor((Date.now()+kst)/ms);
-  const monday=d=>d-(d+3)%7;
+  // logic.mjs의 weekOf와 같다: 한국 시간 토요일 18:00에 여는 주를 그 토요일의 날짜 번호로 부른다
+  const thisWeek=()=>{const d=Math.floor((Date.now()+kst-64800000)/ms);return d-(d+5)%7};
   const date=d=>new Date(d*ms).toISOString().slice(0,10);
   const stamp=d=>date(d).slice(5).replace('-','.');
-  const period=d=>date(d).replaceAll('-','.')+' – '+(date(d+6).slice(0,4)===date(d).slice(0,4)?stamp(d+6):date(d+6).replaceAll('-','.'));
+  const period=d=>date(d).replaceAll('-','.')+' 토 18:00 – '+(date(d+7).slice(0,4)===date(d).slice(0,4)?stamp(d+7):date(d+7).replaceAll('-','.'))+' 토 17:59';
   const points=n=>Number(n).toLocaleString('ko-KR')+'점';
   const el=(tag,str)=>{const node=document.createElement(tag);node.textContent=str;return node};
-  let day=0,size=2,seq=0,rows=[],refreshed='',activeDay=0;
+  let day=0,week=0,size=2,seq=0,rows=[],refreshed='',activeDay=0;
   function tick(){
-    const d=today();
-    if(d!==day){
-      const selected=Number(input?.value),follow=!selected||selected===monday(day);
-      day=d;
+    const d=today(),w=thisWeek();
+    if(d!==day||w!==week){
+      const selected=Number(input?.value),follow=!selected||selected===week;
+      day=d;week=w;
       if(input){
         input.replaceChildren();
         for(let i=0;i<4;i++){
-          const start=monday(day)-7*i;
-          const option=el('option',(i===0?'이번 주':i===1?'지난주':i+'주 전')+' · '+stamp(start)+' – '+stamp(start+6));
+          const start=week-7*i;
+          const option=el('option',(i===0?'이번 주':i===1?'지난주':i+'주 전')+' · '+stamp(start)+' – '+stamp(start+7));
           option.value=String(start);input.append(option);
         }
-        input.value=String(!follow&&selected>=monday(day)-21?selected:monday(day));
+        input.value=String(!follow&&selected>=week-21?selected:week);
       }
       // js/route.js, js/surprise.js, js/daily.js와 같은 한국 날짜와 경로를 사용한다.
       const places=['','이끼 숲','버섯 골짜기','꺼진 숲','안개 호수','가시덤불 성','수정 동굴','서리 숲','별이 지는 언덕'];
@@ -64,7 +65,7 @@
     const p=$('personal');p.hidden=true;
     try{
       const record=JSON.parse(localStorage.getItem('dbs_save'))?.day;
-      if(record?.d===day&&activeDay===monday(day)&&Number.isFinite(record.s)){
+      if(record?.d===day&&activeDay===week&&Number.isFinite(record.s)){
         p.textContent='이 기기의 오늘 최고 기록  ·  '+points(record.s)+'  /  '+Number(record.r)+'개 방  ·  깊이 '+Number(record.t);p.hidden=false;
       }
     }catch{}
@@ -80,13 +81,13 @@
       entry.append(title,el('p',stamp(r.day)+'  ·  '+r.players.map(p=>p.name+' ('+roles[p.job]+')').join(' · ')+' / '+r.rooms+'개 방 '+(r.win?'완주':'통과')+' · '+Math.floor(r.seconds/60)+'분 '+pad(r.seconds%60)+'초 · 깊이 '+r.deep+' · 재시작 '+r.relit+'회'));
       list.append(entry);
     }
-    const gathering=Date.now()<(activeDay+7)*ms-kst+7200000;
+    const gathering=Date.now()<(activeDay+8)*ms-kst+7200000;
     $('standing').textContent=shown.length?(gathering?'집계 중':'집계 완료')+' · '+size+'인 · '+refreshed+' 갱신':
       query?'일치하는 참가자가 없어요.':gathering?'아직 '+size+'인 공개 기록이 없어요. 첫 기록에 도전해 보세요.':'이 주에는 공개된 '+size+'인 기록이 없어요.';
   }
   async function refresh(){
     const id=++seq;
-    activeDay=Number(input?.value)||monday(day);
+    activeDay=Number(input?.value)||week;
     $('week').textContent=period(activeDay)+'  ·  한국 시간';
     rows=[];refreshed='';$('board').replaceChildren();$('mine')?.replaceChildren();$('retry').hidden=true;
     personal();
