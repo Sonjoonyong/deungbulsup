@@ -1,7 +1,7 @@
 /* 타이틀에서는 중앙 등불이 항상 같은 높이에 오도록 숲을 한 번만 그린다. */
 let glade=null;
-function* titleForest(w,k){
-  const r=rngOf(327),img=mk(w*k,640*k),q=img.getContext('2d');
+function* titleForest(w,k,img=mk(w*k,640*k)){
+  const r=rngOf(327),q=img.getContext('2d');
   q.scale(k,k);q.lineCap='round';q.lineJoin='round';{
     q.drawImage(SKY,0,0,w,640);
     for(const [im,f] of backs){
@@ -64,6 +64,9 @@ function drawTitle(t){
   if(!glade){bakeUp(0);if(!glade)for(const _ of titleArt());}
   g.setTransform(1,0,0,1,0,0);g.drawImage(glade,0,0);
   g.setTransform(k,0,0,k,0,0);
+  titleLights(g,t,w)
+}
+function titleLights(g,t,w){
   if(calm)t=0;
   // 큰 등과 작은 등이 서로 다른 주기로 흔들린다.
   for(const [x,y,s,p] of [[.114,249,1.1,0],[.193,147,.63,3],[.83,213,.86,1],[.915,314,1.24,2]]){

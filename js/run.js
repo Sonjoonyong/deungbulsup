@@ -17,7 +17,7 @@ const camp=()=>R.k==='camp';
 const tellRoom=()=>[R.ep,R.seed,R.d,R.k,R.n,R.end,R.t,R.fl|0,R.k==='halt'?R.after:'',R.bk]; // after=모닥불의 문 너머가 어떤 방인지, bk=체크포인트로 돌아간 횟수
 /* 길잡이: 적을 움직이고 다음 방을 정하는 한 사람. 막 들어온 사람은 상황을 다 들은 뒤에만 맡아요 */
 const readyLead=()=>!document.hidden&&(R.own||now()-R.at>2.5);
-function leader(){const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0).map(o=>[o.ld,o.u]);if(me.in)L.push([readyLead()?2:1,uid]);
+function leader(minPatch=0){const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0&&(!minPatch||o.pv>=minPatch)).map(o=>[o.ld,o.u]);if(me.in)L.push([readyLead()?2:1,uid]);
   L.sort((a,b)=>b[0]-a[0]||(a[1]<b[1]?-1:1));return L[0]?.[1]}
 const leads=()=>me.in&&leader()===uid;
 /* 아직 대기방에 있는 사람은 세지 않아요. 막 함께 시작한 8초 동안은 들어오는 중이니 세요 */
@@ -51,6 +51,7 @@ function enterRoom(q,own){
   Object.assign(R,{hk:0,hOn:0,ep:q[0],seed:q[1],d:q[2],k:q[3],n:q[4],end:q[5],t:q[6]|0,fl:q[7]|0,downAt:-9,own:!!own,at:now(),clear:0,wave:0,left:0,lamp:0,lampMax:0,hold:0,holdAt:0,next:0,wipe:0,quiet:0,paid:0,after:q[8]||'',bk});turnOff();if(again)backToCheck(shown);aidStep(again);if(R.k==='halt'){R.clear=R.paid=1;R.clearAt=now()}if(R.d!==was||camp()||wasHalt)endPause();if(!me.back)tally.got=0;R.again=!camp()&&sameRun&&R.d<=(tally.top|0)?1:0;
   if(camp())shapeCamp();else shapePath(...pathOf(R.k,R.d));
   paintLand();plantFlowers();fillRoom();lampIn();setTerrain();setLands();setSurprise();landSay();
+  duetPending=lastUlt=null;
   tasks.length=shots.length=fx.length=fields.length=nums.length=bits.length=0;G.act=null;G.next=now()+3;
   R.gates=camp()?campGates():R.k==='halt'?[{x:W-215,k:R.after}]:gatesFor(R.seed,R.d);
   if(camp()&&was>0){if(R.end===3)afresh();else finish(R.end,was)}

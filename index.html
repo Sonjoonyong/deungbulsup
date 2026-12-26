@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11 -->
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.1 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -541,6 +541,25 @@ dd b{border-bottom-color:var(--line2);color:#f3ead4}dd u{background:none;color:v
 .slim #tip,.slim #toast{padding-left:18px;padding-right:18px;background:linear-gradient(90deg,transparent,#05070ad9 9%,#05070ad9 91%,transparent)}
 .slim #bless h2{letter-spacing:.05em;text-indent:0}
 body:not(.touch):not(.flat) #hud #cards button.bet{min-height:0;padding:14px 22px 14px 40px;gap:4px 16px}body:not(.touch):not(.flat) #cards .bet svg{width:32px;height:32px;margin:0}
+#hud #acts #a4.ready[data-duet]{
+background:radial-gradient(ellipse at 50% 20%,#30655e,#0a242b 74%);
+color:#fff1cb;box-shadow:inset 0 0 0 1px #ffe5ad,0 0 16px #7ee7cc88
+}
+#hud #acts #a4.ready[data-duet]::before{
+content:"";position:absolute;inset:1px;padding:3px;border-radius:inherit;pointer-events:none;
+background:conic-gradient(#ffe5ad,#89eadc calc(var(--duet)*1turn),#0b212880 0);
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+-webkit-mask-composite:xor;
+mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude
+}
+#hud #acts #a4.ready[data-duet] span{visibility:hidden}
+#hud #acts #a4.ready[data-duet]::after{
+content:attr(data-duet);background:none;position:absolute;inset:auto 0 12%;
+font:700 13px/1.1 "Forest Sans",sans-serif;text-align:center;color:#fff0be;
+text-shadow:0 1px 3px #051c20;white-space:nowrap;pointer-events:none
+}
+body:not(.touch):not(.flat) #hud #acts #a4.ready[data-duet] svg{width:21px;height:21px;transform:translateY(-7px)}
+body:not(.touch):not(.flat) #hud #acts #a4.ready[data-duet]::after{font-size:11px}
 #hud #atlas{z-index:7;top:0;bottom:0;left:calc(-1*var(--sl));right:calc(-1*var(--sr));pointer-events:auto;cursor:pointer;touch-action:none;animation:atlasIn .18s}
 #hud #atlas[hidden]{display:none}
 @keyframes atlasIn{from{opacity:0}}
@@ -582,14 +601,23 @@ body.thin #cards.four{grid-template-columns:1fr 1fr}
 #galaL div{padding:0 4px}#galaL b,#galaL span{display:block}
 #galaL b{font-weight:400;font-size:clamp(14px,3.200vmin,22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #galaL span{font:700 clamp(13.500px,2.900vmin,21px)/1.35 var(--serif);color:var(--gold)}
-#galaX{position:absolute;right:calc(16px + var(--sr));top:calc(14px + var(--st));min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:#07090dcc;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
-#galaX:is(:hover,:focus-visible){border-color:var(--line2);background:#1a1710e6;color:#fff3d6}
+#galaX{right:calc(16px + var(--sr))}
+#galaSave{left:calc(16px + var(--sl))}
+#galaX,#galaSave{position:absolute;top:calc(14px + var(--st));min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:#07090dcc;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+:is(#galaX,#galaSave):is(:hover,:focus-visible){border-color:var(--line2);background:#1a1710e6;color:#fff3d6}
 #galaX.did{color:#ffe2a0;opacity:.8}
 .slim #galaT{padding:44px 12px 0}
 #endA{display:grid;gap:4px;margin:8px 0}#endA h3{margin-bottom:4px}
 #endA div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.100fr) minmax(0,2.200fr);gap:0 10px;align-items:baseline;padding:6px 12px;background:#ffffff08;border-left:2px solid var(--line)}
 #endA b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#endA strong{font:700 15.500px/1.4 var(--serif);color:var(--gold)}#endA span{font-size:14px;line-height:1.4;color:#c9c5b6}
 .thin #endA div{grid-template-columns:auto 1fr}.thin #endA span{grid-column:1/-1}
+#endA header{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.flat #endA{grid-column:1/-1}
+#hud #endA #endSave{min-height:44px;margin:0;padding:0 14px}
+#gala #galaSave,#hud #endA #endSave{display:inline-flex;gap:7px;align-items:center;justify-content:center;color:#ffe5ad;border:1px solid var(--line2)}
+:is(#galaSave,#endSave)::before{content:"";width:17px;height:17px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe5ad' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M2 7h5l2-3h6l2 3h5v13H2Z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
+:is(#galaSave,#endSave):disabled{opacity:.7;cursor:wait}
+.slim #galaSave{padding:0 12px}
 #errand,#bits{display:inline;font-size:13px;line-height:1.3;color:#d8cdb0;text-shadow:0 0 4px #000,0 1px 3px #000}
 #errand:not(:empty)+#bits:not(:empty)::before,#bits:not(:empty)+#errand:not(:empty)::before{content:" · "}
 .flat :is(#errand,#bits){font-size:12.5px;line-height:17px}
@@ -1035,6 +1063,6 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="pack/game.js?v=11"></script>
+<script src="pack/game.js?v=11.1"></script>
 </body>
 </html>

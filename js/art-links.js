@@ -21,9 +21,68 @@ function drawTies(t){for(const q of mobs){if(!q.linkAt)continue;const p=(t-q.lin
 const duetPetal=[['#fffdf0','#ffe3a0','#e9ac58'],['#f2fffb','#8fe6d6','#2f9c9c']].map(([a,b,d])=>fxArt(52,124,26,118,q=>{const P='M0 0C-15 -14 -25 -46 -19 -72C-15 -92 -6 -104 0 -114C6 -104 15 -92 19 -72C25 -46 15 -14 0 0Z',m=q.createLinearGradient(0,-114,0,0);m.addColorStop(0,a);m.addColorStop(.34,b+'c8');m.addColorStop(.8,d+'70');m.addColorStop(1,d+'00');ink(q,P,m);q.save();q.clip(new Path2D(P));const v=q.createLinearGradient(-22,0,22,0);v.addColorStop(0,'#ffffff70');v.addColorStop(.34,'#ffffff00');v.addColorStop(.7,'#ffffff00');v.addColorStop(1,d+'70');q.fillStyle=v;q.fillRect(-26,-118,52,120);for(const x of[-9,-4,0,4,9])ink(q,`M${x*.3} -8C${x*1.1} -40 ${x*1.2} -70 ${x*.2} -106`,null,x?'#ffffff40':'#ffffff90',x?.7:1.1);q.restore()}));
 /* 합동 궁극기: 두 줄기 빛이 휘감아 오르고 연꽃이 피어요 */
 const LOTUS=[[-1.42,1,.78],[1.42,1,.78],[-1.08,1,.92],[1.08,1,.92],[-.72,1,1.04],[.72,1,1.04],[-.48,0,1.02],[.48,0,1.02],[-.95,0,.72],[.95,0,.72],[0,0,1.16],[-.22,0,.86],[.22,0,.86],[0,0,.62]];
-function drawDuet(s,p,t){const u=1-(1-p)**2.4,A=1-p**2.6,H=560;fxDim=1;g.save();g.translate(s.x,s.y);
+function drawDuet(s,p,t){const u=calm?1:1-(1-p)**4,A=1-sm(.45,1,p),H=410;fxDim=1;g.save();g.translate(s.x,s.y);
   pool(SUNC,0,0,330*u,.6*A);runeAt('bard',SUNC,0,2,210*u,p*.9,.6*A);runeAt('hunter','#8fe6d6',0,2,300*u,-p*.6,.4*A);
-  const w=.4+.6*Math.sin(Math.min(1,p*1.6)*Math.PI*.5);fxDraw('shaft',SUNC,0,0,-H*.5,230*w,H*1.04,.42*A,0,1);fxDraw('shaft','#fff2c4',0,0,-H*.42,84*w,H*.88,.38*A,0,1);
-  for(let k=0;k<2;k++){const c=k?'#7fe0f0':'#ffc25a',P=[],n=26,top=Math.min(1,p*2.4);for(let i=0;i<=n;i++){const v=i/n*top,a=v*8.4+k*Math.PI+(calm?0:t*2.2);P.push([Math.cos(a)*(122-74*v),-v*H*.92+Math.sin(a)*16])}ribbon(P,q=>.2+6*Math.sin(Math.PI*clamp(q,0,1))**.8*(1-p*.45),c,.9*A);const e=P.at(-1);halo(c,e[0],e[1],42,.8*A)}
-  const z=.45+.75*u;for(const[a,c,l]of LOTUS){g.save();fxA(.92*A);g.translate(0,2);g.rotate(a*(.3+.7*u)+(calm?0:Math.sin(t*1.8+a*3)*.02));g.scale(l*z,l*z);put2(duetPetal[c]);g.restore()}halo(SUNC,0,-22*z,70*z,.75*A);
-  motes(p*3.2,s.x%7,{n:18,x:0,y:-10,w:130*u,h:340,c:SUNC,s:1.4,a:A});g.restore()}
+  const w=calm?.45:.4+.6*Math.sin(Math.min(1,p*1.6)*Math.PI*.5);fxDraw('shaft',SUNC,0,0,-H*.5,230*w,H*1.04,.42*A,0,1);fxDraw('shaft','#fff2c4',0,0,-H*.42,84*w,H*.88,.38*A,0,1);
+  for(let k=0;k<2;k++){const c=k?'#7fe0f0':'#ffc25a',P=[],n=fxLean?14:26,top=calm?1:Math.min(1,p*2.4);for(let i=0;i<=n;i++){const v=i/n*top,a=v*8.4+k*Math.PI+(calm?0:p*4.8);P.push([Math.cos(a)*(122-74*v),-v*H*.92+Math.sin(a)*16])}ribbon(P,q=>.2+6*Math.sin(Math.PI*clamp(q,0,1))**.8*(1-p*.45),c,.9*A);const e=P.at(-1);halo(c,e[0],e[1],42,.8*A)}
+  duetSeeds(p,A);
+  const z=.45+.83*u;for(const[a,c,l]of LOTUS){g.save();fxA((c?.84:.7)*A);g.translate(0,2);g.rotate(a*(.3+.7*u)+(calm?0:Math.sin(t*1.8+a*3)*.02));g.scale(l*z,l*z);put2(duetPetal[c]);g.restore()}halo(SUNC,0,-22*z,70*z,.75*A);
+  if(!calm)motes(p*3.2,s.x%7,{n:12,x:0,y:-10,w:130*u,h:300,c:SUNC,s:1.4,a:A});
+  // 기술 이름이 떠오른 다음에만 짧게. 방 제목을 띄우면 휴대폰에서 보스 안내가 가려져요.
+  const a=sm(.30,.42,p)*(1-sm(.76,.95,p));
+  if(a>0){
+    const Y=-252,sz=fz(19);
+    fxA(a);g.textAlign='center';g.lineJoin='round';g.font=`700 ${sz}px "Gowun Batang",serif`;
+    g.lineWidth=5;g.strokeStyle='#07212ce6';g.strokeText('합동 궁극기',0,Y);
+    g.fillStyle='#ffedba';g.fillText('합동 궁극기',0,Y);
+    for(const j of[-1,1])glint(g,j*(g.measureText('합동 궁극기').width/2+13),Y-sz*.36,10)
+  }
+  g.restore()}
+
+/* 궁극기를 이어 쓸 수 있을 때 내 곁에 꽃잎 둘이 열려요. 적의 예고보다 먼저 그려요. */
+function drawDuetCue(t){
+  const left=duetLeft(t);if(!left)return;
+  const a=calm?.8:.78+.2*Math.cos(left*TAU),y=me.y-44;
+  g.save();fxDim=1;
+  for(const side of[-1,1]){
+    const x=me.x+side*(48+(calm?0:4*Math.sin(left*3)));
+    halo(side<0?'#8fe6d6':SUNC,x,y,31,a*.68);
+    g.save();g.translate(x,y+10);g.rotate(side*.62);g.scale(.24,.24);
+    fxA(a);put2(duetPetal[side<0?1:0]);g.restore();
+    fxA(a);glint(g,x+side*15,y-13,8)
+  }
+  g.restore()
+}
+
+/* 합쳐지기 직전. 두 사람에게서 한 줄기씩 올라와 두 번째 사람이 선 자리에 닿아요. */
+FXJOB.duetIn=(s,p)=>{
+  const u=sm(0,1,p),alpha=sm(0,.14,p);
+  if(calm){halo(SUNC,s.x,s.y-50,78,.56*alpha);return}
+  for(let i=0;i<2;i++){
+    const c=i?'#8fe6d6':SUNC,sign=i?1:-1,x=i?s.bx:s.from,y=(i?s.by:s.ay)-52;
+    const h=Math.min(190,94+Math.abs(x-s.x)*.24),P=[],n=fxLean?9:18;
+    for(let j=0;j<=n;j++){
+      const v=u-(1-j/n)*Math.min(.53,u),arc=Math.sin(Math.PI*v);
+      P.push([lerp(x,s.x,v)+sign*arc*84,lerp(y,s.y-46,v)-arc*(h+sign*18)])
+    }
+    const [X,Y]=P[n];
+    ribbon(P,v=>.3+v*v*5,c,alpha*(1-.72*u**8));
+    halo(c,X,Y,44,alpha*.9);fxA(alpha);glint(g,X,Y,16+6*u)
+  }
+};
+FXGLOW.duetIn=(s,p)=>[s.x,s.y-48,165,SUNC,.55*p];
+
+/* 연꽃의 끝에 작은 불씨가 맺혀 흩어져요. 옆으로 번져도 캐릭터 가운데는 비워 둬요. */
+function duetSeeds(p,A){
+  if(calm||p<.12)return;
+  const n=fxN(14);
+  for(let i=0;i<n;i++){
+    const v=clamp((p-.12-(i%4)*.045)/.74,0,1),b=(i*.618)%1,side=i%2?1:-1;
+    const alpha=sm(0,.12,v)*(1-sm(.46,1,v))*A;
+    if(alpha<.03)continue;
+    const x=side*(60+(82+122*b)*(1-(1-v)**2)),y=-24-(80+86*b)*Math.sin(Math.PI*.78*v)-55*v;
+    g.save();g.translate(x,y);g.rotate(side*(.65+v*3.3+b));g.scale(.09+.08*b,.16+.12*b);
+    fxA(alpha*.88);put2(duetPetal[i%2]);g.restore();
+    fxA(alpha);glint(g,x,y,6+5*b)
+  }
+}
