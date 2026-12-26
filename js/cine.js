@@ -35,11 +35,12 @@ function setBack(t,o={}){const w=CN.w,Z=SCENE[land.zone],ox=o.ox||0;g.drawImage(
 function rays(t,a,c0,c1,x0=0,n=5){g.save();g.globalCompositeOperation='lighter';const d=g.createLinearGradient(0,0,0,560);d.addColorStop(0,c0);d.addColorStop(1,c1);g.fillStyle=d;for(let k=0;k<n;k++){const x=x0+(k+.3)/n*CN.w-CN.x*.3,v=(.1+.06*wob(t,.4,k*2))*a;if(v<=0)continue;g.globalAlpha=v;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+260+k*14,-20);g.lineTo(x+60,600);g.lineTo(x-110-k*12,600);g.fill()}g.restore()}
 /* 이 지역의 땅: 평평하게 구운 띠를 이어 붙여요. bend(x)로 높낮이를 줄 수 있어요 */
 const FLW=1100,FLU=46,FLH=236;
-const floorArt=()=>cineArt['floor'+land.zone]??=(()=>{const S=clamp(cv.height/640*1.25,.8,PX),src=(()=>{const k=land;land={...land,camp:false,q:[0,1,0,0,1,0]};try{return paintChunk(0)}finally{land=k}})(),c=mk(FLW*S,FLH*S),q=c.getContext('2d'),cut=(X,ww,x,z=q)=>z.drawImage(src,X*PX,(GT-FLU)*PX,ww*PX,FLH*PX,x,0,ww,FLH);q.scale(S,S);cut(100,FLW,0);
+const floorArt=()=>cineArt['floor'+land.zone]??=(()=>{const S=Math.round(FLW*clamp(cv.height/640*1.25,.8,PX))/FLW,src=(()=>{const k=land;land={...land,camp:false,q:[0,1,0,0,1,0]};try{return paintChunk(0)}finally{land=k}})(),c=mk(FLW*S,FLH*S),q=c.getContext('2d'),cut=(X,ww,x,z=q)=>z.drawImage(src,X*PX,(GT-FLU)*PX,ww*PX,FLH*PX,x,0,ww,FLH);q.scale(S,S);cut(100,FLW,0);
   const e=mk(100*S,FLH*S),z=e.getContext('2d');z.scale(S,S);cut(0,100,0,z);z.globalCompositeOperation='destination-in';const d=z.createLinearGradient(0,0,100,0);d.addColorStop(0,'#0000');d.addColorStop(1,'#000');z.fillStyle=d;z.fillRect(0,0,100,FLH);q.drawImage(e,FLW-100,0,100,FLH);freeArt(e);freeArt(src);return c})();
 function floor1(bend,ox=0){const c=floorArt(),S=c.width/FLW,W2=CN.w/2/CN.k+30,x0=CN.x-W2,x1=CN.x+W2,D=DARK[land.zone]||'#020a0e';
-  if(!bend){for(let x=Math.floor((x0-ox)/FLW)*FLW+ox;x<x1;x+=FLW)g.drawImage(c,x,-FLU,FLW+.7,FLH)}
-  else for(let x=Math.floor(x0/12)*12;x<x1;x+=12){const u=(((x-ox)%FLW)+FLW)%FLW,ww=Math.min(12,FLW-u);g.drawImage(c,u*S,0,ww*S,c.height,x,bend(x+6)-FLU,ww+.8,FLH)}
+  const H=c.height; // 그림의 맨 끝 줄은 반쯤 비칠 수 있어서 빼고, 조금 겹쳐 놓아요. 안 그러면 이어 붙인 자리에 가는 세로줄이 보여요
+  if(!bend){for(let x=Math.floor((x0-ox)/FLW)*FLW+ox;x<x1;x+=FLW)g.drawImage(c,1,0,c.width-2,H,x,-FLU,FLW+1.5,FLH)}
+  else for(let x=Math.floor(x0/12)*12;x<x1;x+=12){const y=bend(x+6)-FLU;for(let d=0;d<12;){const u=(((x+d-ox)%FLW)+FLW)%FLW,ww=Math.min(12-d,FLW-u),q=clamp(u*S,1,c.width-3);g.drawImage(c,q,0,Math.max(1,Math.min(ww*S,c.width-1-q)),H,x+d,y,ww+.8,FLH);d+=Math.max(ww,.01)}}
   g.fillStyle=D;g.fillRect(x0-20,FLH-FLU-40,x1-x0+40,500)}
 
 /* ----- 빛의 지도: 장면 전체를 amb 색으로 어둡게 하고 빛이 닿은 곳만 밝혀요 ----- */
