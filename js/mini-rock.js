@@ -25,25 +25,8 @@ MINIS[1]={k:'rock',n:'바위가 굴러옵니다!',d:'앞으로 달리며 바위�
   pearls:m=>m.P.map(([s,y])=>[W/2+s-m.D,y-500]),
   tick(m,dt,t){const b=rkBig(m,m.D);if(b.warn&&!m.growl){m.growl=1;sound('crumble',{v:.6});toast('큰 바위가 덮쳐 옵니다! 앞으로 달리세요')}if(b.go&&m.growl===1){m.growl=2;quake=Math.max(quake,.4);sound('boom',{v:.7})}if(!b.warn&&!b.go)m.growl=0;
     for(const o of m.O)if(o.k==='f'&&!o.hit&&m.D>=o.at&&m.D<o.at+60){o.hit=1;const x=W/2+o.s-m.D;burst(x,ROCK.floor-510,'#9fd0b0',10);sound('crack',{x,v:.5});quake=Math.max(quake,.14)}},
-  draw:(t,dt)=>drawRock(t,dt),flood:(n,L,T)=>drawDust(n,L,T,'#8fc4b4'),free:()=>miniFree()};
+  draw:(t,dt)=>drawRock(t,dt),flood:(n,L,T)=>{if(mini.ph===0&&miniBakeOne()===0)RKBAKE().find(a=>!a.used&&a.c);miniVeil(n,L,T,'#8fc4b4')},free:()=>miniFree()};
 
-/* ----- 그림 ----- */
-/* 바위: 결은 구르고, 빛과 그늘은 제자리에 있어요 */
-const boulderTex=art2(212,212,106,106,q=>{const r=rngOf(77);let d='';for(let i=0;i<=22;i++){const a=i/22*TAU,l=100*(1-.05*Math.abs(Math.sin(a*3.5+1))-.025*Math.sin(a*8));d+=(i?'L':'M')+(Math.cos(a)*l).toFixed(1)+' '+(Math.sin(a)*l).toFixed(1)}const p=new Path2D(d+'Z');q.fillStyle='#8fa198';q.fill(p);q.save();q.clip(p);
-    for(let i=0;i<34;i++){const a=r()*TAU,l=Math.sqrt(r())*96,x=Math.cos(a)*l,y=Math.sin(a)*l;oval(q,x,y,8+r()*24,5+r()*13,r()<.5?'#66796f':'#b4c2b2',r()*3)}
-    for(let i=0;i<7;i++){const a=r()*TAU,x=Math.cos(a)*70,y=Math.sin(a)*70;ink(q,`M${x} ${y}q${-x*.4+r()*20} ${-y*.3} ${-x*.7} ${-y*.8+r()*24}`,null,'#2f4243',2.6);ink(q,`M${x+2} ${y+2}q${-x*.4+r()*20} ${-y*.3} ${-x*.7} ${-y*.8+r()*24}`,null,'#a9b8aa66',1.2)}
-    for(const[a0,n]of[[.6,20],[3.4,26],[5,12]])for(let i=0;i<n;i++){const a=a0+(r()-.5)*1.1,l=66+r()*34;oval(q,Math.cos(a)*l,Math.sin(a)*l,5+r()*13,4+r()*8,r()<.45?'#3c8f72':r()<.7?'#246a5c':'#6dbb8c',a+1.57)}q.restore()},{lit:'#cfe8d8',dark:'#b9c4c8',gray:.08,brush:1}),
-  boulderShade=fxArt(212,212,106,106,q=>{q.save();q.beginPath();q.arc(0,0,97,0,TAU);q.clip();const d=q.createRadialGradient(-34,-42,12,0,0,108);d.addColorStop(0,'rgba(226,246,230,.34)');d.addColorStop(.35,'rgba(120,160,150,.04)');d.addColorStop(.7,'rgba(8,28,34,.26)');d.addColorStop(1,'rgba(3,14,20,.66)');q.fillStyle=d;q.fillRect(-106,-106,212,212);q.restore()});
-function boulder(x,y,R,a){const k=R/98;g.save();g.translate(W/2+x,y-500);g.scale(k,k);g.save();g.rotate(a);put2(boulderTex);g.restore();put2(boulderShade);g.restore()}
-function drawRock(t,dt){const m=mini,D=m.D,F=ROCK.floor,v=m.ph===1?m.q.v[m.lap]:0;miniRoom(t,dt,{way:D,gy:F,run:v,veil:'#0b1c1e',
-  back(n,lights){miniScenery(F,D,lights,3);m.q.laps.forEach((s,i)=>{if(i)miniLine(s-D+ROCK.home,D>=s-6,lights,60,F)});miniGround(F,D,m.G.map(([s,w])=>[s-w/2-D,s+w/2-D]));for(const[s,y,w]of m.T)if(Math.abs(s-D)<MV.x1+150)miniPlat(s-D,y,w,'b',s%5|0)},
-  body(n,lights){const{x0,x1}=MV,vis=(X,r)=>X>x0-r&&X<x1+r;miniGems(m,lights);
-    for(const o of m.O){if(o.k==='f'){const X=o.s-D,u=rkFall(o,D);if(!vis(X,60))continue;if(u<0||D>o.at+FALLR.rest+80)continue;const Y=u<1?lerp(-80,F-o.r,u*u):F-o.r*.2;if(u<1)boulder(X,Y,o.r,u*4);else{const p=clamp((D-o.at)/126,0,1);g.globalAlpha=1-p;for(let i=0;i<5;i++)boulder(X+(i-2)*(10+p*34),F-9-Math.sin(p*3.1)*(20+i%2*22),11-i%3*2.5,i+p*5);g.globalAlpha=1}continue}
-      const X=rkX(o,D);if(!vis(X,o.r+10))continue;const Y=rkY(o,D);if(o.k==='h')oval(g,W/2+X,F-499,o.r*(.6+.4*Y/F),4,'#02100f66');boulder(X,Y,o.r,(X-ROCK.home)/o.r);lights.push([W/2+X,Y-500,o.r*3.2,'#dcf2e2',.62])}
-    const b=rkBig(m,D),R=ROCK.R;if(b.x>x0-30){boulder(b.x-R*.93,F-R+8,R,D/R);lights.push([W/2+b.x-40,F-500-R*1.3,190,'#d8f0dc',.55]);if(!calm&&m.ph===1&&Math.random()<dt*14)burst(W/2+b.x-40+Math.random()*30,F-503,'#7fae98',1)}},
-  over(n){miniPits(m.G.map(([s,w])=>[s-w/2-D,s+w/2-D]),F);const x0=MV.x0,x1=MV.x1;for(const o of m.O){if(o.k==='f'){const X=o.s-D,p=(D-(o.at-FALLR.warn))/FALLR.warn;if(p>0&&p<1&&X>x0&&X<x1){const u=clamp(p*1.2,0,1);miniEdgeRed(()=>g.ellipse(W/2+X,F-499,(o.r+8)*(1.5-.5*u),5,0,0,TAU),.35+.5*u,1.8)}}
-      else{const X=rkX(o,D);if(X>x0-30&&X<x1+30)miniEdgeRed(()=>g.arc(W/2+X,rkY(o,D)-500,o.r+1,Math.PI*.62,Math.PI*1.38),.5,1.2);else if(X>=x1+30&&X<x1+430)swWarn(x1,o.k==='h'?F-120:F-o.r,1-(X-x1)/430,t)}}
-    const b=rkBig(m,D);if(b.warn){g.save();g.setLineDash([13,10]);const X=W/2+ROCK.near+18;hazLine(X,-420,X,F-500,b.warn*(calm?.9:.72+.28*Math.sin(t*14)),2);g.restore()}}})}
 /* 땅에서 보는 앞뒤: 먼지와 안개가 화면을 덮었다가 걷혀요. 물이 차는 헤엄치기 말고는 모두 이것을 써요 */
 function drawDust(n,L,T,c){const m=mini,u=m.ph===0?clamp((m.at-.5)/(MINI.swap-.5),0,1):m.ph===3?1-clamp((m.at-MINI.land)/1.5,0,1):0;if(u<=0)return;const t=now();g.save();const d=grad(g,T,T+vh,'#0000',c+'55');g.globalAlpha=u;g.fillStyle=d;g.fillRect(L,T,vw,vh);
   for(let i=0;i<7;i++){const x=L+((i*.37+t*.045*(1+i%3))%1.3-.15)*vw,y=T+vh*(.98-u*(.25+.11*(i%5)));shine(g,c,x,y,vw*(.26+.05*(i%3)),.5*u)}g.globalAlpha=u*u*u;g.fillStyle='#0b1c1e';g.fillRect(L,T,vw,vh);g.restore()}

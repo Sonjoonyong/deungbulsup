@@ -77,7 +77,7 @@ MINIS[4]={k:'swim',n:'물이 차오릅니다!',d:'점프로 헤엄쳐 장애물�
     return{x:W/2+tx,y:ty-460}},
   press(e,k,z){const dx=z.x-e.x,dy=z.y-e.y;k.l=dx<-16?1:0;k.r=dx>16?1:0;const t=now();k.d=dy>75?1:0;
     if(t-(e.pressAt||0)>.13&&swKick(dy,e.vy)){k.jp=true;e.pressAt=t}},
-  draw:(t,dt)=>drawSwim(t,dt),flood:(n,L,T)=>drawFlood(n,L,T),free:()=>miniFree()};
+  draw:(t,dt)=>drawSwim(t,dt),rider:(e,n,t,lights)=>swRider(e,n,t,lights),flood:(n,L,T)=>drawFlood(n,L,T),free:()=>miniFree()};
 const swKick=(dy,vy)=>dy<14&&vy>-20+clamp(dy,-60,0)*2||dy<30&&vy>200; // 저을 때인지: 가려는 높이보다 낮고, 떠오르는 힘이 떨어졌을 때
 function swEdge(e){const y=swY(e),S=SWIM;if(y<S.top){e.y=S.top-460;if(e.vy<0)e.vy=0}else if(y>S.bot){e.y=S.bot-460;if(e.vy>0)e.vy=0}}
 /* 작은 물거품: 화면 장식이라 서로 나누지 않아요 */

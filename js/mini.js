@@ -65,7 +65,7 @@ function miniGoal(dt,t){ // turnGoal이 불러요
 /* ----- 갇히기와 구하기 ----- */
 function trapMini(e,fell){if(e.bub||(e.inv||0)>now()&&!fell||mini.ph!==1)return;if(fell)e.y=-70;e.bub=1;e.bubAt=now();e.trapN=(e.trapN|0)+1;e.vx*=.2;e.vy*=.2;bubFx(e,0);if(e===me){quake=Math.max(quake,.25);buzz(30);sound('sip');me.acted=1}}
 function freeMini(e,quiet){if(!e.bub)return;e.bub=0;e.inv=now()+MINI.safe;e.vy=mini.q.solid?-560:-150;e.hop=0;e.coy=.35;e.cold=0;if(e===me)me.acted=1;if(!quiet)bubFx(e,1)}
-const bubFx=(e,free)=>{const y=e.y-40;burst(e.x,y,'#d8f6ff',free?18:10);ring(e.x,y,free?96:60,free?'#ffe2a0':'#bfeaff',.5,5);if(free){sound('pop',{x:e===me?null:e.x});chime(4,.8);pop(e.x,y-70,'구조!','#ffe2a0',1)}else if(e!==me)sound('gas',{x:e.x,v:.5})};
+const bubFx=(e,free)=>{const y=e.y-40;burst(e.x,y,'#d8f6ff',free?18:10);ring(e.x,y,free?96:60,free?'#ffe2a0':'#bfeaff',.5,5);if(free){miniFreeFx(e.x,y);sound('pop',{x:e===me?null:e.x});chime(4,.8);pop(e.x,y-70,'구조!','#ffe2a0',1)}else if(e!==me)sound('gas',{x:e.x,v:.5})};
 const miniNear=()=>MINI.near+(mini.q.solid?14:0); // 땅 위에서는 뛰어서 닿아야 하니 조금 넉넉하게
 function rescueMini(t){const F=fighters();for(const e of mineL()){if(e.bub){ // 내 화면에서 친구가 나에게 닿았으면 바로 풀려요
       if(t-e.bubAt>MINI.grace&&F.some(o=>o!==e&&!o.bub&&Math.hypot(o.x-e.x,o.y-e.y)<miniNear()))freeMini(e);continue}
@@ -86,7 +86,7 @@ function miniTick(dt){
   if(m.ph===2){const u=clamp(m.at/MINI.back,0,1);m.D=lerp(m.from??m.base,miniDest(m),u*u*(3-2*u))}
   if(m.ph===3)m.D=q.laps.at(-1)+m.at*120;
   q.tick?.(m,dt,t)}
-function pearlMini(i,x,y,own){const m=mini;if(m.bits>>i&1)return;m.bits|=1<<i;if(own)me.acted=1;burst(x,y,'#ffe9a8',9);sound('dew',{v:.7,x:own?null:x});chime(gemsOf(m.bits)%6,.5)}
+function pearlMini(i,x,y,own){const m=mini;if(m.bits>>i&1)return;m.bits|=1<<i;if(own)me.acted=1;burst(x,y,'#ffe9a8',9);ring(x,y,42,'#ffe2a0',.4,3);sound('dew',{v:.7,x:own?null:x});chime(gemsOf(m.bits)%6,.5)}
 /* 놀이 동안의 싸움 셈: 예약한 일과 방의 진행만 */
 function miniFight(dt){if(!miniPlay())return false;const t=now();K.a=0;me.an=null;for(let i=tasks.length;i--;)if(t>=tasks[i][0]){const f=tasks[i][1];tasks.splice(i,1);f()}
   runTick(dt);if(R.tk==='mini')turnTick(dt);return true}

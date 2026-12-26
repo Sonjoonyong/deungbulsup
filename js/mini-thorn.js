@@ -24,28 +24,5 @@ MINIS[5]={k:'thorn',n:'가시벽이 다가옵니다!',d:'벽의 빈 곳에 올�
   need(m,X,Y,s){return s.g?0:14},
   pearls:m=>m.P.map(([s,x,y])=>[m.D>s-260&&m.D<s+250?W/2+x:-9e4,y-500]),
   tick(m,dt,t){for(const o of m.O)if((o.k==='w'||o.k==='l')&&!o.cry&&m.D>o.s-620){o.cry=1;sound('creak',{v:.45,x:W/2+o.dir*400})}else if(o.k==='t'&&!o.cry&&m.D>o.s+86){o.cry=1;sound('a_bramble',{v:.5,x:W/2+o.x})}},
-  draw:(t,dt)=>drawThorn(t,dt),flood:(n,L,T)=>drawDust(n,L,T,'#8f8a5a'),free:()=>miniFree()};
+  draw:(t,dt)=>drawThorn(t,dt),flood:(n,L,T)=>{if(mini.ph===0&&miniBakeOne()===0)thBakeOne();miniVeil(n,L,T,'#8f8a5a','#0d120c')},free:()=>miniFree()};
 const THSOLID=[[0,THN.floor,1200,'f'],...THP.map(([x,y,w])=>[x,y,w,'b'])];
-/* ----- 그림 ----- */
-/* 가시벽 한 장: 굵은 덩굴이 서로 감고 올라가요. 들장미와 가시는 성의 덤불과 같은 그림이에요 */
-const wallArt=v=>miniPic('wall'+v,S=>{const w=130,h=560,c=mk(w*S,h*S),q=c.getContext('2d'),r=rngOf(400+v);q.scale(S,S);q.translate(w/2,0);q.lineCap=q.lineJoin='round';
-  for(const[wd,c0,lit,n]of[[13,'#161c14','#4c5238',2],[10,'#232c1f','#8a8f5c',3]])for(let i=0;i<n;i++){const P=[],ph=r()*TAU,am=20+r()*13,k=.011+r()*.006;for(let y=-20;y<=h+20;y+=36)P.push([Math.sin(y*k+ph)*am+(r()-.5)*9,y]);stem(q,P,wd,wd*.8,c0,lit,thorns(q,c0,r,1.25),1.25)}
-  for(let i=0;i<7;i++)oval(q,(r()-.5)*70,30+r()*(h-60),6+r()*6,3+r()*3,r()<.5?'#5f7440':'#3f4f30',r()*3);for(let i=0;i<4;i++)rose(q,(r()-.5)*58,50+i*140+r()*60,1.15+r()*.4,r());
-  q.setTransform(1,0,0,1,0,0);return relief(c,S,{lit:'#efe6b4',dark:'#6a7066',gray:.12,brush:.9})});
-/* 벽 끝의 말린 가시 줄기 */
-const wallTip=art2(150,80,75,14,q=>{const r=rngOf(9);for(const s of[-1,1])stem(q,[[s*24,-10],[s*34,14],[s*20,34],[s*2,30],[s*6,18]],9,2.4,'#232c1f','#8a8f5c',thorns(q,'#232c1f',r,1.4),1.2);stem(q,[[-4,-12],[4,12],[-10,36],[6,56]],8,1.6,'#1b2318','#6f7548',thorns(q,'#1b2318',r,1.5),1.2);rose(q,-16,8,1.2,.4);rose(q,20,18,.95,1.2)},{lit:'#efe6b4',dark:'#6a7066',gray:.12});
-function thornBar(X,a,b,v,tipA,tipB){if(b-a<8)return;const c=wallArt(v%2),x=W/2+X;const S=miniArt.S,h=Math.min(560,b-a),u=v*17%Math.max(1,560-h);
-  g.save();g.translate(x,a-500);if(v%4>1)g.scale(-1,1);g.drawImage(c,0,u*S,130*S,h*S,-65,0,130,h);g.restore()
-  if(tipB){g.save();g.translate(x,b-506);put2(wallTip);g.restore()}if(tipA){g.save();g.translate(x,a-494);g.scale(1,-1);put2(wallTip);g.restore()}}
-function drawThorn(t,dt){const m=mini,D=m.D,F=THN.floor,way=700+D*.05;miniRoom(t,dt,{way,gy:F,veil:'#0d120c',
-  back(n,lights){miniScenery(F,way,lights,2);miniGround(F,700);for(const[x,y,w]of THP){for(const s of w>200?[-1,1]:[0])miniPlat(x+s*w*.25,y,w*.5+10,'b',s>0?1:0);lights.push([W/2+x,y-510,150,'#ffe0a0',.34])}},
-  body(n,lights){miniGems(m,lights);
-    for(const o of m.O){if(o.k==='t'){const u=(D-o.s)/200;if(u<.3||u>1.4)continue;const k=u<.45?ease((u-.3)/.15):u<1.2?1:1-ease((u-1.2)/.2);g.save();g.beginPath();g.rect(W/2+o.x-110,F-620,220,120);g.clip();g.translate(W/2+o.x,F-496+(1-k)*80);g.scale(1.15,1.1);put2(thornyArt);g.restore();continue}
-      const X=thX(o,D);if(Math.abs(X)>MV.x1+90)continue;if(o.k==='r'){if(o.l===2&&Math.abs(X)>135)continue;miniMob('hedge'+Math.round(o.s),'hedge',X,thFeet[o.l],-o.dir,{act:null});lights.push([W/2+X,thFeet[o.l]-530,110,'#e6d08a',.55]);continue}
-      if(o.k==='l')thornBar(X,362,F+5,o.seed,1,0);else{const[a,b]=THL[o.o];thornBar(X,Math.max(-130,MV.y0-20),a-14,o.seed,0,1);if(o.o)thornBar(X,b+14,F+5,o.seed+1,1,0);lights.push([W/2+X,(a+b)/2-500,150,'#ffe6a0',.5])}lights.push([W/2+X,-300,170,'#d8d09a',.4],[W/2+X,-110,150,'#d8d09a',.35])}},
-  over(n){for(const o of m.O){if(o.k==='t'){const u=(D-o.s)/200;if(u>0&&u<1.2)miniEdgeRed(()=>g.ellipse(W/2+o.x,F-499,84,6,0,0,TAU),u<.45?.35+u:.75,1.7);continue}const X=thX(o,D),x=W/2+X;if(Math.abs(X)<MV.x1+40){if(o.k==='r')continue;
-        const e=(y,s)=>miniEdgeRed(()=>{g.moveTo(x-34,y-500-s*10);g.quadraticCurveTo(x,y-500+s*5,x+34,y-500-s*10)},.55,1.4);if(o.k==='l')e(352,-1);else{const[a,b]=THL[o.o];e(a,1);if(o.o)e(b,-1)}}
-      else if(X*o.dir>0&&Math.abs(X)<MV.x1+520){const u=1-(Math.abs(X)-MV.x1)/520;if(o.k==='r')climbWarn(-o.dir,thFeet[o.l]-20,u,t);else thornSign(o,u,t)}}}})}
-/* 다가오는 벽의 모양: 화면 끝에 가는 선으로 막힌 곳을 먼저 보여 줘요. 비어 있는 데가 지나갈 층이에요 */
-function thornSign(o,u,t){const x=W/2+o.dir*(MV.x1-12),a=(.3+.55*u)*(calm?1:.8+.2*Math.sin(t*9)),L=o.k==='l'?[[356,F0]]:(([a,b])=>[[70,a],[b,F0]])(THL[o.o]);miniEdgeRed(()=>{for(const[y0,y1]of L)if(y1-y0>12){g.moveTo(x,y0-500);g.lineTo(x,y1-500);for(let y=y0+12;y<y1-6;y+=24){g.moveTo(x,y-500);g.lineTo(x-o.dir*8,y-494)}}},a,1.8)}
-const F0=THN.floor;
