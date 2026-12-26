@@ -101,7 +101,7 @@ const DO={
 for(const k in ULTS)DO[k][4]=ULTS[k];
 const infoOf=(r,id,v)=>id===4?{...JOBS[r].u,...formOf(r,4,v)}:id?formOf(r,id,v)||JOBS[r].s[id-1]:JOBS[r].a;
 function perform(e,id,x,y,f,own,arg){ // 번호의 십의 자리는 변형
-  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t,num(+l,0,3),t)}:DO[e.r]?.[id];if(!w)return;if(!id)arg=clamp(arg|0,1,chainMax(e.r));if(id!==3)e.an={id,t0:now(),d:id?infoOf(e.r,id,v).an:chainOf(e.r,arg)[2],s:id?0:arg};if(id===4)fx.push({k:'title',e,s:infoOf(e.r,4,v).n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v,arg);if(id===4)linkUlt(e,own);relUse(e,id,own);pwUse(e,id,own);if(own)mixUse(e,id)}
+  const v=id/10|0;id%=10;const F=formOf(e.r,id,v),w=F?(e,o,x,y,f,a)=>{const[t,l]=String(a||'0*0').split('*');F.go(e,o,x,y,f,1+.3*num(+l,0,3),+t,num(+l,0,3),t)}:DO[e.r]?.[id];if(!w)return;if(!id)arg=clamp(arg|0,1,chainMax(e.r));if(id!==3)e.an={id,t0:now(),d:id?infoOf(e.r,id,v).an:chainOf(e.r,arg)[2],s:id?0:arg};if(id===4)fx.push({k:'title',e,s:infoOf(e.r,4,v).n,d:1.5,t0:now()});w(e,own,x,y,f,arg);voice(e,id,v,arg);if(id===4)linkUlt(e,x);relUse(e,id,own);pwUse(e,id,own);if(own)mixUse(e,id)}
 /* 기본 공격 한 번 뒤에 쉬는 시간. 앞의 것은 빨리 이어지고 마지막 뒤에 숨을 골라요. 축복으로 빨라질수록 고르게 퍼져서, 너무 짧은 사이에 몰려 '적중하면' 붙는 효과를 놓치지 않아요 */
 const chainRest=(e,s,haste)=>JOBS[e.r].a.cd/haste*(1+(chainOf(e.r,s)[1]-1)*clamp(2-haste,0,1));
 function cast(e,id){ // 내가 쓰거나 연습 친구가 쓸 때. 0 공격, 1·2 액티브, 3 패시브, 4 궁극기

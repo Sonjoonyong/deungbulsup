@@ -31,16 +31,70 @@ function burstLink(k,L,e,own=true){const q0=L[0],w=LINKS[LINK_KEYS[k]];if(!q0||!
   const mineIn=own||by===uid||by===bot?.u;if(mineIn){tally.links=(tally.links|0)+1;gain('link');charge(own?e:by===uid?me:bot,5);if(own&&by===uid)charge(me,5);const kn=own?bl(e,'knot'):0;if(kn){for(const i of[1,2])e.cd[i]-=1.2*kn;heal(e,6*kn)}}
   if(own)relLink(L,e);
   if(Math.abs(me.x-x)<900){const v=mineIn?.8:.35;sfx('link'+k,v);if(mineIn)quake=Math.max(quake,.18)}}
-/* 합동 궁극기: 5초 안에 다른 사람이 궁극기를 이어 쓰면 모두에게 큰 힘이 돼요 */
-let lastUlt=null,duetAt=-99; // 모두의 합동 궁극기는 40초에 한 번
-function linkUlt(e,own){const p=lastUlt,t=now();if(!camp()&&!R.clear&&own&&now()-duetAt>duetGap()&&p&&p.u!==e.u&&p.ep===R.ep&&t-p.t<duetSpan()){lastUlt=null;const x=Math.round(e.x);tellLink(3,0,[x]);soon(.7,()=>duet(x,e,true))}else lastUlt={u:e.u,t,ep:R.ep}}
-function duet(x,e,own){if(R.clear||camp())return;duetAt=now();if($('toast').textContent.startsWith('궁극기'))$('toast').classList.remove('on');const y=ground(x);for(let i=0;i<4;i++)soon(i*.11,()=>ring(x,y-60,260+i*210,['#ffe2a0','#97fadf','#9fe8ff','#d0acff'][i],.8,10));
-  fx.push({k:'dawn',x,y,d:2.2,t0:now()});title('합동 궁극기','두 사람의 빛이 하나로!');quake=Math.max(quake,.55);sfx('duet');
+/* 합동 궁극기. 같은 방의 길잡이만 둘을 짝지어요. 동시에 둘이 응답해도
+   개인 궁극기는 그대로 나가고, 합동 피해는 선택된 두 번째 사람만 계산해요. */
+let lastUlt=null,duetAt=-99,duetPending=null;
+const duetFree=t=>!camp()&&!R.clear&&duetPending?.ep!==R.ep&&t-duetAt>duetGap();
+function duetLeft(t){
+  const p=lastUlt;
+  if(!p||p.ep!==R.ep||p.u===uid||!me.in||me.down||(me.ult||0)<100||!duetFree(t)||miniPlay()||sceneOn())return 0;
+  return Math.max(0,p.t+duetSpan()-t)
+}
+function linkUlt(e,x){
+  const p=lastUlt,t=now();
+  if(camp()||R.clear||duetPending?.ep===R.ep)return;
+  if(p&&p.ep===R.ep&&p.u!==e.u&&t-p.t<duetSpan()&&duetFree(t)&&leads()){
+    // 첫 칸은 기존의 발동 위치. 방 번호와 시전자, 두 빛이 출발할 곳을 덧붙여요.
+    const pair=[x,R.ep,e.u,p.u,p.x];
+    tellLink(3,0,pair);queueDuet(pair,.7)
+  }else lastUlt={u:e.u,t,ep:R.ep,x}
+}
+function queueDuet([x,ep,second,first,from],delay){
+  if(ep!==R.ep||!duetFree(now())||!Number.isFinite(x))return;
+  const who=u=>u===uid?me:(bot&&u===bot.u?bot:S.others.get(u));
+  const one=who(first),two=who(second),X=clamp(x,0,W),start=one?.x??num(from,0,W,X);
+  const q=duetPending={ep};lastUlt=null;
+  fx.push({k:'duetIn',x:X,y:ground(X),from:start,ay:one?.y??ground(start),bx:two?.x??X,by:two?.y??ground(X),d:delay,t0:now()});
+  soon(delay,()=>{
+    if(duetPending!==q)return;
+    duetPending=null;
+    if(ep===R.ep&&duetFree(now()))duet(X,two,!!two&&(two===me||two===bot))
+  })
+}
+function duet(x,e,own){
+  duetAt=now();lastUlt=null;
+  if($('toast').textContent.startsWith('궁극기'))$('toast').classList.remove('on');
+  const y=ground(x);
+  fx.push({k:'dawn',x,y,d:2.2,t0:duetAt});
+  if(!calm)quake=Math.max(quake,.32);
+  sfx('duet');
   if(own)for(const z of foes())if('by'in z.d&&z.d!==G&&Math.abs(z.x-x)<900)wound(z,85,e,1,1,x);
-  cared(x,1200,a=>{heal(a,25);a.sh=Math.max(a.shT>now()?a.sh:0,30);a.shT=now()+6});for(const q of alive())if(Math.abs(q.x-x)<900)wedge(q,GRIT.duet);gain('duet');lastUlt=null;teamDuet(x)}
+  cared(x,1200,a=>{heal(a,25);a.sh=Math.max(a.shT>now()?a.sh:0,30);a.shT=now()+6});for(const q of alive())if(Math.abs(q.x-x)<900)wedge(q,GRIT.duet);gain('duet');teamDuet(x)}
 function hearLinks(o,L){if(!Array.isArray(L))return;let top=o.lkN??-1;for(const s of L.slice(-6)){if(!Array.isArray(s)||!(s[0]>top)||!Array.isArray(s[3]))continue;top=num(s[0],0,1e9);if(!o.heard)continue;
+  if(s[1]===3){
+    const a=s[3];
+    if(a.length===1)queueDuet([a[0],R.ep,o.u,lastUlt?.u,lastUlt?.x],.6);
+    else if(o.u===leader())queueDuet(a,.6);
+    continue
+  }
   const ms=s[3].slice(0,12).map(id=>alive().find(q=>q.id===id)).filter(Boolean);
-  if(s[1]===1)setLink(ms,o);else if(s[1]===2)burstLink(num(s[2],0,5)|0,ms,o,false);else if(s[1]===3){const x=num(s[3][0],0,W);lastUlt=null;soon(.6,()=>duet(x,o,false))}}o.lkN=top}
+  if(s[1]===1)setLink(ms,o);else if(s[1]===2)burstLink(num(s[2],0,5)|0,ms,o,false)}o.lkN=top}
+
+/* 게이지가 찬 본인에게만. 버튼 안의 숫자와 테두리가 실제 판정과 같은 시계를 써요. */
+function duetButton(t){
+  const b=$('a4'),left=duetLeft(t);
+  if(!left){
+    if(b.hasAttribute('data-duet')){
+      b.removeAttribute('data-duet');b.style.removeProperty('--duet');
+      b.setAttribute('aria-label',b.dataset.n)
+    }
+    return
+  }
+  const label='합동 '+Math.ceil(left);
+  if(!b.hasAttribute('data-duet'))b.setAttribute('aria-label',b.dataset.n+' · 합동 궁극기');
+  if(b.getAttribute('data-duet')!==label)b.setAttribute('data-duet',label);
+  b.style.setProperty('--duet',(left/duetSpan()).toFixed(3))
+}
 /* 구해 주면 둘 다 잠깐 단단해져요 */
 function saved(a,by){relSaved(a,by);if(flameLv(1)&&(a===me||a===bot))lampSay(1,a.x);relSaved(a,by);for(const e of[a,by])if(e===me||e===bot){e.sh=Math.max(e.shT>now()?e.sh:0,30);e.shT=now()+6;charge(e,10)}fx.push({k:'vine',e:by,z:a,d:.7,t0:now()});ring(a.x,a.y-34,120,'#ffe2a0',.6,8);if(by===me){pop(a.x,a.y-170,'구출!','#ffe2a0',1);chime(3);soon(.09,()=>chime(5))}}
 
