@@ -27,10 +27,10 @@ const T={
   '장면: 한 명만 처음이어도'(){const C=crew(3);C.W[0].run(SEEN);C.W[1].run(SEEN);C.go(1.3);C.room(1,'hunt',{clear:0});C.go(1.5);ok(C.all('sceneOn()').every(Boolean),'다 같이 봐요');
     const D=crew(3);D.all(SEEN);D.go(1.3);D.room(1,'hunt',{clear:0});D.go(5);ok(D.all('cine.past.length').every(v=>!v),'모두 봤으면 안 나와요');C.D=D;return C},
   '장면: 나가기와 늦게 오기'(){const C=crew(4);C.room(1,'hunt',{clear:0});C.go(1.5);const l=C.lead();C.dead.add(l);C.go(4.5);ok(C.all('crewHere().length').every(v=>v===3),'나간 사람은 셈에서 빠져요');
-    C.go(12);ok(C.all('sceneOn()').every(v=>!v),'길잡이가 나가도 끝까지 가요');C.go(1);ok(C.same('R.ep+"/"+R.d'),'같은 방에 있어요');
-    const D=crew(2);D.room(1,'hunt',{clear:0});D.go(1.2);const i=D.add();D.go(1.5);ok(D.all('sceneOn()').every(Boolean)&&D.same('cine.i'),'늦게 온 사람도 보던 줄부터 봐요: '+D.all('cine.k+cine.i'));D.go(16);ok(D.all('sceneOn()').every(v=>!v),'끝나요');C.D=D;return C},
+    C.go(26);ok(C.all('sceneOn()').every(v=>!v),'길잡이가 나가도 끝까지 가요');C.go(1);ok(C.same('R.ep+"/"+R.d'),'같은 방에 있어요');
+    const D=crew(2);D.room(1,'hunt',{clear:0});D.go(1.2);const i=D.add();D.go(1.5);ok(D.all('sceneOn()').every(Boolean)&&D.same('cine.i'),'늦게 온 사람도 보던 줄부터 봐요: '+D.all('cine.k+cine.i'));D.go(26);ok(D.all('sceneOn()').every(v=>!v),'끝나요');C.D=D;return C},
   '장면: 혼자'(){const C=crew(1);C.room(1,'hunt',{clear:0});C.go(1);ok(C.W[0].run('sceneOn()'),'나와요');C.W[0].run('skipScene()');C.go(.1);ok(!C.W[0].run('sceneOn()'),'누르면 바로 넘어가요');return C},
-  '장면: 보스 뒤와 끝'(){const C=crew(2);C.room(1,'hunt',{clear:0});C.go(14);C.room(8,'boss',{clear:2});C.go(5);ok(C.all('cine.k').every(v=>v==='free1'),'보스를 이기면 나와요: '+C.all('cine.k'));C.go(14);ok(C.all('sceneOn()').every(v=>!v),'저절로 끝나요');return C},
+  '장면: 보스 뒤와 끝'(){const C=crew(2);C.room(1,'hunt',{clear:0});C.go(14);C.room(8,'boss',{clear:2});C.go(5);ok(C.all('cine.k').every(v=>v==='free1'),'보스를 이기면 나와요: '+C.all('cine.k'));C.go(26);ok(C.all('sceneOn()').every(v=>!v),'저절로 끝나요');return C},
   '장면: 마지막 이야기와 결과'(){const C=crew(3);C.all("{for(const k of SHOWN())if(k!=='end'&&k!=='night')save.n['t_'+k]=1}0");C.go(1.3);C.room(64,'boss');C.go(9);ok(C.all('camp()').every(Boolean),'큰 나무로 돌아와요');C.go(2.5);ok(C.all('cine.k').every(v=>v==='end')&&C.all("$('end').hidden").every(Boolean),'모두 마지막 이야기를 함께 봐요 '+C.all('cine.k'));C.go(150);ok(C.all('sceneOn()').every(v=>!v)&&C.all("$('end').hidden").every(v=>!v),'이야기가 끝나면 결과가 열려요');return C},
   '사람: 다가간 사람에게만'(){const C=crew(4);C.all(SEEN);C.go(1.3);C.room(1);C.go(1.2);for(const i of[1,2,3])C.put(i,300);C.put(0,'folkHere()[0].x+40');C.go(.6);
     ok(C.W[0].run('chat.id')==='ask'&&[1,2,3].every(i=>C.W[i].run('chat.id')===''),'한 사람만 말풍선을 봐요');const x=C.W[1].run('me.x');C.W[1].run('K.r=1');C.go(.5);C.W[1].run('K.r=0');ok(C.W[1].run('me.x')>x+30,'다른 친구는 자유롭게 움직여요');

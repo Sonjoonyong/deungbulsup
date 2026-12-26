@@ -23,7 +23,8 @@ function lay(f,fn){const n=Math.min(f,1),k=1+(CN.k-1)*(f>1?f:lerp(.25,1,n));g.sa
 const lamp1=(x,y,r,c='#ffc270',a=.8,flat=0)=>{if(a>.01&&CN.on)CN.L.push([x,y,r,c,a,flat])}; // 빛 하나: 어둠을 밝히고 둘레에 번져요. flat이면 밝히기만 해요
 
 /* 이 장면의 지역. 수첩에서 다시 볼 때는 큰 나무에 있으니 그 지역의 그림을 잠깐 빌려 와요 */
-function inZone(z,fn){if(land.zone===z&&!land.camp||!z&&land.camp)return fn();const k=land;land=z?{...land,camp:false,zone:z,q:land.q||[0,1,0,0,1,0]}:{...land,camp:true,zone:1};try{if(z&&zoneArt.zone!==z){zoneForest(z);warm.key=''}return fn()}finally{land=k}}
+function inZone(z,fn){if(land.zone===z&&!land.camp||!z&&land.camp||z===1&&land.camp)return fn(); // 큰 나무의 숲은 이끼 숲과 같은 그림이라 새로 그리지 않아요
+  const k=land;land=z?{...land,camp:false,zone:z,q:land.q||[0,1,0,0,1,0]}:{...land,camp:true,zone:1};try{if(z&&zoneArt.zone!==z){zoneForest(z);warm.key=''}return fn()}finally{land=k}}
 /* 하늘과 먼 배경. o.ox=배경을 옆으로 옮긴 만큼(좋은 구도를 골라요), o.far=그릴 층 수, o.fog=안개의 세기 */
 function setBack(t,o={}){const w=CN.w,Z=SCENE[land.zone],ox=o.ox||0;g.drawImage(skyNow(),0,0,w,640);
   const O=o.orb===0||land.zone<2?null:orbArt[land.zone];lay(.05,()=>{const x=(o.orbX??.16)*w,y=-330+(o.orbY||0);shine(g,Z.sun,x,y,420,.6);if(O)g.drawImage(O,x-O.width*.62,y-O.height*.62,O.width*1.24,O.height*1.24)});
@@ -34,7 +35,7 @@ function setBack(t,o={}){const w=CN.w,Z=SCENE[land.zone],ox=o.ox||0;g.drawImage(
 function rays(t,a,c0,c1,x0=0,n=5){g.save();g.globalCompositeOperation='lighter';const d=g.createLinearGradient(0,0,0,560);d.addColorStop(0,c0);d.addColorStop(1,c1);g.fillStyle=d;for(let k=0;k<n;k++){const x=x0+(k+.3)/n*CN.w-CN.x*.3,v=(.1+.06*wob(t,.4,k*2))*a;if(v<=0)continue;g.globalAlpha=v;g.beginPath();g.moveTo(x+190,-20);g.lineTo(x+260+k*14,-20);g.lineTo(x+60,600);g.lineTo(x-110-k*12,600);g.fill()}g.restore()}
 /* 이 지역의 땅: 평평하게 구운 띠를 이어 붙여요. bend(x)로 높낮이를 줄 수 있어요 */
 const FLW=1100,FLU=46,FLH=236;
-const floorArt=()=>cineArt['floor'+land.zone+land.camp]??=(()=>{const S=clamp(cv.height/640*1.25,.8,PX),src=flatLand(()=>paintChunk(0)),c=mk(FLW*S,FLH*S),q=c.getContext('2d'),cut=(X,ww,x,z=q)=>z.drawImage(src,X*PX,(GT-FLU)*PX,ww*PX,FLH*PX,x,0,ww,FLH);q.scale(S,S);cut(100,FLW,0);
+const floorArt=()=>cineArt['floor'+land.zone]??=(()=>{const S=clamp(cv.height/640*1.25,.8,PX),src=(()=>{const k=land;land={...land,camp:false,q:[0,1,0,0,1,0]};try{return paintChunk(0)}finally{land=k}})(),c=mk(FLW*S,FLH*S),q=c.getContext('2d'),cut=(X,ww,x,z=q)=>z.drawImage(src,X*PX,(GT-FLU)*PX,ww*PX,FLH*PX,x,0,ww,FLH);q.scale(S,S);cut(100,FLW,0);
   const e=mk(100*S,FLH*S),z=e.getContext('2d');z.scale(S,S);cut(0,100,0,z);z.globalCompositeOperation='destination-in';const d=z.createLinearGradient(0,0,100,0);d.addColorStop(0,'#0000');d.addColorStop(1,'#000');z.fillStyle=d;z.fillRect(0,0,100,FLH);q.drawImage(e,FLW-100,0,100,FLH);freeArt(e);freeArt(src);return c})();
 function floor1(bend,ox=0){const c=floorArt(),S=c.width/FLW,W2=CN.w/2/CN.k+30,x0=CN.x-W2,x1=CN.x+W2,D=DARK[land.zone]||'#020a0e';
   if(!bend){for(let x=Math.floor((x0-ox)/FLW)*FLW+ox;x<x1;x+=FLW)g.drawImage(c,x,-FLU,FLW+.7,FLH)}

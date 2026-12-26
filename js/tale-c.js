@@ -46,7 +46,7 @@ ROAD[7]={
     {who:'쪽지',s:'추워요. 등불 옆은 따뜻하다던데.',d:6.5,cue:[[.2,'a_breath',.55],[3.2,'a_breath',.4]],go(t,w){cShot(t,w,{z:7,cam:[[0,30,0,1.12],[6.5,-6,faceY(78,1.95),1.95]],amb:'#40537c',back:{ox:1210,ray:0,fog:1.2,orb:0},
       mid(){lamp1(-210,-46,120,'#ffcf85',.4)},main(){const j=calm?0:Math.sin(t*41)*1.1*(.6+.4*Math.sin(t*2.1));kid(16+j,6,t,{s:1.12,f:-1,sit:1,eye:.82,look:.1,up:.6,tear:t>3});lamp1(16,-70,230,'#a9c4ff',.75);g.globalAlpha=.9;drift1(g,20,14,70,13,'#e6f1fb','#7f9cc4');g.globalAlpha=1},
       glowing(){const u=calm?.5:(t*.5)%1;for(let i=0;i<3;i++)shine(g,'#dfeeff',-12-u*24-i*7,-66-u*20-i*5,(9+u*16)*(1-i*.2),.26*(1-u))},over(){cSnow(t,190,1.9)},near:{ox:400}})}},
-    {s:'쪽지 끝이 하얗게 얼었어요. 아이를 빨리 찾아야겠어요.',d:6,cue:[[.3,'cards',.4],[1.6,'freeze',.45],[3.6,'chime',3]],go(t,w){cShot(t,w,{z:7,cam:[[0,0,0,1.24],[6,0,-8,1.08]],amb:'#566b96',back:{ox:300,ray:.25},
+    {s:'쪽지 끝이 얼어붙었어요. 아이를 빨리 찾아야겠어요.',d:6,cue:[[.3,'cards',.4],[1.6,'freeze',.45],[3.6,'chime',3]],go(t,w){cShot(t,w,{z:7,cam:[[0,0,0,1.24],[6,0,-8,1.08]],amb:'#566b96',back:{ox:300,ray:.25},
       main(){kids(-276,t,{n:3,s:.98,gap:82,f:1});const L=CREW().slice(3);L.forEach((q,i)=>{const X=204+i*78;g.save();g.translate(X,i%2?4:0);oval(g,0,1,22,4,'#02080caa');g.scale(1.02,1.02);hero(g,{seed:i+4,vx:0,vy:0,f:-1,g:true,walk:0,...q},t);g.restore();lamp1(X,-50,110,COLORS[q.c],.6)});
         note(0,-168,.92,t);const a=span(t,1.3,3.4);if(a>0){g.save();g.globalAlpha=a;g.translate(wob(t,.8)*3,-168+wob(t,1.2)*4);g.rotate(-.05+wob(t,.7)*.012);g.scale(.92,.92);put2(cFrost);g.restore();lamp1(120,-86,130,'#dff1ff',.6*a)}},
       over(){cSnow(t,80,1)},near:{top:0}})}}],

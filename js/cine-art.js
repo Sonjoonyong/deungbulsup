@@ -30,7 +30,7 @@ function stand1(x,s,on,t,f=1,y=6){g.save();g.translate(x,y);g.scale(s*f,s);put2(
 const CREW=()=>{const L=Object.keys(JOBS).filter(r=>r!==me.r&&r!=='sword').slice(0,5);return[{r:me.r,c:me.c,hat:me.hat,me:1},...L.map((r,i)=>({r,c:(me.c+1+i)%6}))]};
 /* o={n:몇 명, gap, s, f, walk:걷는 빠르기 0~1, gw:모습, y(x), an:들어 올리는 몸짓의 정도, order} */
 function kids(x,t,o={}){const L=CREW().slice(0,o.n??6),s=o.s??1.15,gap=(o.gap??84)*s,n=L.length;L.map((q,i)=>[q,i,(o.order||[2,0,4,1,3,5].filter(v=>v<n)).indexOf(i)]).sort((a,b)=>b[1]-a[1]).forEach(([q,i,p])=>{const X=x+(p-(n-1)/2)*gap+Math.sin(i*2.4)*gap*.12,Y=(o.y?o.y(X):0)+(i%2?0:5),v=(o.walk??0)*(calm?.001:1);
-    if(o.lift)q.an={id:4,t0:now()-.5*o.lift*1.2,d:1.2};g.save();g.translate(X,Y);oval(g,0,1,22*s,4*s,'#02080caa');g.scale(s,s);hero(g,{seed:i,vx:150*v,vy:0,f:o.f||1,g:true,walk:(o.at??t)*7.4*(v>0?1:0)+i*1.3,...(o.gw!=null?{gw:o.gw}:{}),...q},t);g.restore();lamp1(X,Y-50*s,(o.r??105)*s,COLORS[q.c],o.a??.6);lamp1(X,Y-30*s,(o.r??105)*s*1.3,'#ffd9a0',(o.a??.6)*.6)})}
+    if(o.lift)q.an={id:4,t0:now()-.5*o.lift*1.2,d:1.2};g.save();g.translate(X,Y);oval(g,0,1,22*s,4*s,'#02080caa');g.scale(s,s);hero(g,{seed:i,vx:150*v,vy:0,f:o.f||1,g:true,walk:(o.at??t)*7.4*(v>0?1:0)+i*1.3,...(o.gw!=null?{gw:o.gw}:{}),...q},t);g.restore();lamp1(X,Y-46*s,(o.r??105)*s*.9,COLORS[q.c],(o.a??.6)*.42);lamp1(X,Y-30*s,(o.r??105)*s*1.25,'#ffd9a0',(o.a??.6)*.5,1)})}
 
 /* ----- 등불지기(보스). o={s,f,y,act:몸짓 이름,p:몸짓의 자리 0~1, dark:어둠에 물든 정도, lit:빛} ----- */
 function keep1(k,x,t,o={}){const m=MOBS[k],s=o.s??1,y=(o.y??0)-(m.fly?(o.fly??60)*s:0),n=now(),A=o.act&&ACT[o.act];g.save();g.translate(x,y+4);if(!o.air)oval(g,0,0,m.w*1.25*s,m.w*.16*s,'#02080cb0');g.scale(s,s);
@@ -55,7 +55,7 @@ function kid(x,y,t,o={}){const s=o.s??1,f=o.f||1,a=o.a??1,b=o.walk?Math.abs(wob(
 
 /* ----- 커다란 그림자: 아이의 그림자가 부풀어 오른 것. 작게 구워 키워서 가장자리가 연기처럼 번져요. h=키 ----- */
 /* 머리의 두 뿔과 좁은 어깨가 멀리서도 읽히도록, 뒤에 달빛 같은 안개를 먼저 깔고 그 위에 어둠을 얹어요 */
-const SHADEB='M-46 4Q-62 -14 -44 -34Q-34 -46 -20 -50Q-33 -60 -30 -78Q-34 -100 -29 -114Q-17 -106 -12 -99Q0 -103 12 -99Q17 -106 29 -114Q34 -100 30 -78Q33 -60 20 -50Q34 -46 44 -34Q62 -14 46 4Z';
+const SHADEB='M-52 6Q-56 -18 -45 -34Q-36 -44 -27 -50Q-34 -62 -31 -80Q-34 -100 -29 -114Q-17 -106 -12 -99Q0 -103 12 -99Q17 -106 29 -114Q34 -100 31 -80Q34 -62 27 -50Q36 -44 45 -34Q56 -18 52 6Z';
 const shadeArt=()=>cinePic('shade',220,210,q=>{q.translate(110,196);for(let i=0;i<7;i++){q.save();q.globalAlpha=[.05,.08,.13,.22,.38,.7,1][i];const k=1.24-i*.04;q.translate(0,(k-1)*52);q.scale(k,k);ink(q,SHADEB,'#02030c');q.restore()}
   const r=rngOf(3);for(let i=0;i<30;i++){const x=(r()-.5)*120,y=-r()*46;shine(q,'#02030c',x,y,14+r()*20,.5)}},.5);
 const shadeFog=()=>cinePic('shadefog',240,240,q=>{q.translate(120,130);const r=rngOf(8);for(let i=0;i<60;i++){const a=r()*TAU,R=Math.sqrt(r())*78;shine(q,i%3?'#7f9fe0':'#b9d0ff',Math.cos(a)*R*.95,Math.sin(a)*R,18+r()*26,.2)}},.25);
