@@ -68,7 +68,7 @@
       $('date').textContent=date(d).slice(5).replace('-','.')+' · 한국 시간';
       $('omens').textContent=omens[first]+' · '+omens[second];
       $('route').textContent=[1+d%2,4+d%5,3].map(z=>places[z]).join(' → ')+'  ·  24개 방';
-      if($('scenes'))[1+d%2,4+d%5,3].forEach((z,i)=>{const im=$('scenes').children[i].firstElementChild;im.src=im.src.replace(/keeper-\d/,'keeper-'+z)});
+      if($('scenes'))[1+d%2,4+d%5,3].forEach((z,i)=>{const im=$('scenes').children[i].firstElementChild;im.srcset=im.srcset.replace(/keeper-\d/g,'keeper-'+z);im.src=im.src.replace(/keeper-\d/,'keeper-'+z)});
       refresh();
     }
     const left=Math.ceil(((day+1)*ms-Date.now()-kst)/1000);

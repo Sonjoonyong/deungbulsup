@@ -60,10 +60,10 @@ kbd{display:inline-grid;place-items:center;min-width:42px;height:42px;padding:0 
 @media(hover:hover) and (min-width:1001px){.keepers li:hover{flex-grow:1.9}}
 
 .jobs{background:var(--night);padding:96px 0 72px}.jobs .sub{color:#c9c6e4}.stage{margin-top:12px}
-.bio{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:end}.grow{display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid #55508a}.grow img{height:auto}.grow img:first-child{width:17%;margin:0 2% -5px 0}.grow img:last-child{width:66%;margin-bottom:-6px}
+.bio{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:end}.grow{display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid #55508a}.grow img{height:auto}.grow img:first-child{width:17.8%;margin:0 2% calc(-5px - .4%) 0}.grow img:last-child{width:68.3%;margin-bottom:calc(-6px - 1.7%)}
 .about{padding-bottom:20px}.about .tag{color:var(--lamp)}.about h3{font:700 44px/1.3 var(--batang)}.about h3+p{margin-top:10px;font-size:18px}
 .about dl{margin-top:24px;border-top:1px solid #55508a}.about dl div{display:flex;gap:20px;padding:12px 0;border-bottom:1px solid #55508a}.about dt{flex:0 0 60px;color:#c9c6e4}.about dd{font-weight:600}
-.cast{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:40px}.cast button{padding:10px 4px 12px;border-radius:4px;font-weight:600;color:#c9c6e4;border-bottom:3px solid transparent}.cast img{width:70px;height:auto;margin:0 auto 6px}.cast button:hover{background:#322e5b;color:#fff}.cast [aria-pressed=true]{background:#37325f;color:var(--lamp);border-color:var(--lamp)}
+.cast{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:40px}.cast button{padding:10px 4px 12px;border-radius:4px;font-weight:600;color:#c9c6e4;border-bottom:3px solid transparent}.cast img{width:73px;height:auto;margin:0 auto 4px}.cast button:hover{background:#322e5b;color:#fff}.cast [aria-pressed=true]{background:#37325f;color:var(--lamp);border-color:var(--lamp)}
 
 /* 눈 위의 밝은 칸. 끝은 서리 숲의 땅으로 이어진다 */
 .light{background:var(--snow);color:var(--ink)}.light .tag{color:var(--ember)}.light>.wrap{padding-block:88px 96px}
@@ -111,7 +111,7 @@ dialog{width:min(460px,100% - 32px);padding:32px;border:0;border-radius:6px;back
   .intro{padding:56px 0 64px}.intro h2{font-size:28px;margin-bottom:20px}.intro .wrap:first-child{gap:28px}.film{margin-inline:-20px}.film video{border-radius:0}.keys{gap:14px 24px}
   .fullScreen{padding:44px 0 36px}.fullScreen .top{gap:26px}.phones{gap:12px}.phone{border-width:4px;border-radius:14px}.phone span{height:17px;font-size:10px;line-height:17px}.web img{top:17px;height:calc(100% - 17px)}.phones figcaption{font-size:15px;margin-top:8px}.ways{margin-top:30px;grid-template-columns:1fr;gap:28px}.way{padding-top:20px}.onPc{display:none}
   .keepers li{flex-basis:64vw}.keepers ol{height:400px}
-  .bio{display:block;min-height:0}.grow{height:64vw;margin-top:20px}.about{padding:20px 0 0;min-height:290px}.about h3{font-size:34px}.about h3+p{font-size:17px}.cast{grid-template-columns:repeat(4,1fr);margin-top:20px}.cast img{width:56px}
+  .bio{display:block;min-height:0}.grow{height:64vw;margin-top:20px}.about{padding:20px 0 0;min-height:290px}.about h3{font-size:34px}.about h3+p{font-size:17px}.cast{grid-template-columns:repeat(4,1fr);margin-top:20px}.cast img{width:58px}
   .light>.wrap{padding-block:64px 72px}.scenes div{height:200px}.party{display:block}.party>span{font-size:16px}.week{font-size:15px}
   .lead .wrap{padding:8px 0 36px}.lead nav{margin-right:-9px}.home{width:88px}.navPlay{display:none}.inApp .navPlay{display:block}.lead h1{font-size:38px;margin-top:150px}.lead .line{font-size:19px;margin-top:4px}.lead{background:var(--deep)}.lead picture img{height:230px;object-position:78% 50%}.lead:before{height:231px;bottom:auto;background:linear-gradient(0deg,var(--deep) 0,transparent 46%),linear-gradient(180deg,#080a18b0,#080a1800 90px)}
   .row{display:block}.row>*+*{margin-top:22px}main>.row+.row{padding-top:48px;margin-top:48px}.daily+.row{margin-top:56px}.row .rule{max-width:none}.filters{grid-template-columns:1fr}.articles li{display:block;padding:28px 0}.articles h2{font-size:23px}.ver{font-size:21px}#board summary{grid-template-columns:42px 1fr auto;font-size:17px}details p{padding-right:0}
