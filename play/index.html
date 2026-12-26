@@ -18,7 +18,7 @@
   location.replace(home + (any ? 'move/#' + encodeURIComponent(JSON.stringify({to: to, data: data})) : to));
 })();
 </script>
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.5 -->
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.6 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -668,6 +668,38 @@ body.thin #cards.four{grid-template-columns:1fr 1fr}
 .squat #cards.four i{grid-column:1/-1}
 .squat #hud #meltB{position:absolute;top:calc(3px + var(--st));right:calc(134px + var(--sr));margin:0;padding:5px 10px}
 @media (max-height:352px){body.flat:not(.squat) #hud #meltB{position:absolute;top:calc(8px + var(--st));left:calc(10px + var(--sl));margin:0;padding:5px 10px}}
+#goal,.flat #goal{color:#f0dfb2}#errand,#bits{color:#e6dcc2}#net{color:#b3bfbb}#allies b{color:#d2c190}#line,#pas{color:#d8c792}
+#hud #boss b{text-shadow:0 0 5px #000,0 1px 3px #000}
+body:not(.flat) #goal{width:fit-content;max-width:100%;margin:0 auto;padding:3px 34px 4px;font-size:17.5px;line-height:1.4;background:linear-gradient(90deg,transparent,#05070ab3 13%,#05070ab3 87%,transparent)}
+body:not(.flat) :is(#errand,#bits){font-size:14.5px;line-height:1.55}
+body:not(.flat) :is(#errand,#bits):not(:empty){padding:2px 10px;background:#05070a94}
+body:not(.flat) #net{font-size:13.5px}body:not(.flat) #allies div{font-size:14.5px}body:not(.flat) #allies b{font-size:13.5px}body:not(.flat) #allies i{height:6px}
+body:not(.touch):not(.flat) #party{padding:4px 14px 8px;margin:-4px 0 0 -14px;background:linear-gradient(90deg,#05070a8c,#05070a66 70%,transparent)}
+body:not(.touch):not(.flat) #hud #tip{top:max(11%,88px)}
+body:not(.touch):not(.flat) #me{bottom:92px;width:316px}
+body:not(.touch):not(.flat) #line{font-size:14px;margin-bottom:5px;text-shadow:0 0 5px #000,0 1px 3px #000}
+body:not(.touch):not(.flat) #bar{height:17px}body:not(.touch):not(.flat) #hpn{font-size:14px;line-height:17px}body:not(.touch):not(.flat) #guard{top:13px}
+body:not(.touch):not(.flat) #acts{bottom:30px;gap:12px}
+body:not(.touch):not(.flat) #acts button,body:not(.touch):not(.flat) #acts #a4{width:52px;height:52px}
+body:not(.touch):not(.flat) #hud #acts button{box-shadow:inset 0 0 0 1px var(--line2)}
+body:not(.touch):not(.flat) #hud #acts #a4.ready{box-shadow:inset 0 0 0 1px #f0d08a,0 0 22px #e2b35a80}
+body:not(.touch):not(.flat) #acts svg{width:28px;height:28px}
+body:not(.touch):not(.flat) #acts kbd{bottom:-22px;min-width:24px;padding:2px 5px 3px;text-align:center;font:14px/1.1 "Forest Sans",sans-serif;color:#ffe9b4;background:#05070acc;border-radius:2px}
+#acts .cool kbd{opacity:1!important}
+#acts em{color:#fff6dc;text-shadow:0 0 5px #000,0 1px 3px #000}
+body:not(.touch):not(.flat) #acts em{font-size:25px}body:not(.touch):not(.flat) #acts #a3 em{font-size:20px}body:not(.touch):not(.flat) #acts #a4 em{font-size:18px!important}
+#top0{pointer-events:none}
+#hud #nowB{position:absolute;z-index:3;left:50%;top:calc(100% + 8px);transform:translateX(-50%);min-height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:2px;background:#241c0ef2;color:#f3dca6;font:700 16px/1 var(--serif);letter-spacing:.04em;white-space:nowrap;text-shadow:none;touch-action:manipulation}
+#hud #nowB:is(:hover,:focus-visible){background:#4a3714;color:#fff3d6}
+#nowB kbd{margin-left:10px;padding:2px 7px;border:1px solid var(--line2);border-radius:2px;font:13px/1.2 "Forest Sans",sans-serif;color:#e9d9ae}
+#nowB[hidden]{display:none}
+body:not(.flat) #hud #nowB.low{position:fixed;left:var(--x,50%);top:calc(var(--y,40%) + 8px)}
+.flat #hud #nowB{padding:0 14px;font-size:15px}.flat #hud #nowB.low{top:0}
+#hud:has(#nowB:not([hidden])) #tip{opacity:0}
+body:not(.flat) #hud:has(#nowB:not([hidden]):not(.low)) #toast{top:132px}
+.flat #hud:has(#nowB:not([hidden]):not(.low)) #toast{top:calc(92px + var(--st))}
+.flat #hud.pick:has(#nowB.low:not([hidden])) #toast{opacity:0}
+@media(max-width:1180px){body:not(.touch):not(.flat) #goal{max-width:calc(100% - 690px);padding-left:20px;padding-right:20px;text-wrap:balance}}
 #wipeP{position:absolute;left:50%;top:calc(15% + var(--st));transform:translateX(-50%);width:min(440px,64%);text-align:center;pointer-events:none;word-break:keep-all;color:#ece4cf;text-shadow:0 1px 3px #000,0 0 14px #000c;padding:10px 44px 12px;background:linear-gradient(90deg,transparent,#05070ad0 20%,#05070ad0 80%,transparent)}
 #wipeP[hidden]{display:none}
 #wipeP i{display:block;font-style:normal;font-size:13px;letter-spacing:.06em;color:#ff8f98}
@@ -1079,7 +1111,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="../pack/game.js?v=11.5"></script>
+<script src="../pack/game.js?v=11.6"></script>
 <script src="../assets/settings.js?v=7693e0d9"></script><script src="../assets/rank-client.js?v=54569edf"></script><script src="../assets/play.js?v=745582ed"></script>
 </body>
 </html>
