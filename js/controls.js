@@ -1,5 +1,7 @@
 /* ===== 조작 ===== */
 const CARD_WAIT=550; // 축복 카드가 뜬 뒤 이만큼(1000분의 1초)은 눌러도 고르지 않아요
+/* 이야기 장면이나 시상식이 끝난 뒤 이만큼은 버튼, 카드, 스킬을 받지 않아요. 넘기려고 누르던 손이 밑의 것을 누르지 않게. 이동과 점프는 바로 돼요 */
+const SCENE_WAIT=700;let sceneShut=-1e9;const justShut=()=>performance.now()-sceneShut<SCENE_WAIT;
 const K={l:0,r:0,j:0,jp:false,d:0,a:0,s:0};document.body.classList.toggle('touch',touch);
 const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'d',KeyS:'d',ArrowUp:'j',KeyW:'j',Space:'j',KeyZ:'a',KeyJ:'a'},SK={KeyX:1,KeyK:1,KeyC:2,KeyL:2,KeyV:4,Semicolon:4};
 /* 아래로 민 채(또는 ↓를 누른 채) 점프: 발판이면 아래로 떨어지고, 땅이면 그냥 뛰어요 */
@@ -8,7 +10,7 @@ let dropAt=-9;const dropping=()=>K.d||K.s&&miniPlay()&&!mini.q.solid||now()<drop
   onLedge=()=>me.on||miniPlay()&&mini.q.solid&&(mini.q.solid(mini,mini.D)[me.pf]?.[3]??'f')!=='f',hop=()=>{if((K.s||K.d)&&onLedge())dropAt=now();else K.jp=true};
 addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||menuKey(e))return;const k=MAP[e.code];if(k){if(e.target.tagName==='BUTTON')e.target.blur();e.preventDefault();if(k==='j'&&!K.j&&!e.repeat)hop();K[k]=1}
   else if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat)roll();
-  else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){takeBless(+e.code[5]-1)}else if(+e.code[5]<5)speak(+e.code[5]-1)});
+  else if(SK[e.code]&&!e.repeat)use(SK[e.code]);else if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){if(!justShut())takeBless(+e.code[5]-1)}else if(+e.code[5]<5)speak(+e.code[5]-1)});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
 const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
 const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('hold');dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,()=>{b.classList.remove('hold');up()});b.addEventListener('contextmenu',e=>e.preventDefault())};
@@ -28,7 +30,7 @@ const canBuzz=touch&&typeof navigator.vibrate==='function',buzz=p=>{if(canBuzz&&
 let sting={at:0,down:false};function buzzTick(){const n=now(),d=!!me.down;if(d&&!sting.down)buzz([40,50,90]);else if(!d&&me.hurtT>n-.1&&n-sting.at>.4){sting.at=n;buzz(18)}sting.down=d}
 /* 쿨타임이 끝나기 직전(0.35초)에 누른 스킬은 끝나는 순간 나가요 */
 const EARLY=.35;let early=0;
-const use=i=>{if(miniPlay())return;clearTimeout(early);const left=i<4?me.cd[i]-now():0;if(!me.down&&left>0&&left<EARLY){early=setTimeout(()=>{if(me.in&&!me.down&&$('bless').hidden)cast(me,i)},left*1000+8);return}
+const use=i=>{if(miniPlay()||justShut())return;clearTimeout(early);const left=i<4?me.cd[i]-now():0;if(!me.down&&left>0&&left<EARLY){early=setTimeout(()=>{if(me.in&&!me.down&&$('bless').hidden)cast(me,i)},left*1000+8);return}
   if(!me.down&&!cast(me,i)){sfx('nope');toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`)}else if(i===4&&!me.down)buzz([20,30,60])};
 press('a1',()=>use(1));press('a2',()=>use(2));press('a3',roll);press('a4',()=>use(4));
 function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.acted=1;chime(i);$('says').hidden=true;relSay(i)}
@@ -47,8 +49,10 @@ $('swap').onclick=()=>{menu(false);me.maxWas=maxHp(me);me.in=false;me.out=true;m
 /* 화면을 돌려 그릴 때는 브라우저가 엉뚱한 쪽으로 밀어서, 밀 수 있는 곳을 찾아 직접 밀어요 */
 {let y0=null,s0=0,el=null;const st=$('stage');st.addEventListener('pointerdown',e=>{if(!turned)return;for(el=e.target;el&&el!==st;el=el.parentElement)if(el.scrollHeight>el.clientHeight+1&&getComputedStyle(el).overflowY==='auto'){y0=innerWidth-e.clientX;s0=el.scrollTop;return}el=null});st.addEventListener('pointermove',e=>{if(el&&y0!==null)el.scrollTop=s0-(innerWidth-e.clientX-y0)});for(const w of['pointerup','pointercancel'])st.addEventListener(w,()=>{y0=el=null})}
 /* 공격 버튼을 연달아 누르던 손가락이 막 뜬 카드를 잘못 고르지 않게, 카드가 바뀐 직후의 누르기는 넘겨요 */
-{let at=-1e9;const box=$('bless'),c=$('cards'),up=()=>{at=performance.now();c.classList.remove('ready');clearTimeout(up.t);up.t=setTimeout(()=>c.classList.add('ready'),CARD_WAIT)};new MutationObserver(up).observe(c,{childList:true});new MutationObserver(()=>{if(!box.hidden)up()}).observe(box,{attributes:true,attributeFilter:['hidden']});
-  c.addEventListener('click',e=>{if(touch&&performance.now()-at<CARD_WAIT){e.stopPropagation();e.preventDefault()}},true)}
+{let at=-1e9;const box=$('bless'),c=$('cards'),up=()=>{at=performance.now();c.classList.remove('ready');clearTimeout(up.t);up.t=setTimeout(()=>c.classList.add('ready'),Math.max(CARD_WAIT,sceneShut+SCENE_WAIT-at))};new MutationObserver(up).observe(c,{childList:true});new MutationObserver(()=>{if(!box.hidden)up()}).observe(box,{attributes:true,attributeFilter:['hidden']});
+  c.addEventListener('click',e=>{if(touch&&performance.now()-at<CARD_WAIT){e.stopPropagation();e.preventDefault()}},true);
+  const st=$('stage');let on=false;new MutationObserver(()=>{const v=st.classList.contains('telling');if(on&&!v){sceneShut=performance.now();up()}on=v}).observe(st,{attributes:true,attributeFilter:['class']});
+  $('hud').addEventListener('click',e=>{if(e.isTrusted&&justShut()){e.stopPropagation();e.preventDefault()}},true)}
 let tt=0;function toast(s){if(LOB.on){lobNote(s);return}const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 function wide(ask){ // 휴대폰: 전체 화면 + 가로 고정. 안 되는 휴대폰은 size()가 화면을 돌려 그려요
   if(!touch&&!ask)return;try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}

@@ -16,7 +16,7 @@ class El{
   set innerHTML(v){this.children=[];const st=[this];for(const m of String(v).matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*?)(\/?)>|([^<]+)/gi)){if(m[5]){const t=new El('#t');t.text=m[5];st.at(-1).append(t)}else if(m[1]){if(st.length>1)st.pop()}else{const e=new El(m[2]);for(const a of m[3].matchAll(/([a-z-]+)(?:="([^"]*)")?/gi))e.setAttribute(a[1],a[2]??'');st.at(-1).append(e);if(!m[4]&&!/^(br|img|input|path|circle)$/i.test(m[2]))st.push(e)}}}
   get firstElementChild(){if(!this.children.length)this.append(new El());return this.children.find(c=>c.tagName!=='#T')||null}
   get innerHTML(){return''}get firstChild(){return this.children[0]||null}get lastChild(){return this.children.at(-1)||null}get parentElement(){return this.parentNode}get childNodes(){return this.children}
-  setAttribute(k,v){this.attrs[k]=v;if(k==='class')this.className=v;else if(k==='id')this.id=v;else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v}getAttribute(k){return this.attrs[k]??null}removeAttribute(k){delete this.attrs[k]}
+  setAttribute(k,v){this.attrs[k]=v;if(k==='class')this.className=v;else if(k==='id')this.id=v;else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v}getAttribute(k){return this.attrs[k]??null}removeAttribute(k){delete this.attrs[k]}hasAttribute(k){return k in this.attrs}
   append(...L){for(let c of L){if(typeof c==='string'){const t=new El('#t');t.text=c;c=t}c.remove?.();c.parentNode=this;this.children.push(c)}}appendChild(c){this.append(c);return c}prepend(c){c.parentNode=this;this.children.unshift(c)}
   after(...L){for(const c of L){c.parentNode=this.parentNode}}before(){}replaceChildren(...L){this.children=[];this.append(...L)}remove(){const p=this.parentNode;if(p){p.children=p.children.filter(c=>c!==this);this.parentNode=null}}
   all(L=[]){for(const c of this.children){L.push(c);c.all?.(L)}return L}
@@ -25,7 +25,8 @@ class El{
   addEventListener(k,f){(this.on[k]??=[]).push(f)}removeEventListener(){}dispatch(k,e={}){const v={preventDefault:nop,stopPropagation:nop,stopImmediatePropagation:nop,target:this,...e};this['on'+k]?.(v);for(const f of this.on[k]||[])f(v)}click(){this.dispatch('click')}requestSubmit(){this.dispatch('submit')}
   getContext(){return this.ctx??=ctxOf(this)}getBoundingClientRect(){return{x:0,y:0,left:0,top:0,width:100,height:40}}animate(){return{cancel:nop,finished:Promise.resolve(),onfinish:null}}getAnimations(){return[]}focus(){}blur(){}scrollIntoView(){}setPointerCapture(){}toDataURL(){return''}cloneNode(){return new El(this.tagName)}
 }
-const load=root=>[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>fs.readFileSync(path.join(root,m[1]),'utf8')+`\n//# ${m[1]}\n`).join(''),src=load(ROOT);
+/* 묶여 있으면(tools/pack.js) 묶기 전 목록을 봐요 */
+const load=root=>[...fs.readFileSync(path.join(root,fs.existsSync(path.join(root,'pack/index.src.html'))?'pack/index.src.html':'index.html'),'utf8').matchAll(/<script src="(js\/[^"?]+)/g)].map(m=>fs.readFileSync(path.join(root,m[1]),'utf8')+`\n//# ${m[1]}\n`).join(''),src=load(ROOT);
 module.exports=({paint,width=900,height=500}={})=>{
   const S={T:5000,wins:[],Path2D:null,open(code=src){
     const ids=new Map(),body=new El('body'),store=new Map();let raf=[];

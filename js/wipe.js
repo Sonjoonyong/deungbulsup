@@ -3,7 +3,7 @@
    지키면 보스가 오래 무너져요. 처음 한 번은 '예행'이라서 못 지켜도 체력만 크게 줄어요.
    - 셈은 길잡이만 해요. 지켰으면 crumble(무너짐 소식), 못 지켰으면 새 공격 ruin으로 알려요. 그래서 모두의 결과가 같아요
    - 자리는 a.tx와 a.n으로만, 약한지와 처음 인원은 a.ty로 정해요: ty=-(예행이면 1)-2*인원
-   - 세는 사람은 서 있고, 소식이 끊기지 않았고, 이 규칙을 아는 버전인 사람뿐이에요. 다섯부터는 한 명까지 늦어도 돼요
+   - 세는 사람은 서 있고, 소식이 끊기지 않은 사람뿐이에요. 다섯부터는 한 명까지 늦어도 돼요
    여기 적힌 때(초)와 자리를 바꾸면 docs/DESIGN.md의 표도 고쳐요. */
 const WIPE={
   angler:{act:'maw',n:'심연의 입',say:()=>'끝까지 켜진 초롱 아래로 모두 모이세요',of:'모인 사람'},
@@ -19,9 +19,8 @@ const WACT={maw:8.5,verdict:9,thousand:8,snowfall:8,starfall:8,heartfire:12,cens
 let panelW=null; // 화면 위 알림에 잠깐 남기는 결과
 const wiping=q=>!!q&&!q.dead&&!!WACT[q.act?.k],wipeBoss=()=>R.k==='boss'&&!R.clear?mobs.find(wiping):undefined;
 const weakW=a=>(-a.ty)&1,bornW=a=>clamp((-a.ty)>>1,1,8);
-/* 이 규칙을 모르는 옛 버전의 친구는 세지 않아요. 시험판끼리는 모두 아는 것으로 봐요 */
-const knowsW=o=>o===me||o===bot||o.pv>=Math.min(1,MYPATCH);
-const crew=()=>fighters().filter(e=>!e.down&&knowsW(e)&&(e===me||e===bot||performance.now()-e.at<1500));
+/* 같은 방에서 만나는 버전(VER가 같음)은 모두 이 규칙을 알아요. 작은 버전(PATCH)이 달라도 똑같이 세야 화면마다 인원이 같아요 */
+const crew=()=>fighters().filter(e=>!e.down&&(e===me||e===bot||performance.now()-e.at<1500));
 const slackW=n=>(n>=5?1:0)+(aidK()>.2?1:0),needW=n=>Math.max(Math.min(n,2),n-slackW(n));
 
 /* ----- 자리 ----- */
@@ -77,7 +76,7 @@ PROP2.heart={own(z,t){z.vx=0;if(!mobs.some(q=>q.act?.k==='heartfire'&&!q.dead)&&
 
 /* ----- 언제 시작하는지 ----- */
 const stepsW=q=>finale(q)?WIPES.last:WIPES.at,firstW=q=>q===alive().find(z=>WIPE[z.k]);
-const dueW=q=>!!WIPE[q.k]&&R.k==='boss'&&!R.clear&&partOf(R.d)>=WIPES.from&&stepsW(q).filter(p=>mobHp(q)<q.max*p).length>(q.wn|0)&&firstW(q)&&(leads()||(o=>!!o&&knowsW(o))(S.others.get(leader())));
+const dueW=q=>!!WIPE[q.k]&&R.k==='boss'&&!R.clear&&partOf(R.d)>=WIPES.from&&stepsW(q).filter(p=>mobHp(q)<q.max*p).length>(q.wn|0)&&firstW(q)&&(leads()||S.others.has(leader()));
 /* 약속을 건너뛰고 때려눕히지 못하게, 곧 시작하거나 준비하는 동안에는 조금만 다쳐요. 기사만은 때려서 끊는 것이라 그대로 */
 const wipeWard=q=>!(q.stun>now())&&(wiping(q)?q.act.k!=='verdict':q.act?.k==='ruin'||now()>(q.wEnd||0)&&dueW(q));
 {const f=think;think=(q,t,dt)=>{

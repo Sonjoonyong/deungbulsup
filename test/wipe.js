@@ -2,13 +2,14 @@
 // 여럿을 이어 놓고 보스의 체력을 전멸기 바로 앞까지 내린 뒤, 지킬 때와 못 지킬 때의 결과가 모든 화면에서 같은지 봐요. 하나에 몇 초씩, 한꺼번에 돌려요
 //   keep 지킴 → 모두의 화면에서 무너짐   fail 못 지킴 → 모두 쓰러지고 체크포인트에서 다시   weak 예행을 못 지킴 → 아무도 안 쓰러짐
 //   down 한 사람이 쓰러진 채   gone 준비하는 도중 한 사람의 연결이 끊김   lead 도중에 길잡이가 나감   late 한 사람만 자리를 안 지킴
-//   old 9.0 버전 친구가 섞임(OLD=그 버전의 폴더)   day 오늘의 숲
+//   low 한 사람만 작은 버전이 낮음(11.0과 11.1처럼)   lowlead 한 사람만 높음. 화면마다 세는 인원이 같아야 해요
+//   old 9.0 버전 친구가 섞임(OLD=그 버전의 폴더). 10부터는 9와 만나지 않아서 9를 고칠 때만   day 오늘의 숲
 // 기사는 요즘 때리던 만큼으로 필요한 양을 정하니, 조금 더 싸우다가 시작해요
 // LAG=전달이 늦는 정도(ms, 50), LOSS=사라지는 소식의 몫, LOG=1이면 자세히
 const {fork}=require('child_process'),stage=require('./stage2'),pilot=require('./pilot'),E=process.env,TEAM='guard,hunter,herb,stone,shade,bard'.split(',');
-const BOSS=['angler','knight','spider','bear','moth','stag','owl'],NEW=stage.load(require('path').join(__dirname,'..')).replace(/const PATCH='[^']*'/,"const PATCH='9.7'"),OLDSRC=E.OLD&&stage.load(E.OLD);
+const BOSS=['angler','knight','spider','bear','moth','stag','owl'],SRC=stage.load(require('path').join(__dirname,'..')),patch=n=>SRC.replace(/const PATCH='[^']*'/,`const PATCH='${/const VER=(\d+)/.exec(SRC)[1]}.${n}'`),NEW=patch(7),LOW=patch(0),OLDSRC=E.OLD&&stage.load(E.OLD);
 function play(boss,n,mode){
-  const S=stage(),Q=[],lag=+(E.LAG||50),W=Array.from({length:n},(_,i)=>S.open(mode==='old'&&i===n-1?OLDSRC:NEW)),bad=[];
+  const S=stage(),Q=[],lag=+(E.LAG||50),W=Array.from({length:n},(_,i)=>S.open(mode==='old'&&i===n-1?OLDSRC:mode==='low'&&i===n-1||mode==='lowlead'&&i<n-1?LOW:NEW)),bad=[];
   W.forEach((w,i)=>{w.old=mode==='old'&&i===n-1;w.window.__send=s=>{if(!w.gone&&!(Math.random()<+(E.LOSS||0)))Q.push([S.T+lag+Math.random()*lag*.5,i,s])};w.run(`opening.hidden=true;$('start').hidden=false;me.r='${TEAM[i]}';$('name').value='P${i}';$('card').requestSubmit();draw=drawTitle=()=>{};runHud=tipTick=()=>{};if(tale)stopTale();endPause=()=>{};galaOpen=()=>{};galaWords=()=>{};
     save.n.run=1;save.n.t_pro=1;me.acted=1;RELIT.start=RELIT.max=0;NET.kind='test';NET.put=()=>window.__send(JSON.stringify(mine(true)));window.__hear=s=>hear(JSON.parse(s));window.__end=[];
     ${w.old?'':`{const c=crumble;crumble=(q,...a)=>{const k=q.act?.k;c(q,...a);if(WACT[k])window.__end.push('ok')};const m=mobDo;mobDo=(q,k,...a)=>{m(q,k,...a);if(k==='ruin')window.__end.push('ruin');if(WACT[k]){window.__at=now();window.__act=k}}}`}`);
@@ -25,6 +26,7 @@ function play(boss,n,mode){
   if(mode==='fail'||mode==='weak')for(const w of live())if(boss==='knight'||boss==='stag')w.run(`{const f=window.__pilot;window.__pilot=()=>{f();if(wipeBoss()){K.a=0;for(const i of[0,1,2,4])me.cd[i]=now()+1;me.ult=0}}}`);
   let ep=lead().run('R.ep'),T0=S.T,seen=[],cut=0;const keepUp=()=>{for(const w of live())if(!w.old||1)w.run(`if(!me.down&&!${mode==='down'&&w===W[n-1]}){me.hp=Math.max(me.hp,maxHp(me)*.8)}else if(${mode==='down'}&&me.down)me.down=60`)};
   const started=go(70,()=>{keepUp();return live().filter(w=>!w.old).every(w=>w.window.__at)});if(mode==='old'&&lead().old)return started?{bad:['옛 버전의 길잡이가 전멸기를 시작함']}:{bad:live().some(w=>!w.old&&w.run('mobs[0]&&!mobs[0].dead&&wipeWard(mobs[0])'))?['길잡이가 몰라도 보스가 덜 다침']:[],res:'옛 길잡이라 안 나옴',seen};if(day&&z!==3)return{bad:started?['오늘의 숲 둘째 지역에서 전멸기가 나옴']:[],res:'오늘의 숲 둘째 지역이라 안 나옴'};if(!started)return{bad:['전멸기가 시작되지 않음 '+lead().run('mobHp(mobs[0])/mobs[0].max+" "+mobs[0].act?.k+" "+mobs[0].wn+" "+mobs[0].sig')]};
+  if(/^low/.test(mode)){go(.6);const V=live().map(w=>w.run('crew().length'));if(V.some(v=>v!==n))bad.push(`${n}명인데 화면마다 센 인원이 ${V}`)}
   let last0='';const done=go(16,()=>{if(E.POS&&step.k%20===0)console.log(boss,lead()?.run('wipeBoss()?(now()-wipeBoss().act.t0).toFixed(1)+" "+crew().map(e=>[e.name,e.x|0,e.vx|0,(wishW(e)?.go??-1)|0].join(":")).join(" "):""'));const L=lead();if(L){const s=L.run('{const q=wipeBoss();q?(now()-q.act.t0).toFixed(1)+" "+Object.values(stateW(q,q.act)).slice(0,2).join("/")+(q.wNeed?" 필요 "+(q.wNeed*100).toFixed(1)+"%":""):""}');if(s&&s.split(' ')[1]!==last0){last0=s.split(' ')[1];seen.push(s)}}
     const p=L?.run('wipeBoss()?now()-wipeBoss().act.t0:0')||0;if(p>3&&!cut){if(mode==='gone'){cut=1;W[n-1].gone=true}if(mode==='lead'){cut=1;L.gone=true}}return live().filter(w=>!w.old).every(w=>w.window.__end.length)});
   const A=live().filter(w=>!w.old),R0=A.map(w=>w.window.__end[0]||'-'),want=mode==='fail'||mode==='weak'?'ruin':mode==='late'?(n>=5||/verdict|heartfire/.test(A[0].window.__act)?'ok':'ruin'):'ok';
