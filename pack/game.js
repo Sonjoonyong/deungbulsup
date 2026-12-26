@@ -1329,7 +1329,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.6';
+const PATCH='11.7';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -8202,7 +8202,7 @@ const nowB=document.createElement('button');nowB.type='button';nowB.id='nowB';no
 const nowSay=()=>!me.in||me.down||tale||!$('menu').hidden?'':camp()?R.of===1&&R.hold>0?'바로 출발':touch&&signNear()?'조작법 보기':'':choiceOpen()&&pick2.of===1&&pick2.i>=0&&boxOn()?'바로 결정':'';
 function goNow(){const s=nowSay();if(!s)return false;if(s==='조작법 보기'){helpNow=0;menu(true);showTab('help')}else if(camp())R.hold=R.want;else pick2.h=pick2.want;return true}
 nowB.onclick=()=>{goNow();nowB.blur()};
-function nowHud(){const s=nowSay();if(nowB.hidden!==!s)nowB.hidden=!s;if(s&&nowB.dataset.s!==s){nowB.dataset.s=s;nowB.innerHTML=s+(touch?'':'<kbd>Enter</kbd>')}const c=!camp();if(nowB.classList.contains('low')!==c)nowB.classList.toggle('low',c)}
+function nowHud(){const s=nowSay();if(nowB.hidden!==!s)nowB.hidden=!s;if(s&&nowB.dataset.s!==s){nowB.dataset.s=s;nowB.innerHTML=s+(touch?'':'<kbd>Enter</kbd>')}const c=!camp();if(nowB.classList.contains('low')!==c)nowB.classList.toggle('low',c);const r=!touch&&signNear(),h=$('hud').classList;if(h.contains('sign')!==r)h.toggle('sign',r)}
 function nowPut(x,y){const m=g.getTransform(),X=Math.round((m.a*x+m.e)/dpr),Y=Math.round((m.d*y+m.f)/dpr),k=X+','+Y;if(nowB.dataset.p!==k){nowB.dataset.p=k;nowB.style.setProperty('--x',X+'px');nowB.style.setProperty('--y',Y+'px')}}
 const PRACT={sign:1395,near:95};
 dolls.push({x:1168,hit:-9,fly:124,h:66});
@@ -8218,11 +8218,11 @@ function labelPract(F){
 g.textAlign='center';const T=(s,x,y,c)=>{g.lineWidth=4;g.strokeStyle='#04060acc';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)},x=PRACT.sign,y=ground(x);
 if(touch||!signNear()){if(inView(x)&&(!touch||Math.abs(me.x-x)>70)){g.font=F(13);T('조작표',inX(x,g.measureText('조작표').width/2,partyW()),y-104,'#e2d2a8')}
 const q=dolls.at(-1);if(inView(q.x)&&Math.abs(me.x-q.x)<330){g.font=F(13);const s='떠 있는 적: 점프해서 공격';T(s,inX(q.x,g.measureText(s).width/2,partyW()),y-q.fly-q.h-fz(13)-34,'#ffe2a0')}return}
-const f=fz(15),lh=f+8,sub=fz(13)+5,tip=[me.r==='hunter'?'화살은 곧게 날아가 떠 있는 적 밑을 지나갑니다.':'떠 있는 적은 땅에서 닿지 않습니다.','점프하거나 발판에 올라가 공격하세요.'];g.font=F(13);
+const f=fz(15),lh=f+8,sub=fz(14)+5,tip=[me.r==='hunter'?'화살은 곧게 날아가 떠 있는 적 밑을 지나갑니다.':'떠 있는 적은 땅에서 닿지 않습니다.','점프하거나 발판에 올라가 공격하세요.'];g.font=F(14);
 const w=Math.max(250,...tip.map(s=>g.measureText(s).width+36)),h=PRACTKEYS.length*lh+tip.length*sub+38,X=inX(x,w/2,partyW()),Y=Math.max(y-124-fz(16)-26-h,yOf(74)),x0=X-w/2;
 g.fillStyle='#07090df0';g.fillRect(x0,Y,w,h);g.strokeStyle='#c9a96a99';g.lineWidth=1.4;g.strokeRect(x0,Y,w,h);
 g.font=F(15);g.textAlign='left';PRACTKEYS.forEach(([a,b],i)=>{const Z=Y+12+f*.9+i*lh;g.fillStyle='#c4b283';g.fillText(a,x0+24,Z);g.fillStyle='#f3ead4';g.fillText(b,x0+w*.5,Z)});
-g.fillStyle='#c9a96a4d';g.fillRect(x0+14,Y+PRACTKEYS.length*lh+14,w-28,1);g.textAlign='center';g.font=F(13);g.fillStyle='#ffe2a0';tip.forEach((s,i)=>g.fillText(s,X,Y+PRACTKEYS.length*lh+20+(i+.75)*sub))}
+g.fillStyle='#c9a96a4d';g.fillRect(x0+14,Y+PRACTKEYS.length*lh+14,w-28,1);g.textAlign='center';g.font=F(14);g.fillStyle='#ffe2a0';tip.forEach((s,i)=>g.fillText(s,X,Y+PRACTKEYS.length*lh+20+(i+.75)*sub))}
 ;
 const myHue=()=>me.c===2?'#ffe3d6':COLORS[me.c]||COLORS[0];
 const ME1={at:-9,ep:-1,down:0,x:0,y:0,top:0};
