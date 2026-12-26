@@ -108,7 +108,7 @@ function cleanRes(q){
   return who.every(Boolean)&&who.length&&L.length?{by:q[0].slice(0,10),who,L}:null}
 /* finish(run.js)가 불러요. then=결과 화면 열기 */
 function awardNight(end,d,then){
-  gala={key:tally.seed,end,d,at:now(),vec:galaVec(),then,look:end===2?LOOKTOP:lookN(d,0,tally.seed),show:end===2||d>4,ready:0,skip:0,step:-1,t0:0,res:null,sent:null,on:0,over:0};$('endA').hidden=true;
+  gala={key:tally.seed,end,d,date:new Date(today()*864e5).toISOString().slice(0,10).replaceAll('-','.'),at:now(),vec:galaVec(),then,look:end===2?LOOKTOP:lookN(d,0,tally.seed),show:end===2||d>4,ready:0,skip:0,step:-1,t0:0,res:null,sent:null,on:0,over:0};$('endA').hidden=true;
   const go=()=>{if(gala&&!gala.over&&!gala.ready){gala.ready=now();if(gala.show)galaOpen();else galaEnd()}};if(end===2)endTale(go);else go()}
 const galaPals=()=>{const T=performance.now();return[...S.others.values()].filter(o=>o.r&&T-o.at<4000&&Array.isArray(o.raw?.az)&&o.raw.az[0]===gala.key&&Array.isArray(o.raw.az[1]))};
 const galaTell=()=>{const q=gala;S.az=q?[q.key,q.vec,q.ready?1:0,q.skip,q.step,q.sent]:undefined};
@@ -149,12 +149,18 @@ const tint=c=>mix(COLORS[c],'#ffffff',.35);
 const GALA_OPEN=1.7; // 이름을 밝히는 때
 {const e=document.createElement('div');e.id='gala';e.hidden=true;e.innerHTML='<div id="galaT"><i></i><b></b></div><div id="galaW" role="status"><b></b><span></span><i></i></div><div id="galaL"></div><button id="galaX" type="button">건너뛰기</button>';$('tale').after(e);
   const a=document.createElement('div');a.id='endA';a.hidden=true;$('crew').after(a);
+  const photo=galaButton('galaSave');photo.hidden=true;e.append(photo);
   $('galaX').onclick=()=>{galaSkip();$('galaX').blur()};
-  addEventListener('keydown',x=>{if(!gala?.on||tale||x.ctrlKey||x.metaKey||/^F\d/.test(x.code)||x.code==='Tab')return;x.preventDefault();x.stopImmediatePropagation();if(!x.repeat&&['Escape','Enter'].includes(x.code))galaSkip()},true)}
+  addEventListener('keydown',x=>{
+    if((x.target===photo||x.target?.id==='endSave')&&['Enter','Space'].includes(x.code)){
+      x.stopImmediatePropagation();if(x.repeat)x.preventDefault();return
+    }
+    if(!gala?.on||tale||x.ctrlKey||x.metaKey||/^F\d/.test(x.code)||x.code==='Tab')return;x.preventDefault();x.stopImmediatePropagation();if(!x.repeat&&['Escape','Enter'].includes(x.code))galaSkip()},true)}
 function galaWords(){
   const q=gala,t=now()-q.t0,[v,need,n]=q.votes||[0,1,1],x=n<2?'건너뛰기':`스킵 ${v}/${need}`;if($('galaX').textContent!==x)$('galaX').textContent=x;$('galaX').classList.toggle('did',!!q.skip&&n>1);
   const last=q.res&&q.step===galaLast(),A=q.res&&q.step>0&&!last?q.res.L[q.step-1]:null,open=!!A&&t>GALA_OPEN+.25,key=[q.step,open,!!q.res].join();if(q.said===key)return;q.said=key;
   const[a,b]=$('galaT').children,[c,d,e]=$('galaW').children,box=$('galaL'),put=(s,s2)=>{a.textContent=s;b.textContent=s2},low=(s1,s2,s3,col)=>{c.textContent=s1;c.style.color=col||'';d.textContent=s2;e.textContent=s3};
+  $('galaSave').hidden=!last;
   $('gala').classList.toggle('all',!!last);box.replaceChildren();
   if(!q.res){put('큰 나무 앞에서','시상식을 준비하고 있습니다');low('','','');return}
   if(A){const w=q.res.who[A[0]],z=AWARDS[A[1]];put(`시상식 ${q.step}/${q.res.L.length}`,z.n);if(open)low(w.name,saidOf(A),[TAG[A[3]],z.c].filter(Boolean).join(' · '),tint(w.c));else low('누구일까요?','','')}
@@ -163,5 +169,37 @@ function galaWords(){
   else{put('큰 나무 앞에서','이번 모험의 시상식');low('','저마다 하나씩은 꼭 받습니다','')}
   if(!calm&&(A?open:1))(A?$('galaW'):$('galaT')).animate({opacity:[0,1]},{duration:380,fill:'both'})}
 /* 결과 화면의 상 목록 */
-function galaList(){const q=gala.res,box=$('endA');box.replaceChildren(el('h3','이번 모험의 상'),...q.L.slice().reverse().map(([i,k,v,r])=>{const e=el('div'),w=el('b',q.who[i].name),z=AWARDS[k];w.style.color=tint(q.who[i].c);e.append(w,el('strong',z.n),el('span',saidOf([i,k,v])+(r?` · ${TAG[r]}`:'')));return e}));box.hidden=false}
+function galaList(){const q=gala.res,box=$('endA'),head=el('header');head.append(el('h3','이번 모험의 상'),galaButton('endSave'));box.replaceChildren(head,...q.L.slice().reverse().map(([i,k,v,r])=>{const e=el('div'),w=el('b',q.who[i].name),z=AWARDS[k];w.style.color=tint(q.who[i].c);e.append(w,el('strong',z.n),el('span',saidOf([i,k,v])+(r?` · ${TAG[r]}`:'')));return e}));box.hidden=false}
 function awardTick(dt){if(!camp()&&R.k!=='halt'&&!waking)countTick(dt);galaTick()}
+
+/* 사진은 이 기기에서만 만들어요. 시상식을 건너뛰어도 결과에서 다시 찍을 수 있어요. */
+function galaButton(id){
+  const b=btn('사진 저장',saveGalaPhoto);
+  b.id=id;b.setAttribute('aria-live','polite');
+  b.title='모두의 이름과 받은 상을 기념사진으로 저장합니다';
+  return b
+}
+async function saveGalaPhoto(b){
+  const q=gala;
+  if(!q?.res||q.saving||!camp())return;
+  if(b.id==='galaSave'?(!q.on||q.step!==galaLast()):$('end').hidden)return;
+  q.saving=true;b.disabled=true;b.textContent='준비 중';
+  let label='사진 저장';
+  try{
+    const image=galaPhoto(q),name='등불숲-'+q.date+'-'+q.d+'번째방.png';
+    const blob=await new Promise(resolve=>image.toBlob(resolve,'image/png'));
+    image.width=image.height=1; // 공유창을 띄우기 전에 큰 그림의 메모리를 돌려줘요
+    if(!blob)throw Error('PNG');
+    if(touch&&navigator.share&&navigator.canShare&&typeof File!=='undefined'){
+      try{
+        const files=[new File([blob],name,{type:'image/png'})];
+        if(navigator.canShare({files})){await navigator.share({files});return}
+      }catch(e){if(e.name==='AbortError')return} // 직접 닫았으면 내려받지 않아요
+    }
+    const url=URL.createObjectURL(blob),a=el('a');
+    try{
+      a.href=url;a.download=name;a.hidden=true;document.body.append(a);a.click()
+    }finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  }catch{label='저장 재시도'}
+  finally{q.saving=false;b.disabled=false;b.textContent=label}
+}
