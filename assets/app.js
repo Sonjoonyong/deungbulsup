@@ -10,17 +10,29 @@
   };
   if($('join')) {
     const box=$('joinBox');
-    $('join').onclick=()=>{ $('error').textContent='';box.showModal();$('room').focus() };
+    const say=text=>{$('error').textContent=text;$('room').setAttribute('aria-invalid',String(!!text));if(text)$('room').focus()};
+    $('join').onclick=()=>{ say('');box.showModal();$('room').focus() };
+    $('room').oninput=()=>say('');
     $('close').onclick=()=>box.close();
     $('joinForm').onsubmit=ev=>{
       ev.preventDefault();
       const code=$('room').value.trim().toLowerCase();
-      if(!/^[a-z0-9]{3,5}$/.test(code)||code==='perf') {
-        $('error').textContent='영문과 숫자로 된 3~5자리 코드를 확인해 주세요.';$('room').focus();return;
-      }
+      if(!code)return say('방 코드를 입력해 주세요.');
+      if(!/^[a-z0-9]{3,5}$/.test(code)||code==='perf')return say('방 코드는 영문과 숫자 3~5자리예요. 다시 확인해 주세요.');
       location.assign($('playButton').href+'#'+code);
     };
-    try{if(['dbs_run','dbs_park'].some(k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return (Array.isArray(v)?v:[v]).some(x=>x?.d&&!x.over)}))$('playButton').textContent='이어하기 · 시작'}catch{}
+    try{if(['dbs_run','dbs_park'].some(k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return (Array.isArray(v)?v:[v]).some(x=>x?.d&&!x.over)})){$('playButton').textContent='이어하기';$('saved').hidden=false}}catch{}
+  }
+  // 실제 플레이 영상: 화면에 들어올 때 받아서 틀고, 멈춤 단추를 둔다. 조각 요청을 받지 않는 서버에서도 사파리가 틀 수 있게 통째로 받아 넘긴다
+  if($('film')) {
+    const film=$('film'),button=$('filmButton');
+    let asked=matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData?false:null,loading;
+    const load=()=>loading??=fetch(film.dataset.src).then(r=>{if(!r.ok)throw r;return r.blob()}).then(b=>{film.src=URL.createObjectURL(b)}).catch(()=>{loading=null;button.textContent='영상 재생';throw 0});
+    const start=()=>load().then(()=>film.play()).catch(()=>{});
+    film.onplay=()=>button.textContent='영상 멈춤';
+    film.onpause=()=>button.textContent='영상 재생';
+    button.onclick=()=>{asked=film.paused;if(asked)start();else film.pause()};
+    new IntersectionObserver(([e])=>{if(!e.isIntersecting)film.pause();else if(asked!==false)start()},{threshold:.35}).observe(film);
   }
   if(!$('board'))return;
   const api=window.forestRank;
@@ -56,6 +68,7 @@
       $('date').textContent=date(d).slice(5).replace('-','.')+' · 한국 시간';
       $('omens').textContent=omens[first]+' · '+omens[second];
       $('route').textContent=[1+d%2,4+d%5,3].map(z=>places[z]).join(' → ')+'  ·  24개 방';
+      if($('scenes'))[1+d%2,4+d%5,3].forEach((z,i)=>{const im=$('scenes').children[i].firstElementChild;im.src=im.src.replace(/keeper-\d/,'keeper-'+z)});
       refresh();
     }
     const left=Math.ceil(((day+1)*ms-Date.now()-kst)/1000);
@@ -83,13 +96,14 @@
     }
     const gathering=Date.now()<(activeDay+8)*ms-kst+7200000;
     $('standing').textContent=shown.length?(gathering?'집계 중':'집계 완료')+' · '+size+'인 · '+refreshed+' 갱신':
-      query?'일치하는 참가자가 없어요.':gathering?'아직 '+size+'인 공개 기록이 없어요. 첫 기록에 도전해 보세요.':'이 주에는 공개된 '+size+'인 기록이 없어요.';
+      query?'일치하는 참가자가 없어요.':gathering?'이번 주 '+size+'인 기록이 아직 없어요.':'이 주에는 공개된 '+size+'인 기록이 없어요.';
+    if($('first'))$('first').hidden=!!(shown.length||query||activeDay!==week);
   }
   async function refresh(){
     const id=++seq;
     activeDay=Number(input?.value)||week;
     $('week').textContent=period(activeDay)+'  ·  한국 시간';
-    rows=[];refreshed='';$('board').replaceChildren();$('mine')?.replaceChildren();$('retry').hidden=true;
+    rows=[];refreshed='';$('board').replaceChildren();$('mine')?.replaceChildren();$('retry').hidden=true;if($('first'))$('first').hidden=true;
     personal();
     if(!api){
       $('standing').textContent='주간 순위는 준비 중이에요. 오늘의 숲 기록은 이 브라우저에 보관돼요.';
