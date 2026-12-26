@@ -19,7 +19,7 @@ const sledArt=art2(150,96,66,66,q=>{const L='#141d30',w=grad(q,-30,8,'#c39a6e','
   /* 등불 걸이 */
   ink(q,'M44 -44Q48 -62 62 -60',null,L,4);ink(q,'M44 -44Q48 -62 62 -60',null,'#9a7758',2.2)},SLO);
 /* 날에서 뒤로 뿜는 눈가루. 원점은 날 뒤 끝 */
-const slPlume=fxArt(120,64,112,54,q=>{const r=rngOf(8);for(let i=0;i<46;i++){const u=r(),x=-u*104,y=-(r()**1.6)*u*46+4,s=(3+r()*9)*(1-u*.55);const d=q.createRadialGradient(x,y,0,x,y,s*1.7);d.addColorStop(0,`rgba(255,255,255,${.62*(1-u*.8)})`);d.addColorStop(1,'rgba(214,230,246,0)');q.fillStyle=d;q.fillRect(x-s*2,y-s*2,s*4,s*4)}for(let i=0;i<30;i++){const u=r();oval(q,-u*108,-(r()**1.4)*u*50+2,.7+r()*1.5,.6+r(),`rgba(255,255,255,${.9-u*.6})`)}});
+const slPlume=fxArt(120,64,112,54,q=>{const r=rngOf(8);for(let i=0;i<46;i++){const u=r(),x=-u*90,y=-(r()**1.6)*u*46+4,s=(3+r()*9)*(1-u*.55);const d=q.createRadialGradient(x,y,0,x,y,s*1.7);d.addColorStop(0,`rgba(255,255,255,${.62*(1-u*.8)})`);d.addColorStop(1,'rgba(214,230,246,0)');q.fillStyle=d;q.fillRect(x-s*2,y-s*2,s*4,s*4)}for(let i=0;i<30;i++){const u=r();oval(q,-u*108,-(r()**1.4)*u*50+2,.7+r()*1.5,.6+r(),`rgba(255,255,255,${.9-u*.6})`)}});
 /* 눈 덮인 바위 셋 */
 const slRocks=[0,1,2].map(v=>art2(110,84,55,70,q=>{const r=rngOf(40+v);if(v===1){prism(q,-13,6,44,9,-.3,SLC);prism(q,15,6,38,8,.34,SLC)}rockAt(q,-4,8,28,v===1?32:40,'#7f94b0','#33456a');rockAt(q,15,9,17,22,'#8fa4be','#3a4c6a');ink(q,'M-22 -8L-12 -20 -2 -14M4 -4L12 -14',null,'#22334e88',1.6);drift1(q,-5,v===1?-20:-25,21,10,'#ffffff','#c3d5e8');drift1(q,17,-9,11,6,'#ffffff','#c3d5e8');drift1(q,2,12,46,11,'#ffffff','#b3c8de')},SLO));
 /* 부러진 그루터기 */
@@ -63,20 +63,20 @@ const slTree=art2(110,200,55,180,q=>{fir(q,0,8,176,88,rngOf(12),['#1d3350','#284
 /* 눈사태의 앞: 높이 h(땅에서)마다의 가로. 몸이 닿는 높이에서는 정확히 0(위험한 자리)이고 위로 갈수록 뒤로 누워요 */
 const slFace=(h,H)=>h<120?0:-(((h-120)/H)**1.35)*H*.52;
 /* x,y=맨 앞의 땅, H=높이, k=크기, t=시각. 뒤쪽은 어둡고 큰 겹, 앞쪽은 밝고 빠르게 말려 올라가요 */
-function slPour(x,y,H,t,k,layer,back){const few=trim>1?.6:trim?.8:1,N=Math.round((layer?15:11)*few*(H/560)**.6);
+function slPour(x,y,H,t,k,layer,back,lim=-1e9){const few=trim>1?.6:trim?.8:1,N=Math.round((layer?15:11)*few*(H/560)**.6);
   if(!layer){ /* 속: 깊은 그늘 */
-    const lo=back>900?80:12;g.fillStyle=back>900?'#c3d3e6':'#4a6792';g.beginPath();g.moveTo(x-back,y+lo-(back>900?0:back*SLED.slope));g.lineTo(x-back,y-H*1.02);for(let i=10;i>=0;i--){const h=H*i/10;g.lineTo(x-46*k+slFace(h,H)*1.06,y-h)}g.lineTo(x-(lo>50?190:46)*k,y+lo);g.fill();
+    const lo=back>900?80:12;g.fillStyle=back>900?'#c3d3e6':'#4a6792';g.beginPath();g.moveTo(x-back,y+lo-(back>900?0:back*SLED.slope));g.lineTo(x-back,y-H*1.02);for(let i=10;i>=0;i--){const h=H*i/10;g.lineTo(x-46*k+slFace(h,H)*1.06,y-h)}g.lineTo(x-(lo>50?190:120)*k,y+lo);g.fill();
     /* 휩쓸린 나무: 앞면을 타고 거꾸로 넘어가요 */
     for(let i=0;i<3;i++){const u=(t*.16+i/3+.08)%1,h=H*(.1+u*.72);g.save();g.translate(x-58*k+slFace(h,H)-u*50,y-h);g.rotate(1.1-u*3.4+i);const s=(1.05-u*.25)*k;g.scale(s,s);g.globalAlpha=Math.min(1,u*7,(1-u)*5);g.drawImage(slTree.c,-55,-120,110,200);g.restore()}g.globalAlpha=1}
   /* 위의 것부터 그려야 아래 덩이의 하얀 등이 위 덩이의 그늘을 덮어요. id는 덩이마다 변하지 않는 번호 */
   const roll=t*(layer?.34:.17)*N,turn=Math.floor(roll);for(let j=N-1;j>=0;j--){const i=((j-turn)%997+997)%997,z=(i*.618+layer*.31)%1,u=(j+roll-turn)/N,h=H*1.04*u**.92-10,big=(layer?.82+z*.85:1.5+z*.5)*k*(.72+.34*Math.sin(Math.min(1,u*1.25)*Math.PI)),a=Math.min(1,u*9,(1-u)*6),dx=slFace(h,H)-(layer?62:104)*big-(z*.618*7.3%1)*(layer?64:80)*k;
-    g.save();g.translate(x+dx+Math.sin(t*2+i*2.1)*5,y-h);g.rotate((z-.5)*.5+u*.7-.45);g.scale(i%2?big:-big,big);g.globalAlpha=a*(layer?1:.95);g.drawImage(slHeads[i%3].c,-105,-100,210,190);g.restore()}g.globalAlpha=1;
+    if(x+dx+112*big<lim)continue;g.save();g.translate(x+dx+Math.sin(t*2+i*2.1)*5,y-h);g.rotate((z-.5)*.5+u*.7-.45);g.scale(i%2?big:-big,big);g.globalAlpha=a*(layer?1:.95);g.drawImage(slHeads[i%3].c,-105,-100,210,190);g.restore()}g.globalAlpha=1;
   if(!layer)return;
   /* 튀어 나가는 조각과 눈가루 */
-  for(let i=0;i<(trim?5:10);i++){const v=(t*(.75+i%3*.16)+i*.271)%1,h=(i*137%100)/100*H*.62,s=(.34+i%4*.17)*k,X=x+slFace(h,H)-22+v*(74+i%3*22),Y=y-h-Math.sin(v*2.6)*46+v*v*96;if(Y>y+6)continue;g.save();g.translate(X,Y);g.rotate(i+t*(5+i%3));g.scale(s,s);g.globalAlpha=Math.min(1,v*8,(1-v)*4);g.drawImage(slChunk.c,-36,-29,72,58);g.restore()}g.globalAlpha=1;
-  for(let i=0;i<(trim?6:13);i++){const v=(t*(.8+i%3*.2)+i*.137)%1,h=(i*83%100)/100*H;shine(g,'#ffffff',x+slFace(h,H)-10+v*56,y-h-v*30,(36+i%4*18)*(.5+v*.7)*k,.7*(1-v)*Math.min(1,v*6))}
+  for(let i=0;i<(trim?5:10);i++){const v=(t*(.75+i%3*.16)+i*.271)%1,h=(i*137%100)/100*H*.62,s=(.34+i%4*.17)*k,X=x+slFace(h,H)-22+v*(74+i%3*22),Y=y-h-Math.sin(v*2.6)*46+v*v*96;if(Y>y+6||X<lim)continue;g.save();g.translate(X,Y);g.rotate(i+t*(5+i%3));g.scale(s,s);g.globalAlpha=Math.min(1,v*8,(1-v)*4);g.drawImage(slChunk.c,-36,-29,72,58);g.restore()}g.globalAlpha=1;
+  for(let i=0;i<(trim?6:13);i++){const v=(t*(.8+i%3*.2)+i*.137)%1,h=(i*83%100)/100*H;const X=x+slFace(h,H)-10+v*56,r=(36+i%4*18)*(.5+v*.7)*k;if(X+r>lim)shine(g,'#ffffff',X,y-h-v*30,r,.7*(1-v)*Math.min(1,v*6))}
   /* 바닥을 훑는 눈안개 */
-  for(let i=0;i<9;i++){const X=x+34-i*46;shine(g,'#f2f8ff',X+Math.sin(t*3+i*2)*10,y-8-(x-X)*SLED.slope,(48+i%3*20)*k,.75)}}
+  for(let i=0;i<9;i++){const X=x+34-i*46;if(X+80>lim)shine(g,'#f2f8ff',X+Math.sin(t*3+i*2)*10,y-8-(x-X)*SLED.slope,(48+i%3*20)*k,.75)}}
 /* ----- 갈라진 틈 ----- */
 /* 틈 너머로 보이는 푸른 얼음 벽. 아래로 갈수록 깊은 어둠 */
 const slDeep=art2(250,300,125,6,q=>{const r=rngOf(23);q.fillStyle=grad(q,-6,230,'#4a7aa6','#24497a','#12294c','#0a1628','#070f1f');q.fillRect(-125,-6,250,300);
@@ -138,7 +138,7 @@ function drawSled(t,dt){const m=mini,D=m.D,S=SLED,soil=slGround(),at=X=>slY(X,D)
 function slWall(m,J,at,t,front,lit){if(m.ph===3&&m.at>1)return;const X=J.x,x0=MV.x0;
   if(X<x0-90){ /* 마지막 구간에는 늘 뒤에서 눈안개가 넘실대요 */
     if(front&&trim<2&&m.D>SLED.laps[2])for(let i=0;i<4;i++)shine(g,'#dfeaf6',x0-20+Math.sin(t*1.7+i)*16,at(x0)-30-i*84,96-i*9,.5);return}
-  slPour(X+8,at(X)+4,600,t,1,front,X-x0+130);if(front&&lit)for(let i=0;i<4;i++)lit(X-70-i*34,at(X)-70-i*130,210,'#dfeeff',.75)}
+  slPour(X+8,at(X)+4,600,t,1,front,X-x0+130,x0);if(front&&lit)for(let i=0;i<4;i++)lit(X-70-i*34,at(X)-70-i*130,210,'#dfeeff',.75)}
 /* 눈 위에 남은 자국 */
 function slTrack(X,len,x0,at,D,m,w){g.strokeStyle='#8fabcc88';g.lineWidth=w;g.lineCap='round';g.beginPath();let on=0;for(let x=X;x>Math.max(x0-20,X-len);x-=24){if(slGap(m,D+x))break;on++?g.lineTo(x,at(x)+4):g.moveTo(x,at(x)+4)}g.stroke()}
 /* 썰매에 앉은 사람: 다리는 담요와 난간 뒤로 내려앉고, 망토는 바람에 날려요. 숙이면 몸을 앞으로 웅크려요 */
