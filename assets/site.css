@@ -55,7 +55,7 @@ kbd{display:inline-grid;place-items:center;min-width:42px;height:42px;padding:0 
 
 .keepers{padding-bottom:0}.keepers .wrap{display:grid;grid-template-columns:7fr 5fr;gap:14px 64px;align-items:end;margin-bottom:40px}.keepers .sub{margin:0}
 .keepers ol{display:flex;height:min(600px,46vw);min-height:460px;outline-offset:-3px}.keepers li{position:relative;flex:1 1 0;min-width:0;overflow:hidden;transition:flex-grow .45s cubic-bezier(.2,.7,.2,1)}
-.keepers img{width:100%;height:100%;object-fit:cover;object-position:52% 60%}.keepers li div{position:absolute;inset:auto 0 0;padding:90px 18px 22px;background:linear-gradient(0deg,#0a0710e6 20%,#0a071000);white-space:nowrap}
+.keepers img{width:100%;height:100%;object-fit:cover;object-position:52% 60%}.keepers li:nth-child(6) img{object-position:3% 60%}.keepers li:nth-child(8) img{object-position:24% 60%}/* 좁은 칸에서도 서리 곰과 등불을 삼킨 자의 얼굴이 보이게 */.keepers li div{position:absolute;inset:auto 0 0;padding:90px 18px 22px;background:linear-gradient(0deg,#0a0710e6 20%,#0a071000);white-space:nowrap}
 .keepers span{display:block;font-size:15px;color:#efe6da}.keepers b{font-size:20px;line-height:1.4}
 @media(hover:hover) and (min-width:1001px){.keepers li:hover{flex-grow:1.9}}
 
