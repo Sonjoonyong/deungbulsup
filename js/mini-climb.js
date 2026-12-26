@@ -24,4 +24,4 @@ MINIS[2]={k:'climb',n:'독안개가 차오릅니다!',d:'버섯과 덩굴을 밟
   need(m,X,Y,s){return s.g?0:s.vy>0?60:22},
   pearls:m=>m.P.map(([x,h])=>[W/2+x,clY(h,m.D)-500]),
   tick(m,dt,t){for(const o of m.O)if(o.k==='b'&&!o.cry&&m.D>o.at-60&&m.D<o.at){o.cry=1;sound('w_bat',{v:.4,x:W/2-o.s*400})}},
-  draw:(t,dt)=>drawClimb(t,dt),flood:(n,L,T)=>{if(mini.ph===0)clBakeOne();miniVeil(n,L,T,'#b48ce0','#150c2a')},free:()=>miniFree()};
+  draw:(t,dt)=>drawClimb(t,dt),flood:(n,L,T)=>{if(mini.ph===0&&miniBakeOne()===0)clBakeOne();miniVeil(n,L,T,'#b48ce0','#150c2a')},free:()=>miniFree()};

@@ -187,6 +187,8 @@ const miniBank=c=>miniPic('bank'+c,()=>{const w=360,h=150,z=mk(w,h),q=z.getConte
   /* 뒤에서 앞으로 겹친 뭉게안개: 위쪽은 밝고 아래로 갈수록 가라앉아요 */
   for(let k=0;k<3;k++)for(let i=0;i<9;i++){const x=(i+r()*.8)*w/9,y=h*(.3+k*.24)+r()*16,l=30+r()*16;for(const o of[-w,0,w]){if(x+o<-60||x+o>w+60)continue;const d=q.createRadialGradient(x+o-l*.2,y-l*.35,l*.1,x+o,y,l);d.addColorStop(0,`rgba(${up},.62)`);d.addColorStop(.55,`rgba(${R},${G},${B},.5)`);d.addColorStop(1,`rgba(${dn},0)`);q.fillStyle=d;q.fillRect(x+o-l,y-l,l*2,l*2)}}
   const d=q.createLinearGradient(0,h*.5,0,h);d.addColorStop(0,`rgba(${dn},0)`);d.addColorStop(1,`rgba(${dn},.9)`);q.fillStyle=d;q.fillRect(0,0,w,h);return z});
+/* 처음 알림이 떠 있는 동안 한 장에 하나씩 미리 구워요. 놀이 도중에 구우면 그 순간 화면이 멈칫해요. 다 구웠으면 0 */
+function miniBakeOne(){const f=miniArt?.ep===R.ep?miniArt:null;if(!f?.strip)return miniStrip();const L=[['bank'],['edge1',()=>miniEdge(1)],['edge-1',()=>miniEdge(-1)],['edgeDark1',()=>miniEdgeDark(1)],['edgeDark-1',()=>miniEdgeDark(-1)],['deep',miniDeep],['leaf',miniLeaf],['post',miniPost],...[0,1,2].map(v=>['grown'+v,()=>{MV.made=0;miniGrown(v)}])];for(const[k,go]of L)if(go&&!f[k])return go();return 0}
 function miniVeil(n,L,T,c,end='#0b1c1e'){const m=mini,u=m.ph===0?clamp((m.at-.4)/(MINI.swap-.45),0,1):m.ph===3?1-clamp((m.at-MINI.land)/1.5,0,1):0;if(u<=0)return;const t=calm?0:n,b=miniBank(c),e=ease(u);g.save();
   for(let k=0;k<(trim>1?2:3);k++){const h=vh*e*(1.32-.3*k)+vh*.05*Math.sin(t*.9+k*2)*e,w=vh*(1.9+.4*k),top=T+vh-h,x0=-((((t*(26+34*k)+k*190)%w)+w)%w);g.globalAlpha=Math.min(1,u*2.2)*(.5+.16*k);for(let x=x0;x<vw;x+=w)g.drawImage(b,L+x,top,w+1,h+8)}
   g.globalAlpha=1;if(u>.45){g.globalAlpha=((u-.45)/.55)**2;g.fillStyle=end;g.fillRect(L,T,vw,vh)}

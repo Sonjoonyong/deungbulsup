@@ -24,5 +24,5 @@ MINIS[5]={k:'thorn',n:'가시벽이 다가옵니다!',d:'벽의 빈 곳에 올�
   need(m,X,Y,s){return s.g?0:14},
   pearls:m=>m.P.map(([s,x,y])=>[m.D>s-260&&m.D<s+250?W/2+x:-9e4,y-500]),
   tick(m,dt,t){for(const o of m.O)if((o.k==='w'||o.k==='l')&&!o.cry&&m.D>o.s-620){o.cry=1;sound('creak',{v:.45,x:W/2+o.dir*400})}else if(o.k==='t'&&!o.cry&&m.D>o.s+86){o.cry=1;sound('a_bramble',{v:.5,x:W/2+o.x})}},
-  draw:(t,dt)=>drawThorn(t,dt),flood:(n,L,T)=>{if(mini.ph===0)thBakeOne();miniVeil(n,L,T,'#8f8a5a','#0d120c')},free:()=>miniFree()};
+  draw:(t,dt)=>drawThorn(t,dt),flood:(n,L,T)=>{if(mini.ph===0&&miniBakeOne()===0)thBakeOne();miniVeil(n,L,T,'#8f8a5a','#0d120c')},free:()=>miniFree()};
 const THSOLID=[[0,THN.floor,1200,'f'],...THP.map(([x,y,w])=>[x,y,w,'b'])];

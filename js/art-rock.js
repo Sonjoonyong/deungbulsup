@@ -40,7 +40,7 @@ function rkBall(art,R0,x,y,R,a,al=1){const k=R/R0;g.save();g.translate(W/2+x,y-5
 /* 돌 조각과 나뭇잎 */
 const rkChips=['M-11 4L-7 -8 4 -10 12 -1 6 8 -5 9Z','M-10 -2L-2 -10 10 -5 8 7 -6 8Z','M-8 6L-9 -5 1 -9 10 2 2 9Z'].map((d,i)=>fxArt(28,24,14,12,q=>{ink(q,d,RKC[3-i%2],RKL,2);ink(q,['M-7 -8L4 -10 2 0 -11 4Z','M-2 -10L10 -5 0 0 -10 -2Z','M-9 -5L1 -9 0 0 -8 6Z'][i],RKC[1])}));
 const rkLeaf=['#3f9a78','#8fce96','#c9d28a'].map(c=>fxArt(22,12,11,6,q=>{ink(q,'M-10 0Q-3 -7 10 -1Q0 7 -10 0Z',c,'#0f3a38',1.4);ink(q,'M-8 0L8 -1',null,'#0f3a3888',1)}));
-const rkBit=(L,i,x,y,a,s,al=1)=>{const p=L[i%L.length];g.save();g.translate(W/2+x,y-500);g.rotate(a);g.scale(s,s);g.globalAlpha=al;put2(p);g.restore();g.globalAlpha=1};
+const rkBit=(L,i,x,y,a,s,al=1)=>{const p=L[Math.abs(i|0)%L.length];g.save();g.translate(W/2+x,y-500);g.rotate(a);g.scale(s,s);g.globalAlpha=al;put2(p);g.restore();g.globalAlpha=1};
 const RKDUST='#a6cdb8',rkDust=(x,y,r,a)=>puff(RKDUST,W/2+x,y-500,r,a);
 /* ----- 길가의 풍경: 석등, 고사리 말고도 선돌, 쓰러진 통나무, 그루터기 ----- */
 const rkMonolith=art2(96,170,48,160,q=>{const r=rngOf(31);ink(q,'M-34 8L-30 -96 -18 -146 8 -152 26 -122 32 8Z',grad(q,-150,8,'#a4b8a6','#5f7f79','#2b484b'),RKL,2.6);ink(q,'M8 -152L26 -122 32 8H14L6 -110Z','#2d4c4f99');ink(q,'M-18 -146L6 -110 -4 -60 -30 -50M-4 -60L10 -20',null,'#1d3a3faa',2);ink(q,'M-12 -92Q-2 -108 8 -92M-14 -90H10M-12 -90Q-18 -74 -10 -62H6Q14 -74 8 -90',null,'#bfe8cf99',2);ink(q,'M-10 -46L-4 -40 -10 -34M0 -46L6 -40 0 -34',null,'#bfe8cf77',1.8);moss(q,-6,-148,44,r);moss(q,0,-2,66,r);moss(q,-20,-60,24,r);vineAt(q,20,-120,70,'#1f6b58','#5cc394');sprig(q,-30,4,34,-.5,'#1f6b58','#3f9a78')});
@@ -82,3 +82,4 @@ function drawRock(t,dt){const m=mini,D=m.D,F=ROCK.floor,v=m.ph===1?m.q.v[m.lap]:
   over(n){miniPits(m.G.map(([s,w])=>[s-w/2-D,s+w/2-D]),F);const x0=MV.x0,x1=MV.x1;for(const o of m.O){if(o.k==='f'){const X=o.s-D,p=(D-(o.at-FALLR.warn))/FALLR.warn;if(p>0&&p<1&&X>x0&&X<x1){const u=clamp(p*1.2,0,1);miniEdgeRed(()=>g.ellipse(W/2+X,F-499,(o.r+8)*(1.5-.5*u),5,0,0,TAU),.35+.5*u,1.8)}}
       else{const X=rkX(o,D);if(X>x0-30&&X<x1+30)miniEdgeRed(()=>g.arc(W/2+X,rkY(o,D)-500,o.r+1,Math.PI*.62,Math.PI*1.38),.5,1.2);else if(X>=x1+30&&X<x1+430)swWarn(x1,o.k==='h'?F-120:F-o.r,1-(X-x1)/430,t)}}
     if(b.warn){g.save();g.setLineDash([13,10]);const X=W/2+ROCK.near+18;hazLine(X,-420,X,F-500,b.warn*(calm?.9:.72+.28*Math.sin(t*14)),2);g.restore()}}})}
+const RKBAKE=()=>[...rkRocks,rkBoulder,rkShade,...rkChips,...rkLeaf,rkMonolith,rkLog,rkStump,trapArt,miniFilm,beadArt,miniSeed];
