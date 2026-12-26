@@ -12,14 +12,8 @@ const freed=k=>cnt('b_'+k)>0,nightHome=()=>cnt('t_night')>0;
 
 /* 짧은 장면들. s=글, go(장면 안에서 흐른 초, 너비)=그림. 화면 높이는 640이에요 */
 const actor=(k,x,y,s,f=1,t=now())=>{g.save();g.translate(x,y);g.scale(s,s);const m=MOBS[k];drawMob({id:3,k,el:0,x:0,y:0,vx:0,vy:0,f,g:true,s:1,w:m.w,h:m.h,hit:-9,stun:0,root:0,act:null,burn:null,max:1,mine:0,by:new Map(),trait:0},t);g.restore()};
-const bigLamp=(x,y,s,a)=>{g.save();g.globalAlpha=.35+.65*a;g.translate(x,y);g.rotate(calm?0:.03*Math.sin(now()*1.1+x));g.scale(s,s);g.drawImage(lanternArt,-20,-29,40,58);g.restore();if(a>0){g.save();g.globalCompositeOperation='lighter';shine(g,'#ff9c21',x,y,120*s*.8,.5*a);shine(g,'#ffe2a0',x,y,50*s,.6*a);g.restore()}};
 const dusk=(w,a)=>{g.fillStyle=`rgba(1,12,22,${a})`;g.fillRect(-9,-9,w+18,660)};
-const walkers=(x,y,s,t,gap=84)=>{const L=Object.keys(JOBS).filter(r=>r!==me.r&&r!=='sword').slice(0,5);[...L.map((r,i)=>({r,c:i%6})),{r:me.r,c:me.c,hat:me.hat}].forEach((q,i)=>{const X=x+(i-3)*gap;shine(g,COLORS[q.c],X,y-34*s,95*s,.5);g.save();g.translate(X,y);g.scale(s,s);hero(g,{seed:i,vx:calm?0:150,vy:0,f:1,g:true,walk:t*7+i,...q},t);g.restore()})};
 const TALES={}; // 장면들: 처음 이야기는 tale-pro.js, 지역은 tale-*.js, 끝과 밤은 tale-end.js
-/* 밤: 별이 비치는 둥근 어둠 */
-function nightArt(x,y,s,a,t){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);shine(g,'#7f8dff',0,-20,150,.5*a);g.globalAlpha=a;path(g,'M-62 34Q-84 -34 -46 -66Q-34 -96 -22 -72Q0 -82 22 -72Q34 -96 46 -66Q84 -34 62 34Q34 46 0 42Q-34 46 -62 34Z','#0d1238','#5d6ad0',2.5);const r=rngOf(5);for(let i=0;i<16;i++){const X=(r()-.5)*96,Y=-50+r()*78;shine(g,'#dfe4ff',X,Y,5,.4+.5*Math.sin((calm?0:t)*2+i))}
-  const b=!calm&&t%4<.13?.12:1;for(const k of[-1,1]){oval(g,k*20,-22,9,11*b,'#fff2c4');oval(g,k*20+2,-21,4,6*b,'#1a1f4d')}g.restore()}
-
 /* 장면 틀: 누르면 다음으로, 건너뛰기로 끝. 싸움과는 겹치지 않고, 친구가 먼저 떠나면 바로 끝나요 */
 let tale=null;
 function playTale(k,done){if(tale)stopTale();$('taleX').textContent='건너뛰기';letGo();tale={k,L:k==='road'?roadTale:TALES[k],i:0,t0:now(),ep:R.ep,done};$('tale').hidden=false;$('stage').classList.add('telling');taleText()}
@@ -42,8 +36,8 @@ const endTale=then=>{endThen=then}; // 함께 돌아온 모두가 같이 봐요.
 /* 큰 나무에 돌아와 사는 등불지기 */
 const homes=()=>[...Object.keys(LORE).filter(freed).map(k=>({k,...LORE[k]})),...(nightHome()?[{k:'night',...NIGHT}]:[])];
 const nearHome=()=>homes().find(q=>Math.abs(q.at-me.x)<105&&Math.abs(me.y-ground(q.at))<90);
-function drawHomes(n,vis,lights){for(const q of homes()){if(!vis(q.at,130))continue;const y=ground(q.at)-(q.fly?q.fly+(calm?0:Math.sin(n*1.6)*6):0);if(q.k==='night')nightArt(q.at,y-26,.62,1,n);else actor(q.k,q.at,y,q.s,me.x<q.at?-1:1,n);lights.push([q.at,y-50,150,q.k==='night'?'#a9b8ff':'#ffd98a',.75])}}
-function labelHome(n,F){const q=nearHome();if(!q||$('gift').hidden===false)return;const s=q.say[Math.floor(n/4)%q.say.length],y=ground(q.at)-(q.k==='night'?86:MOBS[q.k].h*q.s+(q.fly||0)+52);g.font=F(14);const w=g.measureText(s).width+26,h=fz(14)+15,name=q.n||MOBS[q.k].n;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(q.at-w/2,y-h,w,h,15);g.moveTo(q.at-6,y-1);g.lineTo(q.at+6,y-1);g.lineTo(q.at,y+8);g.fill();g.fillStyle='#062630';g.fillText(s,q.at,y-h/2+fz(14)*.36);g.font=F(13);g.lineWidth=4;g.strokeStyle='#04060acc';g.strokeText(name,q.at,y-h-8);g.fillStyle='#ffe2a0';g.fillText(name,q.at,y-h-8)}
+function drawHomes(n,vis,lights){for(const q of homes()){if(!vis(q.at,130))continue;const y=ground(q.at)-(q.fly?q.fly+(calm?0:Math.sin(n*1.6)*6):0);if(q.k==='night')kid(q.at,y+2,n,{s:.86,f:me.x<q.at?-1:1,look:.4,happy:Math.abs(q.at-me.x)<105&&n%5<3.2});else actor(q.k,q.at,y,q.s,me.x<q.at?-1:1,n);lights.push([q.at,y-50,150,q.k==='night'?'#a9b8ff':'#ffd98a',.75])}}
+function labelHome(n,F){const q=nearHome();if(!q||$('gift').hidden===false)return;const s=q.say[Math.floor(n/4)%q.say.length],y=ground(q.at)-(q.k==='night'?98:MOBS[q.k].h*q.s+(q.fly||0)+52);g.font=F(14);const w=g.measureText(s).width+26,h=fz(14)+15,name=q.n||MOBS[q.k].n;g.fillStyle='#f1fbf5';g.beginPath();g.roundRect(q.at-w/2,y-h,w,h,15);g.moveTo(q.at-6,y-1);g.lineTo(q.at+6,y-1);g.lineTo(q.at,y+8);g.fill();g.fillStyle='#062630';g.fillText(s,q.at,y-h/2+fz(14)*.36);g.font=F(13);g.lineWidth=4;g.strokeStyle='#04060acc';g.strokeText(name,q.at,y-h-8);g.fillStyle='#ffe2a0';g.fillText(name,q.at,y-h-8)}
 
 /* 수첩의 이야기 쪽 */
 function talePage(){const box=$('p_tale'),n=Object.keys(LORE).filter(freed).length,p=document.createElement('p');p.textContent=`큰 나무로 돌아온 등불지기 ${n}/${Object.keys(LORE).length}`;
