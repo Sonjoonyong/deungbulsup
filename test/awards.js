@@ -49,7 +49,7 @@ if(dir){
 {const C=crew(4);C.start();C.set(SIX);C.end(2);C.go(8,()=>C.all('gala?.step>=1').every(Boolean));const by=C.W[0].run('gala.res.by'),w=C.W.find(w=>w.run('uid')===by),b=res(C)[0];C.cut.add(w);const t=C.W.find(q=>q!==w).T;
   ok('진행자가 나가도 끝까지',C.go(90,()=>C.all("gala.over").every(Boolean)));ok('상은 그대로',same(res(C))&&res(C)[0]===b);console.log('      남은 시간',((C.W.find(q=>q!==w).T-t)/1000).toFixed(0)+'초');ok('끝나면 결과 화면',C.all("!$('end').hidden").every(Boolean));ok('오류 없음',!C.errs().length,C.errs()[0])}
 /* 이야기를 늦게 보는 친구 */
-{const C=crew(3);C.start();C.W[2].run('save.n.t_end=0');C.set(SIX);C.end(2);C.go(3);ok('처음 깬 친구가 있으면 마지막 이야기부터 함께',C.all('!!tale&&gala&&!gala.on&&!gala.res').every(Boolean),C.all('[!!tale,gala?.on].join()').join(' '));ok('이야기가 끝나면 시상식',C.go(40,()=>C.all('gala.step>=0&&gala.on&&!tale').every(Boolean)),C.all('[gala.step,gala.on,!!tale].join()').join(' '));ok('같은 상',same(res(C)));ok('오류 없음',!C.errs().length,C.errs()[0])}
+{const C=crew(3);C.start();C.W[2].run('save.n.t_end=0');C.set(SIX);C.end(2);C.go(3);ok('처음 깬 친구가 있으면 마지막 이야기부터 함께',C.all('!!tale&&gala&&!gala.on&&!gala.res').every(Boolean),C.all('[!!tale,gala?.on].join()').join(' '));ok('이야기가 끝나면 시상식',C.go(90,()=>C.all('gala.step>=0&&gala.on&&!tale').every(Boolean)),C.all('[gala.step,gala.on,!!tale].join()').join(' '));ok('같은 상',same(res(C)));ok('오류 없음',!C.errs().length,C.errs()[0])}
 /* 한 명만 늦게 준비될 때 */
 {const C=crew(3);C.start();C.set(SIX);const w=C.W[2];w.run('{awardNight=(g=>(...a)=>{g(...a);endThen=()=>{}})(awardNight)}');C.end(2);C.go(4);ok('늦는 친구를 잠깐 기다림',C.W[0].run('gala.on&&!gala.res'));ok('8초 뒤에는 함께 시작',C.go(12,()=>C.all('gala.step>=0&&gala.on').every(Boolean)),C.all('[gala.step,gala.on].join()').join(' '));ok('같은 상',same(res(C)))}
 /* 못 깼을 때, 일찍 끝났을 때, 혼자일 때 */
