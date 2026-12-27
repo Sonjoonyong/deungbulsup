@@ -1,1 +1,1 @@
-window.forestAPI="https://rriahjcgfslgqkxsiegi.supabase.co/functions/v1/forest-rank";window.forestGame="pack/game.js?v=11.25";
+window.forestAPI="https://rriahjcgfslgqkxsiegi.supabase.co/functions/v1/forest-rank";window.forestGame="pack/game.js?v=11.26";
