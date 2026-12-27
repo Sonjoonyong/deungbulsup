@@ -23,6 +23,12 @@
     };
     try{if(['dbs_run','dbs_park'].some(k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return (Array.isArray(v)?v:[v]).some(x=>x?.d&&!x.over)})){$('playButton').textContent='이어하기';$('saved').hidden=false;$('fresh').hidden=true}}catch{}
   }
+  // 게임 파일을 미리 받아 둔다: 시작 단추에 손이 가면 바로, 하던 모험이 있는 사람은 첫 화면이 다 뜬 뒤 한가할 때. 데이터를 아끼는 설정이면 하지 않는다
+  if($('playButton')&&window.forestGame&&!navigator.connection?.saveData) {
+    let did=false;const early=()=>{if(did)return;did=true;const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=window.forestGame;document.head.append(l)};
+    for(const el of [$('playButton'),$('join')])for(const k of ['pointerenter','pointerdown','focus'])el.addEventListener(k,early,{passive:true});
+    if(!$('saved').hidden)addEventListener('load',()=>setTimeout(early,1200));
+  }
   // 실제 플레이 영상: 화면에 들어올 때 받아서 틀고, 멈춤 단추를 둔다. 조각 요청을 받지 않는 서버에서도 사파리가 틀 수 있게 통째로 받아 넘긴다
   if($('film')) {
     const film=$('film'),button=$('filmButton');
