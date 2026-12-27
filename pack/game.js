@@ -1392,7 +1392,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.30';
+const PATCH='11.31';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -8550,7 +8550,7 @@ return{v:RUNV,len:lastOf(),code:hereCode(),u:uid,pid:me.pid,name:me.name,c:me.c,
 function stash(){
 if(!me.in||camp()||frozen||waking||S.ask?.fresh||NET.kind==='test')return;
 if(swapped())return;const z=snapRun();let out=[];
-if(stash.raw&&rawOf('dbs_run')!==stash.raw){const o=readRun();if(!o){if(document.hidden)return}else if(runKey(o)!==runKey(z))stash.key='';else if(!dayOf(z.seed)&&farOf(o.bk,o.d)>farOf(z.bk,z.d))return}
+if(stash.raw&&rawOf('dbs_run')!==stash.raw){const o=readRun();if(!o){if(document.hidden)return}else if(runKey(o)!==runKey(z))stash.key='';else if(!dayOf(z.seed)&&o.d>z.d)return}
 if(!tally.kept){tally.kept=1;const w=dayOf(R.seed)?readRun():null;if(w&&runKey(w)===runKey(z)&&w.d>z.d)out.push(w)}
 if(stash.key!==runKey(z)){stash.key=runKey(z);out.push(...parkOthers(z))}
 try{const t=JSON.stringify({...z,cp:S.cp,crew:[...S.crew.values()].filter(m=>m.pid!==me.pid).slice(-8)});localStorage.dbs_run=t;stash.raw=t;savedAt=localStorage.dbs_run?R.ep*2+(R.clear?1:0):-1}catch{savedAt=-1}

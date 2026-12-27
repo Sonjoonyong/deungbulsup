@@ -15,7 +15,7 @@
   const go = (u = to) => location.replace(u.href);
   const data = {};
   if (pack?.data && typeof pack.data === 'object')
-    for (const [k, v] of Object.entries(pack.data)) if (/^dbs_\w{1,24}$/.test(k) && !['dbs_moved', 'dbs_gen', 'dbs_bak'].includes(k) && typeof v === 'string') data[k] = v;
+    for (const [k, v] of Object.entries(pack.data)) if (/^dbs_\w{1,24}$/.test(k) && !['dbs_moved', 'dbs_gen', 'dbs_bak', 'dbs_sync', 'dbs_shelf'].includes(k) && typeof v === 'string') data[k] = v;
   const parse = (from, k) => { try { return JSON.parse(from[k] || 'null'); } catch { return null; } };
   const bundle = from => ({s: parse(from, 'dbs_save') || {}, m: parse(from, 'dbs_me') || {}, p: parse(from, 'dbs_tip') || [], r: parse(from, 'dbs_run') || undefined, k: parse(from, 'dbs_park') || []});
   const played = b => !!(b.s.light || b.s.wins || b.s.best || b.s.deep || Object.keys(b.s.n || {}).length || Object.keys(b.s.feats || {}).length || b.r || b.k.length);
