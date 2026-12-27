@@ -1,4 +1,4 @@
-/pack/game.js
+/pack/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=604800
 /assets/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
