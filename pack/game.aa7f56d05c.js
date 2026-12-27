@@ -1392,7 +1392,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.31';
+const PATCH='11.32';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -8538,7 +8538,8 @@ function readRun(){return cleanRun(heldOf('dbs_run'))}
 const runKey=z=>dayOf(z.seed)?`${z.seed}/${z.code}`:`${z.seed}`,kindOf=z=>z.code?'team':dayOf(z.seed)?'day':'solo',hereCode=()=>NET.kind==='code'?NET.code:'';
 function runsNow(){const seen=new Set(),P=heldOf('dbs_park');return[readRun(),...(Array.isArray(P)?P:[]).slice(0,9).map(q=>cleanRun(q))].filter(z=>z&&!seen.has(runKey(z))&&seen.add(runKey(z))).sort((a,b)=>b.at-a.at)}
 const savedOf=seed=>runsNow().find(z=>z.seed===seed&&!z.over&&(!dayOf(seed)||z.code===hereCode()))||null;
-const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{if(frozen)return;const L=runsNow(),K=L.filter(z=>runKey(z)!==key);try{localStorage.removeItem('dbs_run');if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{};stash.raw=''};
+let runGone=null,farRuns=()=>[],runHold=null;
+const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{if(frozen)return;const L=runsNow(),K=L.filter(z=>runKey(z)!==key);try{localStorage.removeItem('dbs_run');if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{};stash.raw='';runGone?.(L.filter(z=>runKey(z)===key))};
 function parkOthers(mine){
 const key=runKey(mine),n={team:TEAMS,day:1,solo:SOLOS},K=[],out=[];n[kindOf(mine)]--;for(const z of runsNow())if(runKey(z)!==key)n[kindOf(z)]-->0?K.push(z):out.push(z);
 try{if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}return out}
@@ -8585,8 +8586,8 @@ enterRoom(z.clear?[ep,z.seed,z.d,z.k,z.n,0,z.t,z.fl,'',z.bk]:[ep,z.seed,z.d,'hal
 if(z.clear){R.clear=z.clear;R.clearAt=now();R.paid=1;mobs.length=0;me.x=Math.max(170,W-640);me.y=ground(me.x);cam.x=me.x;stash();askBless()}
 skillButtons()}
 const agoText=t=>{const d=Math.floor((Date.now()+9*36e5)/864e5)-Math.floor((t+9*36e5)/864e5);return!t||d<0?'':d===0?'오늘':d===1?'어제':`${d}일 전`};
-const runText=z=>`${ZONES[zoneOf(z.d,z.seed)].n} ${stepOf(z.d)}번째 방`,runMore=z=>[JOBS[z.r].n,z.t?`깊이 ${z.t}`:'',dayOf(z.seed)?'오늘의 숲':'',z.code?z.crew?.length?`${z.crew.length+1}명 · 방 코드 ${z.code}`:`방 코드 ${z.code}`:'혼자',agoText(z.at)].filter(Boolean).join(' · ');
-const byLink=z=>!!z.code&&z.code===location.hash.slice(1),runsFor=()=>{const L=runsNow().filter(z=>!z.over),H=L.filter(byLink);return[...H,...L.filter(z=>!H.includes(z))]};
+const runText=z=>`${ZONES[zoneOf(z.d,z.seed)].n} ${stepOf(z.d)}번째 방`,runMore=z=>[z.far&&`${z.far}에서 하던 모험`,JOBS[z.r].n,z.t?`깊이 ${z.t}`:'',dayOf(z.seed)?'오늘의 숲':'',z.code?z.crew?.length?`${z.crew.length+1}명 · 방 코드 ${z.code}`:`방 코드 ${z.code}`:z.team?'친구와':'혼자',agoText(z.at)].filter(Boolean).join(' · ');
+const byLink=z=>!!z.code&&z.code===location.hash.slice(1),runsFor=()=>{const F=farRuns(),L=(F.length?[...runsNow(),...F].sort((a,b)=>b.at-a.at):runsNow()).filter(z=>!z.over),H=L.filter(byLink);return[...H,...L.filter(z=>!H.includes(z))]};
 const oneOf=L=>L.length<2||byLink(L[0])&&!byLink(L[1]);
 function contButtons(){const L=me.in||R.d>0?[]:runsFor(),z=L[0],many=!oneOf(L);for(const id of['cont','cont2']){const b=$(id);b.hidden=!z;b.disabled=waking;if(z)b.innerHTML=waking?'<b>친구 접속 확인 중</b>':many?`<b>이어하기<i> · 진행 중인 모험 ${L.length}개</i></b><span>${runText(z)} 외 ${L.length-1}개 중에서 선택</span>`:`<b>이어하기<i> · ${runText(z)}</i></b><span>${runMore(z)}</span>`}$('play').classList.toggle('second',!!z);$('go').disabled=waking;goText()}
 function askRuns(L){
@@ -8594,7 +8595,7 @@ $('carry')?.remove();const e=document.createElement('div'),box=document.createEl
 for(const z of L){const b=document.createElement('button');b.type='button';b.className='run';b.innerHTML=`<b>${runText(z)}</b><span>${runMore(z)}</span>`;b.onclick=()=>{e.remove();resumeRun(z)};box.append(b)}
 const x=Object.assign(document.createElement('button'),{type:'button',className:'no',textContent:'닫기'});x.onclick=()=>e.remove();box.append(x);e.append(box);document.body.append(e)}
 function resumeRun(z){
-if(waking||me.in)return;const L=runsFor();if(!L.length)return;if(!z?.seed){if(!oneOf(L)){askRuns(L);return}z=L[0]}enableAudio();wide();
+if(waking||me.in)return;const L=runsFor();if(!L.length)return;if(!z?.seed){if(!oneOf(L)){askRuns(L);return}z=L[0]}if(runHold?.(z))return;enableAudio();wide();
 if(NET.kind==='code'&&NET.code!==z.code){try{sessionStorage.dbs_go=runKey(z);history.replaceState(null,'',z.code?'#'+z.code:location.pathname+location.search)}catch{}location.reload();return}
 me.r=z.r;me.name=$('name').value.trim().slice(0,10)||z.name||'나그네';pick();S.met=null;
 if(!z.code&&!inClaude){backIn(z);return}
