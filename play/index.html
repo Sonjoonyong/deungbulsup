@@ -20,8 +20,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   location.replace(home + (any ? 'move/#' + encodeURIComponent(JSON.stringify({to: to, data: data})) : to));
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.b11051d283.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.29 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.bc9a0a5796.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.30 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -315,6 +315,9 @@ body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-
 #carry .run{display:block;width:100%;padding:8px 16px;margin-right:0;text-align:left}#carry .run b,#carry .run span{display:block}#carry .run span{font-size:14px;color:var(--mist)}
 @media(max-height:500px){#carry>div{padding:10px 18px 12px;width:min(640px,100%)}#carry>div>div{margin:6px 0}#carry section{padding:4px 12px}#carry p{margin:1px 0;font-size:14px;line-height:1.35}#carry h2{font-size:19px}#carry button{margin-top:6px;min-height:44px}}
 #p_log form input{flex:1 1 200px;min-width:0;height:44px;margin:4px 0;border-radius:0;border:0;border-bottom:1px solid var(--line2,#408589);background:#ffffff08;color:inherit;padding:0 14px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#noSave,#noSave2{margin:0;color:#ffd0a6;font-size:14px;line-height:1.45;text-align:center;word-break:keep-all}#noSave[hidden],#noSave2[hidden]{display:none}
+#noSave{position:absolute;left:50%;bottom:calc(var(--edge,12px) + 34px);transform:translateX(-50%);width:min(460px,calc(100vw - 32px));padding:7px 14px;border-radius:2px;border:1px solid #ff9a5c66;background:var(--pane,#062630e6)}#noSave2{padding:8px 14px 0}
+@media(max-height:500px){#noSave{font-size:13px;bottom:calc(var(--edge,12px) + 24px);width:min(560px,calc(100vw - 260px))}#noSave2{font-size:13px;padding-top:4px}}
 body.turned{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
 #hud{left:var(--sl);right:var(--sr);--up:calc(var(--sb)*.6)}
 #hud .panel,#hud #menu,.flat #hud #bless{left:calc(-1*var(--sl));right:calc(-1*var(--sr));padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr))}
@@ -1095,6 +1098,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
       <span lang="en" aria-hidden="true">LANTERN FOREST</span>
     </div>
     <button id="cont" type="button" hidden></button>
+    <p id="noSave" role="status" hidden></p>
     <button id="play" type="button">
       <svg viewBox="0 0 340 74" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -1131,6 +1135,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
     <section id="detail"><h2 id="roleName"></h2><dl id="info"></dl></section>
   </div>
   </div>
+  <p id="noSave2" role="status" hidden></p>
   <div id="goBox"><button id="cont2" type="button" hidden></button><button id="go" type="submit">숲으로 들어가기</button><button id="solo" type="button" hidden>혼자 하기</button></div>
 </form>
 <section id="lobby" aria-label="대기방" hidden>
@@ -1147,7 +1152,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="../pack/game.b11051d283.js" onerror="again(this)"></script>
-<script src="../assets/settings.00ea305774.js" onerror="again(this)"></script><script src="../assets/rank-client.9964126424.js" onerror="again(this)"></script><script src="../assets/play.7707caf135.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script>
+<script src="../pack/game.bc9a0a5796.js" onerror="again(this)"></script>
+<script src="../assets/settings.4386f53d54.js" onerror="again(this)"></script><script src="../assets/rank-client.9964126424.js" onerror="again(this)"></script><script src="../assets/play.7707caf135.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script>
 </body>
 </html>

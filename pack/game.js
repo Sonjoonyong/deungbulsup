@@ -1392,7 +1392,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.29';
+const PATCH='11.30';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -2558,11 +2558,38 @@ $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[t
 $('endB').textContent=[1,2,4].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(pathNames(),Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'획득한 축복 없음';if(lampLine())$('endB').textContent+=` / 큰 등불: ${lampLine()}`;
 relicEnd();
 clearBless();if(waking)$('end').hidden=false;else if(me.in)awardNight(end,d,()=>{$('end').hidden=!camp()})}
-let save={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0};try{save={...save,...JSON.parse(localStorage.dbs_save||'{}')}}catch{}
-for(const k of['up','n','job','feats'])if(!save[k]||typeof save[k]!=='object'||Array.isArray(save[k]))save[k]={};
-for(const k of['lamps','deep','tier','light','best','wins','hat']){const v=Math.floor(+save[k]);save[k]=Number.isFinite(v)?Math.max(0,v):0}
-save.deep=Math.min(save.deep,TIERS);save.tier=Math.min(save.tier,save.deep);
-const keep=()=>{if(!frozen)try{localStorage.dbs_save=JSON.stringify(save)}catch{}};
+const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v),NUMS=['lamps','deep','tier','light','best','wins','hat'],TOPN=['deep','reso'];
+const rawOf=k=>{try{return localStorage[k]||''}catch{return''}},readMap=k=>{try{const q=JSON.parse(rawOf(k)||'null');return isMap(q)?q:null}catch{return null}};
+function tidySave(q){
+const s={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0,...q};
+for(const k of['up','n','job','feats'])if(!isMap(s[k]))s[k]={};for(const k of NUMS){const v=Math.floor(+s[k]);s[k]=Number.isFinite(v)?Math.max(0,v):0}
+s.deep=Math.min(s.deep,TIERS);s.tier=Math.min(s.tier,s.deep);return s}
+const nOf=(q,k)=>{const v=+q?.[k];return Number.isFinite(v)?v:0},namesIn=(...L)=>new Set(L.flatMap(q=>isMap(q)?Object.keys(q):[]));
+const older=(b,d)=>['wins','best','deep','lamps'].some(k=>nOf(d,k)<nOf(b,k))||['n','feats','up'].some(m=>Object.keys(b[m]||{}).some(k=>nOf(d[m],k)<nOf(b[m],k)))||Object.keys(b.job||{}).some(r=>['run','win','boss','best'].some(k=>nOf(d.job?.[r],k)<nOf(b.job[r],k)));
+function mixDay(d,m){
+if(!isMap(d)||!isMap(m))return isMap(m)?m:d;const a=nOf(m,'d')-nOf(d,'d')||nOf(m,'s')-nOf(d,'s'),x=a>=0?m:d,b=nOf(m,'last')-nOf(d,'last')||nOf(m,'row')-nOf(d,'row'),y=b>=0?m:d;
+return{d:x.d,s:x.s,r:x.r,t:x.t,n:Math.max(nOf(d,'n'),nOf(m,'n')),last:y.last,row:y.row}}
+function mixSave(b,d,m,old=older(b,d)){
+const top=(k,B,D,M)=>Math.max(nOf(D,k),nOf(M,k)),add=(k,B,D,M)=>{const v=nOf(B,k),w=nOf(M,k);return old||!v&&w<=1?Math.max(nOf(D,k),w):Math.max(0,nOf(D,k)+w-v)},picked=k=>JSON.stringify(m[k])!==JSON.stringify(b[k])?m[k]:d[k]??m[k];
+const each=(f,B,D,M)=>{const o={};for(const k of namesIn(D,M))o[k]=f(k,B,D,M);return o},o={...d,...m};
+for(const k of['lamps','deep','best'])o[k]=top(k,b,d,m);o.wins=add('wins',b,d,m);
+o.up=each(add,b.up,d.up,m.up);o.n=each((k,...q)=>(TOPN.includes(k)?top:add)(k,...q),b.n,d.n,m.n);o.feats=each(top,b.feats,d.feats,m.feats);o.job={};
+for(const r of namesIn(d.job,m.job)){const B=b.job?.[r],D=d.job?.[r],M=m.job?.[r],F=[nOf(D,'fast'),nOf(M,'fast')].filter(v=>v>0);o.job[r]=each((k,...q)=>(k==='best'?top:add)(k,...q),B,D,M);if(F.length)o.job[r].fast=Math.min(...F)}
+let twice=0;if(!old){for(const k in FEATS)if(!b.feats?.[k]&&d.feats?.[k]&&m.feats?.[k])twice+=FEATS[k].l;if(nOf(m.day,'last')===nOf(d.day,'last')&&nOf(d.day,'last')>nOf(b.day,'last'))twice+=DAYGIFT}
+o.light=old?top('light',b,d,m):Math.max(0,d.light+m.light-b.light-twice);
+o.day=mixDay(d.day,m.day);for(const k of['tier','hat','keys'])o[k]=picked(k);o.tier=Math.min(nOf(o,'tier'),o.deep);return o}
+let save=tidySave(readMap('dbs_save')),seenRaw=rawOf('dbs_save'),seenSave=JSON.parse(JSON.stringify(save)),mended=false;
+const genNow=()=>rawOf('dbs_gen'),myGen=genNow(),newGen=()=>{try{localStorage.dbs_gen=Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.removeItem('dbs_bak')}catch{}};
+{const q=readMap('dbs_bak'),z=q&&(q.g||'')===myGen&&isMap(q.s)?tidySave(q.s):null;if(z&&older(z,save)){save=mixSave(z,save,z,true);mended=true}}
+let canSave=true;try{localStorage.dbs_try='1';canSave=localStorage.dbs_try==='1';localStorage.removeItem('dbs_try')}catch{canSave=false}
+const swapped=()=>{if(genNow()===myGen)return false;frozen=true;location.reload();return true};
+function takeSave(){
+const raw=rawOf('dbs_save');if(raw===seenRaw)return false;const q=readMap('dbs_save');seenRaw=raw;if(!q)return true;
+const d=tidySave(q),old=older(seenSave,d);Object.assign(save,mixSave(seenSave,d,save,old));seenSave=d;return old}
+function keep(){
+if(frozen||swapped())return;takeSave();
+try{const s=JSON.stringify(save);localStorage.dbs_save=s;seenRaw=s;seenSave=JSON.parse(s);if(!canSave){canSave=true;shutSaySoon()}}catch{if(canSave){canSave=false;shutSaySoon()}return}
+try{localStorage.dbs_bak=JSON.stringify({g:myGen,s:seenSave})}catch{}}
 function reward(end,d,len=lastOf(tally.seed),per=PER){let got=Math.round((tally.rooms*5+Math.min(150,tally.kills*.4)+Math.floor((end===2?len:d-1)/per)*30+(end===2?60:0))*(1+.2*gift('hoard'))*oathLight()*(1+.2*R.t0)*(omensOf(tally.seed).some(o=>o.k==='gold')?1.4:1))+tally.bonus-(me.debt||0);got=Math.max(0,got);save.light+=got;save.lamps=Math.max(save.lamps|0,Math.min(3,Math.floor((end===2?len:d-1)/per)));save.best=Math.max(save.best,end===2?len:d);if(end===2){save.wins++;if(R.t0>=save.deep&&save.deep<TIERS){save.deep++;save.tier=save.deep;soon(1.5,()=>toast(`숲의 깊이 ${save.deep} 해금! ${DEPTH[save.deep]}`))}}keep();return got}
 const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now();for(const o of S.others.values())if(o.r&&T-o.at<4000)t=Math.max(t,o.tr|0);return t};
 {const e=document.createElement('span');e.id='bits';$('goal').after(e)}
@@ -8511,7 +8538,7 @@ function readRun(){return cleanRun(heldOf('dbs_run'))}
 const runKey=z=>dayOf(z.seed)?`${z.seed}/${z.code}`:`${z.seed}`,kindOf=z=>z.code?'team':dayOf(z.seed)?'day':'solo',hereCode=()=>NET.kind==='code'?NET.code:'';
 function runsNow(){const seen=new Set(),P=heldOf('dbs_park');return[readRun(),...(Array.isArray(P)?P:[]).slice(0,9).map(q=>cleanRun(q))].filter(z=>z&&!seen.has(runKey(z))&&seen.add(runKey(z))).sort((a,b)=>b.at-a.at)}
 const savedOf=seed=>runsNow().find(z=>z.seed===seed&&!z.over&&(!dayOf(seed)||z.code===hereCode()))||null;
-const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{if(frozen)return;const L=runsNow(),K=L.filter(z=>runKey(z)!==key);try{localStorage.removeItem('dbs_run');if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}};
+const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{if(frozen)return;const L=runsNow(),K=L.filter(z=>runKey(z)!==key);try{localStorage.removeItem('dbs_run');if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{};stash.raw=''};
 function parkOthers(mine){
 const key=runKey(mine),n={team:TEAMS,day:1,solo:SOLOS},K=[],out=[];n[kindOf(mine)]--;for(const z of runsNow())if(runKey(z)!==key)n[kindOf(z)]-->0?K.push(z):out.push(z);
 try{if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}return out}
@@ -8522,10 +8549,11 @@ const halt=R.k==='halt',q=R.clear?{hp:me.down?1:me.hp,ult:me.ult||0,tally:{...ta
 return{v:RUNV,len:lastOf(),code:hereCode(),u:uid,pid:me.pid,name:me.name,c:me.c,ep:R.ep,seed:R.seed,d:R.d,k:halt?R.after:R.k,n:R.n,t:R.t,fl:R.fl|0,bk:R.bk,clear:halt?0:R.clear,r:me.r,hp:q.hp,ult:q.ult,tally:q.tally,bl:me.bl,vr:me.vr,picks:me.picks,offer:me.offer,deals:me.deals,luck:me.luck,bet:me.bet,pot:me.pot,dare:me.dare,oath:me.oath,cut:me.cut,fury:me.fury,debt:me.debt,x:{...q.x,...extras(0)},sec:now()-tally.t0,at:Date.now()}}
 function stash(){
 if(!me.in||camp()||frozen||waking||S.ask?.fresh||NET.kind==='test')return;
-const z=snapRun();let out=[];
+if(swapped())return;const z=snapRun();let out=[];
+if(stash.raw&&rawOf('dbs_run')!==stash.raw){const o=readRun();if(!o){if(document.hidden)return}else if(runKey(o)!==runKey(z))stash.key='';else if(!dayOf(z.seed)&&farOf(o.bk,o.d)>farOf(z.bk,z.d))return}
 if(!tally.kept){tally.kept=1;const w=dayOf(R.seed)?readRun():null;if(w&&runKey(w)===runKey(z)&&w.d>z.d)out.push(w)}
 if(stash.key!==runKey(z)){stash.key=runKey(z);out.push(...parkOthers(z))}
-try{localStorage.dbs_run=JSON.stringify({...z,cp:S.cp,crew:[...S.crew.values()].filter(m=>m.pid!==me.pid).slice(-8)});savedAt=localStorage.dbs_run?R.ep*2+(R.clear?1:0):-1}catch{savedAt=-1}
+try{const t=JSON.stringify({...z,cp:S.cp,crew:[...S.crew.values()].filter(m=>m.pid!==me.pid).slice(-8)});localStorage.dbs_run=t;stash.raw=t;savedAt=localStorage.dbs_run?R.ep*2+(R.clear?1:0):-1}catch{savedAt=-1}
 tellMe(z);for(const w of out)closeRun(w)}
 const savedNow=()=>savedAt===R.ep*2+(R.clear?1:0);
 setInterval(stash,3000);addEventListener('pagehide',stash);document.addEventListener('visibilitychange',()=>{if(document.hidden)stash()});
@@ -8582,7 +8610,14 @@ if(!savedOf(z.seed)){enter();return}
 const v=S.met;S.met=null;enter();openRun(z,v?v[0]+1:0);if(v)toast('내 진행이 더 앞서 있어 친구들을 불러왔습니다')}
 for(const id of['cont','cont2'])$(id).onclick=()=>resumeRun();
 $('quit').onclick=()=>{stash();location.reload()};
-addEventListener('storage',e=>{if(me.in||frozen)return;if(e.key==='dbs_save'&&e.newValue)try{save=cleanSave(JSON.parse(e.newValue));keysMake();keyPaint()}catch{}if(e.key==='dbs_run'||e.key==='dbs_park')contButtons()});
+function followSave(){if(frozen||swapped())return;if(takeSave())keep();keysMake();keyPaint();if(!me.in)contButtons()}
+addEventListener('storage',e=>{if(['dbs_save','dbs_gen'].includes(e.key))followSave();if(!me.in&&!frozen&&(e.key==='dbs_run'||e.key==='dbs_park'))contButtons()});
+addEventListener('pageshow',e=>{if(e.persisted)followSave()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)followSave()});
+if(mended)keep();
+const SHUTSAY='이 브라우저에는 기록이 저장되지 않습니다. 시크릿 창이라면 일반 창에서 열어 주세요.';
+function shutSaveShow(){for(const id of['noSave','noSave2']){const e=$(id);e.hidden=canSave;if(!canSave&&e.textContent!==SHUTSAY)e.textContent=SHUTSAY}}
+function shutSaySoon(){shutSaveShow();if(!canSave&&me.in)toast('기록을 저장할 수 없습니다. 저장 공간이나 시크릿 창인지 확인하세요')}
+shutSaveShow();
 const askKeep=()=>{if(!/Firefox/.test(navigator.userAgent))try{navigator.storage?.persist?.()?.catch(()=>{})}catch{}};
 function cleanSave(q){
 q=obj(q);const s={lamps:nat(q.lamps,3),deep:nat(q.deep,TIERS),tier:0,light:nat(q.light),best:nat(q.best,MAXD),wins:nat(q.wins),hat:nat(q.hat,HATS.length-1),up:pack1(q.up,k=>Object.hasOwn(GIFT,k),9),n:pack1(q.n,k=>/^\w{1,24}$/.test(k)&&k!=='__proto__'),feats:pack1(q.feats,k=>Object.hasOwn(FEATS,k),1),job:{},keys:cleanKeys(q.keys),day:{d:0,s:0,r:0,t:0,n:0,last:0,row:0}};
@@ -8594,7 +8629,7 @@ async function carryCode(q=allNow()){let b=new TextEncoder().encode(JSON.stringi
 let s='';for(const v of b)s+=String.fromCharCode(v);return k+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function readCarry(text){const m=/(?:save\.|^\s*)([ab][\w-]{20,20000})/.exec(String(text));if(!m)return null;
 try{let b=Uint8Array.from(atob(m[1].slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(m[1][0]==='b')b=await squeeze(b,DecompressionStream);return cleanAll(JSON.parse(new TextDecoder().decode(b)))}catch{return null}}
-function putAll(q,old){frozen=true;try{if(old)localStorage.dbs_old=JSON.stringify(old);else localStorage.removeItem('dbs_old');localStorage.dbs_save=JSON.stringify(q.s);localStorage.dbs_me=JSON.stringify(q.m);localStorage.dbs_tip=JSON.stringify(q.p);if(q.r)localStorage.dbs_run=JSON.stringify(q.r);else localStorage.removeItem('dbs_run');if(q.k?.length)localStorage.dbs_park=JSON.stringify(q.k);else localStorage.removeItem('dbs_park')}catch{}
+function putAll(q,old){frozen=true;try{if(old)localStorage.dbs_old=JSON.stringify(old);else localStorage.removeItem('dbs_old');newGen();localStorage.dbs_save=JSON.stringify(q.s);localStorage.dbs_me=JSON.stringify(q.m);localStorage.dbs_tip=JSON.stringify(q.p);if(q.r)localStorage.dbs_run=JSON.stringify(q.r);else localStorage.removeItem('dbs_run');if(q.k?.length)localStorage.dbs_park=JSON.stringify(q.k);else localStorage.removeItem('dbs_park')}catch{}
 try{history.replaceState(null,'',location.pathname+location.search)}catch{}location.reload()}
 const sumUp=q=>[`빛조각 ${q.s.light}개`,`모험 클리어 ${q.s.wins|0}번`,`도전 과제 ${Object.keys(q.s.feats||{}).length}개`,q.r?`진행 중인 모험: ${runText(q.r)}${q.k?.length?` 외 ${q.k.length}개`:''}`:'진행 중인 모험 없음'];
 function askCarry(q){
