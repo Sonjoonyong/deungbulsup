@@ -18,8 +18,8 @@
   location.replace(home + (any ? 'move/#' + encodeURIComponent(JSON.stringify({to: to, data: data})) : to));
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.js?v=11.26" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.26 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.js?v=11.27" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.27 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -866,9 +866,14 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #lobby #lobK button:disabled{opacity:.22;cursor:default}
 #lobP{grid-area:pick;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #lobby #lobP button{min-height:44px;padding:0 8px;font-size:15px;border-color:#ffffff14;color:#bcb8a8}
-#lobP .run,#lobP .run~:last-child{grid-column:1/-1}
+#lobP .run{grid-column:1/-1}
+#lobby #lobP button.mode{display:grid;gap:1px;align-content:center;padding:8px 6px;line-height:1.35}
+#lobP .mode b{font:700 18px/1.35 var(--serif);color:#f3ead4}
+#lobP .mode span{font-size:14px;color:#c9c5b6}
+#lobP [aria-pressed=true] b{color:#f3dca6}#lobby #lobP [aria-pressed=true] span{color:#e6d9b8}
 #lobP.only{display:block}
 #lobP p{min-height:44px;padding:0 14px;line-height:44px;font-size:15px;color:#d8cdb0;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lobP p.mode{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;padding:7px 14px;line-height:1.5;white-space:normal}
 #lobby #lobG{grid-area:gift;min-height:44px;padding:0 14px;font-size:14px;color:var(--mist);background:none}
 #lobL{grid-area:line;display:grid;gap:2px;align-content:center;min-height:62px}
 #lobW{font-size:16px;line-height:1.4;color:#f3ead4}
@@ -897,7 +902,7 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #lobS{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #lobS .seat{grid-template-columns:72px minmax(0,1fr);height:92px;padding:4px 6px 4px 4px;gap:0 6px}#lobS canvas{width:72px;height:55px}
 #lobS .who b{font-size:15.5px}#lobS .who :is(span,i){font-size:12.5px}#lobS .ask{gap:4px 8px;padding:4px}#lobS .ask p{font-size:13.5px}#lobby #lobS .ask button{min-height:38px}
-#lobM{grid-template-columns:minmax(0,1fr);grid-template-areas:"job" "hue" "pick" "gift"}
+#lobM{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "job" "hue" "gift"}
 #lobK{justify-content:space-between}#lobB{justify-content:center}#lobby #lobY{flex:1;width:auto}
 }
 @media(max-width:800px) and (min-height:501px),(max-width:499px){
@@ -917,10 +922,10 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #lobS .who b{font-size:14.5px;line-height:1.3}#lobS .empty .who b{font-size:13.5px}#lobS .who span{font-size:12.5px;line-height:1.35}#lobS .who i{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lobS .who i.own{justify-self:center;line-height:1.25}
 #lobS .ask{gap:6px}#lobS .ask p{font-size:13px}#lobby #lobS .ask button{min-height:36px;padding:0 10px;font-size:13px}
-#lobM{grid-template-columns:minmax(0,1fr);grid-template-areas:"job" "hue" "pick" "gift";gap:7px;align-content:space-between;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#lobM{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "job" "hue" "gift";gap:7px;align-content:space-between;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #lobJ{gap:6px}#lobby #lobJ button{min-height:40px;font-size:14px}
 #lobK{justify-content:space-between;padding:2px}#lobby #lobK button{width:38px;height:38px;border-width:4px}
-#lobP{gap:6px}#lobby #lobP button{min-height:38px;font-size:13.5px}#lobP p{min-height:36px;line-height:36px;font-size:14px;padding:0 10px}
+#lobP{gap:6px}#lobby #lobP button{min-height:38px;font-size:13.5px}#lobby #lobP button.mode{padding:4px 4px;gap:0;line-height:1.25}#lobP .mode b{font-size:15px;line-height:1.3}#lobP .mode span{font-size:12.5px}#lobP p.mode{padding:5px 10px;line-height:1.4}#lobP p{min-height:36px;line-height:36px;font-size:14px;padding:0 10px}
 #lobby #lobG{min-height:36px;font-size:13px;padding:0 8px}
 #lobL{display:flex;gap:14px;align-items:center;min-height:0;white-space:nowrap}#lobL p{line-height:20px;overflow:hidden;text-overflow:ellipsis}#lobW{font-size:14px}#lobR{font-size:13px}#lobN{font-size:12.5px;margin-left:auto!important;flex:none}
 #lobB{position:absolute;right:14px;top:5px;gap:8px}#lobby #lobY{width:clamp(120px,19vw,190px);min-height:44px;font-size:16px}#lobby :is(#lobA,#lobH){min-height:44px;padding:0 12px;font-size:14px}
@@ -1140,7 +1145,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="../pack/game.js?v=11.26"></script>
-<script src="../assets/settings.js?v=46c7aa81"></script><script src="../assets/rank-client.js?v=54569edf"></script><script src="../assets/play.js?v=745582ed"></script><script src="../assets/install.js?v=01494da6"></script>
+<script src="../pack/game.js?v=11.27"></script>
+<script src="../assets/settings.js?v=c9714189"></script><script src="../assets/rank-client.js?v=99641264"></script><script src="../assets/play.js?v=7707caf1"></script><script src="../assets/install.js?v=01494da6"></script>
 </body>
 </html>

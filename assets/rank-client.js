@@ -15,7 +15,7 @@
   async function request(op,data={}) {
     const headers={'Content-Type':'application/json'};
     if(op!=='board') {
-      const token = identity(op==='start');
+      const token = identity(op==='start'||op==='finish'&&data.mode==='quest'); // 모험은 출발을 알리지 않아서 끝날 때 처음 만들 수 있다
       if(!token) throw Object.assign(Error('no identity'),{code:'IDENTITY'});
       headers['X-Forest-Ticket']=token;
     }
@@ -29,8 +29,9 @@
     } finally {clearTimeout(timer)}
   }
   const pending=()=>{try{return JSON.parse(load(queueKey)||'[]').filter(v=>v.deadline>Date.now())}catch{return []}};
+  const about=v=>v.data.run||v.data.id+'/'+v.data.ep;
   function update(row,forget=false) {
-    const rows=pending().filter(v=>v.data.run!==row.data.run||(v.op||'finish')!==row.op);
+    const rows=pending().filter(v=>about(v)!==about(row)||(v.op||'finish')!==row.op);
     if(!forget)rows.push(row);
     try{localStorage.setItem(queueKey,JSON.stringify(rows.slice(-16)))}catch{}
   }

@@ -94,9 +94,9 @@ herbs.splice(0,99,...H.map(([x,y],i)=>({id:i,x,y:y??ground(x),s:.8+(i*37%10)/22}
 moths.splice(0,99,...M.map(([x,y],i)=>({id:100+i,x,y})))};
 function shapeCamp(){
 land={camp:true,seed:0,w:3600,zone:0};W=3600;
-const P=[[330,-118,190,'b'],[560,-226,170,'b'],[300,-338,180,'b'],[850,-96,120,'m'],[1010,-262,200,'b'],[1270,-150,180,'b'],[1400,-330,170,'b'],
+const P=[[330,-118,190,'b'],[560,-226,170,'b'],[300,-338,180,'b'],[850,-96,120,'m'],[1010,-262,200,'b'],[1165,-150,180,'b'],[1400,-330,170,'b'],
 [2180,-130,190,'b'],[2330,-300,180,'b'],[2560,-92,124,'m'],[2720,-270,190,'b'],[2960,-170,170,'b'],[3160,-292,190,'b'],[3330,-120,150,'b']];
-fillLand(P,[150,430,690,770,960,1130,1330,1500,2080,2260,2420,2660,2860,3050,3240,3450].map(x=>[x]).concat([[330,0],[560,1],[1010,4],[1270,5],[2180,7],[2720,10],[2960,11]].map(([x,i])=>[x+34,P[i][1]])),
+fillLand(P,[150,430,690,770,960,1130,1330,1500,2080,2260,2420,2660,2860,3050,3240,3450].map(x=>[x]).concat([[330,0],[560,1],[1010,4],[1165,5],[2180,7],[2720,10],[2960,11]].map(([x,i])=>[x+34,P[i][1]])),
 [[300,-430],[700,-300],[1010,-370],[1400,-440],[1190,-250],[2330,-405],[2180,-250],[2720,-380],[2960,-300],[3160,-400]]);
 }
 function shapePath(seed,w,zone,arena){
@@ -1228,7 +1228,7 @@ const keysOf=()=>me.down&&!relWalks()?0:K.l|K.r<<1|K.j<<2|dropping()<<3;let seqN
 const core=()=>{if(LOB.on)return lobCore();const t=now(),R=Math.round;return{u:uid,name:me.name,r:me.r,c:me.c,x:R(me.x),y:R(me.y),vx:R(me.vx),vy:R(me.vy),f:me.f,g:me.g?1:0,k:keysOf(),hq:me.hop?1:0,dj:me.dj|0,ds:me.dash>0&&!me.df?R(me.dash*1000):0,
 nk:secretNews(),mn:miniNews(),
 say:S.say,lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0)|((me.hide||0)>t?128:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
-rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,fg:loadNews(),st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:choosing()?1:0,gb:S.gb,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0)-10*(me.bl.oHeavy||0)+(quickOn(me)?10:0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined,...relicNews(),...pathNews(),...lampNews(),...meNews(),aw:me.in?0:1,az:S.az,nw:S.ask?S.ask.fresh?1:2:undefined,mq:NET.mq,pd:me.in&&!camp()&&!S.ask?.fresh?me.pid:undefined,by:S.wish&&S.wish===ROOM.seed?1:undefined,ra:anewNews(),qt:S.quit&&S.quit===ROOM.seed?1:undefined,sv:me.in&&!camp()&&savedNow()?1:undefined,ch:camp()?undefined:packFates(),sc:sceneNews(),sn:skipNews(),sk:seenBits(),qz:camp()?undefined:quizNews(),lb:lobNews()}};
+rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,fg:loadNews(),st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:choosing()?1:0,gb:S.gb,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0)-10*(me.bl.oHeavy||0)+(quickOn(me)?10:0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined,...relicNews(),...pathNews(),...lampNews(),...meNews(),aw:me.in?0:1,az:S.az,nw:S.ask?S.ask.fresh?1:2:undefined,mq:NET.mq,pd:me.in&&!camp()&&!S.ask?.fresh?me.pid:undefined,by:S.wish&&S.wish===ROOM.seed?1:undefined,ra:anewNews(),qt:S.quit&&S.quit===ROOM.seed?1:undefined,sv:me.in&&!camp()&&savedNow()?1:undefined,ch:camp()?undefined:packFates(),sc:sceneNews(),sn:skipNews(),sk:seenBits(),qz:camp()?undefined:quizNews(),ft:questNews(),lb:lobNews()}};
 let lastE=0,coreNow=null;
 const mine=light=>{const T=performance.now(),m={...(coreNow||core()),q:++seqN,t:Math.round(T),...matePart(light)};if(light&&T-lastE<250)return m;if(light)lastE=T;
 m.e={};for(const o of S.others.values())if(o.pt!=null&&T-o.at<3000)m.e[o.u]=[o.pt,Math.round(T-o.ptAt)];return m};
@@ -1268,7 +1268,7 @@ o.ex=o.x-h.x;o.ey=o.y-h.y;if(Math.hypot(o.ex,o.ey)>420)o.ex=o.ey=0;
 o.mq=p.mq===0||p.mq===1?p.mq:undefined;if(!p.en&&o.full?.en)p.en=o.full.en;o.full=p;
 hearWho(o,p);if(hearLob(o,p))return id;
 hearRoom(o,p);hearLamp(o,p);
-hearRelic(o,p);hearPath(o,p);
+hearRelic(o,p);hearPath(o,p);hearQuest(p.ft);
 const here=!o.away&&(o.ep??ROOM.ep)===ROOM.ep;
 if(Array.isArray(p.cs)){let top=o.csN??-1;for(const q of p.cs.slice(-6)){if(!Array.isArray(q)||!(q[0]>top))continue;top=num(q[0],0,1e9);
 if(o.heard&&here)perform(o,num(q[1],0,59)|0,num(q[2],0,W,o.x),num(q[3],-3000,200,o.y),q[4]<0?-1:1,false,typeof q[5]==='string'?q[5].slice(0,14):num(q[5],0,W))}o.csN=Math.max(o.csN??-1,top)}
@@ -1392,7 +1392,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.26';
+const PATCH='11.27';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -1482,7 +1482,7 @@ const soon=(s,fn)=>{const c=fxCtx;tasks.push([now()+s,c?()=>fxAs(c,fn):fn])};
 for(const L of[fx,fields,shots])L.push=(...a)=>{if(fxCtx)for(const s of a){s.who??=fxCtx.e;s.tier??=fxCtx.tier}return Array.prototype.push.apply(L,a)};
 const pop=(x,y,s,c,big)=>{if(swarm()&&isNaN(s)&&nums.some(z=>z.s===s&&now()-z.t0<1.2))return;nums.push({x:x+(Math.random()-.5)*56,y:y-(nums.length%3)*14,s:String(s),c,big,t0:now()});if(nums.length>(swarm()?18:40))nums.shift()};
 const G={x:2420,life:1,mine:0,by:new Map(),n:0,ga:null,act:null,next:0,stun:0,taunt:null,hit:-9,dead:0};
-const dolls=[{x:1250,hit:-9},{x:1090,hit:-9}];
+const dolls=[{x:1110,hit:-9},{x:930,hit:-9}];
 const golemHp=()=>Math.max(0,RULE.golemHp-G.mine-[...G.by.values()].reduce((a,b)=>a+b,0));
 const fighters=()=>{const a=allies();if(me.in)a.unshift(me);return a}, mineL=()=>me.in?(bot?[me,bot]:[me]):[];
 const near=(x,y,r,fn)=>{for(const e of mineL())if(!e.down&&Math.hypot(e.x-x,e.y-y)<r)fn(e)};
@@ -2485,10 +2485,12 @@ function gatesFor(seed,d){const x=W-215,n=d+1,s=stepOf(n);if(d>=lastOf(seed))ret
 const r=rngOf(seed+d*101),pool=['hunt','wave','guard',...(n>1?['glow','twin','walk','nest']:[]),...(n>2?['elite']:[]),...(s===3||s===6?[r()<.5?'spring':'trade']:[])],pick=()=>{let s=r()*pool.reduce((a,k)=>a+ROOMS[k].w,0),i=0;for(;i<pool.length-1;i++){s-=ROOMS[pool[i]].w;if(s<=0)break}return pool.splice(i,1)[0]};
 return hordeDoor(seed,[{x:x-250,k:pick()},{x,k:s===7?'rest':s===6&&r()<DICE?'dice':pick()}],n)}
 const headN=()=>{const n=Math.max(1,partyN()-(bot?1:0));return n<2&&now()-palAt<15?2:n};
+const oldDoor=e=>camp()&&e!==me&&(e.pv|0)<27&&Math.abs(e.x-830)<62;
 const campGates=()=>[{x:TX,k:'hunt'},{x:DAYX,k:'day'}];
-function goRoom(k,end=0){
+const ENDED=9;
+function goRoom(k,end=0,told=0){
 if(k==='nook'){openNook();return}
-const fl=k==='camp'?0:camp()?relitStart(tierPick()):relits(),start=camp(),d=k==='camp'?0:R.d+(R.k==='halt'?0:1),day=k==='day';if(day)k='hunt';enterRoom([R.ep+1,start&&k!=='camp'?day?DAY0+today():1+Math.random()*1e6|0:R.seed,d,k,headN(),end,start&&k!=='camp'?tierPick():R.t,fl],true)}
+const fl=k==='camp'?told:camp()?relitStart(tierPick()):relits(),start=camp(),d=k==='camp'?0:R.d+(R.k==='halt'?0:1),day=k==='day';if(day)k='hunt';enterRoom([R.ep+1,start&&k!=='camp'?day?DAY0+today():1+Math.random()*1e6|0:R.seed,d,k,headN(),end,start&&k!=='camp'?tierPick():R.t,fl],true)}
 function relight(){const d=checkOf(R.d),k=d===R.d?R.k:S.cp?.d===d?S.cp.k:gatesFor(R.seed,d-1)[0].k;enterRoom([R.ep+1,R.seed,d,k,headN(),0,R.t,R.fl-(counted()?1:0),'',R.bk+1],true)}
 const pathOf=(k,d)=>{if(k==='nook')return nookPath();const small=['boss','chief','wave','guard','twin','horde'].includes(k),quiet=calmRoom(k);return[R.seed+d*37,quiet?1800:small?2100:2700+(R.seed+d*53)%5*120,likeOf(zoneOf(d)),small||quiet]};
 function enterRoom(q,own){
@@ -2525,7 +2527,7 @@ let palAt=-99;
 const cutOff=()=>{const T=performance.now();if([...S.others.values()].some(o=>o.r&&T-o.at<3000))palAt=now();else if(now()-palAt<15)return true;return false};
 function freshRoom(){if(!R.ep)return;for(const id of['end','bless'])$(id).hidden=true;clearBless();me.picks=0;R.d=0;R.seed=0;enterRoom([0,0,0,'camp',2,0,0],true)}
 function runTick(dt){
-const t=now(),lead=leads(),F=fighters(),cut=cutOff();tossTick(t);
+const t=now(),lead=leads(),F=fighters(),cut=cutOff();tossTick(t);fightClock(t);
 if(R.woke&&(camp()||allies().some(o=>o!==bot)))R.woke=0;
 if(!camp()){
 if(F.length&&F.every(e=>e.down))R.downAt=t;
@@ -2534,7 +2536,7 @@ if(R.clear&&!R.paid){R.paid=1;cleared()}else if(!R.clear)R.paid=0;
 if(lead&&R.clear&&R.k!=='halt'&&R.d>=lastOf()&&t>R.clearAt+7){goRoom('camp',2);return}}
 if(camp()||R.clear){
 const T=performance.now(),P=[me,...[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0&&o.ep===R.ep)].filter(e=>!e.down),at=R.gates.map(()=>0);let busy=0;
-for(const e of P){const i=R.gates.findIndex(q=>Math.abs(q.x-e.x)<62&&e.y>ground(q.x)-(camp()?60:320));e.gate=i;if(i>=0)at[i]++;if(e===me?choosing():e.pk)busy++}
+for(const e of P){const X=oldDoor(e)?DAYX:e.x,i=R.gates.findIndex(q=>Math.abs(q.x-X)<62&&e.y>ground(q.x)-(camp()?60:320));e.gate=i;if(i>=0)at[i]++;if(e===me?choosing():e.pk)busy++}
 const sum=at.reduce((a,b)=>a+b,0),all=sum===P.length&&!busy&&!voteDue()&&(!camp()||Math.max(...at)===sum),want=camp()&&passing(P.length)?0:all?(camp()?2.6:R.k==='halt'&&missing().length?5:1.3):sum*2>P.length?9:0;R.sum=sum;R.of=P.length;
 if(want&&sum){R.hold+=dt;R.want=want;if(lead&&R.hold>=want)goRoom(R.gates[at.indexOf(Math.max(...at))].k)}else R.hold=0}
 }
@@ -2548,9 +2550,9 @@ if(R.k==='boss'){flash();const n=partOf(R.d),b=mobs.find(q=>MOBS[q.k].boss),x=b?
 soon(calmRoom()?.6:R.k==='boss'?3.6:1.1,()=>{$('toast').classList.remove('on');askBless()});stash()}
 const timeText=m=>`${m>=3600?`${m/3600|0}시간 `:''}${(m/60|0)%60}분 ${m%60|0}초`;
 function finish(end,d){
-const here=me.in||waking,m=Math.max(0,now()-tally.t0),got=reward(end,d);dayPanel(here?dayEnd(end,d,m,tally.seed,R.t0):null);dropRun();if(here)runFeats(end,d,m);endFeats();$('endT').textContent=end===2?'숲에 불이 돌아왔습니다':'등불이 꺼졌습니다';
+const here=me.in||waking,m=Math.max(0,now()-tally.t0),got=reward(end,d);dayPanel(here?dayEnd(end,d,m,tally.seed,R.t0):null);questPanel(here?questEnd(end):null);dropRun();if(here)runFeats(end,d,m);endFeats();$('endT').textContent=end===2?'숲에 불이 돌아왔습니다':'등불이 꺼졌습니다';
 $('endS').textContent=end===2?`큰 등불 ${routeOf(tally.seed).length}개를 모두 되찾았습니다.`:`${ZONES[zoneOf(d,tally.seed)].n} ${d}번째 방까지 도달했습니다.`;$('endS').textContent+=` ${omensOf(tally.seed).map(o=>o.n).join('과 ')}이었습니다.`;
-$('endL').innerHTML=[['플레이 시간',timeText(m)],['클리어한 방',tally.rooms],['처치한 적',tally.kills],['준 피해',Math.round(tally.dmg)],R.n>1?['스킬 연계',tally.links|0]:['저스트 회피',tally.just|0],...(tally.relit?[['체크포인트 재시작',tally.relit]]:[]),['획득한 빛조각',got]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('endL').innerHTML=[['플레이 시간',timeText(m)],...(QST.t>=1&&!dayOf(tally.seed)?[['전투 시간',timeText(QST.t)]]:[]),['클리어한 방',tally.rooms],['처치한 적',tally.kills],['준 피해',Math.round(tally.dmg)],R.n>1?['스킬 연계',tally.links|0]:['저스트 회피',tally.just|0],...(tally.relit?[['체크포인트 재시작',tally.relit]]:[]),['획득한 빛조각',got]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 const crew=[...S.others.values()].filter(o=>o.r&&o.ty),row=(n,r,c,t)=>{const e=document.createElement('div');for(const s of[n,JOBS[r].n,...t.map((v,i)=>`${['피해','처치','회복'][i]} ${Math.round(v)}`)])e.append(Object.assign(document.createElement('span'),{textContent:s}));e.firstChild.style.color=mix(COLORS[c],'#ffffff',.35);return e};
 $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[tally.dmg,tally.kills,tally.heal]),...crew.map(o=>row(o.name,o.r,o.c,o.ty.slice(0,3))));[...$('crew').children].forEach((r,i,A)=>{for(let j=2;j<5;j++){const v=q=>+q.children[j].textContent.split(' ').at(-1);if(v(r)>0&&A.every(q=>v(q)<=v(r)))r.children[j].className='top'}});for(const o of crew)o.ty=null;
 $('endB').textContent=[1,2,4].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(pathNames(),Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'획득한 축복 없음';if(lampLine())$('endB').textContent+=` / 큰 등불: ${lampLine()}`;
@@ -2567,7 +2569,7 @@ const tierPick=()=>{let t=clamp(save.tier|0,0,save.deep);const T=performance.now
 function runHud(){miniHud();nowHud();
 $('giftB').hidden=$('pas').hidden=!camp();const a=alive(),el=$('goal');let s='';
 const flat=document.body.classList.contains('flat'),lean=flat&&(!R.clear||vw*sc<760);let bit='';
-if(camp()){s=R.hold>0?`${Math.ceil(R.want-R.hold)}초 뒤 출발 · ${R.of>1?`${R.sum}/${R.of}명`:'벗어나면 취소'}`:R.sum?`${me.gate===1?'오늘의 숲':'큰 나무'} 앞에 ${R.sum}/${R.of}명 모임`:touch?'나무 앞에 모여 출발':'큰 나무 앞에 모두 모이면 출발합니다';const t=tierPick();if(t&&!slimNow())s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}
+if(camp()){s=R.hold>0?`${Math.ceil(R.want-R.hold)}초 뒤 출발 · ${R.of>1?`${R.sum}/${R.of}명`:'벗어나면 취소'}`:R.sum?`${me.gate===1?'오늘의 숲':'큰 나무'} 앞에 ${R.sum}/${R.of}명 모임`:touch?'나무나 문 앞에 모여 출발':'큰 나무나 문 앞에 모두 모이면 출발합니다';const t=tierPick();if(t&&!slimNow())s+=touch?` · 깊이 ${t}`:` · 숲의 깊이 ${t}`}
 else{const h=`${partOf(R.d)}-${stepOf(R.d)}`+(R.t&&!slimNow()&&!lean?` · 깊이 ${R.t}`:'');s=R.k==='halt'?haltGoal():R.clear?(R.hold>0?`${h} · 출발까지 ${Math.ceil(R.want-R.hold)}`:R.sum?`${h} · 갈림길 ${R.sum}/${R.of}명`:R.d>=lastOf()?`${h} · 숲이 깨어납니다`:`${h} · ${slimNow()?'오른쪽 문으로':'오른쪽 갈림길로 이동'}`)
 :R.turn?turnGoalText(h):R.k==='horde'?hordeText(h):R.k==='wave'?`${h} · 웨이브 ${Math.max(1,R.wave)}/3 · 남은 적 ${a.length}`:R.k==='guard'?`${h} · 등불 지키기 ${Math.ceil(R.left)}초`:R.k==='glow'?`${h} · 반딧불 ${R.flies.length-fliesLeft()}/${R.flies.length}${fliesLeft()===1&&!slimNow()?' · 하나 남음':''}`:R.k==='twin'?`${h} · 밝힌 등불 ${R.lit.filter(v=>v>=1).length}/${R.lit.length}${R.lit.filter(v=>v<1).length>1&&!slimNow()?' · 나눠 서면 더 빠름':''}`:R.k==='walk'||R.k==='nest'?wayGoal(h):R.k==='boss'?h:`${h} · 남은 적 ${movers().length}`}
 if(voteDue()&&TL.woke&&!(R.hold>0))s=voteText();else if(!camp()&&!flat&&blueN())s+=` · 푸른 불씨 ${blueN()}`;
@@ -2914,7 +2916,7 @@ function mobNews(){
 if(!leads()||camp())return undefined;const T=performance.now();if(mobMsg&&mobMsg[0]===R.ep&&T-mobAt<90)return mobMsg;mobAt=T;const I=Math.round,t=now();
 return mobMsg=[R.ep,++mobSeq,alive().map(q=>[q.id,KIND.indexOf(q.k),q.half?2:q.chief?3:q.el,I(q.x),I(q.y),I(q.vx),I(q.vy),q.f,q.an,...(q.act?[ACTS.indexOf(q.act.k),q.act.tx,q.act.ty,I((t-q.act.t0)*100)]:[])]),[R.clear,R.wave,I(R.left*10),I(R.lamp),R.altar,R.k==='twin'?R.lit.map(v=>I(v*100)):undefined,gritNews(),wayNews(),turnNews()]]}
 function hitNews(){const t=now(),a={},b={};for(const q of mobs)if(!q.dead||t-q.dead<3||t-(q.nag||-9)<1.5){if(q.mine>0)a[q.id]=q.mine;for(const[u,v]of q.by)if(!S.others.has(u))(b[u]??={})[q.id]=v}return[R.ep,a,b]}
-function lostAlone(v){const end=v[3]==='camp'&&v[5]===1,relit=v[3]!=='camp'&&v[9]>R.bk;
+function lostAlone(v){const end=v[3]==='camp'&&v[5]===1&&v[7]!==ENDED,relit=v[3]!=='camp'&&v[9]>R.bk;
 if(v[0]<=R.ep||R.woke||!end&&!relit||v[1]!==R.seed||camp()||now()-(R.downAt??-9)<4||!fighters().some(e=>!e.down))return false;
 const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-o.at<3000);return 1+L.filter(o=>o.ep===R.ep).length>=L.filter(o=>o.ep===v[0]).length}
 const topHere=()=>{const T=performance.now(),my=readyLead()?2:1;return me.in&&![...S.others.values()].some(o=>o.r&&T-o.at<3000&&o.ep===R.ep&&(o.ld>my||o.ld===my&&o.u<uid))};
@@ -3877,7 +3879,7 @@ for(const i of[1,2]){const c=me.cd[i]>t;if(!c&&s['c'+i]&&!me.down&&!camp())sound
 Object.assign(s,{ep:R.ep,go,cold,sh,hp:me.hp})}
 const dayEar={};
 function daySounds(t){
-const s=dayEar,L=['daynear','daytick','dayleave'],near=camp()&&Math.abs(me.x-DAYX)<260&&$('end').hidden&&!tale;
+const s=dayEar,L=['daynear','daytick','dayleave'],near=camp()&&Math.abs(me.x-DAYX)<120&&$('end').hidden&&!tale;
 if(near&&!s.near)mix1().kiln.want(L.flatMap(shapesOf));s.near=near;
 if(near&&t>(s.next||0)){s.next=t+2.6+Math.random()*1.6;sound('daynear',{x:DAYX})}
 if(s.camp&&!camp()&&dayOf(R.seed)&&R.d===1)sound('dayleave');s.camp=camp();
@@ -5312,12 +5314,13 @@ e.combo=0;e.cd[0]=t+JOBS.stone.a.cd*1.1/(1+.15*bl(e,'haste')+.3*bl(e,'oBlood')+m
 const airAim=(e,f,sp,gv)=>{if(floorAt(e.x,e.y)-e.y<30)return null;const x=e.x+f*24,y=e.y-38,q=foes().filter(q=>(q.x-x)*f>-q.w&&Math.abs(q.x-x)<640&&Math.abs(q.y-e.y)<430).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!q)return null;
 const dx=q.x-x,dy=q.y-Math.min(q.h*.5,60)-y,T=Math.max(.06,Math.hypot(dx,dy)/sp);return[dx/T,dy/T-.5*gv*T]};
 function hunterTick(e,t,dt){const A=MOVES.air;
-if(e.g){if(t-(e.landAt??-9)>9)e.landAt=t;if(e.airN&&t-e.landAt>A.grace)e.airN=e.airT=e.steps=0;return}
+if(e.g){e.trodQ=null;if(t-(e.landAt??-9)>9)e.landAt=t;if(e.airN&&t-e.landAt>A.grace)e.airN=e.airT=e.steps=0;return}
 e.landAt=-99;e.airT=(e.airT||0)+dt;e.airN=Math.min(A.max,Math.floor(e.airT/A.gap)+(e.steps||0));
 if(K.a&&e.vy>0&&!K.d&&!K.s&&!(e.dash>0))e.vy-=RULE.gravity*A.float*dt;
 if(e.vy<60||e.dash>0||K.d||K.s||(e.dive||0)>t)return;const was=e.y-e.vy*dt;
-for(const q of foes()){const top=q.y-q.h;if(Math.abs(q.x-e.x)>q.w+13||was>top+12||e.y<top-4||e.y>top+Math.max(34,q.h*.4)||t-(q.d.trod||-9)<.3)continue;
-q.d.trod=t;e.steps=Math.min(A.max,(e.steps||0)+1);e.airZ=0;e.vy=-(K.j?A.big:A.small);e.hop=K.j?1:0;e.dj=0;e.coy=0;e.y=Math.min(e.y,top);e.inv=Math.max(e.inv||0,t+.24);e.airN=Math.min(A.max,e.airN+1);
+for(const q of foes()){const top=q.y-q.h;if(q.d===e.trodQ||Math.abs(q.x-e.x)>q.w+13||was>top+12||e.y<top-4||e.y>top+Math.max(34,q.h*.4)||t-(q.d.trod||-9)<.3)continue;
+q.d.trod=t;e.trodQ=q.d;
+e.steps=Math.min(A.max,(e.steps||0)+1);e.airZ=0;e.vy=-(K.j?A.big:A.small);e.hop=K.j?1:0;e.dj=0;e.coy=0;e.y=Math.min(e.y,top);e.inv=Math.max(e.inv||0,t+.24);e.airN=Math.min(A.max,e.airN+1);
 wound(q,A.stomp,e,0,0,e.x);tellEvo(e,'stomp',e.steps);mvDid('hunter');break}}
 function weakTo(q){const t=now();if(q.dead||!realFoe(q))return 0;if(MOBS[q.k].boss)return q.stun>t&&q.finNo!==(q.broke|0)?2:0;if(q.chief)return q.stun>t&&t-(q.finAt||-9)>6?2:0;return mobHp(q)<=q.max*(q.el?MOVES.fin.el:MOVES.fin.hp)?1:0}
 const finChain=e=>now()-(e.finLast||-9)<MOVES.fin.keep?e.finN||0:0;
@@ -6485,8 +6488,9 @@ if(q.el&&inView(q.x)){g.font=F(14);g.lineWidth=3;g.strokeStyle='#04060acc';const
 if(q.act&&!ACT[q.act.k].quiet&&n-q.act.t0<ACT[q.act.k].w&&!m.boss){const u=clamp((n-q.act.t0)/.14,0,1),z=26*(1.5-.5*u);foeCue(q.x,y-(q.el?fz(14)+16:10),fz(z),1)}
 if(q.stun>n){if(!nums.some(z=>z.grit===q&&n-z.t0<.95))L.push([m.boss?'무력화':'기절','#ffe2a0'])}else if(q.root>n)L.push(['속박','#b9f29a']);else if(q.taunt?.[1]>n&&q.taunt[0]===uid)L.push(['도발','#ffc46b']);
 if(L.length&&(!q.fling||q.el)){g.font=F(12.5);tags(L,q.x,y-(q.el?fz(14)+14:6),12.5)}}
-if(!camp()&&R.clear||camp())for(const q of R.gates){if(!inView(q.x))continue;const y=Math.max(underTop(),ground(q.x)-(q.k==='day'?208:camp()?226:q.k==='boss'?216:q.k==='elite'?208:q.k==='horde'?222:196)),r=ROOMS[q.k],here=me.gate>=0&&R.gates[me.gate]===q;g.lineWidth=3.5;g.strokeStyle='#04060acc';g.font=`700 ${fz(20)}px "Gowun Batang",serif`;const s=q.k==='day'?`오늘의 숲 ${dayText(today())}`:camp()?'숲으로 출발':r.n;const tag=(s,y)=>{const x=inX(q.x,g.measureText(s).width/2+4,partyW());g.strokeText(s,x,y);g.fillText(s,x,y)};g.fillStyle=here?'#f3cf86':'#efe6d0';tag(s,y);
-if(!camp()&&(!slimNow()||!R.gates.some(o=>Math.abs(o.x-me.x)<Math.abs(q.x-me.x)))){g.font=F(13);g.fillStyle='#c9c5b6';tag(r.d,y+fz(13)+7)}if(camp()&&me.in&&(q.k!=='day'||here)){g.font=F(14);g.fillStyle=here&&R.hold>0?'#ffe2a0':'#d8d2c2';tag(here&&R.hold>0?`${Math.max(1,Math.ceil(R.want-R.hold))}초 뒤 출발`:'고리 안에 서면 출발',y+fz(14)+7)}else if(q.k==='day'){g.font=F(13);const l=dayLine();g.fillStyle='#c9c5b6';tag(l,y+fz(13)+7)}if(here&&R.hold>0)bar(q.x,y-fz(20)-12,90,R.hold/R.want,0,'#ffd569')}
+if(camp())labelModes(F);
+else if(R.clear)for(const q of R.gates){if(!inView(q.x))continue;const y=Math.max(underTop(),ground(q.x)-(q.k==='boss'?216:q.k==='elite'?208:q.k==='horde'?222:196)),r=ROOMS[q.k],here=me.gate>=0&&R.gates[me.gate]===q;g.lineWidth=3.5;g.strokeStyle='#04060acc';g.font=`700 ${fz(20)}px "Gowun Batang",serif`;const tag=(s,y)=>{const x=inX(q.x,g.measureText(s).width/2+4,partyW());g.strokeText(s,x,y);g.fillText(s,x,y)};g.fillStyle=here?'#f3cf86':'#efe6d0';tag(r.n,y);
+if(!slimNow()||!R.gates.some(o=>Math.abs(o.x-me.x)<Math.abs(q.x-me.x))){g.font=F(13);g.fillStyle='#c9c5b6';tag(r.d,y+fz(13)+7)}if(here&&R.hold>0)bar(q.x,y-fz(20)-12,90,R.hold/R.want,0,'#ffd569')}
 }
 const GLYPH={chief:'M-17 12L-19 -10L-8 0L0 -16L8 0L19 -10L17 12ZM-14 18H14',hunt:'M-14 14L12 -14M14 14L-12 -14M-18 8l8 8M18 8l-8 8',wave:'M-18 -8q9 -10 18 0t18 0M-18 4q9 -10 18 0t18 0M-18 16q9 -10 18 0t18 0',guard:'M0 -18L15 -12V2Q13 14 0 19Q-13 14 -15 2V-12Z',twin:'M-13 -14h8v16h-8ZM5 -14h8v16h-8ZM-9 2v12M9 2v12M-16 16h14M2 16h14',glow:'M0 -5A6 7 0 1 0 0 9A6 7 0 1 0 0 -5M0 -18v6M-15 -12l5 5M15 -12l-5 5M-18 3h6M18 3h-6M-12 16l4 -4M12 16l-4 -4',elite:'M-17 12L-20 -10-9 0 0 -16 9 0 20 -10 17 12Z',trade:'M-13 -4H13L17 17H-17ZM-7 -4Q-7 -18 0 -18Q7 -18 7 -4M-5 6h10',spring:'M0 -18C9 -6 13 0 13 7A13 12 0 0 1 -13 7C-13 0 -9 -6 0 -18M-6 8q2 6 8 6',rest:'M0 17Q-22 2 -14 -10Q-6 -17 0 -7Q6 -17 14 -10Q22 2 0 17Z',boss:'M-14 -2Q-16 -18 0 -18Q16 -18 14 -2L9 5V13H-9V5ZM-6 -4v3M6 -4v3M-3 13v-5M3 13v-5'};
 const GHUE={hunt:'#97fadf',chief:'#ff9a5c',wave:'#7fdcff',guard:'#ffe2a0',twin:'#ffb878',elite:'#ffd569',glow:'#ffe98a',rest:'#ffb7c5',spring:'#a9b8ff',trade:'#ffc46b',boss:'#ff7a5c'};
@@ -8326,7 +8330,7 @@ if(R.nk==='statue'){const X=W-GLARE.x,z=glare(n-R.at);if(z.k==='look'){g.save();
 const s=z.k==='sing'?z.wait?'':PHRASE.slice(0,Math.ceil(clamp(z.p/(z.d-.12),0,1)*PHRASE.length)):z.k==='turn'?PHRASE+'!':'꼼짝 마!';if(s){const x=L+vw/2,y=Math.max(underTop()+30,T+vh*.3);g.save();g.textAlign='center';g.font=`700 ${fz(z.k==='sing'?25:32)}px "Gowun Batang",serif`;g.lineWidth=6;g.strokeStyle='#04060ad0';g.strokeText(s,x,y);g.fillStyle=z.k==='sing'?'#fff2c4':'#ff9a7a';g.fillText(s,x,y);g.restore()}}}
 MOBFX.glare=(s,p,o,a)=>{const y=ground(s.x)-190;g.globalCompositeOperation='lighter';hazLine(s.x,y,s.X,s.Y,a,9*a);shine(g,DNG,s.X,s.Y,40*a+8,a)};
 ;
-const DAY0=5e6,DAYX=830,DAYGIFT=40;
+const DAY0=5e6,DAYX=1350,DAYGIFT=40;
 const today=()=>Math.floor((Date.now()+9*36e5)/864e5),dayOf=s=>s>=DAY0?s-DAY0:0,dayText=d=>{const t=new Date(d*864e5);return`${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`};
 const omen2Of=s=>dayOf(s)?OMENS[(OMENS.indexOf(omenOf(s))+1+dayOf(s)*7919%(OMENS.length-1))%OMENS.length]:null,omensOf=s=>[omenOf(s),omen2Of(s)].filter(Boolean);
 const omenSay=s=>{const L=omensOf(s);return dayOf(s)?`오늘의 기운: ${L.map(o=>o.n).join(' · ')}`:`${L[0].n} · ${L[0].d}`};
@@ -8473,7 +8477,7 @@ const farOf=(bk,d)=>(bk|0)*1e3+d;
 const farther=(z,v)=>!dayOf(z.seed)&&v[3]!=='camp'&&(farOf(z.bk,z.d)>farOf(v[9],v[2])||farOf(z.bk,z.d)===farOf(v[9],v[2])&&(z.clear&&v[3]==='halt'||z.ep>v[0]));
 function wakeRun(z){
 Object.assign(R,{seed:z.seed,d:z.d,k:z.k,after:'',n:z.n,t:z.t,fl:z.fl,bk:z.bk,clear:z.clear,paid:z.clear?1:0});tally={...z.tally,t0:now()-z.sec,seed:z.seed};
-Object.assign(me,{bl:z.bl,vr:z.r===me.r?z.vr:{},vrOf:me.r,picks:z.picks,offer:z.r===me.r?z.offer:null,deals:z.deals,luck:z.luck||newLuck(),bet:z.bet,pot:z.pot,dare:z.dare,oath:z.oath,cut:z.cut,fury:z.fury,debt:z.debt,pid:z.pid||newPid(),back:{hp:z.hp,ult:z.ult,d:z.d}});putExtras(z.x);S.cp=z.cp||null;if(z.crew)S.crew=new Map(z.crew.map(m=>[m.pid,m]));S.rk=null;S.ask={mine:z,t:0};me.mh=extraHp();news=[];if(me.in)skillButtons()}
+Object.assign(me,{bl:z.bl,vr:z.r===me.r?z.vr:{},vrOf:me.r,picks:z.picks,offer:z.r===me.r?z.offer:null,deals:z.deals,luck:z.luck||newLuck(),bet:z.bet,pot:z.pot,dare:z.dare,oath:z.oath,cut:z.cut,fury:z.fury,debt:z.debt,pid:z.pid||newPid(),back:{hp:z.hp,ult:z.ult,d:z.d}});putExtras(z.x);oldQuest(z);S.cp=z.cp||null;if(z.crew)S.crew=new Map(z.crew.map(m=>[m.pid,m]));S.rk=null;S.ask={mine:z,t:0};me.mh=extraHp();news=[];if(me.in)skillButtons()}
 function lightCheck(){
 if(R.k==='halt'||!isCheck(R.d)||S.cp?.d===R.d||S.ask?.fresh)return;const{cp,crew,...z}=snapRun();S.cp=JSON.parse(JSON.stringify(z));
 if(R.d>1&&me.in){soon(3.1,()=>{if(R.clear)return;toast('체크포인트 활성화! 전멸하면 여기서 재시작합니다');chime(4);chime(5,.7);ring(CHECKX,ground(CHECKX)-30,130,'#ffb45e',.9,8)})}}
@@ -8601,7 +8605,7 @@ function showPause(){
 const box=$('pause').firstElementChild,L=crewRows(),kind='rest'+(R.clear?1:0),key=kind+JSON.stringify(L);if(box.dataset.k===key)return;const web=NET.code&&/^http/.test(location.protocol),at=runText({d:R.d,seed:R.seed});
 if(!box.dataset.k.startsWith(kind)){
 box.replaceChildren(el('h2','오늘은 여기까지'),el('p',!R.clear?`지금 나가면 다음에 ${at} 앞에서 이어집니다.${nearby().length?' 이 방을 클리어하면 친구들에게도 이 창이 표시됩니다.':''}`:R.k==='halt'?`다음에는 ${at} 앞에서 이어집니다.`:`${at}까지 클리어했습니다. 다음에는 이 갈림길에서 이어집니다.`),el('div'),el('p',NET.code?`${web?'다음에 이 링크를 열고':'다음에'} '이어하기'를 누르면 다시 모입니다. 일부만 모여도 되고, 다른 기기에서도 내 캐릭터를 선택할 수 있습니다.`:"다음에 '이어하기'를 누르면 됩니다."),
-btn('저장하고 나가기',()=>$('quit').click()),...(web?[btn('다시 모일 링크 복사',async b=>{const url=location.href.split('#')[0]+'#'+NET.code,text=`등불숲 이어하기 · ${at}`;if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='복사 완료'}catch{b.textContent=url}},1)]:[]),btn('계속하기',endPause,1),btn('모험 끝내고 빛조각 받기',b=>{if(b.dataset.sure){S.quit=R.seed;me.acted=1;mateTick();return}b.dataset.sure=1;b.textContent=nearby().length?'모두의 모험이 끝납니다. 한 번 더 누르면 종료':'더는 이어할 수 없습니다. 한 번 더 누르면 종료'},1));box.children[2].className='crew'}
+btn('저장하고 나가기',()=>$('quit').click()),...(web?[btn('다시 모일 링크 복사',async b=>{const url=location.href.split('#')[0]+'#'+NET.code,text=`등불숲 이어하기 · ${at}`;if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='복사 완료'}catch{b.textContent=url}},1)]:[]),btn('계속하기',endPause,1),btn(dayOf(R.seed)?'모험 끝내고 빛조각 받기':'모험 끝내고 빛조각과 기록 받기',b=>{if(b.dataset.sure){S.quit=R.seed;me.acted=1;mateTick();return}b.dataset.sure=1;b.textContent=nearby().length?'모두의 모험이 끝납니다. 한 번 더 누르면 종료':'더는 이어할 수 없습니다. 한 번 더 누르면 종료'},1));box.children[2].className='crew'}
 box.dataset.k=key;box.children[2].replaceChildren(...L.map(([a,b])=>{const e=el('div');e.append(el('b',a),el('span',b));return e}));if(savedAt<0&&!box.querySelector('.warn')){const e=el('p','이 브라우저는 저장이 차단되어 있습니다. 친구들의 저장에 내 캐릭터가 남아 있으니, 다음에 접속해 내 이름을 선택하세요.');e.className='warn';box.children[2].after(e)}
 $('pause').hidden=false}
 function mateTick(){
@@ -8609,7 +8613,7 @@ if(!me.in||camp()||NET.kind==='test')return;
 if(S.ask?.fresh){if(!askWho()&&now()-S.ask.at>4)firstTime();return}
 if(S.ask&&nearby().length&&(S.ask.t+=.5)>5){S.ask=null;stash()}
 if(me.picks>PILE&&!S.ask)pickFast();
-if(leads()&&(S.quit===R.seed||nearby().some(o=>o.quit))){goRoom('camp',1);return}
+if(leads()&&(S.quit===R.seed||nearby().some(o=>o.quit))){goRoom('camp',1,ENDED);return}
 if(S.rest!==R.seed)return;if(R.k!=='halt'&&R.clear&&R.d>=lastOf()){endPause();return}if(R.clear||S.wish===R.seed)showPause()}
 setInterval(mateTick,500);
 $('stopB').onclick=()=>{menu(false);askStop()};
@@ -9508,8 +9512,8 @@ function goNow(){const s=nowSay();if(!s)return false;if(s==='조작법 보기'){
 nowB.onclick=()=>{goNow();nowB.blur()};
 function nowHud(){const s=nowSay();if(nowB.hidden!==!s)nowB.hidden=!s;if(s&&nowB.dataset.s!==s){nowB.dataset.s=s;nowB.innerHTML=s+(touch?'':'<kbd>Enter</kbd>')}const c=!camp();if(nowB.classList.contains('low')!==c)nowB.classList.toggle('low',c);const r=!touch&&signNear(),h=$('hud').classList;if(h.contains('sign')!==r)h.toggle('sign',r)}
 function nowPut(x,y){const m=g.getTransform(),X=Math.round((m.a*x+m.e)/dpr),Y=Math.round((m.d*y+m.f)/dpr),k=X+','+Y;if(nowB.dataset.p!==k){nowB.dataset.p=k;nowB.style.setProperty('--x',X+'px');nowB.style.setProperty('--y',Y+'px')}}
-const PRACT={sign:1395,near:95};
-dolls.push({x:1168,hit:-9,fly:124,h:66});
+const PRACT={sign:1205,near:62};
+dolls.push({x:1020,hit:-9,fly:124,h:66});
 const signNear=()=>camp()&&me.in&&!me.down&&!sceneOn()&&Math.abs(me.x-PRACT.sign)<PRACT.near&&$('gift').hidden&&$('menu').hidden;
 const kiteArt=art2(120,96,60,60,q=>{const L='#17100e';for(const s of[-1,1]){q.save();q.scale(s,1);ink(q,'M6 -6C18 -40 46 -44 52 -26C54 -12 34 2 6 4Z','#c9b27a',L,2.6);ink(q,'M8 4C26 4 38 14 32 24C22 30 10 18 5 9Z','#a08a58',L,2.4);ink(q,'M14 -8Q30 -24 44 -26M14 6Q24 10 28 18',null,'#5c4632',1.8);q.restore()}
 ink(q,'M-9 -14Q0 -24 9 -14L7 18Q0 26 -7 18Z','#8a6a44',L,2.6);ink(q,'M-8 -4H8M-8 6H8',null,'#e2c98e',2.2);ink(q,'M-3 -20Q-8 -30 -14 -30M3 -20Q8 -30 14 -30',null,L,2.2);for(const s of[-1,1])ink(q,`M${s*4-2} -13l4 4M${s*4+2} -13l-4 4`,null,'#17100e',1.6)});
@@ -10047,7 +10051,7 @@ cineCut();cineCue();const k=cv.height/640,w=cv.width/k;g.save();g.setTransform(1
 if(tale.k!=='sword'){g.fillStyle='#010408';g.fillRect(-9,-9,w+18,660)}tale.L[tale.i].go(now()-tale.t0,w);g.globalAlpha=1;g.globalCompositeOperation='source-over';cineVeil(w);g.restore()}
 $('tale').addEventListener('click',nextTale);$('taleX').onclick=e=>{e.stopPropagation();tale?.shared?skipScene():stopTale()};
 addEventListener('keydown',e=>{if(!tale||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.code==='Escape')tale.shared?skipScene():stopTale();else if(['Space','Enter','ArrowRight'].includes(e.code)||KEYAT[e.code]==='a')nextTale()},true);
-const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>{if(camp())title('큰 나무','큰 나무 앞에 모두 모이면 출발합니다')})}};
+const firstTale=()=>{if(camp()&&!cnt('t_pro')){save.n.t_pro=1;keep();playTale('pro',()=>{if(camp())title('큰 나무',CAMPSAY)})}};
 const endTale=then=>{endThen=then};
 const homes=()=>[...Object.keys(LORE).filter(freed).map(k=>({k,...LORE[k]})),...(nightHome()?[{k:'night',...NIGHT}]:[])];
 const nearHome=()=>homes().find(q=>Math.abs(q.at-me.x)<105&&Math.abs(me.y-ground(q.at))<90);
@@ -12060,6 +12064,44 @@ putW(E.i,weakW(a)?'예행 · 실패하면 체력 절반 감소':'전멸기 · �
 putW(E.have,hide?'초롱이 꺼지는 중':a.k==='verdict'?`무력화 ${Math.min(100,s.have)}%`:`${I.of} ${s.have}/${a.k==='heartfire'?s.need:Math.max(s.need,crew().length)}`);putW(E.left,`${Math.ceil(left)}초`)}
 {const f=runHud;runHud=()=>{f();wipeHud()}}
 ;
+const MODES={new:{n:'모험',s:`${LONG.length}지역 · ${MAXD}개 방`,d:'저장하고 이어하기'},day:{n:'오늘의 숲',s:`3지역 · ${3*PER}개 방`,d:'매일 바뀌는 숲'}};
+const CAMPSAY='모험은 큰 나무, 오늘의 숲은 왼쪽 문에서 출발합니다';
+function labelModes(F){
+const T=R.gates.map(q=>({q,m:q.k==='day'?MODES.day:MODES.new,here:me.gate>=0&&R.gates[me.gate]===q})),f=fz(21),h=fz(14)+6,best=dayLine(),scored=myDay()>0||[...S.others.values()].some(o=>o.r&&o.dy?.[0]===today()&&o.dy[1]>0);
+for(const{q,m,here}of T){if(!inView(q.x))continue;
+const go=here&&R.hold>0,L=[m.s,m.d,...(q.k==='day'&&scored?[best]:[])],y=Math.max(underTop()+4,Math.min(...T.map(z=>ground(z.q.x)))-202-(scored?3:2)*h);
+const put=(s,Y)=>{const w=g.measureText(s).width/2+4,x=inX(q.x,w,partyW());g.strokeText(s,x,Y);g.fillText(s,x,Y)};
+g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#04060ad8';g.font=`700 ${f}px "Gowun Batang",serif`;g.fillStyle=here?'#f3cf86':'#fff3d6';put(m.n,y);
+g.font=F(14.5);L.forEach((s,i)=>{const last=i===L.length-1;g.fillStyle=go&&last?'#ffe2a0':i?'#cfe6da':'#f3ead4';put(go&&last?`${Math.max(1,Math.ceil(R.want-R.hold))}초 뒤 출발`:s,y+(i+1)*h)});
+if(go)bar(q.x,y-f-12,90,R.hold/R.want,0,'#ffd569')}}
+let QST;
+const cleanQuest=v=>{v=v&&typeof v==='object'?v:{};return{id:/^[a-z0-9]{12}$/.test(v.id)?v.id:'',t:num(v.t,0,1e6,0),n:nat(v.n,6),top:nat(v.top,MAXD),old:v.old?1:0}};
+keepRun('quest',{get:()=>({...QST,t:Math.round(QST.t*10)/10}),set:v=>{QST={...v}},clean:cleanQuest,back:(was,v)=>v});
+const questId=()=>Array.from({length:12},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');
+function oldQuest(z){if(dayOf(z.seed)||QST.id)return;const top=Math.max(0,z.d-(z.clear?0:1));if(top||z.sec>60)Object.assign(QST,{old:1,t:Math.max(QST.t,z.sec),top})}
+const clock1={ep:-1,on:0,at:0};
+const fightBegan=()=>R.wave>0||R.turn>0||R.fire>0||R.lit.some(v=>v>0)||mobs.some(q=>q.dead||q.act&&!ACT[q.act.k]?.quiet||q.max&&mobHp(q)<q.max);
+function fightClock(t){
+if(camp()||!(R.seed>0)||dayOf(R.seed))return;const c=clock1;
+if(c.ep!==R.ep){c.ep=R.ep;c.on=0;c.at=t;QST.top=Math.max(QST.top,R.d-1)}
+const d=t-c.at;c.at=t;if(!QST.id&&leader(27)===uid)QST.id=questId();
+if(R.k!=='halt'&&R.k!=='nook')QST.n=Math.max(QST.n,Math.min(6,R.n));
+if(R.clear){if(R.k!=='halt'&&R.k!=='nook')QST.top=Math.max(QST.top,R.d);return}
+if(calmRoom()||sceneOn()||tale)return;
+if(!c.on){c.on=fightBegan()?1:0;return}
+if(d<1)QST.t+=d}
+SLOW.push('ft');
+const questNews=()=>camp()||!QST.id||dayOf(ROOM.seed)?undefined:[ROOM.seed,QST.id,Math.floor(QST.t),QST.n,QST.top,QST.old];
+function hearQuest(v){
+if(!Array.isArray(v)||camp()||v[0]!==R.seed)return;const q=cleanQuest({id:v[1],t:v[2],n:v[3],top:v[4],old:v[5]});if(!q.id)return;
+if(!QST.id){QST=q;return}if(q.id<QST.id)QST.id=q.id;
+if(q.t>QST.t+1.5)QST.t=q.t;QST.n=Math.max(QST.n,q.n);QST.top=Math.max(QST.top,q.top);QST.old|=q.old}
+function questEnd(end){
+if(!(tally.seed>0)||dayOf(tally.seed)||!QST.id)return null;const rooms=end===2?MAXD:QST.top,win=rooms>=MAXD;if(rooms<1)return null;
+return{id:QST.id,ep:R.ep,win,rooms,deep:R.t0|0,relit:R.bk|0,fight:Math.max(1,Math.round(QST.t)),size:clamp(QST.n,1,6),old:!!QST.old}}
+const questFar=z=>z.win?`${LONG.length}지역 완주`:`${Math.ceil(z.rooms/PER)}지역 · ${z.rooms}개 방`;
+function questPanel(z){if(!z)return;const e=$('endD');e.hidden=false;e.innerHTML=`<b>모험 기록</b><strong>${questFar(z)}</strong><span>숲의 깊이 ${z.deep} · 전투 시간 ${timeText(z.fight)}${z.old?' · 이전 버전에서 한 부분은 플레이 시간으로 계산':''}</span>`}
+;
 const first=()=>camp()||R.d===1;
 const TIPS=[
 {k:'move',at:first,s:touch?'화면 왼쪽을 누른 채 밀어 이동하세요':()=>`${keyTxt('l')} ${keyTxt('r')} 키로 이동하세요`,ok:()=>Math.abs(me.x-tip.x)>90},
@@ -12067,7 +12109,7 @@ const TIPS=[
 {k:'hit',at:first,s:touch?'공격 버튼을 눌러 공격하세요':()=>`${keyTxt('a')} 키를 눌러 공격하세요`,ok:()=>me.cd[0]>now()},
 {k:'skill',at:first,s:touch?'공격 옆의 두 버튼은 스킬입니다. 하나를 사용해 보세요':()=>`${keyTxt('s1')} 키와 ${keyTxt('s2')} 키는 스킬입니다. 하나를 사용해 보세요`,ok:()=>me.cd[1]>now()||me.cd[2]>now()},
 {k:'air',at:()=>camp()&&Math.abs(me.x-dolls.at(-1).x)<300,s:'떠 있는 표적은 점프해서 맞히세요',ok:()=>dolls.at(-1).hit>tip.t,d:12},
-{k:'go',at:()=>camp(),s:'준비되면 큰 나무 앞에 서세요. 모두 모이면 출발합니다',ok:()=>!camp()},
+{k:'go',at:()=>camp(),s:'긴 모험은 큰 나무, 오늘의 숲은 왼쪽 문입니다. 앞에 서면 출발합니다',ok:()=>!camp()},
 {k:'red',at:()=>!camp()&&!R.clear&&alive().length>0,s:'붉은 표시는 공격 예고입니다. 점프하거나 피하세요',d:7},
 {k:'roll',at:()=>!camp()&&!R.clear&&alive().some(q=>q.act&&Math.abs(q.x-me.x)<420),s:touch?'공격이 닿는 순간 구르기 버튼을 누르면 저스트 회피!':()=>`공격이 닿는 순간 ${keyTxt('roll')} 키로 구르면 저스트 회피!`,ok:()=>(tally.rolls|0)>0},
 {k:'relit',at:()=>!camp()&&!R.clear&&R.d>1&&relits()>0,s:'전멸하면 마지막 체크포인트에서 재시작합니다',d:7},
@@ -12076,7 +12118,7 @@ const TIPS=[
 {k:'oath',at:()=>!camp()&&!!R.clear&&me.picks>0&&!formDue()&&!!me.oath,s:'맹세는 대가가 따르는 축복입니다. 단계마다 빛조각을 5%씩 더 받습니다',ok:()=>me.picks<=0},
 {k:'link',at:()=>!camp()&&!R.clear&&R.d>1&&R.k!=='boss'&&linkReady()&&[1,2].some(i=>me.cd[i]<=now()),s:'버튼이 빛날 때 스킬을 쓰면 친구와 연계가 발동합니다',ok:()=>tally.links>tip.n,d:6},
 {k:'grit',at:()=>alive().some(q=>MOBS[q.k].boss&&q.grit>20),s:'보스가 공격을 준비할 때 기절을 걸면 무력화 게이지가 2배로 찹니다',d:6},
-{k:'day',at:()=>camp()&&cnt('run')>0&&$('end').hidden,s:'왼쪽 끝의 문은 매일 바뀌는 오늘의 숲입니다. 오늘은 모두가 같은 숲에 도전합니다',d:7},
+{k:'day',at:()=>camp()&&cnt('run')>0&&$('end').hidden,s:'큰 나무 왼쪽의 문은 매일 바뀌는 오늘의 숲입니다. 오늘은 모두가 같은 숲에 도전합니다',d:7},
 {k:'gate',at:()=>!camp()&&!!R.clear&&!choosing()&&R.gates.length>1,s:'문의 그림은 다음 방의 종류입니다. 고른 문 앞에 모두 모이면 출발합니다',d:7},
 {k:'ult',at:()=>me.ult>=100&&!R.clear,s:touch?'궁극기 준비 완료! 큰 원형 버튼을 누르세요':()=>`궁극기 준비 완료! ${keyTxt('u')} 키를 누르세요`,ok:()=>me.ult<100}];
 let tip=null,tipped=[];try{tipped=JSON.parse(localStorage.dbs_tip||'[]')}catch{}
@@ -13162,7 +13204,8 @@ const lobEnterNow=()=>{LOB.ph='find';LOB.found=0;LOB.game=LOB.t0=performance.now
 const lobState=(e,mine)=>mine?LOB.ph==='find'?'들어가는 중':lobMine()?'방장':LOB.rd===LOB.seq?'준비 완료':'준비 전':LOB.own?.[1]===e.s?e.h?'방장 · 자리 비움':'방장':e.h?'자리 비움':!lobLive(e)?'연결 확인 중':e.f?'들어오는 중':e.r===LOB.seq?'준비 완료':'준비 전';
 const lobVer=e=>e.pv===MYPATCH?'':verSay(e);
 const lobLink=()=>{const T=performance.now(),L=[...S.others.values()];return noWeb()?'인터넷 연결이 끊겼습니다. 와이파이나 데이터를 확인해 주세요':!L.length&&tightWeb()&&!noServer()?'친구가 안 보이면 와이파이와 데이터를 바꿔 보세요':NET.role==='host'&&NET.put.on||L.some(o=>T-(o.p2p??-1e9)<3000)?'연결 양호':NET.mq===1&&L.length?'우회 연결':noServer()?'연결 서버에 닿지 않아 다시 시도하는 중입니다. 와이파이와 데이터를 바꿔 보세요':NET.mq===1&&tries>=3?'우회 연결로 친구를 기다리는 중':tries>=3?'연결이 어렵습니다. 와이파이와 데이터를 바꿔 보세요':'연결 중'};
-const lobRunText=q=>`${ZONES[zoneOf(q.d,q.seed)].n} ${stepOf(q.d)}번째 방`,lobPickText=p=>{if(p==='new')return'새로 시작';if(p==='day')return'오늘의 숲';const q=lobRuns().find(q=>q.seed===p);return q?`이어하기 · ${lobRunText(q)}`:'이어하기'};
+const lobRunText=q=>`${ZONES[zoneOf(q.d,q.seed)].n} ${stepOf(q.d)}번째 방`,lobPickText=p=>{if(p==='new'&&lobRuns().length)return'새 모험';if(MODES[p])return MODES[p].n;const q=lobRuns().find(q=>q.seed===p);return q?`이어하기 · ${lobRunText(q)}`:'이어하기'};
+const lobPickIn=(e,p)=>{const m=MODES[p];if(!m){e.textContent=lobPickText(p);return e}e.replaceChildren(lobEl('b','',lobPickText(p)),lobEl('span','',m.s),lobEl('span','',m.d));return e};
 const put1=(e,s)=>{if(e.textContent!==s)e.textContent=s},hide1=(e,v)=>{if(e.hidden!==!!v)e.hidden=!!v};
 function lobDraw(){
 if(!LOB.on)return;const T=performance.now(),mine=lobMine(),L=[...LOB.ppl.values(),{s:LOB.seat,me:1,u:uid,name:me.name,job:me.r,c:me.c,hat:me.hat,pv:MYPATCH,j:me.jt}].sort((a,b)=>a.j-b.j||(a.s<b.s?-1:1)).slice(0,LOBR.max);
@@ -13175,8 +13218,8 @@ const ask=!!e&&LOB.ask===e.s;hide1(q.a,!ask);if(ask)put1(q.q,`${e.name}님을 �
 const k=e?[e.job,e.c,e.hat|0].join():'';if(k!==q.key){q.key=k;const g=q.c.getContext('2d');q.c.width=220;q.c.height=168;q.e.style.setProperty('--c',e?COLORS[e.c]:'transparent');if(e){g.translate(105,160);g.scale(1.42,1.42);hero(g,{r:e.job,c:e.c,hat:e.hat|0,vx:0,vy:0,f:1,g:true,seed:1},.5)}}});
 for(const b of $('lobJ').children){jobText(b,b.dataset.r);const v=String(b.dataset.r===me.r);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}
 [...$('lobK').children].forEach((b,i)=>{const v=String(i===me.c),off=i!==me.c&&[...LOB.ppl.values()].some(e=>e.c===i);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v);if(b.disabled!==off)b.disabled=off});
-const P=mine?[...lobRuns().map(q=>q.seed),'new',...(LOB.runs.length||lobRuns().length>1?[]:['day'])]:[LOB.pick],pk=mine+'|'+LOB.pick+'|'+P.map(lobPickText).join('|');
-if(LOB.was!==pk){LOB.was=pk;$('lobP').className=mine?'':'only';$('lobP').replaceChildren(...P.map(p=>{const s=lobPickText(p);if(!mine)return lobEl('p','',`모험 · ${s}`);const b=btn(s,()=>lobChoose(p));b.setAttribute('aria-pressed',String(p===LOB.pick));if(typeof p==='number')b.className='run';return b}))}
+const P=mine?[...lobRuns().map(q=>q.seed),'new','day']:[LOB.pick],pk=mine+'|'+LOB.pick+'|'+P.map(lobPickText).join('|');
+if(LOB.was!==pk){LOB.was=pk;$('lobP').className=mine?'':'only';$('lobP').replaceChildren(...P.map(p=>{if(!mine)return lobPickIn(lobEl('p',typeof p==='number'?'':'mode'),p);const b=lobPickIn(btn('',()=>lobChoose(p)),p);b.setAttribute('aria-pressed',String(p===LOB.pick));b.className=typeof p==='number'?'run':'mode';return b}))}
 const t=tierPick();put1($('lobG'),`나무의 선물 · 빛조각 ${save.light}${t?` · 숲의 깊이 ${t}`:''}`);
 const why=lobWhy(),alone=!LOB.ppl.size,y=$('lobY'),ready=LOB.rd===LOB.seq,find=LOB.ph==='find',game=!find&&LOB.game&&T-LOB.game<4000;
 put1(y,mine?'시작':ready?'준비 취소':'준비');const off=find||mine&&!!why;if(y.disabled!==off)y.disabled=off;y.classList.toggle('did',!mine&&ready);hide1($('lobA'),!mine||!alone||find);hide1($('lobH'),!game);
@@ -13211,7 +13254,7 @@ $('solo').onclick=()=>{if(waking||me.out)return;me.name=$('name').value.trim().s
 function enter(quiet){bakeUp(2);glade=null;const j=JOBS[me.r];me.in=true;me.out=false;me.acted=1;const hp0=!camp()&&me.vrOf?me.hp/((me.maxWas||me.hp)||1):1;
 if(me.vrOf!==me.r){me.vr={};me.vrOf=me.r;me.offer=null;me.pot&&=me.pot.filter(q=>!BLESS[q.k].j||BLESS[q.k].j===me.r);if(!me.pot?.length)me.pot=null}if(camp())me.down=0;me.mh=extraHp();me.hp=me.down?0:Math.max(1,maxHp(me)*Math.min(1,hp0));if(!camp()){me.x=120+standAt()*50;me.y=ground(me.x)}me.cd=[0,0,0];me.ult=0;wearBack();askKeep();settledSay();me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=pasText(me.r);
 skillButtons();
-try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;R.at=now();R.own=true;size();if(quiet&&camp());else if(camp())title('큰 나무','큰 나무 앞에 모두 모이면 출발합니다');else title(`${ZONES[zoneOf(R.d)].n} · ${ROOMS[R.k].n}`,ROOMS[R.k].d);askBless();stash();if(!quiet)firstTale()}
+try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;R.at=now();R.own=true;size();if(quiet&&camp());else if(camp())title('큰 나무',CAMPSAY);else title(`${ZONES[zoneOf(R.d)].n} · ${ROOMS[R.k].n}`,ROOMS[R.k].d);askBless();stash();if(!quiet)firstTale()}
 $('card').addEventListener('submit',e=>{e.preventDefault();if(waking)return;me.name=$('name').value.trim().slice(0,10)||'나그네';enableAudio();
 const code=codeNow();document.activeElement?.blur();
 if(NET.kind==='code'&&code!==NET.code){try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c});history.replaceState(null,'',code?'#'+code:location.pathname+location.search)}catch{}if(code&&lobbyOk())lobPut('s','dbs_lob',{code,t:Date.now()});location.reload();return}

@@ -39,6 +39,9 @@
   };
   const LATE='접수가 마감됐거나 조건이 맞지 않아 올리지 못했어요. 개인 기록은 저장했어요.';
   const points=r=>r.score.toLocaleString('ko-KR')+'점';
+  // 두 모험에서 다른 말. known: 서버가 확인한 기록, wait: 팀원의 결과를 기다리는지
+  const DAY={known:r=>r.score===undefined?'':'공식 '+points(r)+' · ',public:'점수',done:r=>' 공식 '+points(r)};
+  const QUEST={known:()=>'',public:'어디까지 갔는지, 전투 시간',done:()=>''};
   async function submit(a,z,count,box) {
     const live=()=>current===a.id;
     const tell=text=>{if(live()){box.textContent=text}};
@@ -52,37 +55,60 @@
     catch(e){if(e.code){tell(LATE);return}}
     if(result.status==='mismatch'){tell('팀원끼리 결과가 달라 랭킹에 올릴 수 없어요. 개인 기록은 저장했어요.');return}
     if(!live())return;
-    ask(a,id,z,result,deadline,box,tell);
+    ask({current:a.id,job:a.job,team:a.members.length>1,data:{run:id,day:z.D},...DAY},result,deadline,box,tell);
   }
   // 답하지 않거나 창을 닫으면 올리지 않은 것이다
-  function ask(a,id,z,result,deadline,box,tell){
-    const team=a.members.length>1;
+  function ask(a,result,deadline,box,tell){
+    const team=a.team;
     const text=document.createElement('b');
     text.textContent=result.status==='published'?'친구가 팀 기록을 랭킹에 올렸어요. 내 이름도 공개할까요?':'이번 기록을 이주의 랭킹에 올릴까요?';
     const note=document.createElement('small');
     note.style.cssText='display:block;margin:4px 0 8px;line-height:1.5';
-    note.textContent=(result.score===undefined?'':'공식 '+points(result)+' · ')+'올리면 이름과 직업, 점수가 공개돼요.'+
-      (team?' 한 명만 올려도 팀 점수가 올라가고, 올리지 않은 사람은 익명으로 나와요.':'');
+    note.textContent=a.known(result)+'올리면 이름과 직업, '+a.public+(a.public==='점수'?'가':'이')+' 공개돼요.'+
+      (team?' 한 명만 올려도 팀 기록이 올라가고, 올리지 않은 사람은 익명으로 나와요.':'');
     const yes=document.createElement('button'),no=document.createElement('button');
     yes.type=no.type='button';yes.textContent='올리기';no.textContent='안 올리기';no.style.marginLeft='8px';
     yes.onclick=async()=>{
       yes.disabled=no.disabled=true;yes.textContent='올리는 중…';
       try{
-        const r=await api.share({data:{run:id,day:z.D,name:me.name,job:a.job},deadline});
-        tell(r.status==='published'?'랭킹에 올렸어요. 공식 '+points(r):r.status==='pending'?'올리기로 했어요. 팀원 모두의 결과가 모이면 순위에 나와요.':'팀원끼리 결과가 달라 랭킹에 올릴 수 없어요.');
+        const r=await api.share({data:{...a.data,name:me.name,job:a.job},deadline});
+        tell(r.status==='published'?'랭킹에 올렸어요.'+a.done(r):r.status==='pending'?'올리기로 했어요. 팀원 모두의 결과가 모이면 순위에 나와요.':'팀원끼리 결과가 달라 랭킹에 올릴 수 없어요.');
       }catch(e){tell(e.code?LATE:'지금은 연결이 안 돼요. 마감 전에 이 브라우저로 다시 열면 자동으로 올릴게요.')}
     };
     no.onclick=()=>tell('랭킹에 올리지 않았어요. 개인 기록은 이 기기에 남아요.'+(team?' 친구가 올리면 나는 익명으로 나와요.':''));
     box.replaceChildren(text,note,yes,no);
+  }
+  // 결과 화면의 기록 칸 아래에 붙이는 자리
+  function place(hash){
+    const box=document.createElement('div');box.style.cssText='flex:1 1 100%';box.setAttribute('role','status');box.textContent='랭킹 기록 확인 중…';
+    const link=document.createElement('a');link.href='../rank/index.html'+hash;link.textContent='랭킹 보기 ↗';link.target='_blank';link.rel='noopener';link.style.color='#9deacb';
+    document.getElementById('endD').append(box,link);
+    return box;
+  }
+  // 모험: 며칠에 걸쳐 이어 해도 끝났을 때 한 번만 알린다. 이름은 올리기를 누를 때만 보낸다
+  const originalQuest=questPanel;
+  questPanel=function(z){
+    const answer=originalQuest.apply(this,arguments);
+    if(z)questSubmit({...z,mode:'quest',day:today(),end:Date.now()},{id:++current,job:me.r},place(''));
+    return answer;
+  };
+  async function questSubmit(data,a,box){
+    const live=()=>current===a.id,tell=text=>{if(live())box.textContent=text},deadline=data.end+86400000;
+    let result;
+    try{result=await api.finish({data,deadline})}
+    catch(e){
+      tell(e.code?LATE:'지금은 순위 서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
+      if(!e.code&&live()){const again=document.createElement('button');again.type='button';again.textContent='다시 시도';again.style.marginLeft='8px';again.onclick=()=>{box.textContent='랭킹 기록 확인 중…';questSubmit(data,a,box)};box.append(again)}
+      return;
+    }
+    if(live())ask({current:a.id,job:a.job,team:data.size>1,data:{mode:'quest',day:data.day,run:result.run},...QUEST},result,deadline,box,tell);
   }
   dayPanel=function(z){
     const result=originalPanel.apply(this,arguments);
     const a=run;run=null;
     if(z&&a&&!tally.late){
       a.job=me.r;
-      const box=document.createElement('div');box.style.cssText='flex:1 1 100%';box.setAttribute('role','status');box.textContent='랭킹 기록 확인 중…';
-      const link=document.createElement('a');link.href='../rank/index.html';link.textContent='랭킹 보기 ↗';link.target='_blank';link.rel='noopener';link.style.color='#9deacb';
-      document.getElementById('endD').append(box,link);
+      const box=place('#daily');
       submit(a,z,tally.relit,box);
     }
     return result;
