@@ -64,7 +64,7 @@
     text.textContent=result.status==='published'?'친구가 팀 기록을 랭킹에 올렸어요. 내 이름도 공개할까요?':'이번 기록을 이주의 랭킹에 올릴까요?';
     const note=document.createElement('small');
     note.style.cssText='display:block;margin:4px 0 8px;line-height:1.5';
-    note.textContent=a.known(result)+'올리면 이름과 직업, '+a.public+(a.public==='점수'?'가':'이')+' 공개돼요.'+
+    note.textContent=a.known(result)+'올리면 이름과 직업, '+a.public+(a.public.endsWith('점수')?'가':'이')+' 공개돼요.'+
       (team?' 한 명만 올려도 팀 기록이 올라가고, 올리지 않은 사람은 익명으로 나와요.':'');
     const yes=document.createElement('button'),no=document.createElement('button');
     yes.type=no.type='button';yes.textContent='올리기';no.textContent='안 올리기';no.style.marginLeft='8px';
@@ -86,6 +86,34 @@
     return box;
   }
   // 모험: 며칠에 걸쳐 이어 해도 끝났을 때 한 번만 알린다. 이름은 올리기를 누를 때만 보낸다
+  // 시련은 출발 시각과 직업만 확인한다. 끝난 뒤 올리기를 눌러야 이름이 서버에 간다.
+  let attempt;
+  forestTrial.begin=()=>{
+    const data={mode:'trial',day:today()};
+    attempt={data,job:me.r,deadline:Date.now()+86400000,ready:api.request('start',{...data,size:1}).catch(()=>null)};
+  };
+  forestTrial.report=async stats=>{
+    const a=attempt,host=$('endD'),rank=document.createElement('strong');
+    host.replaceChildren(rank);
+    const box=place('#trial'),tell=s=>{box.textContent=s};
+    const start=await a?.ready;
+    if(!start){tell('출발 기록을 확인하지 못해 순위를 볼 수 없어요. 개인 최고 기록은 이 기기에 남아요.');return}
+    const data={...a.data,run:start.run},deadline=a.deadline;
+    const show=r=>{rank.textContent=r.rank?(r.status==='published'?'이 주 내 최고 '+points({score:r.best})+' · ':'올리면 ')+r.rank+'위':'순위 집계 중'};
+    const send=async()=>{
+      try{
+        const r=await api.finish({data:{...data,...stats},deadline});
+        show(r);
+        ask({data,job:a.job,public:'도달 단계와 점수',known:()=>'',done:z=>{show(z);return ''}},r,deadline,box,tell)
+      }catch(e){
+        if(e.code){tell(LATE);return}
+        tell('순위를 확인할 수 없어요. ');
+        const retry=document.createElement('button');retry.type='button';retry.textContent='다시 확인';
+        retry.onclick=()=>{retry.disabled=true;send()};box.append(retry)
+      }
+    };
+    await send()
+  };
   const originalQuest=questPanel;
   questPanel=function(z){
     const answer=originalQuest.apply(this,arguments);
