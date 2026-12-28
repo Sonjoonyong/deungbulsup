@@ -1679,7 +1679,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.47';
+const PATCH='11.48';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3108,7 +3108,8 @@ const NUMB={from:3,full:4.5,fade:.22,least:.3};
 const BURST={min:30,boss:.65,gap:.5,again:.5};
 const STACK={own:3,all:4.5,guard:.25,cool:.45,ult:2.5,feast:.06};
 const CALM={s:28,hit:.6},calmK=()=>R.k==='boss'&&partOf(R.d)>2?lerp(CALM.hit,1,clamp((now()-R.at)/CALM.s,0,1)):1;
-const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*(partOf(R.d)>2&&STING[q?.k]||1);
+const WARY={hit:[1.4,.7,.45,.45,.45,.4,.2,.15],rest:.3,boss:.22,gold:.15,from:.4};
+const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*(partOf(R.d)>2&&STING[q?.k]||1)*(q?1+WARY.hit[clamp(partOf(R.d),1,8)-1]*waryMe():1);
 function brace(q){const B=MOBS[q.k]?.boss;if(!B&&!q.chief||partOf(R.d)<BRACE.from||dayOf(R.seed))return 1;const t=now();q.foughtAt??=t;if(q.stun>t)return 1;
 const p=mobHp(q)/q.max,n=B?p<=1/3?2:p<=2/3?1:0:p<=.5?1:0;if(!n||t-q.foughtAt>=n*(finale(q)?BRACE.last:B?BRACE.boss:BRACE.chief))return 1;
 if(!(t-(q.braceSay||-9)<2.5)){q.braceSay=t;pop(q.x,q.y-Math.min(q.h,150)-30,'버티기','#c3dcd6',1);ring(q.x,q.y-q.h*.5,q.w+70,'#c3dcd6',.5,8)}return BRACE.k}
@@ -3117,7 +3118,7 @@ const frail=q=>(PROP2[q.k]||q.k==='bell'?1:1/STOUT)*brace(q)*(MOBS[q.k]?.boss?ea
 const fellHere=e=>{if(e.fellIn!==R.ep){e.fellIn=R.ep;e.fellN=0}return e.fellN},hardLift=e=>1/(1+rough('fall')*Math.min(4,Math.max(0,fellHere(e)-1)));
 const steep=()=>deepOf()+.6*deepOf()**5,lateK=k=>1+k*deepOf()**5*crewK();
 const curve=(w,i)=>{const[a,b]=CURVE[w][i];return 1+(a+b*steep()-1)*crewK(w)},kindNo=(m,chief)=>m.boss?R.k==='boss'&&R.d>=lastOf()?3:2:chief?1:0;
-const eager=()=>1-CURVE.haste*deepOf()*Math.min(1,crewK()),goldChance=()=>CURVE.gold*deepOf()*Math.min(1,crewK());
+const eager=()=>1-CURVE.haste*deepOf()*Math.min(1,crewK()),goldChance=()=>CURVE.gold*deepOf()*Math.min(1,crewK())+WARY.gold*waryAll();
 const downTime=()=>R.n===2?8:12+(R.n>2?CURVE.up*deepOf():0);
 const aloneUp=()=>R.n>2?lerp(.6,.1,clamp(deepOf()*2.2,0,1)):.6;
 function addMob(id,k,x,el){
@@ -3185,7 +3186,7 @@ const b=me.bl.blast,B=me.bl.xBoom?195:130;if(b&&q.mine>0&&(!q.popped||swarm())){
 function harm(d,n,c='#ffe2a0'){if(d.dead)return;if(n>=BURST.min&&(MOBS[d.k]?.boss||d.chief)){const t=now();n*=BURST.boss*(t-(d.popAt??-9)<BURST.gap?BURST.again:1);d.popAt=t}n=Math.round(n*tough(d)*sceneWard(d));if(n<1)return;d.hit=now();pop(d.x,(d.y??ground(d.x))-(d.h||120)-6,n,c,-1);if('mine'in d){const was=mobHp(d);d.mine+=Math.round(n*frail(d));if(was>0&&mobHp(d)<=0)d.popped=1}tally.dmg+=n;me.acted=1}
 const COMBO={oldroot:['slam','roots'],queen:['swoop','pillar'],stag:['charge','spikes'],turtle:['leap','burst'],king:['bounce','clouds'],owl:['swoop','sweep']};
 const MORE={moss:['puff',0,110],thorn:['lob',150,430],shroom:['lob',150,460],bat:['orb',90,360],guardian:['dash',120,330],wolf:['hop',60,220],wisp:['puff',0,110]};
-const taught=q=>MORE[q.k]&&(q.el&&rank()>4||rank()>9||R.t>2);
+const taught=q=>MORE[q.k]&&(q.el&&rank()>4||rank()>9||R.t>2||waryAll()>=WARY.from);
 function think(q,t,dt){
 if(q.k==='coin'){flee(q,t,dt);return}
 if(q.k==='goldy'){flee(q,t,dt);return}if(q.k==='nest'){nestThink(q,t);return}if(PROP2[q.k]){propThink(q,t);return}if(MOBS[q.k].still){stillThink(q,t);return}
@@ -3201,7 +3202,7 @@ if(t>q.next&&(!inTrial()||forestTrial.visible(q.x))&&!swarmBusy(q)&&dist<(q.chie
 let L=inTrial()&&q.k==='moth'?m.acts.filter(k=>k!=='dusk'):[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(!inTrial()&&m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
 if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
 L=L.filter(k=>L.length<2||k!==q.last);let k=nextAct(q,L);if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=inTrial()&&q.k==='moth'?['seed','stare']:[...COMBO[q.k]];k=inTrial()&&q.k==='moth'?'plunge':m.acts.at(-1)}q.last=k;
-const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1:eager())*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx+(HOPPER.has(q.k)?(q.id%5-2)*13:0)),Math.round(ty),q.an);return}
+const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1-WARY.boss*waryAll():eager()*(1-WARY.rest*waryAll()))*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx+(HOPPER.has(q.k)?(q.id%5-2)*13:0)),Math.round(ty),q.an);return}
 if(taught(q)&&!swarm()&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
 const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.boss?m.far+(q.id%3)*14:spotOf(q,m),go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
 if(ROOTED.has(q.k)&&!lamp&&comer(q)){if(D>m.see+30){if(!q.lone)q.lone=t;else if(t-q.lone>ADV.alone){q.lone=0;q.moveAt=0;resprout(q,t,z.x-q.x,D);return}}else q.lone=0}
@@ -14175,6 +14176,10 @@ const h0=maxHp(me);me.mh=extraHp();if(bot)bot.mh=me.mh;if(!me.down&&me.hp>0)me.h
 poReset();bdReset();me.acted=1;kitKey=kitSig();if(lvSeen.r!==me.r)lvSeen={r:me.r,l};growHud();if(me.in)growArts().forEach((a,i)=>setTimeout(()=>a?.c,400+i*150))}
 function lvHp(){return me.lv>1?Math.round(LV.hp*(me.lv-1)):0}
 const lvDmg=e=>e===me?LV.dmg*(me.lv-1):0;
+const WARYN={base:.15,lv:.35,build:.4,power:.25},waryK=(l,b,p)=>clamp((WARYN.lv*(l-1)/(LV.max-1)+WARYN.build*Math.min(1,bdUsed(b)/12)+WARYN.power*Math.min(1,p/9)-WARYN.base)/(1-WARYN.base),0,1);
+const waryMe=()=>camp()||inTrial()||novice()?0:waryK(me.lv,me.bd,Object.values(me.po).reduce((a,v)=>a+Math.min(3,v),0));
+const waryOf=o=>o.lv>0?waryK(o.lv,o.bd||'000',(o.po||[]).reduce((a,v)=>a+Math.min(3,v%10),0)):0;
+function waryAll(){if(camp()||inTrial())return 0;const L=fighters().filter(e=>e!==me&&e!==bot);return(waryMe()+L.reduce((a,o)=>a+waryOf(o),0))/(1+L.length)}
 const bd=(p,n=1)=>me.bd[p]>=n&&(n<2||!me.bw[p]),be=(p,n)=>me.bd[p]>=n&&!!me.bw[p];
 function kitFill(k){const q=kitNow(),n=slotsAt(lvOf());for(const z of k?[k]:Object.keys(POWERS).filter(poOwn).sort((a,b)=>poGrade(b)-poGrade(a))){if(q.p.includes(z))continue;const i=q.p.findIndex((v,i)=>i<n&&!v);if(i<0)return false;q.p[i]=z}return true}
 let growNews=null;
