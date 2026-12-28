@@ -1676,7 +1676,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.37';
+const PATCH='11.38';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -13685,7 +13685,7 @@ const DAYLONG=3*PER,dayOld=()=>nat(save.day.r)>=DAYLONG||Object.values(save.job)
 let dayAt=-1e9;
 function fistOpen(){if(cnt('dayw')>0)return true;const T=performance.now();if(T-dayAt<2000)return false;dayAt=T;if(!dayOld())return false;save.n.dayw=1;keep();return true}
 function dayMark(){const was=fistOpen();save.n.dayw=1;if(!was)soon(R.k==='boss'?6.4:1,()=>toast(`새 직업 해금: ${JOBS.fist.n}`))}
-const LOCKS={sword:{say:'8지역의 보스를 처치하면 열립니다',tag:'8지역 보스 처치 시 해금',open:swordOpen},fist:{say:'오늘의 숲을 한 번 끝까지 클리어하면 열립니다',tag:'오늘의 숲 클리어 시 해금',open:fistOpen}};
+const LOCKS={sword:{say:'모험을 한 번 끝까지 클리어하면 열립니다',tag:'모험 클리어 시 해금',open:swordOpen},fist:{say:'오늘의 숲을 한 번 끝까지 클리어하면 열립니다',tag:'오늘의 숲 클리어 시 해금',open:fistOpen}};
 const jobShut=r=>Object.hasOwn(LOCKS,r)&&!LOCKS[r].open();
 function openMark(){if(dayOf(R.seed)){if(R.d>=lastOf())dayMark();return}if(R.d<OPENAT)return;const was=swordOpen();save.n.part8=1;if(!was)soon(6.4,()=>toast(`새 직업 해금: ${JOBS.sword.n}`))}
 const jobText=(b,r)=>{const shut=jobShut(r);b.classList.toggle('shut',shut);b.setAttribute('aria-disabled',String(shut));let s=b.querySelector('span');if(!s)b.append(s=document.createElement('span'));const t=shut?LOCKS[r].tag:JOBS[r].n;if(s.textContent!==t)s.textContent=t;return shut};
