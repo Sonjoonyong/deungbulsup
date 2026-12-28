@@ -8,6 +8,27 @@
     choose(heroes,hero);
     all('.bio').forEach((el,i)=>el.hidden=i!==Number(hero.dataset.hero));
   };
+  // 여덟 등불: 누른 등불은 켜진 채로 남는다. 다음 숲의 그림은 그때 받는다
+  const lamps=all('[data-land]');
+  for(const lamp of lamps)lamp.onclick=()=>{
+    choose(lamps,lamp);lamp.classList.add('lit');
+    all('.land').forEach((el,i)=>el.hidden=i!==Number(lamp.dataset.land));
+    const n=lamps.filter(b=>b.classList.contains('lit')).length;
+    $('lampCount').textContent=n<8?'켜진 등불 '+n+'개, 남은 등불 '+(8-n)+'개':'여덟 등불이 모두 켜졌어요. 이제 진짜 숲에서 켜 주세요.';
+  };
+  // 위쪽 줄: 첫 화면의 단추가 지나가면 이름과 게임 시작이 따라온다
+  if($('bar')&&window.IntersectionObserver)new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)).observe($('playButton'));
+  // 첫 화면의 불티. 보일 때만 그리고, 동작 줄이기를 켰으면 그리지 않는다
+  if($('embers')&&window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const cv=$('embers'),g=cv.getContext('2d'),bits=Array.from({length:innerWidth>760?44:22},()=>({x:Math.random(),y:Math.random(),v:.025+Math.random()*.05,r:.8+Math.random()*1.7,p:Math.random()*6.3}));
+    let on=false,last=0,w=0,h=0;
+    const size=()=>{const k=Math.min(2,devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*k;cv.height=h*k;g.setTransform(k,0,0,k,0,0)};
+    const paint=t=>{if(!on)return;requestAnimationFrame(paint);const dt=Math.min(.05,(t-last)/1000);last=t;g.clearRect(0,0,w,h);
+      for(const b of bits){b.y-=b.v*dt;b.p+=dt;if(b.y<.04){b.y=.92;b.x=Math.random()}const a=Math.min(1,(b.y-.04)*4,(.92-b.y)*8)*(.55+.45*Math.sin(b.p*2.3)),x=b.x*w+Math.sin(b.p)*12,y=b.y*h;
+        g.fillStyle='rgba(255,190,92,'+a*.16+')';g.beginPath();g.arc(x,y,b.r*4,0,7);g.fill();g.fillStyle='rgba(255,226,160,'+a+')';g.beginPath();g.arc(x,y,b.r,0,7);g.fill()}};
+    addEventListener('resize',size,{passive:true});size();
+    new IntersectionObserver(([e])=>{const was=on;on=e.isIntersecting;if(on&&!was){last=performance.now();requestAnimationFrame(paint)}}).observe(cv);
+  }
   if($('join')) {
     const box=$('joinBox');
     const say=text=>{$('error').textContent=text;$('room').setAttribute('aria-invalid',String(!!text));if(text)$('room').focus()};
@@ -21,19 +42,19 @@
       if(!/^[a-z0-9]{3,5}$/.test(code)||code==='perf')return say('방 코드는 영문과 숫자 3~5자리예요. 다시 확인해 주세요.');
       location.assign($('playButton').href+'#'+code);
     };
-    try{if(['dbs_run','dbs_park'].some(k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return (Array.isArray(v)?v:[v]).some(x=>x?.d&&!x.over)})){$('playButton').textContent='이어하기';$('saved').hidden=false;$('fresh').hidden=true}}catch{}
+    try{if(['dbs_run','dbs_park'].some(k=>{const v=JSON.parse(localStorage.getItem(k)||'null');return (Array.isArray(v)?v:[v]).some(x=>x?.d&&!x.over)})){$('playButton').textContent='이어하기';if($('barPlay'))$('barPlay').textContent='이어하기';$('saved').hidden=false;$('fresh').hidden=true}}catch{}
   }
   // 게임 파일을 미리 받아 둔다: 시작 단추에 손이 가면 바로, 하던 모험이 있는 사람은 첫 화면이 다 뜬 뒤 한가할 때. 데이터를 아끼는 설정이면 하지 않는다
   if($('playButton')&&window.forestGame&&!navigator.connection?.saveData) {
     let did=false;const early=()=>{if(did)return;did=true;const l=document.createElement('link');l.rel='prefetch';l.as='script';l.href=window.forestGame;document.head.append(l)};
-    for(const el of [$('playButton'),$('join')])for(const k of ['pointerenter','pointerdown','focus'])el.addEventListener(k,early,{passive:true});
+    for(const el of [$('playButton'),$('join'),$('barPlay')])if(el)for(const k of ['pointerenter','pointerdown','focus'])el.addEventListener(k,early,{passive:true});
     if(!$('saved').hidden)addEventListener('load',()=>setTimeout(early,1200));
   }
   // 실제 플레이 영상: 화면에 들어올 때 받아서 틀고, 멈춤 단추를 둔다. 조각 요청을 받지 않는 서버에서도 사파리가 틀 수 있게 통째로 받아 넘긴다
   if($('film')) {
     const film=$('film'),button=$('filmButton');
     let asked=matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData?false:null,loading;
-    const load=()=>loading??=fetch(film.dataset.src).then(r=>{if(!r.ok)throw r;return r.blob()}).then(b=>{film.src=URL.createObjectURL(b)}).catch(()=>{loading=null;button.textContent='영상 재생';throw 0});
+    const load=()=>loading??=fetch(innerWidth>1000&&film.dataset.wide||film.dataset.src).then(r=>{if(!r.ok)throw r;return r.blob()}).then(b=>{film.src=URL.createObjectURL(b)}).catch(()=>{loading=null;button.textContent='영상 재생';throw 0});
     const start=()=>load().then(()=>film.play()).catch(()=>{});
     film.onplay=()=>button.textContent='영상 멈춤';
     film.onpause=()=>button.textContent='영상 재생';
