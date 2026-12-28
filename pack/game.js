@@ -1676,7 +1676,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.36';
+const PATCH='11.37';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -9014,14 +9014,14 @@ try{const t=JSON.stringify({...z,cp:S.cp,crew:[...S.crew.values()].filter(m=>m.p
 tellMe(z);for(const w of out)closeRun(w)}
 const savedNow=()=>savedAt===R.ep*2+(R.clear?1:0);
 const STAY={live:6e5,again:12e4},homeApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-function stayOn(k){const s=JSON.stringify({k,t:Date.now()});try{sessionStorage.dbs_live=s}catch{}if(homeApp())try{localStorage.dbs_live=s}catch{}}
+let leftNow=0;function stayOn(k){if(leftNow)return;const s=JSON.stringify({k,t:Date.now()});try{sessionStorage.dbs_live=s}catch{}if(homeApp())try{localStorage.dbs_live=s}catch{}}
 function stayOff(){try{sessionStorage.removeItem('dbs_live')}catch{}if(homeApp())try{localStorage.removeItem('dbs_live')}catch{}}
 function wasLive(){
 let q=null;for(const s of[()=>sessionStorage,()=>homeApp()?localStorage:null])try{q??=JSON.parse(s()?.dbs_live||'null')}catch{}
 stayOff();const T=Date.now();if(!q||typeof q.k!=='string'||!(T-q.t<STAY.live))return'';
 let was=0;try{was=+localStorage.dbs_back||0;localStorage.dbs_back=T}catch{}
 const h=location.hash.slice(1),z=runsNow().find(z=>runKey(z)===q.k);return T-was<STAY.again||!z||z.over||/^[a-z0-9]{3,5}$/.test(h)&&h!==z.code?'':q.k}
-setInterval(()=>{stash();if(me.in&&camp())stayOff()},3000);addEventListener('pagehide',()=>{stash();stayOff()});document.addEventListener('visibilitychange',()=>{if(document.hidden)stash()});
+setInterval(()=>{stash();if(me.in&&camp())stayOff()},3000);addEventListener('pagehide',()=>{stash();stayOff();leftNow=1});addEventListener('pageshow',()=>leftNow=0);document.addEventListener('visibilitychange',()=>{if(document.hidden)stash();else leftNow=0});
 function closeRun(z){
 const was=[tally,R.t0,me.debt,me.r],won=!!z.over||z.d>=lastOf(z.seed)&&z.clear===1,end=won?2:1,len=z.over||lastOf(z.seed),d=Math.min(len,z.d+(z.clear?1:0)),light=save.light;
 tally=z.tally;R.t0=z.t;me.debt=z.debt;me.r=z.r;try{reward(end,d,len,z.over?4:PER);dayEnd(end,d,z.sec,z.seed,z.t,len);runFeats(end,d,z.sec,len)}finally{[tally,R.t0,me.debt,me.r]=was}
