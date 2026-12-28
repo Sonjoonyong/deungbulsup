@@ -1679,7 +1679,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.48';
+const PATCH='11.49';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -2329,7 +2329,9 @@ function relJust(){if(!me.rel.mirror||camp())return;const Q=REL.mirror;relShout(
 function relMove(e,oy,fell,wasG,k){if(e!==me||camp()||me.down)return;const t=now();
 if(me.rel.step&&!e.g&&fell>240&&!k.d){const o=allies().find(o=>!o.down&&Math.abs(o.x-e.x)<32&&oy<=o.y-58&&e.y>=o.y-66&&!(t-(o.trodAt||-9)<1.2));
 if(o){o.trodAt=t;e.vy=-REL.step.up;e.hop=0;e.dj=0;me.stompT=t+REL.step.s;relGive('step',o);burst(e.x,e.y,'#ffd569',10);sfx('dew');chime(3,.7)}}
-if(me.rel.boots&&e.g&&!wasG&&fell>REL.boots.from*(omen('wind')?1.14:1)&&t>(me.bootT||0)){me.bootT=t+.8;const n=Math.round((fell-700)/6),y=e.y;relShout('boots',Math.round(e.x),n);sfx('boom',.35);for(const q of alive())if(Math.abs(q.x-e.x)<REL.boots.r+q.w&&atFloor(q,e.x,y,150))harm(q,n,'#ffe98a')}}
+if(e.g&&!wasG)relBoots(e,fell,t)}
+function relBoots(e,fell,t){
+if(me.rel.boots&&fell>REL.boots.from*(omen('wind')?1.14:1)&&t>(me.bootT||0)){me.bootT=t+.8;const n=Math.round((fell-700)/6),y=e.y;relShout('boots',Math.round(e.x),n);sfx('boom',.35);for(const q of alive())if(Math.abs(q.x-e.x)<REL.boots.r+q.w&&atFloor(q,e.x,y,150))harm(q,n,'#ffe98a')}}
 const relLift=e=>fighters().some(o=>o!==e&&!o.down&&rel(o,'hand')&&Math.hypot(o.x-e.x,o.y-e.y)<110)?REL.hand.k:1;
 function relSaved(a,by){if(!rel(by,'hand'))return;for(const e of[a,by])if(e===me||e===bot)relGot.hand(e)}
 function relSay(i){const t=now();if(!me.rel.horn||camp()||me.down||t<(me.hornT||0))return;me.hornT=t+REL.horn.cd;relShout('horn',i,Math.round(me.x),Math.round(me.y))}
@@ -3091,7 +3093,8 @@ const KIND=Object.keys(MOBS),BOSSES={1:['oldroot','turtle'],2:['queen','king'],3
 const POOL=[null,[['moss',5],['thorn',3],['wisp',3]],[['shroom',4],['bat',4],['bloom',2.5],['moss',2],['wisp',1]],[['wolf',4],['guardian',3],['ember',3],['bloom',1],['bat',1.5]]];
 POOL.push([['frog',4],['lily',2.5],['eel',3],['wisp',1.5]],[['hedge',4],['vine',2.5],['page',3],['thorn',1]],[['shard',4],['mole',3],['prism',2.5],['bat',1]],[['hare',4],['snowolf',3.5],['icicle',2.5],['wolf',1]],[['star',4],['scarab',2.5],['shadow',3],['ember',1.5]]);
 const mobs=[];
-const mobHp=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return Math.max(0,s)};
+const mobLeft=q=>{let s=q.max-q.mine;for(const v of q.by.values())s-=v;return s};
+const mobHp=q=>{const h=mobLeft(q);return h>0?h:holdW(q)?1:0};
 const flyY=q=>ground(q.x)-(q.lift??MOBS[q.k].fly??0);
 const CHIEF={s:1.8,hp:9,pow:1.3,ground:['leap','spikes','burst','roots'],air:['ringshot','dust','pillar']};
 const CURVE={hp:[[1.35,3],[3.2,9.6],[2.4,4.8],[5.2,7],[1.3,.5]],pow:[[1,5.2],[1,7.4],[1.4,6],[2.8,10],[1.5,4]],up:26,few:{hp:[.5,.7],pow:[1.35,.95]},haste:.6,gold:.4,rain:[13,4.5],
@@ -3281,7 +3284,7 @@ for(let i=0;i<3;i++)soon(i*.09,()=>ring(q.x,q.y-q.h*.4,130+i*80,'#ffe2a0',.6,9))
 if(Math.abs(me.x-q.x)<1200){sfx('boom',.9);quake=Math.max(quake,.5);[0,2,4].forEach((n,i)=>soon(i*.07,()=>chime(n)))}
 if(!save.n.brokeSay){save.n.brokeSay=1;keep();toast('보스 무력화! 받는 피해 30% 증가')}}
 function gritTick(q,t,dt){
-const h=mobHp(q),was=q.hpWas??h;q.hpWas=h;if(h<was)wedge(q,(was-h)/q.max*GRIT.hp);
+const h=q.act?.k==='verdict'?mobLeft(q):mobHp(q),was=q.hpWas??h;q.hpWas=h;if(h<was)wedge(q,(was-h)/q.max*GRIT.hp);
 if(q.grit&&t-(q.gritAt||0)>4)q.grit=Math.max(0,q.grit-GRIT.drop*dt)}
 function numb(q,s){if(!q.chief||partOf(R.d)<NUMB.from)return s;const t=now(),was=Math.max(0,(q.numb||0)-(t-(q.numbAt||t))*NUMB.fade),k=1-was/NUMB.full;q.numbAt=t;q.numb=was;
 if(s*k<NUMB.least){if(!(t-(q.numbSay||-9)<2)){q.numbSay=t;pop(q.x,q.y-q.h-40,'저항','#c3dcd6',1)}return 0}q.numb=was+s*k;return s*k}
@@ -3328,7 +3331,13 @@ if(!q){q=addMob(id,KIND[r[1]],num(r[3],0,W),r[2]);q.y=num(r[4],-1500,300);arrive
 if(q.dead){if(R.clear)continue;if(mobHp(q)<=0){q.nag=now();continue}if(now()-q.dead<.8)continue;q.dead=q.gone=q.miss=0}
 const X=num(r[3],0,W)+num(r[5],-1200,1200)*lag,Y=num(r[4],-1500,300);q.ex=X-q.x;q.ey=Y-q.y;if(Math.abs(q.ex)>260){q.x=X;q.y=Y;q.ex=q.ey=0}
 if(!q.act){q.vx=num(r[5],-1200,1200);q.f=r[7]<0?-1:1}
-if(r[8]>q.an){q.an=r[8];if(ACTS[r[9]]&&Number.isFinite(r[10])&&now()>q.stun){const age=num(r[12],0,900)/100+lag;if(age<ACT[ACTS[r[9]]].w+.3)mobDo(q,ACTS[r[9]],num(r[10],0,W),num(r[11],-1500,300),r[8],Math.min(age,Math.max(0,ACT[ACTS[r[9]]].w-WARNED)))}}}
+const k=ACTS[r[9]],phase=WIPE[q.k]&&(k===WIPE[q.k].act||k==='ruin')||rootAsk(q)&&(k==='rootlamp'||k==='rootup');
+const changed=phase&&(r[8]!==q.an||q.act?.k!==k||(WACT[k]||k==='rootlamp')&&(q.act.tx!==r[10]||q.act.ty!==r[11]));
+if(r[8]>q.an||changed){
+q.an=r[8];if(k&&Number.isFinite(r[10])&&(phase||now()>q.stun)){
+const age=num(r[12],0,900)/100+lag;
+if(age<ACT[k].w+.3){if(phase&&q.stun>now())q.stun=0;
+mobDo(q,k,num(r[10],0,W),num(r[11],-1500,300),r[8],Math.min(age,Math.max(0,ACT[k].w-WARNED)))}}}}
 for(const q of mobs)if(!q.dead){if(see.has(q.id)){q.miss=0;continue}q.miss||=now();if(mobHp(q)<=0||now()-q.miss>.6)fall(q,!(mobHp(q)<q.max*.25))}
 const z=p.en[3];if(Array.isArray(z)){if(z[4]&&R.ev==='altar')R.altar=1;if(z[0]&&!R.clear){R.clear=z[0]===2?2:1;R.clearAt=now()}R.wave=num(z[1],0,999);R.left=num(z[2],0,999)/10;R.lamp=num(z[3],0,999);if(R.k==='twin'&&Array.isArray(z[5]))R.lit=R.lit.map((v,i)=>num(z[5][i],0,100)/100);if(Array.isArray(z[6]))hearGrit(z[6],lag);hearWay(z[7]);hearTurn(z[8])}}
 if(R.k==='glow'&&Array.isArray(p.ff)&&p.ff[0]===R.ep){const v=num(p.ff[1],0,65535)|0;R.flies.forEach((q,i)=>{if(v>>i&1&&!(R.fire>>i&1))gotFly(i)})}
@@ -5719,8 +5728,9 @@ if(K.a&&e.vy>0&&!K.d&&!K.s&&!(e.dash>0))e.vy-=RULE.gravity*A.float*dt;
 if(e.vy<60||e.dash>0||K.d||K.s||(e.dive||0)>t)return;const was=e.y-e.vy*dt;
 for(const q of foes()){const top=q.y-q.h;if(q.d===e.trodQ||Math.abs(q.x-e.x)>q.w+13||was>top+12||e.y<top-4||e.y>top+Math.max(34,q.h*.4)||t-(q.d.trod||-9)<.3)continue;
 q.d.trod=t;e.trodQ=q.d;
+const fell=e.vy;
 e.steps=Math.min(A.max,(e.steps||0)+1);if(!e.refill){e.refill=1;e.airZ=Math.max(0,(e.airZ||0)-1)}e.vy=-(K.j?A.big:A.small);e.hop=K.j?1:0;e.dj=0;e.coy=0;e.y=Math.min(e.y,top);e.inv=Math.max(e.inv||0,t+.24);e.airN=Math.min(A.max,e.airN+1);
-wound(q,A.stomp,e,0,0,e.x);tellEvo(e,'stomp',e.steps);if(e===me)growAct('stomp');mvDid('hunter');e.trod=(e.trod||0)+1;if(e===me&&e.trod===2)trial('hunter');break}}
+wound(q,A.stomp,e,0,0,e.x);if(e===me&&!camp()&&!me.down)relBoots(e,fell,t);tellEvo(e,'stomp',e.steps);if(e===me)growAct('stomp');mvDid('hunter');e.trod=(e.trod||0)+1;if(e===me&&e.trod===2)trial('hunter');break}}
 function weakTo(q){const t=now();if(q.dead||!realFoe(q))return 0;if(MOBS[q.k].boss)return q.stun>t&&q.finNo!==(q.broke|0)?2:0;if(q.chief)return q.stun>t&&t-(q.finAt||-9)>6?2:0;return mobHp(q)<=q.max*((q.el?MOVES.fin.el:MOVES.fin.hp)+finMore())?1:0}
 const finChain=e=>now()-(e.finLast||-9)<finKeep(e)?e.finN||0:0;
 function finTarget(e){if(e.down||e.dash>0||e.lunge2||(e.held||0)>now()||standWipe()||miniPlay())return null;const r=MOVES.fin.r+MOVES.fin.more*Math.min(5,finChain(e));let b=null,v=1e9;
@@ -10436,7 +10446,7 @@ $('buzzB').hidden=!canBuzz;$('buzzB').onclick=()=>{buzzOn=!buzzOn;try{localStora
 const slimNow=()=>vw*sc<660;
 let guideBox=null,guideT=0;
 function hudBox(){
-if(now()>guideT){guideT=now()+1;const h=$('hud'),p=$('party'),w=$('who');guideBox=[h.offsetLeft+p.offsetLeft+p.offsetWidth+26,h.offsetLeft+w.offsetLeft+w.offsetWidth-28,h.offsetTop+w.offsetTop+w.offsetHeight+20]}return guideBox}
+if(!guideBox||now()>guideT){guideT=now()+(lowTouch()&&camp()?.1:1);const h=$('hud'),p=$('party'),w=$('who');guideBox=[h.offsetLeft+p.offsetLeft+p.offsetWidth+26,h.offsetLeft+w.offsetLeft+w.offsetWidth-28,h.offsetTop+w.offsetTop+w.offsetHeight+20,p.offsetWidth?{right:h.offsetLeft+p.offsetLeft+p.offsetWidth,bottom:h.offsetTop+p.offsetTop+p.offsetHeight}:null]}return guideBox}
 const lowTouch=()=>touch&&vh*sc<=480,yOf=px=>{const m=g.getTransform();return(px*dpr-m.f)/m.d};
 const guideAt=(s,L)=>lowTouch()?[L+hudBox()[s>0?1:0]/sc,yOf(hudBox()[2])]:[s>0?L+vw-46:L+46,me.y-90];
 const underTop=()=>lowTouch()?yOf(hudBox()[2]-2):-1e9;
@@ -12581,7 +12591,7 @@ if(a.done||p<.9)return;const T=WACT[a.k],soonOk=/verdict|heartfire/.test(a.k),le
 if(p>T-WIPES.early){a.safe??=new Set();for(const e of mineL())if(s.ok(e))a.safe.add(e);if(full)a.held=1}
 if(!lead)return;if(full&&soonOk&&p>1.5||a.held&&p>=T){a.done=1;crumble(q,WIPES.down[weakW(a)]);q.next=q.stun+.8;me.acted=1}
 else if(p>T+WIPES.grace){a.done=1;q.an++;me.acted=1;q.next=now()+ACT.ruin.d+1.2;mobDo(q,'ruin',Math.round(clamp(q.x,0,W)),a.ty,q.an)}}
-const takeW=q=>{if(q.wAt>0){if(q.act.k==='verdict')q.wg=Math.max(q.wg||0,q.wh/100+Math.max(0,q.wHp-mobHp(q))/q.max/fillW(q));q.wAt=0}};
+const takeW=q=>{if(q.wAt>0){if(q.act.k==='verdict')q.wg=Math.max(q.wg||0,q.wh/100+Math.max(0,q.wHp-mobLeft(q))/q.max/fillW(q));q.wAt=0}};
 ACT.ruin={w:.9,d:2.2,prep(q){q.vx=0},go(q,a){
 fx.push({k:'nova',x:q.x,y:ground(q.x),d:.9,t0:now()});quake=Math.max(quake,1);sfx('boom',1.2);
 for(const e of mineL())if(!e.down)weakW(a)?scarW(e):fellW(e);
@@ -12595,7 +12605,9 @@ ACTS.push(...Object.keys(WACT),'ruin');
 MOBS.heart={n:'심장 불씨',hp:54,w:28,h:64,sp:0,fly:18,acts:[],far:0,see:0,gap:[9,9]};KIND.push('heart');
 PROP2.heart={own(z,t){z.vx=0;if(!mobs.some(q=>q.act?.k==='heartfire'&&!q.dead)&&t-z.at>1){z.mine+=mobHp(z)+1;me.acted=1}}};BODY.heart='rock';
 const stepsW=q=>finale(q)?WIPES.last:WIPES.at,firstW=q=>q===alive().find(z=>WIPE[z.k]);
-const dueW=q=>!!WIPE[q.k]&&R.k==='boss'&&!R.clear&&partOf(R.d)>=WIPES.from&&stepsW(q).filter(p=>mobHp(q)<q.max*p).length>(q.wn|0)&&firstW(q)&&(leads()||S.others.has(leader()));
+const hasW=q=>!!WIPE[q.k]&&R.k==='boss'&&!R.clear&&partOf(R.d)>=WIPES.from;
+const holdW=q=>!q.dead&&hasW(q)&&((q.wn|0)<stepsW(q).length||wiping(q)||q.act?.k==='ruin'||lostNow());
+const dueW=q=>hasW(q)&&stepsW(q).filter(p=>mobHp(q)<q.max*p).length>(q.wn|0)&&firstW(q)&&(leads()||S.others.has(leader()));
 const wipeWard=q=>!(q.stun>now())&&(rooting(q)||wiping(q)?q.act.k!=='verdict':q.act?.k==='ruin'||now()>(q.wEnd||0)&&dueW(q));
 {const f=think;think=(q,t,dt)=>{
 const b=wipeBoss();if(b&&b!==q&&MOBS[q.k].boss){q.vx*=.9;q.next=Math.max(q.next,t+1.5);return}
@@ -12604,6 +12616,7 @@ q.chain=null;q.an++;me.acted=1;const k=WIPE[q.k].act;q.next=t+ACT[k].d+1;
 mobDo(q,k,Math.random()*900|0,-((q.wn|0)?0:1)-2*crew().length,q.an);return}
 f(q,t,dt)}}
 {const f=mobDo;mobDo=(q,k,...a)=>{f(q,k,...a);
+if(k==='verdict')q.hpWas=mobLeft(q);
 if(WACT[k]){q.wn=(q.wn|0)+1;q.wg=q.wh=q.wAt=q.wNeed=0;q.sig='';panelW=null;if(me.in){sound('altar',{v:.9});quake=Math.max(quake,.35)}}
 if(k==='ruin'){q.wEnd=now()+WIPES.rest;panelW={no:1,weak:weakW(q.act),t:now(),n:WIPE[q.k]?.n}}}}
 {const f=crumble;crumble=(q,s,...r)=>{const a=wiping(q)?q.act:null,z=a&&stateW(q,a);f(q,s,...r);if(!a)return;
@@ -12617,7 +12630,8 @@ fillW=q=>(q.wNeed||=clamp(rateW(q)*WACT.verdict*VERDICT.hard[weakW(q.act)]*(born
 if(aid&&now()-(q.sayAt||-9)>.6){q.sayAt=now();gritSay(q,q.x,q.y-q.h-20,'무력화 +','#ffe2a0')}if(leads())q.wg=(q.wg||0)+(aid?VERDICT.stun*n/GRIT.sec:n/GRIT.hp/fillW(q))}}
 function paceW(dt){const t=now();for(const q of mobs){if(q.dead||!q.awake||!WIPE[q.k])continue;const h=mobHp(q),was=q.hpSeen??h;q.hpSeen=h;if(q.stun>t||wiping(q)||sceneWard(q)<1||guarding(q))continue;q.wT=(q.wT||0)+dt;q.wD=(q.wD||0)+clamp((was-h)/q.max,0,.02);if(q.wT>40){q.wT*=.5;q.wD*=.5}}}
 const newsW=q=>{if(rootAsk(q))return q.rn?[q.rn]:[];if(!q.wn)return[];if(!wiping(q))return[q.wn];const s=stateW(q,q.act);return[q.wn,s.have,s.need]};
-{const f=hearGrit;hearGrit=(L,lag)=>{for(const r of L.slice(0,4)){if(!Array.isArray(r)||r.length<5||!r.every(Number.isFinite))continue;const q=mobs.find(z=>z.id===r[0]&&!z.dead);if(!q||!WIPE[q.k])continue;q.wn=Math.max(q.wn|0,num(r[4],0,9)|0);if(r.length>6){q.wh=num(r[5],0,100);q.wd=num(r[6],0,100);q.wAt=now();q.wHp=mobHp(q)}}f(L,lag)}}
+{const f=hearGrit;hearGrit=(L,lag)=>{for(const r of L.slice(0,4)){if(!Array.isArray(r)||r.length<5||!r.every(Number.isFinite))continue;const q=mobs.find(z=>z.id===r[0]&&!z.dead);if(!q||!WIPE[q.k])continue;
+const n=num(r[4],0,9)|0;q.wn=r.length>6&&wiping(q)?n:Math.max(q.wn|0,n);if(r.length>6){q.wh=num(r[5],0,100);q.wd=num(r[6],0,100);q.wAt=now();q.wHp=mobLeft(q)}}f(L,lag)}}
 function wishW(e,react=0){
 const q=wipeBoss();if(!q||e.down)return null;const a=q.act,p=now()-a.t0;if(p<react)return null;const F=crew().sort((u,v)=>u.x-v.x||(u.u<v.u?-1:1)),n=F.length,i=F.indexOf(e);if(i<0)return null;
 const to=go=>({go,jump:0});
@@ -15401,12 +15415,20 @@ const small=fz(13),size=fz(18);
 for(const q of R.gates){
 if(!inView(q.x))continue;
 const trial=q.k==='trial',need=trial?forestTrial.missing():[],here=R.gates[me.gate]===q;
-const y=Math.max(underTop()+size,ground(q.x)-207);
-const put=(s,Y)=>{const x=clamp(inX(q.x,g.measureText(s).width/2+4),q.x-50,q.x+50);g.strokeText(s,x,Y,214);g.fillText(s,x,Y,214)};
+const lines=need.length?need.map(s=>s+' 클리어'):trial?['1인 · 끝없는 도전']:[];
+let y=Math.max(underTop()+size,ground(q.x)-207),x=q.x;
+const party=lowTouch()&&hudBox()[3];
+if(party&&y-size<yOf(party.bottom+4)){
+g.font=F(18);let width=g.measureText(names[q.k]).width;
+g.font=F(13);for(const s of lines)width=Math.max(width,g.measureText(s).width);
+const safe=cam.x-vw/2+(party.right+6)/sc+Math.min(width,214)/2;
+if(safe<=q.x+50)x=Math.max(x,safe);
+else y=yOf(party.bottom+4)+size
+}
+const put=(s,Y)=>{const fit=inX(x,g.measureText(s).width/2+4),X=party?fit:clamp(fit,q.x-50,q.x+50);g.strokeText(s,X,Y,214);g.fillText(s,X,Y,214)};
 g.font=F(18);g.fillStyle=here?'#ffe1a1':'#fff2d7';put(names[q.k],y);
 g.font=F(13);g.fillStyle='#d6ded6';
-if(need.length)need.forEach((s,i)=>put(s+' 클리어',y+(i+1)*(small+4)));
-else if(trial)put('1인 · 끝없는 도전',y+small+5)
+lines.forEach((s,i)=>put(s,y+(i+1)*(small+4)+(need.length?0:1)))
 }
 g.restore()
 }

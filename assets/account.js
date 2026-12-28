@@ -125,6 +125,11 @@
   function take(s, S, srv, rev) { writeSync({...S, uid, gen: genNow(), next: {base: srv, rev}}); apply(s, S, srv); writeSync(fresh(rev, srv)); }
   function apply(s, S, srv) {
     Object.assign(save, s); mark = markNow(); keep(); if (!canSave) throw Error('store');
+    // 빌드를 바꾸지 않고 레벨이나 끼운 힘만 올렸으면 kitSig가 같아도 대기 숲에서 다시 읽어요.
+    if (me.in && camp() && Object.hasOwn(JOBS, me.r) && (me.lv !== lvOf() ||
+        Object.keys(me.po || {}).some(k => me.po[k] !== poGrade(k) || !!me.woke?.[k] !== poWoke(k)))) {
+      kitLoad(); lvSeen = {r: me.r, l: me.lv};
+    }
     const mine = json('dbs_me'), kept = clean({s: {}, m: mine || {}}).m;
     if (srv.m.name && (!mine || S.base && same(kept, S.base.m) && !same(srv.m, kept))) { put('dbs_me', JSON.stringify(srv.m)); if (!me.in) { Object.assign(me, {name: srv.m.name, r: srv.m.r, c: srv.m.c}); $('name').value = me.name; } }
     const more = srv.p.filter(k => !tipped.includes(k)); if (more.length) { tipped.push(...more); put('dbs_tip', JSON.stringify(tipped)); }
@@ -285,8 +290,9 @@
     return e;
   };
 
-  /* ----- 언제 맞추는지: 빛조각, 클리어, 지역 보스가 달라지면 조금 뒤, 화면을 떠날 때, 돌아왔을 때 ----- */
-  const markNow = () => [save.light, save.wins, save.deep, ...Object.keys(save.n).filter(k => /^part/.test(k)).map(k => save.n[k])].join();
+  /* ----- 언제 맞추는지: 빛조각, 클리어, 지역 보스, 성장 기록이 달라지면 조금 뒤, 화면을 떠날 때, 돌아왔을 때 ----- */
+  const markNow = () => [save.light, save.wins, save.deep, JSON.stringify(save.kit),
+    ...Object.keys(save.n).filter(k => /^(part|[xbga]_|oil$|forestBest$)/.test(k)).map(k => k + '=' + save.n[k])].join();
   let mark = markNow(), due = 0, hid = 0;
   const keep0 = keep;
   keep = function () { const r = keep0.apply(this, arguments); if (uid && !due && markNow() !== mark) due = setTimeout(() => { due = 0; mark = markNow(); sync(); }, 5000); return r; };
