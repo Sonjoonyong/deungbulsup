@@ -63,7 +63,7 @@ kbd{display:inline-grid;place-items:center;min-width:42px;height:42px;padding:0 
 .bio{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:end}.grow{display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid #55508a}.grow img{height:auto}.grow img:first-child{width:17.8%;margin:0 2% calc(-5px - .4%) 0}.grow img:last-child{width:68.3%;margin-bottom:calc(-6px - 1.7%)}
 .about{padding-bottom:20px}.about .tag{color:var(--lamp)}.about h3{font:700 44px/1.3 var(--batang)}.about h3+p{margin-top:10px;font-size:18px}
 .about dl{margin-top:24px;border-top:1px solid #55508a}.about dl div{display:flex;gap:20px;padding:12px 0;border-bottom:1px solid #55508a}.about dt{flex:0 0 60px;color:#c9c6e4}.about dd{font-weight:600}
-.cast{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:40px}.cast button{padding:10px 4px 12px;border-radius:4px;font-weight:600;color:#c9c6e4;border-bottom:3px solid transparent}.cast img{width:73px;height:auto;margin:0 auto 4px}.cast button:hover{background:#322e5b;color:#fff}.cast [aria-pressed=true]{background:#37325f;color:var(--lamp);border-color:var(--lamp)}
+.cast{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:40px}.cast button{padding:10px 4px 12px;border-radius:4px;font-weight:600;color:#c9c6e4;border-bottom:3px solid transparent}.cast img{width:73px;height:auto;margin:0 auto 4px}.cast button:hover{background:#322e5b;color:#fff}.cast [aria-pressed=true]{background:#37325f;color:var(--lamp);border-color:var(--lamp)}
 
 /* 눈 위의 밝은 칸. 끝은 서리 숲의 땅으로 이어진다 */
 .light{background:var(--snow);color:var(--ink)}.light .tag{color:var(--ember)}.light>.wrap{padding-block:88px 96px}

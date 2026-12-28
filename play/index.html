@@ -33,8 +33,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.e54592cdbd.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.35 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.08d1824ffc.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.36 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -211,7 +211,7 @@ body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-
 #card label,#card .lab{display:block;font-size:15px;margin:12px 0 6px}
 #name,#code{width:100%;height:46px;border-radius:10px;border:1px solid #408589;background:#031f2ab3;padding:0 14px;font-size:16px;-webkit-user-select:text;user-select:text}
 #card input::placeholder{color:#99c1c0}
-#roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #roles h2{font:700 16px/1.2 "Gowun Batang",serif;margin:0;text-align:center;color:var(--gold)}
 #roles button{border:1.5px solid #33727987;border-radius:12px;background:#0b3b47;padding:2px 4px 8px;font-size:16px;line-height:1.2}
 #roles canvas{width:100%;height:clamp(60px,9.5vh,88px);display:block;object-fit:contain}
@@ -439,6 +439,7 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 #card #info{gap:3px 10px;font-size:13.5px;line-height:1.38}
 }
 @media(max-height:500px) and (min-width:500px) and (max-width:700px){#prep{grid-template:"top top" auto "pick detail" 1fr/minmax(0,1fr) minmax(0,1fr)}}
+@media(max-height:500px) and (min-width:500px) and (max-width:620px){#roles{gap:4px}#roles button{font-size:13px;letter-spacing:-.03em;padding-left:0;padding-right:0}#roles .shut span{font-size:11px}}
 @media(max-height:335px) and (min-width:500px){#top label{position:absolute;opacity:0;pointer-events:none}#top{margin-bottom:3px}#roles canvas{height:22px!important}#roles button{line-height:1.1;padding-bottom:3px}#cols{margin-top:4px}#card #cols{flex-wrap:nowrap;gap:3px}#card #cols button{height:34px;border-width:3px}}
 @media(max-height:375px) and (min-width:500px){#roles h2{position:absolute;opacity:0}#roles canvas{height:31px}#cols{margin-top:4px}}
 @media(max-height:500px){#skip,#replay,#hear{font-size:13px}#testBuild{font-size:10.5px}#forestName span{font-size:11px;white-space:nowrap}#forestName span:before,#forestName span:after{width:2.4em}}
@@ -875,7 +876,7 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #lobby #lobS .ask button{min-height:40px;padding:0 16px;font-size:14px}
 #lobby #lobS .ask button:not(.no){border-color:var(--gold);background:#241c0ee6;color:#f3dca6}
 #lobM{grid-area:set;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"job pick" "hue gift";gap:10px 24px;align-items:start}
-#lobJ{grid-area:job;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lobJ{grid-area:job;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #lobby #lobJ button{min-height:44px;padding:0 4px;font-size:15.5px;border-color:#ffffff14;color:#bcb8a8}
 #lobby :is(#lobJ,#lobP) [aria-pressed=true]{border-color:var(--gold);background:#2a200f;color:#f3dca6}
 #lobK{grid-area:hue;display:flex;gap:8px;padding:2px}
@@ -941,7 +942,7 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #lobS .who i.own{justify-self:center;line-height:1.25}
 #lobS .ask{gap:6px}#lobS .ask p{font-size:13px}#lobby #lobS .ask button{min-height:36px;padding:0 10px;font-size:13px}
 #lobM{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "job" "hue" "gift";gap:7px;align-content:space-between;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-#lobJ{gap:6px}#lobby #lobJ button{min-height:40px;font-size:14px}
+#lobJ{gap:6px}#lobby #lobJ button{min-height:40px;padding:0 1px;font-size:14px;letter-spacing:-.02em}#lobJ .shut span{font-size:11.5px;line-height:1.25}
 #lobK{justify-content:space-between;padding:2px}#lobby #lobK button{width:38px;height:38px;border-width:4px}
 #lobP{gap:6px}#lobby #lobP button{min-height:38px;font-size:13.5px}#lobby #lobP button.mode{padding:4px 4px;gap:0;line-height:1.25}#lobP .mode b{font-size:15px;line-height:1.3}#lobP .mode span{font-size:12.5px}#lobP p.mode{padding:5px 10px;line-height:1.4}#lobP p{min-height:36px;line-height:36px;font-size:14px;padding:0 10px}
 #lobby #lobG{min-height:36px;font-size:13px;padding:0 8px}
@@ -954,6 +955,7 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #lobM{gap:5px}#lobby #lobJ button{min-height:34px}#lobby #lobK button{width:34px;height:34px}#lobby #lobP button{min-height:34px}#lobby #lobG{min-height:32px}
 #lobS .who span{display:none}
 }
+@media(max-height:500px) and (min-width:500px) and (max-width:620px){#lobJ{gap:4px}#lobby #lobJ button{font-size:13px;letter-spacing:-.04em}#lobJ .shut span{font-size:11px}}
 #start:has(#lobby:not([hidden])){background:#05070ab8}
 #fresh{position:fixed;inset:0;z-index:25;display:grid;place-items:center;overflow-y:auto;padding:14px calc(14px + env(safe-area-inset-right)) 14px calc(14px + env(safe-area-inset-left));background:#020305cc;color:var(--ink);word-break:keep-all;touch-action:pan-y;overscroll-behavior:contain;animation:freshIn .25s ease-out}#fresh[hidden]{display:none}
 @keyframes freshIn{from{opacity:0}}
@@ -1165,7 +1167,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="../pack/game.e54592cdbd.js" onerror="again(this)"></script>
-<script src="../assets/settings.c5697dff63.js" onerror="again(this)"></script><script src="../assets/rank-client.9964126424.js" onerror="again(this)"></script><script src="../assets/play.7707caf135.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.100ed9739c.js" onerror="again(this)"></script><script src="../assets/account.6f44fd84b3.js" onerror="again(this)"></script>
+<script src="../pack/game.08d1824ffc.js" onerror="again(this)"></script>
+<script src="../assets/settings.dbe43f8b11.js" onerror="again(this)"></script><script src="../assets/rank-client.9964126424.js" onerror="again(this)"></script><script src="../assets/play.7707caf135.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.100ed9739c.js" onerror="again(this)"></script><script src="../assets/account.6f44fd84b3.js" onerror="again(this)"></script>
 </body>
 </html>
