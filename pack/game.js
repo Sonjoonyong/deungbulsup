@@ -1474,7 +1474,7 @@ let bot=null;
 const S={say:null,cs:[],csN:0,others:new Map()};
 const allies=()=>{const a=[];for(const o of S.others.values())if(o.r&&!o.away&&(o.ep??R.ep)===R.ep)a.push(o);if(bot)a.push(bot);return a};
 const maxHp=e=>Math.max(30,JOBS[e.r].hp+(e.mh||0));
-const cheerOn=e=>(e.cheer||0)>now(),pace=e=>(JOBS[e.r]?.spd??1)*(cheerOn(e)?1.2:1)*(omen('rush')?1.1:1)*(chilled(e)?.72:1)*tread2(e)*((e.held||0)>now()?.08:1)*slowLoad(e)*mire(e)*ailPace(e)*(e.chg?HEAVE.slow:1)*(e===me||e===bot?1+.1*(me.bl.fox||0)-.1*(me.bl.oHeavy||0)+(quickOn(e)?.1:0):1+(e.sp||0)/100);
+const cheerOn=e=>(e.cheer||0)>now(),pace=e=>(JOBS[e.r]?.spd??1)*(cheerOn(e)?1.2:1)*(omen('rush')?1.1:1)*(chilled(e)?.72:1)*tread2(e)*((e.held||0)>now()?.08:1)*slowLoad(e)*mire(e)*ailPace(e)*(e.chg?e===me&&allIn()?BQ2.sword.walk:HEAVE.slow:1)*(e===me||e===bot?1+.1*(me.bl.fox||0)-.1*(me.bl.oHeavy||0)+(quickOn(e)?.1:0):1+(e.sp||0)/100);
 function step(e,k,dt){
 if(miniPlay())return miniStep(e,k,dt);
 const acc=(e.g?2600:1900)*slick(e)*grip2(e),dj0=e.dj|0,want=(k.r?1:0)-(k.l?1:0);
@@ -1679,7 +1679,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.43';
+const PATCH='11.44';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -1991,7 +1991,7 @@ secretTick(dt);
 const ROLL={cd:1.6,d:.2,inv:.28,least:6,ult:7,prey:3,wedge:7,cool:.6};
 const rollLeft=()=>Math.max(0,(me.rollT||0)-now());
 function roll(){
-const t=now();if(!me.in||me.down||miniPlay()||rollLeft()>0||me.dash>0||(me.slam||0)>t||me.chg)return false;
+const t=now();if(!me.in||me.down||miniPlay()||rollLeft()>0||me.dash>0||(me.slam||0)>t||me.chg&&!allIn())return false;
 const s=(K.r?1:0)-(K.l?1:0)||me.f;me.f=s;me.df=0;me.dash=ROLL.d;me.rollAt=t;me.rollOk=0;me.rollT=t+ROLL.cd+bl(me,'oEdge');me.inv=Math.max(me.inv||0,t+ROLL.inv);me.acted=1;
 fx.push({k:'trail',e:me,x:me.x,y:me.y,X:me.x,d:.36,t0:t});burst(me.x,me.y-6,'#d9fff2',5);sound('tumble');tally.rolls=(tally.rolls|0)+1;me.held=0;relRoll();mixRoll();pwRoll();growRoll();return true}
 function justDodge(e,n,q){
@@ -5226,6 +5226,7 @@ function swordPress(dt){
 const e=me,t=now(),H=e.hv,free=t>=e.cd[0]&&!(e.dash>0);
 if((e.lunge||0)>t&&e.f===e.lungeF&&e.g&&!e.on&&!e.down&&!(e.dash>0))e.x=clamp(e.x+e.lungeF*HEAVE.step*dt,30,W-30);
 if(e.down){heaveOff(e);e.tapQ=0;return}
+if(allIn())return allPress(dt);
 if(e.tapQ&&free){const ok=t-e.tapQ<HEAVE.queue+.1;e.tapQ=0;if(ok&&!H){cast(e,0);return}}
 if(K.a){
 if(!H){e.hv={t0:t,u:0,on:0,full:0};return}
@@ -5689,7 +5690,7 @@ dawn:{from:.92,span:.7,haste:.55}};
 const mvDid=r=>{const k='mv_'+r;if(!save.n[k]){save.n[k]=1;keep()}};
 const realFoe=q=>!!MOBS[q.k]?.acts.length&&!MOBS[q.k].still&&!PROP2[q.k]&&!q.hid;
 const tapped=e=>(e.zAt||-9)===now();
-const dawnK=e=>e.r==='sword'&&e.hp>0?clamp((MOVES.dawn.from-e.hp/maxHp(e))/MOVES.dawn.span,0,1):0;
+const dawnK=e=>e.r==='sword'&&e.hp>0?e===me&&dawnUp()?1:clamp((MOVES.dawn.from-e.hp/maxHp(e))/MOVES.dawn.span,0,1):0;
 const quickOn=e=>(e.quick||0)>now(),moveHaste=e=>MOVES.dawn.haste*dawnK(e)+HEAT.haste*heatK(e)+(quickOn(e)?e.quickN:0)+(e.r==='hunter'?MOVES.air.haste*(e.airN||0):0);
 function riposte(e,q,s){const t=now(),first=!(t-(e.ripAt||-9)<.3);e.par=Math.max(e.par,t+.12);e.inv=Math.max(e.inv||0,t+MOVES.parry.inv);
 if(s)tellEvo(e,'riposte',1,s.x,s.y);else tellEvo(e,'riposte',0,e.x+(q?Math.sign(q.x-e.x)||e.f:e.f)*30,e.y-40);
@@ -5750,7 +5751,7 @@ let s=null,d=130;for(const z of shots)if(z.foe&&z.life>0){const D=Math.hypot(z.x
 const L=foes(),q=s?.by&&L.find(z=>z.d===s.by)||L.filter(q=>Math.abs(q.x-x)<760).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)+((a.x-x)*f<0?400:0)-((b.x-x)*f<0?400:0))[0],A=q?Math.atan2(q.y-Math.min(q.h/2,70)-y,q.x-x):f>0?0:Math.PI;
 shots.push({k:'turned',x,y,vx:Math.cos(A)*980,vy:Math.sin(A)*980,g:0,r:16,life:.9,f:Math.cos(A)<0?-1:1,e,own:o,n:MOVES.parry.shot,big:1,seen:new Set(),t0:t})},
 drop(e,o,x,y){const t=now(),D=MOVES.drop;e.an={id:0,s:2,t0:t,d:.72,pose:'drop'};plunge(e,o,x,y,{hit:.3,z:.85},(X,Y)=>{const h=clamp(Y-y,0,D.top),r=Math.min(D.rMax,D.r+D.rk*h),big=o&&e.rage;crackAt(X,Y,r,.6);ring(X,Y-10,r+16,'#ffd569',.4,7+h*.012);relUse(e,0,o);if(o)e.rage=false;
-airSlamHit(o,e,X,Y,r,(D.n+D.nk*h)*(big?2+bl(e,'sRage'):1),1);tossOut(e,o,X,Y,r,MOVES.toss.v+h*.8);if(e===me)quake=Math.max(quake,.16+h*.0008);else shakeAt(X,.12,400);if(Math.abs(me.x-X)<700)sfx('boom',.25+h*.0015);evoUse(e,0,0,o,X,Y);if(o&&e===me)growAct('drop',X,Y)})},
+airSlamHit(o,e,X,Y,r,(D.n+D.nk*h)*(e===me&&t-(bt.leapt||-9)<2?BQ.stone.again:1)*(big?2+bl(e,'sRage'):1),1);tossOut(e,o,X,Y,r,MOVES.toss.v+h*.8);if(e===me)quake=Math.max(quake,.16+h*.0008);else shakeAt(X,.12,400);if(Math.abs(me.x-X)<700)sfx('boom',.25+h*.0015);evoUse(e,0,0,o,X,Y);if(o&&e===me)growAct('drop',X,Y)})},
 stomp(e,o,x,y,f,v){const t=now();ring(x,y+4,46+v*6,'#a3edff',.28,5);burst(x,y+4,'#d9fff2',7);fx.push({k:'gust',x,y:y+6,f:0,d:.3,t0:t,c:'#a3edff'});if(e===me){sound('boing',{v:.6});chime(Math.min(5,v),.4)}},
 finish(e,o,x,y,f,v){const t=now();if(!o)e.an={id:0,s:3,t0:t,d:.36,pose:'finish'};fx.push({k:'finish',x:e.lunge2?.x??e.x,y:e.lunge2?.y??e.y,X:x,Y:y,n:v,d:.34,t0:t,e});if(e===me){sound('tumble',{v:.7});chime(Math.min(5,v),.6)}soon(.09,()=>fx.push({k:'cut',x:x-f*34,y:y-36,a:f>0?.35:2.8,d:.3,t0:now()},{k:'crescent',x:x-f*34,y:y-36,r:64+6*v,d:.35,t0:now()}))},
 sow(e,o,x,y){const L=podsOf(e);for(let i=0;i<=L.length-podMax(e);i++)L[i].till=0;zone({form:'pod',e,x,y,till:now()+podLife(e),every:9,tick:now()});burst(x,y-8,'#b9f29a',5)},
@@ -5771,7 +5772,7 @@ else if(e.r==='hunter'){hunterTick(e,t,dt);if(fly&&airGo(e))return true}
 else if(e.r==='shade'){finTick(e,t);if(e.lunge2)return true;if(tap)e.finQ=t+.16;if((e.finQ||0)>t&&finGo(e)){e.finQ=e.airQ=0;return true}if(fly&&airGo(e))return true}
 else if(e.r==='herb'){herbTick(e);if(fly&&airGo(e))return true}
 else if(e.r==='bard'){if(fly&&airGo(e))return true;if(tap)bardTap(e,t);bardTick(e,t);if(e.song)return true}
-else if(e.r==='sword'){if(fly&&airGo(e))return true}
+else if(e.r==='sword'){if(!allIn()&&fly&&airGo(e))return true}
 else if(e.r==='fist'){if(fistTick(e,t,dt,tap)||fly&&airGo(e))return true}
 return false}
 {const h=hurt;hurt=(e,n,q,drip)=>{if(!moveTake(e,n,q,drip))h(e,n,q,drip)}}
@@ -10371,12 +10372,12 @@ let dropAt=-9;const dropping=()=>K.d||K.s&&miniPlay()&&!mini.q.solid||now()<drop
 onLedge=()=>me.on||miniPlay()&&mini.q.solid&&(mini.q.solid(mini,mini.D)[me.pf]?.[3]??'f')!=='f',hop=()=>{if((K.s||K.d)&&onLedge())dropAt=now();else K.jp=true};
 addEventListener('keydown',e=>{if(!me.in||/INPUT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||menuKey(e))return;const q=KEYAT[e.code],k=MAPK[q];if(q&&e.code!=='Enter'&&e.target.tagName==='BUTTON')e.target.blur();
 if(k){e.preventDefault();if(k==='j'&&!K.j&&!e.repeat)hop();K[k]=1}
-else if(q){e.preventDefault();if(e.repeat)return;if(q==='roll')roll();else if(SK[q])use(SK[q])}
+else if(q){e.preventDefault();if(e.repeat)return;if(q==='roll')roll();else if(SK[q])skillOn(SK[q])}
 else if(e.code==='Space'){e.preventDefault();if(e.target.tagName==='BUTTON')e.target.blur();if(!e.repeat)spaceSay()}
 else if(e.code==='Enter'&&!e.repeat&&e.target.tagName!=='BUTTON'){if(goNow())e.preventDefault()}
 else if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){if(!justShut())takeBless(+e.code[5]-1)}else if(+e.code[5]<5)speak(+e.code[5]-1)});
-addEventListener('keyup',e=>{const k=MAPK[KEYAT[e.code]];if(k)K[k]=0});
-const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
+addEventListener('keyup',e=>{const q=KEYAT[e.code],k=MAPK[q];if(k)K[k]=0;if(SK[q])skillOff(SK[q])});
+const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0;chDrop()};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
 const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('hold');dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,()=>{b.classList.remove('hold');up()});b.addEventListener('contextmenu',e=>e.preventDefault())};
 for(const[id,k]of[['pJ','j'],['a0','a']])press(id,()=>{if(k==='j')hop();K[k]=1},()=>{K[k]=0});
 {const joy=$('joy'),rg=$('ring').style,kn=$('knob').style;let id=null,o={x:0,y:0};
@@ -10393,7 +10394,8 @@ let sting={at:0,down:false};function buzzTick(){const n=now(),d=!!me.down;if(d&&
 const EARLY=.35;let early=0;
 const use=i=>{if(miniPlay()||justShut())return;clearTimeout(early);const left=i<4?me.cd[i]-now():0;if(!me.down&&left>0&&left<EARLY){early=setTimeout(()=>{if(me.in&&!me.down&&$('bless').hidden)cast(me,i)},left*1000+8);return}
 if(!me.down&&!cast(me,i)){sfx('nope');toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`)}else if(i===4&&!me.down)buzz([20,30,60])};
-press('a1',()=>use(1));press('a2',()=>use(2));press('a3',roll);press('a4',()=>use(4));
+const skillOn=i=>{if(!chPress(i))use(i)},skillOff=i=>chLift(i);
+press('a1',()=>skillOn(1),()=>skillOff(1));press('a2',()=>skillOn(2),()=>skillOff(2));press('a3',roll);press('a4',()=>skillOn(4),()=>skillOff(4));
 function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.acted=1;chime(i);$('says').hidden=true;relSay(i)}
 SAYS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=touch?s:`${i+1} ${s}`;b.onclick=()=>{speak(i);b.blur()};$('says').append(b)});
 $('talk').onclick=()=>{$('says').hidden=!$('says').hidden;$('talk').blur()};
@@ -13616,7 +13618,7 @@ stag:{n:'빛나는 뿔',c:'#ffd98a',at:'궁극기',d:g=>`궁극기를 쓰면 빛
 owl:{n:'그믐밤',c:'#b9b4ff',at:'저스트 회피',d:g=>`저스트 회피에 성공하면 주변이 그믐밤에 잠겨 적에게 ${poV('owl',PO.owl.n,g)}의 피해를 주고 2초 동안 느리게 합니다.`,p:'스킬 쿨타임이 1초 더 감소합니다.',w:'그 뒤 4초 동안 내 피해가 20% 증가합니다.',i:'M12 3a9 9 0 1 0 0 18 7 7 0 0 1 0-18M8 11a1.500 1.500 0 1 0 .1 0M14 11a1.500 1.500 0 1 0 .1 0M11 15l1 2 1-2'},
 angler:{n:'되받는 물결',c:'#8fdcff',at:'맞았을 때',d:g=>`피해를 받으면 물결이 일어 주변 적에게 ${poV('angler',PO.angler.n,g)}의 피해를 주고, 나와 주변 아군을 회복시킵니다. ${PO.angler.cd}초마다 발동합니다.`,p:`${PO.angler.fast}초마다 발동합니다.`,w:'회복한 아군이 물방울 보호막도 얻습니다.',i:'M2 13c3-5 6-5 9 0s6 5 11-1M2 19c3-4 6-4 9 0s6 4 11 0M17 4a2.500 2.500 0 1 0 .1 0M13 9c1-2 2-3 3-3'},
 knight:{n:'가시 방패',c:'#c9d98f',at:'맞기 직전',d:g=>`${PO.knight.cd}초마다 한 번, 공격을 대신 막아 주고 가시로 되찔러 주변 적에게 ${poV('knight',PO.knight.n,g)}의 피해를 줍니다. 전멸기는 막지 못합니다.`,p:`${PO.knight.fast}초마다 막아 줍니다.`,w:'막을 때 주변 아군도 보호막을 얻고, 가시에 찔린 적이 0.6초 기절합니다.',i:'M12 3l8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6zM12 7v9M8 11l4-2 4 2M2 4l3 2M22 4l-3 2'},
-spider:{n:'수정 거미줄',c:'#e0d0ff',at:'스킬',d:g=>`스킬을 쓰면 가까운 적 셋을 4초 동안 거미줄로 잇습니다. 하나를 공격하면 나머지도 그 피해의 25%를 받습니다. 적이 하나면 수정 조각이 날아가 ${poV('spider',PO.spider.n,g)}의 피해를 줍니다.`,p:'적을 넷까지 잇고, 이어진 적이 느려집니다.',w:'거미줄이 끊어질 때 터지며 이어진 적 모두에게 피해를 줍니다.',i:'M12 3v18M4 7l16 10M20 7L4 17M12 7l4 2.500v5L12 17l-4-2.500v-5z'},
+spider:{n:'수정 거미줄',c:'#e0d0ff',at:'스킬',d:g=>`스킬을 쓰면 가까운 적 셋을 4초 동안 거미줄로 잇습니다. 하나를 공격하면 나머지도 그 피해의 25%를 받습니다. 적이 하나면 수정 조각이 날아가 ${poV('spider',PO.spider.n,g)}의 피해를 줍니다.`,p:'적을 넷까지 잇고, 이어진 적이 느려집니다.',w:'거미줄이 금빛으로 단단해지고, 끊어질 때 터지며 이어진 적 모두에게 피해를 줍니다.',i:'M12 3v18M4 7l16 10M20 7L4 17M12 7l4 2.500v5L12 17l-4-2.500v-5z'},
 bear:{n:'서리 착지',c:'#bfeaff',at:'착지',d:g=>`높이 뛰었다가 땅에 닿으면 얼음이 솟아 주변 적에게 ${poV('bear',PO.bear.n,g)}의 피해를 줍니다. ${PO.bear.cd}초마다 발동합니다.`,p:'얼음이 더 넓게 솟고, 맞은 적이 2초 동안 느려집니다.',w:'얼음이 양옆으로 한 번 더 번져 나갑니다.',i:'M12 2v9M9 8l3 3 3-3M3 21l3-7 3 7M9 21l3-10 3 10M15 21l3-7 3 7'},
 moth:{n:'별 씨앗',c:'#ffe98a',at:'맞지 않는 동안',d:g=>`싸우는 동안 맞지 않으면 별이 하나씩 모입니다. 다섯이 모이면 적에게 날아가 하나에 ${poV('moth',PO.moth.n,g)}의 피해를 줍니다. 맞으면 별 둘을 잃습니다.`,p:'별이 더 빨리 모입니다.',w:'별이 터지며 주변 적에게도 피해를 줍니다.',i:'M12 3l2 5 5 .5-4 3.500 1.500 5L12 14l-4.500 3L9 12 5 8.500l5-.5zM4 19h.1M20 19h.1M12 21h.1'}};
 const POWER_KEYS=Object.keys(POWERS);
@@ -13630,14 +13632,14 @@ const gSlow=q=>{if('id'in q.d&&!camp()&&!((q.d.slow||0)>now()+1))pwShout('slow',
 function gDarts(x,y,s,n,L,o={}){L=L.slice(0,8);if(!L.length)return;const t=now();L.forEach((q,i)=>{const d=.2+i*.05+Math.min(.18,Math.hypot(q.x-x,gCy(q)-y)/2600);fx.push({k:'gdart',x,y,q:q.d,h:q.h,s,i,d,t0:t});soon(d,()=>{if(q.d.dead)return;const X=q.d.x,Y=(q.d.y??ground(X))-Math.min(q.h/2,60);harm(q.d,n,GCOL[s]);burst(X,Y,GCOL[s],4);if(o.r){fx.push({k:'gboom',x:X,y:Y,r:o.r,s,d:.35,t0:now()});for(const z of gIn(X,Y,o.r))if(z.d!==q.d)harm(z.d,n*(o.k||.5),GCOL[s])}o.on?.(q)})});
 const ids=[...new Set(L.map(q=>q.d.id).filter(Number.isFinite))].slice(0,4);if(ids.length&&!camp()&&t-(gDarts.at||-9)>.18){gDarts.at=t;tellGrow('dart',[x,y,GST.indexOf(s),...ids].map(Math.round))}}
 const gs=[],gz=[],GTHRU={ray:1,ray2:1,wind2:1};
-function gShot(x,y,vx,vy,s,n,o={}){const life=o.life||.7;gSoft('shot',x,y,vx,vy,GST.indexOf(s),life*100,(o.r||26));const z=gs.at(-1);Object.assign(z,{own:1,n,seen:new Set(),pierce:1,...o,life});return z}
-function gZone(s,x,y,sec,r,o={}){gShow('zone',x,y,GZS.indexOf(s),sec*10,r);const z=gz.at(-1);Object.assign(z,o,{own:1,tick:now()+(o.first??.25)});return z}
+function gShot(x,y,vx,vy,s,n,o={}){const life=o.life||.7;gSoft(GST.indexOf(s)<GOLDS?'shot':'shot2',x,y,vx,vy,GST.indexOf(s),life*100,(o.r||26));const z=gs.at(-1);Object.assign(z,{own:1,n,seen:new Set(),pierce:1,...o,life});return z}
+function gZone(s,x,y,sec,r,o={}){gShow(GZS.indexOf(s)<GOLDZ?'zone':'zone2',x,y,GZS.indexOf(s),sec*10,r);const z=gz.at(-1);Object.assign(z,o,{own:1,tick:now()+(o.first??.25)});return z}
 const gOff=s=>gShow('off',me.x,me.y,GZS.indexOf(s)),gzMine=s=>gz.filter(z=>z.u===uid&&z.s===s&&z.till>now());
 function growTicks(t,dt){wallTick();
 for(let i=gz.length;i--;){const z=gz[i];if(z.ep!==R.ep){gz.splice(i,1);continue}if(t>z.till){gz.splice(i,1);if(z.own)z.end?.(z);continue}if(z.own&&z.run&&t>z.tick){z.tick=t+(z.every||.5);z.run(z)}}
 for(let i=gs.length;i--;){const s=gs[i];if(s.ep!==R.ep){gs.splice(i,1);continue}s.life-=dt;s.vy+=(s.g||0)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(GROUNDED[s.s])s.y=floorAt(s.x,s.y-26);s.mv?.(s,dt);let end=s.life<=0||s.x<50||s.x>W-50;
 if(!GROUNDED[s.s]&&!GTHRU[s.s]&&s.y>ground(clamp(s.x,0,W))+2)end=true;
-if(s.own&&!end)for(const q of foes()){if(s.seen.has(q.d)||Math.abs(q.x-s.x)>q.w+s.r||s.y<q.y-q.h-s.r||s.y>q.y+s.r+20)continue;s.seen.add(q.d);harm(q.d,s.n,GCOL[s.s]);burst(q.x,gCy(q),GCOL[s.s],5);s.on?.(q,s);if(!s.pierce){end=true;break}}
+if(s.own&&!end)for(const q of foes()){if(s.seen.has(q.d)||Math.abs(q.x-s.x)>q.w+s.r||s.y<q.y-q.h-s.r||s.y>q.y+s.r+20)continue;s.seen.add(q.d);harm(q.d,s.share&&s.seen.size>1?s.n*s.share:s.n,GCOL[s.s]);burst(q.x,gCy(q),GCOL[s.s],5);s.on?.(q,s);if(!s.pierce){end=true;break}}
 if(end){s.end?.(s);const j=gs.indexOf(s);if(j>=0)gs.splice(j,1)}}}
 let poT={};
 const poReady=(k,s)=>{const t=now();if(t<(poT[k]||0))return false;poT[k]=t+s;return true};
@@ -13648,7 +13650,7 @@ function poUse(id){if(me.echo)return;
 if(id===4){if(po('stag')){const Q=PO.stag,f=me.f,go=(x,f)=>gShot(x,floorAt(x,me.y),f*900,0,'stag',poN('stag',Q.n),{r:Q.w,life:1.05,on:q=>{if(po('stag')>2)gStun(q.x,gCy(q),30,Q.stun)},end:s=>{if(me.woke.stag&&!s.back&&R.ep===s.ep){go(s.x,-f).back=1}}});soon(.35,()=>go(clamp(me.x-f*60,90,W-90),f));sound('gate',{v:.5})}return}
 if(po('oldroot')&&poReady('oldroot',PO.oldroot.cd)){rootMarch(me.f);if(me.woke.oldroot)rootMarch(-me.f)}
 if(po('spider')&&poReady('spider',PO.spider.cd)){const Q=PO.spider,L=gNear(me.x,me.y-36,Q.far).filter(q=>!PROP2[q.d.k]).slice(0,po('spider')>2?Q.more:Q.k);
-if(L.length>1){poT.web={L:new Set(L.map(q=>q.d)),till:now()+Q.s};if(po('spider')>2)for(const q of L)gSlow(q);gShow('web',me.x,me.y-40,Q.s*10,...L.map(q=>q.d.id).filter(Number.isFinite));if(camp())fx.push({k:'gweb',L:L.map(q=>q.d),d:Q.s,t0:now()})}
+if(L.length>1){poT.web={L:new Set(L.map(q=>q.d)),till:now()+Q.s};if(po('spider')>2)for(const q of L)gSlow(q);gShow('web',me.x,me.y-40,Q.s*10+(me.woke.spider?1:0),...L.map(q=>q.d.id).filter(Number.isFinite));if(camp())fx.push({k:'gweb',L:L.map(q=>q.d),d:Q.s,t0:now()})}
 else if(L[0])gDarts(me.x,me.y-50,'glass',poN('spider',Q.n),[L[0],L[0]])}}
 function poHit(q,n,ult){const m=q.d,t=now();
 if(!ult&&t-(poT.hitAt||-9)>.04){poT.hitAt=t;
@@ -13676,96 +13678,96 @@ if(k==='oldroot')gSoft('root',x,y,me.f,5,0);if(k==='turtle')gSoft('shell',x,y,6,
 if(k==='owl')gSoft('dusk',x,y-36,185);if(k==='angler')gSoft('tide',x,y,200,0);if(k==='knight')gSoft('thorn',x,y-38,0);if(k==='bear')gSoft('frost',x,y,115,0)}
 ;
 const BQ={
-guard:{rip:32,dart:18,chain:.2,keep:4,win:.03,stun:1.1,ally:22,auto:2.2, ram:12,hop:3,wave:5,mom:5,smash:60,smashCd:6,smashR:235, still:.7,bolt:6,push:24,most:90,k:1.2,hold:6,thorn:8,pal:10},
-stone:{rock:30,grow:.45,most:3,blow:115, rift:22,leap:1.42,win:.55,fall:62, shard:24,max:5,soft:.05,roll:14,regen:3,ally:6},
-hunter:{feather:13,gust:18,hawk:42,hawkCd:1, split:7,snare:38,bind:1,rain:11,rainCd:5, aim:.7,aim2:1.5,ray:50,ray2:125,far:.4,prey:8,preyS:5},
-shade:{cres:17,big:12,wax:.03,keep:1.2,ecl:16,eclCd:10, echo:9,hide:1.1,sneak:1.7,back:1.5, moon:6,more:3,spins:4,drop:60},
-herb:{seed:4,sowCd:2,bloom:65,bloomCd:6,cure:12, whip:9,dew:3,quick:.12,tree:36,treeS:8,treeCd:15, drip:6,rain:3,sun:70,sunSh:18},
-bard:{echo:5,solo:6,soloS:3,save:6,cool:.8,chord:18, land:28,pop:24,popCd:2.5, call:18,callHeal:3,war:12,rest:4,beat:2},
+guard:{rip:36,dart:18,chain:.28,keep:4,win:.03,stun:1.1,ally:22,auto:2.2, ram:12,hop:3,wave:5,mom:5,smash:60,smashCd:6,smashR:235, still:.7,bolt:6,push:24,most:90,k:1.2,hold:6,thorn:5,pal:10},
+stone:{rock:30,grow:.45,most:3,blow:115, rift:13,leap:1.22,again:.35,win:.55,fall:19, shard:24,max:5,soft:.05,roll:14,regen:3,ally:6},
+hunter:{feather:13,gust:18,hawk:27,hawkCd:1, split:9,snare:38,bind:1,rain:11,rainCd:5, aim:.7,aim2:1.5,ray:32,ray2:80,far:.4,prey:7,preyS:5},
+shade:{cres:17,big:12,wax:.03,keep:1.2,ecl:16,eclCd:10, echo:7,hide:1.1,sneak:1.4,back:1.5, moon:6,more:3,spins:4,drop:60},
+herb:{seed:3,sowCd:2,bloom:46,bloomCd:6,cure:12, whip:9,dew:3,quick:.12,tree:44,treeS:8,treeCd:15, drip:7,rain:3,sun:85,sunSh:18},
+bard:{echo:4,solo:4,soloS:3,save:6,cool:.8,chord:15, land:28,pop:24,popCd:2.5, call:20,callHeal:3,war:15,rest:4,beat:2},
 sword:{wind:13,windK:15,low:.4,sh:.02,shMax:36,hold:3.2,holdCd:75,back:.12,backK:.03, rift:54,soft:.6,sky:155,win:.36, edge:20,fire:8,fireS:2.5},
-fist:{blow:16,over:4,giant:115, echo:3,need:8,trance:30,tranceS:6, lift:16,slam:30,kick:54,kickCd:1.2}};
+fist:{blow:23,over:4,giant:150, echo:3,need:8,trance:30,tranceS:6, lift:16,slam:26,kick:46,kickCd:1.2}};
 const B_=r=>BQ[r];
 const BUILDS={
 guard:[
-{n:'되받는 방패',c:'#ffe2a0',say:'받아치기를 이어 갈수록 강해집니다',i:'M5 4h9v8c0 4-2 6-4.500 8C7 18 5 16 5 12zM22 7h-5M19 4l-3 3 3 3M22 15h-5',L:[
+{n:'되받는 방패',c:'#ffe2a0',say:'받아치는 순간 빛으로 되갚습니다',i:'M5 4h9v8c0 4-2 6-4.500 8C7 18 5 16 5 12zM22 7h-5M19 4l-3 3 3 3M22 15h-5',L:[
 ['되받는 빛',`받아치면 방패에서 빛이 터져 주변 적에게 ${B_('guard').rip}의 피해를 줍니다. 투사체를 받아치면 빛 조각 셋도 가까운 적에게 날아갑니다.`],
 ['이어 받아치기',`4초 안에 다시 받아치면 이어집니다. 이을수록 빛이 커지고 받아칠 수 있는 순간이 길어지며, 받아칠 때마다 스킬 쿨타임이 0.5초 감소합니다.`],
 ['거울의 문장',`세 번째로 이어 받아치면 넓은 범위의 적이 기절하고 주변 아군이 보호막을 얻습니다. 그 뒤 ${B_('guard').auto}초 동안은 오는 공격을 저절로 받아칩니다.`]]},
-{n:'달리는 방패',c:'#8fdcff',say:'구르기와 방패 타기로 쉬지 않고 들이받습니다',i:'M9 5h9v7c0 4-2 6-4.500 7.500C11 18 9 16 9 12zM2 8h4M1 12h5M3 16h4',L:[
+{n:'달리는 방패',c:'#8fdcff',say:'구르기로 들이받습니다',i:'M9 5h9v7c0 4-2 6-4.500 7.500C11 18 9 16 9 12zM2 8h4M1 12h5M3 16h4',L:[
 ['방패 돌진',`구르면 방패를 앞세우고 돌진합니다. 부딪힌 적은 ${B_('guard').ram}의 피해를 받고 날아갑니다.`],
 ['튕겨 오르기',`방패를 타고 적을 들이받은 뒤 땅에 닿으면 다시 튕겨 오릅니다. 바로 방패를 또 탈 수 있고, 세 번까지 이어집니다.`],
 ['성벽 부수기',`들이받을 때마다 기세가 쌓입니다. 다섯이 쌓이면 다음 돌진이 끝나는 자리에서 ${B_('guard').smash}의 피해를 주고 1초 기절시키는 충격이 터집니다. ${B_('guard').smashCd}초마다 발동합니다.`]]},
-{n:'뿌리내린 성벽',c:'#a9ecd9',say:'자리를 지키며 받은 힘을 모아 돌려줍니다',i:'M4 21V8l4 2V5l4 2 4-2v5l4-2v13zM4 15h16M10 21v-4h4v4',L:[
+{n:'뿌리내린 성벽',c:'#a9ecd9',say:'자리를 잡고 빛의 벽을 세웁니다',i:'M4 21V8l4 2V5l4 2 4-2v5l4-2v13zM4 15h16M10 21v-4h4v4',L:[
 ['빛의 성벽',`0.7초 가만히 서 있으면 앞에 빛의 벽이 서서 날아오는 투사체를 모두 막습니다. 자리를 떠나면 사라집니다.`],
 ['모은 힘',`벽이 서 있는 동안 받은 피해와 막은 투사체가 벽에 쌓입니다. 벽이 사라질 때 쌓인 만큼 터지며 적을 밀어냅니다.`],
 ['부르는 성벽',`둘째 스킬을 쓰면 벽이 바로 서고 6초 동안 사라지지 않습니다. 그동안 주변 적을 벽으로 끌어당겨 0.5초마다 ${B_('guard').thorn}의 피해를 주고, 아군에게 보호막을 줍니다.`]]}],
 stone:[
-{n:'구르는 바위',c:'#ffc466',say:'바위를 굴리고 되받아 치며 키웁니다',i:'M14 8a6 6 0 1 0 .1 0M12 12l3 1 1 3M2 20h20M2 10h4M1 14h3',L:[
+{n:'구르는 바위',c:'#ffc466',say:'내려찍을 때마다 바위를 굴립니다',i:'M14 8a6 6 0 1 0 .1 0M12 12l3 1 1 3M2 20h20M2 10h4M1 14h3',L:[
 ['바위 굴리기',`내려찍기를 할 때마다 바위가 앞으로 굴러가 적에게 ${B_('stone').rock}의 피해를 주고 날려 보냅니다.`],
 ['되돌아오는 바위',`바위가 끝까지 굴러가면 되돌아옵니다. 돌아온 바위를 망치로 치면 더 크고 강해져서 다시 굴러갑니다.`],
 ['산이 된 바위',`세 번 받아 친 바위는 적에게 부딪히는 순간 터져 넓은 범위에 ${B_('stone').blow}의 피해를 주고 1초 기절시킵니다.`]]},
-{n:'하늘에서 떨어지는 산',c:'#ffd98a',say:'운석 찍기를 이어 땅을 가릅니다',i:'M13 2l-3 6h5l-4 6M4 21l4-5 3 3 4-6 5 8z',L:[
+{n:'하늘에서 떨어지는 산',c:'#ffd98a',say:'높은 곳에서 찍어 땅을 가릅니다',i:'M13 2l-3 6h5l-4 6M4 21l4-5 3 3 4-6 5 8z',L:[
 ['갈라지는 땅',`운석 찍기로 땅에 닿으면 갈라진 땅이 양옆으로 달려 나가며 적에게 ${B_('stone').rift}의 피해를 줍니다.`],
-['다시 뛰어오르기',`운석 찍기로 땅에 닿은 직후 점프하면 훨씬 높이 솟아오르고, 쉬지 않고 바로 다시 찍을 수 있습니다.`],
-['별이 된 바위',`쉬지 않고 세 번째로 찍을 때마다 하늘에서 바위 셋이 함께 떨어져 하나에 ${B_('stone').fall}의 피해를 줍니다.`]]},
-{n:'맞을수록 단단하게',c:'#d9c9a0',say:'맞으며 바위 조각을 모아 한꺼번에 쏘아 냅니다',i:'M12 8a4 4 0 1 0 .1 0M4 5l2 2M20 5l-2 2M3 13h2M19 13h2M6 20l1-2M18 20l-1-2',L:[
+['다시 뛰어오르기',`운석 찍기로 땅에 닿은 직후 점프하면 훨씬 높이 솟아오르고, 쉬지 않고 바로 다시 찍을 수 있습니다. 세 번까지 이어지고, 이어서 찍는 피해는 65% 감소합니다.`],
+['별이 된 바위',`쉬지 않고 세 번째로 찍으면 하늘에서 바위 셋이 함께 떨어져 하나에 ${B_('stone').fall}의 피해를 줍니다.`]]},
+{n:'맞을수록 단단하게',c:'#d9c9a0',say:'맞으며 바위 조각을 모읍니다',i:'M12 8a4 4 0 1 0 .1 0M4 5l2 2M20 5l-2 2M3 13h2M19 13h2M6 20l1-2M18 20l-1-2',L:[
 ['바위 조각',`맞을 때마다 바위 조각이 하나씩, 다섯 개까지 몸을 돌며 받는 피해를 줄입니다. 스킬을 쓰면 조각이 모두 날아가 하나에 ${B_('stone').shard}의 피해를 줍니다.`],
 ['걸어 다니는 산',`조각이 다섯이면 몸에 닿는 적이 0.5초마다 ${B_('stone').roll}의 피해를 받고 밀려납니다. 아껴 두고 적 한가운데로 걸어 들어가세요.`],
 ['꺼지지 않는 바위',`싸우는 동안 조각이 3초마다 저절로 하나씩 생기고, 조각을 쏘면 주변 아군이 조각 수만큼 보호막을 얻습니다.`]]}],
 hunter:[
-{n:'하늘 사냥',c:'#a8ecff',say:'땅에 내려오지 않고 싸웁니다',i:'M2 9c4-4 7-3 10 1 3-4 6-5 10-1-4 0-6 1-10 6-4-5-6-6-10-6M12 16v5M9 19l3 2 3-2',L:[
+{n:'하늘 사냥',c:'#a8ecff',say:'적을 밟고 날아오릅니다',i:'M2 9c4-4 7-3 10 1 3-4 6-5 10-1-4 0-6 1-10 6-4-5-6-6-10-6M12 16v5M9 19l3 2 3-2',L:[
 ['쏟아지는 깃',`적을 밟고 튀어 오를 때마다 깃 셋이 가까운 적에게 날아가 하나에 ${B_('hunter').feather}의 피해를 줍니다.`],
 ['바람 딛기',`공중에서 점프를 한 번 더 할 수 있습니다. 공중에서 뛸 때마다 발밑으로 바람이 터져 ${B_('hunter').gust}의 피해를 주고, 화살비를 한 번 더 쓸 수 있습니다.`],
 ['매의 사냥',`땅에 닿지 않고 공격 속도가 끝까지 오르면 빛의 매가 나타나 1초마다 적을 덮쳐 ${B_('hunter').hawk}의 피해를 줍니다.`]]},
-{n:'덫과 화살비',c:'#b9f29a',say:'덫으로 묶고 쏟아부어 사냥터를 만듭니다',i:'M4 18a8 4 0 0 1 16 0M7 18l1-4 2 4 2-5 2 5 2-4 1 4M8 3v5M12 2v6M16 3v5',L:[
+{n:'덫과 화살비',c:'#b9f29a',say:'화살을 여러 조각으로 나눕니다',i:'M4 18a8 4 0 0 1 16 0M7 18l1-4 2 4 2-5 2 5 2-4 1 4M8 3v5M12 2v6M16 3v5',L:[
 ['갈라지는 화살',`세 번째 화살은 적에게 맞는 순간 네 조각으로 갈라져 가까운 적에게 ${B_('hunter').split}씩 피해를 줍니다. 적이 하나면 두 조각만 맞습니다.`],
 ['숨은 덫',`구르면 그 자리에 덫을 놓습니다. 셋까지 놓을 수 있고, 밟은 적은 ${B_('hunter').snare}의 피해를 받고 1초 속박됩니다.`],
 ['사냥터',`덫에 걸린 적이나 화살을 여덟 번 맞은 적의 머리 위로 화살비가 쏟아집니다. 5초마다 발동합니다.`]]},
-{n:'멈춘 숨',c:'#ffe98a',say:'멈춰 서서 겨눈 한 발에 모든 것을 겁니다',i:'M12 4a8 8 0 1 0 .1 0M12 1v5M12 18v5M1 12h5M18 12h5M12 11.500h.1',L:[
+{n:'멈춘 숨',c:'#ffe98a',say:'멈춰 서서 겨눠 꿰뚫습니다',i:'M12 4a8 8 0 1 0 .1 0M12 1v5M12 18v5M1 12h5M18 12h5M12 11.500h.1',L:[
 ['겨눈 화살',`쏘지 않고 0.7초 서 있으면 다음 화살이 모든 적을 꿰뚫는 빛이 되어 ${B_('hunter').ray}의 피해를 줍니다. 멀리 있는 적일수록 더 아픕니다. 서서 쏘기만 해도 천천히 모입니다.`],
 ['약점 표식',`빛에 처음 맞은 적에게 5초 동안 약점이 드러납니다. 그 적에게 화살을 맞힐 때마다 ${B_('hunter').prey}의 피해가 더해집니다.`],
 ['숨 멎는 한 발',`1.5초를 채우면 빛이 훨씬 굵어져 ${B_('hunter').ray2}의 피해를 주고 1초 기절시킵니다. 둘째 스킬의 쿨타임도 3초 감소합니다.`]]}],
 shade:[
-{n:'이어지는 사냥',c:'#ffd98a',say:'몰아치기를 끊지 않고 이어 갑니다',i:'M4 18L14 4M8 21L18 7M12 22l8-11M3 9l3-3M17 20h4',L:[
+{n:'이어지는 사냥',c:'#ffd98a',say:'몰아칠 때마다 초승달을 날립니다',i:'M4 18L14 4M8 21L18 7M12 22l8-11M3 9l3-3M17 20h4',L:[
 ['초승달 떼',`몰아치기를 할 때마다 초승달이 가까운 적에게 날아가 ${B_('shade').cres}의 피해를 줍니다. 이어질수록 하나씩 늘어 다섯까지 날아갑니다. 보스에게는 공격이 ${B_('shade').big}번 적중할 때마다 날아갑니다.`],
 ['차오르는 달',`몰아치기를 이을수록 더 건강한 적도 빛나기 시작하고, 이어지는 시간이 1.2초 길어집니다.`],
 ['월식',`초승달 다섯이 날아간 순간 하늘이 어두워지며 주변의 모든 적을 여섯 번 베고, 스킬과 구르기가 모두 돌아옵니다. 10초마다 발동합니다.`]]},
-{n:'등 뒤의 그림자',c:'#b48cff',say:'숨었다가 등 뒤에서 나타납니다',i:'M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 21c0-5 2-8 6-8s6 3 6 8M18 8l3-3M18 8v-4M18 8h4M17 13l4 7',L:[
-['따라 베는 그림자',`적의 등 뒤에서 공격하면 그림자가 한 번 더 베어 ${B_('shade').echo}의 피해를 줍니다.`],
-['스며들기',`구르면 ${B_('shade').hide}초 동안 은신합니다. 은신한 채 공격하면 가까운 적의 등 뒤에서 나타나며, 그 공격의 피해가 1.7배가 됩니다.`],
+{n:'등 뒤의 그림자',c:'#b48cff',say:'등 뒤를 노립니다',i:'M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M3 21c0-5 2-8 6-8s6 3 6 8M18 8l3-3M18 8v-4M18 8h4M17 13l4 7',L:[
+['따라 베는 그림자',`적의 등 뒤에서 공격하면 그림자가 한 번 더 베어 ${B_('shade').echo}의 피해를 줍니다. 구르기로 지나친 적은 2초 동안 등 뒤로 셈합니다.`],
+['스며들기',`구르면 ${B_('shade').hide}초 동안 은신합니다. 은신한 채 공격하면 가까운 적의 등 뒤에서 나타나며, 그 공격의 피해가 ${B_('shade').sneak}배가 됩니다.`],
 ['되숨기',`은신 공격으로 적을 처치하거나 보스를 두 번 찌르면 바로 다시 은신하고, 스킬 쿨타임이 1.5초 감소합니다.`]]},
-{n:'끝없는 달 돌기',c:'#d9c2ff',say:'공중에서 돌고 또 돌며 내려오지 않습니다',i:'M20 12a8 8 0 1 1-3-6M17 2v4h-4M12 9a3 3 0 1 0 3 3M3 21c3-2 5-2 8 0M14 21c2-1 4-1 6 0',L:[
+{n:'끝없는 달 돌기',c:'#d9c2ff',say:'공중에서 돌며 달을 떨어뜨립니다',i:'M20 12a8 8 0 1 1-3-6M17 2v4h-4M12 9a3 3 0 1 0 3 3M3 21c3-2 5-2 8 0M14 21c2-1 4-1 6 0',L:[
 ['떨어지는 초승달',`달 돌기를 할 때마다 초승달 둘이 비스듬히 떨어져 지나는 적에게 ${B_('shade').moon}의 피해를 줍니다.`],
 ['멈추지 않는 춤',`달 돌기로 적을 맞히면 횟수가 다시 찹니다. 한 번 뛸 때 세 번까지 더 이을 수 있습니다.`],
 ['보름달 낙하',`한 번 뛰어 달 돌기를 네 번 넘게 하고 땅에 닿으면 보름달이 함께 떨어져 ${B_('shade').drop}의 피해를 주고 0.8초 기절시킵니다.`]]}],
 herb:[
-{n:'터지는 꽃밭',c:'#b9f29a',say:'꽃망울을 많이 심어 한꺼번에 터뜨립니다',i:'M12 12a2 2 0 1 0 .1 0M12 2v6M12 18v4M3 7l5 3M16 15l5 3M21 7l-5 3M8 15l-5 3',L:[
+{n:'터지는 꽃밭',c:'#b9f29a',say:'꽃망울을 터뜨려 씨앗을 퍼뜨립니다',i:'M12 12a2 2 0 1 0 .1 0M12 2v6M12 18v4M3 7l5 3M16 15l5 3M21 7l-5 3M8 15l-5 3',L:[
 ['튀는 씨앗',`꽃망울이 터지면 씨앗 셋이 튀어 나가 가까운 적에게 ${B_('herb').seed}의 피해를 주고, ${B_('herb').sowCd}초마다 옆에 새 꽃망울이 하나 자랍니다.`],
 ['넉넉한 봄',`꽃망울을 일곱 개까지 심을 수 있고 더 빨리 자랍니다. 스킬을 쓰면 양옆에도 꽃망울이 자랍니다.`],
 ['꽃불놀이',`꽃망울이 다섯 번 이어 터지면 하늘에서 꽃불이 터져 넓은 범위에 ${B_('herb').bloom}의 피해를 주고 아군을 회복시킵니다. 6초마다 발동합니다.`]]},
-{n:'살아 있는 정원',c:'#8fd6a0',say:'꽃망울을 남겨 두고 그 곁에서 싸웁니다',i:'M12 21V11M12 11C7 11 5 8 5 4c5 0 7 3 7 7M12 14c5 0 7-3 7-7-5 0-7 3-7 7M4 21h16',L:[
+{n:'살아 있는 정원',c:'#8fd6a0',say:'다 자란 꽃망울이 함께 싸웁니다',i:'M12 21V11M12 11C7 11 5 8 5 4c5 0 7 3 7 7M12 14c5 0 7-3 7-7-5 0-7 3-7 7M4 21h16',L:[
 ['덩굴손',`다 자란 꽃망울이 1.2초마다 가까운 적을 덩굴로 때려 ${B_('herb').whip}의 피해를 줍니다.`],
 ['머무는 이슬',`꽃망울이 두 배 오래 남고 곁의 아군을 회복시킵니다. 꽃망울 둘 곁에 있으면 내 공격이 12% 빨라집니다.`],
 ['나무 정령',`다 자란 꽃망울이 셋이면 그 사이에서 나무 정령이 일어나 8초 동안 적을 내리쳐 한 번에 ${B_('herb').tree}의 피해를 줍니다. 15초마다 나타납니다.`]]},
-{n:'홀씨 비행',c:'#ffe98a',say:'홀씨를 타고 떠다니며 아래를 돌봅니다',i:'M12 13v8M12 13l-6-6M12 13l6-6M12 13V4M12 13l-9-2M12 13l9-2M6 7h.1M18 7h.1M12 4h.1',L:[
+{n:'홀씨 비행',c:'#ffe98a',say:'홀씨를 타고 떠다닙니다',i:'M12 13v8M12 13l-6-6M12 13l6-6M12 13V4M12 13l-9-2M12 13l9-2M6 7h.1M18 7h.1M12 4h.1',L:[
 ['홀씨 타기',`씨앗 폭탄으로 튕겨 오른 뒤 공격이나 점프를 누르고 있으면 홀씨를 타고 천천히 떠내려오며, 아래로 씨앗을 흩뿌려 하나에 ${B_('herb').drip}의 피해를 줍니다.`],
 ['이슬비',`떠 있는 동안 아래의 아군에게 이슬이 내려 0.5초마다 ${B_('herb').rain}씩 회복시킵니다.`],
 ['해바라기 낙하',`내려앉지 않고 씨앗 폭탄을 세 번째로 터뜨리면 거대한 해바라기가 피며 ${B_('herb').sun}의 피해를 주고 아군에게 보호막을 줍니다.`]]}],
 bard:[
-{n:'끊기지 않는 박자',c:'#ffd98a',say:'박자를 이을수록 노래가 늘어납니다',i:'M5 18a2 2 0 1 1-1-2V6l8-2v11a2 2 0 1 1-1-2M16 8l5-1M16 12h5M16 16l4 1',L:[
+{n:'끊기지 않는 박자',c:'#ffd98a',say:'박자를 맞춰 음표를 날립니다',i:'M5 18a2 2 0 1 1-1-2V6l8-2v11a2 2 0 1 1-1-2M16 8l5-1M16 12h5M16 16l4 1',L:[
 ['덧붙는 음표',`박자를 맞출 때마다 음표 둘이 가까운 적에게 날아가 하나에 ${B_('bard').echo}의 피해를 줍니다.`],
 ['즉흥 연주',`박자를 놓쳐도 6초에 한 번은 끊기지 않습니다. 여덟 박자를 이을 때마다 3초 동안 음표가 저절로 쏟아집니다.`],
 ['겹치는 화음',`네 박자마다 울리는 화음이 한 번 더 울려 ${B_('bard').chord}의 피해를 주고, 나와 아군의 스킬 쿨타임이 감소합니다.`]]},
-{n:'하늘의 울림',c:'#9fe8ff',say:'위에서 울리고 아래에서 터뜨립니다',i:'M12 2v8M8 7l4 4 4-4M4 14c5-3 11-3 16 0M2 19c6-4 14-4 20 0',L:[
+{n:'하늘의 울림',c:'#9fe8ff',say:'위에서 울리며 내려옵니다',i:'M12 2v8M8 7l4 4 4-4M4 14c5-3 11-3 16 0M2 19c6-4 14-4 20 0',L:[
 ['땅에 닿는 울림',`울림 낙하로 땅에 닿으면 남은 소리가 터져 주변 적에게 ${B_('bard').land}의 피해를 주고 밀어냅니다.`],
 ['다시 떠오르기',`울림 낙하 중에 점프하면 한 번 더 떠오르며 울림 낙하를 다시 쓸 수 있습니다.`],
 ['공명',`소리 물결에 맞은 적은 5초 동안 떨립니다. 떨리는 적을 음파로 맞히면 터지며 주변 적에게 ${B_('bard').pop}의 피해를 줍니다.`]]},
-{n:'함께 부르는 노래',c:'#d9c2ff',say:'스킬을 노래로 바꿔 모두의 힘을 키웁니다',i:'M7 9a3 3 0 1 0 .1 0M17 9a3 3 0 1 0 .1 0M2 21c0-3 2-5 5-5s5 2 5 5M12 21c0-3 2-5 5-5s5 2 5 5M12 2v3M9 4h6',L:[
+{n:'함께 부르는 노래',c:'#d9c2ff',say:'스킬을 메아리로 바꿉니다',i:'M7 9a3 3 0 1 0 .1 0M17 9a3 3 0 1 0 .1 0M2 21c0-3 2-5 5-5s5 2 5 5M12 21c0-3 2-5 5-5s5 2 5 5M12 2v3M9 4h6',L:[
 ['메아리',`나와 주변 아군이 스킬을 쓰면 잠시 뒤 내 자리에서 메아리가 울려 적에게 ${B_('bard').call}의 피해를 주고 아군을 ${B_('bard').callHeal} 회복시킵니다.`],
 ['두 가지 노래',`언제나 노래가 흐릅니다. 첫째 스킬을 쓰면 쉼의 노래로 바뀌어 아군을 회복시키고, 둘째 스킬을 쓰면 싸움의 노래로 바뀌어 적에게 피해를 줍니다.`],
 ['빛의 합창단',`빛으로 된 합창단이 곁에 서서 노래가 두 번씩 울립니다. 궁극기를 쓰면 10초 동안 두 배로 자주 울립니다.`]]}],
 sword:[
-{n:'벼랑의 새벽',c:'#ffb04a',say:'낮은 체력에서 가장 강합니다',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M2 21h20',L:[
+{n:'벼랑의 새벽',c:'#ffb04a',say:'체력이 낮을수록 강해집니다',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M2 21h20',L:[
 ['핏빛 칼바람',`몸이 붉어진 동안 기본 공격마다 칼바람이 앞으로 나가 적에게 피해를 줍니다. 체력이 낮을수록 ${B_('sword').wind}에서 ${B_('sword').wind+B_('sword').windK}까지 강해집니다.`],
 ['벼랑 끝의 갑옷',`체력이 40% 아래일 때 공격이 적중하면 피해를 막는 보호막이 조금씩 쌓입니다.`],
 ['저물지 않는 새벽',`쓰러질 피해를 받으면 3초 동안 쓰러지지 않고 버팁니다. 그동안 적중시킨 만큼 체력을 되찾습니다. 75초마다 발동합니다.`]]},
@@ -13773,12 +13775,12 @@ sword:[
 ['딱 맞게 베기',`힘이 가득 찬 순간 바로 놓으면 땅을 가르는 빛이 멀리 달려가 ${B_('sword').rift}의 피해를 줍니다. 저절로 놓일 때는 나가지 않습니다.`],
 ['받아서 모으기',`힘을 모으는 동안 받는 피해가 40% 감소하고, 맞을 때마다 힘이 훌쩍 찹니다.`],
 ['하늘 가르기',`딱 맞게 벤 것이 세 번 모이면 하늘에서 빛의 검이 떨어져 ${B_('sword').sky}의 피해를 줍니다.`]]},
-{n:'달리는 검기',c:'#ff9a4a',say:'멀리 베고 불길을 남깁니다',i:'M8 3c9 3 11 15 0 18 5-5 5-13 0-18M2 9h4M1 15h5M18 8c3 2 4 6 1 9',L:[
+{n:'달리는 검기',c:'#ff9a4a',say:'내려찍어 검기를 보냅니다',i:'M8 3c9 3 11 15 0 18 5-5 5-13 0-18M2 9h4M1 15h5M18 8c3 2 4 6 1 9',L:[
 ['땅을 달리는 검기',`내려찍을 때마다 검기가 땅을 따라 달려가 지나는 적에게 ${B_('sword').edge}의 피해를 줍니다.`],
 ['불씨 길',`검기가 지나간 길이 ${B_('sword').fireS}초 동안 불타 0.5초마다 ${B_('sword').fire}의 피해를 줍니다.`],
 ['돌아오는 검기',`검기가 끝까지 갔다가 돌아옵니다. 돌아온 검기를 받으면 다음 검기가 두 갈래로 나갑니다.`]]}],
 fist:[
-{n:'터뜨리는 주먹',c:'#ffb45a',say:'열기를 넘치게 모아 크게 터뜨립니다',i:'M12 8a4 4 0 1 0 .1 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',L:[
+{n:'터뜨리는 주먹',c:'#ffb45a',say:'달군 한 방을 더 크게 터뜨립니다',i:'M12 8a4 4 0 1 0 .1 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',L:[
 ['이어지는 폭발',`달군 한 방이 앞으로 세 번 더 이어 터져 한 번에 ${B_('fist').blow}의 피해를 줍니다.`],
 ['넘치는 열기',`가득 찬 뒤에도 때릴수록 열기가 세 단계까지 넘칩니다. 넘친 만큼 폭발이 더 이어지고, 누르고 있을 때 더 오래 모읍니다.`],
 ['하얀 불꽃',`세 단계까지 넘친 달군 한 방은 하늘에서 거인의 주먹을 불러 ${B_('fist').giant}의 피해를 주고, 2초 동안 건틀릿이 식지 않습니다.`]]},
@@ -13786,12 +13788,12 @@ fist:[
 ['잔상 주먹',`쉬지 않고 ${B_('fist').need}번 이어 맞히면 잔상이 함께 때려 적중할 때마다 ${B_('fist').echo}의 피해가 더해집니다.`],
 ['놓치지 않는 손',`이어지는 시간이 두 배가 되고, 이어지는 동안에는 구르기가 훨씬 빨리 돌아옵니다.`],
 ['무아지경',`${B_('fist').trance}번을 이으면 6초 동안 잔상이 둘이 되고, 건틀릿이 식지 않고, 받는 피해가 25% 감소합니다.`]]},
-{n:'하늘로 띄우기',c:'#a8ecff',say:'띄우고 따라 올라가 내리꽂습니다',i:'M12 21V7M7 11l5-5 5 5M4 3h16M6 21l2-3M18 21l-2-3',L:[
+{n:'하늘로 띄우기',c:'#a8ecff',say:'적을 띄우고 따라 오릅니다',i:'M12 21V7M7 11l5-5 5 5M4 3h16M6 21l2-3M18 21l-2-3',L:[
 ['따라 오르기',`올려치기가 적을 띄웁니다. 바로 점프하면 솟구치며 ${B_('fist').lift}의 피해를 주고, 공중 연타를 쉬지 않고 쓸 수 있습니다.`],
 ['내리꽂기',`공중 연타의 끝에 땅으로 내리꽂아 주변 적에게 ${B_('fist').slam}의 피해를 줍니다. 땅에 닿은 뒤 쉬는 시간도 짧아집니다.`],
 ['차 보내기',`공중에서 적 가까이 구르면 적을 걷어차 ${B_('fist').kick}의 피해를 주고 날려 보냅니다. 나는 다시 떠올라 공중 연타를 또 쓸 수 있습니다.`]]}]};
 let bt={};
-function bdReset(){if(bt.wall)dropWall(0);bt={still:0}}
+function bdReset(){if(bt.wall)dropWall(0);bt={still:0,calm:now()}}
 const bdOn=r=>me.r===r&&(me.bd[0]||me.bd[1]||me.bd[2]);
 const bdJumps=e=>e!==me?0:(e.r==='hunter'&&bd(0,2)?1:0)+(e.r==='bard'&&bd(1,2)&&e.song&&!bt.rose?1:0);
 const bdLeap=e=>{if(e!==me)return 1;const t=now();if(e.r==='stone'&&bd(1,2)&&(bt.leap||0)>t){bt.leap=0;bt.leapt=t;me.airRest=0;gSoft('boom',me.x,me.y-8,90,GST.indexOf('stone'));return BQ.stone.leap}if(e.r==='fist'&&bd(2)&&(bt.up||0)>t){bt.up=0;me.airRest=0;me.airZ=0;gBoom(me.x+me.f*30,me.y-46,96,gN(BQ.fist.lift),'fire');return 1.14}return 1};
@@ -13799,11 +13801,13 @@ const spread=(L,n)=>L.length?Array.from({length:n},(_,i)=>L[i%L.length]):[];
 const cool=n=>{const t=now();for(const i of[1,2])if(me.cd[i]>t)me.cd[i]-=n};
 function gFall(x,s,r,n,delay=.42,o={}){x=clamp(x,60,W-60);const y=floorAt(x,me.y-260),ep=R.ep;gShow('fall',x,y,GST.indexOf(s),r,delay*100);soon(delay,()=>{if(R.ep!==ep)return;gBoom(x,y-24,r,n,s,{quiet:1,...o})})}
 function dropWall(k=1){const w=bt.wall;if(!w)return;bt.wall=null;bt.still=0;gOff('wall');if(k&&bd(2,2)){const Q=BQ.guard;gBoom(w.x,w.y-40,185+w.sum*.5,gN(Q.push+Math.min(Q.most,w.sum)*Q.k),'shield');gShow('push',w.x,w.y,200,w.f,520)}}
-function riseWall(){const x=clamp(me.x+me.f*48,60,W-60);bt.wall={x:me.x,y:me.y,f:me.f,sum:0,t0:now()};gShow('zone',x,me.y,GZS.indexOf('wall'),600,me.f)}
+function walkWall(w,t,dt){const Q=BQ2.guard;if(me.down||me.dash>0||!me.g||me.ride){dropWall(0);return true}const go=Math.abs(me.vx)>24;if(go){w.walked=(w.walked||0)+dt;if(w.walked>Q.walk){dropWall(0);return true}w.x=me.x;w.y=me.y;w.f=me.f}
+const x=clamp(w.x+w.f*48,60,W-60),z=gzMine('wall')[0];if(z){z.x=x;z.y=w.y;z.f=w.f}if(t>(w.push||0)){const L=foes().filter(q=>Math.abs(q.x-x)<46+q.w&&q.y>w.y-150&&q.y-q.h<w.y+10);if(L.length){w.push=t+.5;for(const q of L)harm(q.d,gN(Q.press),'#a9ecd9');if(go)gSoft('push',x,w.y,64,w.f,420)}}return false}
+function riseWall(){const x=clamp(me.x+me.f*48,60,W-60);bt.wall={x:me.x,y:me.y,f:me.f,sum:0,t0:now()};gShow('zone',x,me.y,GZS.indexOf('wall'),600,me.f*(be(2,2)?2:1))}
 const BWORK={
 guard:{
-rip(shot){const Q=BQ.guard,t=now();if(!bd(0))return;const n=bt.rip=bd(0,2)&&t-(bt.ripAt||-9)<Q.keep?Math.min(5,(bt.rip|0)+1):1;bt.ripAt=t;
-gBoom(me.x,me.y-36,165+15*(n-1),gN(Q.rip*(1+Q.chain*(n-1))),'light');if(shot)gDarts(me.x,me.y-50,'light',gN(Q.dart),spread(gNear(me.x,me.y-36,520),3));
+rip(shot){const Q=BQ.guard,t=now();if(!bd(0))return;const n=bt.rip=bd(0,2)&&t-(bt.ripAt||-9)<Q.keep?Math.min(5,(bt.rip|0)+1):1;const u=be(0,2)?ripen():0;bt.ripAt=t;if(u>=1&&be(0,3))bt.lance=t+BQ2.guard.lanceS;
+gBoom(me.x,me.y-36,165+15*(n-1)+80*u,gN(Q.rip*(1+Q.chain*(n-1)+BQ2.guard.most*u)),'light');if(shot)gDarts(me.x,me.y-50,'light',gN(Q.dart),spread(gNear(me.x,me.y-36,520),3));
 if(bd(0,2)){cool(.5);if(n>1)pop(me.x,me.y-196,`이어 받아치기 ${n}`,'#ffe2a0',1)}
 if(bd(0,3)&&n===3){gBoom(me.x,me.y-36,320,gN(Q.rip*1.6),'light',{stun:Q.stun});gGuard(me.x,me.y,Q.ally);bt.auto=t+Q.auto;pop(me.x,me.y-214,'거울의 문장!','#fff2c4',1);sfx('gate',.8)}},
 roll(){if(bd(1)){bt.ram={seen:new Set,till:now()+ROLL.d+.04};gShow('ram',me.x,me.y,me.f)}},
@@ -13813,10 +13817,10 @@ use(id){if(id===2&&bd(2,3)){if(bt.wall)dropWall(0);riseWall();bt.wall.hold=now()
 hurt(n){if(bt.wall&&bd(2,2))bt.wall.sum+=n*1.5},
 tick(t,dt){const Q=BQ.guard,S=bt.ram;
 if((bt.auto||0)>t)me.par=Math.max(me.par||0,t+.06);
-if(S){for(const q of gIn(me.x+me.f*28,me.y-36,58))if(!S.seen.has(q.d)){S.seen.add(q.d);harm(q.d,gN(Q.ram),'#8fdcff');fx.push({k:'hit',x:q.x,y:gCy(q),a:1,d:.2,t0:t});BWORK.guard.rideHit(q);if(t>(S.at||0)){S.at=t+.07;gShow('push',q.x,q.y,90,me.f,680);sfx('thump',.8);quake=Math.max(quake,.16)}}if(t>S.till||me.down){bt.ram=null;smash()}}
+if(S){for(const q of gIn(me.x+me.f*28,me.y-36,58))if(!S.seen.has(q.d)){S.seen.add(q.d);harm(q.d,gN(Q.ram),'#8fdcff');fx.push({k:'hit',x:q.x,y:gCy(q),a:1,d:.2,t0:t});BWORK.guard.rideHit(q);if(t>(S.at||0)){S.at=t+.07;gShow('push',q.x,q.y,90,me.f,680);sfx('thump',.8);quake=Math.max(quake,.16)}}if(t>S.till||me.down){bt.ram=null;smash();if(be(1,2)&&!me.down)discGo()}}
 if(me.g&&!me.ride&&t-(bt.hopAt||0)>.5)bt.hops=0;
-if(!bd(2))return;const w=bt.wall;
-if(w&&!gzMine('wall').length)gShow('zone',clamp(w.x+w.f*48,60,W-60),w.y,GZS.indexOf('wall'),600,w.f);
+if(!bd(2))return;const w=bt.wall;if(w&&be(2,2)&&walkWall(w,t,dt))return;
+if(w&&!gzMine('wall').length)gShow('zone',clamp(w.x+w.f*48,60,W-60),w.y,GZS.indexOf('wall'),600,w.f*(be(2,2)?2:1));
 if(w){if(me.down||!w.hold&&(Math.hypot(me.x-w.x,me.y-w.y)>34||me.dash>0)||w.hold&&t>w.hold)return dropWall(!me.down);
 if(w.hold&&t>w.tick){w.tick=t+.5;for(const q of gIn(w.x+w.f*48,w.y-40,250))harm(q.d,gN(Q.thorn),'#a9ecd9');gSoft('pull',w.x+w.f*48,w.y,250);if(t>w.pal){w.pal=t+2;gGuard(w.x,w.y,Q.pal)}}}
 else if(me.g&&Math.abs(me.vx)<24&&!me.down&&!(me.dash>0)&&foes().length){if((bt.still=(bt.still||0)+dt)>Q.still)riseWall()}else bt.still=0}},
@@ -13824,40 +13828,41 @@ stone:{
 end(){if(bd(0)&&me.g)rollRock(me.x+me.f*54,me.f,0)},
 swing(){if(!bd(0,2))return false;const s=gs.find(s=>s.own&&s.s==='rock'&&s.back&&Math.abs(s.x-me.x-me.f*56)<104&&Math.abs(s.y-me.y)<90);if(!s)return false;s.life=0;s.end=null;const n=Math.min(BQ.stone.most,s.grow+1);rollRock(me.x+me.f*60,me.f,n);pop(me.x,me.y-184,n>=BQ.stone.most?'산이 된 바위!':`되받아 치기 ${n}`,'#ffd98a',1);sfx('thump',1);chime(n+1,.6);return true},
 drop(x,y){if(!bd(1))return;const Q=BQ.stone,t=now();for(const f of[-1,1])gShot(x+f*36,y,f*540,0,'rift',gN(Q.rift),{life:.52,r:24});if(!bd(1,2))return;
-bt.chain=t-(bt.leapt||-9)<2.4?(bt.chain|0)+1:1;bt.leap=t+Q.win;me.cd[0]=Math.min(me.cd[0],t+.2);if(bt.chain>1)pop(x,y-170,`다시 찍기 ${bt.chain}`,'#ffd98a',1);
+bt.chain=t-(bt.leapt||-9)<2.4?(bt.chain|0)+1:1;bt.leap=bt.chain%3?t+Q.win:0;me.cd[0]=Math.min(me.cd[0],t+.2);if(bt.chain>1)pop(x,y-170,`다시 찍기 ${bt.chain}`,'#ffd98a',1);
 if(bd(1,3)&&bt.chain%3===0)for(let i=0;i<3;i++){const L=gNear(x,y-40,460),q=L[i%Math.max(1,L.length)];soon(i*.12,()=>gFall(q?q.d.x+(i-1)*26:x+(i-1)*130,'stone',105,gN(Q.fall),.4))}},
 hurt(n,drip){if(bd(2)&&!drip)shardSet((bt.sh|0)+1)},
 take(n){return bd(2)?n*(1-BQ.stone.soft*(bt.sh|0)):n},
-use(id){if(id<3&&bd(2)&&bt.sh>0){const Q=BQ.stone,k=bt.sh;gDarts(me.x,me.y-50,'stone',gN(Q.shard),spread(gNear(me.x,me.y-36,560),k));if(bd(2,3))gGuard(me.x,me.y,Q.ally*k);shardSet(0)}},
+use(id){if(id<3&&bd(2)&&bt.sh>0&&!be(2,2)){const Q=BQ.stone,k=bt.sh;gDarts(me.x,me.y-50,'stone',gN(Q.shard),spread(gNear(me.x,me.y-36,560),k));if(bd(2,3))gGuard(me.x,me.y,Q.ally*k);shardSet(0)}},
 tick(t){if(!bd(2))return;const Q=BQ.stone;if(bd(2,3)&&!me.down&&foes().some(q=>q.d.awake)){if(t>(bt.reg||0)){if(bt.reg)shardSet((bt.sh|0)+1);bt.reg=t+Q.regen}}else bt.reg=0;
 if(bd(2,2)&&bt.sh>=Q.max&&t>(bt.aura||0)&&!me.down){bt.aura=t+.5;const L=gIn(me.x,me.y-36,84);if(L.length){for(const q of L)harm(q.d,gN(Q.roll),'#d9c9a0');gSoft('push',me.x,me.y,90,me.f,300)}}}},
 hunter:{
 stomp(){if(bd(0))gDarts(me.x,me.y,'wind',gN(BQ.hunter.feather),spread(gNear(me.x,me.y+20,360),3))},
 dj(){if(!bd(0,2))return;gBoom(me.x,me.y+14,108,gN(BQ.hunter.gust),'wind',{soft:1});me.airZ=Math.max(0,(me.airZ||0)-1);me.airCd=0},
 hit(q,n,ult){const Q=BQ.hunter,s=feelShot,t=now();if(ult||s?.k!=='arrow')return;
-if(bd(1)&&!s.extra&&chainEnd('hunter',s.cs)){const L=gNear(q.x,gCy(q),270).filter(z=>z.d!==q.d);gDarts(q.x,gCy(q),'arrow',gN(Q.split),L.length?spread(L,4):[q,q])}
+const end=chainEnd('hunter',s.cs);if(bd(1)&&!s.extra&&(end||(bt.storm||0)>t)){const L=gNear(q.x,gCy(q),270).filter(z=>z.d!==q.d),k=end?4:2;gDarts(q.x,gCy(q),'arrow',gN(Q.split),L.length?spread(L,k):end?[q,q]:[q],be(1,2)?{on:splitOn}:{})}
 if(bd(1,3)){const c=bt.pin??=new Map();const v=(c.get(q.d)||0)+1;c.set(q.d,v);if(v>=8){c.set(q.d,0);huntRain(q)}}
 const p=bt.prey;if(p&&p.d===q.d&&t<p.till&&t-(p.at||0)>.05&&s.k==='arrow'){p.at=t;harm(q.d,gN(Q.prey),'#ffe98a')}},
 roll(){if(!bd(1,2)||!me.g)return;const Q=BQ.hunter,L=gzMine('snare');if(L.length>2)L[0].till=0;gZone('snare',me.x,me.y,12,42,{every:.08,first:.35,run(z){const q=foes().find(q=>Math.abs(q.x-z.x)<z.r+q.w*.6&&Math.abs(q.y-z.y)<120);if(!q)return;z.till=0;z.run=null;gOffAt('snare',z);gBoom(z.x,z.y-24,80,gN(Q.snare),'leaf');if('id'in q.d)bindMob(q.d,Q.bind,true);if(bd(1,3))huntRain(q)}})},
-use(id){if(id!==0||!(bt.aim>0)||!bd(2))return;const Q=BQ.hunter,big=bt.aim>1,f=me.f,x0=me.x;bt.aim=bt.still=0;let first=1;
+use(id){if(id!==0||!(bt.aim>0)||!bd(2))return;const Q=BQ.hunter,big=bt.aim>1,f=me.f,x0=me.x;const less=bt.short=be(2,2)&&bt.still<Q.aim?BQ2.hunter.short:1;bt.aim=bt.still=0;bt.shotAt=now();let first=1;
 soon(.1,()=>{if(me.down)return;const q=gNear(me.x+f*300,me.y-36,700).find(q=>(q.x-me.x)*f>0&&Math.abs(gCy(q)-me.y+38)<260),a=q?clamp(Math.atan2(gCy(q)-me.y+38,Math.abs(q.x-me.x)),-.5,.5):0,v=1700;
-gShot(me.x+f*40,me.y-40,Math.cos(a)*v*f,Math.sin(a)*v,big?'ray2':'ray',gN(big?Q.ray2:Q.ray),{life:.55,r:big?38:24,on:q=>{if(Math.abs(q.x-x0)>360)harm(q.d,gN((big?Q.ray2:Q.ray)*Q.far),'#ffe98a');if(first){first=0;if(bd(2,2)){bt.prey={d:q.d,till:now()+Q.preyS};pop(q.x,q.y-q.h-30,'약점','#ffe98a',1)}}if(big)gStun(q.x,gCy(q),30,1)}});sound('beam',{v:big?.8:.5});if(big){me.cd[2]-=3;quake=Math.max(quake,.2)}pushView(-f,0,big?5:2.5)})},
+gShot(me.x+f*40,me.y-40,Math.cos(a)*v*f,Math.sin(a)*v,big?'ray2':'ray',gN((big?Q.ray2:Q.ray)*less),{life:.55,r:big?38:24,share:PO.share,on:q=>{if(Math.abs(q.x-x0)>360)harm(q.d,gN((big?Q.ray2:Q.ray)*Q.far*less),'#ffe98a');if(first){first=0;if(bd(2,2)){bt.prey={d:q.d,till:now()+Q.preyS};pop(q.x,q.y-q.h-30,'약점','#ffe98a',1)}}if(big)gStun(q.x,gCy(q),30,1)}});sound('beam',{v:big?.8:.5});if(big){me.cd[2]-=3;quake=Math.max(quake,.2)}pushView(-f,0,big?5:2.5)})},
 tick(t,dt){const Q=BQ.hunter;
 if(bd(0,3)&&!me.g&&!me.down&&(me.airN||0)>=MOVES.air.max&&t>(bt.hawk||0)){const q=gNear(me.x,me.y,520)[0];if(q){bt.hawk=t+Q.hawkCd;gDarts(me.x-me.f*150,me.y-210,'hawk',gN(Q.hawk),[q]);sound('gate',{v:.25,rate:1.6})}}
-if(!bd(2))return;if(me.g&&Math.abs(me.vx)<24&&!me.down&&!(me.dash>0)){const was=bt.aim|0;bt.still=(bt.still||0)+dt*(K.a?.4:1);bt.aim=bt.still>Q.aim2&&bd(2,3)?2:bt.still>Q.aim?1:0;if(bt.aim>was){chime(bt.aim+2,.5);if(foes().length)gSoft('ready',me.x,me.y,bt.aim)}}else if(Math.abs(me.vx)>60||!me.g){bt.still=bt.aim=0}}},
+if(!bd(2))return;if(me.g&&Math.abs(me.vx)<24&&!me.down&&!(me.dash>0)){const was=bt.aim|0;bt.still=(bt.still||0)+dt*(K.a?.4:1);bt.aim=bt.still>Q.aim2&&bd(2,3)?2:bt.still>(be(2,2)&&(bt.fast||0)>t?BQ2.hunter.quick:Q.aim)?1:0;if(bt.aim>was){chime(bt.aim+2,.5);if(foes().length)gSoft('ready',me.x,me.y,bt.aim)}}else if(Math.abs(me.vx)>60||!me.g){bt.still=bt.aim=0}}},
 shade:{
 fin(n,q){if(!bd(0))return;moonFlock(Math.min(5,n),q)},
 hit(q,n,ult){const Q=BQ.shade,t=now();if(ult)return;
 if(bd(0)&&gBig(q)&&t-(bt.hitAt||-9)>.05){bt.hitAt=t;if((bt.big=(bt.big|0)+1)>=Q.big){bt.big=0;bt.flock=t-(bt.flockAt||-9)<6?Math.min(5,(bt.flock|0)+1):1;bt.flockAt=t;moonFlock(bt.flock,q)}}
-if(bd(1)&&'f'in q.d&&(me.x-q.x)*q.d.f<0&&t>(bt.echo||0)){bt.echo=t+.2;const d=q.d,X=q.x,Y=gCy(q);soon(.1,()=>{if(!d.dead)harm(d,gN(Q.echo),'#b48cff')});gSoft('cut',X,Y,me.f)}},
-roll(){if(!bd(1,2))return;const Q=BQ.shade;veilUp(Q.hide)},
+if(bd(1)&&'f'in q.d&&isBack(q)&&t>(bt.echo||0)){bt.echo=t+.2;const d=q.d,X=q.x,Y=gCy(q);soon(.1,()=>{if(!d.dead)harm(d,gN(Q.echo),'#b48cff')});gSoft('cut',X,Y,me.f)}},
+roll(){if(bd(1))bt.pass={x:me.x,L:foes().filter(q=>'f'in q.d&&Math.abs(q.x-me.x)<330).map(q=>[q.d,Math.sign(q.x-me.x)])};if(!bd(1,2))return;const Q=BQ.shade;veilUp(Q.hide)},
+tick(t){const S=bt.pass;if(!S||me.dash>0)return;bt.pass=null;const M=bt.past??=new Map();for(const[d,s]of S.L)if(!d.dead&&Math.sign(d.x-me.x)!==s)M.set(d,t+2);for(const[d,v]of M)if(d.dead||v<t)M.delete(d)},
 use(id){if(id!==0||!bd(1,2)||!((me.hide||0)>now())||standWipe()||miniPlay()||!bt.veil)return;const q=gNear(me.x,me.y-36,270)[0];if(!q)return;const back='f'in q.d?-q.d.f:Math.sign(q.x-me.x)||me.f,X=clamp(q.x+back*(q.w*.8+30),70,W-70);if(Math.abs(X-me.x)<24)return;gSoft('blink',me.x,me.y,X,Math.min(q.y,ground(X)));me.x=X;me.y=Math.min(ground(X),q.d.g===false?q.y:floorAt(X,q.y-10));me.f=q.x>=X?1:-1;me.inv=Math.max(me.inv||0,now()+.25);me.vy=0},
 sneak(m){if(!bt.veil)return;bt.veil=0;if(!bd(1,3))return;const big=MOBS[m.k]?.boss||m.chief||m===G;soon(.09,()=>{if(me.down)return;const t=now();if(!big&&(m.dead||mobHp(m)<=0)||big&&(bt.stab=(bt.stab|0)+1)%2===0){veilUp(BQ.shade.hide);cool(BQ.shade.back);pop(me.x,me.y-176,'되숨기','#d0acff',1)}})},
 spin(){bt.spins=(bt.spins|0)+1;if(bd(2))for(const f of[-1,1])gShot(me.x+f*20,me.y-36,f*430,430,'cres',gN(BQ.shade.moon),{life:.5,r:24})},
 spinHit(){if(bd(2,2)&&(bt.more|0)<BQ.shade.more){bt.more=(bt.more|0)+1;me.airZ=Math.max(0,(me.airZ||0)-1)}},
 land(){const n=bt.spins|0;bt.spins=bt.more=0;if(bd(2,3)&&n>=BQ.shade.spins){gShow('fall',me.x,me.y,GST.indexOf('moon'),205,1);gBoom(me.x,me.y-24,205,gN(BQ.shade.drop),'moon',{stun:.8});quake=Math.max(quake,.3)}}},
 herb:{
-pop(x,y,k){const Q=BQ.herb,t=now();bt.pops=t-(bt.popAt||-9)<.6?(bt.pops|0)+1:1;bt.popAt=t;if(!bd(0))return;gDarts(x,y-30,'leaf',gN(Q.seed),spread(gNear(x,y-30,330),3));if(k<3&&t>(bt.sowT||0)){bt.sowT=t+Q.sowCd;soon(.35,()=>{if(!me.down)sowAt(me,x+(Math.random()<.5?-1:1)*(70+Math.random()*70),y)})}
+pop(x,y,k){const Q=BQ.herb,t=now();bt.pops=t-(bt.popAt||-9)<.6?(bt.pops|0)+1:1;bt.popAt=t;if(!bd(0))return;gDarts(x,y-30,'leaf',gN(Q.seed),spread(gNear(x,y-30,330),3),be(0,2)?{on:q=>stickOn(q)}:{});if(k<3&&t>(bt.sowT||0)){bt.sowT=t+Q.sowCd;soon(.35,()=>{if(!me.down)sowAt(me,x+(Math.random()<.5?-1:1)*(70+Math.random()*70),y)})}
 if(bd(0,3)&&bt.pops>=5&&t>(bt.bloom||0)){bt.bloom=t+Q.bloomCd;soon(.18,()=>{gBoom(x,y-60,255,gN(Q.bloom),'bloom');gCure(x,y,Q.cure,280);sfx('pop',1);chime(5,.8)})}},
 use(id){if(id&&id<3&&bd(0,2))for(const s of[-1,1])sowAt(me,me.x+s*72,me.y)},
 bomb(x,y){const Q=BQ.herb;bt.bombs=(bt.bombs|0)+1;if(bd(2))bt.float=now()+1.7;if(bd(2,3)&&bt.bombs===3){gBoom(x,y-30,215,gN(Q.sun),'sun');gGuard(x,y,Q.sunSh);sfx('boom',.4);chime(4,.8)}},
@@ -13883,15 +13888,15 @@ tick(t){const Q=BQ.bard;if((bt.solo||0)>t&&t>(bt.soloT||0)&&!me.down){bt.soloT=t
 if(!bd(2,2)||me.down||t<(bt.pulse||0))return;bt.pulse=t+Q.beat*((me.chorus||0)>t&&bd(2,3)?.5:1);if(!foes().length&&me.hp>=maxHp(me)&&!bt.song)return;
 const go=()=>{if(me.down)return;if(bt.song){gCure(me.x,me.y,Q.rest,270);gSoft('hum',me.x,me.y,270,1)}else if(foes().length){for(const q of gIn(me.x,me.y-36,255))harm(q.d,gN(Q.war),'#ffd98a');gSoft('hum',me.x,me.y,255,0)}};go();if(bd(2,3)){soon(.45,go);if(t>(bt.choir||0)){bt.choir=t+6;gSoft('choir',me.x,me.y,62)}}}},
 sword:{
-cut(a){const Q=BQ.sword,k=dawnK(me);if(bd(0)&&k>=.25&&a<4)gShot(me.x+me.f*70,me.y-42,me.f*760,0,'wind2',gN(Q.wind+Q.windK*k),{life:.3+.12*k,r:44});if(a===3&&bd(2)){const two=bt.caught;bt.caught=0;runEdge(0);if(two){pop(me.x,me.y-190,'두 갈래 검기','#ffb04a',1);soon(.13,()=>runEdge(1))}}},
+cut(a){const Q=BQ.sword,k=dawnK(me);if(bd(0)&&k>=.25&&(a<4||allIn()))gShot(me.x+me.f*70,me.y-42,me.f*760,0,'wind2',gN(Q.wind+Q.windK*k),{life:.3+.12*k,r:44});if((a===3||a===5&&allIn())&&bd(2)){const two=bt.caught;bt.caught=0;runEdge(0);if(two){pop(me.x,me.y-190,'두 갈래 검기','#ffb04a',1);soon(.13,()=>runEdge(1))}}},
 hit(q,n,ult){if(ult)return;const t=now(),Q=BQ.sword;if((bt.hold||0)>t)bt.back=(bt.back|0)+1;if(bd(0,2)&&me.hp<maxHp(me)*Q.low&&t-(bt.shAt||-9)>.1){bt.shAt=t;{const h=me.shT>t?me.sh:0;me.sh=Math.max(h,Math.min(Q.shMax,h+maxHp(me)*Q.sh))}me.shT=Math.max(me.shT||0,t+5)}},
 last(){const t=now(),Q=BQ.sword;if(!bd(0,3)||t<(bt.holdAt||0))return false;bt.holdAt=t+Q.holdCd;bt.hold=t+Q.hold;bt.back=0;me.hp=1;me.inv=t+Q.hold;pop(me.x,me.y-196,'저물지 않는 새벽!','#ffb04a',1);gBoom(me.x,me.y-36,200,gN(40),'fire');quake=.4;soon(Q.hold-.15,()=>{if(!me.down)heal(me,maxHp(me)*Math.min(.45,Q.back+Q.backK*(bt.back|0)))});return true},
 perfect(){const Q=BQ.sword;if(!bd(1))return;bt.per=(bt.per|0)+1;pop(me.x,me.y-196,'딱 맞게!','#ffe2a0',1);chime(3+bt.per%3,.8);const f=me.f;soon(.2,()=>{if(me.down)return;gShot(me.x+f*90,me.y,f*720,0,'rift',gN(Q.rift),{life:.68,r:32});if(bd(1,3)&&bt.per%3===0){const q=gNear(me.x+f*200,me.y-40,520)[0];gFall(q?q.x:me.x+f*230,'sword',195,gN(Q.sky),.5)}})},
 take(n,drip){if(!bd(1,2)||!me.hv?.on)return n;if(!drip){me.hv.u+=.45;gSoft('ready',me.x,me.y,1)}return n*BQ.sword.soft}},
 fist:{
-hit(q,n,ult){const Q=BQ.fist,t=now();if(ult||t-(bt.hitAt||-9)<.04)return;const gap=bd(1,2)?2.4:1.2;bt.c=t-(bt.hitAt||-9)<gap?(bt.c|0)+1:1;bt.hitAt=t;
+hit(q,n,ult){const Q=BQ.fist,t=now();if(ult||t-(bt.hitAt||-9)<.04)return;const gap=bd(1,2)||be(1,2)?2.4:1.2;bt.c=t-(bt.hitAt||-9)<gap?(bt.c|0)+1:1;bt.hitAt=t;
 if(bd(0,2)&&heatFull(me)&&!me.blow){bt.ov=(bt.ov|0)+1;const v=Math.min(3,Math.floor(bt.ov/Q.over));if(v!==(bt.over|0)){bt.over=v;gSoft('ready',me.x,me.y,v+2);chime(2+v,.7);pop(me.x,me.y-184,`넘친 열기 ${v}`,'#ffb45a',1)}}
-if(bd(1)&&bt.c>=Q.need&&!me.blow){const d=q.d,k=(bt.trance||0)>t?2:1;for(let i=0;i<k;i++)soon(.05+i*.05,()=>{if(!d.dead)harm(d,gN(Q.echo),'#ffd98a')});if(bt.c%2===0)gSoft('fists',q.x,gCy(q),me.f);if(bt.c===Q.need)pop(me.x,me.y-184,'잔상 주먹','#ffd98a',1)}
+if(bd(1)&&bt.c>=Q.need&&!me.blow){const d=q.d,k=(bt.slip||0)>t?3:(bt.trance||0)>t?2:1;for(let i=0;i<k;i++)soon(.05+i*.05,()=>{if(!d.dead)harm(d,gN(Q.echo),'#ffd98a')});if(bt.c%2===0)gSoft('fists',q.x,gCy(q),me.f);if(bt.c===Q.need)pop(me.x,me.y-184,'잔상 주먹','#ffd98a',1)}
 if(bd(1,3)&&bt.c>0&&bt.c%Q.trance===0){bt.trance=t+Q.tranceS;me.stoke=Math.max(me.stoke||0,t+Q.tranceS);pop(me.x,me.y-200,'무아지경!','#fff2c4',1);gShow('ready',me.x,me.y,5);sfx('gate',.7)}},
 take(n){return(bt.trance||0)>now()?n*.75:n},
 blow(){if(!bd(0))return;const Q=BQ.fist,f=me.f,x=me.x,y=me.y-40,k=3+(bt.over|0),big=bd(0,3)&&bt.over>2,ep=R.ep;bt.over=bt.ov=0;for(let i=0;i<k;i++)soon(.09+i*.08,()=>{if(R.ep===ep)gBoom(clamp(x+f*(120+i*78),40,W-40),y,84,gN(Q.blow),'fire',{soft:i>2})});
@@ -13901,29 +13906,242 @@ roll(){const t=now(),Q=BQ.fist;if(bd(1,2)&&(bt.c|0)>=Q.need&&t-(bt.hitAt||-9)<2.
 if(bd(2,3)&&!me.g&&t>(bt.kick||0)){const q=gNear(me.x+me.f*50,me.y-36,150)[0];if(q){bt.kick=t+Q.kickCd;const f=q.x>=me.x?1:-1;harm(q.d,gN(Q.kick),'#ffb45a');gShow('push',q.x,q.y,70,f,760);gSoft('boom',q.x,gCy(q),80,GST.indexOf('fire'));sfx('boom',.45);quake=Math.max(quake,.2);me.dash=0;me.f=f;me.vy=-540;me.hop=0;me.airZ=0;me.airCd=0;me.rollT=Math.min(me.rollT,t+.7)}}},
 jabEnd(){if(bd(2,2)&&!me.g){me.jab=null;me.vy=1000;me.hop=0;bt.slam=now()+.8}},
 land(){if((bt.slam||0)>now()){bt.slam=0;gBoom(me.x,me.y-20,128,gN(BQ.fist.slam),'fire');me.airUsed=0;me.airRest=now()+.2;quake=Math.max(quake,.16)}}}};
-function rollRock(x,f,n,back){const Q=BQ.stone,most=n>=Q.most&&bd(0,3);const s=gShot(clamp(x,60,W-60),me.y,f*(back?400:470),0,'rock',gN(Q.rock*(1+Q.grow*n)),{life:back?2:.95,r:26+9*n,grow:n,back,mv(s){if(back&&Math.abs(s.x-me.x+f*30)<24&&Math.abs(s.y-me.y)<90)s.vx=0},on(q,s){gShow('push',q.x,q.y,40,f,560);if(most&&!s.done){s.done=1;s.end=null;s.life=0;gBoom(s.x,s.y-30,180,gN(Q.blow),'stone',{stun:1});gDarts(s.x,s.y-40,'stone',gN(Q.shard*.7),spread(gNear(s.x,s.y-40,420),5));quake=Math.max(quake,.35)}},end(s){if(!back&&bd(0,2)&&s.x>70&&s.x<W-70)rollRock(s.x,-f,n,1)}});return s}
+function rollRock(x,f,n,back){const Q=BQ.stone,most=n>=Q.most&&bd(0,3);const s=gShot(clamp(x,60,W-60),me.y,f*(back?400:470),0,'rock',gN(Q.rock*(1+Q.grow*n)),{life:back?2:be(0,2)?.24:.95,r:26+9*n,grow:n,back,mv(s){if(back&&Math.abs(s.x-me.x+f*30)<24&&Math.abs(s.y-me.y)<90)s.vx=0},on(q,s){gShow('push',q.x,q.y,40,f,560);if(most&&!s.done){s.done=1;s.end=null;s.life=0;gBoom(s.x,s.y-30,180,gN(Q.blow),'stone',{stun:1});gDarts(s.x,s.y-40,'stone',gN(Q.shard*.7),spread(gNear(s.x,s.y-40,420),5));quake=Math.max(quake,.35)}},end(s){if(!back&&bd(0,2)&&s.x>70&&s.x<W-70)rollRock(s.x,-f,n,1);else if(!back&&be(0,2))setPillar(s.x)}});return s}
 const shardSet=n=>{n=clamp(n,0,BQ.stone.max);if(n===(bt.sh|0))return;bt.sh=n;gShow('orbs',me.x,me.y,n)};
+function splitOn(q){const Q=BQ2.hunter,t=now();const z=gNear(q.d.x,q.d.y!==undefined?q.d.y-40:me.y-40,240).find(z=>z.d!==q.d);if(z)gDarts(q.d.x,(q.d.y??ground(q.d.x))-46,'arrow',gN(Q.bounce),[z]);if(be(1,3)&&!((bt.storm||0)>t)&&(bt.pieces=(bt.pieces|0)+1)>=Q.storm){bt.pieces=0;bt.storm=t+Q.stormS;gSoft('ready',me.x,me.y,4);pop(me.x,me.y-184,'화살 폭풍!','#b9f29a',1)}}
 function huntRain(q){const t=now(),Q=BQ.hunter;if(t<(bt.rain||0))return;bt.rain=t+Q.rainCd;const x=clamp(q.x,60,W-60),y=floorAt(x,q.y),ep=R.ep;gShow('rain',x,y,95);for(let i=0;i<8;i++)soon(.2+i*.12,()=>{if(R.ep===ep)for(const z of foes())if(Math.abs(z.x-x)<95+z.w*.6&&z.y>y-200)harm(z.d,gN(Q.rain),'#b9f29a')})}
-function moonFlock(n,q){const Q=BQ.shade,t=now(),L=gNear(me.x,me.y-36,480);gDarts(me.x,me.y-64,'moon',gN(Q.cres),spread(L.length?L:q?[q]:[],n));if(n>=5&&bd(0,3)&&t>(bt.ecl||0)){bt.ecl=t+Q.eclCd;const ep=R.ep;gShow('dusk',me.x,me.y-36,360);me.cd[1]=me.cd[2]=0;me.twice=0;me.rollT=0;pop(me.x,me.y-196,'월식!','#d0acff',1);for(let i=0;i<6;i++)soon(.1+i*.13,()=>{if(R.ep!==ep||me.down)return;for(const z of gIn(me.x,me.y-36,360).slice(0,10)){harm(z.d,gN(Q.ecl),'#b48cff');if(i%2)gSoft('cut',z.x,gCy(z),i%4>1?1:-1)}})}}
+function moonFlock(n,q){const Q=BQ.shade,t=now();if(be(0,2))leaveEcho(q?q.x:me.x,floorAt(clamp(q?q.x:me.x,60,W-60),q?q.y:me.y));const L=gNear(me.x,me.y-36,480);gDarts(me.x,me.y-64,'moon',gN(Q.cres),spread(L.length?L:q?[q]:[],n));if(n>=5&&bd(0,3)&&t>(bt.ecl||0)){bt.ecl=t+Q.eclCd;const ep=R.ep;gShow('dusk',me.x,me.y-36,360);me.cd[1]=me.cd[2]=0;me.twice=0;me.rollT=0;pop(me.x,me.y-196,'월식!','#d0acff',1);for(let i=0;i<6;i++)soon(.1+i*.13,()=>{if(R.ep!==ep||me.down)return;for(const z of gIn(me.x,me.y-36,360).slice(0,10)){harm(z.d,gN(Q.ecl),'#b48cff');if(i%2)gSoft('cut',z.x,gCy(z),i%4>1?1:-1)}})}}
 function veilUp(s){const t=now(),Q=BQ.shade;if((me.hide||0)>t&&!bt.veil)return;me.hide=t+s;me.hideN=Q.sneak;bt.veil=t+s;for(const q of alive())if(q.taunt?.[0]===uid)q.taunt=null;gSoft('veil',me.x,me.y)}
-function runEdge(i){const Q=BQ.sword,f=me.f,x0=me.x+f*60,y0=me.y,go=(x,f,back)=>gShot(clamp(x,60,W-60),y0,f*(back?700:640),0,'edge',gN(Q.edge),{life:back?1.1:.78,r:30+i*8,mv(s){if(back&&!s.got&&Math.abs(s.x-me.x)<44&&Math.abs(s.y-me.y)<110&&!me.down){s.got=1;s.life=0;bt.caught=1;ring(me.x,me.y-40,70,'#ffb04a',.3,6);chime(3,.5)}},end(s){if(!back){if(bd(2,2)){const a=x0,b=s.x;gZone('fire',(a+b)/2,floorAt((a+b)/2,y0),Q.fireS,Math.abs(b-a)/2,{run(z){for(const q of foes())if(Math.abs(q.x-z.x)<z.r+q.w*.5&&atFloor(q,z.x,z.y,100))harm(q.d,gN(Q.fire),'#ff9a4a')}})}if(bd(2,3))go(s.x,-f,1)}}});go(x0,f,0)}
+function runEdge(i){const Q=BQ.sword,f=me.f,x0=me.x+f*60,y0=me.y,go=(x,f,back)=>gShot(clamp(x,60,W-60),y0,f*(back?700:640),0,'edge',gN(Q.edge),{life:back?1.1:.78,r:30+i*8,on(q,s){if(be(2,2)&&!s.done){s.done=1;s.life=0;whirlAt(q.x,q.y)}},mv(s){if(back&&!s.got&&Math.abs(s.x-me.x)<44&&Math.abs(s.y-me.y)<110&&!me.down){s.got=1;s.life=0;bt.caught=1;ring(me.x,me.y-40,70,'#ffb04a',.3,6);chime(3,.5)}},end(s){if(!back){if(bd(2,2)){const a=x0,b=s.x;gZone('fire',(a+b)/2,floorAt((a+b)/2,y0),Q.fireS,Math.abs(b-a)/2,{run(z){for(const q of foes())if(Math.abs(q.x-z.x)<z.r+q.w*.5&&atFloor(q,z.x,z.y,100))harm(q.d,gN(Q.fire),'#ff9a4a')}})}if(bd(2,3))go(s.x,-f,1)}}});go(x0,f,0)}
 function smash(){const Q=BQ.guard;if(!bd(1,3)||(bt.mom|0)<Q.mom||now()<(bt.smashT||0))return;bt.mom=0;bt.smashT=now()+Q.smashCd;gBoom(me.x+me.f*30,me.y-30,Q.smashR,gN(Q.smash),'shield',{stun:1});pop(me.x,me.y-196,'성벽 부수기!','#8fdcff',1);sfx('boom',.7);quake=Math.max(quake,.4)}
 const gOffAt=(s,z)=>gShow('off',z.x,z.y,GZS.indexOf(s));
-const bdOf=(e,p,n)=>(e===me?me.bd[p]:e.r==='herb'&&e.bd?e.bd[p]|0:0)>=n;
+const bdOf=(e,p,n)=>(e===me?me.bd[p]:e.r==='herb'&&e.bd?e.bd[p]|0:0)>=n&&!(n>1&&(e===me?me.bw:e.bw)?.[p]);
 const podMax=e=>MOVES.pod.max+(bdOf(e,0,2)?3:0),podRipe=e=>MOVES.pod.ripe-(bdOf(e,0,2)?.3:0),podLife=e=>MOVES.pod.life*(bdOf(e,1,2)?2:1);
 const bdWin=()=>me.r==='guard'&&bd(0,2)&&now()-(bt.ripAt||-9)<BQ.guard.keep?BQ.guard.win*(bt.rip|0):0;
 const finMore=()=>me.r==='shade'&&bd(0,2)?BQ.shade.wax*Math.min(5,finChain(me)):0,finKeep=e=>MOVES.fin.keep+(e===me&&e.r==='shade'&&bd(0,2)?BQ.shade.keep:0);
-const growAct=(k,...a)=>BWORK[me.r]?.[k]?.(...a);
+const growAct=(k,...a)=>{const v=BWORK[me.r]?.[k]?.(...a),z=BWORK2[me.r]?.[k]?.(...a);return v??z};
 function growHit(q,n,ult,extra){if(extra||PROP2[q.d.k])return;poHit(q,n,ult);growAct('hit',q,n,ult)}
 function growUse(e,id){if(!me.in||me.down)return;if(e!==me){if(id===1||id===2)if(me.r==='bard')BWORK.bard.pal(e);return}if(me.echo)return;if(id){if(id!==3)poUse(id)}growAct('use',id)}
 function growRoll(){poRoll();growAct('roll')}
 function growJust(q){poJust();growAct('just',q)}
-const growTake=(e,n,q,drip)=>{if(e!==me)return n;n=poTake(e,n,q,drip);return n>0?growAct('take',n,drip)??n:n};
+const growTake=(e,n,q,drip)=>{if(e!==me)return n;n=poTake(e,n,q,drip);if(!(n>0))return n;for(const B of[BWORK,BWORK2])n=B[me.r]?.take?.(n,drip)??n;return n};
 function growHurt(e,n,drip){if(e!==me)return;poHurt(n,drip);growAct('hurt',n,drip)}
 const growLast=e=>e===me&&!!growAct('last');
 function growMove(e,fell,wasG,dj){if(e!==me||me.down||miniPlay())return;if((e.dj|0)>dj)growAct('dj');if(e.g&&!wasG){poLand(fell);growAct('land')}}
 const growFall=q=>{poFall(q)};
 function growTick(t,dt){if(me.in&&Object.hasOwn(JOBS,me.r)&&kitKey!==kitSig())kitLoad();growTicks(t,dt);if(!me.in||miniPlay())return;poTick(t);growAct('tick',t,dt);if(!me.g&&me.r==='stone'&&(bt.leapt||0)&&t-bt.leapt>3)bt.chain=0}
+;
+const BQ2={
+guard:{ripe:6,most:2,lance:120,lanceS:1.4, disc:6,discs:2,back:.3, press:12,walk:4,run:20,wall:42},
+stone:{pillar:38,pillars:3,shard:9,chain:.4, quake:9,quakeS:5,soft:.2,erupt:40,erupts:3, chip:40,heal:4,just:2,heart:5,heartS:5,hard:.35},
+hunter:{dive:16,diveK:44,mark:28,marks:5, bounce:7,storm:22,stormS:5, gone:1.6,quick:.4,short:.35,side:.35},
+shade:{echo:11,echoS:5,most:5,gather:20,cool:.4,burst:42, bleed:1.1,stack:8,open:7,openAt:5, orbit:4,moons:4,throwN:26},
+herb:{stick:12,stickK:5,spread:240,full:34, thorn:12,far:330,tight:52,tightCd:5, puff:3,puffs:8,cure:1.5,wind:30},
+bard:{verse:9,bars:8,encore:.6, drum:15,drumS:9,duo:26,duoCd:2.5, round:.85,rounds:4,last:75,cool:3,sh:12},
+sword:{blood:4.4,heal:.8,most:20,rise:5, tapK:.55,midK:1.4,over:.75,overK:1.3,line:40,reach:430,air:1.9,sk:1.5,skOver:1.8,ult:1.35,cool:.75,walk:.8,keep:.45, whirl:11,whirlS:1.8,big:17,bigS:2.6},
+fist:{ember:14,embers:4,heat:45, slip:14,slipS:1.6,flow:10,flowN:8, float:5,star:42,stars:6}};
+const L_=r=>BQ2[r];
+const LIMBS={
+guard:[
+{a:['잇는 방패','짧게 끊어 자주 받아칩니다'],n:'벼르는 방패',say:'오래 기다렸다가 한 번에 되갚습니다',L:[
+['차오르는 빛',`싸우는 동안 받아치지 않으면 방패에 빛이 차올라 ${L_('guard').ripe}초면 가득 찹니다. 찬 만큼 다음에 터지는 빛이 최대 ${1+L_('guard').most}배까지 강해집니다.`],
+['되갚는 창',`빛이 가득 찬 채 받아치면 그 뒤 첫 공격이 빛의 창이 되어 앞의 모든 적을 꿰뚫고 ${L_('guard').lance}의 피해를 주며 0.8초 기절시킵니다.`]]},
+{a:['튕기는 방패','방패를 타고 튀어 오르며 휘젓습니다'],n:'던지는 방패',say:'구를 때마다 방패를 던지고 받습니다',L:[
+['방패 던지기',`돌진이 끝나면 방패가 앞으로 날아갔다가 돌아오며 지나는 적에게 한 번에 ${L_('guard').disc}의 피해를 줍니다.`],
+['받아 던지기',`돌아온 방패를 받으면 구르기 쿨타임이 ${L_('guard').back}초 감소하고, 다음에 던지는 방패가 하나 늘어 ${L_('guard').discs}개까지 날아갑니다.`]]},
+{a:['돌려주는 성벽','한자리에서 힘을 모아 터뜨립니다'],n:'밀고 가는 성벽',say:'벽을 앞세우고 걸어 나갑니다',L:[
+['걷는 성벽',`벽이 선 뒤 ${L_('guard').walk}초 동안은 걸어도 벽이 따라옵니다. 벽에 닿은 적은 밀려나며 0.5초마다 ${L_('guard').press}의 피해를 받습니다. 구르거나 뛰면 사라집니다.`],
+['달려 나가는 성벽',`벽이 선 동안 스킬을 쓰면 벽이 앞으로 달려 나가며 ${L_('guard').run}의 피해를 주고, 끝에서 터져 ${L_('guard').wall}의 피해를 주고 0.8초 기절시킵니다.`]]}],
+stone:[
+{a:['되받는 바위','돌아온 바위를 쳐서 키웁니다'],n:'세워 두는 바위',say:'돌기둥을 세우고 때맞춰 부숩니다',L:[
+['돌기둥',`굴린 바위가 멈춘 자리에 돌기둥이 되어 남습니다. ${L_('stone').pillars}개까지 서고, 내려찍으면 부서지며 주변에 ${L_('stone').pillar}의 피해를 주고 조각 넷이 날아갑니다.`],
+['무너지는 돌담',`돌기둥 하나가 부서지면 가까운 기둥이 차례로 함께 무너집니다. 하나가 이어질 때마다 피해가 40% 증가하고, 셋째가 무너지면 0.8초 기절시킵니다.`]]},
+{a:['거듭 찍는 산','쉬지 않고 뛰어올라 다시 찍습니다'],n:'땅을 지키는 산',say:'한 번 찍은 자리를 지키며 땅을 솟구칩니다',L:[
+['떨리는 땅',`운석 찍기로 떨어진 자리가 ${L_('stone').quakeS}초 동안 떨리며 0.5초마다 ${L_('stone').quake}의 피해를 줍니다. 그 위에서는 받는 피해가 20% 감소합니다.`],
+['솟구치는 땅',`떨리는 땅 위에서 내려찍으면 땅이 솟구쳐 ${L_('stone').erupt}의 피해를 주고 적을 띄웁니다. 한 자리에서 세 번까지 솟구칩니다.`]]},
+{a:['두르는 바위','조각을 아껴 두고 걸어 들어갑니다'],n:'깎아 치는 바위',say:'조각을 하나씩 써서 내려찍고 회복합니다',L:[
+['깎아 치기',`스킬로 조각을 쏘지 않는 대신, 내려찍을 때마다 조각 하나가 땅에서 솟아 ${L_('stone').chip}의 피해를 주고 체력을 ${L_('stone').heal} 회복합니다. 저스트 회피에 성공하면 조각 둘을 얻습니다.`],
+['산의 심장',`조각을 ${L_('stone').heart}개 쓸 때마다 ${L_('stone').heartS}초 동안 산이 됩니다. 받는 피해가 35% 감소하고, 조각이 없어도 내려찍을 때마다 바위가 솟습니다.`]]}],
+hunter:[
+{a:['내려오지 않는 매','떠 있는 채로 쏘고 또 쏩니다'],n:'내리꽂는 매',say:'높이 뛰어 밟고, 내려서며 거둡니다',L:[
+['급강하',`빠르게 떨어지며 밟을수록 강한 바람이 터져 주변 적에게 ${L_('hunter').dive}에서 ${L_('hunter').dive+L_('hunter').diveK}의 피해를 주고, 나는 더 높이 튀어 오릅니다.`],
+['거두는 매',`밟을 때마다 매가 한 마리씩 다섯까지 따라옵니다. 땅에 내려서면 모두 내리꽂혀 한 마리가 ${L_('hunter').mark}의 피해를 줍니다.`]]},
+{a:['덫 사냥','덫을 놓아 한곳에 쏟아붓습니다'],n:'흩어지는 화살',say:'화살 조각을 튕겨 무리를 휩쓥니다',L:[
+['튕기는 조각',`갈라진 조각이 가까운 다른 적에게 한 번 더 튕겨 ${L_('hunter').bounce}의 피해를 줍니다.`],
+['화살 폭풍',`조각이 ${L_('hunter').storm}번 적중하면 ${L_('hunter').stormS}초 동안 모든 화살이 갈라집니다.`]]},
+{a:['숨 고르는 사수','오래 겨눠 한 발에 끝냅니다'],n:'숨어 쏘는 사수',say:'쏘고 사라졌다가 다른 자리에서 또 쏩니다',L:[
+['쏘고 사라지기',`겨눈 화살을 쏘면 ${L_('hunter').gone}초 동안 은신하고, 3초 동안은 ${L_('hunter').quick}초만 서 있어도 다시 겨눕니다. 짧게 겨눈 빛의 피해는 65% 감소합니다.`],
+['세 갈래 빛',`은신한 채 겨눈 화살을 쏘면 빛이 세 갈래로 나갑니다. 양옆의 빛은 35%의 피해를 줍니다.`]]}],
+shade:[
+{a:['쏟아지는 달','이을수록 더 많은 초승달을 날립니다'],n:'남겨 둔 그림자',say:'그림자를 여기저기 세웠다가 거둡니다',L:[
+['남는 그림자',`초승달을 날릴 때마다 그 자리에 그림자가 ${L_('shade').echoS}초 동안 남아 0.8초마다 가까운 적 둘까지 베어 ${L_('shade').echo}의 피해를 줍니다. 다섯까지 남습니다.`],
+['거두어들이기',`구르면 그림자가 모두 내게 돌아오며 지나는 적에게 ${L_('shade').gather}의 피해를 주고 하나마다 스킬 쿨타임이 0.4초 감소합니다. 셋이 넘게 모이면 달빛이 터져 ${L_('shade').burst}의 피해를 줍니다.`]]},
+{a:['스며드는 칼','숨었다가 나타나 크게 찌릅니다'],n:'깊어지는 상처',say:'등 뒤에서 상처를 쌓아 한꺼번에 벌립니다',L:[
+['깊은 상처',`등 뒤에서 공격하면 3초 동안 상처가 남아 0.5초마다 피해를 줍니다. 상처는 ${L_('shade').stack}번까지 깊어지고, 깊을수록 피해가 커집니다.`],
+['벌어진 상처',`상처가 ${L_('shade').openAt}번 넘게 깊어진 적을 스킬로 맞히면 상처가 벌어져 하나마다 ${L_('shade').open}의 피해를 주고, 주변 적에게 상처가 셋씩 옮겨 갑니다.`]]},
+{a:['내려오지 않는 달','끝없이 돌다가 한 번에 떨어집니다'],n:'맴도는 달',say:'돌아서 달을 모으고 땅에서 두르고 싸웁니다',L:[
+['따라 도는 달',`달 돌기로 적을 맞히면 초승달 하나가 9초 동안 내 주변을 돕니다. ${L_('shade').moons}개까지 모이고, 하나마다 0.4초에 ${L_('shade').orbit}의 피해를 줍니다.`],
+['날려 보내는 달',`초승달이 넷일 때 스킬을 쓰면 모두 날아가 하나에 ${L_('shade').throwN}의 피해를 주고, 둘은 다시 돌아옵니다.`]]}],
+herb:[
+{a:['이어 터지는 꽃밭','많이 심어 줄줄이 터뜨립니다'],n:'몸에 피는 꽃',say:'적의 몸에 씨앗을 붙여 옮겨 피웁니다',L:[
+['달라붙는 씨앗',`튀어 나간 씨앗이 적의 몸에 셋까지 붙었다가 1.4초 뒤에 피어 ${L_('herb').stick}의 피해를 줍니다. 하나가 더 붙을 때마다 피해가 ${L_('herb').stickK}씩 커집니다.`],
+['옮겨 피는 꽃',`몸에서 꽃이 피면 가까운 적 둘에게 씨앗이 옮겨 갑니다. 셋이 붙은 적에게서는 큰 꽃이 피어 주변에 ${L_('herb').full}의 피해를 주고 1초 속박합니다.`]]},
+{a:['나무 정령의 정원','꽃망울을 모아 나무 정령을 부릅니다'],n:'가시 울타리',say:'꽃망울을 이어 울타리를 치고 조입니다',L:[
+['이어지는 가시',`다 자란 꽃망울 둘 사이가 가시덩굴로 이어져, 그 사이의 적이 느려지고 0.5초마다 ${L_('herb').thorn}의 피해를 받습니다.`],
+['조여드는 울타리',`스킬을 쓰면 울타리가 조여들며 안의 적을 끌어모아 ${L_('herb').tight}의 피해를 주고 1초 속박합니다. ${L_('herb').tightCd}초마다 발동합니다.`]]},
+{a:['해바라기','내려앉지 않고 폭탄을 이어 떨어뜨립니다'],n:'홀씨 구름',say:'떠서 홀씨를 모으고 내려앉으며 퍼뜨립니다',L:[
+['부푸는 홀씨',`홀씨를 타는 동안 홀씨가 여덟 개까지 모입니다. 땅에 내려앉으면 모두 날아가 하나에 ${L_('herb').puff}의 피해를 주고, 주변 아군을 하나마다 1.5 회복시킵니다.`],
+['홀씨 바람',`여덟을 다 모아 내려앉으면 바람이 일어 주변 적을 띄우며 ${L_('herb').wind}의 피해를 주고, 홀씨가 한 번 더 날아갑니다.`]]}],
+bard:[
+{a:['끝없는 연주','박자를 끊지 않고 끝없이 이어 갑니다'],n:'숨 고르는 노래',say:'박자를 모았다가 쉬고 크게 부릅니다',L:[
+['큰 소절',`네 박자 넘게 잇다가 한 박자를 쉬고 공격하면 큰 소절이 앞을 꿰뚫습니다. 이은 박자 하나마다 ${L_('bard').verse}의 피해를 주고, 여덟 박자까지 모입니다.`],
+['앙코르',`큰 소절 뒤에 바로 박자를 맞추면 소절이 60%의 피해로 두 번까지 다시 울립니다.`]]},
+{a:['떨리는 하늘','떠다니며 적을 떨리게 하고 터뜨립니다'],n:'땅의 북',say:'북을 세워 두고 그 곁에서 연주합니다',L:[
+['북 세우기',`울림 낙하로 내려앉은 자리에 북이 ${L_('bard').drumS}초 동안 섭니다. 둘까지 서고, 가까이에서 공격하면 북이 함께 울려 주변에 ${L_('bard').drum}의 피해를 줍니다.`],
+['북 장단',`두 북이 함께 울리면 그 사이의 모든 적에게 ${L_('bard').duo}의 피해를 주고 0.5초 기절시킵니다. ${L_('bard').duoCd}초마다 발동합니다.`]]},
+{a:['흐르는 노래','노래를 골라 계속 흐르게 합니다'],n:'돌림노래',say:'두 스킬을 번갈아 불러 메아리를 쌓습니다',L:[
+['이어 부르기',`8초 안에 다른 스킬을 이어서 쓰면 메아리가 한 번씩 더 울려 네 번까지 늘어납니다. 같은 스킬을 이어 쓰면 처음부터 다시 셉니다.`],
+['마지막 절',`네 번째 메아리에서 노래가 크게 울려 ${L_('bard').last}의 피해를 주고, 아군이 보호막을 얻고, 내 스킬 쿨타임이 ${L_('bard').cool}초 감소합니다.`]]}],
+sword:[
+{a:['버티는 새벽','낮은 체력에서 쓰러지지 않고 버팁니다'],n:'되살아나는 새벽',say:'체력을 낮췄다가 한꺼번에 되찾습니다',L:[
+['피를 모으는 칼',`몸이 붉은 동안 적중할 때마다 핏빛이 ${L_('sword').most}까지 모입니다. 스킬을 쓰면 모두 터지며 하나마다 ${L_('sword').blood}의 피해를 주고 체력을 ${L_('sword').heal} 회복합니다.`],
+['핏빛 해돋이',`핏빛을 가득 채워 터뜨리면 ${L_('sword').rise}초 동안 체력과 상관없이 몸이 가장 붉게 달아오릅니다.`]]},
+{a:['하늘을 여는 검','한 번 한 번을 정확하게 놓습니다'],n:'모든 것을 담는 검',say:'모든 공격이 차징으로 바뀝니다',L:[
+['모아서 베기',`기본 공격, 공중 공격, 스킬, 궁극기가 모두 차징이 됩니다. 누르고 있다가 놓으면 나가고, 가득 모으면 스킬은 ${L_('sword').sk}배, 공중 공격은 ${L_('sword').air}배까지 강해집니다. 모으는 동안 구를 수 있고 걸음도 덜 느려집니다.`],
+['두 번 차오르는 칼',`가득 찬 뒤에도 계속 누르면 힘이 한 번 더 찹니다. 기본 공격은 앞을 길게 가르는 빛으로 ${L_('sword').line}의 피해를 더 주고, 스킬은 ${L_('sword').skOver}배까지 강해지며 쿨타임이 25% 감소합니다.`]]},
+{a:['불길을 남기는 검기','돌아온 검기를 받아 두 갈래로 보냅니다'],n:'맴도는 검기',say:'검기를 적의 자리에 세워 두고 겹칩니다',L:[
+['맴도는 칼바람',`검기가 처음 맞은 적의 자리에 멈춰 ${L_('sword').whirlS}초 동안 돌며 0.3초마다 ${L_('sword').whirl}의 피해를 줍니다.`],
+['겹치는 회오리',`칼바람이 도는 곳에 검기가 또 닿으면 하나로 합쳐져 훨씬 크고 오래 돌고, 주변 적을 빨아들이며 0.3초마다 ${L_('sword').big}의 피해를 줍니다.`]]}],
+fist:[
+{a:['넘치는 주먹','열기를 끝까지 모아 한 번에 터뜨립니다'],n:'불씨를 심는 주먹',say:'불씨를 심어 두고 달군 한 방으로 터뜨립니다',L:[
+['불씨 심기',`열기가 절반을 넘으면 때릴 때마다 적에게 불씨가 ${L_('fist').embers}개까지 남습니다. 달군 한 방을 쓰면 가까운 불씨가 모두 터져 하나에 ${L_('fist').ember}의 피해를 줍니다.`],
+['옮겨붙는 불',`불씨가 터지면 가까운 적 둘에게 불씨가 하나씩 옮겨붙습니다. 한 번에 넷 넘게 터뜨리면 열기를 ${L_('fist').heat} 되찾습니다.`]]},
+{a:['쉬지 않는 주먹','쉬지 않고 끝까지 이어 때립니다'],n:'흘려 치는 주먹',say:'구르고 피하며 빈틈에 몰아칩니다',L:[
+['스쳐 치기',`이어 때리는 중에 구르면 지나친 적에게 ${L_('fist').slip}의 피해를 주고, ${L_('fist').slipS}초 동안 잔상이 셋으로 늘어납니다. 이어지던 수도 끊기지 않습니다.`],
+['흘린 주먹',`저스트 회피에 성공하면 주변 적이 0.8초 기절하고 이어진 수가 ${L_('fist').flow} 늘어나며, 잔상 여섯이 몰아쳐 한 번에 ${L_('fist').flowN}의 피해를 줍니다.`]]},
+{a:['내리꽂는 주먹','띄우고 올라가 땅에 꽂습니다'],n:'붙들어 두는 주먹',say:'적을 공중에 띄운 채 이어 때립니다',L:[
+['떨어지지 않게',`공중에 뜬 적을 때리거나 내가 공중에서 때리면 ${L_('fist').float}의 피해가 더해지고, 적이 떨어지지 않게 다시 떠오릅니다.`],
+['떨어지는 별',`그렇게 ${L_('fist').stars}번 맞은 적은 별처럼 떨어지며 터져 주변에 ${L_('fist').star}의 피해를 주고 0.5초 기절시킵니다.`]]}]};
+const bdList=(r,p,w)=>{const A=BUILDS[r][p].L,Z=LIMBS[r][p];return w?[A[0],...Z.L]:A},bdLimb=(r,p,w)=>w?[LIMBS[r][p].n,LIMBS[r][p].say]:LIMBS[r][p].a;
+const zOff=(s,z)=>gShow('off',z.x,z.y,GZS.indexOf(s));
+const inSkill=()=>me.an?.id===1||me.an?.id===2;
+const airUp=e=>!e.g&&floorAt(e.x,e.y)-e.y>24;
+const ripen=()=>clamp((now()-Math.max(bt.ripAt||-9,bt.calm||0))/BQ2.guard.ripe,0,1);
+function discGo(){const Q=BQ2.guard,n=clamp(1+(bt.disc|0),1,be(1,3)?Q.discs:1),f=me.f;bt.disc=0;for(let i=0;i<n;i++)soon(i*.09,()=>{if(me.down)return;const y=me.y-38-(i-(n-1)/2)*20;
+gShot(me.x-f*46,y,f*(840-i*60),0,'disc',gN(Q.disc),{life:.42,r:30,end:s=>{if(R.ep!==s.ep)return;gShot(clamp(s.x,60,W-60),s.y,-f*700,0,'disc',gN(Q.disc),{life:1.3,r:30,mv(s){const dx=me.x-s.x,dy=me.y-38-s.y,D=Math.hypot(dx,dy)||1;s.vx=dx/D*860;s.vy=dy/D*860;if(D<34){s.life=0;if(be(1,3)&&!me.down){bt.disc=Math.min(Q.discs-1,(bt.disc|0)+1);bt.discT=now()+6;me.rollT-=i?0:Q.back;ring(me.x,me.y-38,48,'#8fdcff',.28,5);chime(2+bt.disc,.5)}}}})}})})}
+function wallGo(){const Q=BQ2.guard,w=bt.wall,f=w.f,x=w.x+f*40,y=w.y;dropWall(0);sfx('gate',.6);pushView(-f,0,3);gShot(x,y,f*620,0,'bulwark',gN(Q.run),{life:.62,r:44,on:q=>gShow('push',q.x,q.y,40,f,620),end:s=>{gBoom(s.x,s.y-36,175,gN(Q.wall),'shield',{stun:.8});quake=Math.max(quake,.26)}})}
+function setPillar(x){const Q=BQ2.stone,L=gzMine('pillar');if(L.length>=Q.pillars)zOff('pillar',L[0]);gZone('pillar',clamp(x,70,W-70),floorAt(clamp(x,70,W-70),me.y),10,46)}
+function breakPillar(z,k=0){if(z.gone)return;z.gone=1;const Q=BQ2.stone,x=z.x,y=z.y;zOff('pillar',z);gBoom(x,y-44,150,gN(Q.pillar*(1+Q.chain*k)),'stone',k>1?{stun:.8}:{});gDarts(x,y-60,'stone',gN(Q.shard),spread(gNear(x,y-40,380),4));quake=Math.max(quake,.2);
+if(be(0,3)){const N=gzMine('pillar').filter(q=>!q.gone&&Math.abs(q.x-x)<460).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(N)soon(.16,()=>breakPillar(N,k+1))}}
+const chipUp=()=>{const Q=BQ2.stone,x=me.x+me.f*72;gBoom(x,floorAt(clamp(x,40,W-40),me.y)-34,120,gN(Q.chip),'stone',{soft:1});heal(me,Q.heal,1)};
+const hedges=()=>{const L=podsOf(me).filter(p=>now()-p.t0>podRipe(me)).sort((a,b)=>a.x-b.x),o=[];for(let i=1;i<L.length;i++)if(L[i].x-L[i-1].x<BQ2.herb.far&&Math.abs(L[i].y-L[i-1].y)<120)o.push([L[i-1],L[i]]);return o};
+function stickOn(q,gen=0){if(!be(0,2)||q.d.dead)return;const Q=BQ2.herb,M=bt.stick??=new Map(),z=M.get(q.d);if(z){z.n=Math.min(3,z.n+1);z.gen=Math.min(z.gen,gen);return}
+const d=q.d,h=q.h,w=q.w,s={n:1,gen};M.set(d,s);const ep=R.ep;soon(1.4,()=>{M.delete(d);if(R.ep!==ep||me.down)return;const x=d.x,y=(d.y??ground(x))-Math.min(h/2,60),big=be(0,3)&&s.n>2;
+if(big){gBoom(x,y,140,gN(Q.full),'bloom');if('id'in d&&!d.dead&&!MOBS[d.k]?.boss)bindMob(d,1,true)}else gBoom(x,y,72,gN(Q.stick+Q.stickK*(s.n-1)),'leaf',{soft:1});
+if(be(0,3)&&s.gen<2)for(const z of gNear(x,y,Q.spread).filter(z=>z.d!==d).slice(0,2)){gSoft('whip',x,y,z.x,gCy(z));stickOn(z,s.gen+1)}})}
+const verse=k=>{const Q=BQ2.bard,f=me.f;gShot(me.x+f*46,me.y-40,f*820,0,'verse',gN(Q.verse*bt.verse*k),{life:.55,r:52,share:PO.share});sound('bard0',{v:.9});pushView(-f,0,2)};
+function drumBeat(L){const Q=BQ2.bard,t=now();let n=0;for(const z of L){if((z.rdy||0)>t)continue;z.rdy=t+.45;z.hit=t;n++;gBoom(z.x,z.y-26,135,gN(Q.drum),'note',{soft:1})}
+if(n>1&&be(1,3)&&t>(bt.duo||0)){bt.duo=t+Q.duoCd;const[a,b]=L[0].x<L[1].x?L:[L[1],L[0]],r=(b.x-a.x)/2+90,x=(a.x+b.x)/2;gShow('hedge',a.x,a.y,b.x,b.y,1);for(const q of foes())if(Math.abs(q.x-x)<r+q.w&&atFloor(q,x,a.y,150))harm(q.d,gN(Q.duo),'#9fe8ff');gStun(x,a.y-40,Math.min(320,r),.5)}}
+const dawnUp=()=>(bt.rise||0)>now();
+function whirlAt(x,y){const Q=BQ2.sword,old=be(2,3)?gzMine('whirl').find(z=>Math.abs(z.x-x)<190):null,big=!!old;if(old){x=(x+old.x)/2;zOff('whirl',old)}const r=big?135:86;
+gZone('whirl',x,floorAt(clamp(x,60,W-60),y),big?Q.bigS:Q.whirlS,r,{every:.3,first:.12,run(z){if(big)gSoft('pull',z.x,z.y,r+70);for(const q of foes())if(Math.abs(q.x-z.x)<r+q.w*.5&&atFloor(q,z.x,z.y,130))harm(q.d,gN(big?Q.big:Q.whirl),'#ffb04a')}});if(big){sfx('boom',.4);chime(4,.6)}}
+const allIn=()=>me.r==='sword'&&be(1,2),chLv=H=>H.over?3:H.full?2:H.mid?1:0;
+function chFill(H,d,t){H.u+=d;if(H.u>=HEAVE.half&&!H.mid){H.mid=1;chime(1,.35)}if(H.u>=HEAVE.full&&!H.full){H.full=t;tellEvo(me,'heave',2)}
+if(H.u>=HEAVE.full+BQ2.sword.over&&!H.over&&be(1,3)){H.over=t;tellEvo(me,'heave',2);gSoft('ready',me.x,me.y,5);chime(5,.8);buzz(20)}}
+const chNear=()=>foes().some(q=>(q.x-me.x)*me.f>-60-q.w&&Math.abs(q.x-me.x)<165+q.w&&Math.abs(q.y-me.y)<150);
+function allPress(dt){const e=me,t=now(),Q=BQ2.sword,free=t>=e.cd[0]&&!(e.dash>0);let H=e.hv;
+if(bt.hs){if(H)heaveOff(e);return}if(e.g)bt.hang=0;
+if(K.a&&!H?.rel){if(!H)H=e.hv={t0:t,u:0,on:0,full:0};if(!H.on){if(!free)return;H.on=t;tellEvo(e,'heave',1)}
+chFill(H,dt*heaveRate(e),t);if(!e.g&&e.vy>70&&!K.d&&!K.s&&(bt.hang||0)<1.2){e.vy=70;bt.hang=(bt.hang||0)+dt}
+const at=H.over||(be(1,3)?0:H.full);if(at&&free&&t-at>(chNear()?Q.keep:HEAVE.most))allGo(H,1);return}
+if(!H)return;if(!H.rel){H.rel=t;H.good=H.full&&t-(H.over||H.full)<BQ.sword.win}if(free)allGo(H);else if(t-H.rel>1)heaveOff(e)}
+function allGo(H,auto){const e=me,Q=BQ2.sword,v=chLv(H),u=H.u,f=e.f;e.hv=null;setHeave(e,0);
+if(!e.g&&airReady(e)){tellEvo(e,'heave',0);const n=shots.length;if(airGo(e)){const k=1+(Q.air-1)*clamp(u/HEAVE.full,0,1)*(v>2?1.35:1);for(const s of shots.slice(n))if(s.own&&s.k==='redwave'){s.n*=k;s.r*=1+.35*(k-1)}return}}
+e.combo=0;e.heave=v>1?5:4;const ok=cast(e,0);e.heave=0;if(!ok)return;
+bt.load={k:v>2?Q.overK:v>1?1:v?lerp(1,Q.midK,clamp((u-HEAVE.half)/(HEAVE.full-HEAVE.half),0,1)):lerp(Q.tapK,1,clamp(u/HEAVE.half,0,1)),till:now()+.7};
+if(v>2){soon(.2,()=>{if(me.down)return;const y=me.y;gShow('slice',me.x,y,clamp(me.x+f*Q.reach,40,W-40),y);foes().filter(q=>(q.x-me.x)*f>-20&&(q.x-me.x)*f<Q.reach+q.w&&Math.abs(gCy(q)-y+38)<80+q.h/2).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x)).forEach((q,i)=>harm(q.d,gN(Q.line)*(i?PO.share:1),'#ffe2a0'))})}
+if(!auto&&H.good)growAct('perfect')}
+function chPress(i){if(!me.in||i===3||!allIn()||me.down||miniPlay()||justShut()||stunned())return false;
+if(i===2&&(vr(me,2)===1||vr(me,2)===4)||i<3&&(reOpen(me,i)||me.twice>now())||(i===4?(me.ult||0)<100:me.cd[i]-now()>EARLY))return false;
+if(me.hv)heaveOff(me);bt.hs={i,t0:now(),u:0};return true}
+function chTick(t,dt){const H=bt.hs;if(!H)return;if(me.down||!allIn()||miniPlay()||stunned()||!$('bless').hidden){chDrop();return}
+if(!H.on){if(t-H.t0<.1)return;H.on=t;tellEvo(me,'heave',1)}chFill(H,dt*heaveRate(me)*1.2,t);const at=H.over||(be(1,3)?0:H.full);if(at&&t-at>HEAVE.most)chLift(H.i)}
+const chDrop=()=>{if(bt.hs?.on)tellEvo(me,'heave',0);bt.hs=null};
+function chLift(i){const H=bt.hs,Q=BQ2.sword;if(!H||H.i!==i)return;chDrop();const c=clamp(H.u/HEAVE.full,0,1),o=!!H.over;bt.next={k:o?Q.skOver:1+(Q.sk-1)*c,u:(1+(Q.ult-1)*c)*(o?1.1:1),over:o};use(i);if(i===4||me.cd[i]-now()>EARLY)bt.next=0}
+{const f=wound;wound=(q,n,e,big,ult,...z)=>{const L=e===me&&me.r==='sword'?ult?bt.loadU:bt.load:null;return f(q,L&&L.till>now()?n*L.k:n,e,big,ult,...z)}}
+function leaveEcho(x,y){const Q=BQ2.shade,L=gzMine('echo');if(L.length>=Q.most)zOff('echo',L[0]);gZone('echo',clamp(x,60,W-60),y,Q.echoS,120,{every:.8,first:.4,run(z){const N=gNear(z.x,z.y-36,120).slice(0,2);if(!N.length)return;z.f=N[0].x<z.x?-1:1;z.hit=now();N.forEach((q,i)=>harm(q.d,gN(Q.echo)*(i?PO.share:1),'#b48cff'));gSoft('cut',N[0].x,gCy(N[0]),z.f)}})}
+const moonSet=n=>{n=clamp(n,0,BQ2.shade.moons);bt.moonT=now()+9;if(n===(bt.moon|0))return;bt.moon=n;gShow('moons',me.x,me.y,n)};
+const cutDeep=(d,n)=>{const M=bt.cuts??=new Map(),z=M.get(d)||{n:0,at:now()+.5};z.n=Math.min(BQ2.shade.stack,z.n+n);z.till=now()+3;M.set(d,z)};
+const emberOn=(d,n=1)=>{const M=bt.ember??=new Map();M.set(d,Math.min(BQ2.fist.embers,(M.get(d)||0)+n))};
+const BWORK2={
+guard:{
+tick(t){const Q=BQ2.guard;if(!foes().some(q=>q.d.awake||camp()))bt.calm=t;
+if(be(0,2)){const u=ripen();if(u>=1&&!bt.full){bt.full=1;gSoft('ready',me.x,me.y,2);chime(4,.5)}if(u<1)bt.full=0}
+if((bt.disc|0)&&t>(bt.discT||0))bt.disc=0},
+use(id){const Q=BQ2.guard;if(id===0&&(bt.lance||0)>now()&&be(0,3)){bt.lance=0;const f=me.f;soon(.08,()=>{if(me.down)return;gShot(me.x+f*50,me.y-40,f*1250,0,'lance',gN(Q.lance),{life:.6,r:44,share:PO.share,on:q=>gStun(q.x,gCy(q),30,.8)});sound('beam',{v:.6});pushView(-f,0,5);quake=Math.max(quake,.2)})}
+if((id===1||id===2)&&bt.wall&&be(2,3))wallGo()}},
+stone:{
+end(){const Q=BQ2.stone,t=now();if(!me.g)return;
+if(be(0,2)){const L=gzMine('pillar').filter(z=>!z.gone&&(z.x-me.x)*me.f>-70&&Math.abs(z.x-me.x)<215&&Math.abs(z.y-me.y)<120).sort((a,b)=>Math.abs(a.x-me.x)-Math.abs(b.x-me.x))[0];if(L)breakPillar(L)}
+if(be(1,3)){const z=gzMine('quake').find(z=>Math.abs(z.x-me.x)<z.r&&Math.abs(z.y-me.y)<120);if(z){gBoom(z.x,z.y-34,z.r+20,gN(Q.erupt),'stone');gShow('lift',z.x,z.y,z.r);if((z.up=(z.up|0)+1)>=Q.erupts)zOff('quake',z)}}
+if(be(2,2)){const on=(bt.heart||0)>t;if(on)chipUp();else if(bt.sh>0){shardSet(bt.sh-1);chipUp();if(be(2,3)&&(bt.chips=(bt.chips|0)+1)>=Q.heart){bt.chips=0;bt.heart=t+Q.heartS;gShow('ready',me.x,me.y,5);pop(me.x,me.y-196,'산의 심장!','#d9c9a0',1);sfx('gate',.6)}}}},
+drop(x,y){const Q=BQ2.stone;if(be(0,2)){const z=gzMine('pillar').find(z=>!z.gone&&Math.abs(z.x-x)<170);if(z)breakPillar(z)}
+if(be(1,2)){for(const z of gzMine('quake'))zOff('quake',z);gZone('quake',clamp(x,60,W-60),y,Q.quakeS,140,{every:.5,first:.4,run(z){for(const q of foes())if(Math.abs(q.x-z.x)<z.r+q.w*.5&&atFloor(q,z.x,z.y,90))harm(q.d,gN(Q.quake),'#ffd98a')}})}},
+just(){if(be(2,2))shardSet((bt.sh|0)+BQ2.stone.just)},
+take(n){if(be(1,2)&&gzMine('quake').some(z=>Math.abs(z.x-me.x)<z.r))n*=1-BQ2.stone.soft;if((bt.heart||0)>now())n*=1-BQ2.stone.hard;return n}},
+hunter:{
+stomp(){if(!be(0,2))return;const Q=BQ2.hunter,u=clamp(((bt.fell||0)-260)/620,0,1);gBoom(me.x,me.y+12,100+60*u,gN(Q.dive+Q.diveK*u),'wind',{soft:1});me.vy*=1+.22*u;if(u>.6)quake=Math.max(quake,.16);if(be(0,3)){bt.hawks=Math.min(Q.marks,(bt.hawks|0)+1);chime(bt.hawks,.5)}},
+land(){const n=bt.hawks|0;bt.hawks=0;if(!n||!be(0,3))return;const L=gNear(me.x,me.y-36,560);if(L.length)gDarts(me.x-me.f*60,me.y-260,'hawk',gN(BQ2.hunter.mark),spread(L,n));sound('gate',{v:.3,rate:1.5})},
+use(id){if(id!==0||bt.shotAt!==now())return;const Q=BQ2.hunter,t=now(),hid=(me.hide||0)>t,f=me.f;if(!be(2,2))return;bt.fast=t+3;
+if(hid&&be(2,3))soon(.1,()=>{if(!me.down)for(const a of[-.27,.27])gShot(me.x+f*40,me.y-40,Math.cos(a)*1700*f,Math.sin(a)*1700,'ray',gN(BQ.hunter.ray*Q.side*(bt.short||1)),{life:.5,r:24,share:PO.share})});
+soon(.4,()=>{if(me.down)return;me.hide=now()+Q.gone;me.hideN=1;for(const q of alive())if(q.taunt?.[0]===uid)q.taunt=null;gSoft('veil',me.x,me.y)})},
+tick(){if(!me.g)bt.fell=me.vy}},
+shade:{
+roll(){if(!be(0,3))return;const Q=BQ2.shade,L=gzMine('echo').filter(z=>!z.gone);if(!L.length)return;const X=me.x,Y=me.y,seen=new Map();
+L.forEach((z,i)=>{z.gone=1;soon(i*.05,()=>{gSoft('blink',z.x,z.y,me.x,me.y);const a=Math.min(z.x,X)-30,b=Math.max(z.x,X)+30;for(const q of foes())if(q.x+q.w>a&&q.x-q.w<b&&Math.abs(q.y-z.y)<150&&(seen.get(q.d)|0)<3){seen.set(q.d,(seen.get(q.d)|0)+1);harm(q.d,gN(Q.gather),'#b48cff')}zOff('echo',z)})});
+cool(Q.cool*L.length);if(L.length>2)soon(.3,()=>{if(!me.down)gBoom(me.x,me.y-36,175,gN(Q.burst),'moon')})},
+hit(q,n,ult){if(ult)return;const Q=BQ2.shade,t=now(),M=bt.cuts,z=M?.get(q.d);
+if(be(1,3)&&z&&z.n>=Q.openAt&&inSkill()&&!feelShot){M.delete(q.d);const k=z.n;harm(q.d,gN(Q.open*k),'#b48cff');gSoft('cut',q.x,gCy(q),me.f);gSoft('boom',q.x,gCy(q),90,GST.indexOf('moon'));for(const o of gNear(q.x,gCy(q),260).filter(o=>o.d!==q.d).slice(0,3))cutDeep(o.d,3);return}
+if(be(1,2)&&'f'in q.d&&isBack(q)&&t-(bt.cutAt||-9)>.05){bt.cutAt=t;cutDeep(q.d,1)}},
+spinHit(){if(be(2,2))moonSet((bt.moon|0)+1)},
+use(id){if((id===1||id===2)&&be(2,3)&&(bt.moon|0)>=BQ2.shade.moons){const L=gNear(me.x,me.y-36,520);if(!L.length)return;gDarts(me.x,me.y-70,'moon',gN(BQ2.shade.throwN),spread(L,4));moonSet(0);soon(.9,()=>{if(!me.down&&be(2,3))moonSet(2)})}},
+tick(t){const Q=BQ2.shade;
+if(bt.moon>0){if(t>bt.moonT||me.down||!be(2,2))moonSet(0);else if(t>(bt.moonAt||0)){bt.moonAt=t+.4;for(const q of gIn(me.x,me.y-36,88))harm(q.d,gN(Q.orbit*bt.moon),'#b48cff')}}
+if(bt.cuts)for(const[d,z]of bt.cuts){if(d.dead||t>z.till){bt.cuts.delete(d);continue}if(t>z.at){z.at=t+.5;harm(d,gN(Q.bleed*z.n),'#b48cff')}}}},
+herb:{
+use(id){const Q=BQ2.herb,t=now();if(id!==1&&id!==2||!be(1,3)||t<(bt.tight||0))return;const H=hedges();if(!H.length)return;const a=H[0][0],b=H.at(-1)[1],x=(a.x+b.x)/2,r=(b.x-a.x)/2+30,L=foes().filter(q=>Math.abs(q.x-x)<r+q.w&&atFloor(q,x,a.y,130));if(!L.length)return;
+bt.tight=t+Q.tightCd;gShow('pull',x,a.y,Math.min(320,r+20));for(let i=1;i<4;i++)soon(i*.07,()=>gSoft('pull',x,a.y,Math.min(320,r+20)));soon(.3,()=>{gBoom(x,a.y-34,Math.max(130,Math.min(300,r)),gN(Q.tight),'leaf');for(const q of L)if('id'in q.d&&!q.d.dead&&!gBig(q))bindMob(q.d,1,true)});sfx('creak',.6)},
+land(){const n=bt.puff|0,Q=BQ2.herb;bt.puff=0;if(!n||!be(2,2))return;const go=()=>{if(me.down)return;const L=gNear(me.x,me.y-36,460);if(L.length)gDarts(me.x,me.y-90,'leaf',gN(Q.puff),spread(L,n))};go();gCure(me.x,me.y,Q.cure*n,240);
+if(be(2,3)&&n>=Q.puffs){gBoom(me.x,me.y-36,190,gN(Q.wind),'wind');gShow('lift',me.x,me.y,170);soon(.35,go);chime(5,.7)}},
+tick(t){const Q=BQ2.herb;
+if(be(2,2)&&!me.g&&(bt.float||0)>t&&(K.a||K.j)&&me.vy>-40&&t>(bt.puffT||0)&&(bt.puff|0)<Q.puffs){bt.puffT=t+.13;bt.puff=(bt.puff|0)+1}
+if(be(1,2)&&t>(bt.hedge||0)){bt.hedge=t+.5;for(const[a,b]of hedges()){gSoft('hedge',a.x,a.y,b.x,b.y,0);for(const q of foes())if(q.x+q.w*.5>a.x&&q.x-q.w*.5<b.x&&atFloor(q,(a.x+b.x)/2,a.y,110)){harm(q.d,gN(Q.thorn),'#a6e88a');gSlow(q)}}}}},
+bard:{
+beat(n){if(!be(0,2))return;const t=now();bt.bar=Math.min(BQ2.bard.bars,n);bt.barT=t;if(be(0,3)&&(bt.enc|0)>0&&t-(bt.encT||-9)<1.4){bt.enc--;bt.encT=t;soon(.12,()=>{if(!me.down)verse(BQ2.bard.encore)})}},
+land(){if(!be(1,2)||!bt.fellSong)return;bt.fellSong=0;const Q=BQ2.bard,L=gzMine('drum');if(L.length>1)zOff('drum',L[0]);const z=gZone('drum',me.x,me.y,Q.drumS,46);z.rdy=now()+.3},
+fall(){bt.fellSong=1},
+use(id){const Q=BQ2.bard,t=now();
+if(id===0){const n=bt.bar|0;if(be(0,2)&&n>=4&&t-bt.barT>Math.max(.7,(me.beatGap||.5)*1.5)&&t-bt.barT<3){bt.bar=0;bt.verse=n;bt.enc=2;bt.encT=t;verse(1);pop(me.x,me.y-196,'큰 소절!','#ffd98a',1)}
+if(be(1,2)&&me.g){const L=gzMine('drum').filter(z=>Math.abs(z.x-me.x)<230&&Math.abs(z.y-me.y)<140);if(L.length)drumBeat(L)}return}
+if(id!==1&&id!==2||!be(2,2))return;bt.round=bt.lastS&&bt.lastS!==id&&t-(bt.lastT||-9)<8?Math.min(Q.rounds,(bt.round|0)+1):1;bt.lastS=id;bt.lastT=t;const n=bt.round;
+for(let i=1;i<n;i++)soon(.75+i*.3,()=>{if(me.down)return;gBoom(me.x,me.y-36,235,gN(BQ.bard.call*Q.round),'note',{soft:1});gCure(me.x,me.y,1,260)});if(n>1)pop(me.x,me.y-184,`돌림노래 ${n}`,'#d9c2ff',1);
+if(n>=Q.rounds&&be(2,3)){bt.round=0;bt.lastS=0;soon(1.95,()=>{if(me.down)return;gBoom(me.x,me.y-36,290,gN(Q.last),'note');gGuard(me.x,me.y,Q.sh);cool(Q.cool);chime(5,.9)})}}},
+sword:{
+hit(q,n,ult){if(ult||!be(0,2)||dawnK(me)<.25||now()-(bt.bloodAt||-9)<.05)return;const Q=BQ2.sword;bt.bloodAt=now();const was=bt.blood|0;bt.blood=Math.min(Q.most,was+(me.an?.s>2||me.heave?2:1));if(was<Q.most&&bt.blood>=Q.most){gSoft('ready',me.x,me.y,4);chime(5,.6)}},
+use(id){const Q=BQ2.sword,t=now();
+if((id===1||id===2)&&be(0,2)&&(bt.blood|0)>3){const n=bt.blood;bt.blood=0;soon(.2,()=>{if(me.down)return;gBoom(me.x,me.y-36,150+4*n,gN(Q.blood*n),'fire');heal(me,Q.heal*n);if(n>=Q.most&&be(0,3)){bt.rise=now()+Q.rise;gShow('ready',me.x,me.y,5);pop(me.x,me.y-196,'핏빛 해돋이!','#ffb04a',1)}})}
+if(id===0)bt.load=null;else if(bt.next){const m=bt.next;bt.next=0;if(id===4)bt.loadU={k:m.u,till:t+4};else{bt.load={k:m.k,till:t+1.5};if(m.over)me.cd[id]=t+(me.cd[id]-t)*Q.cool}}},
+tick(t,dt){chTick(t,dt)}},
+fist:{
+hit(q,n,ult){if(ult)return;const Q=BQ2.fist,t=now();
+if(be(0,2)&&(me.heat||0)>=50&&!me.blow&&t-(q.d.embT||-9)>.2){q.d.embT=t;emberOn(q.d)}
+if(be(2,2)&&(airUp(me)||airUp(q.d)&&!MOBS[q.d.k]?.fly)&&t-(q.d.flT||-9)>.05){q.d.flT=t;const d=q.d;harm(d,gN(Q.float),'#a8ecff');if(t-(bt.liftT||-9)>.3&&!gBig(q)){bt.liftT=t;gSoft('lift',q.x,floorAt(clamp(q.x,0,W),q.y),44)}
+if(be(2,3)){const M=bt.jug??=new Map(),c=(M.get(d)||0)+1;M.set(d,c);if(c>=Q.stars){M.set(d,0);const Y=floorAt(clamp(q.x,60,W-60),q.y);if(!gBig(q)&&'vy'in d)d.vy=900;soon(.1,()=>gBoom(q.x,Y-30,150,gN(Q.star),'fire',{stun:.5}));quake=Math.max(quake,.18)}}}},
+blow(){const M=bt.ember,Q=BQ2.fist;if(!M||!be(0,2))return;let all=0;for(const[d,n]of[...M]){if(d.dead){M.delete(d);continue}if(Math.abs(d.x-me.x)>420)continue;M.delete(d);all+=n;const h=d.h||90,x=d.x,y=(d.y??ground(x))-Math.min(h/2,60);soon(.06+.05*Math.min(6,all/2),()=>{gBoom(x,y,84,gN(Q.ember*n),'fire',{soft:1});if(be(0,3))for(const z of gNear(x,y,240).filter(z=>z.d!==d).slice(0,2))emberOn(z.d)})}if(be(0,3)&&all>=4)soon(.05,()=>heatUp(me,Q.heat))},
+roll(){const Q=BQ2.fist,t=now();if(be(1,2)&&(bt.c|0)>=BQ.fist.need&&t-(bt.hitAt||-9)<2.4){bt.hitAt=t;bt.slip=t+Q.slipS;bt.run={seen:new Set,till:t+ROLL.d+.05}}},
+just(){if(!be(1,3))return;const Q=BQ2.fist,t=now();bt.c=Math.max(BQ.fist.need,(bt.c|0)+Q.flow);bt.hitAt=t;gStun(me.x,me.y-36,170,.8);const L=gNear(me.x,me.y-36,190);if(L.length)for(let i=0;i<6;i++)soon(.08+i*.07,()=>{const q=L[i%Math.min(L.length,3)];if(q.d.dead)return;harm(q.d,gN(Q.flowN),'#ffd98a');gSoft('fists',q.d.x,(q.d.y??ground(q.d.x))-46,me.f)})},
+tick(t){const S=bt.run;if(!S)return;for(const q of gIn(me.x,me.y-36,62))if(!S.seen.has(q.d)){S.seen.add(q.d);harm(q.d,gN(BQ2.fist.slip),'#ffd98a');gSoft('fists',q.x,gCy(q),me.f)}if(t>S.till)bt.run=null}}};
+const isBack=q=>(me.x-q.x)*q.d.f<0||(bt.past?.get(q.d)||0)>now();
 ;
 const LV={max:50,hp:1.2,dmg:.004,base:4,per:26,curve:.2,
 room:10,chief:30,elite:16,horde:18,calm:4,boss:240,win:400,day:150,again:.4,deep:.2,behind:.5,trial:.12,trialMax:2400,
@@ -13940,24 +14158,24 @@ const gradeUp=k=>clamp(cnt('g_'+k)|0,0,LV.grade.length),oilSpent=()=>Object.keys
 const oilLeft=()=>Math.max(0,cnt('oil')+oilOver()-oilSpent());
 const starAll=()=>LV.stars.filter(v=>cnt('forestBest')>=v).length,starLeft=()=>Math.max(0,starAll()-Object.keys(POWERS).filter(poWoke).length);
 const poOwn=k=>cnt('b_'+k)>0,poGrade=k=>poOwn(k)?1+gradeUp(k):0,poWoke=k=>poOwn(k)&&cnt('a_'+k)>0;
-const KITS=3,blankKit=()=>({p:['','',''],b:'000'}),oneKit=q=>({p:[0,1,2].map(i=>Object.hasOwn(POWERS,q?.p?.[i]||'')?q.p[i]:''),b:/^[0-3]{3}$/.test(q?.b)?q.b:'000'});
+const KITS=3,blankKit=()=>({p:['','',''],b:'000',w:'000'}),oneKit=q=>({p:[0,1,2].map(i=>Object.hasOwn(POWERS,q?.p?.[i]||'')?q.p[i]:''),b:/^[0-3]{3}$/.test(q?.b)?q.b:'000',w:/^[01]{3}$/.test(q?.w)?q.w:'000'});
 function cleanKit(q){const o={};for(const r in JOBS){const z=isMap(q)?q[r]:null;if(isMap(z))o[r]={i:clamp(z.i|0,0,KITS-1),L:Array.from({length:KITS},(_,i)=>oneKit(Array.isArray(z.L)?z.L[i]:null))}}return o};
 save.kit=cleanKit(save.kit);
 const kitOf=(r=me.r)=>save.kit[r]??={i:0,L:Array.from({length:KITS},blankKit)},kitNow=(r=me.r)=>{const k=kitOf(r);return k.L[k.i]};
 const BDCOST=[0,1,3,6],bdUsed=b=>[...b].reduce((a,v)=>a+BDCOST[+v],0);
 const bdFit=(b,n)=>[...b].map(v=>{v=+v;while(v&&BDCOST[v]>n)v--;n-=BDCOST[v];return v});
-me.po={};me.woke={};me.bd=[0,0,0];me.lv=1;
+me.po={};me.woke={};me.bd=[0,0,0];me.bw=[0,0,0];me.lv=1;
 let kitKey='',lvSeen={r:'',l:0};
-const kitSig=()=>{const q=kitNow();return`${me.r}/${q.p}/${q.b}`};
+const kitSig=()=>{const q=kitNow();return`${me.r}/${q.p}/${q.b}/${q.w}`};
 function kitLoad(){
 if(!save.kit[me.r]&&POWER_KEYS.some(poOwn))kitFill();
 const l=lvOf(),q=kitNow(),P=[...new Set(q.p.slice(0,slotsAt(l)).filter(k=>k&&poOwn(k)))];
-me.lv=l;me.po=Object.fromEntries(P.map(k=>[k,poGrade(k)]));me.woke=Object.fromEntries(P.filter(poWoke).map(k=>[k,1]));me.bd=bdFit(q.b,ptsAt(l));
+me.lv=l;me.po=Object.fromEntries(P.map(k=>[k,poGrade(k)]));me.woke=Object.fromEntries(P.filter(poWoke).map(k=>[k,1]));me.bd=bdFit(q.b,ptsAt(l));me.bw=[...(q.w||'000')].map(Number);
 const h0=maxHp(me);me.mh=extraHp();if(bot)bot.mh=me.mh;if(!me.down&&me.hp>0)me.hp=camp()?maxHp(me):Math.min(maxHp(me),me.hp+Math.max(0,maxHp(me)-h0));
 poReset();bdReset();me.acted=1;kitKey=kitSig();if(lvSeen.r!==me.r)lvSeen={r:me.r,l};growHud();if(me.in)growArts().forEach((a,i)=>setTimeout(()=>a?.c,400+i*150))}
 function lvHp(){return me.lv>1?Math.round(LV.hp*(me.lv-1)):0}
 const lvDmg=e=>e===me?LV.dmg*(me.lv-1):0;
-const bd=(p,n=1)=>me.bd[p]>=n;
+const bd=(p,n=1)=>me.bd[p]>=n&&(n<2||!me.bw[p]),be=(p,n)=>me.bd[p]>=n&&!!me.bw[p];
 function kitFill(k){const q=kitNow(),n=slotsAt(lvOf());for(const z of k?[k]:Object.keys(POWERS).filter(poOwn).sort((a,b)=>poGrade(b)-poGrade(a))){if(q.p.includes(z))continue;const i=q.p.findIndex((v,i)=>i<n&&!v);if(i<0)return false;q.p[i]=z}return true}
 let growNews=null;
 function gainXp(n,say=1){
@@ -13985,20 +14203,26 @@ const s=[pts?`빌드 점수 +${pts}`:'',slot?`등불 ${['첫째','둘째','셋�
 toast(`레벨 ${b}!${s?` ${s}`:` 최대 체력과 피해가 조금 올랐습니다`}`);if(pts)growNews={r:me.r,at:now()}}
 const bdNext=()=>{const b=[...kitNow().b].map(Number),left=ptsAt(lvOf())-bdUsed(kitNow().b);return b.map((v,i)=>v<3&&BDCOST[v+1]-BDCOST[v]<=left?[i,v+1]:null).filter(Boolean)};
 const bdDue=()=>!!growNews&&growNews.r===me.r&&me.in&&!camp()&&!inTrial()&&!!R.clear&&bdNext().length>0;
-function bdPut(i,v){const q=kitNow(),b=[...q.b];b[i]=v;q.b=b.join('');kitLoad();keep()}
+function bdPut(i,v,w){const q=kitNow(),b=[...q.b];b[i]=v;q.b=b.join('');if(w!==undefined){const z=[...(q.w||'000')];z[i]=w;q.w=z.join('')}kitLoad();keep()}
+let bdFork=-1;
+const bdCards=()=>{const L=bdNext();if(!L.some(([p,v])=>p===bdFork&&v===2))bdFork=-1;return bdFork<0?L.map(([p,v])=>[p,v,v>2?me.bw[p]:v===2?-1:0]):[[bdFork,2,0],[bdFork,2,1]]};
 function showBuilds(){
-const L=bdNext(),T=BUILDS[me.r];$('blessN').textContent=`${JOBS[me.r].n} 빌드 · 하나를 선택하세요`;$('blessL').textContent='이 직업에 계속 남습니다. 성장 화면에서 언제든 다시 나눌 수 있습니다';
-$('cards').replaceChildren(...L.map(([p,v],i)=>{const q=T[p],[n,d]=q.L[v-1],b=document.createElement('button');b.type='button';b.className='path';b.style.setProperty('--h',q.c);b.innerHTML=`${svg(q.i)}<b>${n}</b><i>${q.n} · ${v}단계</i><span>${d}</span>${v===1?`<em>${q.say}</em>`:''}${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b}),
-(()=>{const b=document.createElement('button');b.type='button';b.className='bet';b.innerHTML=`<b>나중에</b><span>점수는 그대로 남습니다.</span>${touch?'':`<kbd>${L.length+1}</kbd>`}`;b.onclick=()=>takeBless(L.length);return b})());$('bless').hidden=false}
-function takeBuild(i){const L=bdNext(),q=L[i];if(i===L.length){growNews=null;askBless();return}if(!q)return;const T=BUILDS[me.r][q[0]];bdPut(...q);if(!bdNext().length)growNews=null;toast(`${T.n}: ${T.L[q[1]-1][0]}`);[0,3,5].forEach((n,j)=>soon(j*.1,()=>chime(n,.9)));ring(me.x,me.y-36,200,T.c,.8,9);burst(me.x,me.y-40,T.c,26);askBless()}
+const L=bdCards(),T=BUILDS[me.r],r=me.r,fork=bdFork>=0;$('blessN').textContent=fork?`${T[bdFork].n} · 두 가지 중 하나를 선택하세요`:`${JOBS[r].n} 빌드 · 하나를 선택하세요`;$('blessL').textContent='이 직업에 계속 남습니다. 성장 화면에서 언제든 다시 나눌 수 있습니다';
+const card=([p,v,w],i)=>{const q=T[p],b=document.createElement('button');b.type='button';b.className='path';b.style.setProperty('--h',q.c);
+const[n,d]=w<0?[q.n,`여기서 두 가지로 갈립니다. <u>${bdLimb(r,p,0)[0]}</u>: ${bdLimb(r,p,0)[1]}. <u>${bdLimb(r,p,1)[0]}</u>: ${bdLimb(r,p,1)[1]}.`]:bdList(r,p,w)[v-1],at=w<0?'2단계 · 가지 고르기':v>1?`${bdLimb(r,p,w)[0]} · ${v}단계`:`${q.n} · 1단계`;
+b.innerHTML=`${svg(q.i)}<b>${n}</b><i>${at}</i><span>${d}</span>${v===1?`<em>${q.say}</em>`:fork?`<em>${bdLimb(r,p,w)[1]}</em>`:''}${touch?'':`<kbd>${i+1}</kbd>`}`;b.onclick=()=>takeBless(i);return b};
+const last=document.createElement('button');last.type='button';last.className='bet';last.innerHTML=(fork?'<b>뒤로</b><span>다른 갈래를 봅니다.</span>':'<b>나중에</b><span>점수는 그대로 남습니다.</span>')+(touch?'':`<kbd>${L.length+1}</kbd>`);last.onclick=()=>takeBless(L.length);
+$('cards').replaceChildren(...L.map(card),last);$('bless').hidden=false}
+function takeBuild(i){const L=bdCards(),q=L[i];if(i===L.length){if(bdFork>=0)bdFork=-1;else growNews=null;askBless();return}if(!q)return;const[p,v,w]=q;if(w<0){bdFork=p;chime(2,.6);askBless();return}
+const T=BUILDS[me.r][p];bdFork=-1;bdPut(p,v,v>1?w:undefined);if(!bdNext().length)growNews=null;toast(`${v>1?bdLimb(me.r,p,w)[0]:T.n}: ${bdList(me.r,p,w)[v-1][0]}`);[0,3,5].forEach((n,j)=>soon(j*.1,()=>chime(n,.9)));ring(me.x,me.y-36,200,T.c,.8,9);burst(me.x,me.y-40,T.c,26);askBless()}
 S.gx=[];S.gxN=0;SLOW.push('gl','gx');
-const growNow=()=>({gl:me.in&&!LOB.on?[me.lv,Object.keys(me.po).map(k=>POWER_KEYS.indexOf(k)*10+(me.woke[k]?6:me.po[k])),me.bd.join('')]:undefined,gx:S.gx.length?S.gx:undefined});
+const growNow=()=>({gl:me.in&&!LOB.on?[me.lv,Object.keys(me.po).map(k=>POWER_KEYS.indexOf(k)*10+(me.woke[k]?6:me.po[k])),me.bd.join(''),me.bw.join('')]:undefined,gx:S.gx.length?S.gx:undefined});
 const gCap={n:0,at:0};
 function gShow(k,...a){a=a.map(v=>typeof v==='number'?Math.round(v):v);GALL[k](me,...a);tellGrow(k,a)}
 function gSoft(k,...a){a=a.map(v=>typeof v==='number'?Math.round(v):v);GALL[k](me,...a);const t=now();if(t-gCap.at>1||t<gCap.at){gCap.at=t;gCap.n=0}if(++gCap.n<=8)tellGrow(k,a)}
 const tellGrow=(k,a)=>{S.gx=[...S.gx,[++S.gxN,GKEYS.indexOf(k),...a]].slice(-7);me.acted=1};
 function hearGrow(o,p){
-const L=Array.isArray(p.gl)?p.gl:null;o.lv=L?num(L[0],1,LV.max,1)|0:0;o.po=L&&Array.isArray(L[1])?L[1].slice(0,3).map(v=>num(v,0,999)|0).filter(v=>POWER_KEYS[v/10|0]):[];o.bd=/^[0-3]{3}$/.test(L?.[2])?[...L[2]].map(Number):[0,0,0];
+const L=Array.isArray(p.gl)?p.gl:null;o.lv=L?num(L[0],1,LV.max,1)|0:0;o.po=L&&Array.isArray(L[1])?L[1].slice(0,3).map(v=>num(v,0,999)|0).filter(v=>POWER_KEYS[v/10|0]):[];o.bd=/^[0-3]{3}$/.test(L?.[2])?[...L[2]].map(Number):[0,0,0];o.bw=/^[01]{3}$/.test(L?.[3])?[...L[3]].map(Number):[0,0,0];
 if(!Array.isArray(p.gx))return;let top=o.gxN??-1;
 for(const s of p.gx.slice(-7)){if(!Array.isArray(s)||!(s[0]>top))continue;top=num(s[0],0,1e9);const k=GKEYS[s[1]];if(!o.heard||!k||o.ep!==R.ep||!me.in)continue;
 const a=s.slice(2,10).map((v,i)=>i===0?num(v,0,W):i===1?num(v,-3000,300):i>2?num(v,-4000,1e6,0):num(v,-4000,4000,0));fxAs({e:o,tier:0},()=>GALL[k](o,...a))}
@@ -14009,14 +14233,14 @@ const GCOL={light:'#ffe2a0',shield:'#8fdcff',stone:'#ffc466',rock:'#ffc466',rift
 const GROUNDED={rock:1,rift:1,edge:1,stag:1};
 const GZS=['spore','wall','snare','tree','fire'];
 const gFx=(k,d,o)=>fx.push({k,d,t0:now(),...o}),gUid=o=>o===me?uid:o.u,gRad=(r,a=400)=>clamp(+r||0,8,a),gStyle=s=>GST[clamp(s|0,0,GST.length-1)];
-const gLift=(u,s,x)=>{const L=gz.filter(z=>z.u===u&&z.s===s);if(!L.length)return;const D=s==='snare'?[L.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a)]:L;for(const z of D){gz.splice(gz.indexOf(z),1);if(s==='wall')gFx('gwallend',.5,{x:z.x,y:z.y,f:z.f})}};
+const gLift=(u,s,x)=>{const L=gz.filter(z=>z.u===u&&z.s===s);if(!L.length)return;const D=s!=='wall'&&s!=='tree'&&s!=='fire'&&s!=='spore'?[L.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a)]:L;for(const z of D){gz.splice(gz.indexOf(z),1);if(s==='wall')gFx('gwallend',.5,{x:z.x,y:z.y,f:z.f})}};
 const gSoftMob=(x,y,r)=>alive().filter(q=>!MOBS[q.k].boss&&!q.chief&&Math.abs(q.x-x)<r+q.w&&Math.abs(q.y-Math.min(q.h/2,60)-y+20)<r+60);
 const GALL={
 level(o,x,y){gFx('glevel',1.9,{e:o,x,y})},
 boom(o,x,y,r,s){r=gRad(r);s=gStyle(s);gFx('gboom',r>200?.75:r>130?.62:.48,{x,y,r,s});if(o===me&&r>180)shakeAt?.(x,.12)},
 dart(o,x,y,s,...L){L.slice(0,4).forEach((id,i)=>{const q=byId(id);if(q&&!q.dead)gFx('gdart',.24+i*.05+Math.min(.18,Math.hypot(q.x-x,q.y-y)/2600),{x,y,q,h:q.h,s:gStyle(s),i})})},
 shot(o,x,y,vx,vy,s,life,r){gs.push({u:gUid(o),x,y,vx:clamp(+vx||0,-2000,2000),vy:clamp(+vy||0,-2000,2000),s:gStyle(s),r:gRad(r,90),life:clamp((+life||0)/100,.05,2),ep:R.ep,t0:now(),x0:x})},
-zone(o,x,y,z,ds,r){const s=GZS[clamp(z|0,0,GZS.length-1)],q={u:gUid(o),e:o,x,y,s,r:s==='wall'?20:gRad(r,320),t0:now(),till:now()+clamp((+ds||0)/10,.1,60),ep:R.ep};if(s==='wall'){q.f=r<0?-1:1;gLift(q.u,'wall',x)}if(gz.length>60)gz.shift();gz.push(q)},
+zone(o,x,y,z,ds,r){const s=GZS[clamp(z|0,0,GZS.length-1)],q={u:gUid(o),e:o,x,y,s,r:s==='wall'?20:gRad(r,320),t0:now(),till:now()+clamp((+ds||0)/10,.1,60),ep:R.ep};if(s==='wall'){q.f=r<0?-1:1;q.walk=Math.abs(+r)>1;gLift(q.u,'wall',x)}if(gz.length>60)gz.shift();gz.push(q)},
 off(o,x,y,z){gLift(gUid(o),GZS[clamp(z|0,0,GZS.length-1)],x)},
 push(o,x,y,r,f,v){r=gRad(r,320);v=clamp(+v||0,0,900);gFx('gpush',.4,{x,y,r,f:f<0?-1:1,v,w:r>150});for(const q of gSoftMob(x,y,r))knockOff(q,r>150?Math.sign(q.x-x)||f:f<0?-1:1,v,o,false)},
 pull(o,x,y,r){r=gRad(r,320);gFx('gpull',.5,{x,y,r});for(const q of gSoftMob(x,y,r))if(!(q.root>now()))pull(q,x,.16)},
@@ -14041,10 +14265,10 @@ moon(o,x,y,w){gFx('gmoon',1.15,{x,y,w:w?1:0})},
 dusk(o,x,y,r){r=gRad(r);gFx('gdusk',r>300?1.5:1.15,{x,y,r});gFx('gduskin',r>300?1.1:.7,{x,y,r})},
 tide(o,x,y,r,w){gFx('gtide',.95,{x,y,r:gRad(r,320),w:w?1:0})},
 thorn(o,x,y,w){gFx('gthorn',.95,{e:o,x,y,w:w?1:0})},
-web(o,x,y,ds,...L){L=L.slice(0,4).map(id=>byId(id)).filter(q=>q&&!q.dead);if(L.length>1)gFx('gweb',clamp((+ds||0)/10,.5,6),{L,x,y})},
+web(o,x,y,ds,...L){L=L.slice(0,4).map(id=>byId(id)).filter(q=>q&&!q.dead);if(L.length>1)gFx('gweb',clamp((+ds||0)/10,.5,6),{L,x,y,w:(ds|0)%10===1?1:0})},
 frost(o,x,y,r,w){gFx('gfrost',w?1.25:1,{x,y,r:gRad(r,200),w:w?1:0})}};
 const GKEYS=Object.keys(GALL);
-function wallTick(){const t=now();for(const z of gz){if(z.s!=='wall')continue;const e=z.e;if(e!==me&&(e.down||!S.others.has(z.u)))z.till=0;else if(e!==me&&Math.abs(e.x-z.x)>120){if(t-(z.far??=t)>7)z.till=0}else z.far=undefined;
+function wallTick(){const t=now();for(const z of gz){if(z.s!=='wall')continue;const e=z.e;if(e!==me&&(e.down||!S.others.has(z.u)))z.till=0;else if(e!==me&&Math.abs(e.x-z.x)>120){if(t-(z.far??=t)>7)z.till=0}else z.far=undefined;if(z.walk&&e!==me&&e.g!==false&&Math.abs(e.x-z.x)<170){z.f=e.f||1;z.x=clamp(e.x+z.f*48,60,W-60);z.y=e.y}
 if(z.till>t)for(const s of shots)if(s.foe&&s.k!=='rock'&&s.life>0&&Math.abs(s.x-z.x)<22+Math.abs(s.vx)*.02&&s.y<z.y+20&&s.y>z.y-158){s.life=0;z.hit=t;z.hy=s.y-z.y;burst(s.x,s.y,'#a9ecd9',7);if(e===me&&bt.wall)bt.wall.sum+=BQ.guard.bolt}}}
 const gRootArt=[0,1].map(w=>art2(96,176,46,164,q=>{const d='M-24 8C-30 -20 -12 -48 -20 -84C-24 -112 -6 -136 14 -152C6 -124 22 -104 18 -70C15 -40 30 -18 26 8Z';if(w)shine(q,'#ffd98a',14,-142,40,.8);
 ink(q,'M-14 -78C-30 -84 -38 -98 -36 -116C-26 -104 -18 -98 -12 -94ZM15 -52C30 -56 38 -68 38 -84C28 -74 20 -70 14 -68Z',grad(q,-116,-50,'#d9bd84','#6b5438'),'#1c1712',2.2);
@@ -14114,7 +14338,7 @@ const GHEAD={light:(a,k,t)=>paneAt(SUNC,0,0,.26,.36,k,a+1.571),stone:(a,k,t)=>cr
 hawk:(a,k,t)=>{const f=Math.cos(a)<0?-1:1;gPut(gHawkArt,0,0,f>0?a:a+Math.PI,1.05*f,1.05*(.82+.24*Math.sin(t*26)),k)},moon:(a,k,t)=>gPut(moonCut(DUSKC),0,0,a+1.571,.22,undefined,k),leaf:(a,k,t)=>{leafAt(-12*Math.cos(a),-12*Math.sin(a),a,.85,0,k);halo(SUNC,0,0,12,.7*k)},
 note:(a,k)=>noteAt(0,4,'#9fe8ff',.95,k,1),glass:(a,k,t)=>gPut(gGlassArt,0,0,a+1.571,.85,undefined,k),star:(a,k,t)=>gPut(gStarArt,0,0,t*7,.92,undefined,k)};
 const gHot={light:SUNC,stone:STONEC,wind:WINDC,arrow:LEAFC,hawk:WINDC,moon:DUSKC,leaf:LEAFC,note:'#9fe8ff',glass:'#e0d0ff',star:'#ffe98a'};
-const gThread=(a,b,t,k)=>{const n=7,P=[],D=Math.hypot(b[0]-a[0],b[1]-a[1]),sag=Math.min(26,D*.07);for(let i=0;i<=n;i++){const u=i/n;P.push([lerp(a[0],b[0],u),lerp(a[1],b[1],u)+Math.sin(u*Math.PI)*(sag+2*Math.sin(t*5))])}ribbon(P,()=>1.6,'#e0d0ff',k);for(let i=1;i<n;i++){const[x,y]=P[i];ink(g,`M${(x-5).toFixed(1)} ${(y-7).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x+5).toFixed(1)} ${(y-7).toFixed(1)}`,null,'#fffdf4',1.1)}const u=(t*.9)%1,i=u*n|0,v=u*n-i,q=P[i],z=P[Math.min(n,i+1)];halo('#fffdf4',lerp(q[0],z[0],v),lerp(q[1],z[1],v),11,.9*k)};
+const gThread=(a,b,t,k,c='#e0d0ff')=>{const n=7,P=[],D=Math.hypot(b[0]-a[0],b[1]-a[1]),sag=Math.min(26,D*.07);for(let i=0;i<=n;i++){const u=i/n;P.push([lerp(a[0],b[0],u),lerp(a[1],b[1],u)+Math.sin(u*Math.PI)*(sag+2*Math.sin(t*5))])}ribbon(P,()=>c===SUNC?2.4:1.6,c,k);for(let i=1;i<n;i++){const[x,y]=P[i];ink(g,`M${(x-5).toFixed(1)} ${(y-7).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(x+5).toFixed(1)} ${(y-7).toFixed(1)}`,null,'#fffdf4',1.1)}const u=(t*.9)%1,i=u*n|0,v=u*n-i,q=P[i],z=P[Math.min(n,i+1)];halo('#fffdf4',lerp(q[0],z[0],v),lerp(q[1],z[1],v),11,.9*k)};
 const gWebArt=fxArt(130,130,65,65,q=>{for(const[w,c]of[[3.4,'#b79cf255'],[1.3,'#fffdf4e0']]){let d='';for(let i=0;i<8;i++){const v=i*TAU/8+.2;d+=`M0 0L${(Math.cos(v)*60).toFixed(1)} ${(Math.sin(v)*60).toFixed(1)}`}for(const r of[18,34,51])for(let i=0;i<8;i++){const a=i*TAU/8+.2,b=a+TAU/8,m=(a+b)/2;d+=`M${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)}Q${(Math.cos(m)*r*.8).toFixed(1)} ${(Math.sin(m)*r*.8).toFixed(1)} ${(Math.cos(b)*r).toFixed(1)} ${(Math.sin(b)*r).toFixed(1)}`}ink(q,d,null,c,w)}});
 const mobMid=q=>[q.x,(q.y??ground(q.x))-Math.min((q.h||90)/2,60)];
 Object.assign(FXJOB,{
@@ -14138,8 +14362,8 @@ gtide(s,p,o,a,t){const c='#8fdcff',u=snap(p*1.15),k=fadeOut(p,.4),y=floorAt(s.x,
 for(const d of s.w?[-1,1]:[1]){const q=clamp(p*1.2,0,1),X=s.x+d*r*.72*q,Y=y-40-Math.sin(q*Math.PI)*104;fxDraw('comet',c,0,X-d*38,Y+16*(q-.5),110,40,.7*k,d*(q-.5)*1.5+(d<0?Math.PI:0),1);gPut(gFishArt,X,Y,d*(q-.5)*1.7,d*.84,.84,Math.min(1,p*10)*k)}
 if(s.w)for(let i=0;i<7;i++){const h=(i*.618)%1,q=clamp(p*1.3-h*.25,0,1);gPut(bubArt,s.x+(i/6-.5)*r*1.5+Math.sin(q*6+i)*8,y-14-h*46-q*(60+110*((i*.391)%1)),0,(.4+.5*h)*Math.min(1,q*5),undefined,k)}else sparks(p,s.t0,{n:10,x:s.x,y:y-30,r:r*.9,a0:-2.9,a1:-.25,up:30,g:120,c,s:1.2});if(s.w)fxDraw('shell',c,0,s.x,s.y-38,112*(1+.1*p),128,.9*k,0,1)},
 gthorn(s,p,o,a){const c='#c9d98f',x=s.e.x??s.x,y=s.y,u=snap(p*1.9),k=fadeOut(p,.42),R=165;halo(c,x,y,120,.6*(1-p));for(let i=0;i<14;i++){const v=i*TAU/14+.1,L=R*(.35+.65*u);fxDraw('needle',i%2?c:SUNC,clamp(p*.9,0,1),x+Math.cos(v)*L*.62,y+Math.sin(v)*L*.62,L*.86,i%2?26:15,.98*k,v)}const D=R*2/.945*(.5+.5*u);fxDraw('wave',c,p,x,y,D,D,.6*k);if(s.w)gPut(gThornArt,x,y,-p*.9,1.5*u,undefined,.85*k);gPut(gThornArt,x,y,p*.7,.94*u,undefined,k);gPut(gCrestArt,x,y,0,.62+.3*(1-u),undefined,k);if(s.w)for(let i=0;i<6;i++){const v=i*TAU/6-p*.9,X=x+Math.cos(v)*126*u,Y=y+Math.sin(v)*126*u;halo(SUNC,X,Y,22,.7*k);gPut(gStarArt,X,Y,p*3+i,.42,undefined,k)}leavesFly(p,s.t0,{n:8,x,y,r:150,s:.75})},
-gweb(s,p,o,a,t){const T=p*s.d,k=Math.min(1,T*6,(s.d-T)*4),L=s.L.filter(q=>!q.dead),n=calm?0:t;if(!L.length)return;const M=L.map(mobMid);if(s.x!==undefined&&T<.35){const v=clamp(T/.2,0,1);for(const m of M)gThread([s.x,s.y],[lerp(s.x,m[0],v),lerp(s.y,m[1],v)],n,1-clamp((T-.2)/.15,0,1))}for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++)if(j===i+1||M.length===3)gThread(M[i],M[j],n+i*.3,k);
-M.forEach(([x,y],i)=>{gPut(gWebArt,x,y,i+Math.sin(n+i)*.05,.62*Math.min(1,T*7),undefined,.9*k);gPut(gGlassArt,x,y-4,.12*Math.sin(n*2+i),.6,undefined,k);halo('#e0d0ff',x,y,34,.45*k)});const e=clamp((T-s.d+.22)/.22,0,1);if(e>0)for(const[x,y]of M)fxDraw('burst','#e0d0ff',e,x,y,110,100,1-e,x%3,1)},
+gweb(s,p,o,a,t){const T=p*s.d,k=Math.min(1,T*6,(s.d-T)*4),L=s.L.filter(q=>!q.dead),n=calm?0:t;if(!L.length)return;const M=L.map(mobMid);if(s.x!==undefined&&T<.35){const v=clamp(T/.2,0,1);for(const m of M)gThread([s.x,s.y],[lerp(s.x,m[0],v),lerp(s.y,m[1],v)],n,1-clamp((T-.2)/.15,0,1))}for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++)if(j===i+1||M.length===3)gThread(M[i],M[j],n+i*.3,k,s.w?SUNC:undefined);
+M.forEach(([x,y],i)=>{gPut(gWebArt,x,y,i+Math.sin(n+i)*.05,(s.w?.86:.62)*Math.min(1,T*7),undefined,.9*k);if(s.w){hoop(x,y,40+3*Math.sin(n*4+i),SUNC,2,.8*k);for(let j=0;j<3;j++){const v=n*1.6+i+j*TAU/3;gPut(gGlassArt,x+Math.cos(v)*44,y+Math.sin(v)*30,v,.5,undefined,.95*k)}}gPut(gGlassArt,x,y-4,.12*Math.sin(n*2+i),.6,undefined,k);halo('#e0d0ff',x,y,34,.45*k)});const e=clamp((T-s.d+.22)/.22,0,1);if(e>0)for(const[x,y]of M)fxDraw('burst','#e0d0ff',e,x,y,110,100,1-e,x%3,1)},
 gfrost(s,p){const T=p*s.d,c='#bfeaff',row=(X,r,q,z,sd)=>{if(q<=0||q>=1)return;const y=floorAt(X,s.y),n=r>100?9:7;pool(c,X,y,r*1.25,.85*(1-q));const D=r*2/.945*(.5+.5*snap(q*1.4));fxDraw('wave',c,q,X,y,D,D*.2,.8*fadeOut(q,.3));for(let j=0;j<n;j++){const i=j%2?n-1-(j>>1):j>>1,v=i/(n-1)*2-1,h=(i*.618+sd)%1,x=X+v*r*.92,k=gRise(clamp(q*1.1-Math.abs(v)*.1,0,1),.55),H=z*(1.12-.62*Math.abs(v))*(.76+.44*h);if(x>20&&x<W-20)gPut(gIceArt,x,floorAt(x,s.y)+6,v*.62+(h-.5)*.2,H*.92,H*k)}sparks(q,s.t0+sd,{n:8,x:X,y:y-20,r:r*1.1,a0:-2.8,a1:-.34,up:34,g:80,c,s:1.1});for(const d of[-1,1])fxDraw('smoke','#dff4ff',q,X+d*r*(.4+.5*snap(q)),y-14,r*.9,r*.42,.55*fadeOut(q,.2),d)};
 row(s.x,s.r,T/.95,s.w?1.16:1,.2);if(s.w)for(const d of[-1,1])row(s.x+d*(s.r+90),90,(T-.2)/.95,.95,.6)},
 gpush(s,p,o,a){const c='#dff4ff',u=snap(p),k=fadeOut(p,.3),L=s.w?[-1,1]:[s.f];for(const d of L){g.save();g.translate(s.x+d*s.r*(.1+.7*u),s.y-38);g.scale(d,1);fxDraw('front',c,p,0,0,s.r*.42,clamp(s.r*1.1,70,190),.75*k,0,1);for(const Y of[-26,2,28])windAt(-s.r*.6,Y,s.r*.8,1,c,.55*k,Y>0?-8:8);g.restore()}},
@@ -14202,10 +14426,54 @@ if(e.r==='bard'&&bd(2,2)){const c=bt.song?'#b9f29a':SUNC;hoop(x,y,44,c,1.7,.7,1,
 if(e.r==='hunter'&&bt.aim>0){const B=bt.aim>1,c=SUNC,X=x+f*24,Y=y-40;halo(c,X,Y,B?46:28,.6+.12*Math.sin(t*9));fxDraw('needle',c,0,X+f*(B?150:90),Y,B?330:200,B?9:5,B?.8:.55,0,1);hoop(X,Y,B?22:17,c,B?2.6:1.6,.9);if(B)for(let i=0;i<4;i++){const v=i*TAU/4+t*1.2;fxDraw('needle',c,.1,X+Math.cos(v)*28,Y+Math.sin(v)*28,22,6,.9,v,1)}lights.push([X,Y,B?170:110,c,.6])}
 }fxDim=1}
 const growArts=()=>{const L=[],w=k=>me.woke?.[k]?1:0,B=me.bd||[];for(const k in me.po||{})L.push(...({oldroot:[gRootArt[w(k)]],turtle:[shellArt,...w(k)?[gGoldVein]:[]],queen:[gWingArt],king:gShroomArt.slice(0,1+w(k)),stag:gStagArt,owl:[gDarkMoon[0],gQuillArt],angler:[gCrestWave,gFishArt,...w(k)?[bubArt]:[]],knight:[gThornArt,gCrestArt],spider:[gWebArt,gGlassArt],bear:[gIceArt],moth:[gStarArt]}[k]||[]));
-if(me.r==='stone'&&(B[0]||B[1]>2))L.push(gRockArt);if(me.r==='shade'&&B[0]>2)L.push(gDarkMoon[1]);if(me.r==='shade'&&B[2]>2)L.push(duskMoon);if(me.r==='herb'&&B[1]>2)L.push(gTreeArt,gArmArt,gRootArt[1]);if(me.r==='herb'&&B[2]>2)L.push(gPetal,gSeedHead);if(me.r==='hunter'&&B[0])L.push(gQuillArt,gHawkArt);if(me.r==='sword'&&B[1]>2)L.push(skyBlade);if(me.r==='fist'&&(B[0]>2||B[1]))L.push(giantFist);return L};
+if(me.r==='shade'&&be(0,2))L.push(shadeEcho);if(me.r==='stone'&&(B[0]||B[1]>2))L.push(gRockArt);if(me.r==='shade'&&B[0]>2)L.push(gDarkMoon[1]);if(me.r==='shade'&&B[2]>2)L.push(duskMoon);if(me.r==='herb'&&B[1]>2)L.push(gTreeArt,gArmArt,gRootArt[1]);if(me.r==='herb'&&B[2]>2)L.push(gPetal,gSeedHead);if(me.r==='hunter'&&B[0])L.push(gQuillArt,gHawkArt);if(me.r==='sword'&&B[1]>2)L.push(skyBlade);if(me.r==='fist'&&(B[0]>2||B[1]))L.push(giantFist);return L};
+;
+const GOLDS=GST.length,GOLDZ=GZS.length;
+GST.push('lance','disc','bulwark','verse');GZS.push('pillar','quake','echo','drum','whirl');
+Object.assign(GCOL,{lance:'#ffe2a0',disc:'#8fdcff',bulwark:'#a9ecd9',verse:'#ffd98a'});
+GROUNDED.bulwark=1;GTHRU.lance=GTHRU.verse=1;
+Object.assign(GALL,{
+shot2:GALL.shot,zone2:GALL.zone,
+moons(o,x,y,n){n=clamp(n|0,0,4);if(n<(o.gmoon|0)-1)gFx('gveil',.3,{x,y});o.gmoon=n;o.gmoonT=now()},
+hedge(o,x,y,X,Y,k){gFx('ghedge',k?.6:.62,{x,y,X:clamp(+X||0,0,W),Y:clamp(+Y||0,-3000,400),k:k?1:0})},
+slice(o,x,y,X,Y){gFx('gslice',.42,{x,y,X:clamp(+X||0,0,W),Y:clamp(+Y||0,-3000,400)})}});
+GKEYS.push('shot2','zone2','moons','hedge','slice');
+Object.assign(FXJOB,{
+ghedge(s,p,o,a,t){const k=Math.min(1,p*7)*fadeOut(p,.55),D=Math.abs(s.X-s.x),n=clamp(Math.round(D/34),3,11);if(s.k){for(let j=0;j<2;j++){const q=clamp(p*1.3-j*.2,0,1);if(q>0&&q<1){const P=[];for(let i=0;i<=14;i++){const u=i/14;P.push([lerp(s.x,s.X,u),lerp(s.y,s.Y,u)-40-Math.sin(u*Math.PI*4+q*9)*22*(1-q)])}ribbon(P,u=>1+4*Math.sin(Math.PI*u),j?SUNC:'#9fe8ff',(1-q))}}return}
+for(let j=0;j<2;j++){const P=[];for(let i=0;i<=n;i++){const u=i/n;P.push([lerp(s.x,s.X,u),floorAt(lerp(s.x,s.X,u),s.y)-14-j*18-Math.sin(i*2.1+j*1.7+s.x)*9])}ribbon(P,()=>j?2.2:3,j?'#8fdc8a':'#5cbf78',.9*k)}
+for(let i=0;i<=n;i++){const x=lerp(s.x,s.X,i/n),y=floorAt(x,s.y),h=(i*.618)%1;ribbon([[x-5,y+2],[x-1,y-20-14*h],[x+(i%2?9:-9),y-40-18*h]],u=>.4+3.4*(1-u),'#a6e88a',k);if(i%3===0)leafAt(x,y-28-14*h,i,.4,i,k)}},
+gslice(s,p){const dx=s.X-s.x,A=dx<0?Math.PI:0,k=fadeOut(p,.3),x=(s.x+s.X)/2,y=(s.y+s.Y)/2-38,L=Math.abs(dx)+110;fxDraw('wisp',HOTC,p*.7,x,y,L,88,.7*k,A);fxDraw('needle',SUNC,p,x,y,L,30,k,A);fxDraw('needle','#fffdf4',p,x,y,L*.9,9,.9*k,A,1);sparks(p,s.t0,{n:8,x:s.X,y:s.Y-38,r:90,c:SUNC})}});
+Object.assign(FXGLOW,{gslice:(s,p)=>[(s.x+s.X)/2,s.y-38,190,SUNC,.7*(1-p)],ghedge:(s,p)=>[(s.x+s.X)/2,s.y-26,150,s.k?'#9fe8ff':HUE.herb,.35*(1-p)]});
+Object.assign(GSHOT,{
+lance(s,A,t,k){g.save();g.translate(s.x,s.y);g.rotate(A);fxDraw('comet',SUNC,0,-150,0,440,96,.75*k,0,1);fxDraw('needle','#fffdf4',0,-110,0,420,22,k,0,1);fxLit('front',SUNC,.1,8,0,54,128,.95*k);g.restore();for(let i=0;i<3;i++)paneAt(i?SUNC:'#fffdf4',s.x-Math.cos(A)*i*46,s.y-Math.sin(A)*i*46,.62-i*.12,.7-i*.12,k*(1-i*.26),A+1.571)},
+disc(s,A,t,k){halo(GUARDC,s.x,s.y,46,.6*k);fxDraw('comet',GUARDC,0,s.x-Math.cos(A)*40,s.y-Math.sin(A)*40,130,50,.7*k,A,1);const v=calm?.4:t*17;for(const r of[0,1.571])paneAt(r?SUNC:GUARDC,s.x,s.y,.5,.38,.95*k,v+r);hoop(s.x,s.y,27,SUNC,2.6,.9*k)},
+bulwark(s,A,t,k){const f=s.vx<0?-1:1,c='#a9ecd9';pool(c,s.x,s.y,130,.8*k);for(let i=0;i<4;i++)paneAt(i?c:'#fffdf4',s.x-f*i*26,s.y-76,.95-i*.1,1.16-i*.12,k*(1-i*.22));fxDraw('comet',c,0,s.x-f*90,s.y-70,260,150,.5*k,f<0?Math.PI:0,1);g.save();g.translate(s.x+f*24,s.y-72);g.scale(f,1);fxLit('front',c,.1,0,0,56,168,.95*k);g.restore();dust((t*3)%1,Math.floor(t*3),{n:3,x:s.x-f*30,y:s.y,w:40,h:22,r:22,a:.5*k})},
+verse(s,A,t,k){const f=s.vx<0?-1:1;g.save();g.translate(s.x,s.y);g.scale(f,1);fxDraw('comet','#9fe8ff',0,-90,0,300,120,.55*k,0,1);fxLit('front',SUNC,.1,0,0,60,146,.95*k);g.restore();staveArc(s.x-f*46,s.y,66,.8,f>0?-1.1:2.04,2.2,8,SUNC,.8*k,t*5,3,1.5);for(let i=0;i<4;i++)noteAt(s.x-f*(26+i*34),s.y-16+Math.sin(t*9+i*1.6)*24,i%2?SUNC:'#9fe8ff',.95-i*.1,k*(1-i*.17),i%2)}});
+Object.assign(GSLIT,{lance:[260,1],disc:[110,.6],bulwark:[230,.8],verse:[210,.8]});
+const quakeInk=['M-120 0L-84 -5L-60 4L-28 -6L-4 3L24 -5L58 5L88 -4L122 1','M-60 4L-72 15M-28 -6L-20 -17M24 -5L36 -16M58 5L66 16M-4 3L-10 15'];
+Object.assign(GZONE,{
+pillar(z,n,t,a,L){const u=snap((n-z.t0)*3),y=z.y+4;pool(STONEC,z.x,z.y,74,.6*a);for(const[dy,s,r]of[[0,.62,.1],[-46*u,.52,1.7],[-84*u,.4,3.4]])gPut(gRockArt,z.x+Math.sin(r*3)*3,y-34+dy,r,s,s*.92,a);halo(SUNC,z.x,y-60,46,(.35+.12*Math.sin(t*3+z.x))*a);L.push([z.x,z.y-50,110,STONEC,.5*a])},
+quake(z,n,t,a,L){const b=.6+.4*Math.sin(t*14),x=z.x+(calm?0:Math.sin(t*46)*1.6);pool(STONEC,z.x,z.y,z.r*1.25,.6*a);g.save();fxA(a);g.translate(x,z.y);g.scale(z.r/122,1);for(const d of quakeInk){ink(g,d,null,'#241a10',7);ink(g,d,null,'#ffb84a',3.4);ink(g,d,null,'#fff3c4',1.2*b)}g.restore();dust((t*1.7)%1,Math.floor(t*1.7),{n:5,x:z.x,y:z.y,w:z.r,h:30,r:22,a:.5*a});for(let i=0;i<5;i++){const v=(t*1.3+i*.21)%1,h=(i*.618)%1;cragAt(z.x+(h*2-1)*z.r*.9,z.y-6-46*Math.sin(v*Math.PI),v*5+i,.42,i,a*Math.sin(v*Math.PI))}L.push([z.x,z.y-20,z.r*1.5,STONEC,.6*a])},
+echo(z,n,t,a,L){const h=clamp((n-(z.hit??-9))/.3,0,1),f=z.f||1,k=(.72+.1*Math.sin(t*4+z.x))*a;pool(DUSKC,z.x,z.y,54,.6*a);gPut(shadeEcho,z.x+f*(1-h)*20,z.y+3,(1-h)*.16*f,f*1.02,1.02,k);halo(DUSKC,z.x,z.y-46,42,.35*a);L.push([z.x,z.y-40,90,DUSKC,.4*a])},
+drum(z,n,t,a,L){const h=clamp((n-(z.hit??-9))/.35,0,1),b=1-.16*Math.sin(h*Math.PI)*(1-h),y=z.y;pool(SUNC,z.x,y,70,.6*a);g.save();fxA(a);g.translate(z.x,y+2);g.scale(2-b,b);ink(g,'M-27 -44C-34 -28 -34 -14 -27 0C-12 8 12 8 27 0C34 -14 34 -28 27 -44Z',grad(g,-44,4,'#c98a4a','#8a5428','#4e2c14'),'#241408',2.4);ink(g,'M-27 -42L-14 2L0 -38L14 2L27 -42',null,'#ffe2a0',2);oval(g,0,-44,28,9,'#241408');oval(g,0,-45,25.5,7.5,'#fff2d0');oval(g,0,-45,11,3.2,'#9fe8ff');g.restore();if(h<1)for(const q of[h,h*.7])hoop(z.x,y-46-20*q,26+70*q,q===h?'#9fe8ff':SUNC,3*(1-h)+.6,.9*(1-h)*a,1,.3);noteAt(z.x+18,y-66-4*Math.sin(t*3),SUNC,.6,.8*a,1);L.push([z.x,y-40,110,SUNC,.5*a])},
+whirl(z,n,t,a,L){const big=z.r>110,m=big?7:4,H=big?150:96;pool(HOTC,z.x,z.y,z.r*1.2,.8*a);for(let i=0;i<m;i++){const u=i/(m-1),y=z.y-8-H*u,R=z.r*(.45+.5*u),v=(calm?1:t*9)*(i%2?1:.86)+i*1.3,P=[];for(let j=0;j<=10;j++){const w=v+j*.36;P.push([z.x+Math.cos(w)*R,y+Math.sin(w)*R*.24])}ribbon(P,q=>.5+(big?6:4)*q,i%2?SUNC:HOTC,.9*a)}fxDraw('plume',HOTC,(t*2)%1,z.x,z.y-H*.4,z.r*1.1,H*1.2,.5*a,0,1);sparks((t*2.4)%1,Math.floor(t*2.4),{n:5,x:z.x,y:z.y-40,r:z.r,up:40,c:HOTC});L.push([z.x,z.y-50,z.r*1.8,HOTC,.75*a])}});
+{const d=drawGrow;drawGrow=(n,vis,lights)=>{d(n,vis,lights);const t=calm?0:n;
+for(const e of fighters()){const m=e.gmoon|0;if(!m||e.down||!vis(e.x,120)||e.r!=='shade')continue;if(e!==me&&n-(e.gmoonT||0)>10){e.gmoon=0;continue}for(let i=0;i<m;i++){const v=t*4.2+i*TAU/m,X=e.x+Math.cos(v)*66,Y=e.y-38+Math.sin(v)*22;halo(DUSKC,X,Y,22,.55);gPut(moonCut('#d9c2ff'),X,Y,v+1.571,.24,undefined,Math.sin(v)>-.4?1:.65)}if(e===me)lights.push([e.x,e.y-38,130,DUSKC,.5])}
+const e=me,x=e.x,y=e.y,f=e.f||1;if(!e.in||e.down)return;
+if(e.r==='guard'&&be(0,2)){const u=ripen();if(u>.15){halo(SUNC,x+f*20,y-38,20+34*u,.6*u);if(u>=1)paneAt(SUNC,x+f*24,y-38,.42,.42+.03*Math.sin(t*5),.75)}if((bt.lance||0)>n)fxDraw('needle',SUNC,0,x+f*70,y-40,170,18,.9,0,1)}
+if(e.r==='guard'&&bt.disc>0)for(let i=0;i<bt.disc;i++)hoop(x-f*(26+i*12),y-88-i*6,8,GUARDC,2.4,.95);
+if(e.r==='herb'&&bt.puff>0)for(let i=0;i<bt.puff;i++){const v=t*1.6+i*TAU/8,X=x+Math.cos(v)*50,Y=y-46+Math.sin(v*1.3)*34;halo('#ffe98a',X,Y,12,.7);oval(g,X,Y,2.6,2.6,'#fffdf4')}
+if(e.r==='hunter'&&bt.hawks>0)for(let i=0;i<bt.hawks;i++){const v=t*1.1+i*TAU/bt.hawks;gPut(gHawkArt,x+Math.cos(v)*78,y-150+Math.sin(v)*18,0,(Math.sin(v)>0?-1:1)*.36,.36*(.84+.2*Math.sin(t*20+i)),.9)}
+if(e.r==='hunter'&&(bt.storm||0)>n)hoop(x,y-38,46+3*Math.sin(t*9),LEAFC,2.2,.7);
+if(e.r==='bard'&&be(0,2)&&(bt.bar|0)>=4&&n-(bt.barT||0)<3){const k=bt.bar;for(let i=0;i<k;i++)noteAt(x-34+i*9.7,y-112-(i%2)*6,i>3?SUNC:'#9fe8ff',.5,.95,i%2)}
+if(e.r==='sword'&&bt.blood>0){const u=bt.blood/BQ2.sword.most;halo('#ff7a4a',x-f*20,y-84,16+22*u,.35+.5*u);if(u>=1)hoop(x-f*20,y-84,18+2*Math.sin(t*8),SUNC,2.2,.9)}
+if(e.r==='shade'&&bt.cuts)for(const[q,z]of bt.cuts){if(q.dead)continue;const X=q.x,Y=(q.y??ground(q.x))-Math.min((q.h||90)*.55,70);for(let i=0;i<Math.min(5,Math.ceil(z.n/1.6));i++)fxDraw('needle',i%2?'#d9c2ff':DUSKC,.1,X-16+i*8,Y+(i%2?6:-6),46,6,.85,-.9,1)}
+if(e.r==='fist'&&bt.ember)for(const[q,m]of bt.ember){if(q.dead)continue;const X=q.x,Y=(q.y??ground(q.x))-(q.h||90)-10;for(let i=0;i<m;i++)fxDraw('plume',i%2?SUNC:HOTC,(t*1.4+i*.3)%1,X+(i-(m-1)/2)*13,Y,14,24,.95)}
+if(e.r==='stone'&&(bt.heart||0)>n)hoop(x,y-1,60,STONEC,2.4,.8,1,.24);
+g.globalAlpha=1}}
 ;
 const guBox=$('grow'),growOpen=()=>camp()||!!R.clear&&!inTrial();
-let guTab='lamp',guPick='',guSwap='',guNode='0:1',guHudKey='',guKey='',guSay='',guSayAt=0,guWas=false,guWant='',guFilled='';
+let guTab='lamp',guPick='',guSwap='',guNode='0:1:0',guLook=[-1,-1,-1],guHudKey='',guKey='',guSay='',guSayAt=0,guWas=false,guWant='',guFilled='';
 const guNum=n=>Math.floor(n).toLocaleString('ko-KR'),guLeft=()=>Math.max(0,ptsAt(lvOf())-guBd().reduce((a,v)=>a+BDCOST[v],0)),guBd=()=>bdFit(kitNow().b,ptsAt(lvOf()));
 const guEmpty=()=>{const P=kitNow().p.slice(0,slotsAt(lvOf()));return P.some(k=>!k||!poOwn(k))&&POWER_KEYS.some(k=>poOwn(k)&&!P.includes(k))},growDue=()=>guEmpty()||bdNext().length>0;
 function growHud(){
@@ -14213,7 +14481,7 @@ if(!Object.hasOwn(JOBS,me.r))return;const l=lvOf(),p=Math.round(lvPart()*200)/20
 if(k!==guHudKey){guHudKey=k;$('lvN').textContent=`Lv ${l}`;$('xpF').style.transform=`scaleX(${p})`;$('xpB').title=`레벨 ${l} · 경험치 ${Math.round(p*100)}%`;for(const id of['lvN','forestGrow','growB'])$(id).classList.toggle('due',d)}
 if(!guBox.hidden)guShow()}
 function showGrow(tab){
-if(!me.in||me.down&&!camp())return;if(tab)guTab=tab;menu(false);$('gift').hidden=true;letGo();guWas=growOpen();guSwap='';guSay='';guKey='';
+if(!me.in||me.down&&!camp())return;if(tab)guTab=tab;guLook=[-1,-1,-1];menu(false);$('gift').hidden=true;letGo();guWas=growOpen();guSwap='';guSay='';guKey='';
 const P=kitNow().p.filter(poOwn);if(!Object.hasOwn(POWERS,guPick))guPick=P[0]||POWER_KEYS.find(poOwn)||POWER_KEYS[0];
 guBox.hidden=false;guShow();$(guTab==='lamp'?'guTabL':'guTabP').focus({preventScroll:true})}
 function guShut(){if(guBox.hidden)return;guBox.hidden=true;guSwap='';letGo();document.activeElement?.blur?.()}
@@ -14224,7 +14492,7 @@ function guHint(){const l=lvOf(),s=LV.slots.find(v=>v>l),p=LV.pts.find(v=>v>l);r
 const guHtml={},guPut=(id,h)=>{if(guHtml[id]===h)return false;guHtml[id]=h;$(id).innerHTML=h;return true};
 function guShow(){
 if(guBox.hidden)return;const l=lvOf(),x=xpOf(me.r),q=kitOf(),on=growOpen(),max=l>=LV.max,a=max?(x-LVSUM[l])%LV.over:x-LVSUM[l],b=max?LV.over:lvNeed(l),say=guSay&&now()-guSayAt<3?guSay:'';
-const key=JSON.stringify([guTab,guPick,guSwap,guNode,me.r,x,q,on,say,save.light,save.n.oil,starLeft(),oilLeft(),POWER_KEYS.map(k=>[poGrade(k),poWoke(k)]),document.body.className]);if(key===guKey)return;guKey=key;
+const key=JSON.stringify([guTab,guPick,guSwap,guNode,guLook,me.r,x,q,on,say,save.light,save.n.oil,starLeft(),oilLeft(),POWER_KEYS.map(k=>[poGrade(k),poWoke(k)]),document.body.className]);if(key===guKey)return;guKey=key;
 const f=guBox.contains(document.activeElement)?document.activeElement.dataset.g:'',Y=[...guBox.querySelectorAll('[data-y]')].map(e=>[e.dataset.y,e.scrollTop]);
 guPut('guWho',`<b>${JOBS[me.r].n}</b><i>Lv ${l}</i><span>${guNum(a)} / ${guNum(b)}</span><div><s style="transform:scaleX(${clamp(a/b,0,1)})"></s></div>`);
 guPut('guKits',q.L.map((_,i)=>`<button type="button" data-g="kit:${i}" aria-pressed="${i===q.i}" aria-label="구성 ${i+1}"${on?'':' disabled'}>${i+1}</button>`).join(''));
@@ -14255,23 +14523,25 @@ return`<div id="guTold" style="--h:${q.c}"><div data-y="told"><div class="guHead
     ${g?`<div class="guBtns">${guSwap===k?`<p>바꿀 칸을 누르세요</p><button type="button" data-g="stay">그대로 두기</button>`:`<button type="button" data-g="${fit?'off':'put'}" class="${fit?'':'main'}"${on?'':' disabled'}>${fit?'빼기':'끼우기'}</button>`}
       ${guSwap===k?'':g<5?`<button type="button" data-g="up"${on&&oil>=need?'':' disabled'}>강화<i>기름 ${need}개</i></button>`:'<button type="button" disabled>강화<i>최고 단계</i></button>'}
       ${guSwap===k?'':woke?'<button type="button" disabled>각성<i>완료</i></button>':`<button type="button" data-g="wake"${on&&can&&starLeft()?'':' disabled'}>각성<i>${can?'별빛 1개':LV.wake+'단계부터'}</i></button>`}</div>`:''}</div>`}
-const guTight=()=>document.body.classList.contains('flat')||document.body.classList.contains('slim');
+const guTight=()=>document.body.classList.contains('flat')||document.body.classList.contains('slim'),guLimbs=()=>[...(kitNow().w||'000')].map(Number),guSee=i=>guLook[i]<0?guLimbs()[i]:guLook[i];
 function guPath(on){
-const T=BUILDS[me.r],B=guBd(),left=guLeft(),[a,b]=guNode.split(':').map(Number),tight=guTight(),z=T[a],c=v=>BDCOST[v]-BDCOST[v-1];
-const node=(q,i,v)=>{const ok=B[i]>=v,near=B[i]===v-1&&c(v)<=left;return`<button type="button" class="guNode${ok?' on':near?' near':''}" data-g="node:${i}:${v}" aria-pressed="${ok}"${tight&&guNode===i+':'+v?' data-now':''}><u>${ok?'✓':c(v)}</u><b>${q.L[v-1][0]}</b>${tight?'':`<span>${q.L[v-1][1]}</span>`}</button>`};
-const ok=B[a]>=b,cost=ok?0:BDCOST[b]-BDCOST[B[a]],last=B[a]===b;
+const T=BUILDS[me.r],B=guBd(),W=guLimbs(),left=guLeft(),[a,b,l]=guNode.split(':').map(Number),tight=guTight(),z=T[a],c=v=>BDCOST[v]-BDCOST[v-1],has=(i,v,w)=>B[i]>=v&&(v<2||W[i]===w);
+const cost=(i,v,w)=>BDCOST[v]-(v>1&&B[i]>1&&W[i]!==w?BDCOST[B[i]]:BDCOST[Math.min(B[i],v)]);
+const node=(q,i,v,w)=>{const ok=has(i,v,w),near=!ok&&(B[i]===v-1&&(v<3||W[i]===w)&&c(v)<=left),L=bdList(me.r,i,w)[v-1];return`<button type="button" class="guNode${ok?' on':near?' near':''}" data-g="node:${i}:${v}:${w}" aria-pressed="${ok}"${tight&&guNode===i+':'+v+':'+w?' data-now':''}><u>${ok?'✓':c(v)}</u><b>${L[0]}</b>${tight?'':`<span>${L[1]}</span>`}</button>`};
+const limbs=i=>{const w=guSee(i);return`<div class="guLimbs" role="group" aria-label="두 가지">${[0,1].map(k=>`<button type="button" data-g="limb:${i}:${k}" aria-pressed="${k===w}"${has(i,2,k)?' class="on"':''}>${bdLimb(me.r,i,k)[0]}</button>`).join('')}</div>${tight?'':`<p class="guHow">${bdLimb(me.r,i,w)[1]}</p>`}`};
+const ok=has(a,b,l),n=cost(a,b,l),last=ok&&B[a]===b,D=bdList(me.r,a,l)[b-1];
 const wipe=`<button type="button" data-g="reset"${on&&B.some(Boolean)?'':' disabled'}>초기화</button>`;
 return`${tight?'':`<div id="guPts"><span>빌드 점수 <b>${left}</b> / ${ptsAt(lvOf())}</span>${wipe}</div>`}
-    <div id="guPaths" data-y="path">${T.map((q,i)=>`<div style="--h:${q.c}"><h3>${svg(q.i)}${q.n}</h3><p>${q.say}</p>${[1,2,3].map(v=>node(q,i,v)).join('')}</div>`).join('')}</div>
-    ${tight?`<div id="guNodeD" style="--h:${z.c}"><div data-y="node"><b>${z.L[b-1][0]}</b> ${z.L[b-1][1]}</div><button type="button" data-g="turn" class="${ok?'':'main'}"${on&&(ok?last:cost<=left)?'':' disabled'}>${ok?last?'끄기':'켜짐':`켜기<i>${cost>left?`${cost-left}점 부족`:cost+'점'}</i>`}</button>${wipe}</div>`:''}`}
-function guTurn(i,v){
-const B=guBd(),had=B[i],T=BUILDS[me.r][i];if(!growOpen())return;
-if(had===v)B[i]=v-1;else if(had>v)return guTell('마지막 단계부터 끌 수 있습니다');else{const n=BDCOST[v]-BDCOST[had],l=guLeft();if(n>l)return guTell(l?`빌드 점수가 ${n-l}점 부족합니다`:guNoPts());B[i]=v}
-const up=B[i]>had;kitNow().b=B.join('');if(!bdNext().length)growNews=null;bdPut(i,B[i]);if(up){[0,3,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));guTell(`${T.n}: ${T.L[v-1][0]}`)}else{chime(0,.5);guTell('빌드 점수를 돌려받았습니다')}}
+    <div id="guPaths" data-y="path">${T.map((q,i)=>`<div style="--h:${q.c}"><h3>${svg(q.i)}${q.n}</h3><p>${q.say}</p>${node(q,i,1,0)}${limbs(i)}${[2,3].map(v=>node(q,i,v,guSee(i))).join('')}</div>`).join('')}</div>
+    ${tight?`<div id="guNodeD" style="--h:${z.c}"><div data-y="node"><b>${D[0]}</b> ${D[1]}</div><button type="button" data-g="turn" class="${ok?'':'main'}"${on&&(ok?last:n<=left)?'':' disabled'}>${ok?last?'끄기':'켜짐':`켜기<i>${n>left?`${n-left}점 부족`:n>0?n+'점':'바꾸기'}</i>`}</button>${wipe}</div>`:''}`}
+function guTurn(i,v,w){
+const B=guBd(),W=guLimbs(),swap=v>1&&B[i]>1&&W[i]!==w,had=B[i];if(!growOpen())return;
+if(!swap&&had===v)B[i]=v-1;else if(!swap&&had>v)return guTell('마지막 단계부터 끌 수 있습니다');else{const n=BDCOST[v]-BDCOST[had],l=guLeft();if(n>l)return guTell(l?`빌드 점수가 ${n-l}점 부족합니다`:guNoPts());B[i]=v}
+const up=swap||B[i]>had;kitNow().b=B.join('');if(v>1)guLook[i]=-1;if(!bdNext().length)growNews=null;bdPut(i,B[i],v>1?w:undefined);if(up){[0,3,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));guTell(`${v>1?bdLimb(me.r,i,w)[0]:BUILDS[me.r][i].n}: ${bdList(me.r,i,w)[v-1][0]}`)}else{chime(0,.5);guTell('빌드 점수를 돌려받았습니다')}}
 const guNoPts=()=>{const l=lvOf(),p=LV.pts.find(v=>v>l);return p?`빌드 점수가 없습니다. 레벨 ${p}에 얻습니다`:'빌드 점수가 없습니다. 다른 단계를 끄면 돌려받습니다'};
 const guSave=()=>{kitLoad();keep()};
 function guDo(s){
-const[w,a,b]=s.split(':'),on=growOpen(),q=kitNow(),n=slotsAt(lvOf()),k=guPick;
+const[w,a,b,c]=s.split(':'),on=growOpen(),q=kitNow(),n=slotsAt(lvOf()),k=guPick;
 if(w==='close')return guShut();
 if(w==='tab'){guTab=a;guSwap='';return guShow()}
 if(w==='pw'){guPick=a;guSwap='';return guShow()}
@@ -14279,7 +14549,8 @@ if(w==='stay'){guSwap='';return guShow()}
 if(w==='slot'){const i=+a,had=poOwn(q.p[i])?q.p[i]:'';
 if(on&&guSwap||on&&!had&&poOwn(k)&&!q.p.slice(0,n).includes(k)){guSet(q,i,guSwap||k);return}
 if(had){guPick=had;return guShow()}return guTell(POWER_KEYS.some(poOwn)?'끼울 힘을 먼저 고르세요':'모험에서 보스를 처치하면 힘을 얻습니다')}
-if(w==='node'){if(guTight()&&guNode!==a+':'+b){guNode=a+':'+b;return guShow()}guNode=a+':'+b;return on?guTurn(+a,+b):guShow()}
+if(w==='limb'){guLook[+a]=+b;const[p,v]=guNode.split(':');if(p===a&&v>1)guNode=`${a}:${v}:${b}`;return guShow()}
+if(w==='node'){const z=[a,b,c||0].join(':');if(guTight()&&guNode!==z){guNode=z;return guShow()}guNode=z;return on?guTurn(+a,+b,+(c||0)):guShow()}
 if(!on)return;
 if(w==='kit'){kitOf().i=clamp(+a,0,KITS-1);guSwap='';chime(+a,.5);guSave();return guTell(`${GUNTH[+a]} 구성으로 바꿨습니다`)}
 if(w==='put'&&poOwn(k)){const i=q.p.findIndex((v,i)=>i<n&&(!v||!poOwn(v)));if(i<0){if(n===1)return guSet(q,0,k);guSwap=k;return guShow()}return guSet(q,i,k)}
@@ -14287,8 +14558,8 @@ if(w==='off'){q.p=q.p.map(v=>v===k?'':v);chime(0,.5);guSave();return guTell(`${P
 if(w==='up'){const g=poGrade(k),need=LV.grade[g-1];if(!g||g>4||oilLeft()<need)return;save.n['g_'+k]=cnt('g_'+k)+1;[0,2,4,5].forEach((n,j)=>soon(j*.09,()=>chime(n,.9)));guSave();guFlash();return guTell(`${POWERS[k].n} ${g+1}단계${g+1===3?': 새 효과가 더해졌습니다':''}`)}
 if(w==='wake'){if(poGrade(k)<LV.wake||poWoke(k)||!starLeft())return;save.n['a_'+k]=1;sfx('gate',.7);[0,2,4,5,7].forEach((n,j)=>soon(j*.1,()=>chime(n,1)));guSave();guFlash();return guTell(`${POWERS[k].n}: 각성했습니다`)}
 if(w==='oil'){if(!(save.light>=LV.oilPrice))return;save.light-=LV.oilPrice;save.n.oil=cnt('oil')+1;keep();chime(3,.7);return guTell('등불 기름을 하나 얻었습니다')}
-if(w==='turn'){const[i,v]=guNode.split(':');return guTurn(+i,+v)}
-if(w==='reset'){kitNow().b='000';chime(0,.5);guSave();return guTell('빌드 점수를 모두 돌려받았습니다')}}
+if(w==='turn'){const[i,v,l]=guNode.split(':');return guTurn(+i,+v,+l)}
+if(w==='reset'){kitNow().b=kitNow().w='000';guLook=[-1,-1,-1];chime(0,.5);guSave();return guTell('빌드 점수를 모두 돌려받았습니다')}}
 function guSet(q,i,k){q.p=q.p.map(v=>v===k?'':v);q.p[i]=k;guPick=k;guSwap='';[0,4].forEach((n,j)=>soon(j*.1,()=>chime(n,.8)));guSave();guTell(`${POWERS[k].n}: 등불에 끼웠습니다`)}
 const guFlash=()=>{if(!calm)$('guTold')?.animate?.([{filter:'brightness(2.2)'},{filter:'none'}],{duration:520,easing:'ease-out'})};
 guBox.addEventListener('click',e=>{if(e.target===guBox)return guShut();const b=e.target.closest?.('[data-g]');if(b&&!b.disabled){e.stopPropagation();guDo(b.dataset.g)}});
@@ -14313,9 +14584,9 @@ if(guWant&&growOpen()&&!tale&&!me.down&&guBox.hidden&&$('end').hidden&&!waking){
 if(guBox.hidden)return growHud();
 if(guWas&&!growOpen()||tale||me.down&&!camp())return guShut();if(!guWas&&growOpen())guWas=true;growHud()},300);
 const guTilesPo=()=>Object.keys(me.po).map(k=>{const q=POWERS[k],g=me.po[k];return{k:'gp'+k,n:q.n,d:q.d(g),i:q.i,c:q.c,t:`보스의 힘 · ${q.at} · ${me.woke[k]?'각성':g+'단계'}`,l:g,m:5,x:[g>2?q.p:'',me.woke[k]?q.w:''].filter(Boolean)}});
-const guTilesBd=()=>BUILDS[me.r].map((q,i)=>{const v=me.bd[i];return v?{k:'gb'+i,n:q.n,d:q.say+'.',i:q.i,c:q.c,t:`빌드 · ${v}/3단계`,l:v,m:3,x:q.L.slice(0,v).map(([n,d])=>`${n}. ${d}`)}:null}).filter(Boolean);
+const guTilesBd=()=>BUILDS[me.r].map((q,i)=>{const v=me.bd[i];const w=me.bw[i],z=bdLimb(me.r,i,w);return v?{k:'gb'+i,n:v>1?z[0]:q.n,d:(v>1?z[1]:q.say)+'.',i:q.i,c:q.c,t:`빌드 · ${v>1?q.n+' · ':''}${v}/3단계`,l:v,m:3,x:bdList(me.r,i,w).slice(0,v).map(([n,d])=>`${n}. ${d}`)}:null}).filter(Boolean);
 const growGains=()=>[['보스의 힘',guTilesPo(),poOwnAny()?'등불에 끼운 힘이 없습니다. 위의 성장에서 끼우세요.':'보스를 처음 이기면 얻습니다.'],['빌드',guTilesBd(),ptsAt(me.lv)?'빌드 점수가 남았습니다. 위의 성장에서 고르세요.':`레벨 ${LV.pts[0]}부터 고를 수 있습니다.`]],poOwnAny=()=>POWER_KEYS.some(poOwn);
-const growHelp=()=>[['레벨','직업마다 따로 오릅니다. 방, 보스, 오늘의 숲, 시련의 숲에서 경험치를 얻습니다. 최대 체력과 피해가 조금씩 늘고, 낮은 직업은 경험치를 50% 더 받습니다.'],['보스의 힘','보스를 처음 이기면 얻습니다. 등불에 끼우면 언제나 나옵니다. 모든 직업이 함께 쓰고, 끼우는 칸은 직업마다 따로입니다.'],['등불',`레벨 ${LV.slots[1]}에 둘째 칸, 레벨 ${LV.slots[2]}에 셋째 칸이 열립니다.`],['강화','오늘의 숲에서 얻는 등불 기름으로 5단계까지 올립니다. 3단계에서 새 효과가 더해집니다.'],['각성','시련의 숲 최고 점수로 얻는 별빛으로 엽니다. 3단계부터 할 수 있습니다.'],['빌드','레벨이 오르면 빌드 점수를 얻습니다. 직업마다 갈래 셋이 있고, 언제든 다시 나눌 수 있습니다.']];
+const growHelp=()=>[['레벨','직업마다 따로 오릅니다. 방, 보스, 오늘의 숲, 시련의 숲에서 경험치를 얻습니다. 최대 체력과 피해가 조금씩 늘고, 낮은 직업은 경험치를 50% 더 받습니다.'],['보스의 힘','보스를 처음 이기면 얻습니다. 등불에 끼우면 언제나 나옵니다. 모든 직업이 함께 쓰고, 끼우는 칸은 직업마다 따로입니다.'],['등불',`레벨 ${LV.slots[1]}에 둘째 칸, 레벨 ${LV.slots[2]}에 셋째 칸이 열립니다.`],['강화','오늘의 숲에서 얻는 등불 기름으로 5단계까지 올립니다. 3단계에서 새 효과가 더해집니다.'],['각성','시련의 숲 최고 점수로 얻는 별빛으로 엽니다. 3단계부터 할 수 있습니다.'],['빌드','레벨이 오르면 빌드 점수를 얻습니다. 직업마다 갈래 셋이 있고, 갈래마다 2단계부터 두 가지 중 하나를 고릅니다. 언제든 다시 나눌 수 있습니다.']];
 function growEndRows(star=0){const x=xpOf(me.r),b=lvAt(x),a=lvAt(Math.max(0,x-(tally.xp||0)));return[...(tally.xp?[['경험치','+'+guNum(tally.xp)]]:[]),['레벨',a<b?`${a} → ${b}`:b],...(tally.oil?[['등불 기름','+'+tally.oil]]:[]),...(star?[['별빛','+'+star]]:[])]}
 TIPS.push(
 {k:'g_card',at:()=>bdDue()&&!$('bless').hidden,s:'빌드는 이 직업에 계속 남습니다. 성장 화면에서 언제든 다시 나눌 수 있습니다',ok:()=>!bdDue(),d:12},
