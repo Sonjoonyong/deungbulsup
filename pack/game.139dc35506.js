@@ -1688,7 +1688,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.54';
+const PATCH='11.55';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -15316,7 +15316,7 @@ return {missing,start,arena,step,scale,speed:()=>HORDE.sp*(1+.04*(stage-1)),kill
 ;
 const waitingForest=(()=>{
 const toolsBox=$('forestTools'),invite=$('forestInvite'),board=$('forestBoard'),resumeB=$('forestResume');
-const newsB=$('forestNews'),newsBox=$('newsBoard'),newsRows=$('newsRows');
+const newsB=$('forestNews'),newsFold=$('newsFold'),FOLD='dbs_newsFold',newsBox=$('newsBoard'),newsRows=$('newsRows');
 GLYPH.trial='M0 0C-7 -14 -18 -14 -18 0C-18 14 -7 14 0 0C7 -14 18 -14 18 0C18 14 7 14 0 0Z';
 GHUE.trial='#bd99ff';
 const names={hunt:'모험의 문',day:'오늘의 숲 문',trial:'시련의 문'};
@@ -15489,7 +15489,8 @@ function news(){
 const list=window.forestNews||[];
 if(!newsDrawn&&list.length){
 newsDrawn=true;
-newsB.append(...list.map(q=>{
+folding(lobGet('l',FOLD));
+$('newsOpen').append(...list.map(q=>{
 const line=el('span');
 line.append(el('i',q.v),el('strong',q.t),el('small',q.p[0].match(/^.*?[요다]\.(?=\s|$)/)?.[0]||q.p[0]));
 return line
@@ -15497,6 +15498,15 @@ return line
 }
 return list
 }
+function folding(v){
+newsB.classList.toggle('fold',!!v);newsFold.setAttribute('aria-expanded',String(!v));
+newsFold.lastChild.textContent=!v?'숨기기':v===window.forestNews[0].v?'소식':'새 소식';
+newsFold.classList.toggle('new',!!v&&v!==window.forestNews[0].v)
+}
+newsFold.onclick=()=>{
+const v=newsB.classList.contains('fold')?null:window.forestNews[0].v;
+lobPut('l',FOLD,v);folding(v);newsFold.blur()
+};
 const article=q=>{const box=el('div');box.append(el('i',q.v),el('h3',q.t),...q.p.map(s=>el('p',s)));return box};
 function openNews(){
 if(!camp()||!me.in||busy())return;
@@ -15516,7 +15526,7 @@ if(id!==newsSeq)return;
 const at=newsRows.scrollTop;newsRows.replaceChildren(...list.map(article));newsRows.scrollTop=at;newsRows.focus()
 }catch{if(id===newsSeq){more.disabled=false;more.textContent='불러오지 못했습니다 · 다시 시도'}}
 }
-newsB.onclick=openNews;$('newsClose').onclick=closeNews;
+$('newsOpen').onclick=openNews;$('newsClose').onclick=closeNews;
 async function top(){
 if(checking||Date.now()<rankAt)return;
 const api=window.forestRank;if(!api){weekBest='오프라인';rankAt=Date.now()+5000;return}
