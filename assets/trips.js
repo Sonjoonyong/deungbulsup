@@ -90,7 +90,7 @@ window.forestTrips = kit => {
       acts(button('이 기기의 진행', keepMine(z)), button(`${from(row)}의 진행`, busy(async () => { const r = await act('take', row.run); if (!r.ok) { note('다른 기기에서 이미 끝낸 모험입니다.'); return; } drop(z); await take(row, z.code); }), 'no'), button('취소', shut, 'no')));
   }
   function lost(z, row) {
-    const srv = !row.done && cleanRun(row.body), out = button('타이틀로 나가기', () => { stash(); location.reload(); });
+    const srv = !row.done && cleanRun(row.body), out = button('타이틀로 나가기', quitToTitle);
     if (!srv) { sheet('trip', '다른 기기에서 끝낸 모험입니다', para('여기서 계속해도 보상은 다시 받을 수 없습니다.'), acts(out)); return; }
     sheet('trip', `${from(row)}에서 이어 하고 있습니다`, para('한 모험은 한 기기에서만 이어 할 수 있습니다. 여기서 다시 이어하면 이 기기의 진행을 씁니다.'), cols(z, srv, row), acts(out, button('여기서 다시 이어하기', () => { stash(); const q = mine().find(q => idOf(q) === idOf(z)) || z; keepMine(q)(); }, 'no')));
   }

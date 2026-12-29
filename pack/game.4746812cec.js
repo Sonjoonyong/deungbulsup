@@ -1688,7 +1688,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.52';
+const PATCH='11.53';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -9201,7 +9201,15 @@ if(!camp()){const mine=R.seed===z.seed;enter();toast(mine?'친구들과 다시 �
 if(!savedOf(z.seed)){enter();return}
 const v=S.met;S.met=null;enter();openRun(z,v?v[0]+1:0);if(v)toast('내 진행이 더 앞서 있어 친구들을 불러왔습니다')}
 for(const id of['cont','cont2'])$(id).onclick=()=>resumeRun();
-$('quit').onclick=()=>{stash();location.reload()};
+function quitToTitle(){
+stash();leftNow=1;stayOff();
+try{sessionStorage.removeItem('dbs_go')}catch{}
+const query=new URLSearchParams(location.search);query.delete('camp');
+const url=location.pathname+(query.toString()?'?'+query:'');
+try{history.replaceState(null,'',url)}catch{return location.replace(url)}
+location.reload()
+}
+$('quit').onclick=quitToTitle;
 function followSave(){if(frozen||swapped())return;if(takeSave())keep();keysMake();keyPaint();if(!me.in)contButtons()}
 addEventListener('storage',e=>{if(['dbs_save','dbs_gen'].includes(e.key))followSave();if(!me.in&&!frozen&&(e.key==='dbs_run'||e.key==='dbs_park'))contButtons()});
 addEventListener('pageshow',e=>{if(e.persisted)followSave()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)followSave()});
@@ -10402,7 +10410,7 @@ if(!e.down&&(!busy||e.hp<maxHp(e)*.95||e.shT>n))bar(e.x,y-3,64,e.hp/maxHp(e),e.s
 if(e.saying&&e.saying[1]>n){g.font=F(17);const w=g.measureText(e.saying[0]).width+26,h=fz(17)+15,Y=y-fz(15)-22-h;g.fillStyle='#07090de6';g.beginPath();g.roundRect(e.x-w/2,Y,w,h,2);g.moveTo(e.x-6,Y+h-1);g.lineTo(e.x+6,Y+h-1);g.lineTo(e.x,Y+h+8);g.fill();g.strokeStyle='#c9a96a80';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d0';g.fillText(e.saying[0],e.x,Y+h/2+fz(17)*.36)}}
 if(camp()){labelHome(n,F);if(me.in)labelPract(F)}
 labelLamp(n,vis,F);labelMobs(n,vis,F);labelSurprise(vis,F);labelFolk(vis,F);
-if(camp()&&inView(G.x)){const y=ground(G.x)-212;g.font=F(15);g.lineWidth=4;g.strokeStyle='#04060acc';const s=G.dead?'부활 중':`수련용 골렘 ${golemHp()}`;const X=inX(G.x,g.measureText(s).width/2);g.strokeText(s,X,y-8);g.fillStyle='#ffe2a0';g.fillText(s,X,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
+if(camp()&&inView(G.x)){const y=Math.max(ground(G.x)-212,underTop()+fz(15)+8);g.font=F(15);g.lineWidth=4;g.strokeStyle='#04060acc';const s=G.dead?'부활 중':`수련용 골렘 ${golemHp()}`;const X=inX(G.x,g.measureText(s).width/2);g.strokeText(s,X,y-8);g.fillStyle='#ffe2a0';g.fillText(s,X,y-8);if(!G.dead){bar(G.x,y,150,golemHp()/RULE.golemHp,0,'#ffd569');
 const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.taunt&&G.taunt[1]>n)L.push(['도발 '+(G.taunt[1]-n).toFixed(1),'#ff9477']);g.font=F(14);tags(L,G.x,y-14-fz(15),14)}}
 drawSecretTop(n,L,T,F);
 drawFrontWall(n,L,T);if(miniHere())mini.q.flood(n,L,T);drawBlow(n,L,T);drawGuides(n,L,F);
@@ -10496,7 +10504,15 @@ $('roomBox').hidden=camp()||inClaude;$('backTitle').textContent=camp()?'‹ 대�
 $('backTitle').onclick=camp()?()=>$('card').requestSubmit():()=>showTitle(false)};
 {let y0=null,s0=0,el=null;const st=$('stage');st.addEventListener('pointerdown',e=>{if(!turned)return;for(el=e.target;el&&el!==st;el=el.parentElement)if(el.scrollHeight>el.clientHeight+1&&getComputedStyle(el).overflowY==='auto'){y0=innerWidth-e.clientX;s0=el.scrollTop;return}el=null});st.addEventListener('pointermove',e=>{if(el&&y0!==null)el.scrollTop=s0-(innerWidth-e.clientX-y0)});for(const w of['pointerup','pointercancel'])st.addEventListener(w,()=>{y0=el=null})}
 {let at=-1e9;const box=$('bless'),c=$('cards'),up=()=>{at=performance.now();c.classList.remove('ready');clearTimeout(up.t);up.t=setTimeout(()=>c.classList.add('ready'),Math.max(CARD_WAIT,sceneShut+SCENE_WAIT-at))};new MutationObserver(up).observe(c,{childList:true});new MutationObserver(()=>{if(!box.hidden)up()}).observe(box,{attributes:true,attributeFilter:['hidden']});
-c.addEventListener('click',e=>{if(touch&&performance.now()-at<CARD_WAIT){e.stopPropagation();e.preventDefault()}},true);
+let downAt=null;
+c.addEventListener('pointerdown',e=>{
+if(touch&&e.isPrimary)downAt=e.timeStamp>1e12?e.timeStamp-performance.timeOrigin:e.timeStamp
+},true);
+c.addEventListener('pointercancel',e=>{if(e.isPrimary)downAt=null},true);
+c.addEventListener('click',e=>{
+const start=e.detail&&Number.isFinite(downAt)?downAt:performance.now();downAt=null;
+if(touch&&start-at<CARD_WAIT){e.stopPropagation();e.preventDefault()}
+},true);
 const st=$('stage');let on=false;new MutationObserver(()=>{const v=st.classList.contains('telling');if(on&&!v){sceneShut=performance.now();up()}on=v}).observe(st,{attributes:true,attributeFilter:['class']});
 $('hud').addEventListener('click',e=>{if(e.isTrusted&&justShut()){e.stopPropagation();e.preventDefault()}},true)}
 let tt=0;function toast(s){if(LOB.on){lobNote(s);return}const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -10523,9 +10539,10 @@ const underTop=()=>lowTouch()?yOf(hudBox()[2]-2):-1e9;
 ;
 const TABS=['me','pals','help','set'],GAINS=['공격','불꽃','덩굴','생명','바람','직업'];
 let tabNow='me',tileNow='s0',helpNow=0,meKey='',palKey='',faceAt=0;try{if(TABS.includes(localStorage.dbs_tab))tabNow=localStorage.dbs_tab}catch{}
+const MOVEMENT_ICON={'액션':'M4 8h8l-2-3m2 3-3 3M2 15h6m-3 4h5m7-13 5 6-8 8 2-7-6 2z','공중 공격':'M4 18h16M6 21h12M5 7l7 7 7-7M12 14V2M3 12l3 2m15-2-3 2'};
 const PASSIVE='M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z';
 function skillTiles(){
-const j=JOBS[me.r],L=sheetOf(j);return L.map(([t,n,d,u],i)=>{const id=t==='기본 공격'?0:t==='궁극기'?4:+t.slice(3)||-1,v=id>0?me.vr[id]||0:0,q=id>0?infoOf(me.r,id,v):id?{i:PASSIVE}:j.a;
+const j=JOBS[me.r],L=sheetOf(j);return L.map(([t,n,d,u],i)=>{const id=t==='기본 공격'?0:t==='궁극기'?4:+t.slice(3)||-1,v=id>0?me.vr[id]||0:0,q=id>0?infoOf(me.r,id,v):id?{i:MOVEMENT_ICON[t]||PASSIVE}:j.a;
 return{k:'s'+i,n,d,i:q.i,c:'#e6d3a3',t:[t,u].filter(Boolean).join(' · '),x:v>2&&q.from?[`${q.from}에서 진화한 스킬입니다.`]:v?['변형한 스킬입니다.']:[]}})}
 const pathTiles=()=>{const L=pathSheet();return Object.keys(me.pw).map((k,i)=>{const q=pwCard(k),[t,n,d,no]=L[i],s=pwPart(k);return{k:'p'+k,n,d,i:q.i,c:q.c,t:t==='길'?'큰 축복':`큰 축복 · ${t}`,l:s==='z'?3:+s[0],m:s==='0'?0:3,x:no?[no]:[]}})};
 const relicTiles=()=>Object.keys(me.rel).map(k=>{const q=RELIC[k];return{k:'r'+k,n:q.n,d:q.d,i:q.i,c:q.c,t:q.w?'협동 유물':'개인 유물'}});
@@ -10540,7 +10557,7 @@ const b=blessTiles(),q=quizFx().map((q,i)=>({k:'q'+i,n:q.n,d:q.d,i:q.i||'M4 5c3-
 return[['스킬',skillTiles()],...growGains(),...(q.length?[['퀴즈',q]]:[]),['큰 축복',pathTiles(),'둘째 지역부터 중간 보스를 처치하면 얻습니다.'],['유물',relicTiles(),'보스를 처치하면 얻습니다.'],
 ...(b.length?b.map(([g,L])=>[g,L,'',RESO[g]&&resoAny(g)]):[['축복',[],'방을 클리어하면 얻습니다.']])]}
 const pipsOf=q=>q.m?`<i class="pips">${Array.from({length:q.m},(_,i)=>`<s${i<q.l?' class="on"':''}></s>`).join('')}</i>`:'';
-const tileHtml=q=>`<button type="button" class="tile${q.off?' off':''}" data-k="${q.k}" aria-pressed="${q.k===tileNow}" style="--h:${q.c}">${svg(q.i)}<span>${q.n}</span>${pipsOf(q)}</button>`;
+const tileHtml=q=>`<button type="button" class="tile${q.off?' off':''}" data-k="${q.k}" aria-pressed="${q.k===tileNow}" title="${q.n}" style="--h:${q.c}">${svg(q.i)}<span>${q.n}</span>${pipsOf(q)}</button>`;
 function tellTile(q){$('mnote').style.setProperty('--h',q.c);$('mnote').innerHTML=`${svg(q.i)}<h4>${q.n}</h4><small>${q.t}</small><p>${q.d}</p>${(q.x||[]).map(s=>`<p class="more">${s}</p>`).join('')}`;$('mnote').scrollTop=0}
 function showMe(){
 const L=gainRows(),all=L.flatMap(r=>r[1]),j=JOBS[me.r],hp=maxHp(me),key=JSON.stringify([me.r,hp,all]);if(key===meKey)return;meKey=key;
@@ -10571,7 +10588,9 @@ const fullText=()=>knob('full','전체 화면',document.fullscreenElement?'켜�
 function showSet(){$('full').hidden=inApp||!document.fullscreenEnabled;fullText();$('quit').hidden=$('autoSave').hidden=$('stopB').hidden=camp();anewMenu();keyAsk=keyNote='';showKeys()}
 document.addEventListener('fullscreenchange',fullText);
 function showTab(k=tabNow){
-if(k!==tabNow){tabNow=k;try{localStorage.dbs_tab=k}catch{}}for(const b of $('mtabs').children)b.setAttribute('aria-selected',b.dataset.k===k);for(const z of TABS)$('m_'+z).hidden=z!==k;
+if(k!==tabNow){tabNow=k;try{localStorage.dbs_tab=k}catch{}}
+for(const b of $('mtabs').children){const active=b.dataset.k===k;b.tabIndex=active?0:-1;b.setAttribute('aria-selected',active)}
+for(const z of TABS)$('m_'+z).hidden=z!==k;
 meKey=palKey='';faceAt=0;$('inv').hidden=!(NET.code&&/^http/.test(location.protocol));if(k==='me')showMe();else if(k==='pals')showPals();else if(k==='help')showHelp();else showSet();menuTick()}
 const menu=on=>{$('menu').hidden=!on;$('more').setAttribute('aria-expanded',on);$('says').hidden=true;letGo();if(on){showSet();showTab()}};
 for(const b of $('mtabs').children)b.onclick=e=>{showTab(b.dataset.k);if(e?.detail)b.blur()};
@@ -10581,7 +10600,7 @@ setInterval(menuTick,60);
 function menuKey(e){
 if($('menu').hidden)return false;const c=e.code,L=['ArrowLeft','ArrowRight'].indexOf(c);
 if((c==='Space'||c==='Enter')&&e.target.closest?.('#menu')&&e.target.tagName==='BUTTON')return true;
-if(L>=0){e.preventDefault();if(!e.repeat)showTab(TABS[(TABS.indexOf(tabNow)+(L?1:3))%4]);return true}
+if(L>=0){e.preventDefault();if(!e.repeat){showTab(TABS[(TABS.indexOf(tabNow)+(L?1:3))%4]);if(e.target.closest?.('#mtabs'))$('tab_'+tabNow).focus()}return true}
 if(c==='ArrowUp'||c==='ArrowDown'){e.preventDefault();const p={me:'gain',pals:'pals',help:'how',set:'m_set'}[tabNow];$(p).scrollTop+=c==='ArrowUp'?-64:64;return true}
 if(['a','j','s1','s2','u','roll'].includes(KEYAT[c]))menu(false);return false}
 addEventListener('keydown',e=>{if(e.code==='Escape'&&me.in)menu($('menu').hidden)});
@@ -15545,25 +15564,31 @@ ink(g,'M-16 -12L0 0L16 -12L16 -3L0 10L-16 -3Z','#ffe7a4','#523514',2);g.restore(
 }
 }
 function labels(F){
-g.save();g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#050910';
+g.save();g.textAlign='center';
 const small=fz(13),size=fz(18);
 for(const q of R.gates){
 if(!inView(q.x))continue;
 const trial=q.k==='trial',need=trial?forestTrial.missing():[],here=R.gates[me.gate]===q;
 const lines=need.length?need.map(s=>s+' 클리어'):trial?['1인 · 끝없는 도전']:[];
 let y=Math.max(underTop()+size,ground(q.x)-207),x=q.x;
-const party=lowTouch()&&hudBox()[3];
-if(party&&y-size<yOf(party.bottom+4)){
 g.font=F(18);let width=g.measureText(names[q.k]).width;
 g.font=F(13);for(const s of lines)width=Math.max(width,g.measureText(s).width);
-const safe=cam.x-vw/2+(party.right+6)/sc+Math.min(width,214)/2;
+const half=Math.min(width,214)/2+10,party=lowTouch()&&hudBox()[3];
+if(party&&y-size<yOf(party.bottom+4)){
+const safe=cam.x-vw/2+(party.right+6)/sc+half;
 if(safe<=q.x+50)x=Math.max(x,safe);
 else y=yOf(party.bottom+4)+size
 }
-const put=(s,Y)=>{const fit=inX(x,g.measureText(s).width/2+4),X=party?fit:clamp(fit,q.x-50,q.x+50);g.strokeText(s,X,Y,214);g.fillText(s,X,Y,214)};
-g.font=F(18);g.fillStyle=here?'#ffe1a1':'#fff2d7';put(names[q.k],y);
-g.font=F(13);g.fillStyle='#d6ded6';
-lines.forEach((s,i)=>put(s,y+(i+1)*(small+4)+(need.length?0:1)))
+const gap=small+4,foot=lowTouch()&&here&&y+lines.length*gap+7>ME1.top-fz(16)-32;
+if(foot)y=ground(q.x)+size+5;
+const count=foot&&y+lines.length*gap>yOf(vh*sc-58)?0:lines.length;
+const fit=inX(x,half),X=party?fit:clamp(fit,q.x-50,q.x+50);
+const top=y-size-1,h=size+gap*count+8;
+g.fillStyle=here?'#312514e8':'#06151cd9';g.fillRect(X-half,top,half*2,h);
+g.fillStyle=here?'#f6ca79':'#bfcfbeaa';g.fillRect(X-half,top+h-1,half*2,1.3);
+g.font=F(18);g.fillStyle=here?'#ffe1a1':'#fff4db';g.fillText(names[q.k],X,y,214);
+g.font=F(13);g.fillStyle='#d5e8df';
+for(let i=0;i<count;i++)g.fillText(lines[i],X,y+(i+1)*gap,214)
 }
 g.restore()
 }

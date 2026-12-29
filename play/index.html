@@ -33,8 +33,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.b18d80e3a4.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.52 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.4746812cec.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.53 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -114,6 +114,32 @@ body:not(.touch) #acts kbd{display:block}body:not(.touch) #acts button{padding-t
 #testBuild .verNo{font:inherit;letter-spacing:.04em}#card h1 .verNo{margin-left:10px;font-weight:400;font-size:13px;letter-spacing:0;color:var(--mist);opacity:.8}
 #hud #verC{position:absolute;left:calc(8px + var(--sl));bottom:calc(2px + var(--sb)*.4);font-size:10px;line-height:1.2;color:#dfe8e4;opacity:.55;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
 #stage #ver.in.run.stay{gap:8px;max-width:none;padding:3px 4px 3px 12px;white-space:nowrap}#stage #ver.in.run.stay button{min-height:34px;padding:0 10px;font-size:13px}
+#hud{container:play / inline-size}
+#hud .sigil{display:inline-block;width:20px;height:20px;vertical-align:middle;margin:-3px 7px 0 0;pointer-events:none}
+#hud #who button{white-space:nowrap}
+#hud:not(.inForest) #who{gap:4px}
+#hud:not(.inForest) #who button{padding:0 9px}
+#hud #party:has(#allies:empty){width:fit-content;padding:3px 16px 4px 6px}
+#hud #allies:empty{display:none}
+#hud #net{font-size:13.5px}
+#hud #line{margin-inline:1px}
+#hud #hpn,#hud #acts em,#hud #lvN{font-variant-numeric:tabular-nums}
+#hud #bar{height:20px}
+#hud #hpn{font-size:15px;line-height:20px}
+#hud #guard{top:auto;height:4px}
+#hud #bar::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+#hud #hpn{z-index:2}
+#hud #acts .cool::after{inset:0;padding:3px;pointer-events:none}
+#hud #acts .cool em{font-family:"Forest Sans",sans-serif;line-height:1.1}
+#hud #acts .cool span{opacity:1}
+@container play (max-width:1319px){
+#hud .sigil{width:17px;height:17px;margin-right:5px}
+#hud:not(.inForest) #who .sigil{display:none}
+}
+@container play (max-width:972px){
+#hud:not(.inForest) #who button{padding:0 7px}
+#hud #net{font-size:12.5px}
+}
 #veil{position:absolute;inset:0;background:#031a22;opacity:0;pointer-events:none}
 #top0{left:50%;top:12px;transform:translateX(-50%);width:min(420px,38%);text-align:center}
 #goal{font-size:15px;line-height:1.35;color:var(--gold);word-break:keep-all}
@@ -597,6 +623,126 @@ text-shadow:0 1px 3px #051c20;white-space:nowrap;pointer-events:none
 }
 body:not(.touch):not(.flat) #hud #acts #a4.ready[data-duet] svg{width:21px;height:21px;transform:translateY(-7px)}
 body:not(.touch):not(.flat) #hud #acts #a4.ready[data-duet]::after{font-size:11px}
+#hud,#card{
+--pearl:#f6f1de;--sage:#b7cdc7;--reed:#91dbc5;--brass:#eccb8b;
+--rail:linear-gradient(#1b3036f5,#0a161df7 55%,#071218f7);
+--etch:inset 0 1px #ffe8ba12,inset 0 0 0 1px #050b10,0 2px 5px #02070a66;
+--light:linear-gradient(#ffebbc,#efc47d 90%,#c6954e);
+--pane:radial-gradient(ellipse at 0 0,#23444577,transparent 60%),linear-gradient(150deg,#0d1b21fc,#09131bfc 60%,#0a151bf9);
+}
+#hud .sigil{fill:none;stroke:var(--brass);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#hud :is(#forestTools,#who) button{
+color:var(--pearl);border:1px solid #b5b79668;border-radius:2px;background:var(--rail);box-shadow:var(--etch);
+text-shadow:0 1px 3px #000;transition:color .14s,border-color .14s,background-color .14s
+}
+#hud #forestTools :is(#forestCall,#forestEnter) .sigil,#hud #forestTools #forestGrow .sigil{stroke:var(--reed)}
+#hud #forestTools #forestEnter,#hud #sheet #menuJoin,#hud #sheet #inv{color:#c5f6e6;border-color:#77bca98c;background:linear-gradient(#153a3df7,#0b2228f5)}
+#hud #who #forestRankB{color:#ffe1a4}
+#hud #forestTools #forestResume,#hud #who #blessB,#hud #endActions #forestAgain{color:#ffe4ab;border:1px solid #d6ac68;background:linear-gradient(#42331d,#251e12)}
+#hud :is(#who,#forestTools) button:is(:focus-visible,:hover,:active){background:linear-gradient(#304e4e,#132931);border-color:var(--brass);color:#fff8e9}
+#hud :is(#who,#forestTools) button:active{box-shadow:inset 0 2px 7px #020a0ce0}
+#hud #net{color:var(--sage)}
+#hud #party{background:linear-gradient(90deg,#041116e8,#071419b3 74%,transparent)}
+#hud #allies span{color:var(--pearl)}
+#hud #allies i{border-radius:1px;box-shadow:0 0 0 1px #cbe2cd36}
+#hud #allies i::before{box-shadow:inset 0 1px #ffffff40}
+#hud #goal{color:#ffeac0;background:linear-gradient(90deg,transparent,#041118d9 14% 86%,transparent)}
+#hud.inForest #goal:not(:empty){color:#fff1d1;background:linear-gradient(90deg,#071315c2,#071318eb 24% 76%,#071315c2);box-shadow:0 1px #e5bd7659,0 -1px #e5bd7633}
+#hud.inForest #top0 #nowB,#hud #forestInvite #forestSubmit{background:var(--light);border:1px solid #ffdfa0;box-shadow:var(--etch);color:#281d0f;text-shadow:none}
+#hud.inForest #top0 #nowB kbd{border-color:#69451891;color:#392511}
+#hud.inForest #top0 #nowB:is(:hover,:focus-visible),#hud #forestInvite #forestSubmit:is(:hover,:focus-visible){background:#ffebbe}
+#hud #line{color:#eee0bd;text-shadow:0 1px 3px #000,0 0 4px #000}
+#hud #line b{color:var(--pearl)}
+#hud #lvN{color:var(--brass)}
+#hud #pas{color:#d2e8dc}
+#hud #bar{isolation:isolate;background:#06151cef;box-shadow:0 0 0 1px #081012,0 0 0 2px #d4bb86a6,0 2px 6px #0009}
+#hud #bar::before{background:linear-gradient(90deg,transparent calc(100% - 1px),#04131666 0) left/25% 100%;box-shadow:inset 0 1px #d9fff659,inset 0 -1px #0005}
+#hud #fill{background:linear-gradient(#7adac2,#3aa58e 48%,#207466 52%,#2b8971)}
+#hud .low #fill{background:linear-gradient(#fa9b7a,#d25942 48%,#9e3528 52%,#b4412f)}
+#hud #guard{background:#aadeff;box-shadow:0 -1px #0526358c}
+#hud #hpn{letter-spacing:.02em;text-shadow:0 1px 2px #000,0 0 3px #021114,0 0 6px #001112}
+#hud #xpB{background:#0b141bee;box-shadow:0 0 0 1px #d4bb8655}
+#hud #boss:not(.lamp) div:not(#grit) i{background:linear-gradient(#f38e72,#c74c39 45%,#953025 52%,#b73e2d)}
+#hud #boss #grit i{background:linear-gradient(90deg,#c89c5b,#ffe6a9)}
+#hud #acts button:not(.ready):not(.hold),.touch #hud #pJ:not(.hold){
+background:radial-gradient(ellipse at 50% 0,#24454bef,transparent 80%),#061217ef;
+color:#fcf1d8;box-shadow:inset 0 0 0 1px #c4ac7eaf,inset 0 0 0 3px #050e14a6,0 2px 5px #0008
+}
+#hud #acts svg{stroke-width:1.75}
+#hud #acts .cool{color:#cde1dc}
+#hud #acts .cool em{text-shadow:0 1px 4px #000;color:#fff9e9}
+#hud #acts .cool::after{
+background:conic-gradient(#19282be6 calc(var(--cd,0)*1turn),var(--reed) 0);
+border:1px solid #bbcebd69;border-radius:inherit;
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude
+}
+#hud #acts #a4.cool{background:radial-gradient(ellipse at 50% 0,#4e4027,#181710 84%)}
+#hud #acts #a4.cool::after{background:conic-gradient(#251d12ab calc(var(--cd,0)*1turn),#ffdc91 0);border-color:#ffda8599}
+#hud #acts #a4.ready:not([data-duet]){color:#ffedb8;background:radial-gradient(ellipse at 50% 20%,#895d24,#281c0c);box-shadow:inset 0 0 0 2px #ffdb88,0 0 18px #f8bd5273}
+.touch #hud #acts #a0:not(.hold){background:radial-gradient(ellipse at 50% 0,#805334ed,#301d13eb 85%);box-shadow:inset 0 0 0 1.5px #f4c182,inset 0 0 0 4px #3f2816, inset 0 0 0 5px #ffdda545,0 3px 8px #0008;color:#fff1d5}
+.touch #hud #ring{background:radial-gradient(#09282d80,#031218a1);box-shadow:inset 0 0 0 1px #c2dcca80,inset 0 0 0 6px #06141b40}
+.touch #hud #knob{background:radial-gradient(ellipse at 50% 20%,#fff0c5bb,#b39b6c8c);box-shadow:inset 0 0 0 1px #ffedbead,0 2px 10px #0009}
+body:not(.touch):not(.flat) #hud #acts button:not([data-duet]) kbd{background:#020b10a3;color:#ffe7b7}
+#hud #menu,#hud .panel{background:radial-gradient(ellipse at center,#03131977,#02090ed9)}
+#hud #sheet,#hud .panel .box{
+background:var(--pane);box-shadow:0 0 0 1px #bda57199,inset 0 1px #fbe7b328,0 16px 66px #010508b3;
+--mist:var(--sage);--ink:var(--pearl);--gold:var(--brass);--line:#aecbb933;
+}
+#hud #sheet #mtop,#hud #grow #guTop{background:linear-gradient(90deg,#6cdcb60c,#13283140);border-color:#cfb98252}
+#hud #sheet #mtabs button,#hud #grow #guTabs button{color:#bed0cb}
+#hud #sheet #mtabs .sigil{stroke:currentColor}
+#hud #sheet #mtabs button[aria-selected=true],#hud #grow #guTabs button[aria-selected=true],#hud #tabs button[aria-pressed=true]{
+background:linear-gradient(transparent,#f1ce8124);color:#ffdfa2;box-shadow:inset 0 -2px #e6bc74
+}
+#hud #sheet #mtabs button:is(:hover,:focus-visible),#hud #grow #guTabs button:is(:hover,:focus-visible){color:#fff1cf;background-color:#eed19c0c}
+#hud #sheet #mwho{background:radial-gradient(ellipse 92% 42% at 50% 25%,#78d6b51a,transparent),linear-gradient(#10282c8c,transparent 86%);box-shadow:inset 0 1px #9cc9b447}
+#hud #sheet #mface{background:radial-gradient(ellipse closest-side,#95deba20,transparent 84%,#91ddc51f 85%,transparent 87%)}
+#hud #sheet .kind+.kind{border-color:#c6e1cb20}
+#hud #sheet .kind h4{color:var(--brass)}
+#hud #sheet :is(.kind p,#autoSave,#verL,#mbtn small,#pals .say span,#how dd span,#how dd),#hud #grow #guHint:not(.shut,.say){color:var(--sage)}
+#hud #sheet #gain .tile{
+background:linear-gradient(160deg,color-mix(in srgb,var(--h) 10%,#13272c),#09151c);
+border-color:color-mix(in srgb,var(--h) 32%,transparent);box-shadow:inset 0 1px #ffffff0c
+}
+#hud #sheet #gain .tile[aria-pressed=true]{
+background:linear-gradient(145deg,color-mix(in srgb,var(--h) 26%,#11222a),#0d1a1e);
+border-color:var(--h);color:#fff2d4;box-shadow:inset 0 -3px var(--h)
+}
+#hud #sheet #gain .tile:is(:hover,:focus-visible){border-color:var(--h);color:#fff3d3}
+#hud #sheet #mnote{
+border-color:color-mix(in srgb,var(--h) 50%,transparent);
+background:linear-gradient(145deg,color-mix(in srgb,var(--h) 9%,transparent),transparent 70%)
+}
+#hud #sheet #mnote p{color:#edf0e5}
+#hud #sheet #mnote .more{color:var(--sage)}
+#hud #sheet #pals>div{background:linear-gradient(120deg,#90ceb515,#1427305e);box-shadow:inset 2px 0 #98c9b459}
+#hud #sheet #pals .say .bad{color:#ffd192}
+#hud #sheet #mbtn button::after{background:#192b31;color:var(--sage);box-shadow:inset 0 0 0 1px #74989042}
+#hud #sheet #mbtn button:is([data-on=켜짐],[data-on=크게])::after{background:#133a35;color:#abf4db;box-shadow:inset 0 0 0 1px #93ddc17a}
+#hud #sheet :is(#mbtn,#mrun,#mside) button:is(:hover,:focus-visible){background-color:#accfb41a;color:#fff3d5;border-color:var(--brass)}
+#hud #sheet #helpNav button{color:#c3d2cd}
+#hud #sheet #helpNav button[aria-pressed=true]{color:var(--brass);background:linear-gradient(90deg,#e6bc741f,transparent)}
+#hud :is(#gain,#how,#mnote,#pals,#m_set,#boardRows,#guMain){scrollbar-color:#a1b8a0a8 #09131a80}
+#hud #forestInvite input{border:1px solid #76928b99;background:#041017;color:var(--pearl);border-radius:2px;box-shadow:inset 0 1px 4px #0008}
+#hud #forestInvite input::placeholder{color:#9bb4b2}
+#hud #forestInvite #forestNote{color:#a9dacb}
+#hud #forestInvite #forestInput:focus{border-color:var(--reed);outline:1px solid var(--reed);outline-offset:1px}
+#hud #forestBoard .boardHead button[aria-pressed=true]{background:linear-gradient(#1c3939,#132729);color:#ffdfa2;box-shadow:inset 0 -2px var(--brass)}
+#hud #forestBoard #boardRows>div:nth-child(even){background:#aacdb50a}
+#hud #forestBoard #boardRows>div:first-child{background:linear-gradient(90deg,#d7ac5529,#d7ac550d);box-shadow:inset 2px 0 var(--brass)}
+#hud #boardRows b{color:#c5d9d4}
+#hud #boardRows>div:first-child b{color:#ffde9d}
+#hud #boardRows strong{color:#b1e9d9}
+#hud #sheet button:focus-visible,#hud button:focus-visible{outline:2px solid #ffe4a8;outline-offset:-3px}
+#start #roles button:not(.shut){color:#e5e8da;border-color:#adc7be40;background:linear-gradient(180deg,#182d345e,#213a405e)}
+#start #roles button[aria-pressed=true]{color:#ffe2a4;border-color:#f1ca84;background:radial-gradient(ellipse at bottom,#5e4826,#1a2325);box-shadow:inset 0 -2px #f1ca84}
+#start #roles .shut span,#start #info dt,#start #card input::placeholder{color:var(--sage)}
+#start #detail{background:linear-gradient(130deg,#bddfcb0e,transparent)}
+#start #go{background:var(--light);color:#291b08;text-shadow:none}
+#hud #cards button{background:linear-gradient(175deg,color-mix(in srgb,var(--h) 16%,#102127) 0%,#0a151bfc 60%)}
+#hud #cards button span{color:#ecece1}
+#hud #cards kbd{color:#ffebb7}
 #hud #atlas{z-index:7;top:0;bottom:0;left:calc(-1*var(--sl));right:calc(-1*var(--sr));pointer-events:auto;cursor:pointer;touch-action:none;animation:atlasIn .18s}
 #hud #atlas[hidden]{display:none}
 @keyframes atlasIn{from{opacity:0}}
@@ -724,6 +870,16 @@ body:not(.flat) #hud:has(#nowB:not([hidden]):not(.low)) #toast{top:132px}
 body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:8px;z-index:3}
 @media(max-height:760px){body:not(.flat) #hud:has(#bless:not([hidden])) :is(#goal,#errand,#bits){opacity:0;transition-delay:0s}}
 @media(max-width:1180px){body:not(.touch):not(.flat) #hud:not(:has(:is(#boss,#bless):not([hidden]))):has(:is(#errand,#bits):not(:empty)) :is(#tip,#toast){top:max(17%,112px)}}
+body:not(.touch):not(.flat) #hud #acts{gap:9px}
+body:not(.touch):not(.flat) #hud #acts button{width:56px;height:54px}
+body:not(.touch):not(.flat) #hud #acts button:not([data-duet]) kbd{bottom:2px;width:calc(100% - 6px);line-height:17px}
+body:not(.touch):not(.flat) #hud #acts .cool:not(#a4) svg{width:20px;height:20px;transform:translate(-12px,-8px);opacity:.85}
+body:not(.touch):not(.flat) #hud #acts .cool:not(#a4) em{padding:0 0 15px 20px;font-size:18px}
+.touch #hud #acts .cool em{padding-bottom:16px;font-size:21px}
+.touch #hud #acts .cool span{font-size:12px;white-space:nowrap}
+.touch #hud #bar{height:17px}
+.touch #hud #hpn{font-size:14px;line-height:17px}
+.touch #hud #guard{height:3px}
 #wipeP{position:absolute;left:50%;top:calc(15% + var(--st));transform:translateX(-50%);width:min(440px,64%);text-align:center;pointer-events:none;word-break:keep-all;color:#ece4cf;text-shadow:0 1px 3px #000,0 0 14px #000c;padding:10px 44px 12px;background:linear-gradient(90deg,transparent,#05070ad0 20%,#05070ad0 80%,transparent)}
 #wipeP[hidden]{display:none}
 #wipeP i{display:block;font-style:normal;font-size:13px;letter-spacing:.06em;color:#ff8f98}
@@ -840,6 +996,46 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 .thin #m_me{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.thin #mwho{display:none}.thin #mnote{min-height:150px;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}
 .thin #pals,.thin #m_set{grid-template-columns:minmax(0,1fr)}.thin #m_set{gap:28px}.thin #keysBox{margin-top:0}.thin #keysBox>div{grid-template-columns:repeat(2,minmax(0,1fr))}.thin #hud #mtabs button{padding:0 11px}.thin #m_help{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px}.thin #helpNav{grid-auto-flow:column}
 .turned #menu *{touch-action:none!important}
+#hud #sheet{width:min(1024px,100%);height:min(600px,100%);grid-template-columns:minmax(0,1fr)}
+#hud #sheet .kind{grid-template-columns:68px minmax(0,1fr)}
+#hud #sheet .kind h4{letter-spacing:.01em}
+#hud #sheet #gain{padding:2px 4px 3px 2px}
+#hud #sheet .tile:focus-visible{outline-offset:-3px}
+#hud #sheet #myrole{margin-top:5px}
+#hud #sheet #mnote{padding:16px 14px 14px 22px}
+#hud #sheet #mnote p{overflow-wrap:anywhere}
+#hud #sheet #mnote small{line-height:1.45}
+#hud #sheet #mnote .more{padding-bottom:4px}
+#hud #sheet #mbtn button::after{padding:3px 10px;white-space:nowrap;font-size:14px}
+#hud #sheet #mside button{white-space:nowrap}
+@container play (min-width:900px){
+body:not(.flat) #hud #sheet .kind:first-child{display:block;padding:0 0 15px}
+body:not(.flat) #hud #sheet .kind:first-child h4{margin-bottom:10px}
+body:not(.flat) #hud #sheet .kind:first-child div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+body:not(.flat) #hud #sheet .kind:first-child .tile{width:100%;min-height:72px;height:auto;gap:3px;align-content:center;padding:6px 3px}
+body:not(.flat) #hud #sheet .kind:first-child span{position:static;display:block;clip-path:none;width:100%;height:auto;font-size:14px;line-height:1.25;letter-spacing:0;overflow-wrap:anywhere}
+body:not(.flat) #hud #sheet .kind:not(:first-child){padding:8px 0}
+body:not(.flat) #hud #sheet #mface{margin:18px auto}
+}
+@container play (max-width:972px){
+#hud #sheet #mtabs button{padding:0 11px;font-size:15px}
+#hud #sheet #mside button{padding:0 10px;font-size:14px}
+#hud #sheet #m_me{gap:12px}
+#hud #sheet .kind{grid-template-columns:58px minmax(0,1fr);gap:5px}
+}
+@container play (max-width:755px){
+#hud #mtabs .sigil{display:none}
+#hud #sheet #mtabs button{padding:0 9px;font-size:14px;white-space:nowrap}
+#hud #sheet #mside button{padding:0 7px;font-size:13px}
+#hud #sheet #mside{gap:4px}
+}
+@container play (max-width:565px){
+#hud #sheet #mtabs button{padding:0 6px}
+#hud #sheet #mtop{flex-wrap:wrap}
+#hud #sheet #mside{margin-left:auto}
+}
+.flat #hud #sheet #mnote{padding:7px 6px 6px 12px}
+.thin #hud #sheet #mnote{padding:12px 0 0}
 #lobby{position:relative;width:min(960px,100%);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "seats seats" "set set" "line act";gap:16px 24px;padding:16px 28px 22px;background:var(--pane);box-shadow:0 0 0 1px var(--line),0 30px 90px #000;border-radius:2px;word-break:keep-all}
 #lobby[hidden]{display:none}
 #lobby button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:2px;background:#ffffff08;cursor:pointer;touch-action:manipulation}
@@ -996,54 +1192,33 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #hud.ordeal #endD:not([hidden])~h3{grid-area:4/1}
 #hud.ordeal #endD:not([hidden])~#endB{grid-area:5/1}
 }
-#hud #forestTools{left:12px;top:calc(12px + var(--st));display:flex;gap:6px;z-index:2;pointer-events:auto}
-#hud #forestTools button,#hud #endActions button{min-height:44px;padding:0 14px;white-space:nowrap;margin:0}
-#hud :is(#forestResume,#forestAgain){color:#ffe5ac;background:#352812ed;border:1px solid var(--gold)}
-#hud.inForest :is(#talk,#mapB,#trek,#tip,#errand){display:none}
-#hud.inForest #party{top:calc(66px + var(--st))}
-#hud.inForest #top0{left:508px;right:294px;transform:none;width:auto;top:calc(12px + var(--st));display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
-#hud.inForest #goal{width:fit-content;max-width:100%;padding:4px 10px;line-height:1.35;text-wrap:balance}
-#hud #forestInvite .box{max-width:480px;width:95%;text-align:left;overflow-y:auto;max-height:95%}
+#hud.inForest :is(#talk,#mapB,#trek,#tip,#errand),#hud:not(.inForest) :is(#forestTitle,#forestRankB){display:none}
+#hud.inForest{--edge:18px;--row:calc(16px + var(--st));--pad:11px;--gap:4px;--size:15px;--tool:525px;--side:324px}
+#hud.inForest #forestTools,#hud.inForest #who{top:var(--row);display:flex;align-items:center;gap:var(--gap);pointer-events:auto}
+#hud #forestTools{left:var(--edge);z-index:2}
+#hud.inForest #who{right:var(--edge)}
+#hud.inForest :is(#forestTools,#who) button{min-height:44px;padding:0 var(--pad);font-size:var(--size);white-space:nowrap;margin:0}
+#hud #endActions button{min-height:44px;padding:0 14px;white-space:nowrap;margin:0}
+#hud.inForest #party{top:calc(var(--row) + 51px);left:var(--edge)}
+#hud.inForest #top0{left:var(--tool);right:var(--side);transform:none;width:auto;top:var(--row);display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+#hud.inForest #goal{width:fit-content;max-width:100%;padding:5px 14px;line-height:1.35;text-wrap:balance;margin:0;overflow-wrap:anywhere}
+#hud.inForest #forestTools #forestCall{margin-left:var(--gap)}
+#hud.inForest:has(#forestResume:not([hidden])) #top0{left:calc(var(--tool) + 104px)}
+#hud #forestInvite .box{max-width:510px;width:95%;text-align:left;overflow-y:auto;max-height:95%}
 #forestClose{float:right}
 #forestInvite strong{color:#f7d698;letter-spacing:.15em;font-size:21px}
-#forestInvite input{width:100%;min-width:0;border-radius:3px;min-height:44px;background:#090f17;border:1px solid #655639;color:#eee5d2;padding:6px;font-size:16px}
+#forestInvite input{width:100%;min-width:0;min-height:44px;padding:6px 12px;font-size:16px}
 #forestJoin{margin:10px 0;clear:both}
 #forestJoin label{display:block;margin-bottom:4px}
-#forestNote{color:#a7daca;font-size:14px}
+#forestNote{font-size:14px}
 #endActions{float:right;display:flex;gap:6px}
 .flat #endActions{grid-area:1/2;float:none;align-self:start;justify-self:end}
 #hud.inForest:has(.panel:not([hidden])) #forestTools{visibility:hidden}
-#hud.inForest #nowB{pointer-events:auto;position:static;transform:none;flex:none;padding:0 12px}
-@media(max-width:1120px),(max-height:500px){
-#hud.inForest #top0{left:422px;right:235px;top:calc(6px + var(--st))}
-#hud.inForest #goal{font-size:14px;line-height:1.3;background:#090e18bf}
-#hud #forestTools{top:calc(6px + var(--st));left:7px;gap:4px}
-#hud #forestTools button,#hud #endActions button{padding:0 9px;font-size:14px}
-#hud.inForest #who{top:calc(6px + var(--st))}
-#hud.inForest #nowB{padding:0 9px}
-#hud.inForest #party{max-width:130px}
-#hud.inForest #net{font-size:12px}
-#hud.inForest #toast{top:auto;bottom:20%}
-}
-@media(max-width:700px){
-#hud.inForest #goal{font-size:13px}
-#hud.inForest #nowB kbd{display:none}
-#hud.inForest #goal{padding:1px 3px}
-#hud.inForest #party{display:none}
-}
-#hud:not(.inForest) #forestTitle{display:none}
-#hud #forestTools button{border-radius:3px;border:1px solid #9d89644d;background:#0b0e15d9;color:#e7dec9}
-#hud #forestTools #forestResume{color:#ffdc93;border-color:#b79763}
-@media(max-width:820px){
-#hud.inForest #goal{font-size:13px;line-height:1.2}
-}
-#hud:not(.inForest) #forestRankB{display:none}
-#hud.inForest #who #forestRankB,#hud #forestTools #forestEnter,#hud #sheet #menuJoin{border:1px solid var(--line2);background:#231d11ed;color:var(--gold)}
+#hud.inForest #nowB{pointer-events:auto;position:static;transform:none;flex:none;padding:0 14px}
 #hud #forestInvite,#hud #forestBoard{grid-template-rows:minmax(0,1fr);z-index:9}
 #hud #forestInvite :is(button,input){margin:0;min-height:44px;vertical-align:middle}
-#hud #forestInvite #forestJoin,#hud #forestSend{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#hud #forestInvite #forestJoin,#hud #forestSend{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
 #forestJoin label,#forestSend p{grid-column:1/-1;margin:2px 0}
-#hud #forestInvite #forestSubmit{color:#ffdfa2;border-color:var(--gold);background:#362814}
 #forestInvite #forestNote{margin:8px 0 0}
 #hud #forestBoard .box{width:min(660px,100%);max-height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;text-align:left;overflow:hidden}
 #forestBoard .boardHead{display:flex;align-items:center;gap:6px}
@@ -1059,26 +1234,40 @@ body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{top:auto;bottom:
 #boardRows b,#boardRows strong{color:#f4d394;font-variant-numeric:tabular-nums}
 #boardRows small{display:block;margin-top:4px;color:var(--mist);font-size:14px}
 #boardRows p{margin:16px 0;font-size:15px}
-@media(max-width:1120px),(max-height:500px){
-#hud.inForest #who button{padding:0 9px}
+@container play (max-width:1319px){
+#hud.inForest>*{--edge:12px;--row:calc(10px + var(--st));--pad:8px;--size:14px;--tool:432px;--side:266px}
+#hud.inForest #goal{font-size:15px;padding:4px 8px}
+#hud.inForest #party{max-width:130px}
+#hud.inForest #net{font-size:12px}
+}
+@container play (max-width:1120px){
+#hud.inForest>*{--edge:8px;--row:calc(6px + var(--st));--gap:3px}
+#hud.inForest #top0,#hud.inForest:has(#forestResume:not([hidden])) #top0{top:calc(var(--row) + 48px);left:142px;right:142px}
+#hud.inForest #goal{font-size:14px;line-height:1.25}
+#hud.inForest #nowB{padding:0 10px}
+#hud.inForest #toast{top:auto;bottom:20%}
 #hud #forestBoard .box{gap:5px;padding:9px 14px}
 #hud #forestBoard h2{font-size:20px}
 #hud #forestInvite button{padding:0 12px}
 }
-@media(max-width:972px){
-#hud.inForest #top0{top:calc(55px + var(--st));left:146px;right:146px}
-#hud.inForest #who button,#hud #forestTools button,#hud #sheet #mside button{padding:0 6px;font-size:13px;white-space:nowrap}
-#hud #mtabs button{padding:0 9px;font-size:14px}
+@container play (max-width:820px){
+#hud.inForest>*{--pad:6px;--size:13.5px;--gap:2px}
+#hud.inForest #goal{font-size:13.5px;padding:3px 6px}
+#hud.inForest :is(#forestTools,#who) button{min-width:44px}
+#hud.inForest #forestResume .sigil{display:none}
+#hud.inForest #nowB kbd{display:none}
 }
-@media(max-width:700px){
-#hud.inForest #top0{left:14px;right:14px}
-#hud #forestTools,#hud.inForest #who{gap:2px}
-#hud.inForest #who button,#hud #forestTools button{padding:0 5px;min-width:40px}
+@container play (max-width:740px){
+#hud.inForest>*{--edge:5px;--pad:5px;--size:13px}
+#hud.inForest #party{display:none}
+#hud.inForest #top0,#hud.inForest:has(#forestResume:not([hidden])) #top0{left:12px;right:12px}
+#hud.inForest :is(#forestTools,#who) .sigil{display:none}
 #hud #forestBoard :is(button,select){padding:0 9px;font-size:14px}
 }
-@media(max-width:560px){
-#hud.inForest #who button,#hud #forestTools button{padding:0 3px;font-size:12px}
-#hud #mtabs button{padding:0 4px}
+@container play (max-width:550px){
+#hud.inForest>*{--pad:3px;--size:12px}
+#hud.inForest #forestTools{flex-wrap:wrap;max-width:calc(100% - 177px)}
+#hud.inForest #top0,#hud.inForest:has(#forestResume:not([hidden])) #top0{top:calc(var(--row) + 93px)}
 }
 #hud :is(#forestGrow,#growB,#guTabs button){position:relative}
 .due::after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 7px 2px #ffc45aa6}
@@ -1199,20 +1388,20 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 
 <div id="hud" hidden>
   <div id="party"><div id="net"></div><div id="allies"></div></div>
-  <div id="who"><button id="talk" type="button">말하기</button><button id="blessB" type="button" hidden></button><button type="button" id="forestRankB">랭킹</button><button id="giftB" type="button">나무의 선물</button><button id="more" type="button" aria-expanded="false">메뉴</button></div>
-  <div id="forestTools" hidden>
-    <button type="button" id="forestJob">직업·스킬</button>
-    <button type="button" id="forestGrow">성장</button>
-    <button type="button" id="forestCall">친구 부르기</button>
-    <button type="button" id="forestEnter">방 코드 입력</button>
-    <button type="button" id="forestResume" hidden>이어하기</button>
+  <div id="who"><button id="talk" type="button"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13h-9l-6 4v-4H3zm5 5h8m-8 4h5"/></svg>말하기</button><button id="blessB" type="button" hidden></button><button type="button" id="forestRankB"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4c0 9-10 9-10 0ZM7 6H3c0 5 2 7 6 7m8-7h4c0 5-2 7-6 7m-3 2v4m-5 2h10m-7-2h4"/></svg>랭킹</button><button id="giftB" type="button"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h18v4H3zM5 13v8h14v-8m-7-4v12m0-12C2 9 4 1 8 3c2 1 4 4 4 6Zm0 0c10 0 8-8 4-6-2 1-4 4-4 6Z"/></svg>나무의 선물</button><button id="more" type="button" aria-expanded="false"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h10m6-2 2 2-2 2-2-2zM3 18h18"/></svg>메뉴</button></div>
+  <div id="forestTools" role="group" aria-label="대기 숲" hidden>
+    <button type="button" id="forestJob"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4l4 1 11 12-2 2L5 8zM14 19l5-5m-1 4 3 3M4 20l5-5m-4-1 5 5m4-10 3-4 4-1-1 4-4 3"/></svg>직업·스킬</button>
+    <button type="button" id="forestGrow"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21v-8C12 7 16 4 22 3c0 6-4 10-10 10ZM12 17C5 17 3 13 2 8c7 0 10 4 10 9ZM6 21h12"/></svg>성장</button>
+    <button type="button" id="forestCall"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-8 15-8 16 0m1-15v7m-3.5-3.5h7"/></svg>친구 부르기</button>
+    <button type="button" id="forestEnter"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h17M3 16h17M10 3 7 21M17 3l-3 18"/></svg>방 코드 입력</button>
+    <button type="button" id="forestResume" hidden><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m2-3 6 4-6 4z"/></svg>이어하기</button>
   </div>
   <div id="forestInvite" class="panel" role="dialog" aria-labelledby="forestInviteTitle" hidden><div class="box">
     <button type="button" id="forestClose">닫기</button><h2 id="forestInviteTitle">친구 부르기</h2>
     <div id="forestSend"><p>내 방 코드 <strong id="forestCode"></strong></p>
     <input id="forestLink" readonly aria-label="초대 링크"><button type="button" id="forestShare">링크 보내기</button></div>
     <form id="forestJoin"><label for="forestInput">친구의 방 코드 또는 초대 링크</label>
-      <input id="forestInput" autocorrect="off" autocapitalize="none" autocomplete="off" placeholder="코드 또는 초대 링크">
+      <input id="forestInput" aria-describedby="forestNote" enterkeyhint="go" spellcheck="false" autocorrect="off" autocapitalize="none" autocomplete="off" placeholder="코드 또는 초대 링크">
       <button type="submit" id="forestSubmit">합류하기</button></form>
     <button type="button" id="forestLeave">내 대기 숲으로</button>
     <p id="forestNote" role="status"></p>
@@ -1246,11 +1435,11 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
   <div id="me"><div id="line"><b id="jobn"></b><i id="lvN"></i><span id="pas"></span></div><div id="bar"><div id="fill"></div><div id="guard"></div><span id="hpn"></span></div><div id="xpB"><i id="xpF"></i></div></div>
   <div id="acts"><button id="a0" type="button"></button><button id="a1" type="button"></button><button id="a2" type="button"></button><button id="a3" type="button" aria-label="구르기" title="구르기: 짧게 미끄러지며 0.28초 동안 무적이 됩니다. 공격이 닿는 순간 구르면 저스트 회피! 궁극기 게이지가 차고 그 적이 약해집니다"><kbd>Shift</kbd><svg viewBox="0 0 24 24"><path d="M3 15a8 8 0 1 1 9 5M3 15l-1.500-4M3 15l4-1.500M14 20h7M17 16h4"/></svg><span>구르기</span><em></em></button><button id="a4" type="button"></button></div>
   <div id="menu" hidden><div id="sheet" role="dialog" aria-label="메뉴">
-    <div id="mtop"><div id="mtabs" role="tablist"><button type="button" role="tab" data-k="me">내 정보</button><button type="button" role="tab" data-k="pals">친구</button><button type="button" role="tab" data-k="help">도움말</button><button type="button" role="tab" data-k="set">설정</button></div><span id="mside"><button type="button" id="menuJoin">방 코드 입력</button><button id="growB" type="button">성장</button><button id="shut" type="button">닫기</button></span></div>
-    <section id="m_me"><div id="mwho"><canvas id="mface" aria-hidden="true"></canvas><h3 id="myjob"></h3><p id="myrole"></p></div><div id="gain"></div><div id="mnote" role="status"></div></section>
-    <section id="m_pals" hidden><div id="palTop"><p id="palNet"></p><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button></div><div id="pals"></div></section>
-    <section id="m_help" hidden><div id="helpNav"></div><dl id="how"></dl></section>
-    <section id="m_set" hidden><div><h3>소리와 화면</h3><div id="mbtn"><button id="mute" type="button">소리</button><button id="song" type="button">음악</button><button id="full" type="button" hidden>전체 화면</button><button id="bigB" type="button" hidden>버튼 크기</button><button id="buzzB" type="button" hidden>진동</button><button id="ecoB" type="button">절전</button></div><p id="verL"></p></div>
+    <div id="mtop"><div id="mtabs" role="tablist" aria-label="메뉴"><button type="button" role="tab" data-k="me" id="tab_me" aria-controls="m_me"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 4-5 8-8 10-3-2-8-6-8-10V6zM12 7l3 5-3 4-3-4z"/></svg>내 정보</button><button type="button" role="tab" data-k="pals" id="tab_pals" aria-controls="m_pals"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM1 20c1-8 13-8 14 0m0-16a4 4 0 0 1 0 8m2 2q5 1 5 6"/></svg>친구</button><button type="button" role="tab" data-k="help" id="tab_help" aria-controls="m_help"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 4v14q6 0 10 2 4-2 10-2V4c-4 0-7 0-10 2Zm0 0v14M5 9l4 1m-4 3 4 1"/></svg>도움말</button><button type="button" role="tab" data-k="set" id="tab_set" aria-controls="m_set"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10M7 6l2-2 2 2-2 2zm7 6 2-2 2 2-2 2zm-7 6 2-2 2 2-2 2z"/></svg>설정</button></div><span id="mside"><button type="button" id="menuJoin">방 코드 입력</button><button id="growB" type="button">성장</button><button id="shut" type="button">닫기</button></span></div>
+    <section id="m_me" role="tabpanel" aria-labelledby="tab_me"><div id="mwho"><canvas id="mface" aria-hidden="true"></canvas><h3 id="myjob"></h3><p id="myrole"></p></div><div id="gain"></div><div id="mnote" role="status"></div></section>
+    <section id="m_pals" role="tabpanel" aria-labelledby="tab_pals" hidden><div id="palTop"><p id="palNet"></p><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button></div><div id="pals"></div></section>
+    <section id="m_help" role="tabpanel" aria-labelledby="tab_help" hidden><div id="helpNav"></div><dl id="how"></dl></section>
+    <section id="m_set" role="tabpanel" aria-labelledby="tab_set" hidden><div><h3>소리와 화면</h3><div id="mbtn"><button id="mute" type="button">소리</button><button id="song" type="button">음악</button><button id="full" type="button" hidden>전체 화면</button><button id="bigB" type="button" hidden>버튼 크기</button><button id="buzzB" type="button" hidden>진동</button><button id="ecoB" type="button">절전</button></div><p id="verL"></p></div>
       <div><h3>모험</h3><div id="mrun"><button type="button" id="forestTitle">타이틀로</button><button type="button" id="trialExit" hidden>시련 그만두기</button><button id="swap" type="button">직업·방 바꾸기</button><button id="anewB" type="button" hidden>다 함께 처음부터</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div><p id="autoSave" hidden>자동으로 저장됩니다. 전투 중에 나가면 그 방의 처음부터 이어집니다.</p></div><div id="keysBox" hidden></div></section>
   </div></div>
 </div>
@@ -1401,7 +1590,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="../pack/game.b18d80e3a4.js" onerror="again(this)"></script>
-<script src="../assets/settings.7a0bc906bd.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.100ed9739c.js" onerror="again(this)"></script><script src="../assets/account.20181d29b1.js" onerror="again(this)"></script>
+<script src="../pack/game.4746812cec.js" onerror="again(this)"></script>
+<script src="../assets/settings.6d9b467861.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/account.20181d29b1.js" onerror="again(this)"></script>
 </body>
 </html>
