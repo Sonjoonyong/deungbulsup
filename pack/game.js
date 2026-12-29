@@ -1785,7 +1785,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.59';
+const PATCH='11.60';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3320,10 +3320,10 @@ if(!q.awake){if(D<(m.boss?700:560)||mobHp(q)<q.max||R.k==='wave'||R.k==='guard'|
 if(lampRoom()&&D>190&&!(q.taunt?.[1]>t)){tx=lampX();ty=ground(tx)}
 if(m.boss&&t>q.next&&F.length>1&&!(q.taunt?.[1]>t)&&Math.random()<.45){const L=F.filter(e=>Math.abs(e.x-q.x)<760),v=L[Math.random()*L.length|0];if(v){tx=v.x;ty=v.y}}
 const dx=tx-q.x,dist=Math.abs(dx),lamp=lampRoom()&&tx===lampX();
-if(t>q.next&&(!inTrial()||forestTrial.visible(q.x))&&!swarmBusy(q)&&dist<(q.chief?Math.max(620,m.see):m.see)&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
+if(t>q.next&&(!inTrial()||forestTrial.may(q))&&!swarmBusy(q)&&dist<(q.chief?Math.max(620,m.see):m.see)&&!(lamp&&dist<70)&&!(m.acts[0]==='dash'&&Math.abs(ty-q.y)>150)){
 let L=inTrial()&&q.k==='moth'?m.acts.filter(k=>k!=='dusk'):[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(!inTrial()&&m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
 if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
-L=L.filter(k=>L.length<2||k!==q.last);let k=nextAct(q,L);if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=inTrial()&&q.k==='moth'?['seed','stare']:[...COMBO[q.k]];k=inTrial()&&q.k==='moth'?'plunge':m.acts.at(-1)}q.last=k;
+L=L.filter(k=>L.length<2||k!==q.last);let k=nextAct(q,L);if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=inTrial()&&q.k==='moth'?['seed','stare']:[...COMBO[q.k]];k=inTrial()&&q.k==='moth'?'plunge':m.acts.at(-1)}if(inTrial())k=trialShift.fair(q,k);q.last=k;
 const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1-WARY.boss*waryAll():eager()*(1-WARY.rest*waryAll()))*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx+(HOPPER.has(q.k)?(q.id%5-2)*13:0)),Math.round(ty),q.an);return}
 if(taught(q)&&!swarm()&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
 const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.boss?m.far+(q.id%3)*14:spotOf(q,m),go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
@@ -3715,7 +3715,7 @@ dews=[];vents=[];if(camp()||calmRoom())return;const dry=R.t>=5;const r=rngOf(R.s
 for(let i=0;i<n;i++){const x=R.k==='boss'?W*(i?.86:.14):520+(W-900)*(i+.2+r()*.6)/n;dews.push({x,y:ground(x),got:0})}
 if(z===3&&['hunt','elite','glow'].includes(R.k))for(let x=640+r()*160;x<W-420;x+=430+r()*220)if(!dews.some(q=>Math.abs(q.x-x)<90))vents.push({x,o:r()*VENT.every,on:0})}
 const ventAt=q=>((now()-R.at+q.o)%VENT.every)-(VENT.every-VENT.warn-VENT.burn);
-function terrainTick(dt){landTick(dt);
+function terrainTick(dt){landTick(dt);if(inTrial())trialShift.tick(dt);
 const t=now();
 for(const q of dews)if(!q.got)for(const e of mineL())if(!e.down&&e.hp<maxHp(e)-1&&Math.abs(e.x-q.x)<34&&e.y>q.y-60){q.got=t;heal(e,maxHp(e)*.18);ring(q.x,q.y-20,80,'#b9f29a',.5,5);break}
 if(R.clear)return;
@@ -15395,11 +15395,88 @@ e.preventDefault();
 if(cover.hidden)showTitle(false);else chooseHero()
 });
 ;
+const SHIFTS={
+dark:{n:'그믐',d:'등불 주변만 보입니다. 적을 처치하면 잠시 밝아집니다'},
+crack:{n:'갈라진 땅',d:'갈라지는 땅을 피해 남은 땅과 발판으로 옮기세요'},
+twin:{n:'쌍둥이 보스',s:'쌍둥이',d:'보스 둘이 함께 나옵니다. 둘 다 처치하세요'}};
+const SHIFTW=['dark twin crack','twin crack dark','crack dark twin','dark crack twin','twin dark crack','crack twin dark'].map(s=>s.split(' '));
+const shiftWeek=(t=Date.now())=>{const d=Math.floor((t+32400000-64800000)/86400000);return d-(d+5)%7},shiftOrder=(w=shiftWeek())=>SHIFTW[Math.floor(w/7)%6];
+const shiftsAt=(s,O)=>{const n=Math.floor(s/10);return n<1?[]:n<4?[O[n-1]]:[O[(n-4)%3],O[(n-3)%3]]};
+const shiftName=L=>L.map(k=>SHIFTS[k].n).join(' + ');
+const GLOOM={r:225,up:75,most:250,fade:85,a:.9};
+const RIFT={gap:240,x0:210,n:8,r:96,every:8,warn:2,on:7.4,grace:.35,beat:.6};
+const TWINS=[['oldroot','turtle'],['king','stag'],['owl','oldroot'],['queen','turtle'],['stag','owl'],['king','oldroot']];
+const PINNED=new Set(['eclipse','nova','gale','seed']);
+const trialShift=(()=>{
+let order=SHIFTW[0],on=[],from=0,boost=0,dim=0,rad=GLOOM.r,seen=0,foot=0,hit=0,broke=-1;
+const has=k=>inTrial()&&on.includes(k);
+function start(O=shiftOrder()){order=O;on=[];boost=dim=foot=hit=0;broke=-1;rad=GLOOM.r}
+function to(s){
+const L=shiftsAt(s,order);if(L.join()===on.join())return false;
+if(L.includes('crack')&&!on.includes('crack')){from=now();broke=-1}
+on=L;foot=0;sound('wave');quake=Math.max(quake,.2);ring(me.x,me.y-36,190,'#c9b0ff',.8,7);
+title(shiftName(L),L.length>1?'두 변이가 겹칩니다':SHIFTS[L[0]].d,3000);return true
+}
+const next=s=>{const L=shiftsAt(s+1,order);return L.join()===shiftsAt(s,order).join()?'':shiftName(L)};
+function pits(){
+if(!has('crack'))return null;const u=Math.max(0,now()-from),k=Math.floor(u/RIFT.every),v=u-k*RIFT.every;
+if(v>=RIFT.on+.3)return null;const L=[];for(let i=k%2;i<RIFT.n;i+=2)L.push(RIFT.x0+i*RIFT.gap);
+return{k,L,w:Math.min(1,v/RIFT.warn),a:v<RIFT.warn?0:clamp(Math.min((v-RIFT.warn)*6,(RIFT.on+.3-v)*3.4),0,1),on:v>=RIFT.warn&&v<RIFT.on}
+}
+function tick(dt){
+boost=Math.max(0,boost-GLOOM.fade*dt);const p=pits();if(!p){foot=0;return}
+if(p.on&&broke!==p.k){broke=p.k;sound('crumble',{x:me.x,v:.7});quake=Math.max(quake,.16);for(const x of p.L)if(Math.abs(x-me.x)<620)burst(x,ground(x)-8,'#ff9a5a',9)}
+if(p.on&&me.g&&!me.on&&!me.down&&!(me.dash>0)&&p.L.some(x=>Math.abs(me.x-x)<RIFT.r)){foot+=dt;if(foot>RIFT.grace&&now()>=hit){hit=now()+RIFT.beat;hurt(me,maxHp(me)*(.045+.001*forestTrial.stage),null,1);burst(me.x,me.y-6,'#ff8a4a',6)}}
+else foot=Math.max(0,foot-dt*2)
+}
+const glad=()=>{if(has('dark'))boost=Math.min(GLOOM.most,boost+GLOOM.up)};
+function fair(q,k){
+if(!MOBS[q.k].boss||!has('crack')&&!q.twin)return k;if(q.chain)q.chain=q.chain.filter(z=>!PINNED.has(z));if(!PINNED.has(k))return k;
+const L=MOBS[q.k].acts.filter(z=>!PINNED.has(z)&&z!=='dusk'),M=L.filter(z=>z!==q.last);return(M.length?M:L)[Math.random()*(M.length||L.length)|0]
+}
+const turn=q=>!q.twin||!mobs.some(z=>z!==q&&!z.dead&&z.twin&&z.act&&now()-z.act.t0<1.1);
+const hole=art2(208,66,104,12,q=>{
+const edge='M-100 -3L-86 2 -70 -3 -48 3 -22 -2 4 3 30 -3 52 2 74 -3 90 2 100 -3L92 14 82 22 70 38 46 44 20 50 -8 47 -34 51 -58 42 -76 34 -84 20 -94 12Z',G=q.createLinearGradient(0,-4,0,52);
+G.addColorStop(0,'#2a0d08');G.addColorStop(.4,'#a8401a');G.addColorStop(1,'#ffc066');q.fillStyle=G;q.fill(new Path2D(edge));q.lineWidth=2.4;q.strokeStyle='#0a0507';q.stroke(new Path2D(edge));
+q.lineWidth=1.6;q.strokeStyle='#ffb765';q.stroke(new Path2D('M-88 5L-70 1 -48 7 -22 2 4 7 30 1 52 6 74 1 88 5'));
+for(const[x,y,w,r]of[[-66,9,17,-.16],[-30,13,21,.1],[8,10,18,-.08],[40,14,20,.14],[72,9,14,-.2]]){q.save();q.translate(x,y);q.rotate(r);ink(q,`M${-w} -4L${w*.4} -6 ${w} -2 ${w*.7} 6 ${-w*.6} 7Z`,'#241a20','#0a0507',1.6);ink(q,`M${-w*.8} -3L${w*.4} -5 ${w*.8} -2`,null,'#6d4a3e',1.3);q.restore()}
+});
+const slab=(x,a)=>{const c=hole.c,z=c.width/208;g.save();g.globalAlpha=a;for(let i=0;i<4;i++){const l=x-104+i*52,y=ground(l),s=(ground(l+52)-y)/52;g.save();g.transform(1,s,0,1,l,y);g.drawImage(c,i*52*z,0,52*z,c.height,0,-12,52.5,66);g.restore()}g.restore()};
+function floor(n,vis,lights){const p=pits();if(!p||p.a<=0)return;for(const x of p.L)if(vis(x,130)){slab(x,p.a);lights.push([x,ground(x)-6,150,'#ff8a45',.75*p.a])}}
+const ZIG=[-1,-.82,-.66,-.47,-.3,-.12,.06,.25,.41,.6,.78,1];
+function rift(x,p,n){
+const r=RIFT.r+4,t=calm?0:n,u=p.w<1?p.w:1,al=p.w<1?.55+.45*u:p.a;if(al<=.02)return;g.save();g.lineJoin=g.lineCap='round';
+const path=k=>{g.beginPath();ZIG.forEach((z,i)=>{const X=x+z*r*k,Y=ground(X)-1+[0,3,-2.5,1.5,-3.5,2.5,-1,3.5,-2,1,-3,0][i];i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()};
+shine(g,'#ff9a3c',x,ground(x)-6,r*(.5+.5*u),(.2+.3*u)*al);
+g.globalAlpha=al;g.strokeStyle='#1a0c06';g.lineWidth=9;path(1);g.strokeStyle='#8a5a2a';g.lineWidth=4;path(1);g.strokeStyle=p.w<1?'#ffd27a':'#ffb04a';g.lineWidth=p.w<1?4.5:3.2;path(u);
+for(const s of[-1,1]){const X=x+s*r,Y=ground(X);g.strokeStyle='#ffcf7a';g.lineWidth=3;g.beginPath();g.moveTo(X,Y-20-6*u);g.lineTo(X,Y+3);g.stroke()}
+if(p.w<1){if(!calm)for(let i=0;i<5;i++){const w=(t*1.1+i*.618)%1,X=x+((i*.618+.2)%1*2-1)*r*u;oval(g,X,ground(X)-4-w*30*u,2.6*(1-w)+.8,2.6*(1-w)+.8,'#e8b060')}}
+else{const L=[];for(let i=-3;i<=3;i++){const X=x+i*26;L.push([X,ground(X)+3])}flames(L,t*3,(calm?22:22+4*Math.sin(t*5+x))*p.a,0)}
+g.restore()
+}
+function over(n){
+const dt=clamp(n-seen,0,.1);seen=n;const want=has('dark')&&!me.down?1:0;dim+=(want-dim)*Math.min(1,dt*2.2);rad+=(GLOOM.r+boost-rad)*Math.min(1,dt*7);
+if(dim>.02){
+const x=me.x,y=me.y-40,R=rad,m=over.fill??=(()=>{const m=g.createRadialGradient(0,0,.6,0,0,1.4);m.addColorStop(0,'#04050b00');m.addColorStop(.5,'#04050b9c');m.addColorStop(1,'#04050b');return m})();
+g.save();g.globalAlpha=GLOOM.a*dim;g.fillStyle=m;g.translate(x,y);g.scale(R,R);g.fillRect((cam.x-vw/2-60-x)/R,(cam.y-vh*1.5-y)/R,(vw+120)/R,vh*3/R);g.restore();
+const near=q=>Math.abs(q.x-cam.x)<vw/2+60;
+for(const q of mobs)if(!q.dead&&!q.hid&&near(q)&&Math.hypot(q.x-x,q.y-q.h/2-y)>R*.8)shine(g,'#ff6a50',q.x,q.y-q.h*.6,MOBS[q.k].boss?70:20,.8*dim);
+for(const s of shots)if(s.foe&&near(s))shine(g,'#ff9477',s.x,s.y,24,.9*dim);
+forestTrial.draw()
+}
+const p=pits();if(p)for(const x of p.L)if(Math.abs(x-cam.x)<vw/2+130)rift(x,p,n)
+}
+return{start,to,next,has,pits,tick,glad,fair,turn,floor,over,get on(){return on},get order(){return order},get rad(){return rad}}
+})();
+{const f=drawTerrain;drawTerrain=(n,vis,lights)=>{f(n,vis,lights);if(inTrial())trialShift.floor(n,vis,lights)}}
+{const f=drawTells;drawTells=n=>{if(inTrial())trialShift.over(n);f(n)}}
+;
 const forestTrial=(()=>{
 const bosses=LONG.flatMap(z=>BOSSES[z]),pending=[];
 const missing=()=>[!swordOpen()&&'모험 64번째 방',!fistOpen()&&'오늘의 숲 24번째 방'].filter(Boolean);
 const count=$('trialCount'),hud=$('hud');
-let stage=1,kills=0,won=0,sent=0,next=0,reward=false,choosing=false,wait=0,ended=false;
+let stage=1,kills=0,won=0,sent=0,next=0,reward=false,choosing=false,wait=0,ended=false,calm0=0,told=0,twin=false;
+const queue=[];
 const elapsed=()=>Math.max(0,Math.floor((now()-R.at)*1000)),score=()=>50*(stage-1)+10*kills+400*won;
 const visible=x=>Math.abs(x-cam.x)<vw/2-54;
 function reached(s){
@@ -15423,13 +15500,14 @@ function arena(){
 R.gates=[];tally={...run0,t0:now()};clearBless();kitLoad();
 Object.assign(me,body(W/2,{r:me.r}),{mh:extraHp(),ult:0,an:null,dash:0,slam:0,go:null,armor:0,cheer:0,bloom:0,chorus:0,hide:0,ripo:0,saved:0});
 Object.assign(me,{x:W/2,y:ground(W/2),vx:0,vy:0,g:true,on:null,inv:now()+1.5,hp:maxHp(me)});
-cam.x=me.x;cam.y=me.y-70;R.at=now();next=0;veil();runHud()
+cam.x=me.x;cam.y=me.y-70;R.at=now();next=0;trialShift.start();veil();runHud()
 }
 function scale(q){
 const boss=MOBS[q.k].boss;
 if(!boss)weaken(q);
 q.extra=null;q.baseHp=boss?Math.round(900+Math.min(300,MOBS[q.k].hp*.05)):q.max;
 q.basePow=boss?1:q.pow;
+if(boss&&twin){q.twin=1;q.baseHp=Math.round(q.baseHp*.6);q.basePow=.8}
 strengthen(q)
 }
 function strengthen(q){
@@ -15437,45 +15515,50 @@ const max=Math.round(q.baseHp*(1+.06*(stage-1)));
 if(q.mine)q.mine=Math.round(q.mine*max/q.max);
 q.max=max;q.pow=q.basePow*(1+.08*(stage-1))
 }
-function warn(k){
-const boss=!!MOBS[k].boss,delay=boss?2.5:1.2;
+function warn(k,late=0){
+const boss=!!MOBS[k].boss,delay=(boss?2.5:1.2)+late;
 const left=Math.max(120,cam.x-vw/2+64),right=Math.min(W-120,cam.x+vw/2-64);
 let x,room=-1;
 for(let i=0;i<12;i++){
 const pos=lerp(left,right,Math.random()),d=Math.abs(pos-me.x);
 if(d<(boss?210:146)||d>550)continue;
-const space=Math.min(130,...pending.map(p=>Math.abs(p.x-pos)));
+const space=Math.min(boss?300:130,...pending.map(p=>Math.abs(p.x-pos)));
 if(space>room){room=space;x=pos}
 }
 if(x===undefined)return false;
 pending.push({k,x,boss,delay,at:now()+delay});
-if(boss){sound('wave');toast(MOBS[k].n+' 등장') }
+if(boss){sound('wave');if(!twin||queue.length>1)toast(twin?queue.map(z=>MOBS[z].n).join(', ')+' 등장':MOBS[k].n+' 등장')}
 return true
 }
 function step(){
 const t=now(),level=1+Math.floor(elapsed()/30000);
 if(level!==stage){
 stage=level;for(const q of alive())strengthen(q);
-if(!me.down)chime(3,.6)
+if(!me.down){chime(3,.6);if(trialShift.to(stage))calm0=t+3}
 }
 if(me.down)return finish();
+if(told<stage&&elapsed()%30000>=25000){told=stage;const s=trialShift.next(stage);if(s){toast('5초 뒤 변이 · '+s);chime(1,.6)}}
 if(reward)return offerPrize();
-const cap=Math.min(HORDE.cap[0],4+stage),live=alive();
-if(sent<Math.floor(stage/5)&&sent===won){
+const cap=Math.min(HORDE.cap[0],4+stage)-(trialShift.on.length?SLACK:0),live=alive();
+if(sent<Math.floor(stage/5)&&sent===won&&t>=calm0){
+twin=trialShift.has('twin');queue.push(...(twin?TWINS[sent%TWINS.length]:[bosses[sent%bosses.length]]));sent++
+}
+if(queue.length){
 if(live.length+pending.length>=cap){
-if(pending.length)pending.pop();
+const spare=pending.findLastIndex(p=>!p.boss);
+if(spare>=0)pending.splice(spare,1);
 else{
-const q=live.reduce((a,b)=>Math.abs(a.x-me.x)>Math.abs(b.x-me.x)?a:b);
-q.dead=t;q.gone=true;q.act=null
+const q=live.filter(z=>!MOBS[z.k].boss).reduce((a,b)=>!a||Math.abs(a.x-me.x)<Math.abs(b.x-me.x)?b:a,null);
+if(q){q.dead=t;q.gone=true;q.act=null}
 }
 }
-if(warn(bosses[sent%bosses.length]))sent++
+if(warn(queue[0],twin&&queue.length<2?1.5:0))queue.shift()
 }
 for(let i=pending.length;i--;){
 const p=pending[i];if(t<p.at)continue;
 pending.splice(i,1);
 if(!visible(p.x)||Math.abs(p.x-me.x)<(p.boss?145:92)){
-if(p.boss)sent--;
+if(p.boss)queue.push(p.k);
 continue
 }
 const q=spawn(p.k,p.x);q.awake=true
@@ -15486,6 +15569,7 @@ const pool=SWARM[LONG[(stage-1)%LONG.length]];
 for(let i=0;i<Math.min(n,next?1:4);i++)warn(dice(Math.random,pool));
 next=t+.8
 }
+const SLACK=1;
 function draw(){
 if(!pending.length)return;
 g.save();
@@ -15500,7 +15584,10 @@ g.restore()
 }
 function kill(q){
 if(ended||!(q.mine>0))return;
-if(MOBS[q.k].boss){won++;reward=true}else kills++
+trialShift.glad();
+if(!MOBS[q.k].boss){kills++;return}
+if(queue.length||pending.some(p=>p.boss)||alive().some(z=>MOBS[z.k].boss))return;
+won++;reward=true
 }
 function hold(dt,ms){
 if(ended||choosing||document.hidden)return true;
@@ -15558,9 +15645,9 @@ forestTrial.report?.({elapsed:elapsed(),kills,bosses:won,score:points,stage})
 }
 function hudText(){
 $('goal').style.setProperty('--progress',(elapsed()%30000/300).toFixed(1)+'%');
-return stage+'단계 · '+score()+'점 · '+Math.ceil((30000-elapsed()%30000)/1000)+'초'
+return stage+'단계 · '+(trialShift.on.length?shiftName(trialShift.on)+' · ':'')+score()+'점 · '+Math.ceil((30000-elapsed()%30000)/1000)+'초'
 }
-return {missing,start,GOAL,goalMet,reached,stageBest,arena,step,scale,speed:()=>HORDE.sp*(1+.04*(stage-1)),kill,draw,visible,hold,choose,hud:hudText,get choosing(){return choosing},get stage(){return stage}}
+return {missing,start,GOAL,goalMet,reached,stageBest,arena,step,scale,speed:()=>HORDE.sp*(1+.04*(stage-1)),may:q=>visible(q.x)&&trialShift.turn(q),kill,draw,visible,hold,choose,hud:hudText,get choosing(){return choosing},get stage(){return stage}}
 })();
 ;
 const OPENAT=8*PER;
@@ -16078,7 +16165,7 @@ const small=fz(13),size=fz(18);
 for(const q of R.gates){
 if(!inView(q.x))continue;
 const trial=q.k==='trial',need=trial?forestTrial.missing():[],here=R.gates[me.gate]===q;
-const lines=quizLow()&&!here?[]:need.length?need.map(s=>s+' 클리어'):trial?['1인 · 끝없는 도전']:[];
+const lines=quizLow()&&!here?[]:need.length?need.map(s=>s+' 클리어'):trial?['1인 · 끝없는 도전','변이 '+shiftOrder().map(k=>SHIFTS[k].s||SHIFTS[k].n).join(' → ')]:[];
 let y=Math.max(underTop()+size,ground(q.x)-207),x=q.x;
 g.font=F(18);let width=g.measureText(names[q.k]).width;
 g.font=F(13);for(const s of lines)width=Math.max(width,g.measureText(s).width);
