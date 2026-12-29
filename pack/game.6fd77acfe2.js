@@ -1785,7 +1785,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.58';
+const PATCH='11.59';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -9317,7 +9317,7 @@ const rooms=end===2?len:d-1,s=dayScore(end,rooms,sec,deep,tally.late,tally.relit
 if(first&&D>q.last){q.row=q.last===D-1?q.row+1:1;q.last=D;q.n++;got=DAYGIFT;save.light+=got}
 if(best&&D>=q.d)Object.assign(q,{d:D,s,r:rooms,t:deep});
 if(end===2)dayMark();keep();return{D,s,best:q.d===D?q.s:s,fresh:best,rooms,got,row:q.row,deep,win:end===2,sec}}
-const dayBrag=z=>`등불숲 오늘의 숲 ${dayText(z.D)}\n${JOBS[me.r].n} · 깊이 ${z.deep} · ${z.win?`클리어 ${z.sec/60|0}분 ${z.sec%60|0}초`:`${z.rooms}번째 방 도달`}\n${z.s}점`;
+const dayBrag=z=>`엠버포레스트 오늘의 숲 ${dayText(z.D)}\n${JOBS[me.r].n} · 깊이 ${z.deep} · ${z.win?`클리어 ${z.sec/60|0}분 ${z.sec%60|0}초`:`${z.rooms}번째 방 도달`}\n${z.s}점`;
 let dayNew=0;
 function dayPanel(z){dayNew=z?.fresh&&z.s>0?1:0;const e=$('endD');e.hidden=!z;if(!z)return;
 e.innerHTML=`<b>오늘의 숲 ${dayText(z.D)}</b><strong>${z.s}점</strong><span>${z.fresh?'오늘의 최고 기록 달성!':`오늘의 최고 기록 ${z.best}점`}${z.row>1?` · ${z.row}일 연속 도전`:''}${z.got?` · 오늘의 첫 모험 보상 빛조각 ${z.got}`:''}</span><button type="button">기록 복사</button>`;
@@ -9591,7 +9591,7 @@ e.innerHTML=`<h3>다른 기기에서 이어 하기</h3><p>기록은 이 기기�
 const[a,b]=e.querySelectorAll('.replay button[type]'),f=e.querySelector('form');
 a.disabled=true;
 carryCode().then(c=>{code=c;a.disabled=false},()=>{a.textContent='기록을 준비할 수 없습니다'});
-a.onclick=async()=>{const s=web?`${location.href.split('#')[0]}#save.${code}`:code;if(web&&touch&&navigator.share)try{await navigator.share({title:'등불숲 내 기록',url:s});return}catch(x){if(x.name==='AbortError')return}
+a.onclick=async()=>{const s=web?`${location.href.split('#')[0]}#save.${code}`:code;if(web&&touch&&navigator.share)try{await navigator.share({title:'엠버포레스트 내 기록',url:s});return}catch(x){if(x.name==='AbortError')return}
 try{await navigator.clipboard.writeText(s);a.textContent='복사 완료! 새 기기에서 여세요'}catch{const i=f.querySelector('input');i.value=s;i.select();a.textContent='아래 글자를 복사하세요'}};
 if(b&&old)b.onclick=()=>{if(b.dataset.sure)putAll(old,null);else{b.dataset.sure=1;b.textContent='한 번 더 누르면 되돌립니다'}};
 f.onsubmit=async x=>{x.preventDefault();askCarry(await readCarry(f.querySelector('input').value))};return e}
@@ -9650,7 +9650,7 @@ function showPause(){
 const box=$('pause').firstElementChild,L=crewRows(),kind='rest'+(R.clear?1:0),key=kind+JSON.stringify(L);if(box.dataset.k===key)return;const web=NET.code&&/^http/.test(location.protocol),at=runText({d:R.d,seed:R.seed});
 if(!box.dataset.k.startsWith(kind)){
 box.replaceChildren(el('h2','오늘은 여기까지'),el('p',!R.clear?`지금 나가면 다음에 ${at} 앞에서 이어집니다.${nearby().length?' 이 방을 클리어하면 친구들에게도 이 창이 표시됩니다.':''}`:R.k==='halt'?`다음에는 ${at} 앞에서 이어집니다.`:`${at}까지 클리어했습니다. 다음에는 이 갈림길에서 이어집니다.`),el('div'),el('p',NET.code?`${web?'다음에 이 링크를 열고':'다음에'} '이어하기'를 누르면 다시 모입니다. 일부만 모여도 되고, 다른 기기에서도 내 캐릭터를 선택할 수 있습니다.`:"다음에 '이어하기'를 누르면 됩니다."),
-btn('저장하고 나가기',()=>$('quit').click()),...(web?[btn('다시 모일 링크 복사',async b=>{const url=location.href.split('#')[0]+'#'+NET.code,text=`등불숲 이어하기 · ${at}`;if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='복사 완료'}catch{b.textContent=url}},1)]:[]),btn('계속하기',endPause,1),btn(dayOf(R.seed)?'모험 끝내고 빛조각 받기':'모험 끝내고 빛조각과 기록 받기',b=>{if(b.dataset.sure){S.quit=R.seed;me.acted=1;mateTick();return}b.dataset.sure=1;b.textContent=nearby().length?'모두의 모험이 끝납니다. 한 번 더 누르면 종료':'더는 이어할 수 없습니다. 한 번 더 누르면 종료'},1));box.children[2].className='crew'}
+btn('저장하고 나가기',()=>$('quit').click()),...(web?[btn('다시 모일 링크 복사',async b=>{const url=location.href.split('#')[0]+'#'+NET.code,text=`엠버포레스트 이어하기 · ${at}`;if(touch&&navigator.share)try{await navigator.share({title:'엠버포레스트',text,url});return}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='복사 완료'}catch{b.textContent=url}},1)]:[]),btn('계속하기',endPause,1),btn(dayOf(R.seed)?'모험 끝내고 빛조각 받기':'모험 끝내고 빛조각과 기록 받기',b=>{if(b.dataset.sure){S.quit=R.seed;me.acted=1;mateTick();return}b.dataset.sure=1;b.textContent=nearby().length?'모두의 모험이 끝납니다. 한 번 더 누르면 종료':'더는 이어할 수 없습니다. 한 번 더 누르면 종료'},1));box.children[2].className='crew'}
 box.dataset.k=key;box.children[2].replaceChildren(...L.map(([a,b])=>{const e=el('div');e.append(el('b',a),el('span',b));return e}));if(savedAt<0&&!box.querySelector('.warn')){const e=el('p','이 브라우저는 저장이 차단되어 있습니다. 친구들의 저장에 내 캐릭터가 남아 있으니, 다음에 접속해 내 이름을 선택하세요.');e.className='warn';box.children[2].after(e)}
 $('pause').hidden=false}
 function mateTick(){
@@ -10835,7 +10835,7 @@ function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.a
 SAYS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=touch?s:`${i+1} ${s}`;b.onclick=()=>{speak(i);b.blur()};$('says').append(b)});
 $('talk').onclick=()=>{$('says').hidden=!$('says').hidden;$('talk').blur()};
 $('inv').onclick=async()=>{const url=location.href.split('#')[0]+'#'+NET.code;$('inv').blur();
-if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text:'숲에서 만나자! 링크를 누르면 바로 들어올 수 있어',url});return}catch(e){if(e.name==='AbortError')return}
+if(touch&&navigator.share)try{await navigator.share({title:'엠버포레스트',text:'숲에서 만나자! 링크를 누르면 바로 들어올 수 있어',url});return}catch(e){if(e.name==='AbortError')return}
 try{await navigator.clipboard.writeText(url);toast('초대 링크 복사 완료! 친구에게 보내 주세요')}catch{toast(url)}};
 knob('mute','소리',muted?'꺼짐':'켜짐');
 $('mute').onclick=()=>{setMute(!muted);$('mute').blur()};
@@ -13924,7 +13924,7 @@ if(b.id==='galaSave'?(!q.on||q.step!==galaLast()):$('end').hidden)return;
 q.saving=true;b.disabled=true;b.textContent='준비 중';
 let label='사진 저장';
 try{
-const image=galaPhoto(q),name='등불숲-'+q.date+'-'+q.d+'번째방.png';
+const image=galaPhoto(q),name='엠버포레스트-'+q.date+'-'+q.d+'번째방.png';
 const blob=await new Promise(resolve=>image.toBlob(resolve,'image/png'));
 image.width=image.height=1;
 if(!blob)throw Error('PNG');
@@ -15733,7 +15733,7 @@ function lobSet(r,c){if(r&&jobShut(r)){lobNote(LOCKS[r].say);lobDraw();return}if
 function lobReadyGo(){enableAudio();wide();if(lobMine()){lobStart();return}if(LOB.ph!=='room')return;LOB.rd=LOB.rd===LOB.seq?0:LOB.seq;chime(LOB.rd?4:1,.6);lobPoke();lobDraw()}
 const lobNote=s=>{LOB.note=s;LOB.noteAt=performance.now()};
 async function lobShare(){
-const url=location.href.split('#')[0]+'#'+LOB.code;if(touch&&navigator.share)try{await navigator.share({title:'등불숲',text:`등불숲 대기방에서 기다릴게. 방 코드 ${LOB.code}`,url});return}catch(e){if(e.name==='AbortError')return}
+const url=location.href.split('#')[0]+'#'+LOB.code;if(touch&&navigator.share)try{await navigator.share({title:'엠버포레스트',text:`엠버포레스트 대기방에서 기다릴게. 방 코드 ${LOB.code}`,url});return}catch(e){if(e.name==='AbortError')return}
 try{await navigator.clipboard.writeText(url);lobNote('초대 링크 복사 완료! 친구에게 보내 주세요')}catch{lobNote(`방 코드 ${LOB.code}`)}lobDraw()}
 function lobGift(on){const h=$('hud');if(on){showPage('gift');$('gift').hidden=false;$('start').hidden=true;h.hidden=false;h.classList.add('gifting')}else if(h.classList.contains('gifting')){h.classList.remove('gifting');$('gift').hidden=true;if(LOB.on){h.hidden=true;$('start').hidden=false;lobPoke();lobDraw()}}}
 $('giftX').addEventListener('click',()=>lobGift(false));

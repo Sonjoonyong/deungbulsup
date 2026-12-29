@@ -77,12 +77,12 @@
   const step = (pic, text) => { const li = make('li'); li.innerHTML = pic + `<p>${text}</p>`; li.firstElementChild.setAttribute('aria-hidden', 'true'); return li; };
   function steps(show) {
     const safari = ios && /Version\/(\d+)/.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|Whale|DuckDuckGo/.test(UA) ? +/Version\/(\d+)/.exec(UA)[1] : 0;
-    const add = step(`<div class="pic"><i>${icon}등불숲</i><i>웹 앱으로 열기<span class="on"></span></i><i class="hit top">추가</i></div>`, `<b>추가</b>를 누르세요. '웹 앱으로 열기'가 보이면 켜 두세요.`);
+    const add = step(`<div class="pic"><i>${icon}엠버포레스트</i><i>웹 앱으로 열기<span class="on"></span></i><i class="hit top">추가</i></div>`, `<b>추가</b>를 누르세요. '웹 앱으로 열기'가 보이면 켜 두세요.`);
     const pick = step(list, `목록을 내려 <b>홈 화면에 추가</b>를 누르세요. 안 보이면 '더 보기'를 먼저 누르세요.`);
     if (show ? show === 'android' : !ios) return [
       step(`<div class="pic"><div class="bar"><i>${addr}</i><i class="hit">${DOTV}</i></div></div>`, `브라우저의 <b>메뉴</b>를 누르세요.`),
       step(`<div class="pic"><i class="dim">새 탭</i><i class="hit">${PLUS}홈 화면에 추가</i></div>`, `<b>홈 화면에 추가</b>나 <b>앱 설치</b>를 누르세요.`),
-      step(`<div class="pic"><i>${icon}등불숲</i><i class="hit top">설치</i></div>`, `<b>설치</b>를 누르세요.`)];
+      step(`<div class="pic"><i>${icon}엠버포레스트</i><i class="hit top">설치</i></div>`, `<b>설치</b>를 누르세요.`)];
     if (pad && !show) return [step(`<div class="pic"><div class="bar"><i>${addr}</i><i class="hit">${SHARE}</i></div></div>`, `화면 위쪽의 <b>공유</b> 버튼을 누르세요.`), pick, add];
     if (show || safari >= 26) return [step(`<div class="pic"><div class="bar"><i>${addr}</i><i class="hit">${DOTS}</i></div><i class="hit">${SHARE}공유</i></div>`, `주소창의 <b>메뉴</b> 버튼을 누르고 <b>공유</b>를 누르세요. 공유 버튼이 바로 보이면 그것을 누르세요.`), pick, add];
     if (safari) return [step(`<div class="pic"><i class="dim">${addr}</i><div class="bar"><i></i><i class="hit">${SHARE}</i><i></i></div></div>`, `화면 아래 가운데의 <b>공유</b> 버튼을 누르세요.`), pick, add];
@@ -140,19 +140,19 @@
     if (room || !had) kids.push(button('브라우저로 열기', () => leave(false), 'main'));
     if (had) kids.push(button('하던 기록 가지고 열기', () => leave(true), room ? '' : 'main'));
     kids.push(button('여기서 하기', shut, 'plain'));
-    sheet(inside + ' 안에서 열려 있습니다', '사파리나 크롬으로 열면 화면을 넓게 쓰고 홈 화면에도 설치할 수 있습니다. 기록은 여기와 따로 저장됩니다.' + (room && ios ? ` 홈 화면에 등불숲이 있으면 앱에서 방 코드 ${room}를 넣어도 됩니다.` : ''), make('div', {className: 'row2'}, ...kids));
+    sheet(inside + ' 안에서 열려 있습니다', '사파리나 크롬으로 열면 화면을 넓게 쓰고 홈 화면에도 설치할 수 있습니다. 기록은 여기와 따로 저장됩니다.' + (room && ios ? ` 홈 화면에 엠버포레스트가 있으면 앱에서 방 코드 ${room}를 넣어도 됩니다.` : ''), make('div', {className: 'row2'}, ...kids));
   }
 
   /* ----- 아이폰: 홈 화면 앱에서 기록 받기, 사파리로 온 초대 ----- */
   async function take(text, say) {
     const q = typeof text === 'string' && text.length < 40000 ? await readCarry(text.trim()) : null;
-    if (!q) { say?.('등불숲 기록이 아닙니다. 사파리에서 다시 복사해 주세요.'); return false; }
+    if (!q) { say?.('엠버포레스트 기록이 아닙니다. 사파리에서 다시 복사해 주세요.'); return false; }
     shut(); if (played()) askCarry(q); else putAll(q, null); return true;
   }
   function bring() {
     const note = make('p'); note.setAttribute('role', 'status');
     const i = make('input', {placeholder: '복사한 기록 붙여넣기', autocomplete: 'off'}); i.setAttribute('aria-label', '복사한 기록'); i.oninput = () => { if (i.value.length > 20) take(i.value, s => { note.textContent = s; }); };
-    sheet('사파리 기록 가져오기', "사파리에서 등불숲을 열고 '홈 화면에 설치'와 '하던 기록 복사'를 차례로 누른 뒤 여기로 돌아오세요.", make('div', {className: 'row2'}, button('붙여넣기', () => paste(s => { note.textContent = s; }), 'main')), i, note);
+    sheet('사파리 기록 가져오기', "사파리에서 엠버포레스트를 열고 '홈 화면에 설치'와 '하던 기록 복사'를 차례로 누른 뒤 여기로 돌아오세요.", make('div', {className: 'row2'}, button('붙여넣기', () => paste(s => { note.textContent = s; }), 'main')), i, note);
   }
   async function paste(say) {
     let text = ''; try { text = await navigator.clipboard.readText(); } catch {}
@@ -160,8 +160,8 @@
     if (!await take(text, say) && !say) bring();
   }
   function invited() {
-    const b = button('방 코드 복사', () => copy(room, b, '복사했습니다. 홈 화면의 등불숲을 여세요'), 'main');
-    sheet('방 코드 ' + room, "홈 화면의 등불숲에서 하려면, 앱을 열고 '게임 시작'을 누른 뒤 방 코드를 넣으세요. 여기서 하면 사파리에 저장된 기록으로 참여합니다.", make('div', {className: 'row2'}, b, button('여기서 하기', shut, 'plain')));
+    const b = button('방 코드 복사', () => copy(room, b, '복사했습니다. 홈 화면의 엠버포레스트를 여세요'), 'main');
+    sheet('방 코드 ' + room, "홈 화면의 엠버포레스트에서 하려면, 앱을 열고 '게임 시작'을 누른 뒤 방 코드를 넣으세요. 여기서 하면 사파리에 저장된 기록으로 참여합니다.", make('div', {className: 'row2'}, b, button('여기서 하기', shut, 'plain')));
   }
 
   /* ----- 화면에 놓기 ----- */

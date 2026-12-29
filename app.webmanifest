@@ -1,7 +1,7 @@
 {
  "id": "/play/",
- "name": "등불숲",
- "short_name": "등불숲",
+ "name": "엠버포레스트",
+ "short_name": "엠버포레스트",
  "description": "꺼진 등불 여덟 개를 되찾으러 떠나는 2D 협동 액션 게임",
  "lang": "ko",
  "start_url": "play/",
