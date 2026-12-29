@@ -90,7 +90,10 @@
   const period=d=>date(d).replaceAll('-','.')+' 토 18:00 – '+(date(d+7).slice(0,4)===date(d).slice(0,4)?stamp(d+7):date(d+7).replaceAll('-','.'))+' 토 17:59';
   const points=n=>Number(n).toLocaleString('ko-KR')+'점';
   const el=(tag,str)=>{const node=document.createElement(tag);node.textContent=str;return node};
-  let day=0,week=0,size=2,seq=0,rows=[],refreshed='',activeDay=0;
+  const fromGame=page==='rank'&&location.search?new URLSearchParams(location.search):null;
+  const party=tabs.find(b=>b.dataset.n===fromGame?.get('size'))||tabs.find(b=>b.dataset.n==='2');
+  if(party)choose(tabs,party);
+  let day=0,week=0,size=party?Number(party.dataset.n):2,seq=0,rows=[],refreshed='',activeDay=0;
   let mode=page==='rank'&&location.hash==='#trial'?'trial':page==='rank'&&location.hash==='#daily'?'day':'quest';
   const quest=()=>mode==='quest',trial=()=>mode==='trial',teamSize=()=>trial()?1:size;
   const span=s=>(s>=3600?Math.floor(s/3600)+'시간 ':'')+Math.floor(s/60)%60+'분 '+pad(s%60)+'초';
@@ -112,7 +115,9 @@
   function tick(){
     const d=today(),w=thisWeek();
     if(d!==day||w!==week){
-      const selected=Number(input?.value),follow=!selected||selected===week;
+      const wanted=Number(fromGame?.get('week'));
+      const selected=!week&&wanted<=w&&wanted>=w-21&&(w-wanted)%7===0?wanted:Number(input?.value);
+      const follow=!selected||selected===week;
       day=d;week=w;
       if(input){
         input.replaceChildren();

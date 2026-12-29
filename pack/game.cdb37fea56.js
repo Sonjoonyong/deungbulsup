@@ -1679,7 +1679,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.50';
+const PATCH='11.51';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -2853,6 +2853,9 @@ if(R.k==='boss'){flash();const n=partOf(R.d),b=mobs.find(q=>MOBS[q.k].boss),x=b?
 soon(calmRoom()?.6:R.k==='boss'?3.6:1.1,()=>{$('toast').classList.remove('on');askBless()});stash()}
 const timeText=m=>`${m>=3600?`${m/3600|0}시간 `:''}${(m/60|0)%60}분 ${m%60|0}초`;
 function finish(end,d){
+if(end===1&&otherTabWrote()&&behindRun(tally.seed,d,tally.got===d)){
+clearBless();toast('다른 창에 더 앞선 모험이 있어 그 기록을 남겼습니다');return
+}
 const here=me.in||waking,m=Math.max(0,now()-tally.t0),got=reward(end,d),Z=here?dayEnd(end,d,m,tally.seed,R.t0):null;dayPanel(Z);questPanel(here?questEnd(end):null);dropRun();if(here)runFeats(end,d,m);if(here)growEnd(end,!!Z?.got);endFeats();$('endT').textContent=end===2?'숲에 불이 돌아왔습니다':'등불이 꺼졌습니다';
 $('endS').textContent=end===2?`큰 등불 ${routeOf(tally.seed).length}개를 모두 되찾았습니다.`:`${ZONES[zoneOf(d,tally.seed)].n} ${d}번째 방까지 도달했습니다.`;$('endS').textContent+=` ${omensOf(tally.seed).map(o=>o.n).join('과 ')}이었습니다.`;
 $('endL').innerHTML=[['플레이 시간',timeText(m)],...(QST.t>=1&&!dayOf(tally.seed)?[['전투 시간',timeText(QST.t)]]:[]),['클리어한 방',tally.rooms],['처치한 적',tally.kills],['준 피해',Math.round(tally.dmg)],R.n>1?['스킬 연계',tally.links|0]:['저스트 회피',tally.just|0],...(tally.relit?[['체크포인트 재시작',tally.relit]]:[]),['획득한 빛조각',got],...(here?growEndRows():[])].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -9067,24 +9070,64 @@ const runKey=z=>dayOf(z.seed)?`${z.seed}/${z.code}`:`${z.seed}`,kindOf=z=>z.code
 function runsNow(){const seen=new Set(),P=heldOf('dbs_park');return[readRun(),...(Array.isArray(P)?P:[]).slice(0,9).map(q=>cleanRun(q))].filter(z=>z&&!seen.has(runKey(z))&&seen.add(runKey(z))).sort((a,b)=>b.at-a.at)}
 const savedOf=seed=>runsNow().find(z=>z.seed===seed&&!z.over&&(!dayOf(seed)||z.code===hereCode()))||null;
 let runGone=null,farRuns=()=>[],runHold=null;
-const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{if(frozen)return;const L=runsNow(),K=L.filter(z=>runKey(z)!==key);try{localStorage.removeItem('dbs_run');if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{};stash.raw='';runGone?.(L.filter(z=>runKey(z)===key))};
+const dropRun=(key=runKey({seed:tally.seed||R.seed,code:hereCode()}))=>{
+if(frozen)return;
+const active=readRun(),park=heldOf('dbs_park'),gone=runsNow().filter(z=>runKey(z)===key);
+try{
+if(Array.isArray(park)){
+const rest=park.filter(q=>{const z=cleanRun(q);return !z||runKey(z)!==key});
+if(rest.length!==park.length)writePark(rest.length?JSON.stringify(rest):'')
+}
+if(active&&runKey(active)===key)localStorage.removeItem('dbs_run')
+}catch{return}
+if(stash.key===key){stash.raw=stash.key='';savedAt=-1}
+runGone?.(gone)
+};
+function writePark(text){if(text)localStorage.dbs_park=text;else localStorage.removeItem('dbs_park')}
 function parkOthers(mine){
 const key=runKey(mine),n={team:TEAMS,day:1,solo:SOLOS},K=[],out=[];n[kindOf(mine)]--;for(const z of runsNow())if(runKey(z)!==key)n[kindOf(z)]-->0?K.push(z):out.push(z);
-try{if(K.length)localStorage.dbs_park=JSON.stringify(K);else localStorage.removeItem('dbs_park')}catch{}return out}
+return{park:K.length?JSON.stringify(K):'',out}}
 let atDoor=null,savedAt=-1;
 function snapRun(){
 if(atDoor?.ep!==R.ep)atDoor={ep:R.ep,hp:me.hp,ult:me.ult||0,tally:{...tally},x:extras(1)};
 const halt=R.k==='halt',q=R.clear?{hp:me.down?1:me.hp,ult:me.ult||0,tally:{...tally},x:extras(1)}:atDoor;
 return{v:RUNV,len:lastOf(),code:hereCode(),u:uid,pid:me.pid,name:me.name,c:me.c,ep:R.ep,seed:R.seed,d:R.d,k:halt?R.after:R.k,n:R.n,t:R.t,fl:R.fl|0,bk:R.bk,clear:halt?0:R.clear,r:me.r,hp:q.hp,ult:q.ult,tally:q.tally,bl:me.bl,vr:me.vr,picks:me.picks,offer:me.offer,deals:me.deals,luck:me.luck,bet:me.bet,pot:me.pot,dare:me.dare,oath:me.oath,cut:me.cut,fury:me.fury,debt:me.debt,x:{...q.x,...extras(0)},sec:now()-tally.t0,at:Date.now()}}
+const otherTabWrote=()=>stash.raw&&rawOf('dbs_run')!==stash.raw;
+function behindRun(seed,d,clear){
+if(dayOf(seed))return false;
+const z=savedOf(seed);
+return z&&(z.d>d||z.d===d&&z.clear&&!clear)
+}
 function stash(){
 if(inTrial())return;
 if(!me.in||camp()||frozen||waking||S.ask?.fresh||NET.kind==='test')return;
 if(swapped())return;const z=snapRun();let out=[];
-if(stash.raw&&rawOf('dbs_run')!==stash.raw){const o=readRun();if(!o){if(document.hidden)return}else if(runKey(o)!==runKey(z))stash.key='';else if(!dayOf(z.seed)&&o.d>z.d)return}
-if(!tally.kept){tally.kept=1;const w=dayOf(R.seed)?readRun():null;if(w&&runKey(w)===runKey(z)&&w.d>z.d)out.push(w)}
-if(stash.key!==runKey(z)){stash.key=runKey(z);out.push(...parkOthers(z))}
-try{const t=JSON.stringify({...z,cp:S.cp,crew:[...S.crew.values()].filter(m=>m.pid!==me.pid).slice(-8)});localStorage.dbs_run=t;stash.raw=t;savedAt=localStorage.dbs_run?R.ep*2+(R.clear?1:0):-1;stayOn(stash.key)}catch{savedAt=-1}
-tellMe(z);for(const w of out)closeRun(w)}
+const key=runKey(z),changedTab=otherTabWrote();
+if(changedTab){
+if(document.hidden&&!readRun())return;
+if(behindRun(z.seed,z.d,z.clear)){
+savedAt=null;return false
+}
+}
+if(!tally.kept&&dayOf(R.seed)){const w=readRun();if(w&&runKey(w)===runKey(z)&&w.d>z.d)out.push(w)}
+let prior,changed;
+try{
+const t=JSON.stringify({...z,cp:S.cp,crew:[...S.crew.values()].filter(m=>m.pid!==me.pid).slice(-8)});
+if(changedTab||stash.key!==key){
+const {park,out:old}=parkOthers(z);out.push(...old);
+prior=localStorage.dbs_park||'';
+if(park!==prior){writePark(park);changed=park}
+}
+localStorage.dbs_run=t;
+if(localStorage.dbs_run!==t)throw Error('dbs_run');
+tally.kept=1;stash.key=key;stash.raw=t;savedAt=R.ep*2+(R.clear?1:0);stayOn(key)
+}catch{
+savedAt=-1;
+if(changed!==undefined&&rawOf('dbs_park')===changed)try{writePark(prior)}catch{}
+}
+tellMe(z);if(!savedNow())return false;
+for(const w of out)closeRun(w);
+return true}
 const savedNow=()=>savedAt===R.ep*2+(R.clear?1:0);
 const STAY={live:6e5,again:12e4},homeApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let leftNow=0;function stayOn(k){if(leftNow)return;const s=JSON.stringify({k,t:Date.now()});try{sessionStorage.dbs_live=s}catch{}if(homeApp())try{localStorage.dbs_live=s}catch{}}
@@ -9183,7 +9226,9 @@ addEventListener('hashchange',carryLink);
 function carryBox(){
 const e=document.createElement('div'),web=/^http/.test(location.protocol)&&!inClaude;let old=null,code='';try{old=cleanAll(JSON.parse(localStorage.dbs_old||'null'))}catch{}
 e.innerHTML=`<h3>다른 기기에서 이어 하기</h3><p>기록은 이 기기의 현재 브라우저에만 저장됩니다. 옮기려면 링크를 나에게 보내 새 기기에서 여세요.${/KAKAOTALK/i.test(navigator.userAgent)?' 지금은 카카오톡 안에서 열려 있어, 크롬이나 사파리로 열면 기록이 따로 저장됩니다.':''}</p><div class="replay"><button type="button">기록 ${web?'링크':'코드'} 보내기</button>${old?'<button type="button">가져오기 취소</button>':''}</div><form class="replay"><input aria-label="받은 링크나 코드" placeholder="받은 링크나 코드 붙여넣기" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><button>가져오기</button></form>`;
-const[a,b]=e.querySelectorAll('.replay button[type]'),f=e.querySelector('form');carryCode().then(c=>code=c);
+const[a,b]=e.querySelectorAll('.replay button[type]'),f=e.querySelector('form');
+a.disabled=true;
+carryCode().then(c=>{code=c;a.disabled=false},()=>{a.textContent='기록을 준비할 수 없습니다'});
 a.onclick=async()=>{const s=web?`${location.href.split('#')[0]}#save.${code}`:code;if(web&&touch&&navigator.share)try{await navigator.share({title:'등불숲 내 기록',url:s});return}catch(x){if(x.name==='AbortError')return}
 try{await navigator.clipboard.writeText(s);a.textContent='복사 완료! 새 기기에서 여세요'}catch{const i=f.querySelector('input');i.value=s;i.select();a.textContent='아래 글자를 복사하세요'}};
 if(b&&old)b.onclick=()=>{if(b.dataset.sure)putAll(old,null);else{b.dataset.sure=1;b.textContent='한 번 더 누르면 되돌립니다'}};
@@ -9238,7 +9283,7 @@ function endPause(){S.wish=S.rest=S.quit=0;hidePause()}
 function askStop(){S.wish=S.rest=R.seed;me.acted=1;mateTick()}
 function crewRows(){
 const P=nearby().filter(o=>o.ep===R.ep),out=missing().filter(z=>z.d===R.d&&(R.k==='halt'||z.clear));
-return[[me.name,(savedNow()?'저장 완료':savedAt<0?'이 브라우저에는 저장할 수 없습니다':'저장 중')+` · 버전 ${PATCH}`],...P.map(o=>[o.name,(o.sv?'저장 완료':'저장 중')+` · ${verSay(o)}`]),...(R.k==='halt'?[]:out.map(z=>[z.name||'나그네','저장 후 퇴장']))]}
+return[[me.name,(savedNow()?'저장 완료':savedAt===null?'다른 창의 진행이 더 앞섭니다':savedAt<0?'이 브라우저에는 저장할 수 없습니다':'저장 중')+` · 버전 ${PATCH}`],...P.map(o=>[o.name,(o.sv?'저장 완료':'저장 중')+` · ${verSay(o)}`]),...(R.k==='halt'?[]:out.map(z=>[z.name||'나그네','저장 후 퇴장']))]}
 function showPause(){
 const box=$('pause').firstElementChild,L=crewRows(),kind='rest'+(R.clear?1:0),key=kind+JSON.stringify(L);if(box.dataset.k===key)return;const web=NET.code&&/^http/.test(location.protocol),at=runText({d:R.d,seed:R.seed});
 if(!box.dataset.k.startsWith(kind)){
@@ -15312,6 +15357,7 @@ function openInvite(send){
 if(!me.in||me.out||waking||send&&!camp())return;
 if(send&&!NET.code)link(newCode());
 if(send&&!NET.code)return;
+if(keyAsk)keyDone('');
 letGo();joiningRun=!camp();invite.hidden=false;
 $('forestInput').value='';
 $('forestInviteTitle').textContent=send?'친구 부르기':'친구 방으로 이동';
@@ -15342,9 +15388,8 @@ if(block){note.textContent='이 방에 다시 들어가려면 '+block+'분 기�
 if(!camp()){
 if(inTrial()){
 if(!confirm('시련을 그만두고 친구 방으로 이동할까요? 이번 기록은 남지 않습니다.'))return
-}else{
-stash();
-if(!savedNow()){note.textContent='저장하지 못했습니다. 잠시 뒤 다시 시도하세요.';return}
+}else if(!stash()){
+note.textContent=savedAt===null?'다른 창에 더 앞선 모험이 있습니다.':'저장하지 못했습니다. 잠시 뒤 다시 시도하세요.';return
 }
 }
 stayOff();history.replaceState(null,'','#'+code);location.reload()
