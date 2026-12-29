@@ -1534,13 +1534,19 @@ if(o&&o.j===j)o.x=x;else{V.set(k,o={x,j,at:was.fresh?-1e9:T,from:o?.top??-1,top:
 if(T-o.at<AGAIN&&k!=='r')z[k]=k==='cs'&&Array.isArray(x)?x.filter(q=>q?.[0]>o.from-2):x}
 for(const k of V.keys())if(p[k]===undefined){V.delete(k);all=true}
 was.fresh=0;if(all)was.t=T;return slim(all?p:z)}
+const directFresh=(o,T)=>T-(o.p2p??-1e9)<(LOB.on||o.lob?1500:900);
 function hear(p,via='p2p'){p=fat(p);
 if(!p||typeof p.u!=='string'||!/^u[a-z0-9]{1,9}$/.test(p.u)||p.u===uid)return null;
 const news=p,some=p.r===undefined;if(some){const w=S.others.get(p.u)?.raw;if(!w)return null;p={...w,...p}}
 if(!Object.hasOwn(JOBS,p.r)||lobBanned(p.lb))return null;const job=jobHeard(p,S.others.get(p.u));
 const id=p.u,T=performance.now(),t=T/1000;let o=S.others.get(id);
-if(o&&via==='relay'){o.relay=T;if(T-(o.p2p??-1e9)<1500)return id}
-if(o&&Number.isFinite(p.q)&&p.q<=o.q&&o.q-p.q<500){o[via]=T;if(news.rk||news.cr)takeMate(o,p);return id}
+if(o&&via==='relay'){
+o.relay=T;
+if(Array.isArray(p.want)&&p.want.includes(uid))o.relayUntil=T+1000;
+if(directFresh(o,T))return id
+}
+if(o&&Number.isFinite(p.q)&&p.q<=o.q&&o.q-p.q<500){if(news.rk||news.cr)takeMate(o,p);return id}
+if(via==='relay'&&NET.role==='host'&&[...S.others.values()].some(q=>q.mq===0))lastStr='';
 const x=num(p.x,0,W,TX),y=num(p.y,-3000,200,0);
 if(!o){if(S.others.size>=24)return null;o=body(x,{y,u:p.u,r:job});S.others.set(id,o)}
 if(!some)o.raw={};for(const k in news)if(isSlow(k))o.raw[k]=news[k];o[via]=T;Object.assign(o,{name:String(p.name||'누군가').slice(0,10),r:job,c:num(p.c,0,5)|0,q:num(p.q,0,1e9),at:T});if(!o.hi&&!LOB.on&&!(p.lb&&!p.lb.i)){o.hi=1;toast(`${o.name}님이 입장했습니다`);chime(4)}
@@ -1598,9 +1604,9 @@ host.on('open',()=>{if(NET.put.on)return;const conns=new Map(),last=new Map(),se
 NET.msg=`방 코드 ${code} · 친구를 기다리는 중`;NET.drop=u=>{for(const[id,p]of last)if(p.u===u){conns.get(id)?.close();conns.delete(id);last.delete(id)}};
 const welcome=c=>{if(c.metadata?.nv){newer(c.metadata.nv);return}if(c.metadata?.ask)return;
 if(conns.size>=5){c.on('open',()=>{c.send({full:1});setTimeout(()=>c.close(),400)});return}
-c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(Array.isArray(d?.fw)&&NET.mq===0)for(const q of d.fw.slice(0,4))hear(q,'far');if(d?.p){seen.set(c.peer,performance.now());const p=fat(d.p),u=p.u,was=last.get(c.peer);if(was&&was.u===u&&p.q<=was.q&&was.q-p.q<500)return;
+c.on('open',()=>{conns.set(c.peer,c);(packed.clear(),sentEn.clear(),sentMate.clear())});c.on('data',d=>{if(Array.isArray(d?.fw)&&NET.mq===0)for(const q of d.fw.slice(0,4))hear(q,'far');if(d?.p){const p=fat(d.p),u=p.u,was=last.get(c.peer);if(was&&was.u===u&&p.q<=was.q&&was.q-p.q<500)return;
 if(typeof u==='string'&&last.get(c.peer)?.u!==u)for(const[id,q]of[...last])if(q.u===u&&id!==c.peer){const old=conns.get(id);conns.delete(id);last.delete(id);old?.close()}
-if(hear(p)||last.has(c.peer))last.set(c.peer,passOn(was,p));lastStr='';const T=performance.now();if(document.hidden&&T-hidAt>30){hidAt=T;NET.put()}}});
+if(hear(p)||last.has(c.peer)){seen.set(c.peer,performance.now());last.set(c.peer,passOn(was,p))}lastStr='';const T=performance.now();if(document.hidden&&T-hidAt>30){hidAt=T;NET.put()}}});
 const bye=()=>{const u=last.get(c.peer)?.u;conns.delete(c.peer);last.delete(c.peer);if(u)gone(u,'p2p')};c.on('close',bye);c.on('error',bye)};host.on('connection',welcome);
 let wait=3000;const claim=()=>{if(over)return;const q=new Peer(first,opt),end=()=>{q.destroy();wait=Math.min(wait*1.6,45000);if(!over)setTimeout(claim,wait)};let done=0;
 q.on('open',()=>{if(over){q.destroy();return}done=1;NET.spare=host;NET.peer=q;q.on('connection',welcome);q.on('error',()=>{});knock(code,q)});
@@ -1610,8 +1616,9 @@ if(at)setTimeout(claim,wait);
 const sent=new Map();let lastWho=0;
 NET.put=()=>{if(!conns.size)return;const T=performance.now();for(const[id,q]of[...last])if(T-(seen.get(id)??T)>9000){conns.get(id)?.close();conns.delete(id);last.delete(id);seen.delete(id)}
 const out=[[null,pack(mine(true))]],who=T-lastWho>700?[uid,...[...last.values()].map(q=>q.u)]:undefined;if(who)lastWho=T;
-for(const[id,q]of last)if(sent.get(id)!==q.q){sent.set(id,q.q);out.push([id,pack(q)])}else if(who)out.push([id,netStill(q)]);
-const far=ferry([...last.values()].map(q=>q.u)),fed=ferryNew(far);if(who)who.push(...far.map(o=>o.u))
+for(const[id,q]of last)if(sent.get(id)!==q.q){sent.set(id,q.q);out.push([id,pack(q)])}else if(who&&T-seen.get(id)<700)out.push([id,netStill(q)]);
+const far=ferry([...last.values()].filter(q=>q.q===S.others.get(q.u)?.q).map(q=>q.u)),fed=ferryNew(far);
+if(who)for(const o of far)if(!who.includes(o.u))who.push(o.u)
 for(const[id,c]of conns)if(c.open){const u=last.get(id)?.u;c.send({all:[...out.filter(q=>q[0]!==id).map(q=>echoFor(q[1],u)),...(fed.length&&last.get(id)?.mq===0?fed:[])],who,nv:NET.nv})}};NET.put.on=1});
 host.on('error',er=>{if(over)return;if(NET.peer!==host)return;if(er.type==='unavailable-id'){NET.put=()=>{};host.destroy();guest()}
 else if(er.type!=='peer-unavailable'&&er.type!=='network'&&er.type!=='disconnected'&&er.type!=='webrtc'){tries++;again()}});
@@ -1625,8 +1632,8 @@ c.on('close',()=>{if(over)return;if(boss)gone(boss,'p2p');again()})});
 p.on('error',e2=>{if(e2.type==='network'&&up)return;if(e2.type!=='peer-unavailable')tries++;again()})}
 }
 const bridge=()=>{if(NET.mq!==1)return false;if(NET.role==='host')return true;const T=performance.now(),L=[...S.others.values()].filter(o=>o.r&&T-(o.p2p??-1e9)<3000);return L.some(o=>o.mq===0)&&!L.some(o=>o.mq===1&&(o.u===NET.boss||o.u<uid))};
-const ferry=has=>{const T=performance.now();return[...S.others.values()].filter(o=>o.full&&!has.includes(o.u)&&T-o.at<3000&&T-(o.p2p??-1e9)>1500)};
-const ferried=new Map(),ferryNew=L=>L.filter(o=>ferried.get(o.u)!==o.q&&ferried.set(o.u,o.q)).map(o=>slim({...o.full,rk:o.rkQ,cr:undefined,e:undefined,h:undefined}));
+const ferry=has=>{const T=performance.now();return[...S.others.values()].filter(o=>o.full&&!has.includes(o.u)&&T-o.at<3000&&!directFresh(o,T))};
+const ferried=new Map(),ferryNew=L=>L.filter(o=>ferried.get(o.u)!==o.q&&ferried.set(o.u,o.q)).map(o=>slim({...o.full,rk:o.rkQ,cr:undefined,e:undefined,h:undefined,want:undefined}));
 const netStill=q=>{const z={u:q.u};for(const k of MOVE)z[k]=q[k];return slim(z)};
 const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/'];
 let joltAt=-1e9;
@@ -1648,20 +1655,22 @@ l.redo=dead=>{if(l.busy)return;l.busy=true;l.ask=0;c.end(!!dead,{},()=>{l.busy=f
 for(const[i,u]of(window.RELAY_URL?String(window.RELAY_URL).split(','):RELAYS).entries())try{wire(u,i)}catch{}
 const left=(l,id)=>{l.at.delete(id);l.sees.delete(id);const q=S.others.get(id);if(!q){NET.drop?.(id);return}const T=performance.now(),more=Math.max(-1e9,...lines.map(z=>z.at.get(id)??-1e9)),off=()=>{gone(id);NET.drop?.(id)};q.relay=more;if(T-Math.max(q.p2p??-1e9,more>T-2500?T:-1e9)>1500)off();else setTimeout(()=>{const z=S.others.get(id);if(z&&performance.now()-Math.max(z.at,z.relay)>1500)off()},2000)};
 const viaR=()=>[...S.others.values()].filter(o=>performance.now()-(o.relay??-1e9)<6000);
-const best=far=>{const T=performance.now(),hot=new Set();for(const o of far){if(T-(o.p2p??-1e9)<1500)continue;const L=live().filter(l=>T-(l.at.get(o.u)??-1e9)<2600),ok=L.find(l=>l.sees.get(o.u));if(ok)hot.add(ok);else for(const l of L.length?L:live())hot.add(l)}return hot};
+const best=far=>{const T=performance.now(),hot=new Set();for(const o of far){if(!fastRelay(o,T))continue;const L=live().filter(l=>T-(l.at.get(o.u)??-1e9)<2600),ok=L.find(l=>l.sees.get(o.u));if(ok)hot.add(ok);else for(const l of L.length?L:live())hot.add(l)}return hot};
 const told=new Map();
 NET.relay=async()=>{const on=live();if(!on.length)return;const T=performance.now(),far=viaR(),hot=best(far),m=mine(),L=on.filter(l=>!hot.size||hot.has(l)||T-l.sent>800);for(const l of L){l.sent=T;l.ask||=T}
-for(const l of L)l.c.publish(me2,await seal({...m,h:far.filter(o=>T-(l.at.get(o.u)??-1e9)<6000).map(o=>o.u)}));
-if(bridge()&&far.some(o=>T-(o.p2p??-1e9)>1500))for(const o of S.others.values())if(o.mq===0&&o.full&&T-(o.p2p??-1e9)<1500&&told.get(o.u)!==o.q){told.set(o.u,o.q);const b=await seal({...o.full,rk:undefined,cr:undefined,e:undefined,h:far.map(o=>o.u)});for(const l of hot)if(l.c.connected)l.c.publish(room+'/'+o.u,b)}};
+const want=far.filter(o=>o.p2p!=null&&!directFresh(o,T)).map(o=>o.u);
+for(const l of L)l.c.publish(me2,await seal({...m,want:want.length?want:undefined,h:far.filter(o=>T-(l.at.get(o.u)??-1e9)<6000).map(o=>o.u)}));
+if(bridge()&&far.some(o=>!directFresh(o,T)))for(const o of S.others.values())if(o.mq===0&&o.full&&directFresh(o,T)&&told.get(o.u)!==o.q){told.set(o.u,o.q);const b=await seal({...o.full,rk:undefined,cr:undefined,e:undefined,want:undefined,h:far.map(o=>o.u)});for(const l of hot)if(l.c.connected)l.c.publish(room+'/'+o.u,b)}};
 let looked=performance.now();
 setInterval(()=>{const T=performance.now();if(turn!==relay.n)return;if(NET.mq)NET.mqAt=T;if(T-looked>3000||document.hidden)for(const l of lines)l.ask=0;looked=T;const far=viaR(),deaf=far.some(o=>T-(o.p2p??-1e9)>3000&&!lines.some(l=>l.sees.get(o.u))),lost=NET.role==='guest'&&!S.others.size;
 for(const l of lines){if(!l.c.connected||l.busy)continue;if(l.ask&&T-l.ask>(T-joltAt<9000?2500:6000))l.redo(1);else if((deaf||lost)&&T-l.since>4500+l.i*2500)l.redo()}},1000);
 NET.rewire=()=>{for(const l of lines)if(!l.c.connected&&!l.busy)try{l.c.reconnect()}catch{}};
 addEventListener('pagehide',()=>{for(const l of lines)l.c.end(true)});
 }
+const fastRelay=(o,T)=>!directFresh(o,T)||T<(o.relayUntil||0);
 let lastRelay=0;
 function viaRelay(t){if(!me.in&&!me.out||!NET.relay)return;
-const T=performance.now();let need=false;for(const o of S.others.values())if(T-(o.relay??-1e9)<6000&&T-(o.p2p??-1e9)>1500)need=true;
+const T=performance.now();let need=false;for(const o of S.others.values())if(T-(o.relay??-1e9)<6000&&fastRelay(o,T))need=true;
 if(t-lastRelay>(need?(NET.hurry?.03:.1):2)){lastRelay=t;NET.hurry=0;NET.relay().catch(()=>{})}}
 const wakeNet=()=>{if(document.hidden||NET.kind!=='code'||!NET.peer)return;for(const o of S.others.values())o.at=performance.now();if(NET.peer.disconnected&&!NET.peer.destroyed)try{NET.peer.reconnect()}catch{}};
 let napAt=0;document.addEventListener('visibilitychange',()=>{wakeNet();if(document.hidden){napAt=Date.now();return}if(napAt&&Date.now()-napAt>4000)joltNet();napAt=0});setInterval(wakeNet2,2000);
@@ -1679,7 +1688,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.51';
+const PATCH='11.52';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10542,7 +10551,7 @@ tellTile(all.find(q=>q.k===tileNow))}
 function drawFace(c,e,t,lit){const k=Math.min(2,devicePixelRatio||1),w=(c.clientWidth||120)*k,h=(c.clientHeight||120)*k;if(c.width!==Math.ceil(w)||c.height!==Math.ceil(h)){c.width=Math.ceil(w);c.height=Math.ceil(h)}
 const q=c.getContext('2d'),s=Math.min(w/112,h/128);q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='source-over';q.clearRect(0,0,c.width,c.height);q.setTransform(s,0,0,s,w/2,h-14*s);
 if(lit)shine(q,'#e2b35a',0,-44,62,.34);oval(q,0,1,24,4.5,'#0007');q.lineCap=q.lineJoin='round';hero(q,{r:e.r,c:e.c,hat:e.hat,vx:0,vy:0,f:1,g:true,seed:e.seed||1,walk:0},t)}
-function linkSay(o){const T=performance.now(),q=T-o.at;if(q>4000)return['연결 끊김',1];if(q>1500)return['응답 대기 중',1];if(o.lob)return['대기방에 있음',0];return[(NET.kind==='code'&&T-(o.p2p??-1e9)>1500?'우회 연결':'연결 양호')+(o.rtt!=null?` · ${Math.round(o.rtt)}ms`:''),0]}
+function linkSay(o){const T=performance.now(),q=T-o.at;if(q>4000)return['연결 끊김',1];if(q>1500)return['응답 대기 중',1];if(o.lob)return['대기방에 있음',0];return[(NET.kind==='code'&&!directFresh(o,T)?'우회 연결':'연결 양호')+(o.rtt!=null?` · ${Math.round(o.rtt)}ms`:''),0]}
 function showPals(){
 const P=[...S.others.values()].filter(o=>o.r&&o.u!==GHOST),out=camp()?[]:missing(),n=P.length+1;$('palNet').textContent=n>1?`${n}명이 함께하는 중${NET.code?` · 방 코드 ${NET.code}`:''}`:netSay()||'혼자 플레이 중';
 const row=(e,name,say,bad,ver,old,rel)=>({e,name,job:`${JOBS[e.r].n}${e.lv?` Lv ${e.lv}`:''} · ${TYPES[JOBS[e.r].t]}`,say,bad,ver,old,rel}),L=[row(me,me.name,'나',0,`버전 ${PATCH}`,behind(),me.rel),...P.map(o=>{const[s,b]=linkSay(o);return row(o,o.name,s,b,!o.heard?'':(o.pv|0)===MYPATCH?`버전 ${PATCH}`:verSay(o),(o.pv|0)<MYPATCH,o.rel)}),...(bot?[row(bot,bot.name||'연습 친구','연습 친구',0,'',0,{})]:[]),...out.map(z=>({...row(z,z.name||'나그네','자리 비움',1,'',0,Object.fromEntries((z.x?.rel||[]).map(k=>[k,1]))),gone:1}))];
@@ -14745,7 +14754,7 @@ const key=R.ep+'/'+R.d+'/'+R.k;if(warm.key!==key){warm.key=key;warm.jobs=warmPla
 const t=performance.now();while(warm.jobs.length&&performance.now()-t<2){try{warm.jobs.shift()()}catch{}}}
 for(const k in MOBS){const a=MOBS[k].as;if(a){MART[k]??=MART[a];SELF[k]??=SELF[a];if(!SELF[k])delete SELF[k]}}
 ;
-const pingText=()=>{const T=performance.now(),L=[...S.others.values()].filter(o=>o.rtt!=null);if(!L.length)return'';const w=L.reduce((a,b)=>a.rtt>b.rtt?a:b),far=NET.kind==='code'&&T-(w.p2p??-1e9)>1500;
+const pingText=()=>{const T=performance.now(),L=[...S.others.values()].filter(o=>o.rtt!=null);if(!L.length)return'';const w=L.reduce((a,b)=>a.rtt>b.rtt?a:b),far=NET.kind==='code'&&!directFresh(w,T);
 return` · ${far?'우회 연결':NET.kind==='code'?'직접 연결':'연결'} ${Math.round(w.rtt)}ms`};
 const SIZES=[1,.82,.67,.55],pace0={sum:0,n:0,draw:0,first:0,cuts:0,stuck:0,good:0,wait:12,up:0,size:0};
 const easeFresh=()=>{pace0.sum=pace0.n=pace0.draw=0;pace0.skip=1};
