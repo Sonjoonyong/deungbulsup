@@ -33,8 +33,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.4746812cec.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.53 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.fd9f645731.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.54 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1269,6 +1269,51 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud.inForest #forestTools{flex-wrap:wrap;max-width:calc(100% - 177px)}
 #hud.inForest #top0,#hud.inForest:has(#forestResume:not([hidden])) #top0{top:calc(var(--row) + 93px)}
 }
+#hud:not(.inForest) #forestNews{display:none}
+#hud #forestNews{position:absolute;top:calc(var(--row) + 56px);right:var(--edge);width:318px;margin:0;padding:10px 14px 11px;display:grid;gap:8px;text-align:left;white-space:normal;word-break:keep-all;pointer-events:auto;font-size:15px;line-height:1.35;color:#e6eede;border:1px solid #c4ac7e73;border-radius:2px;background:linear-gradient(#0c2229e8,#06151ce0);box-shadow:0 2px 8px #0006}
+#hud #forestNews[hidden]{display:none}
+#hud #forestNews:is(:hover,:focus-visible,:active){border-color:var(--brass);background:linear-gradient(#17343bf0,#0b2028ec)}
+#hud #forestNews>b{display:flex;align-items:center;gap:7px;font-size:15px;color:#ffe1a4}
+#hud #forestNews .sigil{margin:0}
+#hud #forestNews>b::after{content:'자세히';margin-left:auto;font-weight:400;font-size:13px;color:#a9dacb}
+#hud #forestNews span{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;align-items:baseline;padding-top:8px;border-top:1px solid #c4ac7e40}
+#forestNews i,#newsRows i{font-style:normal;font-size:13px;color:#d9bd84;font-variant-numeric:tabular-nums}
+#forestNews strong{font-weight:400;color:#fff4db}
+#forestNews small{grid-column:1/-1;margin-top:3px;font-size:13px;line-height:1.4;color:#b9cfc6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#hud #newsBoard{grid-template-rows:minmax(0,1fr);z-index:9}
+#hud #newsBoard .box{width:min(660px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;text-align:left;overflow:hidden}
+#newsBoard .boardHead{display:flex;align-items:center}
+#newsBoard h2{margin:0;color:#ffdfa2;text-align:left}
+#hud #newsBoard button{min-height:44px;margin:0;padding:0 15px;font-size:15px}
+#hud #newsBoard #newsClose{margin-left:auto}
+#newsRows{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;min-height:0;word-break:keep-all;outline:0}
+#newsRows>div{padding:13px 8px 14px;border-top:1px solid var(--line)}
+#newsRows h3{margin:2px 0 7px;font-size:18px;color:#ffeac0;text-align:left}
+#newsRows p{margin:0 0 7px;font-size:15px;line-height:1.6;text-align:left}
+#hud #newsRows>button{width:100%}
+@container play (max-width:1120px){
+#hud.inForest #forestNews{top:calc(var(--row) + 100px);width:270px;padding:8px 11px 9px}
+#hud #forestNews small{display:none}
+}
+@container play (max-width:550px){
+#hud.inForest #forestNews{top:calc(var(--row) + 146px);width:min(250px,100% - 10px)}
+}
+@media(max-height:680px){#hud #forestNews small{display:none}}
+.touch #hud #forestNews small{display:none}
+.flat #hud.inForest #forestNews{top:auto;bottom:calc(60px + var(--up));left:176px;right:270px;width:auto;max-width:400px;margin:0 auto;padding:4px 10px 5px;gap:0;font-size:13px;line-height:19px}
+.flat #hud #forestNews>b{position:absolute;right:9px;top:4px;font-size:13px}
+.flat #hud #forestNews>b::after,.flat #forestNews small{display:none}
+.flat #hud #forestNews span{padding:0;border:0;column-gap:7px}
+.flat #hud #forestNews span:nth-of-type(1){padding-right:52px}
+.flat #forestNews i{font-size:12px}
+.flat #forestNews strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@container play (max-width:740px){
+.flat #forestNews i,.flat #hud #forestNews .sigil{display:none}
+.flat #hud #forestNews span{grid-template-columns:minmax(0,1fr)}
+.flat #hud #forestNews span:nth-of-type(1){padding-right:30px}
+}
+:is(.flat,.touch) #hud.inForest:has(#toast.on) #forestNews{visibility:hidden}
+@media(min-height:700px){.touch:not(.flat):not(.turned) #hud.inForest #forestNews{top:auto;bottom:calc(92px + var(--up));left:0;right:0;width:300px;margin:0 auto}}
 #hud :is(#forestGrow,#growB,#guTabs button){position:relative}
 .due::after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 7px 2px #ffc45aa6}
 #lvN{position:relative;margin:0 auto 0 9px;font-style:normal;color:#f3dca6;letter-spacing:.02em}#lvN.due::after{right:-13px;top:50%;margin-top:-4px}
@@ -1413,6 +1458,11 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
       <select id="boardSize" aria-label="참가 인원"><option value="1">1인</option><option value="2">2인</option><option value="3">3인</option><option value="4">4인</option><option value="5">5인</option><option value="6">6인</option></select>
     </div>
     <div id="boardRows" tabindex="0" aria-live="polite"></div>
+  </div></div>
+  <button type="button" id="forestNews" aria-haspopup="dialog" hidden><b><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h5M8 12h8M8 16h8"/></svg>소식</b></button>
+  <div id="newsBoard" class="panel" role="dialog" aria-modal="true" aria-labelledby="newsTitle" hidden><div class="box">
+    <div class="boardHead"><h2 id="newsTitle">소식</h2><button type="button" id="newsClose">닫기</button></div>
+    <div id="newsRows" tabindex="0"></div>
   </div></div>
   <div id="says" hidden></div>
   <div id="top0"><div id="goal"></div><div id="boss" hidden><b id="bossN"></b><div><i id="bossF"></i></div><span id="bossH"></span></div></div>
@@ -1590,7 +1640,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script src="../pack/game.4746812cec.js" onerror="again(this)"></script>
-<script src="../assets/settings.6d9b467861.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/account.20181d29b1.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.54","t":"대기 숲에서 소식이 바로 보여요","p":["대기 숲에 들어가면 최근 업데이트 세 가지가 바로 보여요. 소식을 누르면 전체 글이 열리고, 지난 소식도 게임을 나가지 않고 모두 읽을 수 있어요.","휴대폰에서는 문 앞에 서면 소식이 잠시 숨고, 문에서 떨어지면 다시 나와요."]},{"v":"11.53","t":"게임 화면을 다듬었어요","p":["대기 숲 버튼에 그림을 넣고 전투 중 체력과 스킬이 다시 준비되는 시간을 더 또렷하게 표시해요. 친구와 함께하다 저장하고 나가면 타이틀로 돌아가요.","다시 만나고 싶을 때 이어하기를 눌러 주세요."]},{"v":"11.52","t":"친구의 움직임이 더 잘 보여요","p":["연결이 불안할 때 친구가 한자리에 멈춰 보이던 문제를 고쳤어요. 내 움직임이 친구에게 잘 닿지 않으면 다른 길로 더 자주 보내요."]}]</script>
+<script src="../pack/game.fd9f645731.js" onerror="again(this)"></script>
+<script src="../assets/settings.a8a390e750.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/account.20181d29b1.js" onerror="again(this)"></script>
 </body>
 </html>

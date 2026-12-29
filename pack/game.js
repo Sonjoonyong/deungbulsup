@@ -1688,7 +1688,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.53';
+const PATCH='11.54';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -15316,11 +15316,12 @@ return {missing,start,arena,step,scale,speed:()=>HORDE.sp*(1+.04*(stage-1)),kill
 ;
 const waitingForest=(()=>{
 const toolsBox=$('forestTools'),invite=$('forestInvite'),board=$('forestBoard'),resumeB=$('forestResume');
+const newsB=$('forestNews'),newsBox=$('newsBoard'),newsRows=$('newsRows');
 GLYPH.trial='M0 0C-7 -14 -18 -14 -18 0C-18 14 -7 14 0 0C7 -14 18 -14 18 0C18 14 7 14 0 0Z';
 GHUE.trial='#bd99ff';
 const names={hunt:'모험의 문',day:'오늘의 숲 문',trial:'시련의 문'};
 const people=()=>[...S.others.values()].filter(o=>o.r);
-const busy=()=>me.out||waking||!!tale||!!gala?.on||!invite.hidden||!board.hidden||!!$('carry')||
+const busy=()=>me.out||waking||!!tale||!!gala?.on||!invite.hidden||!board.hidden||!newsBox.hidden||!!$('carry')||
 ['gift','menu','end','pause','grow'].some(k=>!$(k).hidden);
 const gate=e=>R.gates.findIndex(q=>Math.abs((oldDoor(e)?DAYX:e.x)-q.x)<62&&e.y>ground(q.x)-60);
 const first=()=>!save.best&&!save.wins&&!cnt('run')&&!hasRun;
@@ -15353,11 +15354,14 @@ function tools(){
 const on=camp()&&me.in&&!me.out;
 if(toolsBox.hidden===on){toolsBox.hidden=!on;$('hud').classList.toggle('inForest',on);refreshAt=0}
 if(!on){
+newsB.hidden=true;if(!newsBox.hidden)closeNews();
 if(!board.hidden)closeBoard();
 if(!invite.hidden&&(!joiningRun||!me.in||me.out||!$('end').hidden))closeInvite();
 return
 }
 if(joiningRun)closeInvite();
+const hide=!news().length||busy()||document.body.classList.contains('flat')&&gate(me)>=0;
+if(newsB.hidden!==hide)newsB.hidden=hide;
 if(now()>=refreshAt){
 refreshAt=now()+2;hasRun=!!runsFor().length;resumeB.hidden=!hasRun;
 $('forestJob').title=JOBS[me.r].n+' · '+(formStart(me.r)?trialForm(me.r).n:JOBS[me.r].s[1].n)
@@ -15480,6 +15484,39 @@ letGo();board.hidden=false;size.value=String(Math.min(6,people().length+1));
 $('boardClose').focus();readBoard(['quest','day','trial'][gate(me)]||'quest')
 };
 $('boardClose').onclick=closeBoard;
+let newsDrawn=false,newsSeq=0;
+function news(){
+const list=window.forestNews||[];
+if(!newsDrawn&&list.length){
+newsDrawn=true;
+newsB.append(...list.map(q=>{
+const line=el('span');
+line.append(el('i',q.v),el('strong',q.t),el('small',q.p[0].match(/^.*?[요다]\.(?=\s|$)/)?.[0]||q.p[0]));
+return line
+}))
+}
+return list
+}
+const article=q=>{const box=el('div');box.append(el('i',q.v),el('h3',q.t),...q.p.map(s=>el('p',s)));return box};
+function openNews(){
+if(!camp()||!me.in||busy())return;
+letGo();newsSeq++;newsBox.hidden=false;newsB.hidden=true;
+const more=el('button','지난 소식 모두 보기');more.type='button';more.onclick=()=>oldNews(more);
+newsRows.replaceChildren(...news().map(article),more);newsRows.scrollTop=0;$('newsClose').focus()
+}
+function closeNews(){newsSeq++;newsBox.hidden=true;newsRows.replaceChildren();letGo()}
+async function oldNews(more){
+const id=newsSeq;more.disabled=true;more.textContent='불러오는 중입니다…';
+try{
+const res=await fetch('../news/index.html');if(!res.ok)throw Error(res.status);
+const page=new DOMParser().parseFromString(await res.text(),'text/html');
+const list=[...page.querySelectorAll('.articles>li')].map(li=>({v:li.id.slice(1),t:li.querySelector('h2').textContent,p:[...li.querySelectorAll('div>p')].map(p=>p.textContent)}));
+if(!list.length)throw Error('소식 없음');
+if(id!==newsSeq)return;
+const at=newsRows.scrollTop;newsRows.replaceChildren(...list.map(article));newsRows.scrollTop=at;newsRows.focus()
+}catch{if(id===newsSeq){more.disabled=false;more.textContent='불러오지 못했습니다 · 다시 시도'}}
+}
+newsB.onclick=openNews;$('newsClose').onclick=closeNews;
 async function top(){
 if(checking||Date.now()<rankAt)return;
 const api=window.forestRank;if(!api){weekBest='오프라인';rankAt=Date.now()+5000;return}
@@ -15511,8 +15548,8 @@ R.want=2.6;R.hold+=dt;
 if(lead&&R.hold>=R.want)goRoom(R.gates[i].k)
 }
 addEventListener('keydown',e=>{
-if(invite.hidden&&board.hidden)return;
-if(e.code==='Escape'){e.preventDefault();if(!board.hidden)closeBoard();else closeInvite()}
+if(invite.hidden&&board.hidden&&newsBox.hidden)return;
+if(e.code==='Escape'){e.preventDefault();if(!newsBox.hidden)closeNews();else if(!board.hidden)closeBoard();else closeInvite()}
 e.stopImmediatePropagation()
 },true);
 function action(){
