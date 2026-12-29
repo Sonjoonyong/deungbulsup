@@ -33,8 +33,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.139dc35506.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.55 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="등불숲"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.1ed563af56.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.56 -->
 <title>등불숲</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -237,7 +237,7 @@ body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-
 #card label,#card .lab{display:block;font-size:15px;margin:12px 0 6px}
 #name,#code{width:100%;height:46px;border-radius:10px;border:1px solid #408589;background:#031f2ab3;padding:0 14px;font-size:16px;-webkit-user-select:text;user-select:text}
 #card input::placeholder{color:#99c1c0}
-#roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#roles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #roles h2{font:700 16px/1.2 "Gowun Batang",serif;margin:0;text-align:center;color:var(--gold)}
 #roles button{border:1.5px solid #33727987;border-radius:12px;background:#0b3b47;padding:2px 4px 8px;font-size:16px;line-height:1.2}
 #roles canvas{width:100%;height:clamp(60px,9.5vh,88px);display:block;object-fit:contain}
@@ -466,7 +466,10 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 #card #info{gap:3px 10px;font-size:13.5px;line-height:1.38}
 }
 @media(max-height:500px) and (min-width:500px) and (max-width:700px){#prep{grid-template:"top top" auto "pick detail" 1fr/minmax(0,1fr) minmax(0,1fr)}}
-@media(max-height:500px) and (min-width:500px) and (max-width:620px){#roles{gap:4px}#roles button{font-size:13px;letter-spacing:-.03em;padding-left:0;padding-right:0}#roles .shut span{font-size:11px}}
+@media(max-height:500px) and (min-width:500px) and (max-width:740px){#roles{gap:4px}#roles button{font-size:13px;letter-spacing:-.03em;padding-left:0;padding-right:0}#roles .shut span{font-size:11px;line-height:1.25}}
+@media(max-height:500px) and (min-width:500px) and (max-width:620px){#prep{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#roles{gap:3px}#roles button{font-size:12.5px;letter-spacing:-.04em}}
+@media(max-width:499px){#roles{gap:5px}#roles button{font-size:13px;letter-spacing:-.03em;padding-left:0;padding-right:0}#roles .shut span{font-size:11px;line-height:1.25}}
+@media(max-width:340px){#roles{gap:3px}#roles button{font-size:12px;letter-spacing:-.05em}}
 @media(max-height:335px) and (min-width:500px){#top label{position:absolute;opacity:0;pointer-events:none}#top{margin-bottom:3px}#roles canvas{height:22px!important}#roles button{line-height:1.1;padding-bottom:3px}#cols{margin-top:4px}#card #cols{flex-wrap:nowrap;gap:3px}#card #cols button{height:34px;border-width:3px}}
 @media(max-height:375px) and (min-width:500px){#roles h2{position:absolute;opacity:0}#roles canvas{height:31px}#cols{margin-top:4px}}
 @media(max-height:500px){#skip,#replay,#hear{font-size:13px}#testBuild{font-size:10.5px}#forestName span{font-size:11px;white-space:nowrap}#forestName span:before,#forestName span:after{width:2.4em}}
@@ -1073,7 +1076,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #lobby #lobS .ask button{min-height:40px;padding:0 16px;font-size:14px}
 #lobby #lobS .ask button:not(.no){border-color:var(--gold);background:#241c0ee6;color:#f3dca6}
 #lobM{grid-area:set;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"job pick" "hue gift";gap:10px 24px;align-items:start}
-#lobJ{grid-area:job;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#lobJ{grid-area:job;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #lobby #lobJ button{min-height:44px;padding:0 4px;font-size:15.5px;border-color:#ffffff14;color:#bcb8a8}
 #lobby :is(#lobJ,#lobP) [aria-pressed=true]{border-color:var(--gold);background:#2a200f;color:#f3dca6}
 #lobK{grid-area:hue;display:flex;gap:8px;padding:2px}
@@ -1126,6 +1129,8 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #lobby #lobS .out{top:auto;bottom:0}
 #lobB{position:sticky;bottom:-16px;z-index:1;margin:0 -14px -14px;padding:8px 14px 22px;background:#0a0d13}
 }
+@media(max-width:499px){#lobJ{gap:5px}#lobby #lobJ button{padding:0 1px;font-size:13px;letter-spacing:-.03em}#lobJ .shut span{font-size:11px;line-height:1.25}}
+@media(max-width:340px){#lobJ{gap:3px}#lobby #lobJ button{font-size:12px;letter-spacing:-.05em}}
 @media(max-width:380px){#lobS .seat{grid-template-columns:50px minmax(0,1fr)}#lobS canvas{width:56px;height:43px;margin-left:-3px}}
 @media(max-height:500px) and (min-width:500px){
 #lobby{width:min(900px,100%);height:calc(100dvh - 12px - var(--st) - var(--sb));max-height:420px;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) 20px;grid-template-areas:"top top" "seats set" "line line";gap:7px 14px;padding:5px 14px 8px}
@@ -1153,7 +1158,8 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #lobM{gap:5px}#lobby #lobJ button{min-height:34px}#lobby #lobK button{width:34px;height:34px}#lobby #lobP button{min-height:34px}#lobby #lobG{min-height:32px}
 #lobS .who span{display:none}
 }
-@media(max-height:500px) and (min-width:500px) and (max-width:620px){#lobJ{gap:4px}#lobby #lobJ button{font-size:13px;letter-spacing:-.04em}#lobJ .shut span{font-size:11px}}
+@media(max-height:500px) and (min-width:500px) and (max-width:740px){#lobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#lobJ{gap:4px}#lobby #lobJ button{font-size:13px;letter-spacing:-.04em}#lobJ .shut span{font-size:11px}}
+@media(max-height:500px) and (min-width:500px) and (max-width:620px){#lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}#lobJ{gap:3px}#lobby #lobJ button{padding:0;font-size:12px}}
 #start:has(#lobby:not([hidden])){background:#05070ab8}
 #fresh{position:fixed;inset:0;z-index:25;display:grid;place-items:center;overflow-y:auto;padding:14px calc(14px + env(safe-area-inset-right)) 14px calc(14px + env(safe-area-inset-left));background:#020305cc;color:var(--ink);word-break:keep-all;touch-action:pan-y;overscroll-behavior:contain;animation:freshIn .25s ease-out}#fresh[hidden]{display:none}
 @keyframes freshIn{from{opacity:0}}
@@ -1654,8 +1660,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.55","t":"소식을 작게 접을 수 있어요","p":["대기 숲의 소식에 숨기기 버튼이 생겼어요. 숨기면 작은 소식 버튼만 남고, 다음에 들어와도 그대로예요.","새 업데이트가 나오면 버튼이 새 소식으로 바뀌어요. 다시 보고 싶으면 그 버튼을 누르세요."]},{"v":"11.54","t":"대기 숲에서 소식이 바로 보여요","p":["대기 숲에 들어가면 최근 업데이트 세 가지가 바로 보여요. 소식을 누르면 전체 글이 열리고, 지난 소식도 게임을 나가지 않고 모두 읽을 수 있어요.","휴대폰에서는 문 앞에 서면 소식이 잠시 숨고, 문에서 떨어지면 다시 나와요."]},{"v":"11.53","t":"게임 화면을 다듬었어요","p":["대기 숲 버튼에 그림을 넣고 전투 중 체력과 스킬이 다시 준비되는 시간을 더 또렷하게 표시해요. 친구와 함께하다 저장하고 나가면 타이틀로 돌아가요.","다시 만나고 싶을 때 이어하기를 눌러 주세요."]}]</script>
-<script src="../pack/game.139dc35506.js" onerror="again(this)"></script>
-<script src="../assets/settings.fe0e8522a2.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/account.20181d29b1.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.56","t":"새 직업 태엽지기가 왔어요","p":["시간을 되감으며 버티는 새 탱커 태엽지기가 나왔어요. 되감기를 쓰면 4초 전의 자리와 체력으로 돌아가고, 방금까지의 내가 분신으로 남아 함께 싸워요.","적은 분신을 쫓아가요. 크게 맞은 바로 뒤에 되감으면 정각의 종이 울려 주변 적이 기절해요.","궁극기를 쓰면 막 쓰러진 친구까지 함께 되감아요. 태엽지기는 시련의 숲에서 30단계와 10,000점을 모두 넘기면 열려요.","한 번에 넘기지 않아도 돼요. 전에 10,000점을 넘긴 적이 있다면 바로 만날 수 있어요.","이제 시련의 숲에서 가장 멀리 간 단계도 기록에 남아요."]},{"v":"11.55","t":"소식을 작게 접을 수 있어요","p":["대기 숲의 소식에 숨기기 버튼이 생겼어요. 숨기면 작은 소식 버튼만 남고, 다음에 들어와도 그대로예요.","새 업데이트가 나오면 버튼이 새 소식으로 바뀌어요. 다시 보고 싶으면 그 버튼을 누르세요."]},{"v":"11.54","t":"대기 숲에서 소식이 바로 보여요","p":["대기 숲에 들어가면 최근 업데이트 세 가지가 바로 보여요. 소식을 누르면 전체 글이 열리고, 지난 소식도 게임을 나가지 않고 모두 읽을 수 있어요.","휴대폰에서는 문 앞에 서면 소식이 잠시 숨고, 문에서 떨어지면 다시 나와요."]}]</script>
+<script src="../pack/game.1ed563af56.js" onerror="again(this)"></script>
+<script src="../assets/settings.84ae705b2e.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.01494da6c1.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/account.909ed30e9e.js" onerror="again(this)"></script>
 </body>
 </html>
