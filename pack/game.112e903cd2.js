@@ -93,7 +93,6 @@ s:[{n:'불꽃 어퍼',k:'어퍼',cd:5.5,an:.5,d:'앞으로 파고들며 주먹�
 u:{n:'거인의 주먹',k:'거인',an:1.9,d:'빛으로 된 거인의 주먹이 앞의 땅을 여섯 번 내리쳐 한 번에 25의 피해를 주고, 두 주먹이 맞부딪쳐 넓은 범위에 95의 피해를 줍니다. 그동안 받는 피해가 70% 감소합니다.',i:'M6 3h12v9l-3 4H9l-3-4zM10 3v6M14 3v6M6 9h12M3 20h18M12 17v3M7 18l-1 2M17 18l1 2'}}};
 const JOBCOLS={tank:[1,2],dealer:[3,4],healer:[5]},jobCells=()=>{const L=[];for(const t in JOBCOLS){const C=JOBCOLS[t];Object.keys(JOBS).filter(r=>JOBS[r].t===t).forEach((r,i)=>L.push([r,C[i%C.length],i/C.length|0]))}return L.sort((a,b)=>a[2]-b[2]||a[1]-b[1])};
 const COLORS=['#f4f7ff','#ffd569','#ff9477','#b9f29a','#7fdcff','#d0acff'];
-const SAYS=['여기야!','고마워!','살려 줘!','궁극기 쓴다!'];
 let touch=matchMedia('(pointer:coarse)').matches;
 let trialClock=null;
 const inTrial=()=>trialClock!==null,now=()=>trialClock??performance.now()/1000;
@@ -1611,7 +1610,7 @@ const JOBKIN={fist:'shade',clock:'guard'},kinOf=r=>JOBKIN[r]||r,jobTell=r=>JOBKI
 const jobHeard=(p,o)=>Object.hasOwn(JOBS,p.jb||'')&&kinOf(p.jb)===kinOf(p.r)?p.jb:p.jb===undefined&&o?.r&&kinOf(o.r)===p.r?o.r:p.r;
 const core=()=>{if(LOB.on)return lobCore();const t=now(),R=Math.round;return{u:uid,name:me.name,r:kinOf(me.r),jb:jobTell(me.r),c:me.c,x:R(me.x),y:R(me.y),vx:R(me.vx),vy:R(me.vy),f:me.f,g:me.g?1:0,k:keysOf(),hq:me.hop?1:0,dj:me.dj|0,ds:me.dash>0&&!me.df?R(me.dash*1000):0,
 nk:secretNews(),mn:miniNews(),
-say:S.say,lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0)|((me.hide||0)>t?128:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
+lf:R(me.hp),sh:R(me.sh),bf:(cheerOn(me)?1:0)|((me.armor||0)>t?2:0)|((me.inv||0)>t?4:0)|((me.mark||0)>t?8:0)|((me.chorus||0)>t?16:0)|((me.ult||0)>=100?32:0)|(bl(me,'orbit')?64:0)|((me.hide||0)>t?128:0),ko:me.down?me.spare?2:1:0,cs:S.cs,gd:[G.life,G.mine,Object.fromEntries([...G.by].filter(q=>!S.others.has(q[0])).slice(-8))],ga:G.ga,
 rn:tellRoom(),en:mobNews(),dm:camp()?undefined:hitNews(),ff:ROOM.k==='glow'?[ROOM.ep,ROOM.fire]:undefined,fg:loadNews(),st:S.st.length?S.st:undefined,lk:S.lk.length?S.lk:undefined,ld:me.in?readyLead()?2:1:0,pk:choosing()||camp()&&waitingForest.busy()?1:0,gb:S.gb,tr:clamp(save.tier|0,0,save.deep),ty:camp()?undefined:[Math.round(tally.dmg),tally.kills,Math.round(tally.heal),tally.downs],mh:me.mh||0,sp:10*(me.bl.fox||0)-10*(me.bl.oHeavy||0)+(quickOn(me)?10:0),ht:me.hat|0,dy:myDay()?[save.day.d,save.day.s]:undefined,...relicNews(),...pathNews(),...growNow(),...fireTell(),...lampNews(),...meNews(),aw:me.in?0:1,az:S.az,nw:S.ask?S.ask.fresh?1:2:undefined,mq:NET.mq,pd:me.in&&!camp()&&!S.ask?.fresh?me.pid:undefined,by:S.wish&&S.wish===ROOM.seed?1:undefined,ra:anewNews(),qt:S.quit&&S.quit===ROOM.seed?1:undefined,sv:me.in&&!camp()&&savedNow()?1:undefined,ch:camp()?undefined:packFates(),sc:sceneNews(),sn:skipNews(),sk:seenBits(),qz:camp()?undefined:quizNews(),ft:questNews(),lb:lobNews(),al:camp()?undefined:ailBits()||undefined}};
 let lastE=0,coreNow=null;
 const mine=light=>{const T=performance.now(),m={...(coreNow||core()),q:++seqN,t:Math.round(T),...matePart(light)};if(light&&T-lastE<250)return m;if(light)lastE=T;
@@ -1664,7 +1663,7 @@ if(Array.isArray(p.cs)){let top=o.csN??-1;for(const q of p.cs.slice(-6)){if(!Arr
 if(o.heard&&here)perform(o,num(q[1],0,59)|0,num(q[2],0,W,o.x),num(q[3],-3000,200,o.y),q[4]<0?-1:1,false,typeof q[5]==='string'?q[5].slice(0,14):num(q[5],0,W))}o.csN=Math.max(o.csN??-1,top)}
 if(Array.isArray(p.gd)){const L=num(p.gd[0],1,99999,1)|0;if(L>G.life)rise(L);if(L===G.life){const put=(k,v)=>G.by.set(k,Math.max(G.by.get(k)||0,num(v,0,5000)));put(id,p.gd[1]);if(p.gd[2]&&typeof p.gd[2]==='object')for(const[k,v]of Object.entries(p.gd[2]).slice(0,8))if(/^u[a-z0-9]{1,9}$/.test(k)&&k!==uid&&!S.others.has(k))put(k,v)}}
 if(Array.isArray(p.ga)&&p.ga[0]>G.n){G.n=num(p.ga[0],0,1e9);if(o.heard&&!G.dead&&camp())golemDo(p.ga[1]?1:0,num(p.ga[2],0,W,G.x),num(p.ga[3],-3000,200,0))}
-if(Array.isArray(p.say)&&p.say[1]!==o.sayN){o.sayN=p.say[1];if(SAYS[p.say[0]]&&o.heard)o.saying=[SAYS[p.say[0]],t+2.6]}hearBet(o,p.gb,t);o.heard=true;return id;
+hearBet(o,p.gb,t);o.heard=true;return id;
 }
 function gone(id,via){const o=S.others.get(id);if(o&&!(via==='p2p'&&performance.now()-(o.relay??-1e9)<5000)){S.others.delete(id);if(!LOB.on&&o.hi)toast(`${o.name}님이 퇴장했습니다`)}}
 ;
@@ -1785,7 +1784,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.64';
+const PATCH='11.65';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -2353,7 +2352,7 @@ if(q.form==='stage'){oval(g,x,y-1,182,15,'#4a2f6acc');g.strokeStyle='#ffd569';g.
 g.restore()}
 ;
 const REL={
-thread:{n:12,far:420,gap:70},heart:{r:300,take:.35,cost:.5,ult:.15,least:6},step:{up:880,sh:15,dmg:1.35,s:3},hand:{k:3,s:6},wisp:{n:14,r:92,cut:.45},baton:{s:4,cd:9},horn:{cd:12,r:520,s:4,heal:15,sh:25,ult:10},
+thread:{n:12,far:420,gap:70},heart:{r:300,take:.35,cost:.5,ult:.15,least:6},step:{up:880,sh:15,dmg:1.35,s:3},hand:{k:3,s:6},wisp:{n:14,r:92,cut:.45},baton:{s:4,cd:9},horn:{cd:12,near:430,r:520,s:4,heal:15,sh:25,ult:10},
 wick:{ult:10,cd:4},bell:{cd:10},fruit:{per:3,heal:8,ult:4,s:14},giant:{k:.65,r:170,size:1.32},
 alone:{r:320,dmg:1.3},cinder:{n:9,s:2.6,w:70},mirror:{n:55,r:190,sh:20,R:260},boots:{from:760,r:135},breath:{s:1.5,k:4},pet:{n:20,cd:1.8,bring:14,heal:12},blade:{n:26,cd:1},dusk:{dmg:1.3}};
 const RELIC={
@@ -2363,7 +2362,7 @@ step:{n:'디딤돌 모자',w:1,c:'#ffd569',d:'아군의 머리를 밟고 높이 
 hand:{n:'맞잡은 손',w:1,c:'#ffe2a0',d:'쓰러진 아군을 3배 빨리 부활시킵니다. 부활시키면 둘 다 6초 동안 공격력이 30%, 이동 속도가 20% 증가합니다.',i:'M3 9l5-3 4 3 4-3 5 3M3 9v6l5 1M21 9v6l-5 1M8 16l3 3c1 1 2 0 2-1l3-2M12 9l-3 4c1 1 3 1 4-1'},
 wisp:{n:'도깨비불 심지',w:1,c:'#7fdcff',d:'쓰러져도 불씨가 되어 뛰어다닙니다. 주변 적에게 0.5초마다 14의 피해를 주고, 그동안 부활이 빨라집니다. 전멸하면 효과가 없습니다.',i:'M12 21c-4 0-6-3-5-6 1-4 4-5 4-11 4 2 7 7 6 12-1 3-2 5-5 5M4 6l1 2M20 5l-1 3M3 13h1'},
 baton:{n:'이어달리기 끈',w:1,c:'#ffc270',d:'달리다가 아군을 스치면 둘 다 4초 동안 공격력이 30%, 이동 속도가 20% 증가합니다. 9초마다 발동합니다.',i:'M4 17c5-1 4-9 9-9 4 0 4 5 1 5-4 0-2-8 6-9M4 17l-1 3M4 17l3 2M2 8h5M3 12h3'},
-horn:{n:'외치는 나팔',w:1,c:'#9fe8ff',d:'말하기에 효과가 생깁니다. 여기야!는 공격력, 고마워!는 회복, 살려 줘!는 보호막, 궁극기 쓴다!는 게이지를 주변에 줍니다. 12초마다 발동합니다.',i:'M3 10v4l4 1 9 5V4L7 9zM7 15l1 5h3l-1-4M19 9a4 4 0 0 1 0 6'},
+horn:{n:'외치는 나팔',w:1,c:'#9fe8ff',d:'싸우는 동안 12초마다 저절로 울립니다. 주변에 다친 아군이 있으면 보호막이나 회복을, 없으면 공격력과 궁극기 게이지를 번갈아 줍니다.',i:'M3 10v4l4 1 9 5V4L7 9zM7 15l1 5h3l-1-4M19 9a4 4 0 0 1 0 6'},
 needle:{n:'엮는 바늘',w:1,c:'#d0acff',d:'내가 연계를 발동하면 그 적에게 내 표식이 바로 다시 남고, 다음 연계까지의 대기 시간이 절반이 됩니다. 연계를 주고받아 보세요.',i:'M20 4L9 15M20 4c1 2 0 4-2 4s-3-2-2-4 3-1 4 0M9 15c-3 3-6 1-5-1s4-1 4 2-3 5-5 4'},
 wick:{n:'옮겨붙는 심지',w:1,c:'#ffd569',d:'내가 궁극기를 쓰면 같은 방의 모든 아군의 궁극기 게이지가 10 찹니다. 순서를 맞추면 합동 궁극기로 이어집니다.',i:'M7 21v-7h3v7M14 21v-7h3v7M8.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M15.500 11c-2-1-1-4 0-5 1 1 2 4 0 5M5 21h14M10.500 5c1-2 2-2 3 0'},
 bell:{n:'답하는 종',w:1,c:'#c3dcd6',d:'다른 아군이 궁극기를 쓰면 내 스킬 쿨타임이 모두 초기화됩니다. 10초마다 발동합니다. 궁극기를 쓸 때 서로 알려 주세요.',i:'M6 16c1-2 1-4 1-6a5 5 0 0 1 10 0c0 2 0 4 1 6zM10 19a2 2 0 0 0 4 0M12 5V3M3 7l2 1M21 7l-2 1'},
@@ -2456,7 +2455,10 @@ function relBoots(e,fell,t){
 if(me.rel.boots&&fell>REL.boots.from*(omen('wind')?1.14:1)&&t>(me.bootT||0)){me.bootT=t+.8;const n=Math.round((fell-700)/6),y=e.y;relShout('boots',Math.round(e.x),n);sfx('boom',.35);for(const q of alive())if(Math.abs(q.x-e.x)<REL.boots.r+q.w&&atFloor(q,e.x,y,150))harm(q,n,'#ffe98a')}}
 const relLift=e=>fighters().some(o=>o!==e&&!o.down&&rel(o,'hand')&&Math.hypot(o.x-e.x,o.y-e.y)<110)?REL.hand.k:1;
 function relSaved(a,by){if(!rel(by,'hand'))return;for(const e of[a,by])if(e===me||e===bot)relGot.hand(e)}
-function relSay(i){const t=now();if(!me.rel.horn||camp()||me.down||t<(me.hornT||0))return;me.hornT=t+REL.horn.cd;relShout('horn',i,Math.round(me.x),Math.round(me.y))}
+function relHorn(t){
+if(!me.rel.horn||me.down||t<(me.hornT||0)||!alive().some(q=>Math.abs(q.x-me.x)<REL.horn.near))return;
+const low=Math.min(...[me,...relPal(me,REL.horn.r)].map(e=>e.hp/maxHp(e))),i=low<.5?2:low<.8?1:(me.hornN=(me.hornN|0)+1)%2?0:3;
+me.hornT=t+REL.horn.cd;relShout('horn',i,Math.round(me.x),Math.round(me.y))}
 function relLink(L,e){if(e!==me||!me.rel.needle)return;soon(.3,()=>{const Q=L.filter(q=>!q.dead).slice(0,3);if(!Q.length||camp())return;relShout('needle',...Q.map(q=>q.id));setLink(Q,me);tellLink(1,0,Q.map(q=>q.id))})}
 function relFall(q){if(!me.rel.fruit||!(q.mine>0)||(me.fruitN=(me.fruitN|0)+1)%REL.fruit.per)return;relShout('fruit',Math.round(clamp(q.x,90,W-90)))}
 const relWalks=()=>!!me.rel.wisp&&!camp()&&!R.clear;
@@ -2466,7 +2468,7 @@ for(const k in relLeft)for(let L=relLeft[k],i=L.length;i--;){const q=L[i];if(q.e
 if(camp()||!me.in)return;
 for(const q of relLeft.cinder)if(q.own&&t>q.tick){q.tick=t+.5;for(const z of alive())if(z.x+z.w>q.a&&z.x-z.w<q.b&&atFloor(z,(q.a+q.b)/2,q.y,REL.cinder.w))harm(z,REL.cinder.n,'#ffc46b')}
 for(let L=relLeft.fruit,i=L.length;i--;){const q=L[i],y=ground(q.x);if(t-q.t0<.5)continue;for(const e of mineL())if(!e.down&&Math.abs(e.x-q.x)<44&&e.y>y-76){L.splice(i,1);heal(e,REL.fruit.heal);charge(e,REL.fruit.ult);burst(q.x,y-24,'#b9f29a',10);if(e===me)sfx('dew');break}}
-petTick(t,dt);
+relHorn(t);petTick(t,dt);
 if(me.rel.baton&&!me.down&&!R.clear&&t>(me.batonT||0)&&Math.abs(me.vx)>200){const o=allies().find(o=>!o.down&&Math.abs(o.x-me.x)<44&&Math.abs(o.y-me.y)<70);if(o){me.batonT=t+REL.baton.cd;relGot.baton(me);relGive('baton',o);sfx('link0',.5)}}
 if(t<relBeat)return;relBeat=t+.5;
 if(me.down){if(relWalks()){const L=alive().filter(q=>Math.hypot(q.x-me.x,q.y-q.h/2-me.y+20)<REL.wisp.r+q.w);for(const q of L)harm(q,REL.wisp.n,'#7fdcff');if(L.length)me.down=Math.max(.01,me.down-REL.wisp.cut)}return}
@@ -10851,7 +10853,7 @@ if(k){e.preventDefault();if(k==='j'&&!K.j&&!e.repeat)hop();K[k]=1}
 else if(q){e.preventDefault();if(e.repeat)return;if(q==='roll')roll();else if(SK[q])skillOn(SK[q])}
 else if(e.code==='Space'){e.preventDefault();if(e.target.tagName==='BUTTON')e.target.blur();if(!e.repeat)spaceSay()}
 else if(e.code==='Enter'&&!e.repeat&&e.target.tagName!=='BUTTON'){if(goNow())e.preventDefault()}
-else if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){if(!justShut())takeBless(+e.code[5]-1)}else if(+e.code[5]<5)speak(+e.code[5]-1)});
+else if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden&&!justShut())takeBless(+e.code[5]-1)});
 addEventListener('keyup',e=>{const q=KEYAT[e.code],k=MAPK[q];if(k)K[k]=0;if(SK[q])skillOff(SK[q])});
 const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0;chDrop()};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
 const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('hold');dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,()=>{b.classList.remove('hold');up()});b.addEventListener('contextmenu',e=>e.preventDefault())};
@@ -10872,9 +10874,6 @@ const use=i=>{if(miniPlay()||justShut())return;clearTimeout(early);const left=i<
 if(!me.down&&!cast(me,i)){sfx('nope');toast(i===4?`궁극기 게이지 ${Math.floor(me.ult||0)}%`:`${infoOf(me.r,i,me.vr[i]).n} 쿨타임 ${Math.ceil(me.cd[i]-now())}초`)}else if(i===4&&!me.down)buzz([20,30,60])};
 const skillOn=i=>{if(!chPress(i))use(i)},skillOff=i=>chLift(i);
 press('a1',()=>skillOn(1),()=>skillOff(1));press('a2',()=>skillOn(2),()=>skillOff(2));press('a3',roll);press('a4',()=>skillOn(4),()=>skillOff(4));
-function speak(i){S.say=[i,(S.say?.[1]||0)+1];me.saying=[SAYS[i],now()+2.6];me.acted=1;chime(i);$('says').hidden=true;relSay(i)}
-SAYS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=touch?s:`${i+1} ${s}`;b.onclick=()=>{speak(i);b.blur()};$('says').append(b)});
-$('talk').onclick=()=>{$('says').hidden=!$('says').hidden;$('talk').blur()};
 $('inv').onclick=async()=>{const url=location.href.split('#')[0]+'#'+NET.code;$('inv').blur();
 if(touch&&navigator.share)try{await navigator.share({title:'엠버포레스트',text:'숲에서 만나자! 링크를 누르면 바로 들어올 수 있어',url});return}catch(e){if(e.name==='AbortError')return}
 try{await navigator.clipboard.writeText(url);toast('초대 링크 복사 완료! 친구에게 보내 주세요')}catch{toast(url)}};
@@ -10965,7 +10964,7 @@ const s=el('div');s.className='say';const a=el('span',q.say);if(q.bad)a.classNam
 for(const d of $('pals').children)d.face?.()}
 const keysHtml=s=>s.split(' ').map(k=>`<kbd>${k}</kbd>`).join(''),HELPS=[
 ['조작법',()=>touch?[['이동','화면 왼쪽을 누른 채 밀기'],['점프','점프 버튼'],['내려가기','아래로 민 채 점프 버튼'],['공격','공격 버튼 길게 누르기'],['직업 액션',actSay(me.r)],['구르기','구르기 버튼. 공격이 닿는 순간 구르면 저스트 회피, 이어서 공격하면 반격'],['스킬, 궁극기','오른쪽 원형 버튼'],['지도, 메뉴','오른쪽 위 버튼']]
-:[['이동',['l','r']],['점프',['j']],['내려가기',['d']],['공격',['a'],'길게 누르면 계속 공격합니다.'],['직업 액션',['a'],actSay(me.r)],['구르기',['roll'],'공격이 닿는 순간 구르면 저스트 회피. 이어서 공격하면 반격이 나갑니다.'],['스킬',['s1','s2']],['궁극기',['u']],['말하기','1 2 3 4'],['지도',['map']],['메뉴','Esc','← →로 탭을 옮깁니다. 공격하면 바로 닫힙니다.']].map(([a,k,d])=>[a,(Array.isArray(k)?k.map(z=>`<kbd>${keyTxt(z)}</kbd>`).join(''):keysHtml(k))+(d?`<span>${d}</span>`:'')])],
+:[['이동',['l','r']],['점프',['j']],['내려가기',['d']],['공격',['a'],'길게 누르면 계속 공격합니다.'],['직업 액션',['a'],actSay(me.r)],['구르기',['roll'],'공격이 닿는 순간 구르면 저스트 회피. 이어서 공격하면 반격이 나갑니다.'],['스킬',['s1','s2']],['궁극기',['u']],['지도',['map']],['메뉴','Esc','← →로 탭을 옮깁니다. 공격하면 바로 닫힙니다.']].map(([a,k,d])=>[a,(Array.isArray(k)?k.map(z=>`<kbd>${keyTxt(z)}</kbd>`).join(''):keysHtml(k))+(d?`<span>${d}</span>`:'')])],
 ['성장',()=>growHelp()],
 ['상태 효과',()=>STATES.map(q=>[q[0],q[1]])],
 ['연계',()=>[['빛의 표식','스킬을 쓰면 적에게 남습니다. 다른 사람이 그 적 곁에서 스킬을 쓰면 연계가 발동합니다.'],...Object.values(LINKS).map((q,i)=>[['탱커 + 딜러','탱커 + 힐러','딜러 + 힐러','탱커 둘','딜러 둘','힐러 둘'][i],`<b>${q.n}</b> ${q.d}`]),['합동 궁극기','두 사람이 5초 안에 궁극기를 이어 쓰면 적에게 85의 피해를 주고, 아군은 회복과 보호막을 받습니다. 40초마다 발동합니다.']]],
@@ -10980,7 +10979,7 @@ if(k!==tabNow){tabNow=k;try{localStorage.dbs_tab=k}catch{}}
 for(const b of $('mtabs').children){const active=b.dataset.k===k;b.tabIndex=active?0:-1;b.setAttribute('aria-selected',active)}
 for(const z of TABS)$('m_'+z).hidden=z!==k;
 meKey=palKey='';faceAt=0;$('inv').hidden=!(NET.code&&/^http/.test(location.protocol));if(k==='me')showMe();else if(k==='pals')showPals();else if(k==='help')showHelp();else showSet();menuTick()}
-const menu=on=>{$('menu').hidden=!on;$('more').setAttribute('aria-expanded',on);$('says').hidden=true;letGo();if(on){showSet();showTab()}};
+const menu=on=>{$('menu').hidden=!on;$('more').setAttribute('aria-expanded',on);letGo();if(on){showSet();showTab()}};
 for(const b of $('mtabs').children)b.onclick=e=>{showTab(b.dataset.k);if(e?.detail)b.blur()};
 $('more').onclick=()=>{menu($('menu').hidden);$('more').blur()};$('shut').onclick=()=>menu(false);$('menu').onclick=e=>{if(e.target===$('menu'))menu(false)};
 function menuTick(){if($('menu').hidden||!me.in)return;const t=now();if(tabNow==='me'){showMe();if(t>=faceAt){faceAt=calm?t+9:t+.12;drawFace($('mface'),me,calm?.5:t,1)}}else if(tabNow==='pals'&&t>=faceAt){faceAt=t+.5;showPals()}}
@@ -13489,7 +13488,7 @@ const atlasSize=()=>[Math.round(vw*sc),Math.round(vh*sc)];
 function openAtlas(on=!atlasOn){
 if(on&&(!me.in||camp()||inTrial()||tale))return;if(on===atlasOn)return;atlasOn=on;atlas.hidden=!on;mapB.setAttribute('aria-expanded',on);
 if(!on){freeArt(atlasPic);atlasPic=null;atlasKey='';atlasCv.width=atlasCv.height=1;return}
-trek.classList.remove('on');$('says').hidden=true;$('menu').hidden=true;letGo();atlasAt=now();chime(3,.4);atlasCv.setAttribute('aria-label',`${roomName(R.d)}. 방 ${lastOf()}개 중 ${doneRooms()}개 클리어. ${fallText()}.`);drawAtlas()}
+trek.classList.remove('on');$('menu').hidden=true;letGo();atlasAt=now();chime(3,.4);atlasCv.setAttribute('aria-label',`${roomName(R.d)}. 방 ${lastOf()}개 중 ${doneRooms()}개 클리어. ${fallText()}.`);drawAtlas()}
 function partyAt(q,x,y,s,t){const T=performance.now(),F=[...S.others.values()].filter(o=>o.r&&T-o.at<4000).slice(0,5);if(bot&&!F.length)F.push(bot);
 const one=(e,dx,k,a)=>{q.save();q.globalAlpha=a;q.translate(x+dx,y);q.scale(s*k,s*k);hero(q,{r:e.r,c:e.c,hat:e.hat,vx:0,vy:0,f:1,g:true,seed:e.seed||1,walk:0},t);q.restore()};
 F.forEach((e,i)=>one(e,(i%2?1:-1)*(9+(i>>1)*8)*s*2.4,.8,.85));one(me,0,1,1)}
@@ -13869,9 +13868,8 @@ const say=([i,k])=>[i,k,k==='pal'?P[i].rooms|0:val(k,i),rank(i,k)],order=([,k])=
 return out.map(q=>[order(q),q]).sort((a,b)=>a[0]-b[0]).map(q=>say(q[1]))}
 const tallied={ep:-1};
 function countTick(dt){
-const t=now(),T=performance.now(),e=tallied;if(e.ep!==R.ep)Object.assign(e,{ep:R.ep,at:t,hp:me.hp,dmg:tally.dmg,g:me.g,dj:me.dj|0,say:S.say?.[1]||0,cs:S.csN,low:0,down:new Map,came:0,quiz:''});
+const t=now(),T=performance.now(),e=tallied;if(e.ep!==R.ep)Object.assign(e,{ep:R.ep,at:t,hp:me.hp,dmg:tally.dmg,g:me.g,dj:me.dj|0,cs:S.csN,low:0,down:new Map,came:0,quiz:''});
 const P=[...S.others.values()].filter(o=>o.r&&!o.away&&o.ep===R.ep&&T-o.at<2500),calmNow=calmRoom(),fighting=!R.clear&&!calmNow&&alive().length>0;
-const said=S.say?.[1]||0;if(said>e.say)awardAdd('aTalk',said-e.say);e.say=said;
 for(const q of S.cs)if(q[0]>e.cs){const id=q[1]%10,k=JOBS[me.r].t;if(id===4)awardAdd('aUlt');else if(id===1||id===2){if(k==='healer')awardAdd('aCare');if(k==='tank')awardAdd('aWall')}}e.cs=S.csN;
 if(R.k==='boss'&&tally.dmg>e.dmg)awardAdd('aBoss',tally.dmg-e.dmg);e.dmg=tally.dmg;
 if(me.hp<e.hp-.5)awardAdd('aHurt',e.hp-me.hp);e.hp=me.hp;const h=me.hp/maxHp(me);if(me.down)e.low=0;else if(h<.15&&!R.clear)e.low=1;else if(e.low&&h>.5){e.low=0;if(!R.clear)awardAdd('aClose')}
