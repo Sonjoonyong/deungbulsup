@@ -2,6 +2,12 @@
 let PERF=false;try{const h=/^#(?:([a-z0-9]{3,5})-)?perf$/.exec(location.hash),q=/[?&]perf\b/.test(location.search);if(h||q){sessionStorage.dbs_perf='1';history.replaceState(null,'',location.pathname+location.search.replace(/([?&])perf\b(?:=[^&]*)?&?/,'$1').replace(/[?&]$/,'')+(h?h[1]?'#'+h[1]:'':location.hash))}PERF=sessionStorage.dbs_perf==='1';
 if(PERF){window.__canvases=[];const f=document.createElement.bind(document);document.createElement=(n,...a)=>{const e=f(n,...a);if(n==='canvas')window.__canvases.push(new WeakRef(e));return e}}}catch{}
 const $=i=>document.getElementById(i), TAU=Math.PI*2;
+let fullKey=()=>{};
+{let ent=false,alt=false;const isEnt=e=>e.code==='Enter'||e.code==='NumpadEnter',no=e=>{e.preventDefault();e.stopImmediatePropagation()};
+addEventListener('keydown',e=>{if(!isEnt(e))return;if(e.repeat){if(ent||e.altKey)no(e);return}ent=false;
+if(!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;ent=alt=true;no(e);fullKey()},true);
+addEventListener('keyup',e=>{if(isEnt(e)&&ent){ent=false;no(e)}else if(e.key==='Alt'&&alt){alt=false;e.preventDefault()}},true);
+addEventListener('blur',()=>ent=alt=false)}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, num=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d;
 const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1806,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.83';
+const PATCH='11.84';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10935,6 +10941,7 @@ const airSay=r=>`공중에서 ${touch?'공격 버튼을 누르면':keyTxt('a')+'
 const pasText=r=>r==='sword'?`패시브 · ${JOBS[r].p.n}`:`액션 · ${JOBS[r].z.n}`;
 const sheetOf=j=>[['기본 공격',j.a.n,j.a.d],...(j.z.n===j.p.n?[]:[['액션',j.z.n,j.z.d]]),['공중 공격',j.y.n,j.y.d],['패시브',j.p.n,j.p.d],...j.s.map((s,i)=>{const q=j===JOBS[me.r]&&formOf(me.r,i+1,me.vr[i+1])||s,k=j===JOBS[me.r]&&me.vr[i+1]===0?.8:1;return['스킬 '+(i+1),q.n,q.d,`쿨타임 ${+(q.cd*k).toFixed(1)}초`]}),['궁극기',...(q=>[q.n,q.d])(j===JOBS[me.r]?infoOf(me.r,4,me.vr[4]):j.u),'게이지 100%']];
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else wide(true);$('full').blur()};
+fullKey=()=>{letGo();if(document.fullscreenElement||document.fullscreenEnabled)$('full').onclick()};
 $('swap').onclick=()=>{menu(false);me.maxWas=maxHp(me);me.in=false;me.out=true;me.acted=1;letGo();tasks.length=shots.length=fx.length=fields.length=0;me.an=null;bot=null;$('hud').hidden=true;$('bless').hidden=true;$('start').hidden=false;if(NET.code)$('code').value=NET.code;size();pick();contButtons();
 $('roomBox').hidden=camp()||inClaude;$('backTitle').textContent=camp()?'‹ 대기 숲으로':'‹ 타이틀로';
 $('backTitle').onclick=camp()?()=>$('card').requestSubmit():()=>showTitle(false)};
@@ -11014,14 +11021,14 @@ const s=el('div');s.className='say';const a=el('span',q.say);if(q.bad)a.classNam
 for(const d of $('pals').children)d.face?.()}
 const keysHtml=s=>s.split(' ').map(k=>`<kbd>${k}</kbd>`).join(''),HELPS=[
 ['조작법',()=>touch?[['이동','화면 왼쪽을 누른 채 밀기'],['점프','점프 버튼'],['내려가기','아래로 민 채 점프 버튼'],['공격','공격 버튼 길게 누르기'],['직업 액션',actSay(me.r)],['구르기','구르기 버튼. 공격이 닿는 순간 구르면 저스트 회피, 이어서 공격하면 반격'],['스킬, 궁극기','오른쪽 원형 버튼'],['교대','영원의 숲에서 왼쪽 위 얼굴이나 교대 버튼'],['지도, 메뉴','오른쪽 위 버튼']]
-:[['이동',['l','r']],['점프',['j']],['내려가기',['d']],['공격',['a'],'길게 누르면 계속 공격합니다.'],['직업 액션',['a'],actSay(me.r)],['구르기',['roll'],'공격이 닿는 순간 구르면 저스트 회피. 이어서 공격하면 반격이 나갑니다.'],['스킬',['s1','s2']],['궁극기',['u']],['교대','1 2 3 4 5 6',`영원의 숲에서 1은 메인, 2부터는 보조입니다. ${keyTxt('swap')} 키도 메인으로 돌아옵니다.`],['지도',['map']],['메뉴','Esc','← →로 탭을 옮깁니다. 공격하면 바로 닫힙니다.']].map(([a,k,d])=>[a,(Array.isArray(k)?k.map(z=>`<kbd>${keyTxt(z)}</kbd>`).join(''):keysHtml(k))+(d?`<span>${d}</span>`:'')])],
+:[['이동',['l','r']],['점프',['j']],['내려가기',['d']],['공격',['a'],'길게 누르면 계속 공격합니다.'],['직업 액션',['a'],actSay(me.r)],['구르기',['roll'],'공격이 닿는 순간 구르면 저스트 회피. 이어서 공격하면 반격이 나갑니다.'],['스킬',['s1','s2']],['궁극기',['u']],['교대','1 2 3 4 5 6',`영원의 숲에서 1은 메인, 2부터는 보조입니다. ${keyTxt('swap')} 키도 메인으로 돌아옵니다.`],['지도',['map']],['메뉴','Esc','← →로 탭을 옮깁니다. 공격하면 바로 닫힙니다.'],['전체 화면','Alt Enter','함께 누르면 켜지고, 다시 누르면 꺼집니다.']].map(([a,k,d])=>[a,(Array.isArray(k)?k.map(z=>`<kbd>${keyTxt(z)}</kbd>`).join(''):keysHtml(k))+(d?`<span>${d}</span>`:'')])],
 ['성장',()=>growHelp()],
 ['상태 효과',()=>STATES.map(q=>[q[0],q[1]])],
 ['연계',()=>[['빛의 표식','스킬을 쓰면 적에게 남습니다. 다른 사람이 그 적 곁에서 스킬을 쓰면 연계가 발동합니다.'],...Object.values(LINKS).map((q,i)=>[['탱커 + 딜러','탱커 + 힐러','딜러 + 힐러','탱커 둘','딜러 둘','힐러 둘'][i],`<b>${q.n}</b> ${q.d}`]),['합동 궁극기','두 사람이 5초 안에 궁극기를 이어 쓰면 적에게 85의 피해를 주고, 아군은 회복과 보호막을 받습니다. 40초마다 발동합니다.']]],
 ['처음 안내',()=>tourHelp()]];
 function showHelp(i=helpNow){helpNow=i;[...$('helpNav').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('how').className=i?'':'keys';$('how').innerHTML=HELPS[i][1]().map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('how').scrollTop=0}
 $('helpNav').append(...HELPS.map(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=e=>{showHelp(i);if(e?.detail)b.blur()};return b}));
-const fullText=()=>knob('full','전체 화면',document.fullscreenElement?'켜짐':'꺼짐');
+const fullText=()=>knob('full','전체 화면',document.fullscreenElement?'켜짐':'꺼짐',touch?'':'Alt + Enter');
 function showSet(){$('full').hidden=inApp||!document.fullscreenEnabled;fullText();$('quit').hidden=$('autoSave').hidden=$('stopB').hidden=camp();anewMenu();keyAsk=keyNote='';showKeys()}
 document.addEventListener('fullscreenchange',fullText);
 function showTab(k=tabNow){
