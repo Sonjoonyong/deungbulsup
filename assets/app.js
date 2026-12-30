@@ -16,6 +16,8 @@
     const n=lamps.filter(b=>b.classList.contains('lit')).length;
     $('lampCount').textContent=n<8?'켜진 등불 '+n+'개, 남은 등불 '+(8-n)+'개':'여덟 등불이 모두 켜졌어요. 이제 진짜 숲에서 켜 주세요.';
   };
+  // 레이드: 천년뿌리의 앞면과 뒷면을 밀어서 견준다
+  if($('cut')){const cut=$('cut'),two=cut.parentElement,move=()=>two.style.setProperty('--cut',cut.value+'%');cut.oninput=move;move()}
   // 위쪽 줄: 첫 화면의 단추가 지나가면 이름과 게임 시작이 따라온다
   if($('bar')&&window.IntersectionObserver)new IntersectionObserver(([e])=>$('bar').classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)).observe($('playButton'));
   // 첫 화면의 불티. 보일 때만 그리고, 동작 줄이기를 켰으면 그리지 않는다
