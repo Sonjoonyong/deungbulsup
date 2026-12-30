@@ -1806,7 +1806,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.71';
+const PATCH='11.72';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -17171,7 +17171,7 @@ if(R.fl===1&&S0.L.ph===1||R.fl===4)q.lamps.forEach(([x],i)=>{const v=lampLit(i);
 {const f=anewMenu;anewMenu=function(){f();if(inRaid()){$('anewB').hidden=false;$('anewB').textContent=raidPeople().length?'다 함께 대기 숲으로':'대기 숲으로 나가기'}}}
 $('anewB').addEventListener('click',()=>{if(inRaid()&&$('anewB').dataset.sure)$('anewB').textContent='대기 숲으로 · 한 번 더 누르기'});
 ;
-const RD={base:190,wit:.62,mob:4.6,
+const RD={base:190,hard:1.15,wit:.62,mob:4.6,
 hp:{wolf:900,guardian:1500,wisp:620,shadow:1100,page:1400,bat:600,snowolf:1150,prism:900,vine:1000,shard:700,star:800},el:2.2,
 past:17000,pastPow:4.4,past2:{queen:.9,king:.95,owl:.92,turtle:1.05,stag:1.08},
 need:3,lamp:1.5,fade:2.4,
@@ -17213,7 +17213,7 @@ function trapTick(dt){
 const S=raid.S,t=rnow();for(let i=S.Z.length;i--;){const z=S.Z[i],H=HZ[z.k],p=t-z.t0-z.w;if(p>trapEnd(z)-z.w){S.Z.splice(i,1);continue}
 if(p<0)continue;if(!z.on){z.on=1;z.seen=new Map();if(z.s===(me.side|0)||H.soft)H.go?.(z);if(z.s===(me.side|0)&&!H.quiet)sound(z.k==='wave'?'hit':'beam',{x:z.x||me.x,v:.35})}
 for(const e of mineL()){if(e.down||sideOf(e)!==z.s)continue;const v=H.drag?.(z,p,e);if(v&&!(e.dash>0))e.x=clamp(e.x+v*dt,80,W-80);
-if((z.seen.get(e)??-9)>now()-(H.re||99)||!H.hit(z,p,e))continue;z.seen.set(e,now());raidHurt(e,H.n)}}}
+if((z.seen.get(e)??-1e9)>now()-(H.re||99)||!H.hit(z,p,e))continue;z.seen.set(e,now());raidHurt(e,H.n)}}}
 SQUAD.danger.push((e,t)=>{if(!inRaid()||!raid.S)return[];const T=t-rnow(),L=[];for(const z of raid.S.Z)if(z.s===sideOf(e))L.push(...HZ[z.k].ai(z,T+z.t0,e));return L});
 const raidNews9=()=>{const S=raid.S;return S&&[Math.round(rnow()*100),Object.fromEntries(Object.entries(S.L).map(([k,v])=>[k,Math.round(v*100)/100])),S.Z.slice(-26).map(z=>[z.i,HZK.indexOf(z.k),Math.round(z.t0*100),z.x,z.a,z.b,z.c,z.s,Math.round(z.w*100)])]};
 function hearRaid9(q,lag){
