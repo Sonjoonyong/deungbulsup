@@ -1806,7 +1806,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.80';
+const PATCH='11.81';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10702,8 +10702,8 @@ meFlash(n);if(!me.down){const y=ME1.top;g.font=F(16);g.lineJoin='round';g.lineWi
 g.save();g.translate(me.x,(me.down?me.y-50:ME1.top-fz(16)-11)+b);mePin(s*(allies().length?1.12:.85),c);g.restore()}
 const LIGHTS=['달빛','금빛','산호빛','새싹빛','하늘빛','보랏빛'];
 const cameAt=o=>o.jt||0,later2=o=>cameAt(o)<me.jt||cameAt(o)===me.jt&&o.u<uid;
-const meNews=()=>({jt:me.jt||=Date.now(),id:me.pid||undefined,pv:PATCH});
-function hearWho(o,p){o.pv=seePatch(p.pv);o.jt=num(p.jt,0,9e15);o.id=typeof p.id==='string'?p.id.slice(0,13):''}
+const meNews=()=>({jt:me.jt||=Date.now(),id:me.pid||undefined,fc:window.forestFriendTag,pv:PATCH});
+function hearWho(o,p){o.pv=seePatch(p.pv);o.jt=num(p.jt,0,9e15);o.id=typeof p.id==='string'?p.id.slice(0,13):'';o.fc=typeof p.fc==='string'&&/^[a-z0-9]{8}$/.test(p.fc)?p.fc:''}
 function whoTick(){
 if(!me.in)return;const T=performance.now(),L=[...S.others.values()];
 for(const q of L)if(q.id&&T-q.at>1500&&(q.id===me.pid&&cameAt(q)<me.jt||L.some(o=>o!==q&&o.id===q.id&&cameAt(o)>cameAt(q)))){S.others.delete(q.u);NET.drop?.(q.u)}

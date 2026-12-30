@@ -40,7 +40,7 @@
     db ??= window.supabase.createClient(set.url || location.origin, set.key, {auth: {flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true, storageKey: SESSION}, global: {fetch: slow}});
     db.auth.onAuthStateChange((e, s) => { // 다른 창에서 로그인하거나 로그아웃한 것도 여기로 온다. 이 안에서 서버를 부르면 멈출 수 있어 나중에 부른다
       const was = uid; uid = s?.user?.id || ''; way = s ? wayOf(s.user) : '';
-      if (uid !== was) { state = ''; choice = null; seen = -1; trips?.clear(); if (uid) setTimeout(sync, 0); paint(); }
+      if (uid !== was) { state = ''; choice = null; seen = -1; trips?.clear(); friends?.clear(); if (uid) setTimeout(sync, 0); paint(); }
     });
     return db;
   }
@@ -182,16 +182,16 @@
     } catch { note('로그인 화면을 열지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'); }
   }
   async function logout() {
-    note('계정에 저장하는 중…'); seen = -1; await sync();
+    note('계정에 저장하는 중…'); seen = -1; await friends?.away(); await sync();
     const S = readSync(), left = !S || S.uid !== uid || S.pend || !S.base || !same(bodyNow(), S.base);
-    await db.auth.signOut({scope: 'local'}).catch(() => {}); del(SESSION); uid = ''; state = ''; choice = null; trips?.clear(); shut(); paint();
+    await db.auth.signOut({scope: 'local'}).catch(() => {}); del(SESSION); uid = ''; state = ''; choice = null; trips?.clear(); friends?.clear(); shut(); paint();
     toast(left ? '로그아웃했습니다. 아직 올리지 못한 기록이 있어 이 기기에 남겨 두었습니다. 같은 계정으로 로그인하면 올라갑니다' : '로그아웃했습니다. 기록은 이 기기에도 남아 있습니다');
   }
   async function leave(wipe) {
     note('계정을 지우는 중…');
     let r = null; try { const {data} = await db.auth.getSession(); const q = await fetch((set.url || '') + '/functions/v1/forest-account', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: set.key, Authorization: 'Bearer ' + data.session.access_token}, body: '{"op":"delete"}'}); r = q.ok ? await q.json() : null; } catch {}
     if (!r?.deleted) { note('지금은 계정을 지우지 못했습니다. 아무것도 지우지 않았으니 잠시 뒤 다시 눌러 주세요.'); return; }
-    const gone = uid, shelf = json('dbs_shelf'); await db.auth.signOut({scope: 'local'}).catch(() => {}); del(SESSION); del(LAST); uid = ''; state = ''; choice = null; del('dbs_sync'); trips?.forget(gone); trips?.clear();
+    const gone = uid, shelf = json('dbs_shelf'); await db.auth.signOut({scope: 'local'}).catch(() => {}); del(SESSION); del(LAST); uid = ''; state = ''; choice = null; del('dbs_sync'); trips?.forget(gone); trips?.clear(); friends?.clear();
     if (shelf) { delete shelf[gone]; put('dbs_shelf', JSON.stringify(shelf)); }
     if (wipe) { frozen = true; newGen(); for (const k of [...RAW, 'dbs_old']) del(k); reopen('계정과 이 기기의 기록을 모두 지웠습니다'); return; }
     shut(); paint(); toast('계정과 계정의 기록을 지웠습니다. 이 기기의 기록은 그대로입니다');
@@ -229,7 +229,7 @@
     const p = make('p', {}, more);
     // 앱 안의 브라우저에서 로그인이 막히면 나갈 길. 기록은 브라우저마다 따로라서 함께 알린다
     const kakao = /KAKAOTALK/i.test(UA), away = inApp && button(kakao ? '다른 브라우저로 열기' : '주소 복사', async () => {
-      const url = location.origin + '/play/' + (/^#[a-z0-9]{3,5}$/.test(location.hash) ? location.hash : ''); stash();
+      const url = location.origin + '/play/' + (/^#[a-z0-9]{3,5}$/.test(location.hash) ? location.hash : friends?.code ? '#friend.' + friends.code : ''); stash();
       if (kakao) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); note("열리지 않으면 화면의 메뉴에서 '다른 브라우저로 열기'를 고르세요."); return; }
       try { await navigator.clipboard.writeText(url); note('주소를 복사했습니다. 크롬이나 사파리에 붙여 넣으세요.'); } catch { note('이 앱의 메뉴에서 크롬이나 사파리로 여세요.'); }
     }, 'no');
@@ -278,6 +278,7 @@
   let soonT = 0;
   const trips = set.trips && window.forestTrips ? window.forestTrips({get, put, json, sheet, shut, make, button, acts, para, note: t => note(t), uuid: () => crypto.randomUUID?.() || uuid(), canon, ask1, db: () => db, uid: () => uid, owner: () => uid || readSync()?.uid || '',
     soon() { if (uid && !soonT) soonT = setTimeout(() => { soonT = 0; sync(); }, 1500); }}) : null;
+  const friends = set.friends && window.forestFriends ? window.forestFriends({get, put, del, json, make, button, para, ask1, db: () => db, uid: () => uid, login: () => open()}) : null;
   D.head.append(make('style', {textContent: css}));
   if (ways.length || get(SESSION)) { corner = button('', () => { put(HINT, '1'); open(); }); corner.id = 'loginB'; $('cover').append(corner); }
   const homeB = $('homeB'); if (homeB && corner) homeB.after(corner);
@@ -330,6 +331,6 @@
     } catch { state = 'off'; if (ret?.code) showLogin('로그인을 마치지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'); }
     paint();
   }
-  window.forestAccount = {open, sync, paint, get state() { return {uid, way, state, busy: !!busy}; }};
+  window.forestAccount = {open, sync, paint, friends, get state() { return {uid, way, state, busy: !!busy}; }};
   start().finally(() => { checking = false; greet(); });
 })();

@@ -119,7 +119,7 @@
 
   /* ----- 다른 앱 안에서 열렸을 때 ----- */
   async function leave(withSave) {
-    const u = new URL(withSave ? playUrl : location.href); if (withSave) u.hash = 'save.' + await code();
+    const u = new URL(withSave ? playUrl : location.href); if (!withSave && window.forestFriendCode) u.hash = 'friend.' + window.forestFriendCode; if (withSave) u.hash = 'save.' + await code();
     let to = '';
     if (kakao) to = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u.href);
     else if (inside === '라인') { u.searchParams.set('openExternalBrowser', '1'); to = u.href; }
@@ -137,7 +137,7 @@
   function outside() {
     write('dbs_in', '1', 'sessionStorage');
     const had = played(), kids = [];
-    if (room || !had) kids.push(button('브라우저로 열기', () => leave(false), 'main'));
+    if (room || !had || window.forestFriendCode) kids.push(button('브라우저로 열기', () => leave(false), 'main'));
     if (had) kids.push(button('하던 기록 가지고 열기', () => leave(true), room ? '' : 'main'));
     kids.push(button('여기서 하기', shut, 'plain'));
     sheet(inside + ' 안에서 열려 있습니다', '사파리나 크롬으로 열면 화면을 넓게 쓰고 홈 화면에도 설치할 수 있습니다. 기록은 여기와 따로 저장됩니다.' + (room && ios ? ` 홈 화면에 엠버포레스트가 있으면 앱에서 방 코드 ${room}를 넣어도 됩니다.` : ''), make('div', {className: 'row2'}, ...kids));
