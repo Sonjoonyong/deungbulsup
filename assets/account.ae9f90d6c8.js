@@ -222,7 +222,7 @@
     box.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') shut(); if (e.key === 'Tab') { const L = [...box.querySelectorAll('button:not(:disabled),input,a')], i = L.indexOf(D.activeElement); if (L.length) { e.preventDefault(); L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus(); } } };
     D.body.append(box); box.querySelector('button:not(:disabled),input')?.focus({preventScroll: true});
   }
-  function showLogin(say = '') {
+  function showLogin(say = '', auto) {
     const last = get(LAST), L = ways.map(k => button(WAYS[k].name + ' 로그인' + (ways.length > 1 && last === k ? ' · 지난번에 사용' : ''), () => login(k), k));
     const age = make('input', {type: 'checkbox', onchange: () => { for (const b of L) b.disabled = !age.checked; }}); for (const b of L) b.disabled = true;
     const more = make('small', {}, '저장하는 것: 로그인 서비스가 준 계정 번호, 게임에서 쓰는 이름과 기록. ', make('a', {href: '../privacy/', target: '_blank', rel: 'noopener', textContent: '개인정보처리방침'}));
@@ -233,7 +233,7 @@
       if (kakao) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); note("열리지 않으면 화면의 메뉴에서 '다른 브라우저로 열기'를 고르세요."); return; }
       try { await navigator.clipboard.writeText(url); note('주소를 복사했습니다. 크롬이나 사파리에 붙여 넣으세요.'); } catch { note('이 앱의 메뉴에서 크롬이나 사파리로 여세요.'); }
     }, 'no');
-    sheet('login', '기록을 계정에 보관하기', para(`로그인하면 해금, 빛조각, 도전 과제가 계정에도 저장되어 다른 기기에서 이어집니다. ${set.trips ? '하던 모험도 다른 기기에서 이어 할 수 있습니다. 오늘의 숲은 지금 쓰는 기기에만 남습니다.' : '하던 모험은 지금 쓰는 기기에만 남습니다.'} 로그인하지 않아도 모두 플레이할 수 있습니다.`), inApp && para(`지금은 ${kakao ? '카카오톡' : '다른 앱'} 안에서 열려 있습니다. 로그인이 안 되면 크롬이나 사파리로 여세요. 여기서 하던 기록은 지워지지 않지만, 옮기려면 큰 나무의 '나무의 선물 → 기록'에서 링크를 보내세요.`), make('label', {}, age, '만 14세 이상입니다'), p, acts(...L, away, button('닫기', shut, 'no')));
+    sheet('login', '기록을 계정에 보관하기', para(`로그인하면 해금, 빛조각, 도전 과제가 계정에도 저장되어 다른 기기에서 이어집니다. ${set.trips ? '하던 모험도 다른 기기에서 이어 할 수 있습니다. 오늘의 숲은 지금 쓰는 기기에만 남습니다.' : '하던 모험은 지금 쓰는 기기에만 남습니다.'} 로그인하지 않아도 모두 플레이할 수 있습니다.`), inApp && para(`지금은 ${kakao ? '카카오톡' : '다른 앱'} 안에서 열려 있습니다. 로그인이 안 되면 크롬이나 사파리로 여세요. 여기서 하던 기록은 지워지지 않지만, 옮기려면 큰 나무의 '나무의 선물 → 기록'에서 링크를 보내세요.`), make('label', {}, age, '만 14세 이상입니다'), p, acts(...L, away, button(auto ? '로그인 없이 하기' : '닫기', shut, 'no')));
     if (say) note(say);
   }
   const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.floor(m / 60) + '시간 전'; };
@@ -299,6 +299,20 @@
   D.addEventListener('visibilitychange', () => { if (!uid) return; if (D.hidden) { hid = Date.now(); if (!same(bodyNow(), readSync()?.base) || trips?.dirty()) sync(); } else if (state !== 'ok' || Date.now() - hid > (trips ? 60000 : 300000)) { seen = -1; trips?.again(); sync(); } });
   window.addEventListener('online', () => { if (uid) sync(); });
 
+  /* ----- 접속해서 타이틀이 처음 보이면 로그인 창을 한 번 띄운다. 로그인했거나, 카카오에서 막 돌아왔거나, 초대 링크로 대기 숲에 바로 가면 띄우지 않는다 ----- */
+  let greetDue = ways.length > 0 && !window.forestReturn, checking = true, greetT = 0;
+  function greet() {
+    clearTimeout(greetT);
+    if (!greetDue || checking || $('opening').hidden || $('cover').hidden) return;
+    if (uid || get(SESSION)) { greetDue = false; return; }
+    if (box || $('homeBox') || $('carry') || /^#save\./.test(location.hash)) { greetT = setTimeout(greet, 400); return; } // 다른 창을 닫은 뒤에
+    greetDue = false; showLogin('', true);
+  }
+  const title0 = showTitle;
+  showTitle = function () { const r = title0.apply(this, arguments); greet(); return r; };
+  // 창 밖을 눌러 초점이 빠져도 엔터가 창 뒤의 게임을 시작하지 않게 한다
+  window.addEventListener('keydown', e => { if (!box || me.in || box.contains(e.target) || e.ctrlKey || e.metaKey || /^F\d/.test(e.key)) return; e.stopImmediatePropagation(); if (e.key === 'Escape') shut(); else if (e.key === 'Tab') { e.preventDefault(); box.querySelector('button:not(:disabled),input')?.focus(); } }, true);
+
   async function start() {
     const said = get(SAY, 'sessionStorage'); del(SAY, 'sessionStorage'); if (said) setTimeout(() => toast(said), 1200);
     const ret = window.forestReturn; paint();
@@ -312,10 +326,10 @@
         toast('로그인했습니다');
       }
       const {data} = await db.auth.getSession(); uid = data.session?.user?.id || ''; way = data.session ? wayOf(data.session.user) : '';
-      if (uid) await sync();
+      if (uid) { greetDue = false; await sync(); }
     } catch { state = 'off'; if (ret?.code) showLogin('로그인을 마치지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'); }
     paint();
   }
   window.forestAccount = {open, sync, paint, get state() { return {uid, way, state, busy: !!busy}; }};
-  start();
+  start().finally(() => { checking = false; greet(); });
 })();
