@@ -1806,7 +1806,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.72';
+const PATCH='11.73';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -17171,12 +17171,12 @@ if(R.fl===1&&S0.L.ph===1||R.fl===4)q.lamps.forEach(([x],i)=>{const v=lampLit(i);
 {const f=anewMenu;anewMenu=function(){f();if(inRaid()){$('anewB').hidden=false;$('anewB').textContent=raidPeople().length?'다 함께 대기 숲으로':'대기 숲으로 나가기'}}}
 $('anewB').addEventListener('click',()=>{if(inRaid()&&$('anewB').dataset.sure)$('anewB').textContent='대기 숲으로 · 한 번 더 누르기'});
 ;
-const RD={base:190,hard:1.15,wit:.62,mob:4.6,
-hp:{wolf:900,guardian:1500,wisp:620,shadow:1100,page:1400,bat:600,snowolf:1150,prism:900,vine:1000,shard:700,star:800},el:2.2,
-past:17000,pastPow:4.4,past2:{queen:.9,king:.95,owl:.92,turtle:1.05,stag:1.08},
+const RD={base:190,hard:1.35,wit:.62,mob:5.6,
+hp:{wolf:1150,guardian:1900,wisp:800,shadow:1400,page:1800,bat:780,snowolf:1450,prism:1150,vine:1250,shard:900,star:1000},el:2.2,
+past:21000,pastPow:5.4,past2:{queen:.9,king:.95,owl:.92,turtle:1.05,stag:1.08},
 need:3,lamp:1.5,fade:2.4,
 test:60,lead:5.6,
-light:2.2,guard:230,alone:5,wall:[16,46],mire:.11,cross:3};
+light:2.2,guard:230,alone:5,wall:[14,54],mire:.13,cross:3};
 const rnow=()=>now()-R.at+(raid.S?.off||0);
 const raidHurt=(e,n)=>hurt(e,n*RD.hard*(.6*maxHp(e)+.4*RD.base),null);
 const sideOf=e=>e.side|0,standing=s=>fighters().filter(e=>!e.down&&(s===undefined||sideOf(e)===s));
@@ -17205,7 +17205,9 @@ slam:{w:1.2,d:1.7,n:.44,hit:(z,p,e)=>p<.16&&inBand(e,z.x,z.a+4),tell:(z,u)=>beam
 pull:{w:1,d:9,n:.6,end:z=>z.c+.4,hit:(z,p,e)=>p>z.c&&p<z.c+.2&&inBand(e,z.x,z.a),drag:(z,p,e)=>p<z.c&&Math.abs(e.x-z.x)>20?-Math.sign(e.x-z.x)*z.b:0,tell:(z,u)=>band(z.x-z.a,z.x+z.a,u*.6,24),
 draw(z,p){const u=clamp(p/z.c,0,1);if(p<z.c){band(z.x-z.a,z.x+z.a,.6+.4*u,30);const t=calm?0:now();for(let i=0;i<10;i++){const s=i%2?1:-1,k=1-(t*1.1+i*.137)%1,x=z.x+s*(z.a+620*k);g.globalAlpha=.55*(1-k);g.drawImage(streak('#ffb48a'),x-60,ground(x)-30-i*13,120,8)}g.globalAlpha=1}},go(z){sfx('roar',1.2)},
 ai:(z,T)=>[{x0:z.x-z.a-70,x1:z.x+z.a+70,t0:T-.3,t1:T+z.w+z.c+.2}]},
-rift:{w:4,d:.6,n:0,soft:1,hit:()=>false,go(z){for(const e of mineL())if(!e.down&&sideOf(e)===z.s&&inBand(e,z.x,z.a))crossTo(e,1-z.s);ring(z.x,ground(z.x)-40,z.a+40,'#a6f7e8',.6,9)},tell:(z,u)=>riftAt(z,u),ai:()=>[]}};
+rift:{w:4,d:.6,n:0,soft:1,hit:()=>false,go(z){for(const e of mineL())if(!e.down&&sideOf(e)===z.s&&inBand(e,z.x,z.a))crossTo(e,1-z.s);ring(z.x,ground(z.x)-40,z.a+40,'#a6f7e8',.6,9)},tell:(z,u)=>riftAt(z,u),ai:()=>[]},
+knot:{w:4.8,d:.5,n:.42,soft:1,hit:()=>false,held:z=>standing(z.s).some(e=>Math.abs(e.x-z.x)<z.a+(e.self||e===me?6:40)),go(z){const y=ground(z.x),ok=HZ.knot.held(z),near=z.s===(me.side|0);
+if(ok){if(near){ring(z.x,y-60,z.a+50,'#ffd98a',.5,8);chime(4,.7)}return}if(near){ring(z.x,y-40,420,DNG,.6,12);shake(me.x,.4);toast('등불 하나가 꺼졌습니다. 빈 등불이 없게 나눠 서세요')}for(const e of mineL())if(!e.down&&sideOf(e)===z.s){e.inv=Math.min(e.inv||0,now());raidHurt(e,HZ.knot.n)}},tell:(z,u)=>knotAt(z,u,HZ.knot.held(z)),ai:()=>[]}};
 const HZK=Object.keys(HZ),trapEnd=z=>{const H=HZ[z.k];return z.w+(H.end?H.end(z)+.25:H.d)};
 function trapPut(k,o={}){const S=raid.S,Z={i:++S.n,k,t0:rnow()+(o.wait||0),x:Math.round(o.x??0),a:o.a??0,b:o.b??0,c:o.c??0,s:o.s|0,w:o.w??HZ[k].w};S.Z.push(Z);me.acted=1;return Z}
 const trapsOn=(s,k)=>raid.S.Z.filter(z=>z.s===s&&(!k||z.k===k));
@@ -17248,7 +17250,7 @@ if(L.v&&u>3.4&&(alive().length<2||u>19)){L.ph=1;L.pt=t;L.nx=t+1.8}return}
 if(L.ph!==1)return;
 for(const[i,k]of[[0,'a'],[1,'b']]){const[x,y]=lampPos(i),on=standing().some(e=>Math.abs(e.x-x)<74&&Math.abs(e.y-y)<64);L[k]=clamp(L[k]+(on?dt/RD.lamp:-dt/RD.fade),0,1)}
 if(L.a>=1&&L.b>=1){L.n++;L.a=L.b=0;L.v=0;L.pt=t;L.ph=L.n>=RD.need?2:0;if(L.ph===2){L.o=1;for(const q of alive())q.mine+=mobHp(q)+1}me.acted=1;return}
-if(t>L.nx){const h=L.h++;L.nx=t+[3.6,3.2,2.9][L.n];const i=h%2,at=(i,wait)=>{const[x,y]=lampPos(i);trapPut('circ',{x,a:92,b:Math.round(ground(x)-y+34),w:1.15,wait})};at(i,0);if(L.n>0)at(1-i,.95);if(L.n>0&&h%2)trapPut('wave',{x:1960,a:h%4>1?1:-1,b:400,c:900,w:1})}
+if(t>L.nx){const h=L.h++;L.nx=t+[3.2,2.8,2.4][L.n];const i=h%2,at=(i,wait)=>{const[x,y]=lampPos(i);trapPut('circ',{x,a:92,b:Math.round(ground(x)-y+34),w:1.15,wait})};at(i,0);if(L.n>0)at(1-i,.95);if(L.n>0&&h%2)trapPut('wave',{x:1960,a:h%4>1?1:-1,b:400,c:900,w:1})}
 if(alive().length<2&&u>7&&u%7<dt)raidFoe(PACK1[L.n][h2(t)%3],1650)};
 const h2=t=>Math.floor(t*7.3);
 RSEE[1]=(k,v,o,S,L)=>{if(k==='n'&&v>(o||0)){for(const i of[0,1]){const[x,y]=lampPos(i);ring(x,y-150,170,'#ffd98a',.7,9)}if(!calm)quake=Math.max(quake,.35);sfx('gate');toast(v<RD.need?`사슬이 끊어졌습니다. ${RD.need-v}개 남았습니다`:'갈라진 문이 열립니다')}
@@ -17295,7 +17297,7 @@ if(L.li===undefined)Object.assign(L,{li:0,sp:0,nx:7,h:0});
 for(let i=0;i<3;i++)for(const s of[0,1]){const o=1-s,k='c'+s+i;if(litP(o,i))continue;const near=e=>Math.abs(e.x-spanX(i))<84,on=standing(s).some(near)&&!alive().some(q=>sideOf(q)===s&&Math.abs(q.x-spanX(i))<RD.guard),lone=!standing(s).length&&standing(o).some(near);
 L[k]=Math.round(clamp((L[k]||0)+(on?dt/RD.light:lone?dt/RD.alone:-dt/3),0,1)*1000)/1000;if(L[k]>=1){L.li|=1<<(o*3+i);me.acted=1}}
 for(let i=0;i<3;i++)if(!(L.sp>>i&1)&&standing().some(e=>e.x>SEC[i]-(i?200:0))&&t>1.5){L.sp|=1<<i;for(const s of[0,1])PACK4[i].forEach((k,j)=>raidFoe(k,spanX(i)-70+j*170,s))}
-if(t>L.nx&&!L.o){L.nx=t+2.8;L.h++;const E=standing(L.h%2);if(E.length){const e=E[h2(t)%E.length];trapPut(L.h%3?'beam':'circ',{x:e.x+(e.vx||0)*.5,a:L.h%3?46:74,b:Math.max(34,Math.round(ground(e.x)-e.y+34)),s:sideOf(e),w:1.15})}}
+if(t>L.nx&&!L.o){L.nx=t+2.1;L.h++;const E=standing(L.h%2);if(E.length){const e=E[h2(t)%E.length];trapPut(L.h%3?'beam':'circ',{x:e.x+(e.vx||0)*.5,a:L.h%3?46:74,b:Math.max(34,Math.round(ground(e.x)-e.y+34)),s:sideOf(e),w:1.15})}}
 if(!L.o&&standing().some(e=>e.x>raidStage().out-420))L.o=1};
 RALL[4]=(S,L,t)=>{
 const X=rd_wallX();for(const e of mineL()){if(e.down){const f=S.fell.get(e.u)||{n:0,t:0};S.fell.set(e.u,f);f.t||=now();if(now()-f.t>1.3&&f.n<RD.cross){f.n++;f.t=0;crossTo(e,1-sideOf(e));e.x=clamp(Math.max(e.x,X+260),90,W-90);e.y=ground(e.x);if(inMire(e))e.x=spanX(SEC.findIndex((o,i)=>e.x<mireOf(i)[1]))}continue}
@@ -17331,14 +17333,16 @@ const RHUD={
 4:()=>{const i=[0,1,2].find(i=>me.x<mireOf(i)[1]);return i===undefined?'문 앞으로':litP(me.side|0,i)?'밝혀진 발판을 건너세요':litP(1-(me.side|0),i)?'건너편이 등불을 밝힐 때까지 기다리세요':'등불 곁의 적을 치우고 건너편 발판을 밝히세요'}};
 const raidHudText=()=>{const S=raid.S;return S&&!S.L.o&&S.L.ph!==undefined||R.fl>2?RHUD[R.fl]?.(S.L,rnow())||'':''};
 ;
-const rd_RB={hp:40000,heart:6400,bark:.12,open:1.45,part:[.66,.33],last:.14,wake:8.6,span:17,down:5,both:15,rift:19,empty:9,gap:[1.02,.9,.8],back:3.2};
+const rd_RB={hp:40000,heart:7400,bark:.12,open:1.45,part:[.66,.33],last:.14,wake:8.6,span:14,down:4,both:12,rift:17,empty:6.5,gap:[.95,.84,.76],
+more:[.3,.7,1],knot:[25,21,17],lamps:[2,2,3]};
 MOBS.elder={n:'천년뿌리',hp:1,w:122,h:330,sp:0,boss:1,acts:[],far:0,see:0,gap:[9,9]};MOBS.elderheart={n:'천년의 심장',hp:1,w:58,h:124,sp:0,fly:52,boss:1,acts:[],far:0,see:0,gap:[9,9]};KIND.push('elder','elderheart');
 const raidBody=q=>{q.max=q.k==='elder'?rd_RB.hp:rd_RB.heart;q.pow=1;q.x=W/2};
 const elderNow=()=>mobs.find(q=>q.k==='elder'&&!q.dead),heartNow=()=>mobs.find(q=>q.k==='elderheart'&&!q.dead);
 RAIDWARD.elder=()=>{const p=raid.S?.L.ph;return p===2?rd_RB.open:p===3?1:rd_RB.bark};
 RAIDHOLD.elder=()=>(raid.S?.L.ph||0)<9;
 const elderP=()=>{const q=elderNow();return q?mobHp(q)/q.max:1};
-const aimAt=s=>{const E=standing(s);return E[Math.random()*E.length|0]||{x:W/2,vx:0}},P0=(k,o)=>trapPut(k,{...o,s:0}),P1=(k,o)=>trapPut(k,{...o,s:1}),coin=()=>Math.random()<.5?1:-1;
+let rd_late=0;
+const aimAt=s=>{const E=standing(s);return E[Math.random()*E.length|0]||{x:W/2,vx:0}},P0=(k,o)=>trapPut(k,{...o,s:0,wait:(o.wait||0)+rd_late}),P1=(k,o)=>trapPut(k,{...o,s:1,wait:(o.wait||0)+rd_late}),coin=()=>Math.random()<.5?1:-1;
 const slamAt=(x,wait=0)=>{x=clamp(x,150,W-150);P0('slam',{x,a:150,wait});for(const a of[1,-1])P0('wave',{x:x+a*120,a,b:430,c:760,w:.9,wait:wait+.3})};
 const rd_FRONT={
 slam(sg){const e=aimAt(0);slamAt(e.x+(e.vx||0)*.35);if(sg>0)slamAt(aimAt(0).x+coin()*170,.75);return sg>0?3.7:3},
@@ -17355,6 +17359,9 @@ floor(){P1('floor',{w:1.45});return 2.8},
 close(){for(const a of[1,-1])P1('gaze',{x:W/2+a*1100,a:W/2+a*190,b:44,c:3.1,w:1.1});return 4.4}};
 const FRONTS=[['slam','comb','gaze','swipe'],['slam','comb','gaze','swipe','pull','print'],['slam','comb','gaze','swipe','pull','print']],BACKS=[['pulse','drop'],['pulse','drop','comb','floor'],['pulse','drop','comb','floor','close']];
 const pickAct=(T,L0,S,key)=>{const L=L0.filter(k=>k!==S[key]),k=L[Math.random()*L.length|0];S[key]=k;return T[k]};
+const rd_NEXT={slam:['print','swipe'],swipe:['print','slam'],comb:['slam','print'],gaze:['slam'],pull:['print'],print:['swipe','slam']},rd_NEXTB={pulse:['drop'],drop:['pulse'],comb:['drop'],floor:['drop'],close:['drop']};
+const actTwo=(T,N,k,n,p,r)=>{if(Math.random()>=p)return r;const L=N[k],j=L[Math.random()*L.length|0],w=r*.5;rd_late=w;const v=T[j](Math.min(n,1));rd_late=0;return Math.max(r,w+v*.85)};
+const lampsOut=(s,n)=>{const E=standing(s);n=Math.min(n,E.length);if(!n)return;const gap=n>2?430:560,x0=W/2+(Math.random()-.5)*220-(n-1)*gap/2;for(let i=0;i<n;i++)trapPut('knot',{x:clamp(x0+i*gap,140,W-140),a:62,s})};
 const rifts=(t,L)=>{for(const a of[1,-1])P0('rift',{x:W/2+a*470,a:96});L.rf=t+rd_RB.rift};
 function beat0(S,L,t,ph=1){L.ph=ph;L.pt=t;L.cy++;L.hd=0;if(!heartNow())raidFoe('elderheart',W/2,1);rifts(t,L);L.nb=t+5.4;L.nx=Math.max(L.nx,t+2.2);me.acted=1}
 RSCR[5]=(S,L,t,dt)=>{
@@ -17371,9 +17378,10 @@ if(L.hd&&low1){L.ph=9;L.pt=t;S.Z.length=0;me.acted=1;return}
 if(L.hd&&t-L.hd>rd_RB.both){L.hd=0;L.rf=t;raidFoe('elderheart',W/2,1);me.acted=1}}
 if(L.ph!==2&&h&&t>L.rf&&B.length<3)rifts(t,L);
 if(L.ph!==2&&!A.length&&B.length){L.g+=dt;if(L.g>rd_RB.empty){L.g=rd_RB.empty-2.6;L.gb++;me.acted=1}}else L.g=Math.max(0,L.g-dt*3);
-const hot=1-.12*clamp((t-150)/200,0,1);
-if(A.length&&t>L.nx&&!(q.stun>now())){const T=FRONTS[L.sg];L.nx=t+pickAct(rd_FRONT,T,S,'fa')(L.sg)*rd_RB.gap[L.sg]*hot*(L.ph===2?1.12:1)+.35;q.an++}
-if(B.length&&h&&t>L.nb){L.nb=t+pickAct(BACK,BACKS[Math.min(2,L.ph===3?2:L.sg)],S,'ba')(L.cy)*hot*(1.12-.1*L.sg)}};
+const hot=1-.25*clamp((t-120)/220,0,1);
+if(L.ph!==2&&t>(L.kn??=t+14)){L.kn=t+rd_RB.knot[L.sg];lampsOut(0,rd_RB.lamps[L.sg]);if(h)lampsOut(1,L.sg?2:1)}
+if(A.length&&t>L.nx&&!(q.stun>now())){const T=FRONTS[L.sg];const r=pickAct(rd_FRONT,T,S,'fa')(L.sg);L.nx=t+actTwo(rd_FRONT,rd_NEXT,S.fa,L.sg,L.ph===2?0:rd_RB.more[L.sg],r)*rd_RB.gap[L.sg]*hot*(L.ph===2?1.12:1)+.3;q.an++}
+if(B.length&&h&&t>L.nb){const r=pickAct(BACK,BACKS[Math.min(2,L.ph===3?2:L.sg)],S,'ba')(L.cy);L.nb=t+actTwo(BACK,rd_NEXTB,S.ba,L.cy,rd_RB.more[L.sg]*.8,r)*hot*(1.02-.1*L.sg)}};
 RALL[5]=(S,L,t)=>{
 for(const e of mineL()){const s=sideOf(e);if(L.ph===9||(L.ph===2||L.hd)&&s){if(s&&now()-(e.crossT||0)>(L.ph===9?0:S.was2?2.4:0))crossTo(e,0,.45);continue}
 if(!e.down){S.fell.delete(e.u);continue}if(s)continue;const f=S.fell.get(e.u);if(f===undefined)S.fell.set(e.u,now());else if(now()-f>1.1){S.fell.delete(e.u);crossTo(e,1)}}
@@ -17382,17 +17390,22 @@ if(L.ph===0){const say=(k,at,fn)=>{if(t>at&&!S[k]){S[k]=1;fn()}};
 say('w1',1.4,()=>{sfx('boom',.8);if(!calm)quake=Math.max(quake,.35)});say('w2',3,()=>{S.eyes=now();sfx('roar',1.1);if(!calm)quake=Math.max(quake,.5)});
 say('w3',4.6,()=>{S.rise=now();if(!calm)quake=Math.max(quake,1);sfx('boom',1);title('천년뿌리','아무도 떠나지 못하게 한 첫 등불지기',3600)});say('w4',6.4,()=>{sfx('roar',1.6);if(!calm)quake=Math.max(quake,.8);flash()})}
 else{S.eyes??=now()-9;S.rise??=now()-9}
+if(!S.kt&&S.Z.some(z=>z.k==='knot'&&z.s===(me.side|0))){S.kt=1;title('등불이 꺼져 갑니다','등불마다 한 명씩 서서 지키세요',2600)}
 if(L.g>1&&L.g>rd_RB.empty-6.5&&!(now()<(S.gT||0))&&L.ph!==9){S.gT=now()+3;toast('앞을 지키는 사람이 없습니다. 숲이 닫혀 옵니다')}};
 RSEE[5]=(k,v,o,S,L)=>{
 if(k==='ph'&&v===9){raidWin(S);return}
 if(k==='gb'&&v>(o||0)){flash();sfx('boom',1);for(const e of mineL())if(!e.down)raidHurt(e,.34)}
-if(k==='cy'&&v)soon(.2,()=>{if(R.fl!==5||!raid.S)return;const n=L.sg;if(L.ph===3)title('가지 마. 나만 두고 가지 마.','심장을 부수고 15초 안에 앞의 몸도 쓰러뜨리세요',4200);else title(v===1?'굳은 껍질':n>0&&S.sgSay!==n?'천년뿌리가 더 깊이 뿌리내립니다':'심장이 다시 울립니다','셋은 틈으로 건너가 심장을 부수고, 셋은 앞을 지키세요',3400);S.sgSay=n;sfx('roar',1.3);if(!calm)quake=Math.max(quake,.4)});
+if(k==='cy'&&v)soon(.2,()=>{if(R.fl!==5||!raid.S)return;const n=L.sg;if(L.ph===3)title('가지 마. 나만 두고 가지 마.','심장을 부수고 12초 안에 앞의 몸도 쓰러뜨리세요',4200);else title(v===1?'굳은 껍질':n>0&&S.sgSay!==n?'천년뿌리가 더 깊이 뿌리내립니다':'심장이 다시 울립니다','셋은 틈으로 건너가 심장을 부수고, 셋은 앞을 지키세요',3400);S.sgSay=n;sfx('roar',1.3);if(!calm)quake=Math.max(quake,.4)});
 if(k==='ph'&&v===2){title('껍질이 갈라졌습니다','지금 모두 함께 공격하세요',2600);[0,2,4,5].forEach((n,i)=>soon(i*.09,()=>chime(n,.9)));flash()}
-if(k==='hd'&&v)toast('심장이 멈췄습니다. 15초 안에 앞의 몸을 쓰러뜨리세요');if(k==='hd'&&!v&&o)toast('심장이 다시 울립니다')};
+if(k==='hd'&&v)toast('심장이 멈췄습니다. 12초 안에 앞의 몸을 쓰러뜨리세요');if(k==='hd'&&!v&&o)toast('심장이 다시 울립니다')};
 RHUD[5]=(L,t)=>{const h=heartNow(),b=standing(1).length;return!L.ph?'':L.ph===9?'':L.ph===2?`갈라진 껍질 ${Math.max(0,Math.ceil(rd_RB.span-(t-L.pt)))}초`:L.ph===3?L.hd?`몸을 쓰러뜨리기 ${Math.max(0,Math.ceil(rd_RB.both-(t-L.hd)))}초`:'마지막 박동 · 심장과 몸을 함께':`굳은 껍질 · 심장 ${h?Math.ceil(mobHp(h)/h.max*100):0}% · 건너편 ${b}명`};
+function rd_knotFor(e,s,K0){const c=SQ.cap,In=z=>Math.abs(c.x-z.x)<z.a,L=K0.filter(z=>e===c||c.down||sideOf(c)!==s||!In(z)),P=standing(s).filter(q=>q!==c),got=new Map();
+for(const[z,q]of L.flatMap(z=>P.map(q=>[z,q])).sort((a,b)=>Math.abs(a[0].x-a[1].x)-Math.abs(b[0].x-b[1].x)))if(!got.has(z)&&![...got.values()].includes(q))got.set(z,q);
+if(e===c)return L.find(z=>!got.has(z));for(const[z,q]of got)if(q===e)return z}
 RWISH[5]=(e,t)=>{
 const S=raid.S,L=S.L,s=sideOf(e),u=rnow();if(L.ph===9)return{go:W/2+(mindNo(e)-2)*70+(mindNo(e)<2?-90:90)};
-const sky=null,pull=S.Z.find(z=>z.k==='pull'&&z.s===s);if(pull)return{go:e.x<W/2?W/2-560:W/2+560};
+const K0=S.Z.filter(z=>z.k==='knot'&&z.s===s&&u-z.t0<z.w+.1);if(K0.length){const z=rd_knotFor(e,s,K0);if(z&&u-z.t0>.5)return{go:z.x+(e.x>z.x?14:-14),keep:1,...(e.on&&Math.abs(e.x-z.x)<60?{drop:1}:{})}}
+const pull=S.Z.find(z=>z.k==='pull'&&z.s===s);if(pull)return{go:e.x<W/2?W/2-560:W/2+560};
 if(!s){const z=S.Z.filter(z=>z.k==='rift'&&u-z.t0>.4&&u-z.t0<z.w).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(z){const F=standing(0),B=standing(1).length,mine=SQ.list.filter(q=>q!==SQ.cap&&!q.down&&!sideOf(q)).sort((a,b)=>mindNo(a)-mindNo(b)),need=Math.min(Math.ceil((3-B)*mine.length/Math.max(1,F.length-1)),F.length-1);if(mine.indexOf(e)<need)return{go:z.x+(mindNo(e)-2)*14}}return null}
 return null};
 function raidWin(S){
@@ -17466,6 +17479,9 @@ function drawFreed(n){const w=n-raid.S.win,y=ground(W/2);if(w<2)return;for(let i
 const s=clamp((w-5.2)/2.4,0,1);if(s>0)sproutAt(W/2,y,s*1.5,n)}
 function sproutAt(x,y,s,n){const t=calm?0:n;shine(g,'#c8ffb0',x,y-22*s,64*s,.6);g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.sin(t*1.3)*.04);ink(g,'M0 2C-2 -8 2 -16 0 -26',null,'#4f7a3a',4);ink(g,'M0 -24C-16 -40 -26 -32 -28 -24C-18 -16 -8 -18 0 -24Z','#8fd06a','#2f5a30',1.6);ink(g,'M0 -26C12 -46 26 -42 30 -34C20 -22 8 -20 0 -26Z','#b4ec84','#2f5a30',1.6);g.restore()}
 function lightOnly(x,b,a){const l=cam.x-vw/2-4,r=cam.x+vw/2+4,t=cam.y-vh,h=vh*2.4;g.globalAlpha=.66*a;g.fillStyle='#02040a';if(x-b>l)g.fillRect(l,t,x-b-l,h);if(x+b<r)g.fillRect(x+b,t,r-x-b,h);g.globalAlpha=1;moonBeam(x,b,.36*a);safeRing(x,ground(x),b,15,a)}
+function knotAt(z,u,held){const x=z.x,y=ground(x),n=calm?0:now(),a=Math.min(1,u*8),c=held?'#ffd98a':'#ff9a6a',k=held?1:.55+.45*Math.sin(n*(8+14*u));safeRing(x,y,z.a,16,a);g.globalAlpha=a*(held?.6:.35)*k;g.drawImage(glow(c),x-z.a*1.3,y-210,z.a*2.6,240);g.globalAlpha=a;
+ink(g,`M${x} ${y}V${y-108}M${x-15} ${y-108}H${x+15}`,null,'#3a2c26',5);ink(g,`M${x-15} ${y-150}H${x+15}L${x+19} ${y-112}H${x-19}Z`,held?'#ffe9b0':'#7a5648','#3a2c26',3);
+g.lineWidth=6;g.strokeStyle='#2a1b33';g.beginPath();g.arc(x,y-131,34,0,TAU);g.stroke();g.lineWidth=4;g.strokeStyle=c;g.beginPath();g.arc(x,y-131,34,-Math.PI/2,-Math.PI/2+TAU*(1-u));g.stroke();g.globalAlpha=1}
 function riftAt(z,u){const y=ground(z.x),n=calm?0:now(),a=Math.min(1,u*5);safeRing(z.x,y,z.a,16,a);g.globalAlpha=a*(.5+.3*u);g.drawImage(glow('#a6f7e8'),z.x-z.a,y-230,z.a*2,260);g.globalAlpha=a;g.globalAlpha=.5*a;ink(g,`M${z.x} ${y}C${z.x-58} ${y-60} ${z.x-36} ${y-170} ${z.x} ${y-214}C${z.x+36} ${y-170} ${z.x+58} ${y-60} ${z.x} ${y}Z`,'#2a6a78','#c8fff2',3);g.globalAlpha=a;ink(g,`M${z.x} ${y-6}C${z.x-24} ${y-66} ${z.x-13} ${y-160} ${z.x} ${y-204}C${z.x+13} ${y-160} ${z.x+24} ${y-66} ${z.x} ${y-6}Z`,'#dffff8',null);for(let i=0;i<5;i++){const k=(n*.7+i*.2)%1;glint(g,z.x+Math.sin(i*2.3+n)*40,y-k*220,10*(1-k))}g.globalAlpha=1}
 {const f=drawMob;drawMob=function(q,n){if(!(q.k==='elder'||q.k==='elderheart'))f(q,n)}}
 {const f=drawMobs;drawMobs=function(n,vis,lights){f(n,vis,lights);if(!inRaid()||!raid.S)return;const t=rnow(),s=me.side|0;for(const z of raid.S.Z){const H=HZ[z.k],p=t-z.t0-z.w;if(z.s!==s)continue;if(p>=0&&H.draw&&z.k!=='light'){g.save();H.draw(z,p);g.restore()}else if(p<0&&p>-z.w&&H.over){g.save();H.over(z,1+p/z.w);g.restore()}}}}
