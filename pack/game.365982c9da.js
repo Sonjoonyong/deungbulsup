@@ -1786,7 +1786,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.67';
+const PATCH='11.68';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -2109,15 +2109,15 @@ relicTick(t,dt);pathTick(t,dt);mixTick(t,dt);growTick(t,dt);
 secretTick(dt);
 }
 ;
-const ROLL={cd:1.6,d:.2,inv:.28,least:6,ult:7,prey:3,wedge:7,cool:.6};
+const ROLL={cd:1.8,d:.2,inv:.28,just:.18,back:.9,least:6,ult:4,prey:2,wedge:4,cool:.3};
 const rollLeft=()=>Math.max(0,(me.rollT||0)-now());
 function roll(){
 const t=now();if(!me.in||me.down||miniPlay()||rollLeft()>0||me.dash>0||me.rew||(me.slam||0)>t||me.chg&&!allIn())return false;
 const s=(K.r?1:0)-(K.l?1:0)||me.f;me.f=s;me.df=0;me.dash=ROLL.d;me.rollAt=t;me.rollOk=0;me.rollT=t+ROLL.cd+bl(me,'oEdge');me.inv=Math.max(me.inv||0,t+ROLL.inv);me.acted=1;
 fx.push({k:'trail',e:me,x:me.x,y:me.y,X:me.x,d:.36,t0:t});burst(me.x,me.y-6,'#d9fff2',5);sound('tumble');tally.rolls=(tally.rolls|0)+1;me.held=0;relRoll();mixRoll();pwRoll();growRoll();return true}
 function justDodge(e,n,q){
-const t=now();if(e!==me||me.rollOk||n<ROLL.least||t-(me.rollAt??-9)>ROLL.inv)return;
-me.rollOk=1;me.rollT=Math.min(me.rollT,t+.35);me.acted=1;tally.just=(tally.just|0)+1;if(!camp())gain('just');
+const t=now();if(e!==me||me.rollOk||n<ROLL.least||t-(me.rollAt??-9)>ROLL.just)return;
+me.rollOk=1;me.rollT=Math.min(me.rollT,t+ROLL.back+bl(me,'oEdge'));me.acted=1;tally.just=(tally.just|0)+1;if(!camp())gain('just');
 if(bl(me,'oEdge')){me.brink=t+5;ring(me.x,me.y-36,150,'#ff6b5c',.5,7)}charge(me,ROLL.ult);for(const i of[1,2])if(me.cd[i]>t)me.cd[i]-=ROLL.cool;
 if(q&&!q.dead&&mobs.includes(q)){q.prey=Math.max(q.prey||0,t+ROLL.prey);if(MOBS[q.k].boss)wedge(q,ROLL.wedge)}
 if(flameLv(2))lampSay(4,me.x);pop(me.x,me.y-176,'저스트 회피!','#97fadf',1);ring(me.x,me.y-36,110,'#97fadf',.4,6);sound('perfect');buzz(12);relJust();pwJust();growJust(q)}
@@ -2670,7 +2670,7 @@ const force=n=>{if(pw('rock0')&&!camp())me.force=Math.min(PW.rock.max,(me.force|
 function pwTake(e,n){if(e!==me||camp())return n;const t=now(),Q=PW.rock;
 if(pw('rock2a')&&n>=6&&t-(me.castT||-9)<Q.face&&t>(me.faceT||0)){me.faceT=t+Q.faceCd;me.force=Q.max;pop(me.x,me.y-176,'받아쳤다!',PWC[3],1);ring(me.x,me.y-36,130,PWC[3],.4,9);sound('perfect');gritFace();return 0}
 if(pw('rock1a')&&(me.force||0)>=Q.max)n*=Q.firm;return n}
-const gritFace=()=>{for(const q of alive())if(MOBS[q.k].boss&&Math.abs(q.x-me.x)<400)wedge(q,ROLL.wedge)};
+const gritFace=()=>{for(const q of alive())if(MOBS[q.k].boss&&Math.abs(q.x-me.x)<400)wedge(q,7)};
 function pwHold(e){const t=now();if(e!==me||!pw('rockz')||(me.force||0)<PW.rock.hold||t<(me.holdT||0))return false;me.holdT=t+PW.rock.holdCd;release();me.hp=Math.round(maxHp(me)*.15);me.inv=t+1.5;pop(me.x,me.y-176,'버텼다!',PWC[3],1);return true}
 function pwRoll(){const t=now();if(camp()||R.clear)return;if(pw('bolt2b'))me.volt=Math.min(100,(me.volt||0)+PW.bolt.roll);
 if(!pw('dark0'))return;const own=pwLeft.shades.findLast(q=>q.own&&t-q.t0>.35),x=me.x,y=me.y;
@@ -13314,7 +13314,7 @@ if(ail.dark&&allies().some(e=>!e.down&&Math.hypot(e.x-me.x,e.y-me.y)<AILN.near))
 const mash=()=>{ail.stun.till-=AILN.mash;burst(me.x,me.y-60,AIL.stun.c,3)};
 {const f=step;step=(e,k,dt)=>{if(e!==me||!stunned())return f(e,k,dt);if(K.jp){K.jp=false;mash()}f(e,{...REST},dt)}}
 {const f=roll;roll=()=>stunned()?(mash(),false):f()}
-const CTR={sec:2.4,cd:.55,stun:.9,guard:{n:45,r:150,at:60},stone:{n:48,r:180,at:0},hunter:{n:58,r:620},shade:{n:70,r:430},herb:{n:38,r:200,at:0,heal:14},bard:{n:36,r:240,at:0,heal:8},sword:{n:72,r:180,at:90},fist:{n:64,r:125,at:60},clock:{n:46,r:165,at:40}};
+const CTR={sec:2.4,cd:.55,stun:.6,guard:{n:27,r:150,at:60},stone:{n:29,r:180,at:0},hunter:{n:35,r:620},shade:{n:42,r:430},herb:{n:23,r:200,at:0,heal:14},bard:{n:22,r:240,at:0,heal:8},sword:{n:43,r:180,at:90},fist:{n:38,r:125,at:60},clock:{n:28,r:165,at:40}};
 {const f=justDodge;justDodge=(e,n,q)=>{const was=me.rollOk;f(e,n,q);if(e!==me||was||!me.rollOk||camp())return;me.ctr=now()+CTR.sec;me.ctrAt=now();if(cnt('ctr')<3){save.n.ctr=cnt('ctr')+1;keep();toast('반격 기회! 지금 공격하면 강한 반격이 나갑니다')}}}
 {const f=cast;cast=(e,id)=>e===me&&stunned()?false:f(e,id)}
 {const f=moveTick;moveTick=dt=>{const t=now();if(stunned()){if(K.a&&!me.zWas)mash();me.zWas=!!K.a;flyTick(t);return true}
@@ -14448,8 +14448,8 @@ take(n){return(bt.trance||0)>now()?n*.75:n},
 blow(){if(!bd(0))return;const Q=BQ.fist,f=me.f,x=me.x,y=me.y-40,k=3+(bt.over|0),big=bd(0,3)&&bt.over>2,ep=R.ep;bt.over=bt.ov=0;for(let i=0;i<k;i++)soon(.09+i*.08,()=>{if(R.ep===ep)gBoom(clamp(x+f*(120+i*78),40,W-40),y,84,gN(Q.blow),'fire',{soft:i>2})});
 if(big){const q=gNear(x+f*140,y,420)[0];gFall(q?q.x:x+f*170,'fist',195,gN(Q.giant),.42,{stun:.8});me.stoke=now()+2;heatUp(me,100)}},
 jab4(){if(bd(2)){bt.up=now()+.75;gShow('lift',me.x+me.f*56,me.y,88)}},
-roll(){const t=now(),Q=BQ.fist;if(bd(1,2)&&(bt.c|0)>=Q.need&&t-(bt.hitAt||-9)<2.4)me.rollT=Math.min(me.rollT,t+.6);
-if(bd(2,3)&&!me.g&&t>(bt.kick||0)){const q=gNear(me.x+me.f*50,me.y-36,150)[0];if(q){bt.kick=t+Q.kickCd;const f=q.x>=me.x?1:-1;harm(q.d,gN(Q.kick),'#ffb45a');gShow('push',q.x,q.y,70,f,760);gSoft('boom',q.x,gCy(q),80,GST.indexOf('fire'));sfx('boom',.45);quake=Math.max(quake,.2);me.dash=0;me.f=f;me.vy=-540;me.hop=0;me.airZ=0;me.airCd=0;me.rollT=Math.min(me.rollT,t+.7)}}},
+roll(){const t=now(),Q=BQ.fist;if(bd(1,2)&&(bt.c|0)>=Q.need&&t-(bt.hitAt||-9)<2.4)me.rollT=Math.min(me.rollT,t+.9);
+if(bd(2,3)&&!me.g&&t>(bt.kick||0)){const q=gNear(me.x+me.f*50,me.y-36,150)[0];if(q){bt.kick=t+Q.kickCd;const f=q.x>=me.x?1:-1;harm(q.d,gN(Q.kick),'#ffb45a');gShow('push',q.x,q.y,70,f,760);gSoft('boom',q.x,gCy(q),80,GST.indexOf('fire'));sfx('boom',.45);quake=Math.max(quake,.2);me.dash=0;me.f=f;me.vy=-540;me.hop=0;me.airZ=0;me.airCd=0;me.rollT=Math.min(me.rollT,t+.9)}}},
 jabEnd(){if(bd(2,2)&&!me.g){me.jab=null;me.vy=1000;me.hop=0;bt.slam=now()+.8}},
 land(){if((bt.slam||0)>now()){bt.slam=0;gBoom(me.x,me.y-20,128,gN(BQ.fist.slam),'fire');me.airUsed=0;me.airRest=now()+.2;quake=Math.max(quake,.16)}}}};
 function rollRock(x,f,n,back){const Q=BQ.stone,most=n>=Q.most&&bd(0,3);const s=gShot(clamp(x,60,W-60),me.y,f*(back?400:470),0,'rock',gN(Q.rock*(1+Q.grow*n)),{life:back?2:be(0,2)?.24:.95,r:26+9*n,grow:n,back,mv(s){if(back&&Math.abs(s.x-me.x+f*30)<24&&Math.abs(s.y-me.y)<90)s.vx=0},on(q,s){gShow('push',q.x,q.y,40,f,560);if(most&&!s.done){s.done=1;s.end=null;s.life=0;gBoom(s.x,s.y-30,180,gN(Q.blow),'stone',{stun:1});gDarts(s.x,s.y-40,'stone',gN(Q.shard*.7),spread(gNear(s.x,s.y-40,420),5));quake=Math.max(quake,.35)}},end(s){if(!back&&bd(0,2)&&s.x>70&&s.x<W-70)rollRock(s.x,-f,n,1);else if(!back&&be(0,2))setPillar(s.x)}});return s}
