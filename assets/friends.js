@@ -15,7 +15,7 @@ window.forestFriends = X => {
   const people = () => [...S.others.values()].filter(o => o.r && o.u !== GHOST);
   const nearCodes = () => people().map(o => o.fc).filter(c => CODE.test(c || '')).slice(0, 8);
   const nameNow = () => (me.in || LOB.on ? me.name : json('dbs_me')?.name) || '나그네';
-  const DEMO = {on: true, code: 'm8kd27xq', friends: [{id: 'a', name: '달래', on: true, place: 'camp', room: 'ab3d'}, {id: 'b', name: '솔방울', on: true, place: 'raid'}, {id: 'c', name: '밤하늘', on: false}], asks: [{id: 'd', name: '도토리'}], sent: [{id: 'e', name: '이슬'}], blocks: [], calls: [], near: {}};
+  const DEMO = {on: true, code: 'm8kd27xq', friends: [{id: 'a', name: '달래', on: true, place: 'camp', room: 'ab3d'}, {id: 'b', name: '솔방울', on: true, place: 'raid'}, {id: 'c', name: '밤하늘', on: false}], asks: [{id: 'd', name: '도토리'}], sent: [{id: 'e', name: '이슬'}], blocks: [], calls: [{id: 'f', name: '달래', room: 'ab3d'}], near: {}};
   function sync() {
     if (busy) return busy;
     if (!ready()) return Promise.resolve();
@@ -60,6 +60,7 @@ window.forestFriends = X => {
   }
   function go(code) { // 방 코드 입력과 같은 길. 하던 모험이 있거나 함께 있는 사람이 있으면 창에서 한 번 더 누른다
     if (!me.in || !/^[a-z0-9]{3,5}$/.test(code)) return;
+    if (demo) { say('예시 화면입니다'); return; }
     menu(false); $('menuJoin').onclick(); if ($('forestInvite').hidden) return;
     $('forestInput').value = code; if (camp() && !people().length) $('forestJoin').onsubmit({preventDefault() {}});
   }
@@ -81,14 +82,14 @@ window.forestFriends = X => {
   }
 
   /* ----- 친구 탭 ----- */
-  const css = `#m_pals.fr{display:block;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}#m_pals.fr #pals{overflow:visible;margin-top:10px}
-#friends{margin:14px 0 4px;padding-top:14px;border-top:1px solid #7fbfae40}#friends h4{margin:14px 0 6px;color:#fff3d6}#friends h4 small{margin-left:8px;font:13px "Forest Sans",sans-serif;letter-spacing:0;color:#97e6cf}#friends p{font-size:15px;line-height:1.5}#friends small{display:block;font-size:13px;line-height:1.45;color:#a9cfc2}
+  const css = `#m_pals.fr{display:flex;flex-direction:column;gap:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}#m_pals.fr>*{flex:none}#m_pals.fr #pals{overflow:visible;margin-top:8px}#m_pals.fr.alone #friends{margin-top:4px}#m_pals.fr.alone #pals{order:3;margin-top:14px}.flat #m_pals.fr.alone #pals{display:none}
+#friends{margin:14px 0 4px;padding-top:14px;border-top:1px solid #7fbfae40}#friends h4{margin:14px 0 6px;color:#fff3d6}#friends h4 small{display:inline;margin-left:10px;font:13px "Forest Sans",sans-serif;letter-spacing:0;color:#97e6cf}#friends p{font-size:15px;line-height:1.5}#friends small{display:block;font-size:13px;line-height:1.45;color:#a9cfc2}
 #friends [role=status]{color:#ffe3a3}#friends [role=status]:empty{display:none}
 #hud #sheet #friends button{min-height:44px;padding:0 14px;font-size:14.5px;border-color:#7fbfae66}#hud #sheet #friends button.main{border-color:#ffd57e;background:#ffd57e;color:#2a120a;font-weight:700}#hud #sheet #friends button.main:is(:hover,:focus-visible){background:#ffe6ae}
 #hud #sheet #friends button.bare{border:0;background:none;color:#a9cfc2;font-size:13.5px;padding:0 10px;text-decoration:underline;text-underline-offset:3px}
 #frTop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#frTop>div,#frAdd{padding:10px 14px 12px;border-radius:10px;background:#04191c66;box-shadow:inset 0 0 0 1px #7fbfae2e}#frTop label,#frTop span{display:block;font-size:13.5px;color:#a9cfc2}
 #frTop .line{display:flex;gap:8px;align-items:center;margin-top:4px}#frTop b{flex:1;font-size:20px;letter-spacing:.08em;color:#ffe3a3;-webkit-user-select:text;user-select:text;white-space:nowrap}#frTop input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #7fbfae66;border-radius:6px;background:#04191c80;color:#fff3d6;font:inherit;font-size:16px;box-sizing:border-box}
-.frRow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;min-height:52px;padding:4px 0;border-top:1px solid #ffffff12}.frRow svg{width:26px;height:34px;opacity:.5}.frRow.on svg{opacity:1}.frRow b{display:block;font-size:16px;color:#fff3d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frRow i{display:block;font-style:normal;font-size:13px;color:#a9cfc2}.frRow.on i{color:#97e6cf}
+#friends>div:last-child>.frRow:first-child{margin-top:12px;border-top:0}.frRow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;min-height:52px;padding:4px 0;border-top:1px solid #ffffff12}.frRow svg{width:26px;height:34px;opacity:.5}.frRow.on svg{opacity:1}.frRow b{display:block;font-size:16px;color:#fff3d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frRow i{display:block;font-style:normal;font-size:13px;color:#a9cfc2}.frRow.on i{color:#97e6cf}
 .frActs{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.frRow .more{grid-column:1/-1;justify-content:flex-end;padding-bottom:4px}#frEnd{display:flex;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
 #hud #more.frNew::after,#hud #tab_pals.frNew::after{content:"";display:inline-block;width:9px;height:9px;margin-left:6px;border-radius:50%;background:#ffd57e;vertical-align:middle}
 #hud #sheet #pals button{min-height:44px;margin-top:6px;padding:0 12px;font-size:13.5px}
@@ -117,7 +118,7 @@ window.forestFriends = X => {
     head.replaceChildren(...(m === 'out' ? [make('h4', {textContent: '친구'}), para((c ? '친구 요청을 보내려면 먼저 로그인하세요. ' : '') + '로그인하면 친구를 추가해 두고, 방 코드를 주고받지 않아도 바로 함께할 수 있습니다.'), acts(button('로그인', X.login, 'main'))]
       : m === 'bad' ? [para('친구 목록을 불러오지 못했습니다. 방 코드로는 그대로 함께할 수 있습니다.'), acts(button('다시 시도', sync))] : m === 'wait' ? [para('친구 목록을 불러오는 중입니다…')]
       : m === 'new' ? [make('h4', {textContent: '친구'}), para('친구 코드를 만들면 친구를 추가하고, 접속한 친구를 바로 부를 수 있습니다.'), make('p', {}, make('small', {}, '서버에 저장하는 것: 친구 코드, 게임에서 쓰는 이름, 친구와 요청과 차단 목록. 친구에게는 이름과 접속 여부, 지금 있는 곳이 보이고, 접속 표시는 게임을 나가면 곧 지워집니다. ', make('a', {href: '../privacy/', target: '_blank', rel: 'noopener', textContent: '개인정보처리방침', style: 'color:#ffd57e'}))), acts(button('친구 기능 시작하기', begin, 'main'))]
-      : [make('div', {id: 'frTop'}, make('div', {}, make('span', {textContent: '내 친구 코드'}), make('div', {className: 'line'}, make('b', {textContent: show(st.code)}), button('링크 보내기', share))), make('div', {}, make('label', {htmlFor: 'frInput', textContent: '친구 추가'}), make('div', {className: 'line'}, input, button('요청', send, 'main'))))]));
+      : [make('div', {id: 'frTop'}, make('div', {}, make('span', {textContent: '내 친구 코드'}), make('div', {className: 'line'}, make('b', {textContent: show(st.code)}), button('링크 보내기', share))), make('div', {}, make('label', {htmlFor: 'frInput', textContent: '친구 추가'}), make('div', {className: 'line'}, input, button('요청', send))))]));
   }
   const flip = (k, f) => () => { open = open === k ? '' : k; paint(); f?.(); };
   function body() {
@@ -129,7 +130,7 @@ window.forestFriends = X => {
     L.push(make('h4', {}, `내 친구 ${st.friends.length}명`, n ? make('small', {textContent: `${n}명 접속 중`}) : ''));
     if (!st.friends.length) L.push(para('아직 친구가 없습니다. 내 친구 코드를 보내거나 친구의 코드를 넣어 보세요. 상대가 수락하면 친구가 됩니다.'));
     for (const f of st.friends) {
-      const r = row(f.on, f.name, !f.on ? '접속하지 않음' : room() && f.room === room() ? '같은 방에 있음' : PLACES[f.place] || '접속 중', joinable(f) && button('함께하기', () => go(f.room)), callable(f) && button('부르기', () => call(f), joinable(f) ? '' : 'main'), button(open === f.id ? '접기' : '관리', flip(f.id)));
+      const r = row(f.on, f.name, !f.on ? '접속하지 않음' : room() && f.room === room() ? '같은 방에 있음' : PLACES[f.place] || '접속 중', joinable(f) && button('함께하기', () => go(f.room), 'main'), callable(f) && button('부르기', () => call(f)), button(open === f.id ? '접기' : '관리', flip(f.id)));
       if (open === f.id) { const m = acts(button('친구 끊기', async () => { if (confirm(`${f.name}님과 친구를 끊을까요?`) && (await act('cut', f.id)).ok) say(`${f.name}님과 친구를 끊었습니다`); }), button('차단', async () => { if (confirm(`${f.name}님을 차단할까요? 친구가 끊어지고, 다시 요청해도 보이지 않습니다.`) && (await act('block', f.id)).ok) say(`${f.name}님을 차단했습니다`); })); m.classList.add('more'); r.append(m); }
       L.push(r);
     }
@@ -143,7 +144,7 @@ window.forestFriends = X => {
     const dot = on() && (st.asks.length > 0 || (st.calls || []).some(c => !seenCalls.has(c.id) && c.room !== room()));
     for (const e of [$('more'), $('tab_pals')]) e.classList.toggle('frNew', !!dot);
     calls(); if (!shown()) { drawn = ''; return; }
-    top(); const t = T() - noteAt < 8000 ? note : bad && st ? '서버에 연결하지 못했습니다. 다시 시도하는 중입니다' : ''; if (said.textContent !== t) said.textContent = t;
+    $('m_pals').classList.toggle('alone', !people().length); top(); const t = T() - noteAt < 8000 ? note : bad && st ? '서버에 연결하지 못했습니다. 다시 시도하는 중입니다' : ''; if (said.textContent !== t) said.textContent = t;
     const k = on() ? JSON.stringify([st, open, room(), place(), held(), people().length]) : ''; if (k === drawn) return; drawn = k; list.replaceChildren(...(k ? body() : []));
   }
   /* 같은 방에 있는 사람 옆의 '친구 요청'. 상대도 친구 기능을 쓸 때만 코드(fc)가 온다 */
