@@ -1785,7 +1785,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.63';
+const PATCH='11.64';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10790,7 +10790,7 @@ drawSpores(t,L,T,Z);
 g.globalCompositeOperation='source-over';g.setTransform(K,0,0,K,-L*K,-T*K);
 g.textAlign='center';
 const put=[],F=s=>`${fz(s)}px "Forest Sans",sans-serif`;g.lineJoin='round';
-for(const[e]of caps.sort((a,b)=>(b[0]===me)-(a[0]===me))){const nm=fireName(e,e!==me&&e.lv>0?`Lv${e.lv} ${e.name}`:e.name);let y=e.y-(e.down?62:JOBS[e.r].t==='tank'?126:114)-relTall(e);const pal=e!==me&&!camp(),hw=pal?fz(11.5)*nm.length*.5+5:60,hh=pal?fz(11.5)+3:fz(15)+14;const low=quizLow()&&e!==me,hit=()=>put.some(q=>Math.abs(q[0]-e.x)<q[2]+hw&&y-hh<q[1]&&y>q[1]-q[3]),mute=low&&(e.down||hit());
+for(const[e]of caps.sort((a,b)=>(b[0]===me)-(a[0]===me))){const nm=fireName(e,e!==me&&e.lv>0?`Lv${e.lv} ${e.name}`:e.name);let y=e.y-(e.down?62:JOBS[e.r].t==='tank'?126:114)-relTall(e);const pal=e!==me&&!camp(),hw=pal?fz(11.5)*nm.length*.5+5:Math.max(60,fz(15)*nm.length*.5),hh=pal?fz(11.5)+3:fz(15)+14;const low=quizLow()&&e!==me,hit=()=>put.some(q=>Math.abs(q[0]-e.x)<q[2]+hw&&y-hh<q[1]&&y>q[1]-q[3]),mute=low&&(e.down||hit());
 if(!mute){while(hit())y-=pal?4:fz(15)+15;put.push([e.x,y,hw,e===me?fz(16)+34:hh])}
 const mine=e===me,busy=!mine&&!camp();if(mine){ME1.top=y}g.font=F(busy?11.5:15);g.strokeStyle='#04060ab8';g.lineWidth=3;g.globalAlpha=busy?.62:1;if(!mute&&(!mine||me.down))g.strokeText(nm,e.x,y-9);g.fillStyle=mine?'#fff6dc':mix(COLORS[e.c],'#ffffff',.45);if(!mute&&(!mine||me.down))g.fillText(nm,e.x,y-9);g.globalAlpha=1;
 if(!e.down&&!low&&(!busy||e.hp<maxHp(e)*.95||e.shT>n))bar(e.x,y-3,64,e.hp/maxHp(e),e.shT>n?e.sh/60:0,e.hp/maxHp(e)<.35?'#d9694f':JOBS[e.r].t==='healer'?'#b5d08a':'#93b99a');
@@ -16244,12 +16244,14 @@ letGo();board.hidden=false;size.value=String(Math.min(6,people().length+1));
 $('boardClose').focus();readBoard(['quest','day','trial'][gate(me)]||'quest')
 };
 $('boardClose').onclick=closeBoard;
-let newsDrawn=false,newsSeq=0;
+let newsDrawn=false,newsSeq=0;const flat=()=>document.body.classList.contains('flat');
 function news(){
 const list=window.forestNews||[];
 if(!newsDrawn&&list.length){
 newsDrawn=true;
-folding(lobGet('l',FOLD)||(document.body.classList.contains('flat')?list[0].v:null));
+let v=lobGet('l',FOLD);
+if(!v&&flat())lobPut('l',FOLD,v=list[0].v);
+folding(v);
 $('newsOpen').append(...list.map(q=>{
 const line=el('span');
 line.append(el('i',q.v),el('strong',q.t),el('small',q.p[0].match(/^.*?[요다]\.(?=\s|$)/)?.[0]||q.p[0]));
@@ -16264,8 +16266,8 @@ newsFold.lastChild.textContent=!v?'숨기기':v===window.forestNews[0].v?'소식
 newsFold.classList.toggle('new',!!v&&v!==window.forestNews[0].v)
 }
 newsFold.onclick=()=>{
-const v=newsB.classList.contains('fold')?null:window.forestNews[0].v;
-lobPut('l',FOLD,v);folding(v);newsFold.blur()
+const top=window.forestNews[0].v,v=newsB.classList.contains('fold')?null:top;
+lobPut('l',FOLD,flat()?top:v);folding(v);newsFold.blur()
 };
 const article=q=>{const box=el('div');box.append(el('i',q.v),el('h3',q.t),...q.p.map(s=>el('p',s)));return box};
 function openNews(){
