@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.5588f8854b.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.84 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.ca62521ba4.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.85 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1313,6 +1313,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud.inForest #forestNews{top:calc(var(--row) + 146px);width:min(250px,100% - 10px)}
 }
 @media(max-height:680px){#hud #newsOpen small{display:none}}
+.touch #hud #forestNews{z-index:1}
 .touch #hud #newsOpen small{display:none}
 .touch #hud #forestNews:not(.fold) #newsFold{height:44px}
 .flat #hud.inForest #forestNews{top:auto;bottom:calc(60px + var(--up));left:176px;right:270px;width:auto;max-width:400px;margin:0 auto}
@@ -1823,8 +1824,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.84","t":"단축키로 전체 화면을 켜요","p":["PC에서 Alt와 Enter를 함께 누르면 바로 전체 화면으로 바뀌어요. 다시 누르면 원래 크기로 돌아와요.","타이틀과 대기 숲, 싸우는 중에도 메뉴를 열지 않고 쓸 수 있어요."]},{"v":"11.83","t":"친구를 추가할 수 있어요","p":["이제 친구를 한 번 추가해 두면 방 코드를 주고받지 않아도 돼요. 카카오로 로그인하고 메뉴의 친구에서 친구 기능 시작하기를 누르면 내 친구 코드가 나와요.","코드나 링크를 보내고 상대가 수락하면 친구가 돼요. 같은 방에서 노는 사람에게는 이름 옆에서 바로 요청할 수 있어요.","접속한 친구는 목록에 등불이 켜져요. 부르기를 누르면 친구 화면에 알림이 뜨고, 함께하기를 누르면 친구가 있는 방으로 가요.","받은 요청은 거절할 수 있고, 친구를 끊거나 차단할 수도 있어요. 접속 여부는 서로 친구인 사람에게만 보여요.","친구와 내가 모두 이번 버전이어야 하니 새로고침해 주세요. 개인정보처리방침에 친구 기능에서 저장하는 것을 적었어요.","친구 코드와 게임 이름, 친구 목록, 접속해 있는 동안의 위치와 방 코드예요. 친구 기능을 시작하지 않으면 저장하지 않고, 끄면 바로 지워요.","바뀐 방침은 2027년 1월 6일부터 시행해요."]},{"v":"11.80","t":"게임 안도 깊은 숲빛으로 꾸몄어요","p":["타이틀과 메뉴, 성장, 직업, 축복 같은 창이 새 홈페이지와 같은 모습이 되었어요. 검은 판 대신 깊은 청록 숲 빛깔을 쓰고, 가장 중요한 버튼만 등불빛으로 밝혀요.","버튼의 자리와 하는 일, 싸울 때 보는 공격 예고와 체력의 색은 그대로예요."]}]</script>
-<script src="../pack/game.5588f8854b.js" onerror="again(this)"></script>
-<script src="../assets/settings.f49efe022b.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.85","t":"휴대폰 소식 단추를 고쳤어요","p":["대기 숲에서 소식을 누르면 이동 패드가 뜨던 문제를 고쳤어요. 이제 소식 버튼과 목록을 누르면 캐릭터가 움직이지 않아요."]},{"v":"11.84","t":"단축키로 전체 화면을 켜요","p":["PC에서 Alt와 Enter를 함께 누르면 바로 전체 화면으로 바뀌어요. 다시 누르면 원래 크기로 돌아와요.","타이틀과 대기 숲, 싸우는 중에도 메뉴를 열지 않고 쓸 수 있어요."]},{"v":"11.83","t":"친구를 추가할 수 있어요","p":["이제 친구를 한 번 추가해 두면 방 코드를 주고받지 않아도 돼요. 카카오로 로그인하고 메뉴의 친구에서 친구 기능 시작하기를 누르면 내 친구 코드가 나와요.","코드나 링크를 보내고 상대가 수락하면 친구가 돼요. 같은 방에서 노는 사람에게는 이름 옆에서 바로 요청할 수 있어요.","접속한 친구는 목록에 등불이 켜져요. 부르기를 누르면 친구 화면에 알림이 뜨고, 함께하기를 누르면 친구가 있는 방으로 가요.","받은 요청은 거절할 수 있고, 친구를 끊거나 차단할 수도 있어요. 접속 여부는 서로 친구인 사람에게만 보여요.","친구와 내가 모두 이번 버전이어야 하니 새로고침해 주세요. 개인정보처리방침에 친구 기능에서 저장하는 것을 적었어요.","친구 코드와 게임 이름, 친구 목록, 접속해 있는 동안의 위치와 방 코드예요. 친구 기능을 시작하지 않으면 저장하지 않고, 끄면 바로 지워요.","바뀐 방침은 2027년 1월 6일부터 시행해요."]}]</script>
+<script src="../pack/game.ca62521ba4.js" onerror="again(this)"></script>
+<script src="../assets/settings.6517651041.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
 </body>
 </html>
