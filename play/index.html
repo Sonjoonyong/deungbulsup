@@ -33,8 +33,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.ea8b7a8ee3.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.69 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.76b0b6b173.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.70 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -497,6 +497,8 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 .flat #hud #cards{flex:0 1 auto;min-height:0;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y}.flat #hud #cards button{touch-action:pan-y}
 .flat #hud:has(#bless:not([hidden]) .bet) #tip{display:none}
 .squat #hud #cards:has(.bet) button{padding:6px 10px;min-height:0;font-size:14px}.squat #hud #cards:has(.bet) button span{font-size:12.5px;line-height:1.32;margin-top:2px}.squat #hud #cards:has(.bet) em{font-size:12.5px;line-height:1.28;padding:2px 6px}
+#allies.squad div{grid-template-columns:minmax(0,132px) 96px auto}.flat #allies.squad div{grid-template-columns:minmax(0,118px) 48px}.touch.flat #hud #allies.squad div{grid-template-columns:44px minmax(0,118px)}
+.slim #party:has(#allies.squad){width:184px}.slim #allies.squad div{grid-template-columns:minmax(0,118px) 44px}
 :root{--deep:#07090d;--ink:#e9e4d6;--mist:#9aa8a6;--gold:#d8bd84;--coral:#d9785c;--line:#c9a96a4d;--line2:#c9a96aa6;--glass:#07090dd9;--pane:linear-gradient(180deg,#0b0e14f2,#06080cf7);--serif:"Gowun Batang","Nanum Myeongjo",serif}
 body{background:#05070a;letter-spacing:-.005em}
 #hud{text-shadow:0 1px 3px #000,0 0 8px #000c}
@@ -1426,6 +1428,77 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 @media(prefers-reduced-motion:reduce){#hud #grow .guSlot.swap{animation:none}#xpF{transition:none}}
 .flat #end #endL{grid-template-columns:repeat(4,max-content)!important;gap:3px 8px!important}.flat:not(.slim) #end .box{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
 .flat:not(.slim) #end #crew[hidden]~#endF{grid-area:3/2/span 4}.flat:not(.slim) #end .box:has(#crew[hidden]){grid-template-rows:repeat(5,auto) minmax(0,1fr)}.slim #end #crew~#endF{grid-area:auto/1/auto/-1}
+#sqDip{position:absolute;inset:0;background:#05070a;opacity:0;pointer-events:none;z-index:1}
+#hud.squad #swap{display:none}
+#hud.squad #party{z-index:1} 
+#squad{display:grid;grid-template-columns:repeat(6,46px);gap:5px;margin-top:6px;pointer-events:auto;width:max-content}
+#squad[hidden]{display:none}
+#hud #squad button{position:relative;width:46px;height:50px;min-height:0;margin:0;padding:0;border:0;border-radius:4px;overflow:hidden;background:#0a141bcc;box-shadow:inset 0 0 0 1px #cbe2cd40;touch-action:none}
+#squad canvas{position:absolute;left:1px;top:0;width:44px;height:44px;opacity:.82}
+#squad s{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:#000c}
+#squad s::before{content:"";display:block;height:100%;transform-origin:0 0;transform:scaleX(var(--p,1));background:#8fd9b4}
+#squad i{position:absolute;inset:0 0 6px;display:grid;place-items:center;font:700 19px/1 "Forest Sans",sans-serif;color:#ffd9c9;text-shadow:0 0 4px #000,0 1px 3px #000}
+#squad kbd{position:absolute;z-index:1;left:2px;top:2px;min-width:15px;padding:0 3px;border-radius:3px;background:#05070ad0;font:700 12px/15px "Forest Sans",sans-serif;text-align:center;color:#ffe9b4}#squad kbd:empty{display:none}
+#squad .low s::before{background:#f0835f}#squad .low{box-shadow:inset 0 0 0 1px #f0835f!important}
+#squad .ult{box-shadow:inset 0 0 0 1px #ffdb88,0 0 9px #f8bd5280!important}
+#squad .down canvas{filter:grayscale(1) brightness(.45)}
+#hud #squad .on{background:#3a2c10e6;box-shadow:inset 0 0 0 2px #ffdc87,0 0 10px #ffcf6a80!important}#squad .on canvas{opacity:1}
+.flat #squad{grid-template-columns:repeat(3,44px);gap:4px;margin-top:3px}.flat #hud #squad button{width:44px;height:44px}.flat #squad canvas{width:40px;height:40px;left:2px}
+.slim #squad{gap:3px}
+#hud #acts #a5[hidden]{display:none}
+#hud #acts #a5 canvas{width:34px;height:34px;margin-top:-4px}
+#hud #acts #a5.none{opacity:.4}
+.touch #hud #acts #a5{right:104px;bottom:calc(166px + var(--up,0px));width:56px;height:56px;font-size:12.5px;gap:0}
+.slim.touch #hud #acts #a5{width:50px;height:50px;right:82px;bottom:calc(142px + var(--up,0px))}
+.big.touch #hud #acts #a5{width:64px;height:64px;right:118px;bottom:calc(186px + var(--up,0px))}
+.big.slim.touch #hud #acts #a5{width:58px;height:58px;right:92px;bottom:calc(164px + var(--up,0px))}
+body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:36px;height:36px;transform:translateY(-8px);margin:0}
+#hud #raid{z-index:6}
+#raid .box,.flat #raid .box{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;width:min(980px,100%);height:min(620px,100%);padding:14px 20px 16px;overflow:hidden}
+#rdTop{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:8px}#rdTop h2{white-space:nowrap}
+#hud #raid p{margin:0}#rdSay{flex:1;font-size:15px;color:#c9c3ac}
+#hud #raid button{margin:0;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:2px;background:#ffffff08;color:var(--ink);font-size:15px;line-height:1.2}
+#hud #raid button:is(:hover,:focus-visible):not(:disabled){border-color:var(--line2);background:#1a1710;color:#fff3d6}
+#hud #raid button:disabled{opacity:.45;cursor:default}
+#rdSeats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#rdSeats>div{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:7px;min-height:66px;padding:5px 7px;border:1px solid #cbe2cd30;border-radius:4px;background:#0a141b8c;overflow:hidden}
+#rdSeats canvas{grid-row:1/4;width:52px;height:52px}#rdSeats b{font:700 15px/1.25 var(--serif);color:#f3ead4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rdSeats span{font-size:13px;line-height:1.25;color:#f3dca6}#rdSeats i{font-style:normal;font-size:12px;line-height:1.25;color:#9db3aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rdSeats .mine{border-color:#c9a96a80}#rdSeats .none{grid-template-columns:1fr;border-style:dashed;text-align:center;opacity:.75}#rdSeats .bad{border-color:#e8806a}#rdSeats .bad span{color:#ffab95}
+#rdMain{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;min-height:0}
+#rdJobs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(92px,auto);align-content:start;gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#hud #raid #rdJobs button{position:relative;display:grid;justify-items:center;align-content:center;gap:0;padding:4px 2px 6px;touch-action:pan-y}
+#rdJobs canvas{width:58px;height:58px}#rdJobs b{font:700 15px/1.2 var(--serif);white-space:nowrap}#rdJobs span{font-size:13px;color:#f3dca6}
+#hud #raid #rdJobs [aria-pressed=true]{border-color:#ffdc87;background:#3a2c1099;color:#fff3d6}
+#rdJobs u{position:absolute;right:6px;top:5px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#ffdc87;color:#3a2503;font:700 13px/1 "Forest Sans",sans-serif;text-decoration:none}
+#rdJobs .shut{color:#8f978f}#rdJobs .shut canvas{opacity:.42}#rdJobs .shut span{color:#e8b48f}#rdJobs .main0{border-style:dashed}
+#hud #raid #rdJobs .look{box-shadow:0 0 0 2px #8fd9b4aa}
+#rdTold{min-height:0;overflow-y:auto;padding:2px 2px 0 14px;border-left:1px solid var(--line)}
+#rdTold h3{margin:0;font-size:20px;border:0;padding:0;color:#f3ead4}#rdTold h3 small{display:block;margin-top:2px;font:14px/1.3 "Forest Sans",sans-serif;letter-spacing:0;color:#f3dca6}
+#hud #raid #rdTold .no{margin-top:6px;font-size:14px;color:#ffab95}
+#raid #rdTold dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;margin:10px 0}#raid #rdTold dt{font-size:13.5px;color:var(--mist);padding-top:3px}#raid #rdTold dd{margin:0;display:grid;gap:4px;font-size:14.5px}
+#rdTold dd span{display:flex;align-items:center;gap:6px;padding:3px 8px;border-left:2px solid var(--h,#8d7443);background:#ffffff0a;color:#efe6d0}#rdTold dd i{margin-left:auto;font-style:normal;font-size:13px;color:#c4b283}#rdTold dd svg{width:17px;height:17px;fill:none;stroke:var(--h);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#rdTold dd .nil{border:0;background:none;padding:3px 0;color:#9a9a8c}
+#rdHead{display:flex;align-items:start;gap:10px}#rdHead h3{flex:1;min-width:0;white-space:nowrap}#rdKits{display:flex;gap:4px}#hud #raid #rdKits button{width:40px;padding:0}#hud #raid #rdKits [aria-pressed=true]{border-color:var(--gold);background:#241c0e;color:#f3dca6}#rdTold dd em{font-style:normal;font-size:13px;color:#ffe2a0}
+#rdFoot{display:flex;align-items:center;gap:10px}#rdGate{flex:1;font-size:15px;line-height:1.35;color:#ffab95}#rdGate.ok{color:#a9e0c2}#rdGate.say{color:#ffe2a0}
+#hud #raid #rdGo{min-width:128px;border-color:var(--line2);background:#3a2c10;color:#ffe9b4;font-size:17px}
+.flat #raid .box{gap:6px;padding:8px 12px 10px;height:100%}
+.flat #rdTop{padding-bottom:5px;gap:12px}.flat #rdTop h2{font-size:20px}.flat #rdSay{font-size:13.5px}
+.flat #rdSeats{gap:5px}.flat #rdSeats>div{min-height:48px;padding:2px 5px;grid-template-columns:38px minmax(0,1fr);column-gap:4px}.flat #rdSeats canvas{width:38px;height:38px}.flat #rdSeats b{font-size:13.5px}.flat #rdSeats span{display:none}.flat #rdSeats i{font-size:11.5px}
+.flat #rdMain{grid-template-columns:minmax(0,1fr) 268px;gap:10px}.flat #rdJobs{grid-auto-rows:minmax(72px,auto);gap:5px}.flat #rdJobs canvas{width:42px;height:42px}.flat #rdJobs b{font-size:13.5px}.flat #rdJobs span{font-size:12.5px}
+.flat #rdTold{padding-left:10px}.flat #rdTold h3{font-size:17px}.flat #rdTold h3 small{margin:0;font-size:13px}.flat #raid #rdTold dl{gap:4px 8px;margin:5px 0}.flat #raid #rdTold dd{gap:2px;font-size:13.5px}.flat #rdTold dd span{padding:1px 6px}
+.flat #rdGate{font-size:14px}
+.slim #raid .box{padding:6px 8px 8px;gap:5px}.slim #rdSay{font-size:12px;line-height:1.3}.slim #rdTop{gap:8px}.slim #rdTop h2{font-size:17px}.slim #rdSeats>div{grid-template-columns:1fr;justify-items:center;min-height:44px}.slim #rdSeats canvas{grid-row:auto;width:32px;height:32px}.slim #rdSeats :is(b,i){font-size:11.5px;max-width:100%}.slim #rdSeats i{display:none}
+.slim #rdMain{grid-template-columns:minmax(0,1fr) 212px;gap:7px}.slim #rdJobs{grid-template-columns:repeat(4,minmax(0,1fr))}.slim #rdJobs canvas{width:36px;height:36px}.slim #hud #raid #rdFoot button{padding:0 10px}.slim #hud #raid #rdGo{min-width:84px}
+@media (max-width:760px){.flat #rdSeats>div{grid-template-columns:27px minmax(0,1fr);padding:2px 3px;column-gap:3px}.flat #rdSeats canvas{width:30px;height:30px;margin-left:-3px}.flat #rdSeats b{font-size:12.5px;letter-spacing:-.02em}.flat #rdSeats .none{grid-template-columns:1fr}}
+#hud #acts #a5::after{opacity:.45}#hud #acts #a5 em{display:none}
+#evBox{display:none}#raid.ever .box{grid-template-rows:auto minmax(0,1fr)}#raid.ever :is(#rdSay,#rdSeats,#rdMain,#rdFoot){display:none}#raid.ever #evBox{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}#raid.ever #rdTitle{flex:1}
+#hud #raid #evSay{font-size:15px;color:#f3dca6}
+#evList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;grid-auto-rows:max-content}
+#hud #raid #evList button{height:auto;display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 9px;align-content:start;justify-items:start;text-align:left;min-height:132px;padding:9px 11px;touch-action:pan-y;border-left:2px solid var(--h)}
+#evList svg{width:26px;height:26px;fill:none;stroke:var(--h);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;grid-row:1/3}#evList b{font:700 16px/1.25 var(--serif);color:#f3ead4}#evList i{font-style:normal;font-size:13px;color:#c4b283}#evList span{grid-column:1/3;font-size:13.5px;line-height:1.42;color:#d9d3bf;margin-top:4px}#evList em{grid-column:1/3;font-style:normal;font-size:13px;color:#f3dca6;margin-top:3px}
+#hud #raid #evList .shut{opacity:.78}#hud #raid #evList .on{background:#3a2c1066;border-color:#ffdc87}#hud #raid #evList .can em{color:#ffdc87}
+#hud #raid #rdEver.due{border-color:#ffdc87;color:#ffe9b4}
+.flat #evList{gap:6px}.flat #hud #raid #evList button{min-height:0;padding:7px 9px}.flat #evList span{font-size:13px;line-height:1.35}
+@media (max-width:760px){.flat #evList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #guMain.fire{grid-template:minmax(0,1fr)/264px minmax(0,1fr);gap:26px}
 #hud #grow #guKits[hidden]{display:none}
 #fiMe{padding:4px 22px 0 2px;border-right:1px solid var(--line)}
@@ -1704,8 +1777,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.69","t":"접속하면 로그인 창이 바로 떠요","p":["카카오 로그인을 하지 않았으면 타이틀에서 로그인 창이 먼저 나와요. 로그인하면 기록이 계정에도 저장돼서 다른 기기에서 이어 할 수 있어요.","로그인하지 않으려면 로그인 없이 하기를 누르세요. 전처럼 모두 플레이할 수 있어요."]},{"v":"11.68","t":"구르기가 전보다 약해졌어요","p":["저스트 회피에 성공하면 구르기가 거의 바로 돌아와서 계속 구르기만 해도 안전했어요. 이제 0.9초 뒤에 돌아오고, 구르기 쿨타임은 1.6초에서 1.8초가 됐어요.","공격이 닿기 직전에 굴러야 저스트 회피가 되고, 조금 일찍 구르면 다치지는 않지만 보상은 없어요. 저스트 회피 뒤에 나가는 반격의 피해는 40% 줄었어요.","궁극기 게이지, 스킬 쿨타임 감소, 보스 무력화, 적의 약점 시간도 줄었어요. 구르는 거리와 무적 시간은 그대로예요."]},{"v":"11.67","t":"휴대폰 화면이 부드러워지게 고쳤어요","p":["휴대폰이 화면을 그리는 일을 줄였어요. 싸울 때 뜨는 피해 숫자와 이름, 먼 배경, 내 캐릭터의 테두리를 더 가볍게 그려요.","메뉴나 성장 창을 열어 두거나 한참 가만히 있으면 더 쉬고, 움직이면 바로 돌아와요. 지도를 보는 동안에는 뒤의 숲이 거의 쉬어요.","그림의 선명함과 싸움의 규칙은 그대로예요."]}]</script>
-<script src="../pack/game.ea8b7a8ee3.js" onerror="again(this)"></script>
-<script src="../assets/settings.70ae608540.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.9087c042d3.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/account.ae9f90d6c8.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.70","t":"여섯이서 도전하는 영원의 숲이 열렸어요","p":["대기 숲의 시련의 문 옆에 영원의 숲으로 가는 문이 생겼어요. 지금까지의 어떤 싸움보다 어려운 레이드예요.","늘 여섯이 함께 들어가고, 빈자리는 내가 키운 다른 직업이 보조로 채워요. 그래서 혼자서도, 친구와 함께도 도전할 수 있어요.","메인 캐릭터는 레벨 30, 보조 캐릭터는 레벨 20부터 들어갈 수 있어요."]},{"v":"11.69","t":"접속하면 로그인 창이 바로 떠요","p":["카카오 로그인을 하지 않았으면 타이틀에서 로그인 창이 먼저 나와요. 로그인하면 기록이 계정에도 저장돼서 다른 기기에서 이어 할 수 있어요.","로그인하지 않으려면 로그인 없이 하기를 누르세요. 전처럼 모두 플레이할 수 있어요."]},{"v":"11.68","t":"구르기가 전보다 약해졌어요","p":["저스트 회피에 성공하면 구르기가 거의 바로 돌아와서 계속 구르기만 해도 안전했어요. 이제 0.9초 뒤에 돌아오고, 구르기 쿨타임은 1.6초에서 1.8초가 됐어요.","공격이 닿기 직전에 굴러야 저스트 회피가 되고, 조금 일찍 구르면 다치지는 않지만 보상은 없어요. 저스트 회피 뒤에 나가는 반격의 피해는 40% 줄었어요.","궁극기 게이지, 스킬 쿨타임 감소, 보스 무력화, 적의 약점 시간도 줄었어요. 구르는 거리와 무적 시간은 그대로예요."]}]</script>
+<script src="../pack/game.76b0b6b173.js" onerror="again(this)"></script>
+<script src="../assets/settings.b158d17170.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.9087c042d3.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/account.f6fd1add4e.js" onerror="again(this)"></script>
 </body>
 </html>
