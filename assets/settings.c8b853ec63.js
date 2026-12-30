@@ -1,2 +1,2 @@
-window.forestAPI="https://rriahjcgfslgqkxsiegi.supabase.co/functions/v1/forest-rank";window.forestGame="pack/game.0ce8308a19.js";
+window.forestAPI="https://rriahjcgfslgqkxsiegi.supabase.co/functions/v1/forest-rank";window.forestGame="pack/game.e8040d5084.js";
 window.forestAccountSet={"ways":["kakao"],"trips":1,"url":"https://rriahjcgfslgqkxsiegi.supabase.co","key":"sb_publishable_VS_CNVAUwpU9pa_VEvodEQ_LIA6yCTr","lib":"../lib/supabase-2.121.0.min.js"};
