@@ -1785,7 +1785,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.61';
+const PATCH='11.62';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10967,7 +10967,8 @@ const keysHtml=s=>s.split(' ').map(k=>`<kbd>${k}</kbd>`).join(''),HELPS=[
 :[['이동',['l','r']],['점프',['j']],['내려가기',['d']],['공격',['a'],'길게 누르면 계속 공격합니다.'],['직업 액션',['a'],actSay(me.r)],['구르기',['roll'],'공격이 닿는 순간 구르면 저스트 회피. 이어서 공격하면 반격이 나갑니다.'],['스킬',['s1','s2']],['궁극기',['u']],['말하기','1 2 3 4'],['지도',['map']],['메뉴','Esc','← →로 탭을 옮깁니다. 공격하면 바로 닫힙니다.']].map(([a,k,d])=>[a,(Array.isArray(k)?k.map(z=>`<kbd>${keyTxt(z)}</kbd>`).join(''):keysHtml(k))+(d?`<span>${d}</span>`:'')])],
 ['성장',()=>growHelp()],
 ['상태 효과',()=>STATES.map(q=>[q[0],q[1]])],
-['연계',()=>[['빛의 표식','스킬을 쓰면 적에게 남습니다. 다른 사람이 그 적 곁에서 스킬을 쓰면 연계가 발동합니다.'],...Object.values(LINKS).map((q,i)=>[['탱커 + 딜러','탱커 + 힐러','딜러 + 힐러','탱커 둘','딜러 둘','힐러 둘'][i],`<b>${q.n}</b> ${q.d}`]),['합동 궁극기','두 사람이 5초 안에 궁극기를 이어 쓰면 적에게 85의 피해를 주고, 아군은 회복과 보호막을 받습니다. 40초마다 발동합니다.']]]];
+['연계',()=>[['빛의 표식','스킬을 쓰면 적에게 남습니다. 다른 사람이 그 적 곁에서 스킬을 쓰면 연계가 발동합니다.'],...Object.values(LINKS).map((q,i)=>[['탱커 + 딜러','탱커 + 힐러','딜러 + 힐러','탱커 둘','딜러 둘','힐러 둘'][i],`<b>${q.n}</b> ${q.d}`]),['합동 궁극기','두 사람이 5초 안에 궁극기를 이어 쓰면 적에게 85의 피해를 주고, 아군은 회복과 보호막을 받습니다. 40초마다 발동합니다.']]],
+['처음 안내',()=>tourHelp()]];
 function showHelp(i=helpNow){helpNow=i;[...$('helpNav').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('how').className=i?'':'keys';$('how').innerHTML=HELPS[i][1]().map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('how').scrollTop=0}
 $('helpNav').append(...HELPS.map(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=e=>{showHelp(i);if(e?.detail)b.blur()};return b}));
 const fullText=()=>knob('full','전체 화면',document.fullscreenElement?'켜짐':'꺼짐');
@@ -15050,6 +15051,74 @@ if(e.r==='fist'&&bt.ember)for(const[q,m]of bt.ember){if(q.dead)continue;const X=
 if(e.r==='stone'&&(bt.heart||0)>n)hoop(x,y-1,60,STONEC,2.4,.8,1,.24);
 g.globalAlpha=1}}
 ;
+const TOURS=[],TOURKEY='dbs_tour',TOURT={wait:.4,guard:.45,miss:.7,note:3.2};
+const tourBox=document.createElement('div');tourBox.id='tour';tourBox.hidden=true;tourBox.setAttribute('role','dialog');tourBox.setAttribute('aria-label','안내');
+tourBox.innerHTML='<i></i><i></i><i></i><i></i><div id="tourLit"></div><div id="tourSay"><p role="status"></p><div><span></span><button type="button" id="tourNo">건너뛰기</button><button type="button" id="tourGo">다음</button></div></div>';$('stage').append(tourBox);
+let tour=null,tourWas=null,tourCuts={},tourNoteAt=0;
+const tourT=()=>performance.now()/1000,tourOff=()=>!!window.PEER_OPTS&&!window.__tour;
+const tourRead=()=>{try{const L=JSON.parse(localStorage[TOURKEY]||'[]');return Array.isArray(L)?L.filter(k=>typeof k==='string'):[]}catch{return[]}};
+let tourSeen=tourRead();
+function tourMark(k,on=true){tourSeen=[...new Set([...tourRead(),...(on?tourSeen:[])])].filter(z=>z!==k);if(on)tourSeen.push(k);try{localStorage[TOURKEY]=JSON.stringify(tourSeen)}catch{}}
+const tourPals=()=>!camp()&&[...S.others.values()].some(o=>o.r&&o.ep===R.ep&&performance.now()-o.at<4000);
+const tourCalm=q=>q.out?!waking:me.in&&!me.out&&!me.down&&!tale&&!sceneOn()&&!miniPlay()&&!inTrial()&&!atlasOn&&!waking&&!gala?.on&&(camp()||!!R.clear)&&freshBox.hidden&&['menu','end','pause','anew','gift'].every(k=>$(k).hidden)&&!(S.others.size&&(R.hold>0||pick2.i>=0&&!camp()));
+const tourLive=q=>{try{return!!q.at()&&tourCalm(q)}catch{return false}};
+const tourSpun=()=>turned&&tourBox.parentNode===$('stage'),tourSize=()=>tourSpun()?[innerHeight,innerWidth]:[innerWidth,innerHeight];
+const tourLoc=e=>{const b=e.getBoundingClientRect();return tourSpun()?{x:b.top,y:innerWidth-b.right,w:b.height,h:b.width}:{x:b.left,y:b.top,w:b.width,h:b.height}};
+const tourEls=t=>{const z=typeof t==='function'?t():document.querySelector(t);return!z?[]:Array.isArray(z)?z.filter(Boolean):[z]};
+const tourScroll=e=>{const L=[];for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY||''))L.push(p);return L};
+const tourCross=(a,b)=>{const x=Math.max(a.x,b.x),y=Math.max(a.y,b.y);return{x,y,w:Math.min(a.x+a.w,b.x+b.w)-x,h:Math.min(a.y+a.h,b.y+b.h)-y}};
+function tourRect(q){
+const[W,H]=tourSize();let r=null;
+for(const e of tourEls(q.t)){let b=e.w>0?e:null;if(!b){if(!e.getBoundingClientRect||e.hidden)continue;b=tourLoc(e);if(b.w<2||b.h<2)continue;for(const p of tourScroll(e))b=tourCross(b,tourLoc(p))}
+b=tourCross(b,{x:0,y:0,w:W,h:H});if(b.w<8||b.h<8)continue;if(r){const x=Math.min(r.x,b.x),y=Math.min(r.y,b.y);r={x,y,w:Math.max(r.x+r.w,b.x+b.w)-x,h:Math.max(r.y+r.h,b.y+b.h)-y}}else r=b}
+return r}
+function tourReveal(q){for(const e of tourEls(q.t).slice(0,1)){if(!e.getBoundingClientRect)continue;for(const p of tourScroll(e)){if(p.scrollHeight<=p.clientHeight+1||/hidden|clip/.test(getComputedStyle(p).overflowY))continue;const a=tourLoc(e),b=tourLoc(p),over=a.y+a.h-(b.y+b.h),up=a.y-b.y;if(up<0||a.h>b.h)p.scrollTop+=up-8;else if(over>0)p.scrollTop+=Math.min(over+8,up)}}}
+function tourStart(q){
+const pals=tourPals();tourBox.remove();(q.out?document.body:$('stage')).append(tourBox);
+const L=q.L.filter(z=>!(z.long&&pals)&&(!z.need||z.need()));tour={q,L,i:-1,t0:tourT(),at:0,miss:0,focus:document.activeElement};if(!q.out)letGo();tourBox.className='';tourNext()}
+function tourNext(){
+if(!tour)return;const T=tour;do T.i++;while(T.i<T.L.length&&(tourReveal(T.L[T.i]),!tourRect(T.L[T.i])));
+if(T.i>=T.L.length)return tourEnd(T.at?'done':'cut');
+const q=T.L[T.i],last=T.i===T.L.length-1;T.at=tourT();T.miss=0;tourBox.hidden=false;
+tourBox.className=q.go?'go':q.free?'free':'';$('tourSay').firstChild.textContent=typeof q.s==='function'?q.s():q.s;$('tourSay').querySelector('span').textContent=T.L.length>1?`${T.i+1} / ${T.L.length}`:'';
+$('tourGo').hidden=!!q.go;$('tourGo').textContent=last||q.free?'확인':'다음';$('tourNo').hidden=last&&!q.go;tourPut();(q.go?$('tourNo'):$('tourGo')).focus({preventScroll:true})}
+function tourEnd(how){
+const T=tour;if(!T)return;tour=null;tourWas=null;tourBox.hidden=true;const k=T.q.k;
+if(how==='cut'&&(tourCuts[k]=(tourCuts[k]|0)+1)<2)return;
+const first=!tourSeen.length;tourMark(k);for(const z of T.q.tips||[])if(!tipped.includes(z))tipDone(z);
+if(how!=='cut'){if(T.focus?.isConnected&&T.focus!==document.body)T.focus.focus?.({preventScroll:true});if(how==='skip'||first){tourBox.className='note';$('tourSay').firstChild.textContent='메뉴의 도움말에서 다시 볼 수 있습니다';tourBox.hidden=false;tourNoteAt=tourT()}}}
+function tourPut(){
+const q=tour?.L[tour.i],r=q&&tourRect(q);if(!r)return false;const[W,H]=tourSize(),m=5,x=Math.max(0,r.x-m),y=Math.max(0,r.y-m),X=Math.min(W,r.x+r.w+m),Y=Math.min(H,r.y+r.h+m),put=(e,a,b,c,d)=>{const s=e.style;s.left=a+'px';s.top=b+'px';s.width=Math.max(0,c)+'px';s.height=Math.max(0,d)+'px'};
+const[a,b,c,d]=tourBox.children;put(a,0,0,W,y);put(b,0,Y,W,H-Y);put(c,0,y,x,Y-y);put(d,X,y,W-X,Y-y);put($('tourLit'),x,y,X-x,Y-y);$('tourLit').classList.toggle('low',y<34);
+const e=$('tourSay'),w=e.offsetWidth,h=e.offsetHeight,g0=12,l=Math.max(8,$('hud').offsetLeft|0),cx=clamp((x+X-w)/2,l,Math.max(l,W-l-w)),cy=clamp((y+Y-h)/2,8,Math.max(8,H-8-h)),low=Math.max(8,H-8-h);let best=null,far=1e12;
+for(const[p,o]of[[cx,Y+g0],[cx,y-g0-h],[X+g0,cy],[x-g0-w,cy],[cx,low],[cx,8],[l,low],[W-l-w,low]]){const u=clamp(p,l,Math.max(l,W-l-w)),v=clamp(o,8,low),k=tourCross({x:u,y:v,w,h},{x,y,w:X-x,h:Y-y}),s=k.w>0&&k.h>0?k.w*k.h:0;if(s<far-1){far=s;best=[u,v]}}
+e.style.left=Math.round(best[0])+'px';e.style.top=Math.round(best[1])+'px';return true}
+function tourTick(){
+const t=tourT();
+if(!tour){if(tourNoteAt&&t-tourNoteAt>TOURT.note){tourNoteAt=0;tourBox.hidden=true}
+if(tourOff())return;const q=TOURS.find(q=>!tourSeen.includes(q.k)&&tourLive(q)&&(q.out||!$('zone').classList.contains('on')));
+if(!q){tourWas=null;return}if(tourWas?.q!==q){tourWas={q,t};return}if(t-tourWas.t>=TOURT.wait){tourNoteAt=0;if(tourRead().includes(q.k))tourSeen=tourRead();else tourStart(q)}return}
+const q=tour.L[tour.i];if(!tourLive(tour.q)||!tour.q.out&&!camp()&&me.hurtT>tour.now0)return tourEnd(q?.free||tour.i===tour.L.length-1?'done':'cut');
+tour.now0??=now();if(camp()&&!S.others.size)G.next=Math.max(G.next||0,now()+2);
+if(tourPut()){tour.miss=0;return}tour.miss||=t;if(t-tour.miss>TOURT.miss)tourNext()}
+setInterval(tourTick,120);addEventListener('resize',()=>{if(tour)setTimeout(tourPut,60)});
+const tourYoung=()=>!tour||tourT()-tour.at<TOURT.guard;
+$('tourLit').onclick=$('tourGo').onclick=()=>{if(tourYoung())return;const q=tour.L[tour.i];if(q.free)tourEnd('done');else if(!q.go)tourNext()};
+$('tourNo').onclick=()=>{if(tour)tourEnd('skip')};
+function tourPressed(){const T=tour,i=T.i;setTimeout(()=>{if(tour!==T||T.i!==i)return;if(T.L[i].free)tourEnd('done');else tourNext()},40)}
+document.addEventListener('click',e=>{const q=tour?.L[tour.i];if(!q||!q.go&&!q.free||tourBox.contains(e.target))return;const b=e.target.closest?.('button');if(!b||b.disabled||!tourEls(q.t).some(z=>z.contains?.(b)))return;tourPressed()},true);
+addEventListener('keydown',e=>{
+if(!tour||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;const c=e.code,q=tour.L[tour.i],T=tour;
+if(q.free&&/^Digit\d$/.test(c)){if(!e.repeat)setTimeout(()=>{if(tour===T)tourEnd('done')},40);return}
+e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+if(c==='Escape')return tourEnd('skip');if(tourYoung())return;
+if(['Tab','ArrowLeft','ArrowRight'].includes(c)){const o=document.activeElement===$('tourNo')?$('tourGo'):$('tourNo');if(!o.hidden)o.focus({preventScroll:true});return}
+if(!['Enter','NumpadEnter','Space'].includes(c))return;
+if(q.go){const z=tourEls(q.t)[0],b=z?.tagName==='BUTTON'?z:z?.querySelector?.('button:not(:disabled)');if(!b)return tourNext();tourPressed();return b.click()}
+if(document.activeElement===$('tourNo')&&!$('tourNo').hidden)tourEnd('skip');else $('tourGo').onclick()},true);
+function tourAgain(k){const q=TOURS.find(q=>q.k===k);if(!q)return'';tourMark(k,false);tourCuts[k]=0;let now0=false;try{now0=!!q.open?.()}catch{}return now0?'':q.w}
+const tourHelp=()=>TOURS.map(q=>[q.n,`<button type="button" data-tour="${q.k}">다시 보기</button><span></span>`]);
+;
 const guBox=$('grow'),growOpen=()=>camp()||!!R.clear&&!inTrial();
 let guTab='lamp',guPick='',guSwap='',guNode='0:1:0',guLook=[-1,-1,-1],guHudKey='',guKey='',guSay='',guSayAt=0,guWas=false,guWant='',guFilled='';
 const guNum=n=>Math.floor(n).toLocaleString('ko-KR'),guLeft=()=>Math.max(0,ptsAt(lvOf())-guBd().reduce((a,v)=>a+BDCOST[v],0)),guBd=()=>bdFit(kitNow().b,ptsAt(lvOf()));
@@ -16300,3 +16369,47 @@ if(NET.kind!=='test')setInterval(()=>{if(freshSeen)return;if(!freshBox.hidden){i
 addEventListener('keydown',e=>{if(freshBox.hidden||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;if(['ArrowUp','ArrowDown'].includes(e.code)){e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation();if(['Tab','ArrowLeft','ArrowRight'].includes(e.code))return $(document.activeElement?.id==='freshGo'?'freshOk':'freshGo').focus();if(!e.repeat&&(['Enter','Space','Escape'].includes(e.code)||KEYAT[e.code]==='a')&&now()-freshAt>.35){if(e.code!=='Escape'&&document.activeElement?.id==='freshGo')$('freshGo').onclick();else freshShut()}},true);
 for(const[p,did,say]of[['mv','mv_',actSay],['ma','mv_a_',airSay]]){let last=-99;for(let n=1;n<4;n++)for(const r of Object.keys(JOBS)){const k=`${p}${n}_${r}`;TIPS.push({k,s:()=>say(r),d:8,ok:()=>cnt(did+r)>0,
 at:()=>{const go=me.r===r&&!cnt(did+r)&&!camp()&&!R.clear&&(p==='mv'||!!cnt('mv_'+r)||tipped.includes('mv1_'+r))&&(n<2||now()-last>45||tip?.q.k===k)&&alive().some(q=>realFoe(q)&&Math.abs(q.x-me.x)<460);if(go)last=now();return go}})}}
+;
+const tourCards=()=>!$('bless').hidden&&guBox.hidden,tourGrow=k=>!guBox.hidden&&guTab===k&&growOpen()&&!guSwap;
+const tourDoor=()=>{const q=R.gates[2];if(!q)return null;const[w,h]=tourSize(),x=(q.x-cam.x)*sc+w/2,y=yOf(0),f=Y=>(Y-y)*sc,top=Math.max(4,f(ground(q.x)-216)),low=Math.min(h-4,f(ground(q.x)+(lowTouch()?48:12)));return{x:x-Math.max(118*sc,116),y:top,w:Math.max(236*sc,232),h:low-top}};
+TOURS.push(
+{k:'job',n:'직업 고르기',out:1,w:'대기 숲에서 직업·스킬을 열 때 나옵니다',at:()=>camp()&&me.out&&!me.in&&!$('start').hidden&&opening.hidden,open:()=>camp()&&me.in&&($('swap').click(),true),L:[
+{t:'#roles',s:'직업의 역할은 셋입니다. 탱커는 막아 주고, 딜러는 공격하고, 힐러는 회복합니다.'},
+{t:'#roles',go:1,s:'궁금한 직업을 하나 눌러 보세요. 어두운 직업을 누르면 여는 방법이 나옵니다.'},
+{t:'#detail',s:'누른 직업의 스킬입니다. 레벨과 빌드는 직업마다 따로입니다.'},
+{t:'#go',free:1,s:'마음에 드는 직업을 골랐으면 여기를 누르세요. 언제든 다시 바꿀 수 있습니다.'}]},
+{k:'lamp',n:'등불',w:'방을 클리어한 뒤 성장을 열 때 나옵니다',at:()=>tourGrow('lamp'),open:()=>me.in&&growOpen()&&(showGrow('lamp'),true),tips:['g_slot','g_lv'],L:[
+{t:'#guLantern',s:()=>`등불에 보스의 힘을 끼우면 싸울 때 저절로 나옵니다. 칸은 레벨 ${LV.slots.join(', ')}에 하나씩 열립니다.`},
+{t:'#guTiles',need:()=>!poOwnAny(),s:'모험에서 보스를 처음 이기면 그 보스의 힘을 얻습니다. 지금은 모두 잠겨 있습니다.'},
+{t:()=>{const L=[...$('guTiles').querySelectorAll('.guTile')].filter(b=>!b.classList.contains('shut'));return L.find(b=>b.getAttribute('aria-pressed')!=='true')||L[0]},go:1,need:poOwnAny,s:'보스를 처음 이기면 그 힘을 얻습니다. 얻은 힘을 하나 눌러 보세요.'},
+{t:'#guTold',need:poOwnAny,s:'누른 힘이 하는 일입니다. 끼우고 빼는 것은 무료이고, 언제든 바꿀 수 있습니다.'},
+{t:'#guOil',s:'기름은 오늘의 숲에서 얻고, 힘을 강화합니다. 별빛은 시련의 숲에서 얻고, 힘을 각성합니다.'},
+{t:'#guTabP',go:1,need:()=>!tourSeen.includes('path'),s:'다음은 빌드입니다. 여기를 누르세요.'}]},
+{k:'path',n:'빌드',w:'방을 클리어한 뒤 성장의 빌드를 열 때 나옵니다',at:()=>tourGrow('path'),open:()=>me.in&&growOpen()&&(showGrow('path'),true),L:[
+{t:'#guPaths',s:'빌드는 싸우는 방법을 바꿉니다. 직업마다 갈래가 셋 있고, 둘을 섞어도 됩니다.'},
+{t:'.guNode',s:'위에서부터 차례로 켜세요. 동그라미 안의 숫자가 필요한 빌드 점수입니다.'},
+{t:()=>[...document.querySelector('.guLimbs').children].find(b=>b.getAttribute('aria-pressed')==='false'),go:1,s:'2단계부터는 두 가지 중 하나로 갈립니다. 여기를 눌러 다른 쪽을 보세요.'},
+{t:'#guNodeD',need:()=>guTight(),s:'단계를 누르면 여기에 설명이 나옵니다. 켜기까지 눌러야 켜집니다.'},
+{t:()=>guTight()?guBox.querySelector('[data-g=reset]'):$('guPts'),s:()=>{const n=guLeft(),p=LV.pts.find(v=>v>lvOf());return`${n?`지금 쓸 수 있는 점수는 ${n}점입니다.`:p?`레벨 ${p}에 빌드 점수를 얻습니다.`:'점수를 모두 사용했습니다.'} 초기화는 언제나 무료이니 편하게 바꿔 보세요.`}}]},
+{k:'bcard',n:'빌드 카드',w:'레벨이 올라 빌드 카드가 나올 때 보입니다',at:()=>tourCards()&&bdDue()&&!!$('cards').querySelector('.path'),tips:['g_card'],L:[
+{t:'#cards',long:1,s:'레벨이 올라 빌드 점수를 얻었습니다. 빌드는 싸우는 방법을 바꾸고, 모험이 끝나도 이 직업에 남습니다.'},
+{t:'#cards',free:1,s:'마음에 드는 카드를 하나 고르세요. 나중에 성장 화면에서 무료로 바꿀 수 있습니다.'}]},
+{k:'relic',n:'유물',w:'보스를 이기고 유물을 고를 때 나옵니다',at:()=>tourCards()&&!!relicDue()&&!!$('cards').querySelector('.relic'),L:[
+{t:'#cards',long:1,s:'보스를 이기면 유물을 하나 얻습니다. 축복은 힘을 올리고, 유물은 싸우는 방법을 바꿉니다.'},
+{t:()=>[...$('cards').children].map(b=>b.querySelector('i')),long:1,s:'협동 유물은 아군과 함께할 때 좋고, 개인 유물은 혼자서도 좋습니다.'},
+{t:'#cards',free:1,s:'하나를 고르세요. 이번 모험이 끝날 때까지 남고, 메뉴의 내 정보에서 다시 볼 수 있습니다.'}]},
+{k:'road',n:'큰 축복',w:'중간 보스를 이기고 길을 고를 때 나옵니다',at:()=>tourCards()&&!bdDue()&&!relicDue()&&!!pwDue()&&!Object.keys(me.pw).length&&!!$('cards').querySelector('.path'),L:[
+{t:'#cards',long:1,s:'중간 보스를 이겨 큰 축복을 얻었습니다. 먼저 길을 하나 고르고, 다음 중간 보스부터 그 길이 깊어집니다.'},
+{t:()=>[...$('cards').children].map(b=>b.querySelector('em')),long:1,s:'길에 어울리는 축복은 더 강해지고, 맞지 않는 축복은 나오지 않습니다.'},
+{t:'#cards',free:1,s:'길을 하나 고르세요. 이번 모험이 끝날 때까지 이어집니다.'}]},
+{k:'melt',n:'축복 융합',w:'축복 융합을 열 때 나옵니다',at:()=>tourCards()&&!!meltOn&&$('cards').classList.contains('melt'),L:[
+{t:()=>[...$('cards').querySelectorAll('.chip')],s:'3단계까지 강화한 축복 2개를 융합하면 새 축복 하나가 됩니다. 재료가 된 축복은 사라집니다.'},
+{t:'#cards .pot',s:'2개를 고르면 무엇이 될지 여기에 힌트가 나옵니다. 마음에 들지 않으면 취소하세요.'}]},
+{k:'vote',n:'큰 등불',w:'큰 등불에 푸른 불씨를 넣을 때 나옵니다',at:()=>tourCards()&&voteOpen()&&TL.vote<0&&$('cards').classList.contains('four'),L:[
+{t:'#cards',long:1,s:'길에서 모은 푸른 불씨로 큰 등불을 키웁니다. 등불의 힘은 이번 모험 동안 모두에게 이어집니다.'},
+{t:'#cards',free:1,s:()=>S.others.size?'키울 불을 하나 고르세요. 표가 가장 많은 불이 성장합니다.':'키울 불을 하나 고르세요. 불씨는 다음 지역에서도 모을 수 있습니다.'}]},
+{k:'trial',n:'시련의 숲',w:'혼자 시련의 문 앞에 설 때 나옵니다',at:()=>camp()&&me.gate===2&&!S.others.size&&Math.abs(me.vx)<20&&!forestTrial.missing().length&&!waitingForest.busy(),L:[
+{t:tourDoor,s:'시련의 숲은 혼자서 끝없이 버티는 도전입니다. 30초마다 한 단계씩 오르고 적이 강해집니다.'},
+{t:tourDoor,s:()=>`10단계마다 변이가 와서 싸움의 규칙이 바뀝니다. 이번 주 순서는 ${shiftOrder().map(k=>SHIFTS[k].s||SHIFTS[k].n).join(', ')}입니다.`},
+{t:'#nowB',s:'5단계마다 보스를 이기면 축복을 고릅니다. 준비되면 여기를 눌러 출발하세요.'}]});
+$('how').addEventListener('click',e=>{const b=e.target.closest?.('[data-tour]');if(!b)return;const s=tourAgain(b.dataset.tour);if(s){b.disabled=true;b.nextElementSibling.textContent=s}else menu(false)});
