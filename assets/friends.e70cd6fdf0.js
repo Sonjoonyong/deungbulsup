@@ -167,7 +167,7 @@ window.forestFriends = X => {
 
   /* ----- 때맞춰: 화면이 보일 때만. 시작하지 않은 사람은 처음 한 번만 묻는다 ----- */
   function tick() {
-    const s = shown(); if (!s) want = false; if (s || bar || !$('forestInvite').hidden) paint(); follow();
+    const s = shown(); if (!s) want = false; if (s || bar || !$('forestInvite').hidden) paint(); follow(); if (on()) heard(); // 타이틀에서 이미 받은 부르기도 대기 숲에 들어서면 바로 보인다
     if (bar && (!me.in || !camp() || s)) ring(null);
     if (D.hidden || !ready() || busy) return;
     const gap = !st ? 0 : !st.on ? 1e12 : s || T() < fast || !$('forestInvite').hidden ? 10000 : !me.in || camp() ? 30000 : 60000;
