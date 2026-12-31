@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.4cd3761f43.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.01 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.6c7a3d2c85.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.02 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1228,7 +1228,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #boardRows span>span{display:block}
 #hud #forestBoard #boardRows>.mine{box-shadow:inset 3px 0 #7fe0c4;background:#7fe0c414}
 #guildB{display:none}
-#hud.inForest #guildB:not([hidden]){position:absolute;top:calc(var(--row) + 62px);right:var(--edge);display:flex;align-items:center;gap:6px;max-width:300px;min-height:36px;padding:2px 12px 2px 8px;border:1px solid #7fbfae59;border-radius:20px;background:#04191cc9;color:var(--sand);font-size:14px;pointer-events:auto;white-space:nowrap}
+#hud.inForest #guildB:not([hidden]){position:absolute;top:calc(var(--row) + 68px);right:var(--edge);display:flex;align-items:center;gap:6px;max-width:300px;min-height:36px;padding:2px 12px 2px 8px;border:1px solid #7fbfae59;border-radius:20px;background:#04191cc9;color:var(--sand);font-size:14px;pointer-events:auto;white-space:nowrap}
 #guildB span{overflow:hidden;text-overflow:ellipsis}#guildB b{color:#ffe0a0;font-variant-numeric:tabular-nums}
 #hud.inForest:has(.panel:not([hidden])) #guildB{visibility:hidden}
 @container play (max-width:1120px){#hud.inForest #guildB:not([hidden]){top:calc(var(--row) + 50px);font-size:13px;min-height:32px}}
@@ -1904,8 +1904,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.01","t":"모험단 이름과 바로 오르는 랭킹","p":["모험단과 캐릭터의 이름을 정하고, 모험이 끝날 때마다 기록이 저절로 랭킹에 올라가요. 게임에 들어오면 모험단 이름을 정하고, 캐릭터마다 처음 할 때 이름을 하나씩 지어요.","이름은 랭킹에서 모두에게 보이니 실명은 피하세요. 메뉴의 설정에서 언제든 바꿀 수 있어요.","랭킹에는 그 주의 가장 좋은 기록만 보여요. 모험단 랭킹도 생겼어요.","모험, 오늘의 숲, 시련의 숲이 끝날 때마다 성적만큼 모험단 점수가 쌓이고, 주가 바뀌어도 줄지 않아요. 점수 1, 2, 3위 모험단의 캐릭터에는 금, 은, 동 트로피가, 4위부터 10위까지는 메달이 붙어요.","오늘의 숲은 이어 하거나 친구의 연결이 끊겨도 끝까지 하면 기록이 올라가게 고쳤어요. 친구와 함께하려면 모두 새로고침해서 같은 버전이어야 해요.","전에 남긴 기록은 모험단 이름을 정할 때까지 임시 이름으로 보여요. 이에 맞춰 개인정보처리방침의 랭킹 부분도 바꿨고, 2027년 1월 7일부터 시행해요."]},{"v":"11.100","t":"레이드 보스가 더 거대해졌어요","p":["레이드의 마지막 보스 천년뿌리의 모습과 등장을 새로 만들었어요. 산인 줄 알았던 것이 눈을 뜨고, 두 손으로 땅을 짚고 일어나 뿔과 등불 고리를 펴요.","머리 뒤의 등불은 천년뿌리의 체력이 줄수록 하나씩 꺼져요. 영원의 숲에서 보는 뒷모습도 다시 그렸어요.","공격과 피해량, 보상은 그대로예요. PC에서 보스 이름이 궁극기 등불에 가리던 것도 고쳤어요."]},{"v":"11.99","t":"여러 적과 싸워도 부드럽게","p":["휴대폰과 PC에서 적이 한꺼번에 몰려오면 꽃과 빛가루를 덜 그리고, 여러 곳에서 동시에 터지는 타격 효과를 간결하게 보여 줘요. 적의 공격 예고는 그대로 보여요.","적이 줄면 숲의 장식도 돌아와요."]}]</script>
-<script src="../pack/game.4cd3761f43.js" onerror="again(this)"></script>
-<script src="../assets/settings.91406ff2af.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.73c9be2ec4.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.02","t":"트로피와 메달이 더 잘 보여요","p":["캐릭터 이름 옆의 트로피와 메달을 크게 그리고, 메달을 밝은 색으로 바꿨어요. 홈페이지 모험단 순위에서 트로피 표시가 캐릭터 수와 겹치던 것도 고쳤어요."]},{"v":"12.01","t":"모험단 이름과 바로 오르는 랭킹","p":["모험단과 캐릭터의 이름을 정하고, 모험이 끝날 때마다 기록이 저절로 랭킹에 올라가요. 게임에 들어오면 모험단 이름을 정하고, 캐릭터마다 처음 할 때 이름을 하나씩 지어요.","이름은 랭킹에서 모두에게 보이니 실명은 피하세요. 메뉴의 설정에서 언제든 바꿀 수 있어요.","랭킹에는 그 주의 가장 좋은 기록만 보여요. 모험단 랭킹도 생겼어요.","모험, 오늘의 숲, 시련의 숲이 끝날 때마다 성적만큼 모험단 점수가 쌓이고, 주가 바뀌어도 줄지 않아요. 점수 1, 2, 3위 모험단의 캐릭터에는 금, 은, 동 트로피가, 4위부터 10위까지는 메달이 붙어요.","오늘의 숲은 이어 하거나 친구의 연결이 끊겨도 끝까지 하면 기록이 올라가게 고쳤어요. 친구와 함께하려면 모두 새로고침해서 같은 버전이어야 해요.","전에 남긴 기록은 모험단 이름을 정할 때까지 임시 이름으로 보여요. 이에 맞춰 개인정보처리방침의 랭킹 부분도 바꿨고, 2027년 1월 7일부터 시행해요."]},{"v":"11.100","t":"레이드 보스가 더 거대해졌어요","p":["레이드의 마지막 보스 천년뿌리의 모습과 등장을 새로 만들었어요. 산인 줄 알았던 것이 눈을 뜨고, 두 손으로 땅을 짚고 일어나 뿔과 등불 고리를 펴요.","머리 뒤의 등불은 천년뿌리의 체력이 줄수록 하나씩 꺼져요. 영원의 숲에서 보는 뒷모습도 다시 그렸어요.","공격과 피해량, 보상은 그대로예요. PC에서 보스 이름이 궁극기 등불에 가리던 것도 고쳤어요."]}]</script>
+<script src="../pack/game.6c7a3d2c85.js" onerror="again(this)"></script>
+<script src="../assets/settings.9436adf69a.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.73c9be2ec4.js" onerror="again(this)"></script>
 </body>
 </html>

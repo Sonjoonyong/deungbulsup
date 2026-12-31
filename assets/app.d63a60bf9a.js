@@ -161,9 +161,8 @@
   function guildRow(r){
     const entry=el('details',''),title=el('summary',''),who=el('span',''),name=el('span',r.temp?called(r):crew(r.guild)),parts=[['모험','quest'],['오늘의 숲','day'],['시련의 숲','trial']];
     name.className='mate';temp(name,r);
-    who.append(name,el('small',(r.level==null?'':'모닥불 레벨 '+Number(r.level)+' · ')+'캐릭터 '+r.jobs.length+'명'));
+    who.append(name,el('small',(r.rank<4?['금','은','동'][r.rank-1]+' 트로피 · ':r.rank<=10?'메달 · ':'')+(r.level==null?'':'모닥불 레벨 '+Number(r.level)+' · ')+'캐릭터 '+(r.jobs.filter(j=>roles[j.job]).length||1)+'명'));
     title.append(el('b',r.rank+'위'),who,el('strong',points(r.score)));
-    if(r.rank<=10)title.children[0].append(' ',el('i',r.rank<4?['금','은','동'][r.rank-1]+' 트로피':'메달'));
     entry.append(title);
     if(r.mine)entry.className='mine';
     for(const j of [...r.jobs].sort((a,b)=>b.points-a.points)){
