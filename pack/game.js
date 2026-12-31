@@ -1812,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.89';
+const PATCH='11.90';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -6485,7 +6485,7 @@ function setForm(r,on){if(!trialOpen(r))return;formSet[r]=on?1:0;try{localStorag
 function trialRow(){const r=me.r,T=TRIAL[r],q=trialForm(r),t=document.createElement('dt'),d=document.createElement('dd');d.className='trial';
 if(trialOpen(r)){t.textContent='출발 스킬';for(const[on,n]of[[0,JOBS[r].s[1].n],[1,q.n]]){const b=document.createElement('button');b.type='button';b.textContent=on?`${n} (변형)`:n;b.setAttribute('aria-pressed',String(+formStart(r)===on));b.onclick=()=>{setForm(r,on);pick()};d.append(b)}}
 else{t.textContent='직업 도전';const u=document.createElement('u');u.textContent=`${trialN(r)}/${T.c}`;d.append(`${T.d}. 달성하면 스킬 변형 '${q.n}' 상태로 출발할 수 있습니다.`,u)}
-$('info').children[1]?.after(t,d)}
+$('info').append(t,d)}
 const trialPage=()=>`<h3>직업 도전</h3><p>달성하면 그 스킬 변형으로 출발할 수 있습니다. 직업을 고르는 화면에서 선택하세요.</p><div class="feats">${Object.keys(TRIAL).filter(r=>!jobShut(r)).map(r=>{const T=TRIAL[r],ok=trialOpen(r),v=trialN(r);return`<div class="${ok?'ok':''}"><b>${JOBS[r].n}</b><u>${ok?'달성':`${v}/${T.c}`}</u><span>${T.d}</span><i>출발 스킬 '${trialForm(r).n}'</i>${ok?'':`<s style="--p:${v/T.c}"></s>`}</div>`}).join('')}</div>`;
 const lobForm=(()=>{const b=document.createElement('button');b.type='button';b.id='lobF';b.hidden=true;b.onclick=()=>{setForm(me.r,!formStart(me.r));lobDraw()};$('lobG').after(b);return b})();
 const lobFormDraw=()=>{hide1(lobForm,!trialOpen(me.r));if(!lobForm.hidden)put1(lobForm,`출발 스킬 · ${formStart(me.r)?`${trialForm(me.r).n} (변형)`:JOBS[me.r].s[1].n}`)};
@@ -15185,9 +15185,9 @@ const FIREX=CAMPX.fire,fireNear=()=>camp()&&me.in&&!me.down&&!sceneOn()&&Math.ab
 const fireKey=()=>[fireLv(),fireOn.l,fireOn.f,fireOn.t].join();
 function fireTab(){
 const l=fireLv(),i=fireGot(l),z=FIREROWS[i%3],q=z.L[Math.floor(i/3)],max=l>=HEARTH.max,p=max?1:lvPart(),st=fireStage(l),pct=v=>(v*100).toFixed(1).replace('.0','');
-const row=(z,n)=>{const on=fireOn[z.k]&&fireOk(n,fireOn[z.k]-1,l)?fireOn[z.k]:0;return`<div role="group" aria-label="${z.n}"><h3>${z.n}<small>${z.s}</small></h3><div class="fiL">
-    <button type="button" data-g="wear:${z.k}:0" aria-pressed="${!on}">끄기</button>${z.L.map(([s,c,d],i)=>{const ok=fireOk(n,i,l);return`<button type="button" data-g="wear:${z.k}:${i+1}" aria-pressed="${on===i+1}"${ok?'':' class="shut"'}${c?` style="--h:${c}"`:''}>${d?svg(d):c?'<u></u>':''}<b>${s}</b>${ok?'':`<i>${fireNeed(n,i)}</i>`}</button>`}).join('')}</div></div>`};
-return`<div id="fiMe" data-y="fime"><p id="fiLv"><b>${l}</b><span>모닥불 레벨</span></p><div id="fiBar"><s style="transform:scaleX(${p})"></s></div>
+const row=(z,n)=>{const on=fireOn[z.k]&&fireOk(n,fireOn[z.k]-1,l)?fireOn[z.k]:0;return`<div role="group" aria-label="${z.n}" class="fi_${z.k}"><h3>${z.n}<small>${z.s}</small></h3><div class="fiL">
+    <button type="button" data-g="wear:${z.k}:0" aria-pressed="${!on}">${z.k==='t'?'':'<u class="no"></u>'}<b>끄기</b></button>${z.L.map(([s,c,d],i)=>{const ok=fireOk(n,i,l);return`<button type="button" data-g="wear:${z.k}:${i+1}" aria-pressed="${on===i+1}"${ok?'':' class="shut"'}${c?` style="--h:${c}"`:''}>${d?svg(d):c?'<u></u>':''}<b>${s}</b>${ok?'':`<i>${fireNeed(n,i)}</i>`}</button>`}).join('')}</div></div>`};
+return`<div id="fiMe" data-y="fime"><div id="fiPit" style="--s:${(.72+Math.min(st,15)*.02).toFixed(2)}">${campFire(1)}<p id="fiLv"><b>${l}</b><span>모닥불 레벨</span></p></div><div id="fiBar"><s style="transform:scaleX(${p})"></s></div>
     <p>${max?'가장 큰 모닥불입니다.':'어느 직업이든 레벨이 1 오르면 모닥불 레벨도 1 오릅니다.'}</p>
     <dl><dt>낮은 직업</dt><dd>경험치 +${pct(fireBonus(l))}%</dd>${q&&!max?`<dt>레벨 ${(i+1)*HEARTH.every}</dt><dd>${z.n} '${q[0]}'</dd>`:''}${st<FIRESTAGE.length?`<dt>레벨 ${(st+1)*HEARTH.stage}</dt><dd>대기 숲에 ${FIRESTAGE[st]}</dd>`:''}</dl></div>
     <div id="fiAll" data-y="fiall">${FIREROWS.map(row).join('')}</div>`}
@@ -15304,7 +15304,7 @@ function tourAgain(k){const q=TOURS.find(q=>q.k===k);if(!q)return'';tourMark(k,f
 const tourHelp=()=>TOURS.map(q=>[q.n,`<button type="button" data-tour="${q.k}">다시 보기</button><span></span>`]);
 ;
 const guBox=$('grow'),growOpen=()=>camp()||!!R.clear&&!inTrial();
-let guTab='lamp',guPick='',guSwap='',guNode='0:1:0',guLook=[-1,-1,-1],guHudKey='',guKey='',guSay='',guSayAt=0,guWas=false,guWant='',guFilled='';
+let guTab='lamp',guPick='',guSwap='',guNode='0:1:0',guThing='',guHudKey='',guKey='',guSay='',guSayAt=0,guWas=false,guWant='',guFilled='';
 const guNum=n=>Math.floor(n).toLocaleString('ko-KR'),guLeft=()=>Math.max(0,ptsAt(lvOf())-guBd().reduce((a,v)=>a+BDCOST[v],0)),guBd=()=>bdFit(kitNow().b,ptsAt(lvOf()));
 const guEmpty=()=>{const P=kitNow().p.slice(0,slotsAt(lvOf()));return P.some(k=>!k||!poOwn(k))&&POWER_KEYS.some(k=>poOwn(k)&&!P.includes(k))},growDue=()=>guEmpty()||bdNext().length>0;
 function growHud(){if(muffle)return;
@@ -15312,10 +15312,10 @@ if(!Object.hasOwn(JOBS,me.r))return;const l=lvOf(),p=Math.round(lvPart()*200)/20
 if(k!==guHudKey){guHudKey=k;$('lvN').textContent=`Lv ${l}`;$('xpF').style.transform=`scaleX(${p})`;$('xpB').title=`레벨 ${l} · 경험치 ${Math.round(p*100)}%`;for(const id of['lvN','forestGrow','growB'])$(id).classList.toggle('due',d)}
 if(!guBox.hidden)guShow()}
 function showGrow(tab){
-if(!me.in||me.down&&!camp())return;if(tab)guTab=tab;guLook=[-1,-1,-1];menu(false);$('gift').hidden=true;letGo();guWas=growOpen();guSwap='';guSay='';guKey='';
+if(!me.in||me.down&&!camp())return;if(tab)guTab=tab;menu(false);$('gift').hidden=true;letGo();guWas=growOpen();guSwap=guThing='';guSay='';guKey='';
 const P=kitNow().p.filter(poOwn);if(!Object.hasOwn(POWERS,guPick))guPick=P[0]||POWER_KEYS.find(poOwn)||POWER_KEYS[0];
 guBox.hidden=false;guShow();$({lamp:'guTabL',path:'guTabP',fire:'guTabF'}[guTab]).focus({preventScroll:true})}
-function guShut(){if(guBox.hidden)return;guBox.hidden=true;guSwap='';letGo();document.activeElement?.blur?.()}
+function guShut(){if(guBox.hidden)return;guBox.hidden=true;guSwap='';guDrop();letGo();document.activeElement?.blur?.()}
 const guTell=s=>{guSay=s;guSayAt=now();guShow()};
 const GULOCK='M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',GUDROP='M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',GUSTAR='M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200z',GUNTH=['첫째','둘째','셋째'];
 const guPips=g=>`<i class="guPips" role="img" aria-label="${g}단계">${[1,2,3,4,5].map(i=>`<s${i<=g?' class="on"':''}></s>`).join('')}</i>`;
@@ -15323,78 +15323,114 @@ function guHint(){const l=lvOf(),s=LV.slots.find(v=>v>l),p=LV.pts.find(v=>v>l);r
 const guHtml={},guPut=(id,h)=>{if(guHtml[id]===h)return false;guHtml[id]=h;$(id).innerHTML=h;return true};
 function guShow(){
 if(guBox.hidden)return;const l=lvOf(),x=xpOf(me.r),q=kitOf(),on=growOpen(),max=l>=LV.max,a=max?(x-LVSUM[l])%LV.over:x-LVSUM[l],b=max?LV.over:lvNeed(l),say=guSay&&now()-guSayAt<3?guSay:'';
-const key=JSON.stringify([guTab,guPick,guSwap,guNode,guLook,me.r,x,q,on,say,fireKey(),save.light,save.n.oil,starLeft(),oilLeft(),POWER_KEYS.map(k=>[poGrade(k),poWoke(k)]),document.body.className]);if(key===guKey)return;guKey=key;
+const key=JSON.stringify([guTab,guPick,guSwap,guNode,guThing,me.r,x,q,on,say,fireKey(),save.light,save.n.oil,starLeft(),oilLeft(),POWER_KEYS.map(k=>[poGrade(k),poWoke(k)]),document.body.className]);if(key===guKey)return;guKey=key;
 const f=guBox.contains(document.activeElement)?document.activeElement.dataset.g:'',Y=[...guBox.querySelectorAll('[data-y]')].map(e=>[e.dataset.y,e.scrollTop]);
 guPut('guWho',`<b>${JOBS[me.r].n}</b><i>Lv ${l}</i><span>${guNum(a)} / ${guNum(b)}</span><div><s style="transform:scaleX(${clamp(a/b,0,1)})"></s></div>`);
 guPut('guKits',q.L.map((_,i)=>`<button type="button" data-g="kit:${i}" aria-pressed="${i===q.i}" aria-label="구성 ${i+1}"${on?'':' disabled'}>${i+1}</button>`).join(''));
-if(guTab==='fire')fireSeen();$('guHint').className=say?'say':on||guTab==='fire'?'':'shut';$('guHint').textContent=say||(guTab==='fire'?fireHint():on?(guTab==='path'&&guTight()?`빌드 점수 ${guLeft()} / ${ptsAt(l)} · `:'')+guHint():inTrial()?'시련의 숲에서는 볼 수만 있습니다':'싸우는 중에는 볼 수만 있습니다. 방을 클리어하면 바꿀 수 있습니다');
+if(guTab==='fire')fireSeen();$('guHint').className=say?'say':on||guTab==='fire'?'':'shut';$('guHint').textContent=say||(guTab==='fire'?fireHint():on?(guTab==='path'&&guTight()?`빌드 점수 ${guLeft()} / ${ptsAt(l)} · `:guTab==='lamp'&&guEmpty()?'불씨를 등불의 빈 칸으로 끌어 보세요 · ':'')+guHint():inTrial()?'시련의 숲에서는 볼 수만 있습니다':'싸우는 중에는 볼 수만 있습니다. 방을 클리어하면 바꿀 수 있습니다');
 $('guTabL').setAttribute('aria-selected',guTab==='lamp');$('guTabP').setAttribute('aria-selected',guTab==='path');$('guTabL').classList.toggle('due',guEmpty());$('guTabP').classList.toggle('due',bdNext().length>0);$('guTabF').setAttribute('aria-selected',guTab==='fire');$('guTabF').classList.toggle('due',fireDue());$('guKits').hidden=guTab==='fire';
-$('guMain').className=guTab;if(!guPut('guMain',guTab==='lamp'?guLamp(on,l):guTab==='fire'?fireTab():guPath(on)))return;
+$('guMain').className=guTab+(guTab==='lamp'&&on?' open':'');if(!guPut('guMain',guTab==='lamp'?guLamp(on,l):guTab==='fire'?fireTab():guPath(on)))return;
 for(const[k,y]of Y){const e=guBox.querySelector(`[data-y="${k}"]`);if(e)e.scrollTop=y}
 if(f)(guBox.querySelector(`[data-g="${f}"]:not(:disabled)`)||$('guX')).focus({preventScroll:true})}
+const GUFLAME='M32 2C36 18 56 28 56 50C56 67 45 78 32 78C19 78 8 67 8 50C8 36 18 32 21 18C27 22 30 14 32 2Z',GUCORE='M32 25C35 37 48 42 48 56C48 67 41 73 32 73C23 73 16 67 16 56C16 47 24 44 26 36C29 38 31 33 32 25Z';
+const guFlame=(i,c='')=>`<svg class="guFl${c}" viewBox="0 0 64 80" aria-hidden="true"><path class="a" d="${GUFLAME}"/><path class="b" d="${GUCORE}"/>${i?`<g transform="translate(18.500 40) scale(1.120)"><path class="i" d="${i}"/></g>`:''}</svg>`;
+const GUGLASS='M50 0H150L190 176L152 380H48L10 176Z',guGlass=C=>`<svg class="guGlass" viewBox="0 0 200 380" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="guIn"><path d="${GUGLASS}"/></clipPath>${C.map((c,i)=>c?`<radialGradient id="guG${i}"><stop offset="0" style="stop-color:${c};stop-opacity:.62"/><stop offset="1" style="stop-color:${c};stop-opacity:0"/></radialGradient>`:'').join('')}</defs><path class="g" d="${GUGLASS}"/><g clip-path="url(#guIn)">${C.map((c,i)=>c?`<ellipse cx="100" cy="${64+i*126}" rx="128" ry="120" fill="url(#guG${i})"/>`:'').join('')}</g><path class="l" d="M82 0L62 176L82 380M118 0L138 176L118 380M10 176H190"/><path class="e" d="${GUGLASS}"/></svg>`;
+const GUCAP='<svg class="guCap" viewBox="0 0 200 64" aria-hidden="true"><path class="r" d="M80 26C76 -4 124 -4 120 26"/><path d="M34 63L66 24H134L166 63Z"/><path class="h" d="M52 52L74 29H100L84 52Z"/></svg><svg class="guFoot" viewBox="0 0 200 48" aria-hidden="true"><path d="M44 1H156L142 26H58Z"/><path class="t" d="M100 26L108 35L100 47L92 35Z"/></svg>';
 function guLamp(on,l){
-const p=kitNow().p,n=slotsAt(l),C=p.slice(0,n).filter(poOwn).map(k=>POWERS[k].c);
-const slot=i=>{if(i>=n)return`<button type="button" class="guSlot shut" disabled>${svg(GULOCK)}<b>레벨 ${LV.slots[i]}</b><span>${GUNTH[i]} 칸이 열립니다</span></button>`;const k=poOwn(p[i])?p[i]:'',q=POWERS[k];
-return`<button type="button" class="guSlot${k?'':' none'}${guSwap?' swap':''}" data-g="slot:${i}"${k?` style="--h:${q.c}"`:''} aria-pressed="${!!k&&k===guPick}">${svg(k?q.i:'M12 6v12M6 12h12')}<b>${k?q.n:'빈 칸'}</b>${k?guPips(poGrade(k)):`<span>힘을 고르세요</span>`}</button>`};
-const tile=k=>{const q=POWERS[k],g=poGrade(k),fit=p.slice(0,n).includes(k);return`<button type="button" class="guTile${g?'':' shut'}${fit?' fit':''}${poWoke(k)?' woke':''}" data-g="pw:${k}" style="--h:${q.c}" aria-pressed="${k===guPick}">${svg(g?q.i:GULOCK)}<b>${g?q.n:MOBS[k].n}</b>${g?guPips(g):'<span>처치하면 획득</span>'}</button>`};
-const star=LV.stars[starAll()];
-return`<div id="guLantern" style="--a:${C[0]||'#6b5a35'};--b:${C[1]||C[0]||'#6b5a35'}"${C.length?' class="lit"':''}><div data-y="slot">${[0,1,2].map(slot).join('')}</div></div>
-    <div id="guAll" data-y="all"><p id="guOil"><span>${svg(GUDROP)}등불 기름 <b>${guNum(oilLeft())}</b></span><span>${svg(GUSTAR)}별빛 <b>${starLeft()}</b></span><button type="button" data-g="oil"${on&&save.light>=LV.oilPrice?'':' disabled'}>기름 구매<i>빛조각 ${LV.oilPrice}${guTight()?'':` / ${guNum(save.light)}`}</i></button></p>
-      <div id="guTiles">${POWER_KEYS.map(tile).join('')}</div>
-      <dl><dt>보스의 힘</dt><dd>모험에서 보스를 처음 이기면 얻습니다.</dd><dt>등불 기름</dt><dd>오늘의 숲을 마치거나 그 숲의 보스를 이기면 얻습니다. 힘을 강화합니다.</dd><dt>별빛</dt><dd>시련의 숲 최고 점수로 얻습니다. 힘을 각성합니다.${star?` 다음 별빛은 ${guNum(star)}점입니다.`:''}</dd></dl></div>
-    ${guTold(on,p,n)}`}
+const p=kitNow().p,n=slotsAt(l),P=[0,1,2].map(i=>i<n&&poOwn(p[i])?p[i]:''),free=on&&!guThing&&poOwn(guPick)&&!P.includes(guPick);
+const slot=i=>{if(i>=n)return`<button type="button" class="guSlot shut" disabled><span class="guHole">${svg(GULOCK)}</span><b>레벨 ${LV.slots[i]}</b><span>${GUNTH[i]} 칸이 열립니다</span></button>`;const k=P[i],q=POWERS[k];
+return`<button type="button" class="guSlot${k?'':' none'}${guSwap?' swap':!k&&free?' want':''}" data-g="slot:${i}"${k?` data-d="${k}" style="--h:${q.c};--n:${i}"`:''} aria-pressed="${!!k&&k===guPick&&!guThing}"><span class="guHole">${k?guFlame(q.i,poWoke(k)?' woke':''):svg('M12 6v12M6 12h12')}</span><b>${k?q.n:'빈 칸'}</b>${k?guPips(poGrade(k)):`<span>${free?'여기에 끼우기':'불씨를 끼우세요'}</span>`}</button>`};
+const tile=k=>{const q=POWERS[k],g=poGrade(k),fit=P.includes(k);return`<button type="button" class="guTile${g?'':' shut'}${fit?' fit':''}${poWoke(k)?' woke':''}" data-g="pw:${k}"${g&&!fit?` data-d="${k}"`:''} style="--h:${q.c}" aria-pressed="${k===guPick&&!guThing}"><span class="guBulb">${fit?svg(q.i):guFlame(g?q.i:'',poWoke(k)?' woke':'')}</span><b>${g?q.n:MOBS[k].n}</b>${g?fit?'<span>끼움</span>':guPips(g):''}</button>`};
+const thing=(k,d,n,v)=>`<button type="button" data-g="thing:${k}" aria-pressed="${guThing===k}">${svg(d)}${n} <b>${v}</b></button>`;
+return`<div id="guLantern" class="lit${P.filter(Boolean).length}">${GUCAP}${guGlass(P.map(k=>k&&POWERS[k].c))}<div>${[0,1,2].map(slot).join('')}</div></div>
+    <div id="guAll" data-y="all"><p id="guOil">${thing('oil',GUDROP,'등불 기름',guNum(oilLeft()))}${thing('star',GUSTAR,'별빛',starLeft())}</p>
+      <div id="guTiles">${POWER_KEYS.map(tile).join('')}</div></div>
+    ${guThing?guThings(on):guTold(on,p,n)}`}
+function guThings(on){
+const star=LV.stars[starAll()],oil=guThing==='oil';
+return`<div id="guTold" style="--h:#ffd57e"><div data-y="told"><div class="guHead">${svg(oil?GUDROP:GUSTAR)}<h3>${oil?'등불 기름':'별빛'}</h3><small>${oil?guNum(oilLeft()):starLeft()}개</small></div>
+    ${oil?`<p>보스의 힘을 강화합니다. 5단계까지 ${LV.grade.join(', ')}개가 차례로 필요합니다.</p><p class="guMore on"><b>얻는 곳</b>오늘의 숲을 마치거나 그 숲의 보스를 이기면 얻습니다.</p><p class="guMore on"><b>구매</b>빛조각 ${LV.oilPrice}개로 하나를 살 수 있습니다. 지금 ${guNum(save.light)}개가 있습니다.</p>`
+:`<p>${LV.wake}단계가 된 보스의 힘을 하나 각성합니다.</p><p class="guMore on"><b>얻는 곳</b>시련의 숲 최고 점수로 얻습니다.${star?` 다음 별빛은 ${guNum(star)}점입니다.`:''}</p>`}</div>
+    ${oil?`<div class="guBtns"><button type="button" data-g="oil"${on&&save.light>=LV.oilPrice?'':' disabled'}>기름 구매<i>빛조각 ${LV.oilPrice}</i></button></div>`:''}</div>`}
 const guNext=(q,g)=>{const A=q.d(g).match(/[\d.]+/g)||[],B=q.d(g+1).match(/[\d.]+/g)||[];return A.map((v,i)=>v!==B[i]?[v,B[i]]:0).filter(Boolean).map(([a,b])=>`피해 ${a.replace(/\.$/,'')} → <b>${b.replace(/\.$/,'')}</b>`).join(', ')};
 function guTold(on,p,n){
 const k=guPick,q=POWERS[k],g=poGrade(k),fit=p.slice(0,n).includes(k),need=LV.grade[g-1],woke=poWoke(k),oil=oilLeft(),can=g>=LV.wake;
 const why=!g?'':woke||!can?'':starLeft()?'':'각성에는 별빛이 필요합니다.';
-return`<div id="guTold" style="--h:${q.c}"><div data-y="told"><div class="guHead">${svg(q.i)}<h3>${q.n}</h3><small>${g?`${q.at} · ${woke?'각성':g+'단계'}`:q.at}</small></div>
-    ${g?guPips(g):`<p class="guGet">${MOBS[k].n}${josa2(MOBS[k].n,'을','를')} 처치하면 얻습니다.</p>`}
+return`<div id="guTold" style="--h:${q.c}"><div data-y="told"><div class="guHead">${guFlame(g?q.i:'',g?'':' cold')}<h3>${q.n}</h3><small>${g?`${q.at} · ${woke?'각성':g+'단계'}`:q.at}</small></div>
+    ${g?guPips(g):`<p class="guGet">모험에서 ${MOBS[k].n}${josa2(MOBS[k].n,'을','를')} 처음 이기면 불이 켜집니다.</p>`}
     <p>${q.d(g||1)}</p>${g&&g<5?`<p class="guUp">다음 단계: ${guNext(q,g)}</p>`:''}
     <p class="guMore${g>2?' on':''}"><b>3단계</b>${q.p}</p><p class="guMore${woke?' on':''}"><b>각성</b>${q.w}</p></div>
     ${g?`<div class="guBtns">${guSwap===k?`<p>바꿀 칸을 누르세요</p><button type="button" data-g="stay">그대로 두기</button>`:`<button type="button" data-g="${fit?'off':'put'}" class="${fit?'':'main'}"${on?'':' disabled'}>${fit?'빼기':'끼우기'}</button>`}
       ${guSwap===k?'':g<5?`<button type="button" data-g="up"${on&&oil>=need?'':' disabled'}>강화<i>기름 ${need}개</i></button>`:'<button type="button" disabled>강화<i>최고 단계</i></button>'}
       ${guSwap===k?'':woke?'<button type="button" disabled>각성<i>완료</i></button>':`<button type="button" data-g="wake"${on&&can&&starLeft()?'':' disabled'}>각성<i>${can?'별빛 1개':LV.wake+'단계부터'}</i></button>`}</div>`:''}</div>`}
-const guTight=()=>document.body.classList.contains('flat')||document.body.classList.contains('slim'),guLimbs=()=>[...(kitNow().w||'000')].map(Number),guSee=i=>guLook[i]<0?guLimbs()[i]:guLook[i];
+const guTight=()=>document.body.classList.contains('flat')||document.body.classList.contains('slim'),guLimbs=()=>[...(kitNow().w||'000')].map(Number);
 function guPath(on){
 const T=BUILDS[me.r],B=guBd(),W=guLimbs(),left=guLeft(),[a,b,l]=guNode.split(':').map(Number),tight=guTight(),z=T[a],c=v=>BDCOST[v]-BDCOST[v-1],has=(i,v,w)=>B[i]>=v&&(v<2||W[i]===w);
 const cost=(i,v,w)=>BDCOST[v]-(v>1&&B[i]>1&&W[i]!==w?BDCOST[B[i]]:BDCOST[Math.min(B[i],v)]);
-const node=(q,i,v,w)=>{const ok=has(i,v,w),near=!ok&&(B[i]===v-1&&(v<3||W[i]===w)&&c(v)<=left),L=bdList(me.r,i,w)[v-1];return`<button type="button" class="guNode${ok?' on':near?' near':''}" data-g="node:${i}:${v}:${w}" aria-pressed="${ok}"${tight&&guNode===i+':'+v+':'+w?' data-now':''}><u>${ok?'✓':c(v)}</u><b>${L[0]}</b>${tight?'':`<span>${L[1]}</span>`}</button>`};
-const limbs=i=>{const w=guSee(i);return`<div class="guLimbs" role="group" aria-label="두 가지">${[0,1].map(k=>`<button type="button" data-g="limb:${i}:${k}" aria-pressed="${k===w}"${has(i,2,k)?' class="on"':''}>${bdLimb(me.r,i,k)[0]}</button>`).join('')}</div>${tight?'':`<p class="guHow">${bdLimb(me.r,i,w)[1]}</p>`}`};
-const ok=has(a,b,l),n=cost(a,b,l),last=ok&&B[a]===b,D=bdList(me.r,a,l)[b-1];
+const node=(i,v,w)=>{const ok=has(i,v,w),near=!ok&&(B[i]===v-1&&(v<3||W[i]===w)&&c(v)<=left),k=i+':'+v+':'+w;return`<button type="button" class="guNode n${v}${ok?' on':near?' near':''}" data-g="node:${k}" aria-pressed="${ok}"${guNode===k?' data-now':''}><u>${ok?guFlame(''):''}<em>${ok?'✓':c(v)}</em></u><b>${bdList(me.r,i,w)[v-1][0]}</b></button>`};
+const limb=(i,w)=>`<span class="guLimb${has(i,2,w)?' on':''}">${bdLimb(me.r,i,w)[0]}</span>`;
+const ok=has(a,b,l),n=cost(a,b,l),last=ok&&B[a]===b,D=bdList(me.r,a,l)[b-1],h=bdLimb(me.r,a,l);
 const wipe=`<button type="button" data-g="reset"${on&&B.some(Boolean)?'':' disabled'}>초기화</button>`;
-return`${tight?'':`<div id="guPts"><span>빌드 점수 <b>${left}</b> / ${ptsAt(lvOf())}</span>${wipe}</div>`}
-    <div id="guPaths" data-y="path">${T.map((q,i)=>`<div style="--h:${q.c}"><h3>${svg(q.i)}${q.n}</h3><p>${q.say}</p>${node(q,i,1,0)}${limbs(i)}${[2,3].map(v=>node(q,i,v,guSee(i))).join('')}</div>`).join('')}</div>
-    ${tight?`<div id="guNodeD" style="--h:${z.c}"><div data-y="node"><b>${D[0]}</b> ${D[1]}</div><button type="button" data-g="turn" class="${ok?'':'main'}"${on&&(ok?last:n<=left)?'':' disabled'}>${ok?last?'끄기':'켜짐':`켜기<i>${n>left?`${n-left}점 부족`:n>0?n+'점':'바꾸기'}</i>`}</button>${wipe}</div>`:''}`}
+return`${tight?'':`<div id="guPts"><span>빌드 점수 <b>${left}</b> / ${ptsAt(lvOf())}</span></div>`}
+    <div id="guPaths" data-y="path">${T.map((q,i)=>`<div style="--h:${q.c}"><h3>${svg(q.i)}${q.n}</h3><p>${q.say}</p><div class="guTree${B[i]>1?' w'+W[i]:''}${B[i]?' on':''}">${node(i,1,0)}<svg class="guFork" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path class="f0" d="M50 0Q50 11 38 11T25 20"/><path class="f1" d="M50 0Q50 11 62 11T75 20"/></svg>${limb(i,0)}${limb(i,1)}${node(i,2,0)}${node(i,2,1)}${node(i,3,0)}${node(i,3,1)}</div></div>`).join('')}</div>
+    <div id="guNodeD" style="--h:${z.c}"><div data-y="node"><b>${D[0]}</b><small>${z.n}${b>1?` · ${h[0]} (${h[1]})`:''}</small><p>${D[1]}</p></div><button type="button" data-g="turn" class="${ok?'':'main'}"${on&&(ok?last:n<=left)?'':' disabled'}>${ok?last?'끄기':'켜짐':`켜기<i>${n>left?`${n-left}점 부족`:n>0?n+'점':'바꾸기'}</i>`}</button>${wipe}</div>`}
+let guHeld=null,guHeldAt=-1e9;
+const guAt=e=>{const a=tourLoc(e),b=tourLoc(guBox);return{x:a.x-b.x+a.w/2,y:a.y-b.y+a.h/2,w:a.w,h:a.h}},guSpot=e=>{const b=tourLoc(guBox);return tourSpun()?{x:e.clientY-b.x,y:innerWidth-e.clientX-b.y}:{x:e.clientX-b.x,y:e.clientY-b.y}};
+const guBulb=k=>guBox.querySelector(`.guTile[data-g="pw:${k}"] .guBulb`),guSlots=()=>[...guBox.querySelectorAll('.guSlot[data-g]')];
+function guGhost(k,w){const e=document.createElement('div');e.className='guGhost';e.style.setProperty('--h',POWERS[k].c);e.innerHTML=guFlame(POWERS[k].i,poWoke(k)?' woke':'');e.style.width=w+'px';guBox.append(e);return e}
+function guFly(k,a,i,e){
+const hole=i<0?guBulb(k):guSlots()[i]?.querySelector('.guHole'),to=hole?.querySelector('.guFl');if(!a||!to||calm||!to.animate){e?.remove();return}
+const b=guAt(to),w=b.w||40,G=e||guGhost(k,w),s=(a.w||w)/w,at=(q,z)=>`translate(${q.x}px,${q.y}px) translate(-50%,-50%) scale(${z})`,T=e?170:330;G.style.width=w+'px';to.style.opacity=0;
+G.animate([{transform:at(a,s)},...(e?[]:[{transform:at({x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-34},1.25),offset:.5}]),{transform:at(b,1)}],{duration:T,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{
+G.remove();to.style.opacity='';if(i<0)return;to.animate([{transform:'scale(.6,.4)'},{transform:'scale(1.35,1.5)',offset:.4},{transform:'none'}],{duration:420,easing:'ease-out'});
+const f=document.createElement('i');f.className='guBurst';hole.append(f);f.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(2.6)',opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>f.remove();
+$('guLantern').querySelector('.guGlass')?.animate([{filter:'brightness(2.1)'},{filter:'none'}],{duration:620,easing:'ease-out'})}}
+function guDrop(){if(!guHeld)return;guHeld.el?.remove();for(const e of guBox.querySelectorAll('.held,.over'))e.classList.remove('held','over');$('guMain').classList.remove('aim');guHeld=null}
+guBox.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-d]');guDrop();if(b&&!e.button&&growOpen())guHeld={k:b.dataset.d,src:b,id:e.pointerId,x:e.clientX,y:e.clientY,el:null}});
+addEventListener('pointermove',e=>{
+const q=guHeld;if(!q||e.pointerId!==q.id)return;if(!q.el){if(Math.hypot(e.clientX-q.x,e.clientY-q.y)<9)return;if(!growOpen()||!q.src.isConnected)return guDrop();
+const f=q.src.querySelector('.guFl');q.w=Math.max(44,guAt(f||q.src).w*1.15);q.el=guGhost(q.k,q.w);q.src.classList.add('held');$('guMain').classList.add('aim');chime(1,.4)}
+q.at=guSpot(e);q.el.style.transform=`translate(${q.at.x}px,${q.at.y}px) translate(-50%,-62%)`;q.to=-1;
+guSlots().forEach((s,i)=>{const r=guAt(s),on=Math.abs(q.at.x-r.x)<r.w/2+16&&Math.abs(q.at.y-r.y)<r.h/2+4;if(on)q.to=i;s.classList.toggle('over',on)})});
+addEventListener('pointerup',e=>{
+const q=guHeld;if(!q||e.pointerId!==q.id)return;if(!q.el){guHeld=null;return}guHeldAt=performance.now();
+const k=q.k,el=q.el,a={...q.at,w:q.w},p=kitNow().p,was=p.indexOf(k),L=guAt($('guLantern')),out=Math.abs(a.x-L.x)>L.w/2+12||Math.abs(a.y-L.y)>L.h/2+12;q.el=null;guDrop();guPick=k;guThing='';
+if(!growOpen())return el.remove();if(q.to>=0&&q.to!==was)return guPutAt(k,q.to,a,el);if(was>=0&&out){guDo('off');return guFly(k,a,-1,el)}guShow();guFly(k,a,was,el)});
+addEventListener('pointercancel',e=>{if(guHeld?.id===e.pointerId)guDrop()});
 function guTurn(i,v,w){
 const B=guBd(),W=guLimbs(),swap=v>1&&B[i]>1&&W[i]!==w,had=B[i];if(!growOpen())return;
 if(!swap&&had===v)B[i]=v-1;else if(!swap&&had>v)return guTell('마지막 단계부터 끌 수 있습니다');else{const n=BDCOST[v]-BDCOST[had],l=guLeft();if(n>l)return guTell(l?`빌드 점수가 ${n-l}점 부족합니다`:guNoPts());B[i]=v}
-const up=swap||B[i]>had;kitNow().b=B.join('');if(v>1)guLook[i]=-1;if(!bdNext().length)growNews=null;bdPut(i,B[i],v>1?w:undefined);if(up){[0,3,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));guTell(`${v>1?bdLimb(me.r,i,w)[0]:BUILDS[me.r][i].n}: ${bdList(me.r,i,w)[v-1][0]}`)}else{chime(0,.5);guTell('빌드 점수를 돌려받았습니다')}}
+const up=swap||B[i]>had;kitNow().b=B.join('');if(!bdNext().length)growNews=null;bdPut(i,B[i],v>1?w:undefined);if(up){[0,3,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.8)));guTell(`${v>1?bdLimb(me.r,i,w)[0]:BUILDS[me.r][i].n}: ${bdList(me.r,i,w)[v-1][0]}`)}else{chime(0,.5);guTell('빌드 점수를 돌려받았습니다')}}
 const guNoPts=()=>{const l=lvOf(),p=LV.pts.find(v=>v>l);return p?`빌드 점수가 없습니다. 레벨 ${p}에 얻습니다`:'빌드 점수가 없습니다. 다른 단계를 끄면 돌려받습니다'};
 const guSave=()=>{kitLoad();keep()};
 function guDo(s){
 const[w,a,b,c]=s.split(':'),on=growOpen(),q=kitNow(),n=slotsAt(lvOf()),k=guPick;
 if(w==='close')return guShut();
 if(w==='tab'){guTab=a;guSwap='';return guShow()}
-if(w==='pw'){guPick=a;guSwap='';return guShow()}
+if(w==='thing'){guThing=guThing===a?'':a;guSwap='';return guShow()}
+if(w==='pw'){guPick=a;guSwap=guThing='';return guShow()}
 if(w==='stay'){guSwap='';return guShow()}
 if(w==='slot'){const i=+a,had=poOwn(q.p[i])?q.p[i]:'';
-if(on&&guSwap||on&&!had&&poOwn(k)&&!q.p.slice(0,n).includes(k)){guSet(q,i,guSwap||k);return}
-if(had){guPick=had;return guShow()}return guTell(POWER_KEYS.some(poOwn)?'끼울 힘을 먼저 고르세요':'모험에서 보스를 처치하면 힘을 얻습니다')}
-if(w==='limb'){guLook[+a]=+b;const[p,v]=guNode.split(':');if(p===a&&v>1)guNode=`${a}:${v}:${b}`;return guShow()}
-if(w==='node'){const z=[a,b,c||0].join(':');if(guTight()&&guNode!==z){guNode=z;return guShow()}guNode=z;return on?guTurn(+a,+b,+(c||0)):guShow()}
+if(on&&guSwap||on&&!guThing&&!had&&poOwn(k)&&!q.p.slice(0,n).includes(k)){guSet(q,i,guSwap||k);return}
+if(had){guPick=had;guThing='';return guShow()}return guTell(POWER_KEYS.some(poOwn)?'끼울 불씨를 먼저 고르세요':'모험에서 보스를 처치하면 힘을 얻습니다')}
+if(w==='node'){const z=[a,b,c||0].join(':');if(guNode!==z){guNode=z;return guShow()}return on?guTurn(+a,+b,+(c||0)):guShow()}
 if(w==='wear')return fireWear(a,+b);
 if(!on)return;
 if(w==='kit'){kitOf().i=clamp(+a,0,KITS-1);guSwap='';chime(+a,.5);guSave();return guTell(`${GUNTH[+a]} 구성으로 바꿨습니다`)}
 if(w==='put'&&poOwn(k)){const i=q.p.findIndex((v,i)=>i<n&&(!v||!poOwn(v)));if(i<0){if(n===1)return guSet(q,0,k);guSwap=k;return guShow()}return guSet(q,i,k)}
-if(w==='off'){q.p=q.p.map(v=>v===k?'':v);chime(0,.5);guSave();return guTell(`${POWERS[k].n}: 등불에서 뺐습니다`)}
+if(w==='off'){const i=q.p.indexOf(k),f=!guHeldNow()&&i>=0&&guSlots()[i]?.querySelector('.guFl'),a=f&&guAt(f);q.p=q.p.map(v=>v===k?'':v);chime(0,.5);guSave();guTell(`${POWERS[k].n}: 등불에서 뺐습니다`);if(a)guFly(k,a,-1);return}
 if(w==='up'){const g=poGrade(k),need=LV.grade[g-1];if(!g||g>4||oilLeft()<need)return;save.n['g_'+k]=cnt('g_'+k)+1;[0,2,4,5].forEach((n,j)=>soon(j*.09,()=>chime(n,.9)));guSave();guFlash();return guTell(`${POWERS[k].n} ${g+1}단계${g+1===3?': 새 효과가 더해졌습니다':''}`)}
 if(w==='wake'){if(poGrade(k)<LV.wake||poWoke(k)||!starLeft())return;save.n['a_'+k]=1;sfx('gate',.7);[0,2,4,5,7].forEach((n,j)=>soon(j*.1,()=>chime(n,1)));guSave();guFlash();return guTell(`${POWERS[k].n}: 각성했습니다`)}
 if(w==='oil'){if(!(save.light>=LV.oilPrice))return;save.light-=LV.oilPrice;save.n.oil=cnt('oil')+1;keep();chime(3,.7);return guTell('등불 기름을 하나 얻었습니다')}
 if(w==='turn'){const[i,v,l]=guNode.split(':');return guTurn(+i,+v,+l)}
-if(w==='reset'){kitNow().b=kitNow().w='000';guLook=[-1,-1,-1];chime(0,.5);guSave();return guTell('빌드 점수를 모두 돌려받았습니다')}}
-function guSet(q,i,k){q.p=q.p.map(v=>v===k?'':v);q.p[i]=k;guPick=k;guSwap='';[0,4].forEach((n,j)=>soon(j*.1,()=>chime(n,.8)));guSave();guTell(`${POWERS[k].n}: 등불에 끼웠습니다`)}
-const guFlash=()=>{if(!calm)$('guTold')?.animate?.([{filter:'brightness(2.2)'},{filter:'none'}],{duration:520,easing:'ease-out'})};
-guBox.addEventListener('click',e=>{if(e.target===guBox)return guShut();const b=e.target.closest?.('[data-g]');if(b&&!b.disabled){e.stopPropagation();guDo(b.dataset.g)}});
+if(w==='reset'){kitNow().b=kitNow().w='000';chime(0,.5);guSave();return guTell('빌드 점수를 모두 돌려받았습니다')}}
+function guSet(q,i,k){guPutAt(k,i)}
+const guHeldNow=()=>performance.now()-guHeldAt<60;
+function guPutAt(k,i,from,el){
+const q=kitNow(),j=q.p.indexOf(k),b=from?null:guBulb(k)?.querySelector('.guFl'),a=from||b&&guAt(b),had=q.p[i];q.p=q.p.map(v=>v===k?'':v);if(j>=0&&from)q.p[j]=had;q.p[i]=k;guPick=k;guSwap=guThing='';
+[0,4].forEach((n,t)=>soon(t*.1+(calm?0:.16),()=>chime(n,.8)));guSave();guTell(`${POWERS[k].n}: 등불에 끼웠습니다`);guFly(k,a,i,el)}
+const guFlash=()=>{if(!calm)for(const e of[$('guTold'),...guBox.querySelectorAll('.guSlot[aria-pressed=true] .guFl')])e?.animate?.([{filter:'brightness(2.2)'},{filter:'none'}],{duration:520,easing:'ease-out'})};
+guBox.addEventListener('click',e=>{if(guHeldNow())return;if(e.target===guBox)return guShut();const b=e.target.closest?.('[data-g]');if(b&&!b.disabled){e.stopPropagation();guDo(b.dataset.g)}});
 for(const id of['forestGrow','growB'])$(id).onclick=()=>{$(id).blur();showGrow()};
 function guMove(x,y){
 const L=[...guBox.querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetParent),A=document.activeElement,mid=b=>{const r=b.getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2]};
@@ -16870,17 +16906,49 @@ if(lastAt>0&&(inTrial()||mobs.some(z=>!z.dead)||now()-lastAt>SLOWMO.last.to+SLOW
 const l=lastAt>0?slowLag(SLOWMO.last,now()-lastAt):0,D=Math.max(.001,dt-(l-lagWas));lagWas=l;
 if(l){drawLag=l;try{f(t-l,D)}finally{drawLag=0}}else f(t,dt);zoomPut()}}
 ;
-const inClaude=!!window.claude?.use;
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const face=b=>{const c=b.firstChild,q=c.getContext('2d');c.width=220;c.height=168;q.translate(105,160);q.scale(1.42,1.42);const e={r:b.dataset.r,c:me.c,vx:0,vy:0,f:1,g:true,seed:1};if(jobText(b,b.dataset.r))shadowHero(q,e,.5);else hero(q,e,.5)};
-const shutSay=r=>{$('roleName').textContent='잠긴 직업';$('info').innerHTML=dl([['역할','',TYPES[JOBS[r].t]],['조건','',LOCKS[r].say],...(LOCKS[r].now?.()?[['내 기록','',LOCKS[r].now()]]:[])])};
-function pick(soon){if(jobShut(me.r))me.r='hunter';freshVr();const j=JOBS[me.r];for(const b of $('roles').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.r===me.r);[...$('cols').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===me.c));
-for(const b of $('roles').querySelectorAll('button'))jobText(b,b.dataset.r);
-for(const b of $('roles').querySelectorAll('button'))if(soon)bakeSoon(1,()=>face(b));else face(b);
-$('roleName').textContent=j.n;
-$('info').innerHTML=dl([['역할','',`${TYPES[j.t]} · 체력 ${j.hp}`],...sheetOf(j)]);trialRow()}
-{$('roles').innerHTML=Object.entries(JOBCOLS).map(([k,c])=>`<h2 style="grid-column:span ${c.length}">${TYPES[k]}</h2>`).join('')+jobCells().map(([r,x])=>`<button type="button" data-r="${r}" style="grid-column:${x}"><canvas></canvas></button>`).join('');
-for(const b of $('roles').querySelectorAll('button'))b.onclick=()=>{if(jobShut(b.dataset.r)){toast(LOCKS[b.dataset.r].say);shutSay(b.dataset.r);return}me.r=b.dataset.r;pick()}}
+const ROLEMARK={tank:'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z',dealer:'M20 3l-1 5-8 8-3-3 8-8zM5 13l6 6M8 16l-4 4',healer:'M5 20C3 10 9 4 20 4c1 11-5 17-15 16zM5 20l8-9'};
+const CAMPSEAT={hunter:[19,37,.9],shade:[39.500,33.500,.88],sword:[60.500,33.500,.88],fist:[81,37,.9],guard:[10.500,65,.98],herb:[89.500,65,.98],stone:[25,90,1.04],clock:[50,93,1.06],bard:[75,90,1.04]};
+const campFire=pit=>`<svg class="campFire" viewBox="0 0 200 200" aria-hidden="true">${pit?'<ellipse cx="100" cy="181" rx="84" ry="13" fill="#04191c" opacity=".55"/><g stroke="#17100e" stroke-width="3"><path d="M44 158L150 184L146 196L40 171Z" fill="#7a4c32"/><path d="M156 158L50 184L54 196L160 171Z" fill="#94603f"/></g>':''}<g class="f1"><path fill="#ec6a2c" d="M100 26C113 60 152 76 152 124C152 158 129 176 100 176C71 176 48 158 48 124C48 97 69 89 73 60C88 69 95 50 100 26Z"/></g><g class="f2"><path fill="#ffb43f" d="M102 68C108 91 136 101 136 134C136 159 120 173 100 173C80 173 66 159 66 135C66 114 81 108 85 89C94 96 100 85 102 68Z"/></g><g class="f3"><path fill="#fff0b4" d="M100 108C104 121 119 128 119 147C119 162 111 171 100 171C89 171 82 162 82 149C82 136 92 132 94 122C97 124 99 118 100 108Z"/></g>${pit?'<g stroke="#17100e" stroke-width="2.500" fill="#5f7a7c"><path d="M22 184Q24 170 38 172Q48 175 46 188H24Z"/><path d="M48 192Q51 178 66 180Q76 183 73 196H51Z"/><path d="M78 196Q82 182 98 184Q110 186 106 199H81Z"/><path d="M110 197Q113 183 128 183Q140 185 137 197Z"/><path d="M140 193Q142 178 156 178Q167 181 164 193Z"/><path d="M164 187Q165 173 177 172Q187 176 184 187Z"/></g>':''}</svg>`;
+function campPaint(c){
+const K=2;c.width=600*K;c.height=460*K;const q=c.getContext('2d'),r=rngOf(41);q.setTransform(K,0,0,K,0,0);q.lineCap=q.lineJoin='round';
+q.fillStyle=grad(q,0,460,'#0b3a41','#0c3f42','#082a2d');q.fillRect(0,0,600,460);q.globalAlpha=.5;q.drawImage(glow('#6fd0bd'),120,-150,360,360);q.globalAlpha=1;
+const trunk=(x,w,h,col)=>{q.fillStyle=col;q.beginPath();q.moveTo(x-w*.42,-4);q.quadraticCurveTo(x-w*.5,h*.6,x-w*.9,h);q.lineTo(x+w*.9,h);q.quadraticCurveTo(x+w*.5,h*.6,x+w*.42,-4);q.fill()};
+for(const[x,w]of[[70,34],[176,24],[262,30],[352,22],[430,32],[536,28]])trunk(x,w,150,'#1b5f5f73');
+for(const[x,w]of[[18,46],[128,30],[306,26],[488,34],[590,52]])trunk(x,w,166,'#0a3033');
+for(let i=0;i<26;i++)sprig(q,i*24+r()*14,150+r()*10,26+r()*26,(r()-.5)*.7,'#0e4144','#17585480');
+q.fillStyle=grad(q,128,460,'#17504a','#0f3b39','#061b1e');q.beginPath();q.moveTo(-10,158);q.quadraticCurveTo(300,112,610,158);q.lineTo(610,470);q.lineTo(-10,470);q.fill();
+q.save();q.globalCompositeOperation='lighter';q.translate(300,300);q.scale(1,.52);for(const[R,a]of[[330,.4],[190,.4]]){q.globalAlpha=a;q.drawImage(glow('#ff9a4a'),-R,-R,R*2,R*2)}q.restore();
+for(let i=0;i<46;i++){const a=r()*TAU,d=.55+r()*.6,x=300+Math.cos(a)*290*d,y=300+Math.sin(a)*150*d;if(y<172||y>452)continue;q.globalAlpha=.55;ink(q,`M${x-4} ${y}q-1 -6 -4 -9M${x} ${y}q0 -7 1 -11M${x+4} ${y}q1 -5 5 -8`,null,y>330?'#2f7f62':'#3f9a78',1.600)}q.globalAlpha=1;
+const rope=[[-6,16],[150,52],[300,30],[450,54],[606,16]];ink(q,'M-6 16Q74 60 150 46T300 30T450 48T606 16',null,'#2b1a12',2.200);
+for(const[x,y]of[[62,45],[150,47],[232,34],[370,34],[450,49],[540,44]]){q.save();q.globalCompositeOperation='lighter';q.globalAlpha=.6;q.drawImage(glow('#ffc270'),x-34,y-20,68,68);q.restore();q.drawImage(lanternArt,x-9,y-3,19,28)}
+for(const s of[0,1]){q.save();if(s){q.translate(600,0);q.scale(-1,1)}for(let i=0;i<7;i++)sprig(q,i*13-6,470-i*2,86-i*8,.12+i*.09,'#04191c','#0b3336');q.restore()}}
+function campFig(b){
+const r=b.dataset.r,shut=jobShut(r),up=r===me.r&&!shut,x=CAMPSEAT[r][0],f=x>50?-1:1,c=b.querySelector('canvas'),k=[r,me.c,shut,up].join();if(c.dataset.k===k)return;c.dataset.k=k;
+c.width=c.height=264;const q=c.getContext('2d'),e={r,c:me.c,vx:0,vy:0,f,g:true,seed:r.length*1.7},put=()=>shut?shadowHero(q,e,.5,'#071417','#5f8f88'):hero(q,e,.5);q.setTransform(2.2,0,0,2.2,132,228.8);q.lineCap=q.lineJoin='round';
+if(up)return void put();q.save();q.beginPath();q.rect(-60,-104,120,103);q.clip();q.translate(0,7);put();q.restore();
+ink(q,'M-21 0H21',null,'#17100e',12);ink(q,'M-21 0H21',null,'#8a5a3c',8.500);ink(q,'M-16 -1.500H13',null,'#b98556',1.600);oval(q,21,0,3.500,4.300,'#e0b684')}
+const campLook=r=>{for(const b of $('roles').querySelectorAll('button'))b.classList.toggle('look',b.dataset.r===r)};
+function campDraw(soon){
+campLook('');if(!soon){const c=$('campBack');if(c&&c.width<9)campPaint(c)}
+for(const b of $('roles').querySelectorAll('button')){const r=b.dataset.r,shut=jobText(b,r),l=b.querySelector('i');b.setAttribute('aria-pressed',r===me.r);if(shut){b.querySelector('span').textContent='잠김';b.title=LOCKS[r].tag}else b.title='';
+b.setAttribute('aria-label',shut?`잠긴 직업, ${LOCKS[r].tag}`:`${JOBS[r].n}, ${TYPES[JOBS[r].t]}, 레벨 ${lvOf(r)}`);l.textContent=shut?'':lvOf(r);if(soon)bakeSoon(1,()=>campFig(b));else campFig(b)}
+campPals()}
+function campPals(){const M={},T=performance.now();for(const o of S.others.values())if(o.r&&o.name&&T-o.at<5000)(M[o.r]??=[]).push(o.name);for(const b of $('roles').querySelectorAll('button')){const e=b.querySelector('em'),s=(M[b.dataset.r]||[]).join(', ');if(e.textContent!==s)e.textContent=s;e.hidden=!s}}
+{$('roles').innerHTML=`<canvas id="campBack" width="8" height="8" aria-hidden="true"></canvas><div id="campPit">${campFire(1)}</div>`+Object.keys(CAMPSEAT).filter(r=>JOBS[r]).map(r=>{const[x,y,z]=CAMPSEAT[r];return`<button type="button" data-r="${r}" data-t="${JOBS[r].t}" style="--x:${x};--y:${y};--z:${z}"><canvas></canvas><div>${svg(ROLEMARK[JOBS[r].t])}<span></span><i></i></div><em hidden></em></button>`}).join('');
+for(const b of $('roles').querySelectorAll('button'))b.onclick=()=>{const r=b.dataset.r;if(jobShut(r)){toast(LOCKS[r].say);shutSay(r);return}if(r!==me.r)chime(2,.6);me.r=r;pick()}}
+if(NET.kind!=='test')setInterval(()=>{if(!$('start').hidden&&!$('card').hidden)campPals()},1000);
+;
+const inClaude=!!window.claude?.use;
+let kitSee=0;
+const roleSay=(r,s)=>{$('roleIs').innerHTML=svg(ROLEMARK[JOBS[r].t])+`<span>${s}</span>`;$('roleIs').dataset.t=JOBS[r].t};
+const shutSay=r=>{$('roleName').textContent='잠긴 직업';roleSay(r,TYPES[JOBS[r].t]);$('kit').innerHTML=$('kitSay').innerHTML='';campLook(r);$('info').innerHTML=dl([['조건','',LOCKS[r].say],...(LOCKS[r].now?.()?[['내 기록','',LOCKS[r].now()]]:[])])};
+function kitDraw(){
+const L=skillTiles(),q=L[kitSee=Math.min(kitSee,L.length-1)];$('kit').innerHTML=L.map((z,i)=>`<button type="button" aria-pressed="${i===kitSee}" aria-label="${z.n}" title="${z.n}">${svg(z.i)}</button>`).join('');
+[...$('kit').children].forEach((b,i)=>b.onclick=()=>{kitSee=i;kitDraw();$('kit').children[i]?.focus?.({preventScroll:true})});$('kitSay').innerHTML=`<h3>${q.n}<small>${q.t}</small></h3><p>${q.d}</p>`}
+function pick(soon){if(jobShut(me.r))me.r='hunter';freshVr();const j=JOBS[me.r];[...$('cols').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===me.c));
+campDraw(soon);$('roleName').textContent=j.n;roleSay(me.r,`${TYPES[j.t]} · 체력 ${j.hp} · 레벨 ${lvOf(me.r)}`);
+kitDraw();$('info').innerHTML='';trialRow()}
 COLORS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',LIGHTS[i]);b.onclick=()=>{me.c=i;pick()};$('cols').append(b)});
 const newCode=()=>Array.from({length:5},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 const codeNow=()=>$('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -16944,23 +17012,23 @@ const tourCards=()=>!$('bless').hidden&&guBox.hidden,tourGrow=k=>!guBox.hidden&&
 const tourDoor=()=>{const q=R.gates[2];if(!q)return null;const[w,h]=tourSize(),x=(q.x-cam.x)*sc+w/2,y=yOf(0),f=Y=>(Y-y)*sc,top=Math.max(4,f(ground(q.x)-216)),low=Math.min(h-4,f(ground(q.x)+(lowTouch()?48:12)));return{x:x-Math.max(118*sc,116),y:top,w:Math.max(236*sc,232),h:low-top}};
 TOURS.push(
 {k:'job',n:'직업 고르기',out:1,w:'대기 숲에서 내 얼굴을 눌러 직업·스킬을 열 때 나옵니다',at:()=>camp()&&me.out&&!me.in&&!$('start').hidden&&opening.hidden,open:()=>camp()&&me.in&&($('swap').click(),true),L:[
-{t:'#roles',s:'직업의 역할은 셋입니다. 탱커는 막아 주고, 딜러는 공격하고, 힐러는 회복합니다.'},
-{t:'#roles',go:1,s:'궁금한 직업을 하나 눌러 보세요. 어두운 직업을 누르면 여는 방법이 나옵니다.'},
-{t:'#detail',s:'누른 직업의 스킬입니다. 레벨과 빌드는 직업마다 따로입니다.'},
+{t:'#roles',s:'방패는 막아 주는 탱커, 칼은 공격하는 딜러, 잎은 회복하는 힐러입니다. 이름 옆의 숫자는 레벨입니다.'},
+{t:'#roles',go:1,s:'불가에 앉은 직업을 하나 눌러 보세요. 그림자로 앉은 직업을 누르면 여는 방법이 나옵니다.'},
+{t:'#detail',s:'누른 직업의 스킬입니다. 둥근 그림을 누르면 설명이 하나씩 나옵니다.'},
 {t:'#go',free:1,s:'마음에 드는 직업을 골랐으면 여기를 누르세요. 언제든 다시 바꿀 수 있습니다.'}]},
 {k:'lamp',n:'등불',w:'방을 클리어한 뒤 성장을 열 때 나옵니다',at:()=>tourGrow('lamp'),open:()=>me.in&&growOpen()&&(showGrow('lamp'),true),tips:['g_slot','g_lv'],L:[
-{t:'#guLantern',s:()=>`등불에 보스의 힘을 끼우면 싸울 때 저절로 나옵니다. 칸은 레벨 ${LV.slots.join(', ')}에 하나씩 열립니다.`},
-{t:'#guTiles',need:()=>!poOwnAny(),s:'모험에서 보스를 처음 이기면 그 보스의 힘을 얻습니다. 지금은 모두 잠겨 있습니다.'},
-{t:()=>{const L=[...$('guTiles').querySelectorAll('.guTile')].filter(b=>!b.classList.contains('shut'));return L.find(b=>b.getAttribute('aria-pressed')!=='true')||L[0]},go:1,need:poOwnAny,s:'보스를 처음 이기면 그 힘을 얻습니다. 얻은 힘을 하나 눌러 보세요.'},
-{t:'#guTold',need:poOwnAny,s:'누른 힘이 하는 일입니다. 끼우고 빼는 것은 무료이고, 언제든 바꿀 수 있습니다.'},
-{t:'#guOil',s:'기름은 오늘의 숲에서 얻고, 힘을 강화합니다. 별빛은 시련의 숲에서 얻고, 힘을 각성합니다.'},
+{t:'#guLantern',s:()=>`등불에 보스의 불씨를 끼우면 불이 켜지고, 싸울 때 그 힘이 저절로 나옵니다. 칸은 레벨 ${LV.slots.join(', ')}에 하나씩 열립니다.`},
+{t:'#guTiles',need:()=>!poOwnAny(),s:'모험에서 보스를 처음 이기면 그 보스의 불씨가 켜집니다. 지금은 모두 꺼져 있습니다.'},
+{t:()=>{const L=[...$('guTiles').querySelectorAll('.guTile')].filter(b=>!b.classList.contains('shut'));return L.find(b=>b.getAttribute('aria-pressed')!=='true')||L[0]},go:1,need:poOwnAny,s:'보스를 처음 이기면 그 불씨를 얻습니다. 불씨를 하나 눌러 보세요.'},
+{t:'#guTold',need:poOwnAny,s:'누른 불씨가 하는 일입니다. 여기서 끼우거나, 불씨를 끌어 등불에 놓으세요. 언제든 무료로 바꿀 수 있습니다.'},
+{t:'#guOil',s:'기름은 불씨를 강화하고, 별빛은 각성합니다. 누르면 얻는 곳이 나옵니다.'},
 {t:'#guTabP',go:1,need:()=>!tourSeen.includes('path'),s:'다음은 빌드입니다. 여기를 누르세요.'}]},
 {k:'path',n:'빌드',w:'방을 클리어한 뒤 성장의 빌드를 열 때 나옵니다',at:()=>tourGrow('path'),open:()=>me.in&&growOpen()&&(showGrow('path'),true),L:[
 {t:'#guPaths',s:'빌드는 싸우는 방법을 바꿉니다. 직업마다 갈래가 셋 있고, 둘을 섞어도 됩니다.'},
-{t:'.guNode',s:'위에서부터 차례로 켜세요. 동그라미 안의 숫자가 필요한 빌드 점수입니다.'},
-{t:()=>[...document.querySelector('.guLimbs').children].find(b=>b.getAttribute('aria-pressed')==='false'),go:1,s:'2단계부터는 두 가지 중 하나로 갈립니다. 여기를 눌러 다른 쪽을 보세요.'},
-{t:'#guNodeD',need:()=>guTight(),s:'단계를 누르면 여기에 설명이 나옵니다. 켜기까지 눌러야 켜집니다.'},
-{t:()=>guTight()?guBox.querySelector('[data-g=reset]'):$('guPts'),s:()=>{const n=guLeft(),p=LV.pts.find(v=>v>lvOf());return`${n?`지금 쓸 수 있는 점수는 ${n}점입니다.`:p?`레벨 ${p}에 빌드 점수를 얻습니다.`:'점수를 모두 사용했습니다.'} 초기화는 언제나 무료이니 편하게 바꿔 보세요.`}}]},
+{t:'.guNode',s:'위에서부터 차례로 켜세요. 불 안의 숫자가 필요한 빌드 점수입니다.'},
+{t:()=>[...guBox.querySelectorAll('.guNode.n2')].find(b=>b.dataset.g!=='node:'+guNode),go:1,s:'2단계부터는 두 가지 중 하나만 켤 수 있습니다. 여기를 눌러 설명을 보세요.'},
+{t:'#guNodeD',s:'누른 불의 설명입니다. 켜기까지 눌러야 켜집니다.'},
+{t:()=>guBox.querySelector('[data-g=reset]'),s:()=>{const n=guLeft(),p=LV.pts.find(v=>v>lvOf());return`${n?`지금 쓸 수 있는 점수는 ${n}점입니다.`:p?`레벨 ${p}에 빌드 점수를 얻습니다.`:'점수를 모두 사용했습니다.'} 초기화는 언제나 무료이니 편하게 바꿔 보세요.`}}]},
 {k:'bcard',n:'빌드 카드',w:'레벨이 올라 빌드 카드가 나올 때 보입니다',at:()=>tourCards()&&bdDue()&&!!$('cards').querySelector('.path'),tips:['g_card'],L:[
 {t:'#cards',long:1,s:'레벨이 올라 빌드 점수를 얻었습니다. 빌드는 싸우는 방법을 바꾸고, 모험이 끝나도 이 직업에 남습니다.'},
 {t:'#cards',free:1,s:'마음에 드는 카드를 하나 고르세요. 나중에 성장 화면에서 무료로 바꿀 수 있습니다.'}]},
