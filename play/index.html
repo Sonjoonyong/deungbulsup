@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.98995ec6c7.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.88 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.73f4fcf598.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.89 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1633,7 +1633,7 @@ body:not(.touch):not(.flat) #hud #pas{overflow:hidden;text-overflow:ellipsis}
 #hud #acts #a4.hold{scale:.94}
 #hud #acts #a4.ready[data-duet]::before{inset:auto;left:50%;top:46%;width:112%;padding:4px;background:conic-gradient(#ffe5ad,#89eadc calc(var(--duet)*1turn),#0b212880 0)}
 #hud #acts #a4.ready[data-duet]::after{display:block;inset:auto -14px 2%;z-index:2;font-size:13px}
-body:not(.touch):not(.flat) #hud #acts #a4{width:76px;height:98px;margin-left:14px}
+body:not(.touch):not(.flat) #hud #acts #a4{width:76px;height:98px;margin-left:21px}
 body:not(.touch):not(.flat) #hud #acts #a4 svg.uLamp{height:106%;transform:translate(-50%,-55%)}
 body:not(.touch):not(.flat) #hud #acts #a4 svg:not(.uLamp){width:29px;height:29px;transform:translateY(1px)}
 .touch #hud #acts #a4 svg.uLamp{height:128%;transform:translate(-50%,-61%)}
@@ -1643,6 +1643,7 @@ body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:48px;height:48px;transfo
 .touch #hud #acts #a5 canvas{border-radius:50%}
 #hud #squad button{border-radius:22px 22px 8px 8px;background:radial-gradient(circle at 50% 22%,#1d5051e6,#0a2729e6 62%)}
 #hud #squad .on{background:radial-gradient(circle at 50% 22%,#3b7472,#123c3e 62%)}
+body:not(.touch) #hud #verC{left:auto;right:calc(10px + var(--sr,0px))} 
 </style>
 <!-- 두 번 누르거나 두 손가락으로 벌려도 화면이 커지지 않게. 이미 커져 있으면(zoomed) 오므려서 되돌릴 수 있게 둬요 -->
 <style>html,:where(body *){touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}html.zoomed,html.zoomed *{touch-action:pan-x pan-y pinch-zoom!important}</style>
@@ -1664,7 +1665,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 
 <div id="hud" hidden>
   <div id="party"><div id="net"></div><div id="allies"></div></div>
-  <div id="who"><button id="blessB" type="button" hidden></button><button type="button" id="newsOpen" aria-haspopup="dialog" hidden><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h5M8 12h8M8 16h8"/></svg><b>소식</b></button><button type="button" id="forestRankB"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4c0 9-10 9-10 0ZM7 6H3c0 5 2 7 6 7m8-7h4c0 5-2 7-6 7m-3 2v4m-5 2h10m-7-2h4"/></svg><b>랭킹</b></button><button type="button" id="forestCall"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-8 15-8 16 0m1-15v7m-3.5-3.5h7"/></svg><b>친구</b></button><button type="button" id="more" aria-expanded="false"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h10m6-2 2 2-2 2-2-2zM3 18h18"/></svg><b>메뉴</b></button></div>
+  <div id="who"><button id="blessB" type="button" hidden></button><button type="button" id="newsOpen" aria-label="소식" aria-haspopup="dialog" hidden><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h5M8 12h8M8 16h8"/></svg><b>소식</b></button><button type="button" id="forestRankB" aria-label="랭킹"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4c0 9-10 9-10 0ZM7 6H3c0 5 2 7 6 7m8-7h4c0 5-2 7-6 7m-3 2v4m-5 2h10m-7-2h4"/></svg><b>랭킹</b></button><button type="button" id="forestCall" aria-label="친구"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-8 15-8 16 0m1-15v7m-3.5-3.5h7"/></svg><b>친구</b></button><button type="button" id="more" aria-label="메뉴" aria-expanded="false"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h10m6-2 2 2-2 2-2-2zM3 18h18"/></svg><b>메뉴</b></button></div>
   <!-- 숲의 물건에 붙는 이름표. 자리는 js/spots.js가 물건을 따라 옮겨요 -->
   <div id="forestTools" role="group" aria-label="대기 숲" hidden>
     <button type="button" id="forestGrow" aria-label="성장"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21v-8C12 7 16 4 22 3c0 6-4 10-10 10ZM12 17C5 17 3 13 2 8c7 0 10 4 10 9ZM6 21h12"/></svg><b>성장</b></button>
@@ -1830,8 +1831,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.88","t":"궁극기 등불이 더 잘 보여요","p":["궁극기 등불의 유리를 밝고 넓게 바꿔서, 비어 있을 때도 불이 얼마나 찼는지 한눈에 보여요. 다른 버튼과의 사이도 벌렸어요."]},{"v":"11.87","t":"대기 숲과 싸움 화면이 달라졌어요","p":["대기 숲에 줄지어 있던 글자 버튼을 치웠어요. 모닥불을 누르면 성장, 큰 나무에 매달린 열매를 누르면 나무의 선물, 내 얼굴을 누르면 직업과 스킬이 열려요.","하던 모험은 모험의 문 위에서 이어 해요. 소식, 랭킹, 친구, 메뉴는 오른쪽 위의 둥근 버튼이에요.","방 코드는 친구 버튼에서 보내거나 넣어요. 싸울 때의 버튼도 둥글어졌고, 궁극기는 게이지만큼 불이 차오르는 등불이 되었어요."]},{"v":"11.86","t":"휴대폰에서 끝까지 가로로 해요","p":["타이틀과 로그인, 직업 고르기도 가로 화면으로 나와요. 이제 하는 동안 휴대폰을 세로로 돌리지 않아도 돼요.","안드로이드에서는 타이틀을 누르면 바로 가로 전체 화면이 되고, 로그인하고 돌아와 풀려도 다시 누르면 켜져요. 아이폰은 사파리가 전체 화면을 막아서, 홈 화면에 추가한 아이콘으로 열면 가장 넓게 할 수 있어요."]}]</script>
-<script src="../pack/game.98995ec6c7.js" onerror="again(this)"></script>
-<script src="../assets/settings.97aecebafb.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.89","t":"센 공격에 보스가 밀려요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]},{"v":"11.88","t":"궁극기 등불이 더 잘 보여요","p":["궁극기 등불의 유리를 밝고 넓게 바꿔서, 비어 있을 때도 불이 얼마나 찼는지 한눈에 보여요. 다른 버튼과의 사이도 벌렸어요."]},{"v":"11.87","t":"대기 숲과 싸움 화면이 달라졌어요","p":["대기 숲에 줄지어 있던 글자 버튼을 치웠어요. 모닥불을 누르면 성장, 큰 나무에 매달린 열매를 누르면 나무의 선물, 내 얼굴을 누르면 직업과 스킬이 열려요.","하던 모험은 모험의 문 위에서 이어 해요. 소식, 랭킹, 친구, 메뉴는 오른쪽 위의 둥근 버튼이에요.","방 코드는 친구 버튼에서 보내거나 넣어요. 싸울 때의 버튼도 둥글어졌고, 궁극기는 게이지만큼 불이 차오르는 등불이 되었어요."]}]</script>
+<script src="../pack/game.73f4fcf598.js" onerror="again(this)"></script>
+<script src="../assets/settings.78964bac39.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
 </body>
 </html>

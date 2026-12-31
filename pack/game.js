@@ -100,8 +100,8 @@ u:{n:'거인의 주먹',k:'거인',an:1.9,d:'빛으로 된 거인의 주먹이 �
 const JOBCOLS={tank:[1,2],dealer:[3,4],healer:[5]},jobCells=()=>{const L=[];for(const t in JOBCOLS){const C=JOBCOLS[t];Object.keys(JOBS).filter(r=>JOBS[r].t===t).forEach((r,i)=>L.push([r,C[i%C.length],i/C.length|0]))}return L.sort((a,b)=>a[2]-b[2]||a[1]-b[1])};
 const COLORS=['#f4f7ff','#ffd569','#ff9477','#b9f29a','#7fdcff','#d0acff'];
 const PHONEVIEW=/[?&]phone(&|$)/.test(location.search||'');let touch=matchMedia('(pointer:coarse)').matches||PHONEVIEW;
-let trialClock=null;
-const inTrial=()=>trialClock!==null,now=()=>trialClock??performance.now()/1000;
+let trialClock=null,drawLag=0;
+const inTrial=()=>trialClock!==null,now=()=>trialClock??performance.now()/1000-drawLag;
 const CHAIN_REST=.8,chainMax=r=>JOBS[r].a.c.length+(JOBS[r].a.g?.length||0),chainOf=(r,s)=>{const{c,g}=JOBS[r].a,i=clamp(s|0,1,chainMax(r))-1;return c[i]||g[i-c.length]},chainEnd=(r,s)=>(s|0)===JOBS[r].a.c.length;
 ;
 let W=3600;const TX=1800;
@@ -1812,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.88';
+const PATCH='11.89';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -2013,7 +2013,7 @@ if(e===me){S.cs=[...S.cs,[++S.csN,id+v*10,x,y,e.f,arg]].slice(-6);me.acted=1;if(
 if((id===1||id===2)&&bl(e,'echo')&&!e.echo&&(e.casts=(e.casts|0)+1)%2===0)soon(.7,()=>{if(e.down)return;const c=e.cd[id];e.cd[id]=0;e.echo=1;cast(e,id);e.echo=0;e.cd[id]=c;pop(e.x,e.y-176,'메아리','#ffe98a',1)});
 perform(e,id+v*10,x,y,e.f,true,arg);if(!e.echo&&(id===1||id===2))linkCast(e);return true}
 ;
-const PUNCH={sound:1,hold:1,push:1,body:1,chips:1};
+const PUNCH={sound:1,hold:1,push:1,body:1,chips:1,reel:1,zoom:1,slow:1};
 const FEEL={
 guard:{hold:[.055,.11,.11],push:[2.6,7.5,9],to:[1,.12],body:1,buzz:16,shake:2.4,hop:11},
 stone:{hold:[.07,.135,.145],push:[3.6,10.5,12.5],to:[.35,1],body:1,buzz:24,shake:3.4,hop:20},
@@ -10876,7 +10876,7 @@ const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.
 drawSecretTop(n,L,T,F);
 drawFrontWall(n,L,T);if(miniHere())mini.q.flood(n,L,T);drawBlow(n,L,T);drawGuides(n,L,F);
 drawFx(n,2);
-for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Batang",serif`;g.lineWidth=3.5;g.strokeStyle='#04060ad0';word(q.s,q.x,q.y-34*(1-(1-p)**2),q.c,K);g.globalAlpha=1}
+for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}if(p<0)continue;g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Batang",serif`;g.lineWidth=3.5;g.strokeStyle='#04060ad0';word(q.s,q.x,q.y-34*(1-(1-p)**2),q.c,K);g.globalAlpha=1}
 if(me.in)drawMeTop(n,L,T,F);drawHordeHud(n,K);
 labelChoice(vis,F);labelQuiz(vis,F);
 }
@@ -15549,6 +15549,7 @@ const last=pace1.drawn,gone1=paceTick(ms,t,dt,Math.hypot(cam.x-camX,cam.y-camY)/
 if(!inTrial()){share(t);viaRelay(t)}
 if(!gone1){spent+=(performance.now()-t0)/1000;requestAnimationFrame(tick);return}
 if(opening.hidden&&raw<1&&!document.hidden&&!window.__solo&&(pace1.step===1||saver)&&easeUp(raw/pace1.step,spent/pace1.step))size();
+if(zoomQ&&(tale||gala?.on||!me.in))zoomOff();
 wiped=false;try{if(tale)drawTale(t);else if(gala?.on)drawGala(t);else if(me.in){drawFelt(trialClock??t,gone1);warmTick()}else if(!cover.hidden||!$('start').hidden)drawTitle(t,1)}catch(e){stumble(e)}
 if(me.in){const n=now(),show=(id,cd,s)=>{const b=$(id);let em=cdEl[id];if(!em||em.parentNode!==b)em=cdEl[id]=b.querySelector('em');cd=Math.ceil(cd*120)/120;if(cdWas[id]!==cd)b.style.setProperty('--cd',cdWas[id]=cd);if(em&&em.textContent!==s){em.textContent=s;b.classList.toggle('cool',!!s)}};
 for(const i of[1,2]){const left=Math.max(0,me.cd[i]-n);show('a'+i,left/infoOf(me.r,i,me.vr[i]).cd,left?String(Math.ceil(left)):'')}
@@ -16840,6 +16841,34 @@ if(!touch)document.addEventListener('pointermove',e=>{const k=bare(e)?spotAt(e):
 for(const q of SPOTS)$(q.id).addEventListener('click',()=>{if(!spotSeen.includes(q.id)){spotSeen.push(q.id);lobPut('l','dbs_spots',spotSeen)}},true);
 function faceHud(){const b=$('forestJob'),on=camp();if(b.disabled===on)b.disabled=!on;sqPaint(b.querySelector('canvas'),me.r,me.c)}
 {const f=runHud;runHud=()=>{f();faceHud()}}
+;
+const REEL={push:[22,38],up:.045,hold:[.05,.12],back:[.34,.52],lean:.135,sink:.11,act:.22,top:42};
+function reelAt(q,n){const r=q.reel;if(!r)return 0;const d=n-r.t;if(d<0)return r.from;let v;if(d<REEL.up)v=lerp(r.from,r.to,d/REEL.up);else{const u=(d-REEL.up-REEL.hold[r.lv])/REEL.back[r.lv];if(u>=1){q.reel=null;return 0}v=u<=0?r.to:r.to*(1-u)**2*(1+2*u)}
+return q.act?v*lerp(1,REEL.act,clamp((n-q.act.t0)/.12,0,1)):v}
+function reelBoss(q,s,lv,soft){const n=now(),k=PUNCH.reel*soft;if(calm||!k)return;const from=reelAt(q,n)/(q.act?REEL.act:1);if(q.reel&&q.reel.lv>lv&&n-q.reel.t<.18)return;
+q.reel={t:n,from:clamp(from,-REEL.top,REEL.top),to:s*Math.min(REEL.top,REEL.push[lv]*k),lv,s}}
+{const f=feelHit;feelHit=(q,e,n,big,ult,from,block)=>{const lv=f(q,e,n,big,ult,from,block),m=q.d;if(lv&&m&&m!==G&&MOBS[m.k]?.boss)reelBoss(m,m.x>=from?1:-1,lv-1,ult?.85:1);return lv}}
+{const f=hitPose;hitPose=(q,n)=>{if(q.reel&&!calm){const v=reelAt(q,n);if(v){const a=v/REEL.push[1],b=Math.min(1,Math.abs(a));g.translate(v/(q.s||1),0);g.rotate(a*REEL.lean);g.transform(1,0,-a*REEL.lean*.7,1,0,0);g.scale(1+b*REEL.sink*.6,1-b*REEL.sink)}}return f(q,n)}}
+{const f=drawMob;drawMob=(q,n)=>{const r=q.reel,u=r?(n-r.t)/.5:9;if(u>=0&&u<1&&!calm&&!q.dead&&!MOBS[q.k].fly){const c=1-u;for(let i=0;i<(touch?3:5);i++){const x=clamp(q.x+r.s*(q.w*.55-i*17+30*u),0,W);puff('#a7b79a',x,ground(x)-5-i%3*5-18*u,(13+i*5%9)*(.7+u*1.1),.5*c*(r.lv?1:.65))}}return f(q,n)}}
+const ZOOM={ult:{k:.075,up:.12,hold:.34,back:.42},last:{k:.15,up:.09,hold:.62,back:.7}};
+let zoomQ=null,zoomEnd=0;
+function zoomOff(){if(!zoomQ)return;zoomQ=null;clearTimeout(zoomEnd);cv.style.transform=cv.style.transformOrigin=''}
+function zoomTo(k,at){const Z=ZOOM[k];if(calm||muffle||!PUNCH.zoom||camp()||zoomQ&&Z.k<ZOOM[zoomQ.k].k)return;zoomQ={k,at,t:performance.now()/1000};clearTimeout(zoomEnd);zoomEnd=setTimeout(zoomOff,(Z.up+Z.hold+Z.back)*1000+60)}
+function zoomPut(){const q=zoomQ;if(!q)return;const Z=ZOOM[q.k],d=performance.now()/1000-q.t,u=d<Z.up?d/Z.up:d<Z.up+Z.hold?1:1-(d-Z.up-Z.hold)/Z.back;if(u<=0&&d>Z.up||!me.in||camp())return zoomOff();
+const s=u*u*(3-2*u),[x,y]=q.at(),X=clamp((x-cam.x)/vw+.5,.12,.88),Y=clamp((y-lowEdge())/vh+1,.15,.85);cv.style.transformOrigin=`${(X*100).toFixed(1)}% ${(Y*100).toFixed(1)}%`;cv.style.transform=`scale(${(1+Z.k*PUNCH.zoom*s).toFixed(4)})`}
+const SLOWMO={last:{to:.55,rate:.28,back:1.5},ult:{to:.15,rate:.12,back:.42}};
+const slowLag=(Z,d)=>{if(d<=0)return 0;const top=Z.to*(1-Z.rate)*PUNCH.slow;if(d<Z.to)return top*d/Z.to;const u=(d-Z.to)/Z.back;return u>=1?0:top*(1-u*u*(3-2*u))};
+let lastAt=-9,lagWas=0;
+{const f=feelFall;feelFall=(q,quiet)=>{f(q,quiet);if(quiet||!MOBS[q.k].boss||!me.in||Math.abs(q.x-me.x)>1100)return;zoomTo('last',()=>[q.x,q.y-q.h*.5]);
+if(!calm&&PUNCH.slow&&!inTrial()&&!inRaid()&&!mobs.some(z=>!z.dead)&&!shots.some(z=>z.foe))lastAt=now()}}
+{const f=perform;perform=(e,id,x,y,k,own,arg)=>{f(e,id,x,y,k,own,arg);if(e===me&&own&&id%10===4&&!miniPlay()){me.ultAn=me.an;zoomTo('ult',()=>[me.x+me.f*40,me.y-50])}}}
+let ultHeld=null;
+{const f=feelIn;feelIn=t=>{f(t);const a=me.an;if(!a||a!==me.ultAn||calm||me.down)return;const l=slowLag(SLOWMO.ult,t-a.t0);if(l>.002){ultHeld=[a,a.t0];a.t0+=l}}}
+{const f=feelOut;feelOut=()=>{if(ultHeld){ultHeld[0].t0=ultHeld[1];ultHeld=null}f()}}
+{const f=drawFelt;drawFelt=(t,dt)=>{
+if(lastAt>0&&(inTrial()||mobs.some(z=>!z.dead)||now()-lastAt>SLOWMO.last.to+SLOWMO.last.back))lastAt=-9;
+const l=lastAt>0?slowLag(SLOWMO.last,now()-lastAt):0,D=Math.max(.001,dt-(l-lagWas));lagWas=l;
+if(l){drawLag=l;try{f(t-l,D)}finally{drawLag=0}}else f(t,dt);zoomPut()}}
 ;
 const inClaude=!!window.claude?.use;
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
