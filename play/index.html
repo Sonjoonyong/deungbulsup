@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.d86746f9e0.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.90 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.412e7682dc.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.91 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1268,6 +1268,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 :is(.guSlot.want,.guSlot.swap,.aim .guSlot[data-g]) .guHole{box-shadow:inset 0 0 0 2.500px #ffe2a0,0 0 20px #ffd98a8c!important}
 @media(prefers-reduced-motion:no-preference){:is(.guSlot.want,.guSlot.swap) .guHole{animation:guWant .9s infinite alternate ease-in-out}}@keyframes guWant{to{transform:scale(1.07)}}
 #hud #grow .guSlot.want>span:not(.guHole){color:#ffe2a0}
+#hud #grow .guSlot.guSlot:is(:hover,:focus-visible,:active,[aria-pressed=true]){background:none;box-shadow:none}
 #hud #grow .guSlot.over .guHole{transform:scale(1.16)}
 .guBurst{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle,#fff6d8 20%,color-mix(in srgb,var(--h) 70%,transparent) 46%,transparent 70%);pointer-events:none}
 .guGhost{position:absolute;left:0;top:0;z-index:9;pointer-events:none;will-change:transform}#grow .guGhost .guFl{width:100%;height:auto;filter:drop-shadow(0 0 14px var(--h))}
@@ -1309,8 +1310,8 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud #grow .guNode.on{color:#fff3d6}.guNode.on em{margin-top:14px;font-size:15px;font-weight:700;color:#2a140a;text-shadow:none}.guNode.on u{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--h) 45%,#04191c),#04191c80 72%);box-shadow:inset 0 0 0 1.500px var(--h),0 0 16px color-mix(in srgb,var(--h) 36%,transparent)}
 #hud #grow .guNode.near{color:#f0eedb}.guNode.near u{box-shadow:inset 0 0 0 2px var(--h);color:var(--h)}
 #hud #grow .guNode[data-now]{background:#ffffff0d;box-shadow:inset 0 0 0 1.500px #ffe2a08c}#hud #grow .guNode[data-now] b{color:#ffe3a3}
-.guNode.n3{margin-top:9px}.guNode.n3::before{content:"";position:absolute;left:50%;top:-10px;width:2px;height:12px;margin-left:-1px;background:#7fbfae47}.guNode.n3.on::before{background:var(--h);box-shadow:0 0 6px var(--h)}
-#grow .guFork{grid-column:1/-1;display:block;width:100%;height:17px}#grow .guFork path{vector-effect:non-scaling-stroke;stroke:#7fbfae47;stroke-width:2}#grow :is(.w0 .f0,.w1 .f1){stroke:var(--h)}
+.guTree{--gap:clamp(9px,calc(6vh - 26px),24px)}.guNode.n3{margin-top:var(--gap)}.guNode.n3::before{content:"";position:absolute;left:50%;top:calc(var(--gap)*-1 + 1px);width:2px;height:var(--gap);margin-left:-1px;background:#7fbfae47}.guNode.n3.on::before{background:var(--h);box-shadow:0 0 6px var(--h)}
+#grow .guFork{grid-column:1/-1;display:block;width:100%;height:calc(var(--gap) + 6px)}#grow .guFork path{vector-effect:non-scaling-stroke;stroke:#7fbfae47;stroke-width:2}#grow :is(.w0 .f0,.w1 .f1){stroke:var(--h)}
 .guLimb{margin:1px 0 3px;padding:2px 9px 3px;border-radius:10px;background:#04191c66;font-size:13px;line-height:1.25;text-align:center;color:#a9c4bb;word-break:keep-all}.guLimb.on{background:color-mix(in srgb,var(--h) 24%,#04191c);color:#fff3d6}
 #guNodeD{display:grid;grid-template:minmax(0,96px)/minmax(0,1fr) auto auto;gap:8px 10px;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
 #guNodeD>div{max-height:100%;align-self:start;font-size:15px;line-height:1.5;color:#dbe8e0}#guNodeD b{margin-right:10px;font:700 18px/1.3 var(--serif);color:#fff3d6}#guNodeD small{font-size:13.5px;color:var(--h)}#guNodeD p{margin-top:3px}
@@ -1335,7 +1336,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 .flat #guPaths{gap:8px}.flat #guPaths>div{gap:0}.flat #hud #grow #guPaths h3{font-size:14.5px;gap:6px}.flat #guPaths h3 svg{width:19px;height:19px}.flat #guPaths p{display:none}.flat .guTree{margin-top:0}
 .flat #hud #grow .guNode{grid-template-columns:30px auto;justify-content:center;justify-items:start;align-content:center;align-items:center;gap:0 6px;min-height:44px;padding:0 4px;text-align:left}.flat .guNode u{width:30px;height:30px}.flat .guNode b{font-size:13px;line-height:1.15}.flat .guNode em{font-size:13.5px}.flat .guNode.on em{margin-top:9px;font-size:11.5px}
 .flat .guNode .guFl{left:3px;top:-5px;width:24px;height:30px}.flat .guNode.n3{margin-top:2px}.flat .guNode.n3::before{left:calc(50% - 40px);top:-6px;height:9px}.flat #grow .guFork{height:9px}.flat .guLimb{margin:0;padding:1px 7px;font-size:12px}
-.flat #guNodeD{grid-template-rows:minmax(44px,62px);margin-top:4px;padding-top:5px}.flat #guNodeD>div{font-size:13.5px;line-height:1.38}.flat #guNodeD b{font-size:15px;margin-right:7px}.flat #guNodeD small{font-size:12.5px}.flat #guNodeD p{margin-top:0}.flat #hud #grow #guNodeD button{min-width:82px;min-height:44px}
+.flat #guNodeD{grid-template-rows:minmax(44px,62px);margin-top:4px;padding-top:5px}.flat #guNodeD>div{padding-bottom:3px;font-size:13.5px;line-height:1.38}.flat #guNodeD b{font-size:15px;margin-right:7px}.flat #guNodeD small{font-size:12.5px}.flat #guNodeD p{margin-top:0}.flat #hud #grow #guNodeD button{min-width:82px;min-height:44px}
 @media(max-width:760px){#pas{display:none}.flat #guMain.lamp{grid-template-columns:148px minmax(0,1fr) 232px;gap:9px}.flat .guTile b{font-size:11.5px;letter-spacing:-.04em}.flat #hud #grow #guOil button{padding:0 9px 0 6px;font-size:12.5px;letter-spacing:-.02em}}
 .slim.flat #guMain.lamp{grid-template-columns:136px minmax(0,1fr) 206px;gap:8px}.slim #guTop{gap:6px}.slim.flat #hud #grow #guTabs button{min-width:52px;padding:0 7px;font-size:15.5px}.slim #hud #grow #guX{padding:0 9px}.slim #guKits{gap:2px}.slim #guWho span{display:none}
 .slim:not(.flat) #guMain.lamp{grid-template:minmax(340px,auto) auto/170px minmax(0,1fr);gap:14px;overflow-y:auto}.slim:not(.flat) #guTiles{grid-template-columns:repeat(3,minmax(0,1fr))}.slim:not(.flat) #guTold{grid-column:1/-1;border:0;border-top:1px solid var(--line);padding:12px 0 0}
@@ -1422,7 +1423,7 @@ body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:36px;height:36px;transfo
 #fiMe dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff14;font-size:14.5px;line-height:1.35}#fiMe dt{color:#a9cfc2;font-size:inherit}#fiMe dd{margin:0;color:#fff3d6;font-size:inherit;word-break:keep-all}
 #fiAll{display:grid;align-content:start;gap:18px;padding-right:4px}
 #hud #grow #fiAll h3{display:flex;align-items:baseline;gap:10px;border:0;padding:0;font:700 17px/1.25 var(--serif);color:#ffe3a3}#fiAll h3 small{font:13px/1.2 "Forest Sans",sans-serif;color:#a9c4bb}
-.fiL{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:8px}
+.fiL{display:grid;align-items:start;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:8px}
 #hud #grow .fiL button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:44px;padding:5px 4px;border:0;border-radius:8px;background:none;word-break:keep-all}
 .fiL b{font-weight:400;font-size:14px;line-height:1.2}#grow .fiL svg{width:42px;height:42px;padding:10px;border-radius:50%;background:#04191c99;box-shadow:inset 0 0 0 1.500px #7fbfae47}
 .fiL u{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fffdf0 6%,var(--h) 34%,color-mix(in srgb,var(--h) 45%,#04191c) 66%,#04191c);box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--h) 60%,#8a6a4a),0 0 14px color-mix(in srgb,var(--h) 42%,transparent)}.fiL u.no{background:#04191c99;box-shadow:inset 0 0 0 1.500px #7fbfae59}
@@ -1432,11 +1433,11 @@ body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:36px;height:36px;transfo
 #hud #grow .fiL button:is(:hover,:focus-visible):not(:disabled){background:#17484a}
 #hud #grow .fiL [aria-pressed=true]{color:#ffe3a3}.fiL [aria-pressed=true] :is(svg,u){outline:2.500px solid #ffd57e;outline-offset:2px}#hud #grow .fi_t [aria-pressed=true]{background:#3a2a14;box-shadow:inset 0 0 0 2px #ffd57e,0 0 14px #ffd57e40}
 #grow .campFire{stroke:none}
-#fiPit{position:relative;display:grid;justify-items:center;height:196px;margin-bottom:12px}#fiPit .campFire{position:absolute;left:50%;bottom:0;width:190px;transform:translateX(-50%) scale(var(--s));transform-origin:50% 100%}
-#grow #fiPit #fiLv{position:absolute;left:0;right:0;bottom:-4px;display:grid;justify-items:center;gap:1px}#fiPit #fiLv b{text-shadow:0 0 6px #2a0f04,0 0 14px #2a0f04,0 2px 3px #000}#fiPit #fiLv span{text-shadow:0 0 5px #04191c,0 1px 3px #000}
+#fiPit{position:relative;display:grid;justify-items:center;height:208px;margin-bottom:12px}#fiPit .campFire{position:absolute;left:50%;bottom:52px;width:150px;transform:translateX(-50%) scale(var(--s));transform-origin:50% 100%}
+#grow #fiPit #fiLv{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:center;gap:10px}#fiPit #fiLv b{text-shadow:0 0 6px #2a0f04,0 0 14px #2a0f04,0 2px 3px #000}#fiPit #fiLv span{text-shadow:0 0 5px #04191c,0 1px 3px #000}
 .flat #guMain.fire{grid-template-columns:212px minmax(0,1fr);gap:14px}.flat #fiMe{padding:0 12px 0 0}
 .flat #fiLv b{font-size:34px}.flat #fiLv span{font-size:15px}.flat #fiBar{height:5px;margin:6px 0}.flat #fiMe p:not(#fiLv){font-size:13px;line-height:1.4}.flat #fiMe dl{margin-top:7px;padding-top:7px;gap:4px 9px;font-size:13px}
-.flat #fiAll{gap:10px}.flat #hud #grow #fiAll h3{font-size:15px}.flat .fiL{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;margin-top:5px}.flat .fiL b{font-size:12.5px}.flat .fiL u,.flat #grow .fiL svg{width:32px;height:32px}.flat #grow .fiL svg{padding:7px}.flat #fiPit{height:112px;margin-bottom:8px}.flat #fiPit .campFire{width:112px}
+.flat #fiAll{gap:10px}.flat #hud #grow #fiAll h3{font-size:15px}.flat .fiL{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;margin-top:5px}.flat .fiL b{font-size:12.5px}.flat .fiL u,.flat #grow .fiL svg{width:32px;height:32px}.flat #grow .fiL svg{padding:7px}.flat #fiPit{height:116px;margin-bottom:8px}.flat #fiPit .campFire{width:80px;bottom:36px}
 .slim.flat #guMain.fire{grid-template-columns:178px minmax(0,1fr);gap:10px}
 .slim:not(.flat) #guMain.fire{grid-template:auto auto/minmax(0,1fr);overflow-y:auto}.slim:not(.flat) #fiMe{border:0;padding:0}
 .touch.flat #hud #party{width:auto;max-width:none;margin:0;padding:0;background:none;text-shadow:0 0 3px #000,0 0 5px #000,0 1px 2px #000}
@@ -1653,6 +1654,7 @@ body:not(.touch) #hud #verC{left:auto;right:calc(10px + var(--sr,0px))}
 #kit button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #ffe2a0}#kit [aria-pressed=true]{background:radial-gradient(circle at 50% 22%,#a4653a,#54301b 62%,#24130b);box-shadow:inset 0 0 0 2px var(--lamp),0 0 14px #ffc45a59;color:#fff1d5}
 #kitSay{min-height:138px;margin-top:12px}#kitSay:empty{display:none}#kitSay h3{margin:0;font:700 18px/1.35 "Gowun Batang",serif;color:#fff3d6}#kitSay small{margin-left:9px;font:13.5px/1.3 "Forest Sans",sans-serif;color:#a9cfc2}#kitSay p{margin:6px 0 0;font-size:15.500px;line-height:1.6;color:#dbe8e0}
 #detail #info{margin:10px 0 0;padding-top:12px;border-top:1px solid #7fbfae2e;font-size:14.500px}
+@container(max-width:470px){#roles button>div{height:20px;gap:3px;padding:0 6px 0 4px;font-size:12px;letter-spacing:-.02em}#roles button i{font-size:11.500px}}
 @media(max-width:800px){#setup{grid-template-columns:1fr;--tall:auto}#roles{height:auto;aspect-ratio:1.220}#top{grid-template-columns:1fr!important}}
 @media(max-height:500px) and (min-width:500px){
 #start{padding-top:calc(6px + var(--st));padding-bottom:calc(6px + var(--up,0px));padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr));overflow:hidden}
@@ -1863,8 +1865,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.90","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]},{"v":"11.89","t":"보스 싸움이 더 생생해졌어요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]},{"v":"11.88","t":"싸움 화면의 등불이 더 잘 보여요","p":["궁극기 등불의 유리를 밝고 넓게 바꿔서, 비어 있을 때도 불이 얼마나 찼는지 한눈에 보여요. 다른 버튼과의 사이도 벌렸어요."]}]</script>
-<script src="../pack/game.d86746f9e0.js" onerror="again(this)"></script>
-<script src="../assets/settings.b1669b25ec.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.91","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]},{"v":"11.89","t":"보스 싸움이 더 생생해졌어요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]},{"v":"11.88","t":"싸움 화면의 등불이 더 잘 보여요","p":["궁극기 등불의 유리를 밝고 넓게 바꿔서, 비어 있을 때도 불이 얼마나 찼는지 한눈에 보여요. 다른 버튼과의 사이도 벌렸어요."]}]</script>
+<script src="../pack/game.412e7682dc.js" onerror="again(this)"></script>
+<script src="../assets/settings.0856748029.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
 </body>
 </html>
