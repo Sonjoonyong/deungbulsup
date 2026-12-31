@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.20ab475d9e.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.97 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.c551a4d9c9.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.98 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -346,6 +346,8 @@ body:not(.flat) #hud #cards:has(button:nth-child(2):last-child):not(.melt){grid-
 #noSave,#noSave2{margin:0;color:#ffd0a6;font-size:14px;line-height:1.45;text-align:center;word-break:keep-all}#noSave[hidden],#noSave2[hidden]{display:none}
 #noSave{position:absolute;left:50%;bottom:calc(var(--edge,12px) + 34px);transform:translateX(-50%);width:min(460px,calc(100vw - 32px));padding:7px 14px;border-radius:6px;border:1px solid #ff9a5c66;background:var(--pane,#062630e6)}#noSave2{padding:8px 14px 0}
 @media(max-height:500px){#noSave{font-size:13px;bottom:calc(var(--edge,12px) + 24px);width:min(560px,calc(100vw - 260px))}#noSave2{font-size:13px;padding-top:4px}}
+#bossIn{position:absolute;left:max(6%,calc(var(--sl) + 18px));top:30%;max-width:44%;text-align:left;pointer-events:none;text-shadow:0 2px 14px #000c,0 0 2px #000a;word-break:keep-all}#bossIn[hidden]{display:none}#bossIn b{display:block;font:700 clamp(30px,9.4vmin,68px)/1.1 "Gowun Batang",serif;color:#fff2c4;animation:bossIn .55s cubic-bezier(.2,.9,.3,1) both}#bossIn i{display:block;height:2px;width:min(220px,60%);margin:.7em 0 .6em;background:linear-gradient(90deg,#ffc56e,#ffc56e00);transform-origin:0 50%;animation:bossLine .6s .12s ease-out both}#bossIn span{display:block;font-size:clamp(14px,3.2vmin,21px);color:#ffd99a;animation:bossIn .6s .2s ease-out both}
+@keyframes bossIn{from{opacity:0;transform:translateX(-26px)}}@keyframes bossLine{from{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){#bossIn *{animation:none}}
 body.turned{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
 #hud{left:var(--sl);right:var(--sr);--up:calc(var(--sb)*.6)}
 #hud .panel,#hud #menu,.flat #hud #bless{left:calc(-1*var(--sl));right:calc(-1*var(--sr));padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr))}
@@ -1874,8 +1876,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.97","t":"모닥불 자리가 살아났어요","p":["직업을 고르는 모닥불을 다시 그렸어요. 천막을 친 야영지에 모두 통나무와 바위에 걸터앉아 불을 쬐어요.","불 쪽은 환하고 반대쪽은 어두워서 정말 한자리에 모인 것처럼 보여요. 고른 캐릭터는 자리에서 일어나요.","직업의 능력은 그대로예요."]},{"v":"11.93","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]},{"v":"11.89","t":"보스 싸움이 더 생생해졌어요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]}]</script>
-<script src="../pack/game.20ab475d9e.js" onerror="again(this)"></script>
-<script src="../assets/settings.b296b643da.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.98","t":"보스가 저마다 다르게 나타나요","p":["지역의 보스 열하나에 등장 장면이 생겼어요. 나무인 줄 알았던 것이 눈을 뜨고, 이끼 언덕이 통째로 일어나고, 별을 모두 삼킨 어둠이 날개를 펴요.","처음 만날 때 한 번 길게 나오고 건너뛸 수 있어요. 그다음부터는 짧게 지나가요.","보는 동안 싸움은 멈춰 있고, 보스의 힘과 공격은 그대로예요."]},{"v":"11.97","t":"모닥불 자리가 살아났어요","p":["직업을 고르는 모닥불을 다시 그렸어요. 천막을 친 야영지에 모두 통나무와 바위에 걸터앉아 불을 쬐어요.","불 쪽은 환하고 반대쪽은 어두워서 정말 한자리에 모인 것처럼 보여요. 고른 캐릭터는 자리에서 일어나요.","직업의 능력은 그대로예요."]},{"v":"11.93","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]}]</script>
+<script src="../pack/game.c551a4d9c9.js" onerror="again(this)"></script>
+<script src="../assets/settings.92898b0940.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
 </body>
 </html>
