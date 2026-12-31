@@ -99,7 +99,7 @@ s:[{n:'불꽃 어퍼',k:'어퍼',cd:5.5,an:.5,d:'앞으로 파고들며 주먹�
 u:{n:'거인의 주먹',k:'거인',an:1.9,d:'빛으로 된 거인의 주먹이 앞의 땅을 여섯 번 내리쳐 한 번에 25의 피해를 주고, 두 주먹이 맞부딪쳐 넓은 범위에 95의 피해를 줍니다. 그동안 받는 피해가 70% 감소합니다.',i:'M6 3h12v9l-3 4H9l-3-4zM10 3v6M14 3v6M6 9h12M3 20h18M12 17v3M7 18l-1 2M17 18l1 2'}}};
 const JOBCOLS={tank:[1,2],dealer:[3,4],healer:[5]},jobCells=()=>{const L=[];for(const t in JOBCOLS){const C=JOBCOLS[t];Object.keys(JOBS).filter(r=>JOBS[r].t===t).forEach((r,i)=>L.push([r,C[i%C.length],i/C.length|0]))}return L.sort((a,b)=>a[2]-b[2]||a[1]-b[1])};
 const COLORS=['#f4f7ff','#ffd569','#ff9477','#b9f29a','#7fdcff','#d0acff'];
-let touch=matchMedia('(pointer:coarse)').matches;
+let touch=matchMedia('(pointer:coarse)').matches||/[?&]phone(&|$)/.test(location.search||'');
 let trialClock=null;
 const inTrial=()=>trialClock!==null,now=()=>trialClock??performance.now()/1000;
 const CHAIN_REST=.8,chainMax=r=>JOBS[r].a.c.length+(JOBS[r].a.g?.length||0),chainOf=(r,s)=>{const{c,g}=JOBS[r].a,i=clamp(s|0,1,chainMax(r))-1;return c[i]||g[i-c.length]},chainEnd=(r,s)=>(s|0)===JOBS[r].a.c.length;
@@ -1812,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.85';
+const PATCH='11.86';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10721,8 +10721,23 @@ const standAt=()=>{const L=[uid,...allies().filter(o=>o!==bot).map(o=>o.u)].sort
 const cv=$('view'),g=cv.getContext('2d',touch?{alpha:false}:undefined),lm=mk(8,8),lg=lm.getContext('2d'),far=mk(8,8),fg=far.getContext('2d');
 let quality=1,trim=0;
 let sc=1,vw=0,vh=0,dpr=1,turned=false,wiped=false,cam={x:TX,y:-200};
+const SIDE={top:'right',right:'bottom',bottom:'left',left:'top'};
+const spinText=s=>s.replace(/(\d)([dsl]?)v([wh])\b/g,(_,n,k,a)=>n+k+'v'+(a==='w'?'h':'w')).replace(/safe-area-inset-(top|right|bottom|left)/g,(_,a)=>'safe-area-inset-'+SIDE[a]);
+const spinMedia=s=>s.replace(/\b(width|height)\b/g,a=>a==='width'?'height':'width').replace(/(min|max)-aspect-ratio:\s*(\d+)\s*\/\s*(\d+)/g,(_,m,a,b)=>`${m==='min'?'max':'min'}-aspect-ratio:${b}/${a}`).replace(/orientation:\s*(portrait|landscape)/g,(_,a)=>'orientation:'+(a==='portrait'?'landscape':'portrait'));
+const spun=new Map();
+function spin(on){
+if(!on){for(const back of spun.values())back();spun.clear();return}
+const walk=L=>{for(const r of L){
+if(!spun.has(r)){
+if(r.media){const m=r.media.mediaText,n=spinMedia(m);if(n!==m){spun.set(r,()=>{r.media.mediaText=m});r.media.mediaText=n}}
+else if(r.style&&!/\.turned/.test(r.selectorText||'')){const c=r.style.cssText,n=spinText(c);if(n!==c){spun.set(r,()=>{r.style.cssText=c});r.style.cssText=n}}}
+if(r.cssRules?.length)walk(r.cssRules)}};
+for(const s of document.styleSheets||[])try{walk(s.cssRules)}catch{}}
+if(touch&&document.head)new MutationObserver(()=>{if(turned)spin(true)}).observe(document.head,{childList:true});
+const typing=()=>/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
 function size(){
-dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight;turned=touch&&me.in&&ih>iw;const w=turned?ih:iw,h=turned?iw:ih,st=$('stage').style;
+dpr=Math.min(devicePixelRatio||1,1.5)*quality;const iw=innerWidth,ih=innerHeight,was=turned;if(turned&&iw===size.w&&ih<size.h&&typing())return;
+size.w=iw;size.h=ih;turned=touch&&ih>iw;const w=turned?ih:iw,h=turned?iw:ih,st=$('stage').style,bs=document.body.style;if(turned!==was)spin(turned);bs.setProperty?.('--tw',w+'px');bs.setProperty?.('--th',h+'px');
 st.width=w+'px';st.height=h+'px';st.transform=turned?`translateX(${iw}px) rotate(90deg)`:'none';document.body.classList.toggle('thin',w<560);document.body.classList.toggle('turned',turned);document.body.classList.toggle('flat',h<=480);document.body.classList.toggle('squat',h<=330);document.body.classList.toggle('slim',w<660);
 glade=null;wiped=true;cv.width=w*dpr;cv.height=h*dpr;sc=Math.max(.45,Math.min(h/(touch&&me.in?500:690),w/560));vw=w/sc;vh=h/sc;lm.width=Math.ceil(w/5);lm.height=Math.ceil(h/5)}
 addEventListener('resize',size);size();
@@ -10940,12 +10955,12 @@ const actSay=r=>JOBS[r].z.h.replace('{Z}',touch?'공격 버튼을 누르면':`${
 const airSay=r=>`공중에서 ${touch?'공격 버튼을 누르면':keyTxt('a')+' 키를 누르면'} ${JOBS[r].y.h}`;
 const pasText=r=>r==='sword'?`패시브 · ${JOBS[r].p.n}`:`액션 · ${JOBS[r].z.n}`;
 const sheetOf=j=>[['기본 공격',j.a.n,j.a.d],...(j.z.n===j.p.n?[]:[['액션',j.z.n,j.z.d]]),['공중 공격',j.y.n,j.y.d],['패시브',j.p.n,j.p.d],...j.s.map((s,i)=>{const q=j===JOBS[me.r]&&formOf(me.r,i+1,me.vr[i+1])||s,k=j===JOBS[me.r]&&me.vr[i+1]===0?.8:1;return['스킬 '+(i+1),q.n,q.d,`쿨타임 ${+(q.cd*k).toFixed(1)}초`]}),['궁극기',...(q=>[q.n,q.d])(j===JOBS[me.r]?infoOf(me.r,4,me.vr[4]):j.u),'게이지 100%']];
-$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else wide(true);$('full').blur()};
+$('full').onclick=()=>{if(document.fullscreenElement){wideOff=touch;document.exitFullscreen()}else{wideOff=false;wide(true)}$('full').blur()};
 fullKey=()=>{letGo();if(document.fullscreenElement||document.fullscreenEnabled)$('full').onclick()};
 $('swap').onclick=()=>{menu(false);me.maxWas=maxHp(me);me.in=false;me.out=true;me.acted=1;letGo();tasks.length=shots.length=fx.length=fields.length=0;me.an=null;bot=null;$('hud').hidden=true;$('bless').hidden=true;$('start').hidden=false;if(NET.code)$('code').value=NET.code;size();pick();contButtons();
 $('roomBox').hidden=camp()||inClaude;$('backTitle').textContent=camp()?'‹ 대기 숲으로':'‹ 타이틀로';
 $('backTitle').onclick=camp()?()=>$('card').requestSubmit():()=>showTitle(false)};
-{let y0=null,s0=0,el=null;const st=$('stage');st.addEventListener('pointerdown',e=>{if(!turned)return;for(el=e.target;el&&el!==st;el=el.parentElement)if(el.scrollHeight>el.clientHeight+1&&getComputedStyle(el).overflowY==='auto'){y0=innerWidth-e.clientX;s0=el.scrollTop;return}el=null});st.addEventListener('pointermove',e=>{if(el&&y0!==null)el.scrollTop=s0-(innerWidth-e.clientX-y0)});for(const w of['pointerup','pointercancel'])st.addEventListener(w,()=>{y0=el=null})}
+{let y0=null,s0=0,el=null;const st=document;st.addEventListener('pointerdown',e=>{if(!turned)return;for(el=e.target;el&&el!==document.body;el=el.parentElement)if(el.scrollHeight>el.clientHeight+1&&getComputedStyle(el).overflowY==='auto'){y0=innerWidth-e.clientX;s0=el.scrollTop;return}el=null});st.addEventListener('pointermove',e=>{if(el&&y0!==null)el.scrollTop=s0-(innerWidth-e.clientX-y0)});for(const w of['pointerup','pointercancel'])st.addEventListener(w,()=>{y0=el=null})}
 {let at=-1e9;const box=$('bless'),c=$('cards'),up=()=>{at=performance.now();c.classList.remove('ready');clearTimeout(up.t);up.t=setTimeout(()=>c.classList.add('ready'),Math.max(CARD_WAIT,sceneShut+SCENE_WAIT-at))};new MutationObserver(up).observe(c,{childList:true});new MutationObserver(()=>{if(!box.hidden)up()}).observe(box,{attributes:true,attributeFilter:['hidden']});
 let downAt=null;
 c.addEventListener('pointerdown',e=>{
@@ -10960,9 +10975,13 @@ const st=$('stage');let on=false;new MutationObserver(()=>{const v=st.classList.
 $('hud').addEventListener('click',e=>{if(e.isTrusted&&justShut()){e.stopPropagation();e.preventDefault()}},true)}
 let tt=0;function toast(s){if(muffle)return;if(LOB.on){lobNote(s);return}const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 const inApp=navigator.standalone===true||matchMedia('(display-mode:fullscreen)').matches;
+let wideOff=false,wideNo=0;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1;
+const lockWide=()=>{try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}};
 function wide(ask){
-if(!touch&&!ask)return;if(!inApp)try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}
-setTimeout(()=>{if(turned)toast('휴대폰을 가로로 돌려 주세요')},900)}
+if(!touch&&!ask||inApp)return;if(document.fullscreenElement){if(touch)lockWide();return}
+try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>{wideNo=0;if(touch)lockWide()}).catch(()=>{wideNo++})}catch{}}
+if(touch&&!inApp&&!IOS)addEventListener('click',e=>{if(!e.isTrusted||wideOff||wideNo>2||document.fullscreenElement||e.target.closest?.('input,textarea,label,a,#full,#account .kakao,#account .google'))return;wide()});
 let awake=null;async function stayAwake(){if(!touch||!me.in&&!LOB.on||document.hidden||awake)return;try{awake=await navigator.wakeLock?.request('screen')||null;awake?.addEventListener('release',()=>{awake=null})}catch{}}
 document.addEventListener('visibilitychange',stayAwake);addEventListener('pointerup',stayAwake);
 for(const id of['name','code'])$(id).addEventListener('blur',()=>setTimeout(()=>scrollTo(0,0),60));
@@ -15224,7 +15243,7 @@ function tourMark(k,on=true){tourSeen=[...new Set([...tourRead(),...(on?tourSeen
 const tourPals=()=>!camp()&&[...S.others.values()].some(o=>o.r&&o.ep===R.ep&&performance.now()-o.at<4000);
 const tourCalm=q=>q.out?!waking:me.in&&!me.out&&!me.down&&!tale&&!sceneOn()&&!miniPlay()&&!inTrial()&&!atlasOn&&!waking&&!gala?.on&&(camp()||!!R.clear||!!q.still?.())&&freshBox.hidden&&['menu','end','pause','anew','gift'].every(k=>$(k).hidden)&&!(S.others.size&&(R.hold>0||pick2.i>=0&&!camp()));
 const tourLive=q=>{try{return!!q.at()&&tourCalm(q)}catch{return false}};
-const tourSpun=()=>turned&&tourBox.parentNode===$('stage'),tourSize=()=>tourSpun()?[innerHeight,innerWidth]:[innerWidth,innerHeight];
+const tourSpun=()=>turned,tourSize=()=>tourSpun()?[innerHeight,innerWidth]:[innerWidth,innerHeight];
 const tourLoc=e=>{const b=e.getBoundingClientRect();return tourSpun()?{x:b.top,y:innerWidth-b.right,w:b.height,h:b.width}:{x:b.left,y:b.top,w:b.width,h:b.height}};
 const tourEls=t=>{const z=typeof t==='function'?t():document.querySelector(t);return!z?[]:Array.isArray(z)?z.filter(Boolean):[z]};
 const tourScroll=e=>{const L=[];for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowY||''))L.push(p);return L};
