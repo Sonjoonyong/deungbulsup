@@ -14,7 +14,7 @@
   }
   async function request(op,data={}) {
     const headers={'Content-Type':'application/json'};
-    if(op!=='board') {
+    if(op!=='board'&&op!=='guilds') {
       const token = identity(op==='start'||op==='finish'&&data.mode==='quest'); // 모험은 출발을 알리지 않아서 끝날 때 처음 만들 수 있다
       if(!token) throw Object.assign(Error('no identity'),{code:'IDENTITY'});
       headers['X-Forest-Ticket']=token;

@@ -131,7 +131,8 @@
       kitLoad(); lvSeen = {r: me.r, l: me.lv};
     }
     const mine = json('dbs_me'), kept = clean({s: {}, m: mine || {}}).m;
-    if (srv.m.name && (!mine || S.base && same(kept, S.base.m) && !same(srv.m, kept))) { put('dbs_me', JSON.stringify(srv.m)); if (!me.in) { Object.assign(me, {name: srv.m.name, r: srv.m.r, c: srv.m.c}); $('name').value = me.name; } }
+    if (srv.m.name && (!mine || S.base && same(kept, S.base.m) && !same(srv.m, kept))) { put('dbs_me', JSON.stringify(srv.m)); if (!me.in) { Object.assign(me, {name: srv.m.name, r: srv.m.r, c: srv.m.c}); } }
+    nameNew(); // 계정에서 온 모험단과 캐릭터 이름
     const more = srv.p.filter(k => !tipped.includes(k)); if (more.length) { tipped.push(...more); put('dbs_tip', JSON.stringify(tipped)); }
     if (!me.in) { contButtons(); if (!$('start').hidden) pick(); }
   }
@@ -188,7 +189,7 @@
     toast(left ? '로그아웃했습니다. 아직 올리지 못한 기록이 있어 이 기기에 남겨 두었습니다. 같은 계정으로 로그인하면 올라갑니다' : '로그아웃했습니다. 기록은 이 기기에도 남아 있습니다');
   }
   async function leave(wipe) {
-    note('계정을 지우는 중…');
+    note('계정을 지우는 중…'); await window.forestForget?.().catch(() => {});
     let r = null; try { const {data} = await db.auth.getSession(); const q = await fetch((set.url || '') + '/functions/v1/forest-account', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: set.key, Authorization: 'Bearer ' + data.session.access_token}, body: '{"op":"delete"}'}); r = q.ok ? await q.json() : null; } catch {}
     if (!r?.deleted) { note('지금은 계정을 지우지 못했습니다. 아무것도 지우지 않았으니 잠시 뒤 다시 눌러 주세요.'); return; }
     const gone = uid, shelf = json('dbs_shelf'); await db.auth.signOut({scope: 'local'}).catch(() => {}); del(SESSION); del(LAST); uid = ''; state = ''; choice = null; del('dbs_sync'); trips?.forget(gone); trips?.clear(); friends?.clear();
@@ -306,7 +307,7 @@
     clearTimeout(greetT);
     if (!greetDue || checking || $('opening').hidden || $('cover').hidden) return;
     if (uid || get(SESSION)) { greetDue = false; return; }
-    if (box || $('homeBox') || $('carry') || /^#save\./.test(location.hash)) { greetT = setTimeout(greet, 400); return; } // 다른 창을 닫은 뒤에
+    if (box || namesOpen() || $('homeBox') || $('carry') || /^#save\./.test(location.hash)) { greetT = setTimeout(greet, 400); return; } // 다른 창을 닫은 뒤에
     greetDue = false; showLogin('', true);
   }
   const title0 = showTitle;

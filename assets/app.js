@@ -96,8 +96,13 @@
   const party=tabs.find(b=>b.dataset.n===fromGame?.get('size'))||tabs.find(b=>b.dataset.n==='2');
   if(party)choose(tabs,party);
   let day=0,week=0,size=party?Number(party.dataset.n):2,seq=0,rows=[],refreshed='',activeDay=0;
-  let mode=page==='rank'&&location.hash==='#trial'?'trial':page==='rank'&&location.hash==='#daily'?'day':'quest';
-  const quest=()=>mode==='quest',trial=()=>mode==='trial',teamSize=()=>trial()?1:size;
+  // 게임의 결과 화면에서 온 링크(?size=)에 이름표가 없으면 모험이다. 그냥 열면 모험단부터 보여 준다
+  let mode=page!=='rank'?'guild':{'#guild':'guild','#quest':'quest','#daily':'day','#trial':'trial'}[location.hash]||(fromGame?.has('size')?'quest':'guild');
+  const quest=()=>mode==='quest',trial=()=>mode==='trial',guild=()=>mode==='guild',teamSize=()=>trial()?1:size;
+  // [불꽃] 모험단 [달이] 님. 이름이 '불꽃 모험단'이어도 모험단을 두 번 적지 않는다. guild가 없는 답은 서버가 바뀌기 전의 것
+  const crew=g=>'['+(g.replace(/\s*모험단$/,'')||g)+'] 모험단';
+  const called=p=>p.guild?crew(p.guild)+' ['+p.name+'] 님':p.name;
+  const temp=(node,p)=>{if(p.temp)node.append(el('i','임시 이름'));return node};
   const span=s=>(s>=3600?Math.floor(s/3600)+'시간 ':'')+Math.floor(s/60)%60+'분 '+pad(s%60)+'초';
   // 숲의 도전 상대: 게임 속 팀. 실제 기록이 아니고 순위 숫자에도 넣지 않는다. 이번 주에만 보이고, 같은 인원의 실제 팀이 MANY팀이 되면 숨긴다
   const MANY=10,far=(rooms,fight,name)=>({rival:true,name,rooms,win:rooms===64,deep:0,fight}),got=(score,name,how)=>({rival:true,name,score,how});
@@ -109,7 +114,7 @@
   const order=(a,b)=>quest()?b.rooms-a.rooms||b.deep-a.deep||a.fight-b.fight:b.score-a.score;
   const reach=r=>r.win?'완주':Math.ceil(r.rooms/8)+'지역 · '+r.rooms+'개 방';
   function withRivals(real,room){
-    if(activeDay!==week||rows.length>=MANY)return real;
+    if(!rivals[mode]||activeDay!==week||rows.length>=MANY)return real;
     // 자리가 모자라면(첫 화면) 실제 팀이 먼저, 남는 자리에는 넘기 쉬운 상대부터
     const some=rivals[mode].slice(0,Math.max(0,room-real.length));
     return [...real,...some].sort((a,b)=>order(a,b)||!!a.rival-!!b.rival);
@@ -152,38 +157,61 @@
       }
     }catch{}
   }
+  // 모험단: 판마다 성적만큼 쌓이는 누적 점수. 주와 상관없다. 셈은 logic.mjs에 있다
+  function guildRow(r){
+    const entry=el('details',''),title=el('summary',''),who=el('span',''),name=el('span',r.temp?called(r):crew(r.guild)),parts=[['모험','quest'],['오늘의 숲','day'],['시련의 숲','trial']];
+    name.className='mate';temp(name,r);
+    who.append(name,el('small',(r.level==null?'':'모닥불 레벨 '+Number(r.level)+' · ')+'캐릭터 '+r.jobs.length+'명'));
+    title.append(el('b',r.rank+'위'),who,el('strong',points(r.score)));
+    if(r.rank<=10)title.children[0].append(' ',el('i',r.rank<4?['금','은','동'][r.rank-1]+' 트로피':'메달'));
+    entry.append(title);
+    if(r.mine)entry.className='mine';
+    for(const j of [...r.jobs].sort((a,b)=>b.points-a.points)){
+      const line=el('p',(roles[j.job]||'캐릭터')+'  ·  '+points(j.points));
+      line.append(el('small',parts.filter(([,k])=>j[k]).map(([n,k])=>n+' '+Number(j[k]).toLocaleString('ko-KR')).join(' + ')));entry.append(line);
+    }
+    return entry;
+  }
+  // 내 모험단에 표시하려고 이 브라우저의 모험단 번호를 함께 묻는다. 답에는 번호가 들어 있지 않다
+  const guildId=()=>{try{const id=JSON.parse(localStorage.getItem('dbs_save'))?.nm?.i,v=Array.isArray(id)?id[0]:id;return typeof v==='string'&&v?{gid:v}:{}}catch{return {}}};
   function show(){
     const list=$('board');list.replaceChildren();
     const query=(search?.value||'').normalize().trim().toLowerCase();
-    let shown=rows.filter(r=>r.players.some(p=>p.name.normalize().toLowerCase().includes(query)));
+    const has=t=>(t||'').normalize().toLowerCase().includes(query);
+    let shown=rows.filter(r=>guild()?has(r.name)||has(crew(r.guild)):r.players.some(p=>has(p.name)||p.guild&&has(crew(p.guild))));
     if(page==='home')shown=shown.slice(0,3);
     const real=shown.length;
-    if(!query&&!trial())shown=withRivals(shown,page==='home'?3:99);
-    for(const r of shown){
-      const entry=el(r.rival?'div':'details',''),title=el(r.rival?'div':'summary',''),who=el('span',r.rival?r.name:r.players.map(p=>p.name).join(' · '));
-      const more=trial()?r.stage+'단계 · '+roles[r.players[0].job]:quest()?'깊이 '+r.deep+' · 전투 '+span(r.fight):r.how;
+    if(!query)shown=withRivals(shown,page==='home'?3:99);
+    if(guild())for(const r of shown)list.append(guildRow(r));
+    else for(const r of shown){
+      const entry=el(r.rival?'div':'details',''),title=el(r.rival?'div':'summary',''),who=el('span',r.rival?r.name:'');
+      if(!r.rival)who.append(...r.players.map(p=>{const line=el('span',called(p));line.className='mate';return temp(line,p)}));
+      const as=trial()?r.stage+'단계'+(roles[r.players[0].job]?' · '+roles[r.players[0].job]:''):'';
+      const more=trial()?as:quest()?'깊이 '+r.deep+' · 전투 '+span(r.fight):r.how;
       if(r.rival){entry.className='rival';title.className='line1';who.prepend(el('em','숲의 도전 상대'))}
       if(more)who.append(el('small',more));
       const mark=el('strong',quest()?reach(r):points(r.score));if(quest()&&r.win)mark.className='done';
       title.append(el('b',r.rival?'':r.rank+'위'),who,mark);
       entry.append(title);
-      if(trial())entry.append(el('p',stamp(r.day)+' 출발 · '+r.stage+'단계 · '+roles[r.players[0].job]));
-      else if(!r.rival)entry.append(el('p',stamp(r.day)+(quest()?'에 끝남':'')+'  ·  '+r.players.map(p=>p.job?p.name+' ('+roles[p.job]+')':p.name).join(' · ')+' / '+r.rooms+'개 방 '+(r.win?'완주':'통과')+' · '+
+      if(trial())entry.append(el('p',stamp(r.day)+' 출발 · '+as));
+      else if(!r.rival)entry.append(el('p',stamp(r.day)+(quest()?'에 끝남':'')+'  ·  '+r.players.map(p=>p.name+(p.job?' ('+roles[p.job]+')':'')).join(' · ')+' / '+r.rooms+'개 방 '+(r.win?'완주':'통과')+' · '+
         (quest()?'전투 시간 '+span(r.fight)+' · 숲의 깊이 '+r.deep+' · 재시작 '+r.relit+'회'+(r.old?' · 이전 버전에서 한 부분은 플레이 시간으로 셈했어요':''):Math.floor(r.seconds/60)+'분 '+pad(r.seconds%60)+'초 · 깊이 '+r.deep+' · 재시작 '+r.relit+'회')));
       list.append(entry);
     }
     // 오늘의 숲은 출발한 날의 다음 날 새벽 2시까지, 모험은 끝난 뒤 하루 동안 올릴 수 있다
     const gathering=Date.now()<(activeDay+8)*ms-kst+(mode==='day'?7200000:64800000);
-    $('standing').textContent=real?(gathering?'집계 중':'집계 완료')+' · '+teamSize()+'인 · '+refreshed+' 갱신':
+    if(guild())$('standing').textContent=real?'지금까지 쌓은 점수 · 모험단 '+real+'곳 · '+refreshed+' 갱신':
+      query?'일치하는 모험단이 없어요.':'아직 점수를 쌓은 모험단이 없어요.';
+    else $('standing').textContent=real?(gathering?'집계 중':'집계 완료')+' · '+teamSize()+'인 · '+refreshed+' 갱신':
       query?'일치하는 참가자가 없어요.':gathering?'이번 주 '+teamSize()+'인 기록이 아직 없어요.':'이 주에는 공개된 '+teamSize()+'인 기록이 없어요.';
     if($('first'))$('first').hidden=!!(real||query||activeDay!==week);
   }
   const kind=()=>mode==='day'?{}:{mode};
-  function pickMode(b){mode=b.dataset.mode;choose(modes,b);if($('partyLabel'))$('partyLabel').parentElement.hidden=trial();all('[data-about]').forEach(e=>e.hidden=e.dataset.about!==mode)}
+  function pickMode(b){mode=b.dataset.mode;choose(modes,b);if($('partyLabel'))$('partyLabel').parentElement.hidden=trial()||guild();all('[data-about]').forEach(e=>e.hidden=e.dataset.about!==mode)}
   async function refresh(){
     const id=++seq;
     activeDay=Number(input?.value)||week;
-    $('week').textContent=period(activeDay)+'  ·  한국 시간';
+    $('week').textContent=guild()?'주가 바뀌어도 이어지는 누적 점수':period(activeDay)+'  ·  한국 시간';{const pick=input?.parentElement;if(pick)pick.hidden=guild()}
     rows=[];refreshed='';$('board').replaceChildren();$('mine')?.replaceChildren();$('retry').hidden=true;if($('first'))$('first').hidden=true;
     personal();
     if(!api){
@@ -192,10 +220,10 @@
     }
     $('standing').textContent='기록을 불러오고 있어요.';
     try{
-      const q=await api.request('board',{day:activeDay,size:teamSize(),...kind()});
+      const q=guild()?await api.request('guilds',{day:week,...guildId()}):await api.request('board',{day:activeDay,size:teamSize(),...kind()});
       if(id!==seq)return;
       rows=q.rows;refreshed=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});show();
-      if($('mine')&&api.known())await mine(id);
+      if($('mine')&&api.known()&&!guild())await mine(id);
     }catch{
       if(id!==seq)return;
       $('standing').textContent='순위 서버에 연결하지 못했어요. 게임은 그대로 시작할 수 있어요.';$('retry').hidden=false;
@@ -205,9 +233,9 @@
     const box=$('mine');
     try{
       const data=await api.request('mine',{day:activeDay,...kind()});if(id!==seq)return;
-      if(data.rows.length)box.append(el('h3','내 공개 기록'));
+      if(data.rows.length)box.append(el('h3','내 공개 기록'),el('small','내린 뒤에 새로 플레이하면 그 기록은 다시 자동으로 올라가요.'));
       for(const row of data.rows){
-        const p=el('p',row.players.map(q=>q.name).join(' · ')+'  /  '+(trial()?row.stage+'단계 · '+roles[row.players[0].job]+' · '+points(row.score):quest()?reach(row)+' · 전투 '+span(row.fight):points(row.score)));
+        const p=el('p',row.players.map(called).join(' · ')+'  /  '+(trial()?row.stage+'단계'+(roles[row.players[0].job]?' · '+roles[row.players[0].job]:'')+' · '+points(row.score):quest()?reach(row)+' · 전투 '+span(row.fight):points(row.score)));
         const b=el('button','공개 철회');b.className='textBtn';
         b.onclick=async()=>{
           if(!confirm(trial()?'이 주의 시련 기록을 모두 순위에서 내릴까요?':'이 팀의 해당 주 기록을 모두 순위에서 내릴까요?'))return;

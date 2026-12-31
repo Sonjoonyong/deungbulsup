@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.8a7bf3c483.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.100 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.4cd3761f43.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.01 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -365,8 +365,8 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 #skip,#replay,#testBuild,#hear{bottom:calc(var(--edge) + var(--sb)*.6)}
 #taleX{margin-right:var(--sr)}
 .turned #stage *{touch-action:none!important}
-body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#tour){position:fixed;left:0;top:0;right:auto;bottom:auto;width:var(--tw);height:var(--th);transform-origin:0 0;transform:translateX(var(--th)) rotate(90deg)}
-body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry),body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry) *{touch-action:none!important}
+body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#names,#tour){position:fixed;left:0;top:0;right:auto;bottom:auto;width:var(--tw);height:var(--th);transform-origin:0 0;transform:translateX(var(--th)) rotate(90deg)}
+body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#names),body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#names) *{touch-action:none!important}
 body.turned>#lobSay{left:0;top:0;bottom:auto;max-width:calc(var(--tw) - 32px);transform-origin:0 0;transform:translateX(var(--th)) rotate(90deg) translate(calc(var(--tw)/2 - 50%),calc(var(--th) - 100% - 14px - var(--sb)))}
 @media(pointer:coarse) and (orientation:portrait){body:not(.turned) #signature{visibility:hidden}}
 .touch #acts #a0,.touch #hud #pJ{bottom:calc(12px + var(--up))}
@@ -1222,6 +1222,17 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #newsRows h3{margin:2px 0 7px;font-size:18px;color:#ffeac0;text-align:left}
 #newsRows p{margin:0 0 7px;font-size:15px;line-height:1.6;text-align:left}
 #hud #newsRows>button{width:100%}
+.cup{width:22px;height:22px;flex:none;vertical-align:-5px}
+#boardRows b .cup{margin-right:3px}
+#hud #forestBoard #boardRows>div{grid-template-columns:4.6em minmax(0,1fr) auto}
+#boardRows span>span{display:block}
+#hud #forestBoard #boardRows>.mine{box-shadow:inset 3px 0 #7fe0c4;background:#7fe0c414}
+#guildB{display:none}
+#hud.inForest #guildB:not([hidden]){position:absolute;top:calc(var(--row) + 62px);right:var(--edge);display:flex;align-items:center;gap:6px;max-width:300px;min-height:36px;padding:2px 12px 2px 8px;border:1px solid #7fbfae59;border-radius:20px;background:#04191cc9;color:var(--sand);font-size:14px;pointer-events:auto;white-space:nowrap}
+#guildB span{overflow:hidden;text-overflow:ellipsis}#guildB b{color:#ffe0a0;font-variant-numeric:tabular-nums}
+#hud.inForest:has(.panel:not([hidden])) #guildB{visibility:hidden}
+@container play (max-width:1120px){#hud.inForest #guildB:not([hidden]){top:calc(var(--row) + 50px);font-size:13px;min-height:32px}}
+.guildUp{display:block;margin-bottom:4px;color:#ffe0a0}
 #hud :is(#forestGrow,#growB,#guTabs button){position:relative}
 .due::after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 7px 2px #ffc45aa6}
 #lvN{position:relative;margin:0 auto 0 9px;font-style:normal;color:#ffe3a3;letter-spacing:.02em}#lvN.due::after{right:-13px;top:50%;margin-top:-4px}
@@ -1480,6 +1491,19 @@ body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:36px;height:36px;transfo
 .big #tourSay p{font-size:18px}.big #tour button{min-height:52px;font-size:17px}.flat.big #tourSay p{font-size:16.5px}
 @media(prefers-reduced-motion:reduce){#tour *,#tour *::before{animation:none!important}}
 #hud #how [data-tour]{min-height:44px;margin-right:12px;padding:0 14px;border:1px solid var(--line2);border-radius:6px;background:#ffffff0a;color:#ffe3a3;font-size:14.5px;touch-action:pan-y}#hud #how [data-tour]:disabled{opacity:.55}#how:has([data-tour]){align-items:center}
+#names{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;padding:14px calc(14px + var(--sr,0px)) 14px calc(14px + var(--sl,0px));color:#fff3d6;word-break:keep-all}#names[hidden]{display:none}
+#names>div{width:min(600px,100%);padding:20px 24px 18px}#names.edit>div{width:min(720px,100%)}
+#names h2{margin:0 0 6px;font:700 23px/1.3 "Gowun Batang",serif}#names p{margin:6px 0;font-size:15px;line-height:1.5;color:#c3d6cf}
+#names .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;gap:10px 12px;margin-top:10px}#names.edit .row{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+#names label span{display:block;margin-bottom:5px;font-size:14px;color:#a9cfc2}
+#names input{width:100%;height:46px;padding:0 12px;border:1px solid #7fbfae66;border-radius:6px;background:#04191c80;color:#fff3d6;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}#names input[aria-invalid=true]{border-color:#ffb08a}#names input::placeholder{color:#8fb0a6}
+#names button{min-height:46px;width:100%;padding:0 18px;border-radius:6px;font:inherit;font-weight:700;white-space:nowrap}#names .no{width:auto;border:1px solid #7fbfae66;background:none;color:#fff3d6;font-weight:400}
+#names.edit .end{display:flex;gap:8px;margin-top:12px}#names.edit #namesGo{width:auto;min-width:140px}
+#names .bad{color:#ffb9a0}#names .bad:empty{display:none}#names .note b{color:#ffe3a3}
+@media(max-height:500px){#names{place-items:start center;padding-top:calc(8px + var(--st,0px))}#names>div{padding:9px 16px 10px;width:min(700px,100%)}#names h2{margin:0;font-size:18px}#names p{margin:4px 0;font-size:13.5px;line-height:1.4}#names .row{margin-top:4px;gap:6px 10px}#names label span{margin-bottom:2px;font-size:13px}#names :is(input,button){height:44px;min-height:44px}#names.edit .end{margin-top:8px}}
+body.turned>#names{place-items:start}body.turned>#names>div{width:min(560px,62%)}body.turned>#names .row{grid-template-columns:1fr 1fr}body.turned>#names:not(.edit) .end{grid-column:1/-1}
+#nameB{display:block;width:100%;height:46px;padding:0 14px;overflow:hidden;border:1px solid #7fbfae66;border-radius:6px;background:#04191c80;color:#fff3d6;font:inherit;font-size:16px;text-align:left;text-overflow:ellipsis;white-space:nowrap}#nameB:is(:hover,:focus-visible){border-color:#ffd57e}
+@media(max-height:500px) and (min-width:500px){#nameB{height:40px;padding:0 10px;font-size:14.5px}}
 :root{--soil:#061517;--cream:#fff3d6;--sand:#c3d6cf;--lamp:#ffd57e;--mint:#7fbfae;
 --pane:linear-gradient(170deg,#103a3c,#0a2729 46%,#071c1f);
 --frame:0 0 0 1px #3d7a72,inset 0 0 0 4px #06191b8c,inset 0 0 0 5px #7fbfae2b,0 22px 60px #020b0ccc}
@@ -1488,17 +1512,17 @@ body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:36px;height:36px;transfo
 --pane:linear-gradient(170deg,#103a3c,#0a2729 46%,#071c1f)}
 #hud #menu,#hud .panel{background:radial-gradient(ellipse at 50% 45%,#04191c8f,#020e10e0)}
 #start{background:radial-gradient(ellipse at 50% 45%,#04191c80,#020e10d9)}
-:is(#carry,#account,#fresh){background:#020e10c7!important}
-#hud .panel .box,#hud #sheet,#card,#lobby,#carry>div,#account>div,#fresh>div{border:0!important;border-radius:14px!important;background:var(--pane)!important;box-shadow:var(--frame)!important}
+:is(#carry,#names,#account,#fresh){background:#020e10c7!important}
+#hud .panel .box,#hud #sheet,#card,#lobby,#carry>div,#names>div,#account>div,#fresh>div{border:0!important;border-radius:14px!important;background:var(--pane)!important;box-shadow:var(--frame)!important}
 #hud #sheet,#hud .panel .box,#hud #grow{--line:#7fbfae40;--line2:#9ad3c38c;--ink:#fff3d6}
 #hud #sheet #mtop{background:#7fbfae12;border-color:#7fbfae47;border-radius:14px 14px 0 0}
 #hud #grow #guTop{background:none;border-color:#7fbfae47}
-:is(.panel h2,#card h1,#lobT h1,#carry h2,#account h2,#fresh h2){letter-spacing:.03em!important;color:var(--cream)!important}
+:is(.panel h2,#card h1,#lobT h1,#carry h2,#names h2,#account h2,#fresh h2){letter-spacing:.03em!important;color:var(--cream)!important}
 #goBox{background:linear-gradient(transparent,#071c1f 26%);border-radius:0 0 14px 14px}
 @media(max-height:500px) and (min-width:500px){#goBox{background:none}}
-#opening #play,#opening #cont,#start #cont2,#start #go,#lobby #lobY:not(.did),#hud #endActions #forestAgain,#hud.inForest #top0 #nowB,#hud #forestInvite #forestSubmit,#hud #grow button.main:not(:disabled),#hud #raid #rdGo:not(:disabled),#tour button:not(#tourNo),#fresh button:not(#freshOk),#carry button:not(.no,.run),#account button:not(.no,.kakao,.google){
+#opening #play,#opening #cont,#start #cont2,#start #go,#lobby #lobY:not(.did),#hud #endActions #forestAgain,#hud.inForest #top0 #nowB,#hud #forestInvite #forestSubmit,#hud #grow button.main:not(:disabled),#hud #raid #rdGo:not(:disabled),#tour button:not(#tourNo),#fresh button:not(#freshOk),#carry button:not(.no,.run),#names button:not(.no),#account button:not(.no,.kakao,.google){
 border:1px solid var(--lamp);border-radius:6px;background:var(--lamp);color:#2a120a;box-shadow:none;text-shadow:none;letter-spacing:.02em;text-indent:0;font-family:"Forest Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700}
-:is(#opening #play,#opening #cont,#start #cont2,#start #go,#lobby #lobY:not(.did):not(:disabled),#hud #endActions #forestAgain,#hud.inForest #top0 #nowB,#hud #forestInvite #forestSubmit,#hud #grow button.main:not(:disabled),#hud #raid #rdGo:not(:disabled),#tour button:not(#tourNo),#fresh button:not(#freshOk),#carry button:not(.no,.run),#account button:not(.no,.kakao,.google)):is(:hover,:focus-visible){background:#ffe6ae;border-color:#ffe6ae;color:#2a120a}
+:is(#opening #play,#opening #cont,#start #cont2,#start #go,#lobby #lobY:not(.did):not(:disabled),#hud #endActions #forestAgain,#hud.inForest #top0 #nowB,#hud #forestInvite #forestSubmit,#hud #grow button.main:not(:disabled),#hud #raid #rdGo:not(:disabled),#tour button:not(#tourNo),#fresh button:not(#freshOk),#carry button:not(.no,.run),#names button:not(.no),#account button:not(.no,.kakao,.google)):is(:hover,:focus-visible){background:#ffe6ae;border-color:#ffe6ae;color:#2a120a}
 #hud #grow button.main i{color:#5a3a16}
 :is(#cont,#cont2) b{font-family:inherit;letter-spacing:.01em}
 :is(#opening #cont,#start #cont2) :is(b,span){color:#2a120a}:is(#opening #cont,#start #cont2) span{opacity:.82}
@@ -1734,9 +1758,9 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
     <p id="forestNote" role="status"></p>
   </div></div>
   <div id="forestBoard" class="panel" role="dialog" aria-modal="true" aria-labelledby="boardTitle" hidden><div class="box">
-    <div class="boardHead"><h2 id="boardTitle">이주의 랭킹</h2><span>토요일 오후 6시 갱신 · 한국 시간</span><button type="button" id="boardClose">닫기</button></div>
+    <div class="boardHead"><h2 id="boardTitle">랭킹</h2><span id="boardWhen"></span><button type="button" id="boardClose">닫기</button></div>
     <div class="boardHead" role="group" aria-label="랭킹 고르기">
-      <button type="button" id="rankQuest">모험</button><button type="button" id="rankDay">오늘의 숲</button><button type="button" id="rankTrial">시련의 숲</button>
+      <button type="button" id="rankGuild">모험단</button><button type="button" id="rankQuest">모험</button><button type="button" id="rankDay">오늘의 숲</button><button type="button" id="rankTrial">시련의 숲</button>
       <select id="boardSize" aria-label="참가 인원"><option value="1">1인</option><option value="2">2인</option><option value="3">3인</option><option value="4">4인</option><option value="5">5인</option><option value="6">6인</option></select>
     </div>
     <div id="boardRows" tabindex="0" aria-live="polite"></div>
@@ -1769,7 +1793,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
     <section id="m_me" role="tabpanel" aria-labelledby="tab_me"><div id="mwho"><canvas id="mface" aria-hidden="true"></canvas><h3 id="myjob"></h3><p id="myrole"></p></div><div id="gain"></div><div id="mnote" role="status"></div></section>
     <section id="m_pals" role="tabpanel" aria-labelledby="tab_pals" hidden><div id="palTop"><p id="palNet"></p><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button></div><div id="pals"></div></section>
     <section id="m_help" role="tabpanel" aria-labelledby="tab_help" hidden><div id="helpNav"></div><dl id="how"></dl></section>
-    <section id="m_set" role="tabpanel" aria-labelledby="tab_set" hidden><div><h3>소리와 화면</h3><div id="mbtn"><button id="mute" type="button">소리</button><button id="song" type="button">음악</button><button id="full" type="button" hidden>전체 화면</button><button id="bigB" type="button" hidden>버튼 크기</button><button id="buzzB" type="button" hidden>진동</button><button id="ecoB" type="button">절전</button></div><p id="verL"></p></div>
+    <section id="m_set" role="tabpanel" aria-labelledby="tab_set" hidden><div><h3>소리와 화면</h3><div id="mbtn"><button id="nameSet" type="button">이름</button><button id="mute" type="button">소리</button><button id="song" type="button">음악</button><button id="full" type="button" hidden>전체 화면</button><button id="bigB" type="button" hidden>버튼 크기</button><button id="buzzB" type="button" hidden>진동</button><button id="ecoB" type="button">절전</button></div><p id="verL"></p></div>
       <div><h3>모험</h3><div id="mrun"><button type="button" id="forestTitle">타이틀로</button><button type="button" id="trialExit" hidden>시련 그만두기</button><button id="swap" type="button">직업·방 바꾸기</button><button id="anewB" type="button" hidden>다 함께 처음부터</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div><p id="autoSave" hidden>자동으로 저장됩니다. 전투 중에 나가면 그 방의 처음부터 이어집니다.</p></div><div id="keysBox" hidden></div></section>
   </div></div>
 </div>
@@ -1853,8 +1877,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
   <button id="backTitle" type="button">‹ 타이틀로</button>
   <h1>모험 준비<small class="verNo"></small></h1>
   <div id="prep">
-  <div id="top"><div><label for="name">이름</label>
-    <input id="name" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="숲에서 불릴 이름"></div>
+  <div id="top"><div><span class="lab">이름</span><button type="button" id="nameB"></button>
+    <input id="name" maxlength="10" autocomplete="off" hidden></div>
   <div id="hue"><span class="lab">빛 색깔</span><div id="cols" role="group" aria-label="빛 색깔"></div></div>
   <div id="roomBox" hidden><label for="code">친구의 방 코드</label>
     <div id="rooms"><input id="code" maxlength="5" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="코드가 있으면 입력"></div></div></div>
@@ -1880,8 +1904,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.100","t":"레이드 보스가 더 거대해졌어요","p":["레이드의 마지막 보스 천년뿌리의 모습과 등장을 새로 만들었어요. 산인 줄 알았던 것이 눈을 뜨고, 두 손으로 땅을 짚고 일어나 뿔과 등불 고리를 펴요.","머리 뒤의 등불은 천년뿌리의 체력이 줄수록 하나씩 꺼져요. 영원의 숲에서 보는 뒷모습도 다시 그렸어요.","공격과 피해량, 보상은 그대로예요. PC에서 보스 이름이 궁극기 등불에 가리던 것도 고쳤어요."]},{"v":"11.99","t":"여러 적과 싸워도 부드럽게","p":["휴대폰과 PC에서 적이 한꺼번에 몰려오면 꽃과 빛가루를 덜 그리고, 여러 곳에서 동시에 터지는 타격 효과를 간결하게 보여 줘요. 적의 공격 예고는 그대로 보여요.","적이 줄면 숲의 장식도 돌아와요."]},{"v":"11.98","t":"보스가 저마다 다르게 나타나요","p":["지역의 보스 열하나에 등장 장면이 생겼어요. 나무인 줄 알았던 것이 눈을 뜨고, 이끼 언덕이 통째로 일어나고, 별을 모두 삼킨 어둠이 날개를 펴요.","처음 만날 때 한 번 길게 나오고 건너뛸 수 있어요. 그다음부터는 짧게 지나가요.","보는 동안 싸움은 멈춰 있고, 보스의 힘과 공격은 그대로예요."]}]</script>
-<script src="../pack/game.8a7bf3c483.js" onerror="again(this)"></script>
-<script src="../assets/settings.4e86f87602.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.01","t":"모험단 이름과 바로 오르는 랭킹","p":["모험단과 캐릭터의 이름을 정하고, 모험이 끝날 때마다 기록이 저절로 랭킹에 올라가요. 게임에 들어오면 모험단 이름을 정하고, 캐릭터마다 처음 할 때 이름을 하나씩 지어요.","이름은 랭킹에서 모두에게 보이니 실명은 피하세요. 메뉴의 설정에서 언제든 바꿀 수 있어요.","랭킹에는 그 주의 가장 좋은 기록만 보여요. 모험단 랭킹도 생겼어요.","모험, 오늘의 숲, 시련의 숲이 끝날 때마다 성적만큼 모험단 점수가 쌓이고, 주가 바뀌어도 줄지 않아요. 점수 1, 2, 3위 모험단의 캐릭터에는 금, 은, 동 트로피가, 4위부터 10위까지는 메달이 붙어요.","오늘의 숲은 이어 하거나 친구의 연결이 끊겨도 끝까지 하면 기록이 올라가게 고쳤어요. 친구와 함께하려면 모두 새로고침해서 같은 버전이어야 해요.","전에 남긴 기록은 모험단 이름을 정할 때까지 임시 이름으로 보여요. 이에 맞춰 개인정보처리방침의 랭킹 부분도 바꿨고, 2027년 1월 7일부터 시행해요."]},{"v":"11.100","t":"레이드 보스가 더 거대해졌어요","p":["레이드의 마지막 보스 천년뿌리의 모습과 등장을 새로 만들었어요. 산인 줄 알았던 것이 눈을 뜨고, 두 손으로 땅을 짚고 일어나 뿔과 등불 고리를 펴요.","머리 뒤의 등불은 천년뿌리의 체력이 줄수록 하나씩 꺼져요. 영원의 숲에서 보는 뒷모습도 다시 그렸어요.","공격과 피해량, 보상은 그대로예요. PC에서 보스 이름이 궁극기 등불에 가리던 것도 고쳤어요."]},{"v":"11.99","t":"여러 적과 싸워도 부드럽게","p":["휴대폰과 PC에서 적이 한꺼번에 몰려오면 꽃과 빛가루를 덜 그리고, 여러 곳에서 동시에 터지는 타격 효과를 간결하게 보여 줘요. 적의 공격 예고는 그대로 보여요.","적이 줄면 숲의 장식도 돌아와요."]}]</script>
+<script src="../pack/game.4cd3761f43.js" onerror="again(this)"></script>
+<script src="../assets/settings.91406ff2af.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.73c9be2ec4.js" onerror="again(this)"></script>
 </body>
 </html>

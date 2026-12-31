@@ -14,7 +14,7 @@ window.forestFriends = X => {
   const room = () => (me.in || LOB.on) && NET.kind === 'code' && /^[a-z0-9]{3,5}$/.test(NET.code || '') ? NET.code : '';
   const people = () => [...S.others.values()].filter(o => o.r && o.u !== GHOST);
   const nearCodes = () => people().map(o => o.fc).filter(c => CODE.test(c || '')).slice(0, 8);
-  const nameNow = () => (me.in || LOB.on ? me.name : json('dbs_me')?.name) || '나그네';
+  const nameNow = () => guildName() || (me.in || LOB.on ? me.name : json('dbs_me')?.name) || '나그네';
   const DEMO = {on: true, code: 'm8kd27xq', friends: [{id: 'a', name: '달래', on: true, place: 'camp', room: 'ab3d'}, {id: 'b', name: '솔방울', on: true, place: 'raid'}, {id: 'c', name: '밤하늘', on: false}], asks: [{id: 'd', name: '도토리'}], sent: [{id: 'e', name: '이슬'}], blocks: [], calls: [{id: 'f', name: '달래', room: 'ab3d'}], near: {}};
   function sync() {
     if (busy) return busy;
