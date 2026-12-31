@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.1ae199e082.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.95 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.41f983f9e2.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.96 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1628,7 +1628,7 @@ body:not(.touch) #hud #verC{left:auto;right:calc(10px + var(--sr,0px))}
 #roles{position:relative;height:var(--tall);container-type:size}
 #campBack,#campFore{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:12px}#campFore{z-index:3;pointer-events:none;box-shadow:inset 0 0 44px #020e1099}
 #campBack{background:#082a2d}
-#campGlow{position:absolute;z-index:2;left:50%;top:74%;width:128cqw;height:104cqh;transform:translate(-50%,-56%);background:radial-gradient(closest-side,#ff9a4a4d,#ff8a3a1f 46%,transparent);clip-path:inset(0 0 19.500% 0);pointer-events:none}
+#campGlow{position:absolute;z-index:2;left:50%;top:74%;width:104cqw;height:104cqh;transform:translate(-50%,-56%);background:radial-gradient(closest-side,#ff9a4a4d,#ff8a3a1f 46%,transparent);clip-path:inset(0 0 19.500% 0);pointer-events:none}
 #campPit{position:absolute;z-index:1;left:50%;top:81%;width:min(27cqw,36cqh);transform:translate(-50%,-94%);pointer-events:none}
 #campPit::before{content:"";position:absolute;inset:-40% -56%;background:radial-gradient(circle,#ffc46a66,#ff8a3a2b 44%,transparent 68%)}
 #campPit s{--i:0;position:absolute;left:calc(34% + var(--i)*6%);bottom:34%;width:3px;height:3px;border-radius:50%;background:#ffd88a;box-shadow:0 0 6px 1px #ff9a3a;opacity:0}
@@ -1641,7 +1641,7 @@ body:not(.touch) #hud #verC{left:auto;right:calc(10px + var(--sr,0px))}
 @keyframes campGlow{0%{opacity:.72}35%{opacity:.95}60%{opacity:.8}100%{opacity:1}}@keyframes campSpark{0%{transform:none;opacity:0}8%{opacity:1}100%{transform:translate(calc((var(--i) - 2.500)*14px),-22cqh);opacity:0}}
 @keyframes campBreath{to{transform:scale(1.006,1.022)}}@keyframes campHop{0%{transform:translateY(5%) scale(1.05,.9)}45%{transform:translateY(-7%) scale(.97,1.04)}100%{transform:none}}
 @keyframes campA{0%{transform:scale(1,.95) skewX(-2deg)}50%{transform:scale(.97,1.05) skewX(1deg)}100%{transform:scale(1.03,.98) skewX(3deg)}}@keyframes campB{0%{transform:scale(.97,1.05) skewX(3deg)}100%{transform:scale(1.04,.94) skewX(-3deg)}}
-#roles button{--u:calc(min(32cqh,24.500cqw)*var(--z));position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:max(13cqw,52px);margin-top:calc(var(--u)*-.867);padding:0;border:0;background:none;color:#e5e8da;transform:translateX(-50%)}
+#roles button{--u:calc(min(34.560cqh,26.460cqw)*var(--z));position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:max(13cqw,52px);margin-top:calc(var(--u)*-.867);padding:0;border:0;background:none;color:#e5e8da;transform:translateX(-50%)}
 #roles button canvas{width:var(--u);height:var(--u);margin:0 -60% calc(var(--u)*-.075);pointer-events:none;transform-origin:50% 86.700%;transition:filter .18s}
 #roles button>div{position:relative;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:2px 4px;padding:1px 8px 2px;border-radius:9px;font-size:14px;font-weight:700;line-height:1.1;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 0 3px #02100f,0 0 5px #02100f,0 1px 2px #02100f}
 #roles button>div span{grid-column:1/-1;grid-row:1;text-align:center}#roles button>div svg{width:13px;height:13px;justify-self:end;filter:drop-shadow(0 0 2px #02100f)}#roles .shut>div svg{grid-column:1/-1;justify-self:center}
@@ -1874,8 +1874,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.95","t":"모닥불 자리가 살아났어요","p":["직업을 고르는 모닥불을 다시 그렸어요. 천막을 친 야영지에 모두 통나무와 바위에 걸터앉아 불을 쬐어요.","불 쪽은 환하고 반대쪽은 어두워서 정말 한자리에 모인 것처럼 보여요. 고른 캐릭터는 자리에서 일어나요.","직업의 능력은 그대로예요."]},{"v":"11.93","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]},{"v":"11.89","t":"보스 싸움이 더 생생해졌어요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]}]</script>
-<script src="../pack/game.1ae199e082.js" onerror="again(this)"></script>
-<script src="../assets/settings.58604d85f7.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.96","t":"모닥불 자리가 살아났어요","p":["직업을 고르는 모닥불을 다시 그렸어요. 천막을 친 야영지에 모두 통나무와 바위에 걸터앉아 불을 쬐어요.","불 쪽은 환하고 반대쪽은 어두워서 정말 한자리에 모인 것처럼 보여요. 고른 캐릭터는 자리에서 일어나요.","직업의 능력은 그대로예요."]},{"v":"11.93","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]},{"v":"11.89","t":"보스 싸움이 더 생생해졌어요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]}]</script>
+<script src="../pack/game.41f983f9e2.js" onerror="again(this)"></script>
+<script src="../assets/settings.5a0adde89e.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
 </body>
 </html>

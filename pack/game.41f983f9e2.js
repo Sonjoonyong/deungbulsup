@@ -1812,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.95';
+const PATCH='11.96';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -16917,7 +16917,7 @@ function campPaint(c,W,w,K){
 c.width=W*K;c.height=460*K;const q=c.getContext('2d'),r=rngOf(41),L='#120d10',FX=w*CAMPFIRE[0]/100,FY=4.600*CAMPFIRE[1];q.setTransform(K,0,0,K,0,0);q.lineCap=q.lineJoin='round';
 const add=(col,x,y,rx,ry,a)=>{q.save();q.globalCompositeOperation='lighter';q.globalAlpha=a;q.drawImage(glow(col),x-rx,y-ry,rx*2,ry*2);q.restore()};
 q.fillStyle=grad(q,0,200,'#0a2f3a','#14524f');q.fillRect(0,0,W,460);add('#8fe0cc',FX,40,w*.6,210,.6);
-for(const[n,wd,col,h,rim]of[[46,20,'#1d625f',142,0],[70,32,'#114447',150,0],[118,50,'#0a2c31',160,.4]])for(let x=-10;x<W+40;x+=n*(.7+r()*.6)){const d=wd*(.7+r()*.6),a=r()*8-4,s=x<FX?1:-1;
+for(const[n,wd,col,h,rim]of[[46,20,'#1d625f',142,0],[70,32,'#114447',150,0],[118,50,'#0a2c31',160,0]])for(let x=-10;x<W+40;x+=n*(.7+r()*.6)){const d=wd*(.7+r()*.6),a=r()*8-4,s=x<FX?1:-1;
 ink(q,`M${x-d*.42} -6Q${x-d*.34+a} ${h*.6} ${x-d*.85} ${h}L${x+d*.85} ${h}Q${x+d*.34+a} ${h*.6} ${x+d*.42} -6Z`,col);
 if(rim){const f=Math.max(0,1-Math.abs(x-FX)/(w*.62));q.globalAlpha=rim*f;ink(q,`M${x+s*d*.4} 20Q${x+s*d*.33+a} ${h*.6} ${x+s*d*.8} ${h}`,null,'#d98a4e',2.200);q.globalAlpha=1}}
 for(let i=0;i<W/17;i++)sprig(q,i*17+r()*12,152+r()*8,24+r()*30,(r()-.5)*.8,'#0c3a3d',i%3?'#14504c':'#2a6a55');
@@ -16964,7 +16964,7 @@ q.restore()}
 const campSit=(e,r)=>{const o={ax:17,ay:1,bx:27,by:5,...CAMPSIT[r]};if(calm)for(const k of['ln','dn'])if(o[k])o[k]*=2;const an=e.an={t0:now()-1,d:9,id:0,pose:'sit'},M={k:[[0,o]]};e.pz={key:an,an,M,L:poseLay(M),from:new Float64Array(POSEN),cur:new Float64Array(POSEN),hit:.2,back:999,t0:0,off:0,done:false};return e};
 function campFig(b){
 const r=b.dataset.r,shut=jobShut(r),up=r===me.r&&!shut,[X,Y]=CAMPSEAT[r],f=X>50?-1:1,c=b.querySelector('canvas'),k=[r,me.c,shut,up].join();if(c.dataset.k===k)return;c.dataset.k=k;
-c.width=c.height=300;const q=c.getContext('2d'),e={r,c:me.c,vx:0,vy:0,f,g:true,seed:r.length*1.7};q.setTransform(2.5,0,0,2.5,150,up?266:263);q.lineCap=q.lineJoin='round';if(!up)campSit(e,r);
+c.width=c.height=300;const q=c.getContext('2d'),e={r,c:me.c,vx:0,vy:0,f,g:true,seed:r.length*1.7};q.setTransform(2.315,0,0,2.315,150,up?266:263);q.lineCap=q.lineJoin='round';if(!up)campSit(e,r);
 if(shut)shadowHero(q,e,.5,'#2b4a5c','#4a7a80');else hero(q,e,.5);
 const dx=(CAMPFIRE[0]-X)*1.3,dy=CAMPFIRE[1]-Y-9,D=Math.hypot(dx,dy)||1;campLit(c,dx/D,dy/D,up)}
 const campLook=r=>{for(const b of $('roles').querySelectorAll('button'))b.classList.toggle('look',b.dataset.r===r)};
