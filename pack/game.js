@@ -1812,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.91';
+const PATCH='11.92';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -16908,7 +16908,7 @@ if(l){drawLag=l;try{f(t-l,D)}finally{drawLag=0}}else f(t,dt);zoomPut()}}
 ;
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ROLEMARK={tank:'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z',dealer:'M20 3l-1 5-8 8-3-3 8-8zM5 13l6 6M8 16l-4 4',healer:'M5 20C3 10 9 4 20 4c1 11-5 17-15 16zM5 20l8-9'};
-const CAMPSEAT={hunter:[19,37,.9],shade:[39.500,33.500,.88],sword:[60.500,33.500,.88],fist:[81,37,.9],guard:[12.500,65,.98],herb:[87,65,.98],stone:[25,90,1.04],clock:[50,91.500,1.06],bard:[75,90,1.04]};
+const CAMPSEAT={hunter:[19,37,.9],shade:[39.500,33.500,.88],sword:[60.500,33.500,.88],fist:[79.500,36,.9],guard:[12.500,65,.98],herb:[88.500,66,.98],stone:[25,90,1.04],clock:[50,91.500,1.06],bard:[75,90,1.04]};
 const campFire=pit=>`<svg class="campFire" viewBox="0 0 200 200" aria-hidden="true">${pit?'<ellipse cx="100" cy="181" rx="84" ry="13" fill="#04191c" opacity=".55"/><g stroke="#17100e" stroke-width="3"><path d="M44 158L150 184L146 196L40 171Z" fill="#7a4c32"/><path d="M156 158L50 184L54 196L160 171Z" fill="#94603f"/></g>':''}<g class="f1"><path fill="#ec6a2c" d="M100 26C113 60 152 76 152 124C152 158 129 176 100 176C71 176 48 158 48 124C48 97 69 89 73 60C88 69 95 50 100 26Z"/></g><g class="f2"><path fill="#ffb43f" d="M102 68C108 91 136 101 136 134C136 159 120 173 100 173C80 173 66 159 66 135C66 114 81 108 85 89C94 96 100 85 102 68Z"/></g><g class="f3"><path fill="#fff0b4" d="M100 108C104 121 119 128 119 147C119 162 111 171 100 171C89 171 82 162 82 149C82 136 92 132 94 122C97 124 99 118 100 108Z"/></g>${pit?'<g stroke="#17100e" stroke-width="2.500" fill="#5f7a7c"><path d="M22 184Q24 170 38 172Q48 175 46 188H24Z"/><path d="M48 192Q51 178 66 180Q76 183 73 196H51Z"/><path d="M78 196Q82 182 98 184Q110 186 106 199H81Z"/><path d="M110 197Q113 183 128 183Q140 185 137 197Z"/><path d="M140 193Q142 178 156 178Q167 181 164 193Z"/><path d="M164 187Q165 173 177 172Q187 176 184 187Z"/></g>':''}</svg>`;
 function campPaint(c){
 const K=2;c.width=600*K;c.height=460*K;const q=c.getContext('2d'),r=rngOf(41);q.setTransform(K,0,0,K,0,0);q.lineCap=q.lineJoin='round';

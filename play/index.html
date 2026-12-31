@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.412e7682dc.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.91 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.26c73327e0.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=11.92 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1310,7 +1310,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud #grow .guNode.on{color:#fff3d6}.guNode.on em{margin-top:14px;font-size:15px;font-weight:700;color:#2a140a;text-shadow:none}.guNode.on u{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--h) 45%,#04191c),#04191c80 72%);box-shadow:inset 0 0 0 1.500px var(--h),0 0 16px color-mix(in srgb,var(--h) 36%,transparent)}
 #hud #grow .guNode.near{color:#f0eedb}.guNode.near u{box-shadow:inset 0 0 0 2px var(--h);color:var(--h)}
 #hud #grow .guNode[data-now]{background:#ffffff0d;box-shadow:inset 0 0 0 1.500px #ffe2a08c}#hud #grow .guNode[data-now] b{color:#ffe3a3}
-.guTree{--gap:clamp(9px,calc(6vh - 26px),24px)}.guNode.n3{margin-top:var(--gap)}.guNode.n3::before{content:"";position:absolute;left:50%;top:calc(var(--gap)*-1 + 1px);width:2px;height:var(--gap);margin-left:-1px;background:#7fbfae47}.guNode.n3.on::before{background:var(--h);box-shadow:0 0 6px var(--h)}
+.guTree{--gap:clamp(9px,calc(6vh - 26px),24px)}#hud #grow .guNode.n3{margin-top:var(--gap)}.guNode.n3::before{content:"";position:absolute;left:50%;top:calc(var(--gap)*-1 + 1px);width:2px;height:var(--gap);margin-left:-1px;background:#7fbfae47}.guNode.n3.on::before{background:var(--h);box-shadow:0 0 6px var(--h)}
 #grow .guFork{grid-column:1/-1;display:block;width:100%;height:calc(var(--gap) + 6px)}#grow .guFork path{vector-effect:non-scaling-stroke;stroke:#7fbfae47;stroke-width:2}#grow :is(.w0 .f0,.w1 .f1){stroke:var(--h)}
 .guLimb{margin:1px 0 3px;padding:2px 9px 3px;border-radius:10px;background:#04191c66;font-size:13px;line-height:1.25;text-align:center;color:#a9c4bb;word-break:keep-all}.guLimb.on{background:color-mix(in srgb,var(--h) 24%,#04191c);color:#fff3d6}
 #guNodeD{display:grid;grid-template:minmax(0,96px)/minmax(0,1fr) auto auto;gap:8px 10px;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
@@ -1334,8 +1334,8 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 .flat #grow .guHead .guFl{height:37px}
 .flat #guMain.path,.slim #guMain.path{grid-template-rows:minmax(0,1fr) auto}
 .flat #guPaths{gap:8px}.flat #guPaths>div{gap:0}.flat #hud #grow #guPaths h3{font-size:14.5px;gap:6px}.flat #guPaths h3 svg{width:19px;height:19px}.flat #guPaths p{display:none}.flat .guTree{margin-top:0}
-.flat #hud #grow .guNode{grid-template-columns:30px auto;justify-content:center;justify-items:start;align-content:center;align-items:center;gap:0 6px;min-height:44px;padding:0 4px;text-align:left}.flat .guNode u{width:30px;height:30px}.flat .guNode b{font-size:13px;line-height:1.15}.flat .guNode em{font-size:13.5px}.flat .guNode.on em{margin-top:9px;font-size:11.5px}
-.flat .guNode .guFl{left:3px;top:-5px;width:24px;height:30px}.flat .guNode.n3{margin-top:2px}.flat .guNode.n3::before{left:calc(50% - 40px);top:-6px;height:9px}.flat #grow .guFork{height:9px}.flat .guLimb{margin:0;padding:1px 7px;font-size:12px}
+.flat #hud #grow .guNode{grid-template-columns:30px auto;justify-content:start;justify-items:start;align-content:center;align-items:center;gap:0 6px;min-height:44px;padding:0 0 0 max(4px,50% - 52px);text-align:left}.flat .guNode u{width:30px;height:30px}.flat .guNode b{font-size:13px;line-height:1.15}.flat .guNode em{font-size:13.5px}.flat .guNode.on em{margin-top:9px;font-size:11.5px}
+.flat .guNode .guFl{left:3px;top:-5px;width:24px;height:30px}.flat #hud #grow .guNode.n3{margin-top:3px}.flat .guNode.n3::before{left:max(19px,50% - 37px);top:-10px;height:17px}.flat #grow .guFork{height:9px}.flat .guLimb{margin:0;padding:1px 7px;font-size:12px}
 .flat #guNodeD{grid-template-rows:minmax(44px,62px);margin-top:4px;padding-top:5px}.flat #guNodeD>div{padding-bottom:3px;font-size:13.5px;line-height:1.38}.flat #guNodeD b{font-size:15px;margin-right:7px}.flat #guNodeD small{font-size:12.5px}.flat #guNodeD p{margin-top:0}.flat #hud #grow #guNodeD button{min-width:82px;min-height:44px}
 @media(max-width:760px){#pas{display:none}.flat #guMain.lamp{grid-template-columns:148px minmax(0,1fr) 232px;gap:9px}.flat .guTile b{font-size:11.5px;letter-spacing:-.04em}.flat #hud #grow #guOil button{padding:0 9px 0 6px;font-size:12.5px;letter-spacing:-.02em}}
 .slim.flat #guMain.lamp{grid-template-columns:136px minmax(0,1fr) 206px;gap:8px}.slim #guTop{gap:6px}.slim.flat #hud #grow #guTabs button{min-width:52px;padding:0 7px;font-size:15.5px}.slim #hud #grow #guX{padding:0 9px}.slim #guKits{gap:2px}.slim #guWho span{display:none}
@@ -1865,8 +1865,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"11.91","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]},{"v":"11.89","t":"보스 싸움이 더 생생해졌어요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]},{"v":"11.88","t":"싸움 화면의 등불이 더 잘 보여요","p":["궁극기 등불의 유리를 밝고 넓게 바꿔서, 비어 있을 때도 불이 얼마나 찼는지 한눈에 보여요. 다른 버튼과의 사이도 벌렸어요."]}]</script>
-<script src="../pack/game.412e7682dc.js" onerror="again(this)"></script>
-<script src="../assets/settings.0856748029.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"11.92","t":"성장과 직업 고르기가 달라졌어요","p":["성장 창과 직업 고르기가 게임답게 바뀌었어요. 보스의 힘은 줄에 매달린 불씨가 되었고, 끌거나 눌러서 등불에 끼우면 불이 켜져요.","빌드는 가지가 둘로 갈리는 나무로 보여요. 직업은 모닥불에 둘러앉은 캐릭터 중에서 골라요.","고른 캐릭터는 일어서고, 이름 옆에 레벨이 보여요. 효과와 숫자, 저장된 기록은 그대로예요."]},{"v":"11.89","t":"보스 싸움이 더 생생해졌어요","p":["콤보의 마지막 공격과 강한 스킬을 맞히면 보스의 몸이 뒤로 밀리고 자세가 무너져요. 궁극기를 쓸 때와 보스를 쓰러뜨리는 순간에는 화면이 당겨지고 잠깐 느려져요.","피해량과 보스의 공격은 그대로예요. 움직임 줄이기를 켜면 나오지 않아요."]},{"v":"11.88","t":"싸움 화면의 등불이 더 잘 보여요","p":["궁극기 등불의 유리를 밝고 넓게 바꿔서, 비어 있을 때도 불이 얼마나 찼는지 한눈에 보여요. 다른 버튼과의 사이도 벌렸어요."]}]</script>
+<script src="../pack/game.26c73327e0.js" onerror="again(this)"></script>
+<script src="../assets/settings.c9bb4ead3c.js" onerror="again(this)"></script><script src="../assets/rank-client.5d8442c33c.js" onerror="again(this)"></script><script src="../assets/play.0e161e5d51.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.e70cd6fdf0.js" onerror="again(this)"></script><script src="../assets/account.ca71aa7968.js" onerror="again(this)"></script>
 </body>
 </html>
