@@ -1812,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='11.94';
+const PATCH='11.95';
 const VER=11,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -16908,7 +16908,7 @@ if(l){drawLag=l;try{f(t-l,D)}finally{drawLag=0}}else f(t,dt);zoomPut()}}
 ;
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ROLEMARK={tank:'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z',dealer:'M20 3l-1 5-8 8-3-3 8-8zM5 13l6 6M8 16l-4 4',healer:'M5 20C3 10 9 4 20 4c1 11-5 17-15 16zM5 20l8-9'};
-const CAMPSEAT={clock:[50,35.500,.86],shade:[37,38.500,.9],sword:[63,38.500,.9],hunter:[23.500,46,.95],fist:[76.500,46,.95],guard:[9.500,65.500,1.06],herb:[90.500,65.500,1.06],stone:[23,88,1.16],bard:[77,88,1.16]};
+const CAMPSEAT={clock:[50,35.500,.86],shade:[37,38.500,.9],sword:[63,38.500,.9],hunter:[23.500,46,.95],fist:[76.500,46,.95],guard:[9.500,65.500,1.06],herb:[90.500,65.500,1.06],stone:[23.500,85.500,1.16],bard:[76.500,85.500,1.16]};
 const CAMPFIRE=[50,74];
 const CAMPSIT={guard:{wx:-2,wy:-9,wr:.16,sx:.78,ln:.05},stone:{vx:22,vy:15,ln:.12,hd:.03},hunter:{wx:3,wy:-6,wr:.62,ln:.07,hd:-.05},shade:{wx:4,wy:-7,vx:-2,vy:-5,ln:.05,hd:.06},herb:{sx:1,vx:18,vy:13,ln:.08},bard:{ln:.04,hd:.09},sword:{ln:.08,hd:.02},fist:{wx:10,wy:5,vx:7,vy:8,ln:.13,hd:-.03},clock:{ln:.06}};
 const campFire=pit=>`<svg class="campFire" viewBox="0 0 200 200" aria-hidden="true">${pit?'<ellipse cx="100" cy="181" rx="84" ry="13" fill="#04191c" opacity=".55"/><g stroke="#17100e" stroke-width="3"><path d="M44 158L150 184L146 196L40 171Z" fill="#7a4c32"/><path d="M156 158L50 184L54 196L160 171Z" fill="#94603f"/></g>':''}<g class="f1"><path fill="#ec6a2c" d="M100 26C113 60 152 76 152 124C152 158 129 176 100 176C71 176 48 158 48 124C48 97 69 89 73 60C88 69 95 50 100 26Z"/></g><g class="f2"><path fill="#ffb43f" d="M102 68C108 91 136 101 136 134C136 159 120 173 100 173C80 173 66 159 66 135C66 114 81 108 85 89C94 96 100 85 102 68Z"/></g><g class="f3"><path fill="#fff0b4" d="M100 108C104 121 119 128 119 147C119 162 111 171 100 171C89 171 82 162 82 149C82 136 92 132 94 122C97 124 99 118 100 108Z"/></g>${pit?'<g stroke="#17100e" stroke-width="2.500" fill="#5f7a7c"><path d="M22 184Q24 170 38 172Q48 175 46 188H24Z"/><path d="M48 192Q51 178 66 180Q76 183 73 196H51Z"/><path d="M78 196Q82 182 98 184Q110 186 106 199H81Z"/><path d="M110 197Q113 183 128 183Q140 185 137 197Z"/><path d="M140 193Q142 178 156 178Q167 181 164 193Z"/><path d="M164 187Q165 173 177 172Q187 176 184 187Z"/></g>':''}</svg>`;
@@ -16917,7 +16917,7 @@ function campPaint(c,W,w,K){
 c.width=W*K;c.height=460*K;const q=c.getContext('2d'),r=rngOf(41),L='#120d10',FX=w*CAMPFIRE[0]/100,FY=4.600*CAMPFIRE[1];q.setTransform(K,0,0,K,0,0);q.lineCap=q.lineJoin='round';
 const add=(col,x,y,rx,ry,a)=>{q.save();q.globalCompositeOperation='lighter';q.globalAlpha=a;q.drawImage(glow(col),x-rx,y-ry,rx*2,ry*2);q.restore()};
 q.fillStyle=grad(q,0,200,'#0a2f3a','#14524f');q.fillRect(0,0,W,460);add('#8fe0cc',FX,40,w*.6,210,.6);
-for(const[n,wd,col,h,rim]of[[46,20,'#1d625f',142,0],[70,32,'#114447',150,.25],[118,50,'#0a2c31',160,.7]])for(let x=-10;x<W+40;x+=n*(.7+r()*.6)){const d=wd*(.7+r()*.6),a=r()*8-4,s=x<FX?1:-1;
+for(const[n,wd,col,h,rim]of[[46,20,'#1d625f',142,0],[70,32,'#114447',150,0],[118,50,'#0a2c31',160,.4]])for(let x=-10;x<W+40;x+=n*(.7+r()*.6)){const d=wd*(.7+r()*.6),a=r()*8-4,s=x<FX?1:-1;
 ink(q,`M${x-d*.42} -6Q${x-d*.34+a} ${h*.6} ${x-d*.85} ${h}L${x+d*.85} ${h}Q${x+d*.34+a} ${h*.6} ${x+d*.42} -6Z`,col);
 if(rim){const f=Math.max(0,1-Math.abs(x-FX)/(w*.62));q.globalAlpha=rim*f;ink(q,`M${x+s*d*.4} 20Q${x+s*d*.33+a} ${h*.6} ${x+s*d*.8} ${h}`,null,'#d98a4e',2.200);q.globalAlpha=1}}
 for(let i=0;i<W/17;i++)sprig(q,i*17+r()*12,152+r()*8,24+r()*30,(r()-.5)*.8,'#0c3a3d',i%3?'#14504c':'#2a6a55');
@@ -16949,8 +16949,8 @@ const n=Math.round(W/150),step=W/n;for(let i=0;i<n;i++){const x=i*step;ink(q,`M$
 }
 function campFront(c,W,w,K){
 c.width=W*K;c.height=460*K;const q=c.getContext('2d'),r=rngOf(9);q.setTransform(K,0,0,K,0,0);q.lineCap=q.lineJoin='round';
-for(const s of[0,1]){q.save();if(s){q.translate(w,0);q.scale(-1,1)}for(let i=0;i<8;i++)sprig(q,i*9-14,476-i,104-i*9,.02+i*.1,'#031416',i%2?'#062226':'#0a2f30');for(let i=0;i<9;i++)sprig(q,-8+i*3,-8+i*7,58-i*2,2.300-i*.09,'#041a1c','#0a3133');q.restore()}
-for(let i=0;i<W/20;i++){const x=i*20+r()*16,m=Math.min(1,Math.abs(x-w/2)/(w*.42));if(m<.5&&x<w)continue;ink(q,`M${x-6} 464q-1 -${8+r()*14*m|0} -6 -${14+r()*16*m|0}M${x} 464q1 -${12+r()*12|0} 2 -${20+r()*18*m|0}M${x+6} 464q1 -9 7 -${15+r()*12|0}`,null,'#031416',3)}}
+for(const s of[0,1]){q.save();if(s){q.translate(w,0);q.scale(-1,1)}for(let i=0;i<8;i++)sprig(q,i*7-14,478-i,92-i*9,-.02+i*.09,'#031416',i%2?'#062226':'#0a2f30');q.restore()}
+for(let i=0;i<W/20;i++){const x=i*20+r()*16,m=Math.min(1,Math.abs(x-w/2)/(w*.42));if(m<.8&&x<w)continue;ink(q,`M${x-6} 464q-1 -${8+r()*14*m|0} -6 -${14+r()*16*m|0}M${x} 464q1 -${12+r()*12|0} 2 -${20+r()*18*m|0}M${x+6} 464q1 -9 7 -${15+r()*12|0}`,null,'#031416',3)}}
 let campKey='';
 function campScene(){const a=$('roles'),c=$('campBack');if(!a||!c)return;const w0=a.clientWidth,h0=a.clientHeight;if(!(w0>40&&h0>40))return;const d=$('detail'),side=d&&d.offsetTop<a.offsetTop+h0/2,W0=side?$('setup').clientWidth:w0,w=460*w0/h0,W=460*W0/h0,K=clamp((window.devicePixelRatio||1)*h0/460,1,2),k=[Math.round(w/8),Math.round(W/8),K.toFixed(1)].join();
 for(const x of['campBack','campFore'])$(x).style.width=W0+'px';if(k===campKey)return;campKey=k;campPaint(c,W,w,K);campFront($('campFore'),W,w,K*.6)}
@@ -16958,14 +16958,14 @@ const litPads=[mk(1,1),mk(1,1)];PADS.push(...litPads);
 function campLit(c,x,y,up){
 const w=c.width,q=c.getContext('2d'),pad=i=>{const p=litPads[i],z=p.getContext('2d');if(p.width!==w||p.height!==w){p.width=p.height=w}z.globalCompositeOperation='copy';z.drawImage(c,0,0);z.globalCompositeOperation='source-over';return z};pad(0);
 const A=litPads[0],wash=(op,al,...L)=>{const R=w*.36,d=q.createLinearGradient(w/2+x*R,w*.56+y*R,w/2-x*R,w*.56-y*R);L.forEach((v,i)=>d.addColorStop(i/(L.length-1),v));q.globalCompositeOperation=op;q.globalAlpha=al;q.fillStyle=d;q.fillRect(0,0,w,w)};
-q.save();q.setTransform(1,0,0,1,0,0);wash('multiply',up?.5:1,'#fff0da','#c3b6ae','#5d6c92');wash('soft-light',up?.6:.85,'#ffb45a','#b0785a','#1a3050');q.globalAlpha=1;q.globalCompositeOperation='destination-in';q.drawImage(A,0,0);
+q.save();q.setTransform(1,0,0,1,0,0);wash('multiply',up?.45:1,'#fff4e4','#cfc8c4','#66779c');wash('soft-light',up?.35:.5,'#ffb45a','#c08a66','#1a3050');q.globalAlpha=1;q.globalCompositeOperation='destination-in';q.drawImage(A,0,0);
 for(const[n,al,col]of[[7,.3,'#ff8a3a'],[2.600,.75,'#ffc98a']]){const p=litPads[1],z=p.getContext('2d');if(p.width!==w)p.width=p.height=w;z.globalCompositeOperation='copy';z.drawImage(A,0,0);z.globalCompositeOperation='destination-out';z.drawImage(A,-x*n,-y*n);z.globalCompositeOperation='source-in';z.fillStyle=col;z.fillRect(0,0,w,w);z.globalCompositeOperation='source-over';q.globalCompositeOperation='lighter';q.globalAlpha=al;q.drawImage(p,0,0)}
 q.restore()}
 const campSit=(e,r)=>{const o={ax:17,ay:1,bx:27,by:5,...CAMPSIT[r]};if(calm)for(const k of['ln','dn'])if(o[k])o[k]*=2;const an=e.an={t0:now()-1,d:9,id:0,pose:'sit'},M={k:[[0,o]]};e.pz={key:an,an,M,L:poseLay(M),from:new Float64Array(POSEN),cur:new Float64Array(POSEN),hit:.2,back:999,t0:0,off:0,done:false};return e};
 function campFig(b){
 const r=b.dataset.r,shut=jobShut(r),up=r===me.r&&!shut,[X,Y]=CAMPSEAT[r],f=X>50?-1:1,c=b.querySelector('canvas'),k=[r,me.c,shut,up].join();if(c.dataset.k===k)return;c.dataset.k=k;
 c.width=c.height=300;const q=c.getContext('2d'),e={r,c:me.c,vx:0,vy:0,f,g:true,seed:r.length*1.7};q.setTransform(2.5,0,0,2.5,150,up?266:263);q.lineCap=q.lineJoin='round';if(!up)campSit(e,r);
-if(shut)shadowHero(q,e,.5,'#0a1b20','#1d3a40');else hero(q,e,.5);
+if(shut)shadowHero(q,e,.5,'#2b4a5c','#4a7a80');else hero(q,e,.5);
 const dx=(CAMPFIRE[0]-X)*1.3,dy=CAMPFIRE[1]-Y-9,D=Math.hypot(dx,dy)||1;campLit(c,dx/D,dy/D,up)}
 const campLook=r=>{for(const b of $('roles').querySelectorAll('button'))b.classList.toggle('look',b.dataset.r===r)};
 function campDraw(soon){
