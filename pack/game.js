@@ -2006,7 +2006,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.20';
+const PATCH='12.21';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3246,7 +3246,8 @@ function againTitle(){title('체크포인트에서 재시작',counted()?R.fl?`${
 function veil(){const v=$('veil');v.style.transition='none';v.style.opacity=1;void v.offsetWidth;v.style.transition='opacity .7s .12s';v.style.opacity=0}
 function flash(){if(calm)return;const v=$('veil');v.style.transition='none';v.style.background='#fff6dc';v.style.opacity=.85;void v.offsetWidth;v.style.transition='opacity 1.1s';v.style.opacity=0;setTimeout(()=>{v.style.background=''},1200)}
 const introBoss=()=>raidIntro()?ELDERSPOT:R.k==='boss'&&!R.clear&&(showing()||now()-R.at<(R.again?.7:2.4)&&BS.done!==R.ep)?mobs.find(q=>MOBS[q.k].boss):null;
-let titleT=0;function title(a,b,ms=2600){if(muffle)return;const e=$('zone');e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b||''}));e.classList.add('on');clearTimeout(titleT);titleT=setTimeout(()=>e.classList.remove('on'),ms)}
+let titleT=0,titleOff=-1e4;const titleUp=()=>$('zone').classList.contains('on')||performance.now()-titleOff<500;
+function title(a,b,ms=2600){if(muffle)return;const e=$('zone');e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b||''}));e.classList.add('on');clearTimeout(titleT);titleT=setTimeout(()=>{e.classList.remove('on');titleOff=performance.now()},ms)}
 const alive=()=>mobs.filter(q=>!q.dead);
 let palAt=-99;
 const cutOff=()=>{const T=performance.now();if([...S.others.values()].some(o=>o.r&&T-o.at<3000))palAt=now();else if(now()-palAt<15)return true;return false};
@@ -8635,7 +8636,7 @@ const t=now(),age=t-R.at,c=pick2;if(c.ep!==R.ep)pick2={i:-1,h:0,want:0,at:[],of:
 if(!me.in||R.k==='halt')return;fateTick(t,age);rewardTick();
 if(fateAt(R.d)&&me.fd[2]<R.d){me.fd[2]=R.d;takeFate(R.d)}
 if(!choiceOpen())return;const k=choiceKey(),L=shownOpts(k),X=spotsX(k),T=performance.now();
-if(!c.say&&me.picks<=0&&t-R.clearAt>2&&!$('zone').classList.contains('on')){c.say=1;if(!boxOn())toast(`${CHOICES[k].n}: ${S.others.size?'함께':'번호 위에 서서'} 선택하세요`)}
+if(!c.say&&me.picks<=0&&t-R.clearAt>2&&!titleUp()){c.say=1;if(!boxOn())toast(`${CHOICES[k].n}: ${S.others.size?'함께':'번호 위에 서서'} 선택하세요`)}
 if(Math.abs(me.x-evX())<420)c.met=1;
 const P=[me,...[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0&&o.ep===R.ep)].filter(e=>!e.down),at=X.map(()=>0);let last=null;
 for(const e of P){const i=X.findIndex(x=>Math.abs(x-e.x)<SPOT&&e.y>ground(x)-70);e.spot=i;if(i>=0)at[i]++}
@@ -8662,10 +8663,10 @@ if(R.k==='boss'&&R.d>=lastOf()&&age>2.6){const n=kindness();endKind=n;if(n>=2){c
 const wrapText=(s,w)=>{const L=[''];for(const v of s.split(' ')){const z=L.at(-1)?L.at(-1)+' '+v:v;if(g.measureText(z).width>w&&L.at(-1))L.push(v);else L[L.length-1]=z}return L};
 const choiceSeen=()=>me.in&&choiceOpen()&&Math.abs(me.x-evX())<560;
 const picking=()=>!$('bless').hidden&&!(me.spot>=0);
-const boxOn=()=>choiceSeen()&&!sceneOn()&&!picking()&&!$('zone').classList.contains('on')&&!(quizLow()&&chat.id);
+const boxOn=()=>choiceSeen()&&!sceneOn()&&!picking()&&!titleUp()&&!(quizLow()&&chat.id);
 const choiceCam=x=>{if(!choiceSeen())return x;const d=Math.abs(me.x-evX());return clamp(lerp(x,evX(),clamp((560-d)/220,0,1)),me.x-vw*.42,me.x+vw*.42)};
 let dip=0;const pickSpots=()=>boxOn()?spotsX(choiceKey()):quizSeen()?[0,1,2,3].map(ansX):null;
-function dipTick(dt){const X=me.in?pickSpots():null,low=Math.min(cam.y+vh*.5,touch?175:Math.max(118,126/sc));let to=0;if(X){const y=Math.max(...X.map(ground))+42;if(touch||quizLow())to=boxOn()?Math.max(0,low-y-16/sc):Math.min(0,low-y-(touch?72:0)/sc);else if(!touch&&((X[0]+X.at(-1))/2-X[0]>vw/2-350/sc))to=Math.min(0,low-y-134/sc)}dip+=(to-dip)*(1-Math.exp(-4*dt))}
+function dipTick(dt){const X=me.in?pickSpots():null,low=Math.min(cam.y+vh*.5,touch?175:Math.max(118,126/sc));let to=0;if(X){const y=Math.max(...X.map(ground))+42;if(touch||quizLow())to=boxOn()?Math.max(0,low-y-16/sc):Math.min(0,low-y-(touch?72:0)/sc);else if(!touch&&((X[0]+X.at(-1))/2-X[0]>vw/2-548/sc))to=Math.min(0,low-y-134/sc)}dip+=(to-dip)*(1-Math.exp(-4*dt))}
 const lowEdge=()=>Math.min(cam.y+vh*.5,touch?175:me.in?Math.max(118,126/sc):150)-dip;
 const inX=(x,h,l=0)=>clamp(x,cam.x-vw/2+h+8+l,cam.x+vw/2-h-8),partyW=()=>quizLow()?164/sc:0,inView=x=>Math.abs(x-cam.x)<vw/2-6;
 function spotMark(x,no,on,dim,F,more){if(!vw||Math.abs(x-cam.x)>vw/2+SPOT)return;const y=ground(x);g.save();g.globalAlpha=dim?.4:1;g.lineCap='butt';for(const[w,c]of[[5,'#04060acc'],[2.4,on?'#ffd569':'#c9dcff']]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.ellipse(x,y+2,SPOT-8,11,0,.12,Math.PI-.12);g.stroke()}
