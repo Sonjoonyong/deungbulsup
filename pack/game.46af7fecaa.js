@@ -2002,7 +2002,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.10';
+const PATCH='12.11';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3283,7 +3283,7 @@ $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[t
 $('endB').textContent=[1,2,4].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(pathNames(),Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'획득한 축복 없음';if(lampLine())$('endB').textContent+=` / 큰 등불: ${lampLine()}`;
 relicEnd();
 clearBless();if(waking)$('end').hidden=false;else if(me.in)awardNight(end,d,()=>{$('end').hidden=!camp()})}
-const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v),NUMS=['lamps','deep','tier','light','best','wins','hat'],TOPN=['deep','reso','forestBest','forestStage'];
+const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v),NUMS=['lamps','deep','tier','light','best','wins','hat'],TOPN=['deep','reso','forestBest','forestStage'],GEARN=/^(i|gm)_/,GEARTOP=/^(j|gz|gh|go)_/;
 const rawOf=k=>{try{return localStorage[k]||''}catch{return''}},readMap=k=>{try{const q=JSON.parse(rawOf(k)||'null');return isMap(q)?q:null}catch{return null}};
 function tidySave(q){
 const s={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0,...q};
@@ -3296,10 +3296,10 @@ if(!isMap(d)||!isMap(m))return isMap(m)?m:d;const a=nOf(m,'d')-nOf(d,'d')||nOf(m
 return{d:x.d,s:x.s,r:x.r,t:x.t,n:Math.max(nOf(d,'n'),nOf(m,'n')),last:y.last,row:y.row}}
 function mixKit(b,d,m){const o={};b=isMap(b)?b:{};d=isMap(d)?d:{};m=isMap(m)?m:{};for(const r of namesIn(d,m)){const D=d[r],M=m[r],S=JSON.stringify,q=!M?D:!D?M:b[r]&&S(M)!==S(b[r])?M:D;if(isMap(q))o[r]=JSON.parse(S(q))}return o}
 function mixSave(b,d,m,old=older(b,d)){
-const top=(k,B,D,M)=>Math.max(nOf(D,k),nOf(M,k)),add=(k,B,D,M)=>{const v=nOf(B,k),w=nOf(M,k);return old||!v&&w<=1?Math.max(nOf(D,k),w):Math.max(0,nOf(D,k)+w-v)},picked=k=>JSON.stringify(m[k])!==JSON.stringify(b[k])?m[k]:d[k]??m[k];
+const top=(k,B,D,M)=>Math.max(nOf(D,k),nOf(M,k)),add=(k,B,D,M)=>{const v=nOf(B,k),w=nOf(M,k);return old||!v&&w<=1&&!GEARN.test(k)?Math.max(nOf(D,k),w):Math.max(0,nOf(D,k)+w-v)},picked=k=>JSON.stringify(m[k])!==JSON.stringify(b[k])?m[k]:d[k]??m[k];
 const each=(f,B,D,M)=>{const o={};for(const k of namesIn(D,M))o[k]=f(k,B,D,M);return o},o={...d,...m};
 for(const k of['lamps','deep','best'])o[k]=top(k,b,d,m);o.wins=add('wins',b,d,m);
-o.up=each(add,b.up,d.up,m.up);o.n=each((k,...q)=>(TOPN.includes(k)?top:add)(k,...q),b.n,d.n,m.n);o.feats=each(top,b.feats,d.feats,m.feats);o.job={};
+o.up=each(add,b.up,d.up,m.up);o.n=each((k,...q)=>(TOPN.includes(k)||GEARTOP.test(k)?top:add)(k,...q),b.n,d.n,m.n);o.feats=each(top,b.feats,d.feats,m.feats);o.job={};
 for(const r of namesIn(d.job,m.job)){const B=b.job?.[r],D=d.job?.[r],M=m.job?.[r],F=[nOf(D,'fast'),nOf(M,'fast')].filter(v=>v>0);o.job[r]=each((k,...q)=>(k==='best'?top:add)(k,...q),B,D,M);if(F.length)o.job[r].fast=Math.min(...F)}
 let twice=0;if(!old){for(const k in FEATS)if(!b.feats?.[k]&&d.feats?.[k]&&m.feats?.[k])twice+=FEATS[k].l;if(nOf(m.day,'last')===nOf(d.day,'last')&&nOf(d.day,'last')>nOf(b.day,'last'))twice+=DAYGIFT}
 o.light=old?top('light',b,d,m):Math.max(0,d.light+m.light-b.light-twice);
@@ -15121,8 +15121,10 @@ const gearPieces=L=>{const o={};for(const k of Object.values(L)){const i=GEAR[k]
 function gearSum(L){const o={},add=(k,v)=>{o[k]=(o[k]||0)+v};for(const[s,k]of Object.entries(L))add(s,GEAR[k].v);for(const[i,n]of Object.entries(gearPieces(L)))for(const[need,q]of[[2,GEARSETS[i].two],[4,GEARSETS[i].four]])if(n>=need)for(const k in q)add(k,q[k]);return o}
 function cleanGear(q){if(!isMap(q))return null;const o={};for(const r in JOBS)if(isMap(q[r])){o[r]={};for(const s of GSLOTS){const k=q[r][s];if(typeof k==='string'&&Object.hasOwn(GEAR,k)&&GEAR[k].slot===s)o[r][s]=k}}return Object.keys(o).length?o:null}
 {const g=cleanGear(save.gear);if(g)save.gear=g;else delete save.gear}
-const gearGot=k=>cnt('i_'+k)|0,gearJobs=()=>Object.keys(JOBS);
-const gearMine=(r,k)=>{let n=gearGot(k);if(n>0)for(const j of gearJobs()){if(!(cnt(`j_${j}_${k}`)>0))continue;if(n--<1)return false;if(j===r)return true}return false};
+const gearOwn=k=>Math.max(0,(cnt('i_'+k)|0)-(cnt('gm_'+k)|0)),gearKept=k=>clamp((cnt('gh_'+k)|0)-(cnt('go_'+k)|0),0,gearOwn(k)),gearGot=k=>gearOwn(k)-gearKept(k),gearJobs=()=>Object.keys(JOBS);
+const gearSum1=f=>Object.keys(GEAR).reduce((a,k)=>a+f(k),0),gearCount=()=>gearSum1(gearGot),gearStored=()=>gearSum1(gearKept);
+const gearTied=(r,k)=>cnt(`j_${r}_${k}`)>cnt(`gz_${r}_${k}`);
+const gearMine=(r,k)=>{let n=gearGot(k);if(n>0)for(const j of gearJobs()){if(!gearTied(j,k))continue;if(n--<1)return false;if(j===r)return true}return false};
 let gearHeld=null;const gearHold=fn=>{if(gearHeld)return fn();gearHeld=gearWorn();try{return fn()}finally{gearHeld=null}};
 function gearWorn(){
 if(gearHeld)return gearHeld;const o={},left={};for(const r of gearJobs()){o[r]={};for(const s of GSLOTS){
@@ -15144,11 +15146,24 @@ gearCut=e=>{const q=e.gs;return q?((q.cape||0)+(q.low&&e.hp<=maxHp(e)*.4?q.low:0
 function gearDone(r){const p=me.hp/maxHp(me);kitLoad();if(r===me.r&&!me.down)me.hp=clamp(maxHp(me)*(camp()?1:p),1,maxHp(me));me.acted=1;keep()}
 function gearPut(k,r=me.r){
 const q=GEAR[k];if(!q)return'없는 장비입니다';const g=()=>((save.gear??={})[r]??={});
-if(q.own){if(!gearMine(r,k)){if(!gearFree(k))return gearGot(k)?'다른 캐릭터에게 귀속된 장비입니다':'아직 없는 장비입니다';save.n[`j_${r}_${k}`]=1}}
+if(q.own){if(!gearMine(r,k)){if(!gearFree(k))return gearGot(k)?'다른 캐릭터에게 귀속된 장비입니다':'아직 없는 장비입니다';save.n[`j_${r}_${k}`]=cnt(`gz_${r}_${k}`)+1}}
 else if(gearOf(r)[q.slot]!==k&&!gearFree(k)){const h=gearHolder(k,r);if(!h)return'아직 없는 장비입니다';delete save.gear[h][q.slot]}
 g()[q.slot]=k;gearDone(r);return''}
 function gearOff(s,r=me.r){const k=gearOf(r)[s];if(!k)return'장착한 장비가 없습니다';if(GEAR[k].own)return'귀속된 장비는 장착 해제할 수 없습니다';delete save.gear[r][s];gearDone(r);return''}
-function gearGive(k,n=1){const q=GEAR[k];if(!q||!(n>0))return false;save.n['i_'+k]=gearGot(k)+Math.floor(n);keep();growHud();return true}
+function gearGive(k,n=1){
+const q=GEAR[k];if(!q||!(n>0))return false;n=Math.floor(n);const over=clamp(gearCount()+n-GEARBAG.max,0,n);
+save.n['i_'+k]=Math.max(cnt('i_'+k)|0,cnt('gm_'+k)|0)+n;if(over)save.n['gh_'+k]=Math.max(cnt('gh_'+k)|0,cnt('go_'+k)|0)+over;keep();growHud();return true}
+function gearUnstore(){
+let n=GEARBAG.max-gearCount(),any=0;if(n<1||!gearStored())return 0;
+for(const z of GEARSHOW)for(const s of GSLOTS){const k=z.k+'_'+s,h=gearKept(k),m=Math.min(h,n);if(m<1)continue;save.n['go_'+k]=(cnt('gh_'+k)|0)-h+m;n-=m;any+=m}
+if(any){keep();growHud()}return any}
+const gearSpare=()=>gearHold(()=>{const o={},W=gearWorn();for(const k in GEAR){const q=GEAR[k],n=gearGot(k)?gearFree(k):0;if(n)o[k]=n;if(q.own&&gearGot(k))for(const r of gearJobs())if(W[r][q.slot]!==k&&gearMine(r,k))o[k+'@'+r]=1}return o});
+const gearFloor=L=>L.length?Math.min(...L.map(a=>GEAR[a.split('@')[0]].g)):1;
+function gearMelt(L){
+if(L.length!==GEARBAG.melt)return{why:`장비 ${GEARBAG.melt}개를 골라 주세요`};takeSave();
+const S=gearSpare(),c={};for(const a of L){c[a]=(c[a]||0)+1;if(c[a]>(S[a]||0))return{why:'이미 없거나 장착 중인 장비가 들어 있습니다'}}
+const k=gearRoll('',gearFloor(L));for(const a of L){const[i,r]=a.split('@');save.n['gm_'+i]=(cnt('gm_'+i)|0)+1;if(r)save.n[`gz_${r}_${i}`]=cnt(`j_${r}_${i}`)}
+gearGive(k);gearUnstore();return{k}}
 ;
 const LV={max:50,hp:1.2,dmg:.004,base:4,per:26,curve:.2,
 room:10,chief:30,elite:16,horde:18,calm:4,boss:240,win:400,day:150,again:.4,deep:.2,behind:.5,trial:.12,trialMax:2400,
@@ -15681,10 +15696,12 @@ function tourAgain(k){const q=TOURS.find(q=>q.k===k);if(!q)return'';tourMark(k,f
 const tourHelp=()=>TOURS.map(q=>[q.n,`<button type="button" data-tour="${q.k}">다시 보기</button><span></span>`]);
 ;
 const GEARDROP={boss:.25,raid:.70,grade:[30,50,20]};
+const GEARBAG={max:100,melt:5};
+const gearOdds=f=>{const o=[0,0,0];GEARDROP.grade.forEach((v,i)=>o[Math.max(i,f-1)]+=v);return o};
 const gearPct=v=>Math.round(v*100)+'%';
-const gearWhere=()=>[['모험과 오늘의 숲',`하드 단계의 보스를 처치할 때마다 ${gearPct(GEARDROP.boss)} 확률로 아무 부위나 하나 나옵니다.`],['영원의 숲',`천년뿌리를 처치할 때마다 ${gearPct(GEARDROP.raid)} 확률로 나오고, 원하는 부위를 고릅니다.`],['하드 단계','노말을 한 번 클리어하면 열리고, 문 앞에서 고릅니다.']];
-function gearRoll(slot){
-const W=GEARDROP.grade;let x=Math.random()*W.reduce((a,v)=>a+v,0),g=0;while(g<2&&(x-=W[g])>=0)g++;
+const gearWhere=()=>[['모험과 오늘의 숲',`하드 단계의 보스를 처치할 때마다 ${gearPct(GEARDROP.boss)} 확률로 아무 부위나 하나 나옵니다.`],['영원의 숲',`천년뿌리를 처치할 때마다 ${gearPct(GEARDROP.raid)} 확률로 나오고, 원하는 부위를 고릅니다.`],['하드 단계','노말을 한 번 클리어하면 열리고, 문 앞에서 고릅니다.'],['용해',`필요 없는 장비 ${GEARBAG.melt}개를 녹이면 새 장비가 하나 나옵니다.`]];
+function gearRoll(slot,floor=1){
+const W=GEARDROP.grade;let x=Math.random()*W.reduce((a,v)=>a+v,0),g=0;while(g<2&&(x-=W[g])>=0)g++;g=Math.max(g,floor-1);
 const L=GEARSETS.filter(z=>z.g===g+1),pick=a=>a[Math.floor(Math.random()*a.length)];return pick(L).k+'_'+(slot||pick(GSLOTS))}
 const gearHard=()=>!camp()&&!inTrial()&&!inRaid()&&isHard();
 function gearBoss(){
@@ -15701,18 +15718,18 @@ if(NET.kind!=='test')setInterval(gpTick,600);
 let gearT=0;
 function gearShow(k,ms=0){setTimeout(()=>{
 if(!me.in||muffle)return;const q=GEAR[k],z=GEARGRADE[q.g],e=$('gearGot'),c=document.createElement('canvas'),b=document.createElement('b'),s=document.createElement('span');
-b.textContent=q.n;s.textContent=`${z.n} · ${GEARSLOT[q.slot].n} 획득`;e.style.setProperty('--h',z.c);e.replaceChildren(c,b,s);geIcon(c,q.slot,q.set,1);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+b.textContent=q.n;s.textContent=`${z.n} · ${GEARSLOT[q.slot].n} 획득${gearKept(k)?' · 가방이 가득 차 보관':''}`;e.style.setProperty('--h',z.c);e.replaceChildren(c,b,s);geIcon(c,q.slot,q.set,1);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
 [0,2,4,...(q.g>1?[5]:[]),...(q.g>2?[7]:[])].forEach((v,i)=>setTimeout(()=>chime(v,.9),i*95));if(me.x!=null){ring(me.x,me.y-36,90+40*q.g,z.c,.7,6);burst(me.x,me.y-50,z.c,8*q.g)}
 clearTimeout(gearT);gearT=setTimeout(()=>e.classList.remove('on'),4600)},ms)}
 ;
-let geView='bag',geSlot='',gePick='',geTry={},geSure='',geBig=0,geSort=0,geGift='';
+let geView='bag',geSlot='',gePick='',geTry={},geSure='',geBig=0,geSort=0,geGift='',geMix=[],geAsk=0;
 const GELOCK='M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',GEALL='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',GESORT=['등급순','세트순','부위순'];
-function geOpen(){geTry={};geSure=geGift='';gePick='';if(geView==='gift'&&!gpLeft())geView='bag';if(gpLeft())gpAsked=Math.max(gpAsked,gpLeft())}
+function geOpen(){gearUnstore();geTry={};geSure=geGift='';gePick='';geMix=[];geAsk=0;if(geView==='gift'&&!gpLeft())geView='bag';if(gpLeft())gpAsked=Math.max(gpAsked,gpLeft())}
 let geSeen={};try{const q=JSON.parse(localStorage.dbs_bag||'{}');if(isMap(q))geSeen=q}catch{}
 const geNew=k=>gearGot(k)>(+geSeen[k]||0),geLook=k=>{if(!k||!geNew(k))return;geSeen[k]=gearGot(k);try{localStorage.dbs_bag=JSON.stringify(geSeen)}catch{}};
 const geDue=()=>{if(gpLeft())return true;if(!gearAny())return false;return gearHold(()=>{const L=gearOf(me.r);return Object.keys(GEAR).some(k=>!L[GEAR[k].slot]&&gearFree(k)>0)})};
-const geKey=()=>guTab==='gear'?[geView,geSlot,gePick,geSure,geBig,geSort,geGift,gpLeft(),gearTry,JSON.stringify(geTry),JSON.stringify(save.gear||0),Object.keys(GEAR).map(k=>gearGot(k)).join(),camp()?1:0].join('/'):'';
-const geHint=on=>gearTry&&camp()?'입어 보는 중입니다. 내 화면에서만 보이고, 대기 숲을 떠나면 원래 모습으로 돌아옵니다':geView==='gift'?'원하는 부위를 고르면 그 부위의 장비가 하나 나옵니다':!on?'싸우는 중에는 볼 수만 있습니다':geView==='book'?'아직 없는 장비도 눌러서 입은 모습을 볼 수 있습니다':'장비를 누르면 입은 모습과 달라지는 능력치를 볼 수 있습니다';
+const geKey=()=>guTab==='gear'?[geView,geSlot,gePick,geSure,geBig,geSort,geGift,geMix.join(),geAsk,gpLeft(),gearTry,JSON.stringify(geTry),JSON.stringify(save.gear||0),Object.keys(GEAR).map(k=>gearGot(k)).join(),gearStored(),camp()?1:0].join('/'):'';
+const geHint=on=>gearTry&&camp()?'입어 보는 중입니다. 내 화면에서만 보이고, 대기 숲을 떠나면 원래 모습으로 돌아옵니다':geView==='gift'?'원하는 부위를 고르면 그 부위의 장비가 하나 나옵니다':!on?'싸우는 중에는 볼 수만 있습니다':geView==='melt'?'장착하지 않은 장비만 녹일 수 있습니다':geView==='book'?'아직 없는 장비도 눌러서 입은 모습을 볼 수 있습니다':'장비를 누르면 입은 모습과 달라지는 능력치를 볼 수 있습니다';
 const geWear=()=>gearCodeOf({...gearOf(me.r),...geTry}),geTrying=()=>Object.keys(geTry).length>0;
 const geArts=new Map(),GEPX=112;
 function geArt(r,slot,set){
@@ -15741,23 +15758,35 @@ function geState(k,L){const q=GEAR[k],got=gearGot(k),free=gearFree(k);if(L[q.slo
 const h=q.own?gearJobs().find(r=>gearMine(r,k)):gearHolder(k,me.r);return{s:h?JOBS[h].n:'',off:q.own?1:0,h}}
 function geCell(k,L,lock){const q=GEAR[k],got=gearGot(k),z=geState(k,L);
 return`<button type="button" class="geCell g${q.g}${z.on?' fit':''}${lock&&!got?' shut':''}${z.off&&got?' gone':''}" data-g="gepick:${k}" aria-pressed="${gePick===k}" aria-label="${q.n}, ${GEARGRADE[q.g].n}${got?z.s?', '+z.s:'':', 아직 없음'}">${geCv(q.slot,q.set)}${got>1?`<i>${got}</i>`:''}${got&&geNew(k)?'<u></u>':''}${z.s?`<span>${z.s}</span>`:''}</button>`}
+const geChips=()=>{const chip=(s,n,i)=>`<button type="button" data-g="gecut:${s}" aria-pressed="${geSlot===s}" aria-label="${n}">${svg(i)}<b>${n}</b></button>`;return`<div class="geChips" role="group" aria-label="부위">${chip('','전체',GEALL)}${GSLOTS.map(s=>chip(s,GEARSLOT[s].n,GEARSLOT[s].i)).join('')}</div>`};
 function geBag(L){
 const all=Object.keys(GEAR).filter(k=>gearGot(k)>0),O=k=>GEAR[k],S=k=>GSLOTS.indexOf(O(k).slot),M=all.filter(k=>!geSlot||O(k).slot===geSlot).sort((a,b)=>geSort===1?O(a).set-O(b).set||S(a)-S(b):geSort===2?S(a)-S(b)||O(b).g-O(a).g||O(a).set-O(b).set:O(b).g-O(a).g||O(a).set-O(b).set||S(a)-S(b));
-const chip=(s,n,i)=>`<button type="button" data-g="gecut:${s}" aria-pressed="${geSlot===s}" aria-label="${n}">${svg(i)}<b>${n}</b></button>`;
-return`<div class="geChips" role="group" aria-label="부위">${chip('','전체',GEALL)}${GSLOTS.map(s=>chip(s,GEARSLOT[s].n,GEARSLOT[s].i)).join('')}</div>
-    <div class="geCells" data-y="bag">${M.map(k=>geCell(k,L)).join('')}${M.length?'':`<div class="geNone"><b>${geSlot&&all.length?`가진 ${GEARSLOT[geSlot].n} 장비가 없습니다`:'가방이 비어 있습니다'}</b>${geWhere()}</div>`}</div>`}
+return`${geChips()}
+    ${gearStored()?`<p class="geKeep">가방이 가득 차 장비 ${gearStored()}개를 보관하고 있습니다. 자리가 나면 들어옵니다.</p>`:''}<div class="geCells" data-y="bag">${M.map(k=>geCell(k,L)).join('')}${M.length?'':`<div class="geNone"><b>${geSlot&&all.length?`가진 ${GEARSLOT[geSlot].n} 장비가 없습니다`:'가방이 비어 있습니다'}</b>${geWhere()}</div>`}</div>`}
 const geWhere=()=>`<dl class="geWhere">${gearWhere().map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 function geBook(L){return`<div class="geSets" data-y="book">${GEARSHOW.map(z=>{const n=GSLOTS.filter(s=>gearGot(z.k+'_'+s)).length,g=GEARGRADE[z.g];return`<section style="--h:${g.c}"><h4>${z.n.replace(/의$/,'')}<small>${g.n}</small><i>${n} / 5</i></h4><div>${GSLOTS.map(s=>geCell(z.k+'_'+s,L,1)).join('')}</div></section>`}).join('')}</div>`}
+const geMixKey=a=>a.split('@')[0],geMixOk=()=>{const S=gearSpare(),c={};geMix=geMix.filter(a=>(c[a]=(c[a]||0)+1)<=(S[a]||0));return S};
+function geMelt(){
+const S=geMixOk(),q=a=>GEAR[geMixKey(a)],M=Object.keys(S).filter(a=>!geSlot||q(a).slot===geSlot).sort((a,b)=>q(a).g-q(b).g||q(a).set-q(b).set||GSLOTS.indexOf(q(a).slot)-GSLOTS.indexOf(q(b).slot));
+return`${geChips()}<div class="geCells" data-y="melt">${M.map(a=>{const z=q(a),r=a.split('@')[1],n=S[a]-geMix.filter(v=>v===a).length;return`<button type="button" class="geCell g${z.g}${n?'':' gone'}" data-g="gemix:${a}" aria-label="${z.n}, ${GEARGRADE[z.g].n}${r?', '+JOBS[r].n+' 귀속':''}, ${n}개">${geCv(z.slot,z.set)}${S[a]>1?`<i>${n}</i>`:''}${n?r?`<span>${JOBS[r].n}</span>`:'':'<span>담음</span>'}</button>`}).join('')}${M.length?'':'<div class="geNone"><b>녹일 수 있는 장비가 없습니다</b><p>장착한 장비는 녹일 수 없습니다.</p></div>'}</div>`}
+function gePot(on){
+const N=GEARBAG.melt,n=geMix.length,full=n===N,G=[1,2,3].map(g=>geMix.filter(a=>GEAR[geMixKey(a)].g===g).length),O=gearOdds(gearFloor(geMix)),names=()=>[3,2].filter(v=>G[v-1]).map(v=>`${GEARGRADE[v].n} 장비 ${G[v-1]}개`).join(', ');
+const pot=`<div class="gePot">${Array.from({length:N},(_,i)=>{const a=geMix[i],q=a&&GEAR[geMixKey(a)];return q?`<button type="button" class="geCell g${q.g}" data-g="geunmix:${i}" aria-label="${q.n} 빼기"${geAsk?' disabled':''}>${geCv(q.slot,q.set)}</button>`:'<u></u>'}).join('')}</div>`;
+if(geAsk&&full)return`<div id="guTold"><div data-y="told"><h3 class="geH">장비 ${N}개를 녹일까요?</h3>${pot}${G[1]||G[2]?`<p class="geWarn">${names()}가 들어 있습니다.</p>`:''}<p class="guMore">녹인 장비는 되돌릴 수 없습니다.</p><ul class="geList">${geMix.map(a=>{const q=GEAR[geMixKey(a)],r=a.split('@')[1];return`<li style="--h:${GEARGRADE[q.g].c}">${q.n}<small>${r?JOBS[r].n+' 귀속':GEARGRADE[q.g].n}</small></li>`}).join('')}</ul></div>
+    <div class="guBtns"><button type="button" class="main" data-g="gemelt"${on?'':' disabled'}>녹이기</button><button type="button" data-g="geno">취소</button></div></div>`;
+return`<div id="guTold"><div data-y="told"><h3 class="geH">용해</h3>${pot}<p class="guMore">장비 ${N}개를 녹이면 아무 부위의 새 장비가 하나 나옵니다.</p>
+    <dl class="geOdds">${[1,2,3].map(g=>`<div${O[g-1]?'':' class="no"'} style="--h:${GEARGRADE[g].c}"><dt>${GEARGRADE[g].n}</dt><dd>${O[g-1]}%</dd></div>`).join('')}</dl><p class="guMore">넣은 것 중 가장 낮은 등급보다 낮은 장비는 나오지 않습니다.</p></div>
+    <div class="guBtns"><button type="button" class="main" data-g="geask"${on&&full?'':' disabled'}>${full?'용해하기':`${n} / ${N}개 담음`}</button>${n?'<button type="button" data-g="geempty">비우기</button>':''}</div></div>`}
 const geTab=on=>gearHold(()=>geTabs(on));
 function geTabs(on){
-const L=gearOf(me.r),q0=gePick&&GEAR[gePick],own=Object.keys(GEAR).filter(k=>gearGot(k)>0).length;
+const L=gearOf(me.r),q0=gePick&&GEAR[gePick],own=gearCount();
 const knot=s=>{const k=L[s],z=GEARSLOT[s],q=GEAR[k];return`<button type="button" class="geKnot ge_${s}${k?'':' none'}" data-g="geslot:${s}" aria-pressed="${geSlot===s}"${k?` style="--h:${GEARGRADE[q.g].c}"`:''} aria-label="${z.n}, ${k?q.n:'빈 자리'}"><span>${geCv(s,k?q.set:0)}</span><b>${z.n}</b></button>`};
 const view=(v,n)=>`<button type="button" data-g="geview:${v}" aria-pressed="${geView===v}">${n}</button>`;
 return`<div id="geRoom">${geNook}<canvas id="geDoll" role="img" aria-label="장비를 입은 내 캐릭터"></canvas>${GSLOTS.map(knot).join('')}
       <button type="button" id="geBig" data-g="gebig" aria-pressed="${!!geBig}">${geBig?'지금 모습':'다 자란 모습'}</button></div>
-    ${geView==='gift'?geGiftBox():`<div id="geAll"><div id="geBar"><div role="group" aria-label="보기">${view('bag',`가방<i>${own}</i>`)}${view('book','도감')}</div>${geView==='bag'&&own?`<button type="button" data-g="gesort">${GESORT[geSort]}</button>`:''}</div>
-      ${gpLeft()?`<button type="button" id="geGiftB" data-g="geview:gift">천년뿌리의 선물 ${gpLeft()}개<i>눌러서 부위 고르기</i></button>`:''}${geView==='book'?geBook(L):geBag(L)}</div>
-    ${q0?geTold(on,gePick,L):geIntro(on,L)}`}`}
+    ${geView==='gift'?geGiftBox():`<div id="geAll"><div id="geBar"><div role="group" aria-label="보기">${view('bag',`가방<i>${own}/${GEARBAG.max}</i>`)}${view('melt','용해')}${view('book','도감')}</div>${geView==='bag'&&own?`<button type="button" data-g="gesort">${GESORT[geSort]}</button>`:''}</div>
+      ${gpLeft()?`<button type="button" id="geGiftB" data-g="geview:gift">천년뿌리의 선물 ${gpLeft()}개<i>눌러서 부위 고르기</i></button>`:''}${geView==='book'?geBook(L):geView==='melt'?geMelt():geBag(L)}</div>
+    ${geView==='melt'?gePot(on):q0?geTold(on,gePick,L):geIntro(on,L)}`}`}
 function geGiftBox(){return`<div id="geGift" data-y="gift"><h3>천년뿌리의 선물<small>${gpLeft()}개</small></h3><p>천년뿌리가 놓아준 장비입니다. 부위를 고르면 그 부위의 장비 ${GEARSETS.length}가지 가운데 하나가 나옵니다. 전설은 ${GEARDROP.grade[2]}%, 귀한 것은 ${GEARDROP.grade[1]}% 확률입니다.</p>
   <div class="geParts">${GSLOTS.map(s=>`<button type="button" data-g="gegift:${s}" aria-pressed="${geGift===s}">${svg(GEARSLOT[s].i)}<b>${GEARSLOT[s].n}</b><span>${GEARSLOT[s].e}</span></button>`).join('')}</div>
   <div class="guBtns"><button type="button" class="main" data-g="geopen"${geGift?'':' disabled'}>${geGift?`${GEARSLOT[geGift].n} 장비 받기`:'부위를 먼저 고르세요'}</button><button type="button" data-g="geview:bag">나중에 고르기</button></div></div>`}
@@ -15777,7 +15806,7 @@ return`<div id="guTold" style="--h:${g.c}"><div data-y="told"><div class="guHead
     <p class="geMain">${z.e} <b>${gearNum(q.slot,q.v)}</b></p>
     ${geSetBox(Z,gearPieces(L2)[q.set-1])}
     ${diff?`<div class="geDiff"><b>${now0?`${GEAR[now0].n}에서 바꾸면`:'장착하면'}</b><ul>${diff}</ul></div>`:''}
-    ${h?`<p class="guGet">${JOBS[h].n}${josa2(JOBS[h].n,'이','가')} 장착하고 있습니다. 장착하면 그 캐릭터에게서는 빠집니다.</p>`:''}${got?can||fit?'':'<p class="guGet">다른 캐릭터에게 귀속된 장비입니다. 하나 더 얻으면 이 캐릭터도 장착할 수 있습니다.</p>':'<p class="guGet">아직 없는 장비입니다.</p>'}
+    ${h?`<p class="guGet">${JOBS[h].n}${josa2(JOBS[h].n,'이','가')} 장착하고 있습니다. 장착하면 그 캐릭터에게서는 빠집니다.</p>`:''}${got?can||fit?'':'<p class="guGet">다른 캐릭터에게 귀속된 장비입니다. 하나 더 얻으면 이 캐릭터도 장착할 수 있습니다.</p>':`<p class="guGet">${gearKept(k)?'보관 중입니다. 가방에 자리가 나면 들어옵니다.':'아직 없는 장비입니다.'}</p>`}
     ${geSayOwn(q)}<p class="geLore">${q.say}</p></div>
     <div class="guBtns">${!got?'':fit?q.own?'<button type="button" disabled>장착 해제<i>귀속 장비</i></button>':`<button type="button" data-g="geout:${q.slot}"${on?'':' disabled'}>장착 해제</button>`
 :`<button type="button" class="main" data-g="geput:${k}"${on&&can?'':' disabled'}>${geSure===k?'한 번 더 누르면 귀속됩니다':'장착'}</button>`}
@@ -15785,10 +15814,10 @@ return`<div id="guTold" style="--h:${g.c}"><div data-y="told"><div class="guHead
 const GEMORE={boss:'보스 피해',mob:'보스가 아닌 적 피해',stun:'기절한 적 피해',full:'체력 80% 이상일 때 피해',ultd:'궁극기 피해',low:'체력 40% 이하일 때 받는 피해 감소',cool:'스킬 쿨타임 감소',mend:'받는 회복량',rest:'방 클리어 시 체력 회복'};
 function geDo(w,a,on){
 const mark=geSure;geSure='';
-if(w==='geview'){geView=a==='gift'&&!gpLeft()?'bag':a;gePick=geGift='';geTry={};chime(1,.4);return guShow()}
+if(w==='geview'){geView=a==='gift'&&!gpLeft()?'bag':a;gePick=geGift='';geTry={};geMix=[];geAsk=0;chime(1,.4);return guShow()}
 if(w==='gecut'){geSlot=geSlot===a?'':a;chime(1,.4);return guShow()}
 if(w==='gesort'){geSort=(geSort+1)%3;chime(1,.4);return guShow()}
-if(w==='geslot'){const k=gearOf(me.r)[a];if(geView==='gift'){geGift=a;return guShow()}if(geView==='book')geView='bag';geSlot=a;geTry={};gePick=k||'';chime(1,.4);return guShow()}
+if(w==='geslot'){const k=gearOf(me.r)[a];if(geView==='gift'){geGift=a;return guShow()}if(geView!=='bag')geView='bag';geMix=[];geAsk=0;geSlot=a;geTry={};gePick=k||'';chime(1,.4);return guShow()}
 if(w==='gebig'){geBig=geBig?0:1;return guShow()}
 if(w==='gepick'){const q=GEAR[a];geLook(a);if(gePick===a){gePick='';geTry={}}else{if(geView==='bag')geTry={};gePick=a;geTry[q.slot]=a;if(gearOf(me.r)[q.slot]===a)delete geTry[q.slot];chime(2,.5)}guKey='';return guShow()}
 if(w==='geset'){for(const s of GSLOTS)geTry[s]=a+'_'+s;[0,2,4].forEach((n,j)=>soon(j*.07,()=>chime(n,.6)));return guTell('한 벌을 입어 봅니다. 장착되지는 않습니다')}
@@ -15796,8 +15825,13 @@ if(w==='geback'){geTry={};gePick='';return guShow()}
 if(w==='gewalk'){if(!camp())return;gearTry=geWear();chime(3,.7);guShut();return toast('입어 보는 중입니다. 내 화면에서만 보입니다')}
 if(w==='geoff'){gearTry='';return guTell('원래 모습으로 돌아왔습니다')}
 if(w==='gegift'){geGift=a;chime(2,.5);return guShow()}
-if(w==='geopen'){const k=gearOpen(geGift);geGift='';if(!k){geView='bag';return guShow()}const q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`획득: ${q.n} · ${GEARGRADE[q.g].n}`)}
+if(w==='geopen'){const k=gearOpen(geGift);geGift='';if(!k){geView='bag';return guShow()}const q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`획득: ${q.n} · ${GEARGRADE[q.g].n}${gearKept(k)?'. 가방이 가득 차 보관했습니다':''}`)}
+if(w==='gemix'){if(geAsk)return;const S=geMixOk();geLook(geMixKey(a));if(geMix.length>=GEARBAG.melt)return guTell(`한 번에 ${GEARBAG.melt}개까지 녹입니다`);if(geMix.filter(v=>v===a).length<(S[a]||0)){geMix.push(a);chime(1+geMix.length,.5)}return guShow()}
+if(w==='geunmix'){if(geAsk)return;geMix.splice(+a,1);chime(1,.4);return guShow()}
+if(w==='geempty'||w==='geno'){if(w==='geempty')geMix=[];geAsk=0;chime(0,.4);return guShow()}
 if(!on)return;
+if(w==='geask'){geMixOk();if(geMix.length===GEARBAG.melt){geAsk=1;chime(1,.5)}return guShow()}
+if(w==='gemelt'){if(!geAsk)return;const z=gearMelt(geMix);geMix=[];geAsk=0;if(z.why)return guTell(z.why);const k=z.k,q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`용해해서 얻음: ${q.n} · ${GEARGRADE[q.g].n}`)}
 if(w==='geput'){const q=GEAR[a];if(q.own&&!gearMine(me.r,a)&&mark!==a){geSure=a;return guShow()}
 const why=gearPut(a);if(why)return guTell(why);geLook(a);delete geTry[q.slot];gearTry='';[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.9)));geFlash();return guTell(`${q.n} 장착${q.own?'. 이 캐릭터에게 귀속되었습니다':''}`)}
 if(w==='geout'){const k=gearOf(me.r)[a],why=gearOff(a);if(why)return guTell(why);gearTry='';chime(0,.5);return guTell(`${GEAR[k].n} 장착 해제`)}}

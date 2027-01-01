@@ -294,7 +294,7 @@
 
   /* ----- 언제 맞추는지: 빛조각, 클리어, 지역 보스, 성장 기록이 달라지면 조금 뒤, 화면을 떠날 때, 돌아왔을 때 ----- */
   const markNow = () => [save.light, save.wins, save.deep, JSON.stringify(save.kit), JSON.stringify(save.gear || 0),
-    ...Object.keys(save.n).filter(k => /^(part|[xbgaeij]_|ev_|oil$|forest(Best|Stage)$)/.test(k)).map(k => k + '=' + save.n[k])].join();
+    ...Object.keys(save.n).filter(k => /^(part|[xbgaeij]_|g[mzhop]_|ev_|oil$|forest(Best|Stage)$)/.test(k)).map(k => k + '=' + save.n[k])].join();
   let mark = markNow(), due = 0, hid = 0;
   const keep0 = keep;
   keep = function () { const r = keep0.apply(this, arguments); if (uid && !due && markNow() !== mark) due = setTimeout(() => { due = 0; mark = markNow(); sync(); }, 5000); return r; };
