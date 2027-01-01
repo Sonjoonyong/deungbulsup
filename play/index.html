@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.a3c4ecc426.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.07 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.9364a71a38.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.08 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1150,7 +1150,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud.ordeal #endD:not([hidden])~#endB{grid-area:5/1}
 }
 #hud.inForest :is(#mapB,#trek,#tip,#errand),#hud:not(.inForest) :is(#forestTitle,#newsOpen,#forestRankB,#forestCall,#forestBag){display:none}
-#hud.inForest{--edge:18px;--row:calc(16px + var(--st));--side:262px}
+#hud.inForest{--edge:18px;--row:calc(16px + var(--st));--side:314px}
 #hud.inForest #party{top:var(--row);left:var(--edge)}
 #hud.inForest #top0{left:var(--side);right:var(--side);transform:none;width:auto;top:var(--row);display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
 #hud.inForest :is(#goal:empty,#party:has(#net:empty):has(#allies:empty)),#hud.inForest #allies i{display:none}
@@ -1193,7 +1193,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud.inForest #net{font-size:12px}
 }
 @container play (max-width:1120px){
-#hud.inForest>*{--edge:8px;--row:calc(6px + var(--st));--side:206px}
+#hud.inForest>*{--edge:8px;--row:calc(6px + var(--st));--side:258px}
 #hud.inForest #goal{font-size:14px;line-height:1.25}
 #hud.inForest #nowB{padding:0 10px}
 #hud.inForest #toast{top:auto;bottom:20%}
@@ -1238,6 +1238,10 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud #stageB button:first-child{border-radius:6px 0 0 6px;border-right:0}#hud #stageB button:last-child{border-radius:0 6px 6px 0}
 #hud #stageB button[aria-pressed=true]{background:#1d5c56;color:#ffe9b4}#hud #stageB button:last-child[aria-pressed=true]{background:#7a2c22;border-color:#ff9a6a;color:#ffe2c4}#hud #stageB .lock{opacity:.7}
 .flat #hud #stageB button{padding:0 12px;font-size:14.5px}
+#hud.inForest #top0:has(#stageB:not([hidden])){flex-wrap:wrap;row-gap:5px}
+.flat #hud.inForest #top0:has(#stageB:not([hidden])) #goal{flex:0 0 100%;max-width:100%;box-sizing:border-box;margin:0}
+.flat #hud #stageB button,.flat #hud #top0:has(#stageB:not([hidden])) #nowB{min-height:42px}
+.touch.flat #hud.inForest:has(#stageB:not([hidden])) #toast{top:calc(102px + var(--st))}
 #hud :is(#forestGrow,#growB,#forestBag,#guTabs button){position:relative}
 .due::after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 7px 2px #ffc45aa6}
 #lvN{position:relative;margin:0 auto 0 9px;font-style:normal;color:#ffe3a3;letter-spacing:.02em}#lvN.due::after{right:-13px;top:50%;margin-top:-4px}
@@ -1538,6 +1542,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 @media(max-width:860px){.flat #guMain.gear{grid-template-columns:184px minmax(0,1fr) 200px;gap:9px}}
 .slim.flat #guMain.gear{grid-template-columns:140px minmax(0,1fr) 164px;gap:7px}.slim.flat #hud #grow #geBar button{padding:0 7px;font-size:13px}.slim #hud #grow #guTabs button,.slim.flat #hud #grow #guTabs button{min-width:46px;padding:0 5px}.slim.flat .geCells{--c:54px;--s:60px}
 .slim:not(.flat) #guMain.gear{grid-template:230px minmax(190px,1fr) minmax(150px,auto)/minmax(0,1fr);gap:12px;overflow-y:auto}.slim:not(.flat) #geRoom{max-width:300px;width:100%;margin:0 auto}.slim:not(.flat) .geKnot>span{width:48px;height:48px}.slim:not(.flat) .geKnot canvas{width:38px;height:38px}.slim:not(.flat) #geGift{grid-column:1;grid-row:2/-1}.slim:not(.flat) .geParts{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1000px){body:not(.flat):not(.slim) .geCells{--c:66px;--s:72px;gap:6px}}
 .touch.flat #hud #party{width:auto;max-width:none;margin:0;padding:0;background:none;text-shadow:0 0 3px #000,0 0 5px #000,0 1px 2px #000}
 .touch.flat #hud:not(.inForest) #party:has(#net:empty){top:calc(9px + var(--st))}
 .touch.flat #hud:not(.inForest) #net:not(:empty){max-width:158px}
@@ -1987,8 +1992,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.07","t":"하드 단계가 생겼어요","p":["모험과 오늘의 숲이 노말과 하드, 두 단계로 나뉘었어요. 문 앞에서 단계를 고르고 떠나요.","둘 중 하나를 노말로 한 번 끝까지 클리어하면 하드가 열려요. 하드는 노말보다 훨씬 어려워요.","적이 강하고 더 자주 공격하고, 마지막 방에는 보스가 둘 나와요. 전멸한 뒤 재시작할 수 있는 횟수도 정해져 있어요.","대신 빛조각과 경험치를 노말의 2.2배 받아요. 숲의 깊이는 없어졌고, 전에 깊이를 하나라도 열었다면 하드가 이미 열려 있어요.","장비는 열다섯 세트, 75가지가 되었어요. 같은 세트를 2개나 4개 장착하면 세트 능력치가 더해져요.","얻은 장비는 장비 창의 가방에 모이고, 도감에서는 아직 없는 장비도 미리 입어 볼 수 있어요. 하드에서 보스를 처치할 때마다 25% 확률로 장비가 나와요.","영원의 숲의 천년뿌리에게서는 70% 확률로 나오고, 원하는 부위를 고를 수 있어요. 나온 장비가 흔한 장비일 확률은 30%, 귀한 장비는 50%, 전설 장비는 20%예요.","흔한 장비는 모든 캐릭터가 돌려 쓸 수 있고, 귀한 장비와 전설 장비는 처음 장착한 캐릭터에게 귀속돼요."]},{"v":"12.06","t":"직업마다 새 모습이 생겼어요","p":["성장 창에 장비 쪽이 생겼어요. 캐릭터마다 무기, 머리, 갑옷, 망토, 신발을 하나씩 장착할 수 있고, 장착한 장비는 내 캐릭터의 모습에 그대로 보여요.","함께 노는 친구의 화면에도 보여요. 장비를 얻는 곳은 아직 준비하고 있어요.","그동안 장비 창에서 네 벌을 미리 입어 보고, 그 모습으로 대기 숲을 걸어 볼 수 있어요. 계정 공용 장비는 빼서 다른 캐릭터가 이어 쓸 수 있고, 캐릭터 귀속 장비는 처음 장착한 캐릭터의 것이 되어 뺄 수 없어요."]},{"v":"12.05","t":"휴대폰의 대기 숲을 다듬었어요","p":["작은 휴대폰의 대기 숲에서 골렘에게 맞을 때 나오는 숫자가 위쪽 출발 안내와 겹치던 것을 고쳤어요. 이제 이름 옆에 떠요."]}]</script>
-<script src="../pack/game.a3c4ecc426.js" onerror="again(this)"></script>
-<script src="../assets/settings.182eaef9dd.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.7905a9534a.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.08","t":"가려지던 출발을 고쳤어요","p":["휴대폰에서 모험의 문과 오늘의 숲 문 앞에 섰을 때 출발 버튼이 오른쪽 위 버튼에 가리던 것을 고쳤어요. 가방과 도감의 장비 그림도 칸에 꽉 차게 키웠어요."]},{"v":"12.07","t":"하드 단계가 생겼어요","p":["모험과 오늘의 숲이 노말과 하드, 두 단계로 나뉘었어요. 문 앞에서 단계를 고르고 떠나요.","둘 중 하나를 노말로 한 번 끝까지 클리어하면 하드가 열려요. 하드는 노말보다 훨씬 어려워요.","적이 강하고 더 자주 공격하고, 마지막 방에는 보스가 둘 나와요. 전멸한 뒤 재시작할 수 있는 횟수도 정해져 있어요.","대신 빛조각과 경험치를 노말의 2.2배 받아요. 숲의 깊이는 없어졌고, 전에 깊이를 하나라도 열었다면 하드가 이미 열려 있어요.","장비는 열다섯 세트, 75가지가 되었어요. 같은 세트를 2개나 4개 장착하면 세트 능력치가 더해져요.","얻은 장비는 장비 창의 가방에 모이고, 도감에서는 아직 없는 장비도 미리 입어 볼 수 있어요. 하드에서 보스를 처치할 때마다 25% 확률로 장비가 나와요.","영원의 숲의 천년뿌리에게서는 70% 확률로 나오고, 원하는 부위를 고를 수 있어요. 나온 장비가 흔한 장비일 확률은 30%, 귀한 장비는 50%, 전설 장비는 20%예요.","흔한 장비는 모든 캐릭터가 돌려 쓸 수 있고, 귀한 장비와 전설 장비는 처음 장착한 캐릭터에게 귀속돼요."]},{"v":"12.06","t":"직업마다 새 모습이 생겼어요","p":["성장 창에 장비 쪽이 생겼어요. 캐릭터마다 무기, 머리, 갑옷, 망토, 신발을 하나씩 장착할 수 있고, 장착한 장비는 내 캐릭터의 모습에 그대로 보여요.","함께 노는 친구의 화면에도 보여요. 장비를 얻는 곳은 아직 준비하고 있어요.","그동안 장비 창에서 네 벌을 미리 입어 보고, 그 모습으로 대기 숲을 걸어 볼 수 있어요. 계정 공용 장비는 빼서 다른 캐릭터가 이어 쓸 수 있고, 캐릭터 귀속 장비는 처음 장착한 캐릭터의 것이 되어 뺄 수 없어요."]}]</script>
+<script src="../pack/game.9364a71a38.js" onerror="again(this)"></script>
+<script src="../assets/settings.33e66fc85c.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.7905a9534a.js" onerror="again(this)"></script>
 </body>
 </html>

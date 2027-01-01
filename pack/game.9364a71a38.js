@@ -2002,7 +2002,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.07';
+const PATCH='12.08';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -15718,7 +15718,11 @@ const geArts=new Map(),GEPX=112;
 function geArt(r,slot,set){
 const c=me.c|0,key=[r,c,slot,set].join('/');let a=geArts.get(key);if(a)return a;if(geArts.size>120){for(const v of geArts.values())freeArt(v);geArts.clear()}
 const keep=LK,n=LOOKTOP,w=GSLOTS.map(s=>s===slot?set.toString(36):'0').join(''),F=GWFORM[r];let t;LK=LOOKS[n];try{t=growPart(r,n,COLORS[c]||COLORS[0],w,slot,F)}finally{LK=keep}
-a=mk(GEPX,GEPX);const q=a.getContext('2d'),z=GEPX*.96/Math.max(t.w,t.h);q.imageSmoothingQuality='high';q.drawImage(t.c,(GEPX-t.w*z)/2,(GEPX-t.h*z)/2,t.w*z,t.h*z);freeArt(t.c);geArts.set(key,a);return a}
+const[x,y,W,H]=geTrim(t.c);a=mk(GEPX,GEPX);const q=a.getContext('2d'),z=GEPX*.94/Math.max(W,H);q.imageSmoothingQuality='high';q.drawImage(t.c,x,y,W,H,(GEPX-W*z)/2,(GEPX-H*z)/2,W*z,H*z);freeArt(t.c);geArts.set(key,a);return a}
+function geTrim(c){
+const n=48,k=mk(n,n),q=k.getContext('2d',{willReadFrequently:true}),W=c.width,H=c.height;q.drawImage(c,0,0,n,n);let d;try{d=q.getImageData(0,0,n,n).data}catch{}freeArt(k);if(!d)return[0,0,W,H];
+let a=n,b=n,e=-1,f=-1;for(let i=3;i<d.length;i+=4)if(d[i]>70){const x=(i>>2)%n,y=(i>>2)/n|0;a=Math.min(a,x);e=Math.max(e,x);b=Math.min(b,y);f=Math.max(f,y)}
+if(e<0)return[0,0,W,H];a=Math.max(0,a-1);b=Math.max(0,b-1);e=Math.min(n,e+2);f=Math.min(n,f+2);return[a/n*W,b/n*H,(e-a)/n*W,(f-b)/n*H]}
 const geHas=(slot,set)=>geArts.has([me.r,me.c|0,slot,set].join('/'));
 function geIcon(cv,slot,set){const key=[me.r,me.c,slot,set].join();if(cv.dataset.k===key)return;cv.dataset.k=key;cv.width=cv.height=GEPX;cv.getContext('2d').drawImage(geArt(me.r,slot,set),0,0)}
 let geLate=[];
@@ -15795,7 +15799,7 @@ if(w==='gegift'){geGift=a;chime(2,.5);return guShow()}
 if(w==='geopen'){const k=gearOpen(geGift);geGift='';if(!k){geView='bag';return guShow()}const q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`획득: ${q.n} · ${GEARGRADE[q.g].n}`)}
 if(!on)return;
 if(w==='geput'){const q=GEAR[a];if(q.own&&!gearMine(me.r,a)&&mark!==a){geSure=a;return guShow()}
-const why=gearPut(a);if(why)return guTell(why);delete geTry[q.slot];gearTry='';[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.9)));geFlash();return guTell(`${q.n} 장착${q.own?'. 이 캐릭터에게 귀속되었습니다':''}`)}
+const why=gearPut(a);if(why)return guTell(why);geLook(a);delete geTry[q.slot];gearTry='';[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.9)));geFlash();return guTell(`${q.n} 장착${q.own?'. 이 캐릭터에게 귀속되었습니다':''}`)}
 if(w==='geout'){const k=gearOf(me.r)[a],why=gearOff(a);if(why)return guTell(why);gearTry='';chime(0,.5);return guTell(`${GEAR[k].n} 장착 해제`)}}
 const geFlash=()=>{if(!calm)soon(.02,()=>$('geDoll')?.animate?.([{filter:'brightness(2.4)'},{filter:'none'}],{duration:520,easing:'ease-out'}))};
 $('forestBag').onclick=()=>{$('forestBag').blur();geView=gpLeft()?'gift':'bag';showGrow('gear')};
@@ -16988,7 +16992,7 @@ return m.n+' · '+m.s+stageWho()+(late.length?' · 기다리는 중 '+late.map(o
 }
 const stageB=document.createElement('div');stageB.id='stageB';stageB.hidden=true;stageB.setAttribute('role','group');stageB.setAttribute('aria-label','단계');$('goal').after(stageB);
 const stagePal=()=>people().find(o=>(o.tr|0)>0);
-const stageWho=()=>{const t=tierPick(),p=t&&!(save.tier>0)?stagePal():null;return ' · '+stageName(t)+(p?'('+p.name+' 선택)':'')};
+const stageWho=()=>{const t=tierPick(),p=t&&!(save.tier>0)?stagePal():null;return p?' · 하드('+p.name+' 선택)':''};
 let stageK='';
 function stage(){
 const i=me.gate??-1,on=camp()&&me.in&&!me.out&&(i===0||i===1)&&!busy()&&!me.down;
