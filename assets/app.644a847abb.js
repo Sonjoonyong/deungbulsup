@@ -3,11 +3,80 @@
   const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
   const page=document.body.dataset.page;
   function choose(buttons,button) {for(const b of buttons)b.setAttribute('aria-pressed',String(b===button))}
-  const heroes=all('[data-hero]');
+  // 큰 배경은 선택한 한 장만 더 받아요. 늦게 도착한 그림이 다음 선택을 덮지 않게 해요.
+  const views=all('[data-view]');
+  function browse(list,move){
+    list.forEach((button,i)=>button.addEventListener('keydown',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey)return;
+      const j={ArrowLeft:(i+list.length-1)%list.length,ArrowRight:(i+1)%list.length,Home:0,End:list.length-1}[e.key];
+      if(!Number.isInteger(j))return;
+      e.preventDefault();list[j].focus({preventScroll:true});move(list[j]);
+    }));
+  }
+  function swipe(area,next){
+    let start;
+    area.addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('button,a,input')?e.touches[0]:null},{passive:true});
+    area.addEventListener('touchcancel',()=>{start=null},{passive:true});
+    area.addEventListener('touchend',e=>{
+      if(!start)return;
+      const t=e.changedTouches[0],dx=t.clientX-start.clientX,dy=t.clientY-start.clientY;
+      start=null;
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.8)next(dx<0?1:-1);
+    },{passive:true});
+  }
+  if(views.length){
+    const header=$('forest-top'),first=$('firstView'),label=$('viewName');
+    let current=views[0],wanted=current,ticket=0;
+    async function change(b){
+      const request=++ticket,{place,src,small,alt}=b.dataset;
+      wanted=b;
+      for(const v of views)v.classList.toggle('waiting',v===b&&current!==b);
+      label.textContent=current.dataset.place;
+      if(current===b)return;
+      let pic;
+      if(src){
+        pic=new Image();pic.className='scenery';pic.alt=alt;
+        pic.sizes='(max-width:760px) 100vw, max(100vw, 150vh)';pic.srcset=small+' 1440w, '+src+' 2240w';pic.src=src;
+        try{await pic.decode()}catch{
+          if(request===ticket){b.classList.remove('waiting');wanted=current;label.textContent='다시 시도해 주세요'}
+          return;
+        }
+        if(request!==ticket)return;
+      }
+      header.querySelector('.scenery')?.remove();
+      if(pic)first.after(pic);
+      first.hidden=!!pic;header.dataset.scene=b.dataset.view;
+      current=b;b.classList.remove('waiting');choose(views,b);label.textContent=place;
+    }
+    for(const b of views)b.onclick=()=>change(b);
+    browse(views,change);
+    swipe(header,dir=>change(views[(views.indexOf(wanted)+dir+views.length)%views.length]));
+  }
+  const heroes=all('[data-hero]'),looks=all('[data-look]');
   for (const hero of heroes) hero.onclick=()=>{
     choose(heroes,hero);
     all('.bio').forEach((el,i)=>el.hidden=i!==Number(hero.dataset.hero));
+    const rail=hero.parentElement;
+    if(rail.scrollWidth>rail.clientWidth){
+      const x=hero.getBoundingClientRect().left-rail.getBoundingClientRect().left;
+      rail.scrollLeft+=x+(hero.offsetWidth-rail.clientWidth)/2;
+    }
   };
+  if(looks.length){
+    for(const button of looks)button.onclick=()=>{
+      choose(looks,button);
+      const grown=button.dataset.look==='growth';
+      for(const panel of all('.act')){
+        panel.firstElementChild.hidden=grown;
+        panel.querySelector('.portrait').hidden=!grown;
+      }
+    };
+    browse(heroes,b=>b.click());browse(looks,b=>b.click());
+    swipe($('guardians').querySelector('.stage'),dir=>{
+      const i=heroes.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+      heroes[(i+dir+heroes.length)%heroes.length].click();
+    });
+  }
   // 여덟 등불: 누른 등불은 켜진 채로 남는다. 다음 숲의 그림은 그때 받는다
   const lamps=all('[data-land]');
   for(const lamp of lamps)lamp.onclick=()=>{
@@ -16,6 +85,7 @@
     const n=lamps.filter(b=>b.classList.contains('lit')).length;
     $('lampCount').textContent=n<8?'켜진 등불 '+n+'개, 남은 등불 '+(8-n)+'개':'여덟 등불이 모두 켜졌어요. 이제 진짜 숲에서 켜 주세요.';
   };
+  if(lamps.length)browse(lamps,b=>b.click());
   // 레이드: 천년뿌리의 앞면과 뒷면을 밀어서 견준다
   if($('cut')){const cut=$('cut'),two=cut.parentElement,move=()=>two.style.setProperty('--cut',cut.value+'%');cut.oninput=move;move()}
   // 위쪽 줄: 첫 화면의 단추가 지나가면 이름과 게임 시작이 따라온다
