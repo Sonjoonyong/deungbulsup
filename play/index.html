@@ -39,8 +39,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.64bfcec372.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.19 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.a7a6ed7757.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.20 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -792,6 +792,8 @@ body.thin #cards.four{grid-template-columns:1fr 1fr}
 .touch #ver.in.run{bottom:calc(66px + var(--sb)*.6);width:max-content;max-width:min(310px,calc(100% - 520px));font-size:13px;text-align:center}
 #hud.pick #trek,.flat #hud.pick :is(#goal,#errand,#bits,#tip),.flat #hud.talk :is(#goal,#errand,#bits){opacity:0;transition-delay:0s}
 .flat #hud.pick #toast{top:calc(7px + var(--st));max-width:calc(100% - 436px);padding-top:3px;padding-bottom:3px;font-size:14px;line-height:1.3}
+body:not(.flat) #hud.choose #tip,body:not(.flat) #hud.choose:has(#toast.on) #goal{opacity:0;transition-delay:0s}
+body:not(.flat) #hud.choose #toast{top:14px}
 .touch #hud.pick :is(#acts,#pJ,#ring){opacity:.28}
 .touch #hud.choose #me{opacity:0} 
 @media (max-width:760px){.flat #hud #blessL{font-size:13px;letter-spacing:-.02em}} 
@@ -1599,7 +1601,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 #names label span{display:block;margin-bottom:5px;font-size:14px;color:#a9cfc2}
 #names input{width:100%;height:46px;padding:0 12px;border:1px solid #7fbfae66;border-radius:6px;background:#04191c80;color:#fff3d6;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}#names input[aria-invalid=true]{border-color:#ffb08a}#names input::placeholder{color:#8fb0a6}
 #names button{min-height:46px;width:100%;padding:0 18px;border-radius:6px;font:inherit;font-weight:700;white-space:nowrap}#names .no{width:auto;border:1px solid #7fbfae66;background:none;color:#fff3d6;font-weight:400}
-#names.edit .end{display:flex;gap:8px;margin-top:12px}#names.edit #namesGo{width:auto;min-width:140px}
+#names.edit .end{display:flex;gap:8px;margin-top:12px}#names .end.two{display:flex;gap:8px}#names.edit #namesGo{width:auto;min-width:140px}
 #names .bad{color:#ffb9a0}#names .bad:empty{display:none}#names .note b{color:#ffe3a3}
 @media(max-height:500px){#names{place-items:start center;padding-top:calc(8px + var(--st,0px))}#names>div{padding:9px 16px 10px;width:min(700px,100%)}#names h2{margin:0;font-size:18px}#names p{margin:4px 0;font-size:13.5px;line-height:1.4}#names .row{margin-top:4px;gap:6px 10px}#names label span{margin-bottom:2px;font-size:13px}#names :is(input,button){height:44px;min-height:44px}#names.edit .end{margin-top:8px}}
 body.turned>#names{place-items:start}body.turned>#names>div{width:min(560px,62%)}body.turned>#names .row{grid-template-columns:1fr 1fr}body.turned>#names:not(.edit) .end{grid-column:1/-1}
@@ -2006,8 +2008,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.19","t":"홈페이지의 작은 불빛","p":["화면이 촘촘한 휴대폰과 PC에서 홈페이지의 불티를 그릴 때 기기에 걸리는 부담을 줄였어요."]},{"v":"12.18","t":"작은 버그를 더 고쳤어요","p":["모험 중에도 오른쪽 위에 남아 있던 장비, 랭킹, 친구 버튼을 숨겼어요. 랭킹과 친구는 눌러도 아무 일이 없었어요.","대기 숲으로 돌아오면 다시 보여요. 내 이름과 표시가 숲 친구들의 말풍선과 제단의 글을 가리지 않게 했어요.","이어하기로 돌아왔을 때 선택지가 지역 이름과 겹치던 것도 고쳤어요. 걷기, 점프, 공격, 스킬을 이미 써 봤다면 모험을 시작해도 다시 알려 주지 않아요.","궁극기가 준비됐다는 알림에는 설정에서 바꾼 키가 나와요."]},{"v":"12.17","t":"새로워진 홈페이지","p":["이끼 숲부터 꺼진 숲까지 네 가지 전투 풍경을 골라 보세요. 등불지기 소개에서 성장 모습을 누르면 아홉 직업의 첫 모험과 성장한 모습을 나란히 볼 수 있어요."]}]</script>
-<script src="../pack/game.64bfcec372.js" onerror="again(this)"></script>
-<script src="../assets/settings.dcc57b6351.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.6f661bbf80.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.1693bf4d7f.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.20","t":"직업을 다시 고를 수 있어요","p":["모험 중에 처음 하는 직업을 골랐다가 마음이 바뀌면, 캐릭터 이름을 묻는 창에서 뒤로 눌러 직업 화면으로 돌아갈 수 있어요. 고르는 상자의 제목을 도움말과 알림이 덮지 않게 했고, 이미 클리어한 방에서 적을 처치하라고 하던 글도 고쳤어요.","장비 창의 안내 글은 옷장에 가려지지 않아요."]},{"v":"12.19","t":"홈페이지의 작은 불빛","p":["화면이 촘촘한 휴대폰과 PC에서 홈페이지의 불티를 그릴 때 기기에 걸리는 부담을 줄였어요."]},{"v":"12.18","t":"작은 버그를 더 고쳤어요","p":["모험 중에도 오른쪽 위에 남아 있던 장비, 랭킹, 친구 버튼을 숨겼어요. 랭킹과 친구는 눌러도 아무 일이 없었어요.","대기 숲으로 돌아오면 다시 보여요. 내 이름과 표시가 숲 친구들의 말풍선과 제단의 글을 가리지 않게 했어요.","이어하기로 돌아왔을 때 선택지가 지역 이름과 겹치던 것도 고쳤어요. 걷기, 점프, 공격, 스킬을 이미 써 봤다면 모험을 시작해도 다시 알려 주지 않아요.","궁극기가 준비됐다는 알림에는 설정에서 바꾼 키가 나와요."]}]</script>
+<script src="../pack/game.a7a6ed7757.js" onerror="again(this)"></script>
+<script src="../assets/settings.c6671439d3.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.6f661bbf80.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.1693bf4d7f.js" onerror="again(this)"></script>
 </body>
 </html>

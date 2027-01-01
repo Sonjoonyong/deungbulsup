@@ -2006,7 +2006,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.19';
+const PATCH='12.20';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3152,12 +3152,13 @@ const h=put('h2',edit?'이름 바꾸기':first?L.length>1?'모험단과 캐릭�
 if(!edit&&!first)box.append(put('p',`[${guildName()}] 모험단에서 ${JOBS[r].n}의 첫 모험입니다.`));
 for(const[k,label,value,hint]of L){const l=document.createElement('label'),i=document.createElement('input');i.type='text';i.maxLength=NAMEMAX;i.autocomplete='off';i.spellcheck=false;i.setAttribute('autocorrect','off');i.setAttribute('enterkeyhint','done');i.placeholder=hint;i.value=value;i.dataset.r=k||'guild';l.append(put('span',label),i);row.append(l)}
 const ok=put('button',edit?'저장':'이 이름으로 시작');ok.type='submit';ok.id='namesGo';const end=document.createElement('div');end.className='end';end.append(ok);
-if(edit){const no=put('button','닫기','no');no.type='button';no.id='namesNo';no.onclick=nameHide;end.append(no)}else row.append(end);
+if(edit){const no=put('button','닫기','no');no.type='button';no.id='namesNo';no.onclick=nameHide;end.append(no)}else{if(nameBack()){const no=put('button','뒤로','no');no.type='button';no.id='namesBack';no.onclick=nameHide;end.classList.add('two');end.prepend(no)}row.append(end)}
 const bad=put('p','','bad');bad.id='namesBad';bad.setAttribute('role','alert');
 const note=put('p','','note');note.append(put('b','이름과 기록은 랭킹에서 모두에게 저절로 공개됩니다.'),' 실명은 쓰지 마세요.',...(!edit&&first?[' 이번 주에 남긴 기록에도 이 이름이 보입니다.']:[]),edit?' 최대 10자.':' 최대 10자, 나중에 설정에서 바꿀 수 있습니다.');
 box.append(row,bad,note);if(edit)box.append(end);
 box.onsubmit=e=>{e.preventDefault();nameDone()};const wrap=document.createElement('div');wrap.append(box);nameBox.className=edit?'edit':'';nameBox.replaceChildren(wrap);nameBox.hidden=false;nameBox.scrollTop=0;
 letGo();(L.length&&!edit?nameBox.querySelector('input'):ok).focus({preventScroll:true})}
+const nameBack=()=>!!(nameAsk?.go&&!nameAsk.edit&&guildName()&&me.out&&!$('start').hidden);
 function nameHide(){
 const q=nameAsk;nameAsk=null;nameBox.hidden=true;nameBox.replaceChildren();document.activeElement?.blur?.();letGo();setTimeout(()=>scrollTo(0,0),60);return q}
 function nameDone(){
@@ -3174,7 +3175,7 @@ nameShow({r,go,guild:guildName()});return true}
 function editNames(){if(namesOpen()&&!nameAsk.edit)return;nameShow({r:me.r,edit:1})}
 addEventListener('keydown',e=>{
 if(nameBox.hidden||e.ctrlKey||e.metaKey||/^F\d/.test(e.code))return;e.stopImmediatePropagation();
-if(e.code==='Escape'){e.preventDefault();if(nameAsk?.edit)nameHide();return}
+if(e.code==='Escape'){e.preventDefault();if(nameAsk?.edit||nameBack())nameHide();return}
 const L=[...nameBox.querySelectorAll('input,button')],i=L.indexOf(e.target);
 if(i<0){e.preventDefault();L[0]?.focus({preventScroll:true})}else if(e.code==='Tab'&&(e.shiftKey?i===0:i===L.length-1)){e.preventDefault();L[e.shiftKey?L.length-1:0].focus({preventScroll:true})}},true);
 function nameTick(){
@@ -8634,7 +8635,7 @@ const t=now(),age=t-R.at,c=pick2;if(c.ep!==R.ep)pick2={i:-1,h:0,want:0,at:[],of:
 if(!me.in||R.k==='halt')return;fateTick(t,age);rewardTick();
 if(fateAt(R.d)&&me.fd[2]<R.d){me.fd[2]=R.d;takeFate(R.d)}
 if(!choiceOpen())return;const k=choiceKey(),L=shownOpts(k),X=spotsX(k),T=performance.now();
-if(!c.say&&me.picks<=0&&t-R.clearAt>2){c.say=1;if(!boxOn())toast(`${CHOICES[k].n}: 함께 선택하세요`)}
+if(!c.say&&me.picks<=0&&t-R.clearAt>2&&!$('zone').classList.contains('on')){c.say=1;if(!boxOn())toast(`${CHOICES[k].n}: ${S.others.size?'함께':'번호 위에 서서'} 선택하세요`)}
 if(Math.abs(me.x-evX())<420)c.met=1;
 const P=[me,...[...S.others.values()].filter(o=>o.r&&T-o.at<3000&&o.ld>0&&o.ep===R.ep)].filter(e=>!e.down),at=X.map(()=>0);let last=null;
 for(const e of P){const i=X.findIndex(x=>Math.abs(x-e.x)<SPOT&&e.y>ground(x)-70);e.spot=i;if(i>=0)at[i]++}
@@ -15764,7 +15765,7 @@ const q=c.getContext('2d'),t=calm?.5:now(),z=Math.min(h/152,w/122);q.setTransfor
 q.fillStyle='#02101266';q.beginPath();q.ellipse(0,1,34,5.500,0,0,TAU);q.fill();
 hero(q,{r:me.r,c:me.c,hat:me.hat,wr:geWear(),gw:geBig?LOOKTOP:lookOf(me).n,vx:0,vy:0,f:1,g:true,seed:me.seed||1,walk:0},t)}
 let geRolls=0;function geRoll(){geRolls=!guBox.hidden&&guTab==='gear'&&(!calm||geLate.length)?1:0;if(geRolls){geBake(6);geDoll();requestAnimationFrame(geRoll)}}
-const GENOOK='M24 300V104C24 40 62 8 110 8S196 40 196 104V300Z',geNook=`<svg class="geNook" viewBox="0 0 220 312" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="geG" cx=".5" cy=".36" r=".72"><stop offset="0" stop-color="#3a6a55"/><stop offset=".5" stop-color="#14403f"/><stop offset="1" stop-color="#061d20"/></radialGradient></defs><path class="b" d="M8 312C14 250 2 200 8 120C10 46 52 -6 110 -6S208 46 212 120C218 200 206 250 212 312Z"/><path class="g" d="${GENOOK}"/><path class="l" d="M15 300C18 220 8 180 16 112C20 52 58 1 110 1S200 52 204 112C212 180 202 220 205 300"/><path class="e" d="${GENOOK}"/><path class="f" d="M24 300H196V284Q110 268 24 284Z"/></svg>`;
+const GENOOK='M24 300V104C24 40 62 8 110 8S196 40 196 104V300Z',geNook=`<svg class="geNook" viewBox="0 -8 220 320" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="geG" cx=".5" cy=".36" r=".72"><stop offset="0" stop-color="#3a6a55"/><stop offset=".5" stop-color="#14403f"/><stop offset="1" stop-color="#061d20"/></radialGradient></defs><path class="b" d="M8 312C14 250 2 200 8 120C10 46 52 -6 110 -6S208 46 212 120C218 200 206 250 212 312Z"/><path class="g" d="${GENOOK}"/><path class="l" d="M15 300C18 220 8 180 16 112C20 52 58 1 110 1S200 52 204 112C212 180 202 220 205 300"/><path class="e" d="${GENOOK}"/><path class="f" d="M24 300H196V284Q110 268 24 284Z"/></svg>`;
 const geCv=(s,n)=>`<canvas data-s="${s}" data-n="${n}" aria-hidden="true"></canvas>`;
 function geState(k,L){const q=GEAR[k],got=gearGot(k),free=gearFree(k);if(L[q.slot]===k)return{s:'장착 중',on:1};if(!got)return{s:'',off:1};if(q.own&&gearMine(me.r,k))return{s:'내 귀속'};if(free)return{s:''};
 const h=q.own?gearJobs().find(r=>gearMine(r,k)):gearHolder(k,me.r);return{s:h?JOBS[h].n:'',off:q.own?1:0,h}}
@@ -17598,7 +17599,7 @@ $('solo').onclick=()=>{if(waking||me.out||askNames(me.r,()=>$('solo').onclick())
 function enter(quiet){bakeUp(2);freeArt(glade);glade=null;nameMe();const j=JOBS[me.r];me.in=true;me.out=false;me.acted=1;const hp0=!camp()&&me.vrOf?me.hp/((me.maxWas||me.hp)||1):1;
 if(me.vrOf!==me.r||me.vrFor!==me.r){me.vr=bornVr();me.vrOf=me.r;me.offer=null;me.pot&&=me.pot.filter(q=>!BLESS[q.k].j||BLESS[q.k].j===me.r);if(!me.pot?.length)me.pot=null}if(camp())me.down=0;me.mh=extraHp();me.hp=me.down?0:Math.max(1,maxHp(me)*Math.min(1,hp0));if(!camp()){me.x=120+standAt()*50;me.y=ground(me.x)}me.cd=[0,0,0];me.ult=0;wearBack();askKeep();settledSay();me.seed=Math.random()*9;G.next=now()+3;$('start').hidden=true;$('hud').hidden=false;$('jobn').textContent=j.n;$('pas').textContent=pasText(me.r);
 skillButtons();
-try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;R.at=now();R.own=true;size();if(quiet&&camp());else if(camp())title('큰 나무',CAMPSAY);else title(`${ZONES[zoneOf(R.d)].n} · ${ROOMS[R.k].n}`,ROOMS[R.k].d);askBless();stash();if(!quiet)firstTale()}
+try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c})}catch{}lastPut=0;R.at=now();R.own=true;size();if(quiet&&camp());else if(camp())title('큰 나무',CAMPSAY);else title(`${ZONES[zoneOf(R.d)].n} · ${ROOMS[R.k].n}`,R.clear?ZONES[zoneOf(R.d)].d:ROOMS[R.k].d);askBless();stash();if(!quiet)firstTale()}
 $('card').addEventListener('submit',e=>{e.preventDefault();if(waking||askNames(me.r,()=>$('card').requestSubmit()))return;nameMe();enableAudio();
 const code=codeNow();document.activeElement?.blur();
 if(NET.kind==='code'&&code!==NET.code){try{localStorage.dbs_me=JSON.stringify({name:me.name,r:me.r,c:me.c});history.replaceState(null,'',code?'#'+code:location.pathname+location.search)}catch{}if(code&&lobbyOk())lobPut('s','dbs_lob',{code,t:Date.now()});location.reload();return}
