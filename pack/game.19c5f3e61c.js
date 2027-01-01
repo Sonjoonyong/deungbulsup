@@ -2002,7 +2002,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.08';
+const PATCH='12.09';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -17002,7 +17002,7 @@ const b=(t,n,lock)=>'<button type="button" data-t="'+t+'" aria-pressed="'+((save
 stageB.innerHTML=b(0,'노말')+b(TIERS,open?'하드':'하드 잠김',!open)
 }
 stageB.onclick=e=>{
-const b=e.target.closest?.('[data-t]');if(!b)return;const t=+b.dataset.t;b.blur();me.acted=1;
+const b=e.target.closest?.('[data-t]');if(!b||!camp())return;const t=+b.dataset.t;b.blur();me.acted=1;
 if(t&&!hardOpen())return toast('노말을 한 번 클리어하면 하드가 열립니다');
 if(R.hold>0)R.hold=0;save.tier=t;keep();chime(t?0:3,.7);
 toast(t?'하드: 적이 훨씬 강하고 보스가 더 많은 공격을 씁니다. 보스마다 '+gearPct(GEARDROP.boss)+' 확률로 장비가 나옵니다':'노말: 처음 도전하는 단계입니다')
