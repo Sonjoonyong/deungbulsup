@@ -623,7 +623,7 @@ const gearTint=(w,slot,c)=>{const s=gearNo((w||'')[slot]);return s?gearDyeOf(s,'
 let gearTry='';
 function wearOf(e){const w=gearTry&&e===me&&camp()?gearTry:e.wr;return w&&w!=='00000'?w:''}
 function gearSpots(){
-const{f,u,w}=LK;if(f===2)return{hx:10,hy:-97,hw:14.5,hs:.72,cx:4,cy:-64,cs:.95,by:-25,bw:6};
+const{f,u,w}=LK;if(f===2)return{hx:10,hy:-97,hw:14.5,hs:1,cx:4,cy:-64,cs:.95,by:-25,bw:6};
 if(!f)return{hx:3,hy:-61,hw:24.5,hs:1,cx:3,cy:-23,cs:.86,by:-7.4,bw:6.4};
 const s=lerp(1,.92,u)-.11*w,Y=y=>-50-3*u-13*w+(y+50)*s;return{hx:3.6,hy:Y(-73),hw:23*s,hs:s,cx:3,cy:-43,cs:.95,by:-12.5,bw:6}}
 const gearOn=(q,fn)=>{q.save();q.globalCompositeOperation='source-atop';fn(q);q.restore()};
@@ -776,13 +776,14 @@ pad(q,x,y,s){gwShape(q,`M${x-9*s} ${y+7*s}C${x-15*s} ${y} ${x-16*s} ${y-12*s} ${
 cape(q,b){gearDots(q,b,23,(z,x,y,r)=>{z.globalAlpha=.9;z.strokeStyle='#b58bff';z.lineWidth=1.100;z.beginPath();z.arc(x,y,3+r*2,r*6,r*6+4.600);z.stroke()});gearDots(q,[b[0]+6,b[1]+5,b[2],b[3]],12,(z,x,y,r)=>{z.globalAlpha=r;oval(z,x,y,.7,.7,'#e6d6ff')});gearGlow(q,'#a06bff',.55,7)},
 boot(q,P){gearCuff(q,P,GDUSK,{metal:.6});gearLit(q,`M${-P.bw*.9} ${P.by+2.200}H${P.bw*.9}`,'#b58bff',1,2)},
 arm(q,b){gearDots(q,b,19,(z,x,y,r)=>{z.strokeStyle='#cbb0ff';z.lineWidth=1.600;z.shadowColor='#a06bff';z.shadowBlur=3*GWK;z.beginPath();z.arc(x,y,3+r*2,r*6,r*6+4.400);z.stroke()});gearGlow(q,'#a06bff',.85,8)}}];
-const GEARROOM={head:22,arm:8,cape:8,boot:6,pad:14,body:3},gearBox=(p,b)=>{const m=GEARROOM[p]||0;return[b[0]-m,b[1]-m,b[2]+m*2,b[3]+m*2]};
+const GEARROOM={head:34,arm:8,cape:18,boot:12,pad:22,body:8},gearBox=(p,b,r)=>{if(p==='arm'&&r)return armBox(r);const m=GEARROOM[p]||0;return[b[0]-m,b[1]-m,b[2]+m*2,b[3]+m*2]};
 const gearSet=(w,p)=>gearNo((w||'')[GEARPART[p]]);
-function gearBake(q,p,w,b,draw){
+function gearBake(q,p,w,b,draw,r){
 const set=gearSet(w,p);if(!set){draw();return}
+if(p==='arm'&&r){armBake(q,r,set);return}
 q.save();gwDye=gearDyeOf(set,p);try{draw()}finally{gwDye=null}q.restore();
 const D=GEARDECO[set],P=gearSpots(),sh=LK.sh[0];q.lineCap=q.lineJoin='round';
-if(p==='head')D.head(q,P);else if(p==='body')D.chest(q,P);else if(p==='pad')D.pad(q,sh[0]-.5,sh[1]-.5,LK.f?.92:.66);else if(p==='cape')D.cape(q,b);else if(p==='boot')D.boot(q,P);else if(p==='arm')D.arm(q,b)}
+if(p==='head')D.head(q,P);else if(p==='body'){skirtBake(q,set,P);D.chest(q,P)}else if(p==='pad')D.pad(q,sh[0]-.5,sh[1]-.5,LK.f?1.18:.8);else if(p==='cape'){D.cape(q,b);hemBake(q,set,b,LK.f?10:8,LK.f?1:.72)}else if(p==='boot'){bootBake(q,set,P);D.boot(q,P)}else if(p==='arm')D.arm(q,b)}
 const gearPadBox=()=>{const[x,y]=LK.sh[0];return[x-22,y-22,40,36]};
 ;
 const LOOKTOP=7,GROWSIZE=[1,1.03,.96];
@@ -842,7 +843,7 @@ function growSame(h,w,p){
 const q=p==='up2'?'up':p==='fo2'?'fo':p,g=gearSet(w,q);
 for(const[k,o]of GROWN)if(o[p]&&(k===h||k.startsWith(h+'/'))&&gearSet(k.slice(h.length+1),q)===g)return o[p];return null}
 function growPart(r,n,C,w,p,F,bare){
-const tile=(b,f)=>{const B=gearSet(w,p)?gearBox(p,b):b;return gwTile(...B,q=>gearBake(q,p,w,b,()=>f(q)))};
+const tile=(b,f)=>{const B=gearSet(w,p)?gearBox(p,b,r):b;return gwTile(...B,q=>gearBake(q,p,w,b,()=>f(q),r))};
 if(bare)return tile(gearPadBox(),()=>{});if(F)return tile(F[p][0],q=>F[p][1](q,C,n));
 if(p==='tail'&&!GWTAILS[r]||p==='pad'&&(n<4||!GWJOB[r].pad)&&!(r==='herb'&&n>1))return null;
 const B=GWBOX[LK.f?1:0],b=B[p+'.'+r]||B[p];return b?tile(b,q=>GWDRAW[p](q,GWJOB[r],C,r)):null}
@@ -1765,6 +1766,231 @@ arm:[[-22,-59,44,76],(q,c,n)=>{const L=-37;gwPart(q,z=>gwLn(z,`M0 7V${L}`,'#c58d
 gwS(q,cogPath(18.500,15.300,14,0,L),B,{metal:.5});gwS(q,roundPath(14.300,0,L),B,{metal:.75,lit:1});clockDial(q,0,L,10.800,n);q.save();q.globalAlpha=.75;q.shadowColor=CLKMINT;q.shadowBlur=3*GWK;gwLn(q,roundPath(12.500,0,L),CLKMINT,1);q.restore();if(n>6)gwAura(q,CLKMINT,.4,5)}],
 key:[[-27,-46,54,92],(q,c,n)=>{gwLess(q,n,0,0,.92);clockBow(q,1.120,n,c);if(n>6)gwAura(q,CLKMINT,.4,5)}]}})();
 ;
+const ARMSIZE={guard:[.5,.8,1],stone:[.68,.94,1],clock:[.54,.78,1],hunter:[.52,.92,1],shade:[.5,.82,1],herb:[.54,.88,1],bard:[.54,.9,1],sword:[.58,.84,1],fist:[.66,.9,1]};
+const ARMBOX={guard:[-36,-54,72,106],stone:[-52,-92,104,112],clock:[-34,-76,68,96],hunter:[-32,-66,66,132],shade:[-22,-78,72,100],herb:[-34,-108,84,146],bard:[-42,-48,122,84],sword:[-36,-128,72,166],fist:[-38,-54,80,92]};
+const armBox=r=>{const s=ARMSIZE[r][LK.f];return ARMBOX[r].map((v,i)=>v*s+(i<2?-6:12))};
+const armInk=s=>{const Z=GEARINK[s],r=L=>[L[3],L[2],L[1]];return{m:r(Z.arm),d:[Z.arm[2],Z.arm[1],Z.arm[0]],h:[gwMix(Z.body[2],Z.body[3],.15),Z.body[1],Z.body[0]],a:r(Z.cape),t:[gwMix(Z.trim[1],'#ffffff',.3),Z.trim[1],Z.trim[0]],g:Z.glow}};
+const arDots=d=>{if(!/[HV]/.test(d))return d;let x=0,y=0;return d.replace(/([MLCQHVZ])([^MLCQHVZ]*)/g,(m,c,a)=>{const v=(a.match(/-?[\d.]+/g)||[]).map(Number);if(c==='H'){x=v[0];return`L${x} ${y}`}if(c==='V'){y=v[0];return`L${x} ${y}`}if(v.length>1){x=v.at(-2);y=v.at(-1)}return m})};
+const arS=(q,d,C,o)=>gwShape(q,arDots(d),null,[C,C],{t:1,...o});
+const arPath=(P,open)=>{const n=P.length,at=i=>open?P[clamp(i,0,n-1)]:P[(i+n)%n],T=i=>{const p=at(i);if(p[2])return[0,0];const a=at(i-1),b=at(i+1);return[(b[0]-a[0])/6,(b[1]-a[1])/6]},f=v=>v.toFixed(2);let d=`M${f(P[0][0])} ${f(P[0][1])}`;
+for(let i=0;i<n-(open?1:0);i++){const a=at(i),b=at(i+1),u=T(i),v=T(i+1);d+=`C${f(a[0]+u[0])} ${f(a[1]+u[1])} ${f(b[0]-v[0])} ${f(b[1]-v[1])} ${f(b[0])} ${f(b[1])}`}return d+(open?'':'Z')};
+const arSym=(P,sharp)=>{const L=P.map(([x,y,c])=>[x,y,c||sharp?1:0]);return arPath([...L,...L.filter(p=>p[0]!==0).reverse().map(([x,y,c])=>[-x,y,c])])};
+const arAt=(B,u)=>{const v=1-u,k=[v*v*v,3*v*v*u,3*v*u*u,u*u*u],e=[3*v*v,6*v*u,3*u*u],x=j=>k.reduce((a,c,i)=>a+c*B[i][j],0),d=j=>e.reduce((a,c,i)=>a+c*(B[i+1][j]-B[i][j]),0),X=d(0),Y=d(1),l=Math.hypot(X,Y)||1;return{x:x(0),y:x(1),nx:-Y/l,ny:X/l,a:Math.atan2(Y,X)+Math.PI/2}};
+const arRib=(B,o,i,sharp)=>{const side=(L,s)=>L.map((w,j)=>{const p=arAt(B,j/(L.length-1));return[p.x+p.nx*w*s,p.y+p.ny*w*s,sharp||j===0||j===L.length-1?1:0]});return arPath([...side(o,1),...side(i,-1).reverse()])};
+const arRod=(q,d,w,C)=>gwPart(q,z=>gwLn(z,d,C[1],w),[[.8,.7,C[0],.85,.5],[-.9,-.7,C[2],.6,.7]]);
+const arLit=(q,d,c,w=1.4)=>gearLit(q,d,c,w,2.4);
+const arHex=(x,y,k)=>`M${x-k} ${y}L${x-k*.5} ${y-k*.87}L${x+k*.5} ${y-k*.87}L${x+k} ${y}L${x+k*.5} ${y+k*.87}L${x-k*.5} ${y+k*.87}Z`;
+const arFlame=(q,c=['#ff8a2e','#fff0b8'])=>{q.save();q.shadowColor=c[0];q.shadowBlur=4*GWK;gwFl(q,'M0 4C-7 2 -7 -5 -3 -9C-2.500 -6 -1 -6 0 -16C5 -11 8 -3 5 2C3.500 4 1.500 4 0 4Z',c[0]);q.restore();gwFl(q,'M0 3C-3.500 2 -3.500 -2 -1.500 -4C-1 -3 0 -4 .5 -8C3 -5 4 -1 2.500 1.500Z',c[1])};
+const ARMORN=[null,
+(q,K)=>{gwFl(q,'M-1 2C-6 -2 -9 -9 -6 -16L-2 -12L1 -18C4 -10 3 -3 1 2Z',K.a[1]);gwFl(q,'M0 2C-3 -3 -4 -8 -2 -12L1 -18C2 -10 1 -3 1 2Z',K.a[0]);arRod(q,'M-3 1H3',3,K.h)},
+q=>{gearLeaf(q,-2,1,1.15,-.55,'#8fbe60','#3f6a34');gearLeaf(q,2,1,1.3,.35,'#cdef9a','#5f8f3e')},
+(q,K)=>gearMoon(q,0,-8,9.5,.35,GICE),
+q=>arFlame(q),
+q=>{q.translate(0,-6);gearToad(q)},
+q=>{q.translate(0,-7);gearScallop(q,['#ffffff','#ffd2c4','#d97f86'])},
+(q,K)=>{arS(q,'M-10 1C-10 -9 -5 -14 0 -14C5 -14 10 -9 10 1Q0 4 -10 1Z',GTURT,{metal:.3});gwLn(q,arHex(0,-5.5,4.5),'#3d471a',1.1)},
+q=>{for(const a of[-.75,0,.75])gearSpike(q,a*4,-2,2.1,14-Math.abs(a)*4,a*.8,GBRIAR);gearAt(q,0,-3,0,1.05,z=>gearRose(z))},
+q=>{for(const[a,h]of[[-.5,12],[.55,11],[0,18]])gearSpike(q,a*6,1,3,h,a,GAMY,{metal:.9,lit:1})},
+q=>{for(const a of[-.62,.62,0])gearAt(q,a*3,0,a,.9,z=>gearPlume(z,'#aab5de','#6874a4','#eef2ff'))},
+q=>{for(const f of[1,-1])gearAt(q,-f*1.500,1,0,.72,z=>gearAntler(z,GBARK,f))},
+q=>{for(const[a,h]of[[-.5,13],[.5,13],[0,17]])gearSpike(q,a*8,0,2.700,h,a*.7,['#ffffff','#d3e8f8','#7fa6c8'],{metal:.7,lit:1});arS(q,arPath([[-9,0],[-7,-4,1],[-4,-2,1],[-2,-5,1],[1,-2,1],[4,-5,1],[6,-2,1],[9,0],[6,4],[-6,4]]),GSNOW)},
+(q,K)=>{for(const f of[1,-1])gearAt(q,0,-5,0,1,z=>{z.scale(f,1);arS(z,'M1 2C4 -8 12 -12 17 -10C17 -4 12 0 8 1C10 4 7 7 1 2Z',['#fff8d0','#e0b8d0','#8f6aa8'])});gwStar(q,0,-6,8,3,'#fff6c8',5);gwStar(q,0,-6,4,1.5,'#ffffff',5)},
+(q,K)=>{arRod(q,'M0 3C-5 -3 4 -6 0 -12C-3 -16 -8 -14 -7 -10M0 -6C5 -8 8 -6 8 -11',2.6,GROOT);gearLeaf(q,1,-10,1,.5,'#ffe68a','#8a6418');gearLeaf(q,-6,-10,.7,-.9,'#ffe68a','#8a6418')},
+(q,K)=>{gearRing(q,0,-8,8.500,'#a06bff')}];
+const armOrn=(q,s,K,x,y,a=0,k=1)=>gearAt(q,x,y,a,k,z=>ARMORN[s](z,K));
+const arWave=(y0,y1,w,amp,n)=>{const L=[],R=[];for(let i=0;i<=n;i++){const u=i/n,y=lerp(y0,y1,u),c=Math.sin(u*n*Math.PI*.5)*amp,k=w*Math.min(1,u*3.2);L.push([c-k,y,i===0?1:0]);R.push([c+k,y,0])}return arPath([...R,...L.slice(1).reverse()])};
+const SWORDS=[null,
+{d:arSym([[0,-94,1],[11,-98,1],[11,-60],[9,-12,1]]),w:13,in(q,K){for(const y of[-30,-36,-42])gwLn(q,`M-11 ${y+3}L11 ${y-3}`,K.a[0],3.200);gwLn(q,'M0 -50V-88',K.d[1],2.400)}},
+{d:arSym([[0,-108],[9,-100],[8,-86],[15,-76],[12,-58],[16,-40],[12,-28],[13,-12]],1),w:16,in(q,K){gwLn(q,'M-4 -98L2 -82L-5 -64L3 -46L-2 -24M2 -82L12 -74M-5 -64L-14 -56M3 -46L14 -38',K.d[2],1.500);for(const[x,y,r]of[[-9,-78,6],[8,-44,7],[-9,-30,6],[3,-100,5]])oval(q,x,y,r,r*.55,'#7fae58')}},
+{d:'M-7 -12L-9 -58C-12 -86 -4 -106 18 -118C8 -100 7 -84 10 -66C12 -52 16 -46 22 -42C14 -40 9 -42 8 -36L7 -12Z',w:14,in(q){gwLn(q,'M-2 -18L-3 -60C-4 -82 2 -98 12 -110','#ffffff',1.600);for(const y of[-36,-58,-80])gwStar(q,0,y,4,1,'#ffffff',4)}},
+{d:arSym([[0,-116],[7,-96],[4,-90],[13,-72],[8,-64],[17,-42],[11,-34],[14,-12]],1),w:17,lit:'M0 -106L-3 -86L4 -70L-4 -52L3 -34L0 -16M4 -70L10 -62M-4 -52L-10 -44'},
+{d:arSym([[0,-92],[7,-88],[8,-60],[6,-36],[9,-12,1]]),w:11,top(q){gearAt(q,0,-90,0,1.900,z=>gearToad(z))},in(q){for(const y of[-26,-44,-60])gwLn(q,`M-7 ${y}Q0 ${y+4} 7 ${y}`,'#a8825c',1.300)}},
+{d:arWave(-114,-12,9,5,9),w:14,in(q){gwLn(q,'M0 -102C8 -90 -6 -78 2 -62C8 -50 -6 -38 0 -18','#ffffff',1.800)}},
+{d:arSym([[0,-106],[14,-94],[19,-72],[14,-52],[18,-34],[10,-12,1]]),w:13,in(q){for(const[x,y,k]of[[0,-82,10],[0,-62,9],[0,-40,10],[-15,-72,8],[15,-72,8],[-14,-50,8],[14,-50,8]]){gwFl(q,arHex(x,y,k-1),'#a9b052');gwLn(q,arHex(x,y,k),'#3d471a',1.500)}}},
+{d:arSym([[0,-120],[3.500,-96],[11,-98],[5,-84],[5.500,-66],[14,-66],[6.500,-52],[7,-34],[15,-32],[7,-20],[7,-12]],1),w:12,top(q){const d='M-6 -14C9 -28 -10 -42 4 -58C11 -68 -6 -78 2 -92';arRod(q,d,2.400,GBRIAR);gearAt(q,4,-56,0,.95,z=>gearRose(z));gearAt(q,-4,-34,0,.7,z=>gearRose(z))}},
+{d:arSym([[0,-118],[14,-96],[9,-64],[16,-46],[9,-12]],1),w:12,in(q){gwFl(q,'M0 -118L-14 -96L-9 -64L-16 -46L-9 -12H0Z','#ffffff70');gwFl(q,'M0 -118L5 -92L2 -52L5 -12H0Z','#7a58cc60');gwLn(q,'M0 -118V-12M-14 -96L0 -86L14 -96M-9 -64L0 -54L9 -64','#ffffff',1.100)}},
+{d:arPath([[2,-120,1],[14,-94],[17,-76],[10,-70,1],[16,-60],[15,-46],[8,-40,1],[12,-30],[5,-12,1],[-5,-12,1],[-12,-34],[-6,-44,1],[-15,-56],[-15,-78],[-8,-84,1],[-10,-102]]),w:11,in(q){gwLn(q,'M0 -12C-2 -50 -2 -84 2 -116','#eef2ff',2);for(let y=-98;y<-20;y+=9)gwLn(q,`M-1 ${y+8}L-13 ${y}M0 ${y+8}L13 ${y}`,'#454e7290',1.100)}},
+{d:arSym([[0,-112,1],[9,-94],[7,-60],[10,-36],[7,-12,1]]),w:8,top(q){for(const f of[1,-1])gearAt(q,f*5,-10,-f*.62,1.150,z=>gearAntler(z,GBARK,f))},in(q){gwLn(q,'M0 -102V-34',"#a87e44",2.400)}},
+{d:arSym([[0,-96],[8,-102],[17,-116],[19,-84],[13,-60],[16,-44],[11,-12]],1),w:14,in(q){gwFl(q,'M0 -96L-17 -116L-13 -60L-11 -12H0Z','#ffffff80');for(const x of[-5,0,5])gwLn(q,`M${x-3} -78L${x+2} -44`,'#7fa6c8',1.700)}},
+{d:arSym([[0,-88,1],[9,-118,1],[12,-96],[7,-64],[9,-38],[6,-12,1]]),w:9,top(q){gwStar(q,0,-104,10,4,'#ffe98a',5);gwStar(q,0,-104,5,2,'#ffffff',5)},in(q){gwLn(q,'M0 -84V-16','#ffffff',1.600)}},
+{d:arPath([[4,-118,1],[9,-96],[4,-82],[13,-64],[9,-44],[14,-28],[8,-12,1],[-8,-12,1],[-13,-34],[-5,-50],[-13,-70],[-6,-90]]),w:14,in(q){gwLn(q,'M-5 -14C10 -32 -10 -46 4 -66C10 -80 -4 -92 3 -112M6 -14C-10 -30 10 -48 -5 -66','#5a3c18',2.400)},top(q){for(const[x,y,a]of[[11,-62,.9],[-12,-70,-.9],[12,-28,1.100]])gearLeaf(q,x,y,1.150,a,'#ffe68a','#8a6418')}},
+{parts:['M3 -14L3 -92L16 -118L14 -58L18 -40L10 -12Z','M-3 -14L-3 -84L-12 -102L-13 -58L-17 -40L-10 -12Z'],w:13,lit:'M0 -94V-16'}];
+const ARMDRAW={
+sword(q,s,K){const Z=SWORDS[s];arRod(q,'M0 -8V19',5,K.h);for(const y of[0,6,12])gwLn(q,`M-2.500 ${y+2}L2.500 ${y-1}`,K.h[0],1.300);
+if(Z.lit)arLit(q,Z.lit,K.g,2);for(const d of Z.parts||[Z.d])arS(q,d,K.m,{metal:s===5||s===14||s===1?.15:.55,more:z=>Z.in?.(z,K)});if(Z.lit)arLit(q,Z.lit,K.g,1.600);Z.top?.(q,K);
+arRod(q,`M${-Z.w} -10Q0 -7 ${Z.w} -10`,5,K.t);if(s!==11)for(const f of[1,-1])armOrn(q,s,K,f*Z.w,-10,f*1.450,.62);gwGem(q,0,-9.500,2.500,K.g);armOrn(q,s,K,0,20,Math.PI,.42)},
+guard(q,s,K){const Z=SHIELDS[s];Z.back?.(q,K);arS(q,Z.d,K.t,{metal:.6});gearAt(q,0,0,0,1,z=>{z.scale(.84,.86);arS(z,Z.d,K.m,{metal:s===5||s===1||s===14?.1:.35,more:y=>Z.in?.(y,K)})});Z.top?.(q,K)},
+stone(q,s,K){const Z=MAULS[s];arRod(q,'M0 13V-50',5,K.h);arRod(q,'M0 6V-4',6.400,K.a);armOrn(q,s,K,0,13,Math.PI,.4);Z.back?.(q,K);arS(q,Z.d,K.m,{metal:s===1||s===5||s===14?.1:.45,more:z=>Z.in?.(z,K)});if(Z.lit)arLit(q,Z.lit,K.g,1.800);Z.top?.(q,K)},
+clock(q,s,K){const Z=BOBS[s];arRod(q,'M0 8V-24',4,K.h);arRod(q,'M0 5V-6',5.600,K.a);armOrn(q,s,K,0,9,Math.PI,.4);gearAt(q,0,-37,0,1,z=>{Z.back?.(z,K);arS(z,Z.d,K.m,{metal:.5});arS(z,roundPath(11.500),K.t,{metal:.6});clockDial(z,0,0,9.800,7,K.g);Z.top?.(z,K)})},
+hunter(q,s,K){const Z=BOWS[s],B=[[7,-2],Z.a,Z.b,[-12,-46]],d=arRib(B,Z.o,Z.i,Z.x);for(const f of[1,-1]){q.save();q.scale(1,f);arS(q,d,K.m,{metal:s===1||s===5||s===14||s===11?.1:.5,more:z=>Z.in?.(z,K)});for(const[u,k,a=0]of Z.on||[]){const p=arAt(B,u),w=Z.o[Math.round(u*(Z.o.length-1))]*.6;armOrn(q,s,K,p.x+p.nx*w,p.y+p.ny*w,p.a+Math.PI/2+a,k)}if(Z.lit){const L=[];for(let i=1;i<9;i++){const p=arAt(B,i/9);L.push([p.x+(i%2?2:-1),p.y,1])}arLit(q,arPath(L,1),K.g,1.400)}armOrn(q,s,K,-12,-45,-.75,Z.k||.6);q.restore()}
+arRod(q,'M7 -8V8',6,K.a);gwLn(q,'M4 -6H10M4 6H10',K.t[1],1.600);gwGem(q,8.500,0,2,K.g)},
+shade(q,s,K){const Z=FANGS[s];for(const[B,o,i]of Z.L){const C=B.map((p,j)=>p);arS(q,arRib(C,o,i,Z.x),K.m,{metal:s===5||s===14?.15:.65});if(Z.lit){const L=[];for(let j=1;j<8;j++){const p=arAt(C,j/8);L.push([p.x+(j%2?1.600:-1.600),p.y,1])}arLit(q,arPath(L,1),K.g,1.300)}else if(!Z.no){const L=[];for(let j=1;j<8;j++){const p=arAt(C,j/8);L.push([p.x,p.y])}gwLn(q,arPath(L,1),K.m[2]+'90',1.400)}}
+Z.top?.(q,K);arRod(q,'M-7 -4.500L8 4.500',3.400,K.t);arRod(q,'M-1 1L-6 12',3.600,K.a);armOrn(q,s,K,-6,12,Math.PI+.42,.42);gwGem(q,.5,0,1.800,K.g)},
+herb(q,s,K){const Z=STAVES[s];arRod(q,Z.rod||'M.5 27C1.500 8 -.5 -14 5 -40',4,K.h);for(const y of[14,-20])gwLn(q,`M-3 ${y}H6`,K.t[1],2);armOrn(q,s,K,.5,27,Math.PI,.38);gearAt(q,7,-56,0,1,z=>Z.top(z,K))},
+bard(q,s,K){const Z=LUTES[s];q.save();q.rotate(-.25);arRod(q,'M6 0H46',5,K.h);for(const x of[22,28,34,40])gwLn(q,`M${x} -2.500V2.500`,K.t[1],1);Z.back?.(q,K);arS(q,arPath([...Z.p.map(([x,y,c])=>[x,y,c||Z.x?1:0]),...Z.p.filter(p=>p[1]!==0).reverse().map(([x,y,c])=>[x,-y,c||Z.x?1:0])]),K.m,{metal:.3,more:z=>Z.in?.(z,K)});
+oval(q,0,0,5.600,5.600,K.t[1]);oval(q,0,0,4.300,4.300,'#1d1318');if(Z.lit)arLit(q,Z.lit,K.g,1.300);for(const y of[-1.800,0,1.800])gwLn(q,`M-13 ${y}H48`,'#fff6e0',.7);gwLn(q,'M-13 -5V5',K.h[2],2.600);armOrn(q,s,K,47,0,Math.PI/2,.82);Z.top?.(q,K);q.restore()},
+fist(q,s,K){const Z=KNUCKLES[s];arS(q,'M-13 10C-15 16 -17 21 -18 25Q0 30 17 25C16 20 14 15 13 10Z',K.a);arS(q,'M-19 -10C-20 -21 -12 -24 -2 -24C9 -24 18 -22 19 -11C20 -2 17 8 13 13Q0 17 -13 13C-18 7 -19 -1 -19 -10Z',K.h,{metal:.2});
+Z.back?.(q,K);arS(q,Z.d,K.m,{metal:s===1||s===5||s===14?.1:.5,more:z=>Z.in?.(z,K)});if(Z.lit)arLit(q,Z.lit,K.g,1.500);Z.top?.(q,K);arS(q,'M4 1C8 -4 17 -5 20 -1C21 4 15 8 8 8C4 8 2 4 4 1Z',K.h);arRod(q,'M-14 15Q0 20 14 15',3.600,K.t);gwGem(q,0,17,2.300,K.g)}};
+const SHIELDS=[null,
+{d:roundPath(31),in(q,K){for(const x of[-18,-6,6,18])gwLn(q,`M${x} -40V40`,K.d[1],1.800);gwLn(q,'M-34 -12L34 14',K.a[1],7);gwLn(q,'M-34 -12L34 14',K.a[0],1.200)},top(q,K){arS(q,roundPath(9),K.t,{metal:.7});arS(q,roundPath(5),K.d,{metal:.7})}},
+{d:arSym([[0,-41],[13,-36],[24,-40],[29,-20],[25,-4],[28,12],[15,30],[6,34],[0,42]],1),in(q,K){gwLn(q,'M-6 -40L2 -20L-8 -2L4 16L-3 40M2 -20L24 -12M-8 -2L-28 6M4 16L20 24',K.d[2],1.800);for(const[x,y,r]of[[-18,-32,11],[20,6,9],[-14,20,10]])oval(q,x,y,r,r*.5,'#7fae58')},top(q,K){armOrn(q,2,K,0,6,0,1.100);armOrn(q,2,K,-17,-32,-.3,.8)}},
+{d:'M14 -46C-16 -48 -32 -24 -30 2C-28 28 -6 44 18 38C4 34 -3 22 -1 12L13 20L20 2L13 -18L1 -10C-2 -24 2 -38 14 -46Z',top(q){gwStar(q,9,1,11,3,'#ffffff',4);gwGem(q,9,1,3,'#9fdcff');for(const[x,y]of[[-16,-20],[-20,4],[-11,24]])gwStar(q,x,y,4,1,'#ffffff',4)}},
+{d:arSym([[0,-34],[8,-48],[13,-34],[27,-46],[25,-18],[32,-8],[22,8],[24,20],[10,28],[0,46]],1),in(q){},top(q){arLit(q,'M0 -28L-5 -10L5 4L-3 18L0 36M-5 -10L-17 -18M5 4L18 -2M-3 18L-13 14','#ff8a2e',1.800);gearAt(q,0,2,0,1.050,z=>arFlame(z))}},
+{d:arPath([[-32,8],[-29,-16],[-14,-34],[0,-38],[14,-34],[29,-16],[32,8],[16,16],[9,18,1],[8,36],[0,41],[-8,36],[-9,18,1],[-16,16]]),in(q){for(const[x,y,r]of[[-16,-12,7],[6,-22,6],[18,-4,6.500],[-3,-1,4.500],[-22,4,4]])oval(q,x,y,r,r*.86,'#fff4de');gwFl(q,'M-9 18H9V44H-9Z','#fff0d8')}},
+{d:arPath([[0,38,1],[-9,32],[-27,14],[-33,-8],[-28,-24,1],[-21,-31],[-15,-28,1],[-8,-38],[0,-33,1],[8,-38],[15,-28,1],[21,-31],[28,-24,1],[33,-8],[27,14],[9,32]]),in(q,K){for(const x of[-34,-20,-7,7,20,34])gwLn(q,`M0 42L${x} -44`,K.d[1]+'a0',1.800)},top(q){gwGem(q,0,-2,7,'#ffffff');for(const x of[-17,17])gwGem(q,x,-10,3,'#7fe0e0')}},
+{d:arSym([[0,-44],[7,-38],[16,-34],[29,-18],[32,4],[24,26],[10,37],[0,39]]),in(q){for(const[x,y]of[[0,0],[0,-25],[0,25],[22,-13],[-22,-13],[22,13],[-22,13]]){gwFl(q,arHex(x,y,13),y||x?'#98a24a':'#c3cf6e');gwLn(q,arHex(x,y,14),'#3d471a',2.200)}}},
+{d:arSym([[0,-44],[6,-34],[20,-42],[20,-28],[32,-22],[24,-8],[31,4],[20,12],[22,26],[9,26],[0,44]],1),top(q){arRod(q,'M-20 -24C-6 -34 14 -20 18 -4C20 14 2 24 -10 16C-20 8 -18 -8 -8 -10',3.200,GBRIAR);gearAt(q,0,0,0,2.500,z=>gearRose(z));gearAt(q,-15,-22,0,1.100,z=>gearRose(z));gearAt(q,13,18,0,1,z=>gearRose(z))}},
+{d:arSym([[0,-46],[18,-32],[30,-36],[27,-6],[18,8],[20,24],[0,46]],1),in(q){gwFl(q,'M0 -46L-34 -40L-20 30L0 50Z','#ffffff66');gwLn(q,'M0 -46V46M-30 -36L0 -12L30 -36M-27 -6L0 -12L27 -6M-20 24L0 10L20 24','#ffffff',1.600);gwFl(q,'M0 -12L10 -2L0 10L-10 -2Z','#8f68e0')}},
+{d:arPath([[0,-32,1],[14,-46],[29,-40,1],[32,-16],[24,-8,1],[28,10],[18,14,1],[19,30],[9,28,1],[0,44,1],[-9,28,1],[-19,30],[-18,14,1],[-28,10],[-24,-8,1],[-32,-16],[-29,-40,1],[-14,-46]]),in(q){for(const[j,n]of[[0,5],[1,4],[2,3]])for(let i=0;i<n;i++)gearAt(q,(i-(n-1)/2)*11,8+j*11,Math.PI,.9,z=>gearPlume(z,j%2?'#aab5de':'#7f8abb','#56618f','#e6ecff'))},top(q){for(const f of[-1,1]){oval(q,f*11,-17,9,9,'#e6ecff');oval(q,f*11,-17,6.500,6.500,'#ffc768');oval(q,f*11,-17,3,3,'#171b30')}gwFl(q,'M-4 -11H4L0 0Z','#ffe9ac')}},
+{d:arSym([[0,-30],[20,-32],[26,-14],[21,10],[10,30],[0,40,1]]),back(q){for(const f of[1,-1])gearAt(q,f*13,-28,f*.35,.86,z=>gearAntler(z,GBARK,-f))},top(q){gearAt(q,-7,-10,.1,.9,z=>gearLeaf(z,0,0,1.300,-.5,'#b6d27a','#4f7030'));gwGem(q,0,-4,4.500,'#ffe09a');gwLn(q,'M0 4V28M0 12L-8 6M0 18L8 12','#5e4020',2)}},
+{d:arPath([[0,-42],[10,-38,1],[17,-42,1],[21,-34,1],[30,-32,1],[28,-22,1],[34,-12,1],[29,-4,1],[32,8,1],[25,13,1],[24,24,1],[15,26,1],[9,36,1],[0,33,1],[-9,36,1],[-15,26,1],[-24,24,1],[-25,13,1],[-32,8,1],[-29,-4,1],[-34,-12,1],[-28,-22,1],[-30,-32,1],[-21,-34,1],[-17,-42,1],[-10,-38,1]]),top(q){oval(q,0,7,12,10,'#5f8aae');for(const[x,y]of[[-15,-8],[-5.500,-15],[5.500,-15],[15,-8]]){oval(q,x,y,4.300,5.500,'#5f8aae');gearSpike(q,x,y-3,2.300,11,x*.02,['#ffffff','#d3e8f8','#7fa6c8'],{metal:.7})}}},
+{d:arPath([[0,-22,1],[10,-40],[28,-42],[33,-22],[24,-6],[14,0,1],[25,10],[22,28],[10,32],[0,18,1],[-10,32],[-22,28],[-25,10],[-14,0,1],[-24,-6],[-33,-22],[-28,-42],[-10,-40]]),in(q){for(const f of[-1,1]){oval(q,f*21,-26,8,8,'#fff3b0');oval(q,f*21,-26,4.500,4.500,'#8f6aa8');oval(q,f*16,17,5,5,'#fff3b0');gwLn(q,`M0 0L${f*30} -36M0 0L${f*20} 26`,'#8f749090',1.400)}},top(q){arRod(q,'M0 -24V24',6,['#fff8d0','#c9a24c','#7a5a20']);gwStar(q,0,-4,10,4,'#ffffff',5)}},
+{d:arSym([[0,-40],[14,-38],[26,-24],[22,-8],[28,8],[17,20],[19,36],[6,28],[0,45]]),in(q){for(const r of[7,13,19,26])gwLn(q,roundPath(r,0,-5),'#5a3c18',1.800)},top(q){for(const[x,y,a]of[[-20,-26,-.7],[21,-25,.7],[0,-37,0]])gearLeaf(q,x,y,1.700,a,'#ffe68a','#8a6418');gwGem(q,0,-5,4,'#ffdf8a')}},
+{d:arPath([[0,-46,1],[22,-32],[33,-4],[22,24],[6,38],[14,20],[17,2],[10,-16],[0,-22,1],[-10,-16],[-17,2],[-14,20],[-6,38],[-22,24],[-33,-4],[-22,-32]]),back(q){gearRing(q,0,2,15,'#a06bff')},top(q){gwStar(q,0,3,9,2.500,'#d8c0ff',4,1.500)}}];
+const arBlock=P=>arSym(P,1);
+const MAULS=[null,
+{d:arBlock([[0,-68],[28,-68],[28,-40],[0,-40]]),in(q,K){gwLn(q,'M-30 -61H30M-30 -54H30M-30 -47H30',K.d[1]+'90',1.200)},top(q,K){for(const x of[-18,18])arRod(q,`M${x} -69V-39`,5,K.a);arRod(q,'M-6 -69L6 -39M6 -69L-6 -39',2.600,K.t)}},
+{d:arBlock([[0,-74],[14,-78],[30,-70],[36,-56],[31,-40],[18,-34],[0,-38]]),in(q,K){gwLn(q,'M-28 -68L-14 -58L-22 -42M10 -76L6 -58L20 -48L16 -34',K.d[2],1.800);oval(q,-16,-74,16,5,'#7fae58');oval(q,24,-66,10,4,'#a8d070')},top(q,K){armOrn(q,2,K,-14,-73,-.2,.9)}},
+{d:'M-6 -44L-6 -62C-22 -60 -34 -52 -42 -36C-44 -58 -32 -78 0 -78C32 -78 44 -58 42 -36C34 -52 22 -60 6 -62L6 -44Z',top(q){gwGem(q,0,-66,5,'#9fdcff');for(const f of[1,-1]){gwStar(q,f*20,-66,5,1.300,'#ffffff',4);gwStar(q,f*33,-54,3.500,1,'#ffffff',4)}}},
+{d:arBlock([[0,-66],[9,-82],[14,-68],[26,-78],[28,-64],[38,-62],[32,-50],[36,-38],[16,-40],[0,-36]]),lit:'M-30 -56L-18 -60L-12 -48L0 -56L12 -48L18 -60L30 -54M0 -56L3 -72'},
+{d:arSym([[0,-82],[20,-78],[33,-64],[36,-48,1],[18,-44],[0,-43]]),in(q){for(const[x,y,r]of[[-20,-62,6.500],[2,-70,6],[21,-58,6],[-3,-54,4]])oval(q,x,y,r,r*.85,'#fff4de');gwLn(q,'M-36 -47Q0 -40 36 -47','#ffe6c4',2.500)},back(q){arS(q,'M-9 -46H9L7 -28H-7Z',['#fff6e0','#ecd9b0','#b59a72'])}},
+{d:arPath([[0,-72],[18,-70],[34,-80],[42,-70],[36,-64],[30,-62],[38,-52],[30,-38],[12,-40],[0,-38],[-12,-40],[-30,-38],[-38,-52],[-30,-62],[-36,-64],[-42,-70],[-34,-80],[-18,-70]]),in(q){gwLn(q,'M-34 -50C-24 -62 -14 -44 0 -54C14 -64 24 -44 34 -50','#ffffff',2.400)},top(q){armOrn(q,6,0,0,-46,0,.9)}},
+{d:arSym([[0,-80],[20,-76],[34,-62],[36,-44,1],[20,-40],[0,-39]]),in(q){for(const[x,y]of[[0,-60],[-20,-54],[20,-54],[-10,-75],[10,-75]]){gwFl(q,arHex(x,y,10),'#a9b052');gwLn(q,arHex(x,y,11.500),'#3d471a',2)}gwFl(q,'M-40 -46H40V-38H-40Z','#f2e6a8')}},
+{d:arBlock([[0,-68],[16,-66],[22,-80],[26,-66],[40,-64],[30,-54],[40,-42],[26,-42],[22,-28],[16,-42],[0,-40]]),top(q){arRod(q,'M-22 -60C-12 -48 8 -66 22 -48',2.800,GBRIAR);gearAt(q,0,-54,0,2,z=>gearRose(z));gearAt(q,-20,-56,0,.9,z=>gearRose(z))}},
+{d:arBlock([[0,-64],[12,-72],[32,-76],[40,-54],[30,-34],[12,-38],[0,-44]]),in(q){gwFl(q,'M-40 -54L-32 -76L-12 -72L0 -54Z','#ffffff80');gwFl(q,'M12 -72L32 -76L24 -54L12 -38L0 -54Z','#ffffff50');gwLn(q,'M-40 -54H40M-12 -72L-24 -54L-12 -38M12 -72L24 -54L12 -38','#ffffff',1.400)},top(q){for(const[x,a]of[[-5,-.25],[5,.25]])gearSpike(q,x,-62,4.500,20,a,GAMY,{metal:.9,lit:1})}},
+{d:arPath([[0,-68],[16,-70],[40,-82,1],[35,-70],[42,-66,1],[33,-60],[38,-53,1],[28,-50],[30,-41,1],[14,-43],[0,-38],[-14,-43],[-30,-41,1],[-28,-50],[-38,-53,1],[-33,-60],[-42,-66,1],[-35,-70],[-40,-82,1],[-16,-70]]),in(q){for(const f of[1,-1])for(const y of[-72,-63,-54])gwLn(q,`M${f*10} -52L${f*36} ${y}`,'#e6ecffb0',1.300)},top(q){oval(q,0,-54,8,8,'#e6ecff');oval(q,0,-54,5.500,5.500,'#ffc768');oval(q,0,-54,2.600,2.600,'#171b30')}},
+{d:arSym([[0,-66],[20,-68],[30,-62],[30,-44],[18,-39],[0,-41]]),back(q){for(const f of[1,-1])gearAt(q,f*16,-64,f*.5,.9,z=>gearAntler(z,GBARK,-f))},in(q){gwLn(q,'M-30 -58Q0 -50 30 -60M-30 -50Q0 -43 30 -51','#5e4020',1.500)},top(q){gwGem(q,0,-54,5,'#ffe09a')}},
+{d:arPath([[0,-72],[22,-74],[32,-62],[32,-46],[22,-36],[0,-38],[-22,-36],[-32,-46],[-32,-62],[-22,-74]]),back(q){for(const f of[1,-1])for(const y of[-66,-54,-42])gearSpike(q,f*29,y,3.400,18,f*(1.450+(y+54)*.012),['#ffffff','#d3e8f8','#7fa6c8'],{metal:.7,lit:1})},in(q){oval(q,0,-49,10,8,'#5f8aae');for(const[x,y]of[[-13,-58],[-4.500,-64],[4.500,-64],[13,-58]])oval(q,x,y,3.700,4.700,'#5f8aae')}},
+{d:arPath([[0,-56,1],[10,-72],[30,-84],[42,-74],[36,-58],[22,-52,1],[32,-42],[24,-31],[8,-40],[0,-48,1],[-8,-40],[-24,-31],[-32,-42],[-22,-52,1],[-36,-58],[-42,-74],[-30,-84],[-10,-72]]),in(q){for(const f of[1,-1]){oval(q,f*27,-69,6.500,6.500,'#fff3b0');oval(q,f*27,-69,3.500,3.500,'#8f6aa8')}},top(q){gwStar(q,0,-54,15,6,'#ffe98a',5);gwStar(q,0,-54,8,3,'#ffffff',5)}},
+{d:arPath([[0,-70],[18,-76],[34,-68],[30,-58],[38,-48],[26,-44],[20,-32],[8,-42],[0,-38],[-10,-43],[-22,-34],[-26,-46],[-37,-50],[-30,-60],[-33,-72],[-16,-74]]),in(q){for(const f of[1,-1])for(const r of[4,8,12])gwLn(q,roundPath(r,f*20,-56),'#5a3c18',1.500)},top(q){armOrn(q,14,0,0,-66,0,1)}},
+{d:'M-5 -44V-60C-18 -56 -26 -48 -28 -34C-44 -46 -42 -74 -18 -82C-26 -72 -18 -66 0 -66C18 -66 26 -72 18 -82C42 -74 44 -46 28 -34C26 -48 18 -56 5 -60V-44Z',back(q){gearRing(q,0,-55,12,'#a06bff')},top(q){gwStar(q,0,-55,7,2,'#d8c0ff',4,1.500)}}];
+const arSpoke=(n,r,r2,sharp,o=0)=>arPath(Array.from({length:n*2},(_,i)=>{const a=i*Math.PI/n-Math.PI/2+o,v=i%2?r2:r;return[Math.cos(a)*v,Math.sin(a)*v,sharp?1:0]}));
+const BOBS=[null,
+{d:roundPath(16),back(q,K){arRod(q,roundPath(5,0,-20),2.600,K.t)},top(q,K){for(let i=0;i<8;i++){const a=i*TAU/8;gwLn(q,`M${Math.cos(a)*12} ${Math.sin(a)*12}L${Math.cos(a+.2)*16} ${Math.sin(a+.2)*16}`,K.a[1],2.600)}}},
+{d:arPath([[0,-20,1],[13,-16,1],[19,-4,1],[17,9,1],[7,18,1],[-8,17,1],[-18,8,1],[-17,-8,1],[-9,-17,1]]),top(q,K){armOrn(q,2,K,-10,-13,-.6,.8);oval(q,13,11,6,3,'#7fae58')}},
+{d:'M8 -22C-12 -24 -24 -8 -20 8C-16 23 2 26 14 18C18 14 20 10 21 6C12 14 2 12 0 0C0 -10 2 -16 8 -22Z',top(q){gwStar(q,17,-12,6,1.700,'#ffffff',4);gwStar(q,20,-1,3.500,1,'#ffffff',4)}},
+{d:arSpoke(9,23,14.500,1,.12),top(q){arLit(q,roundPath(13),'#ff8a2e',1.400)}},
+{d:arPath([[-21,-2],[-16,-16],[0,-23],[16,-16],[21,-2],[14,3,1],[11,14],[0,18],[-11,14],[-14,3,1]]),top(q){for(const[x,y]of[[-15,-9],[14,-10],[-3,-18],[7,-18]])oval(q,x,y,2.800,2.400,'#fff4de')}},
+{d:arSpoke(8,20,16,0),back(q){for(let i=0;i<3;i++)gearAt(q,0,0,Math.PI+(i-1)*.8,.8,z=>{z.translate(0,-20);gearScallop(z,GPEARL)})},top(q){for(let i=0;i<8;i++)oval(q,Math.cos(i*TAU/8)*15,Math.sin(i*TAU/8)*15,1.800,1.800,'#ffffff')}},
+{d:arHex(0,0,21),top(q){for(let i=0;i<6;i++){const a=i*TAU/6;gwLn(q,`M${Math.cos(a)*11.500} ${Math.sin(a)*11.500}L${Math.cos(a)*20} ${Math.sin(a)*20}`,'#3d471a',1.800)}}},
+{d:arSpoke(12,22,14,1),top(q){for(const a of[.7,2.500,4.400])gearAt(q,Math.cos(a)*15,Math.sin(a)*15,0,.95,z=>gearRose(z))}},
+{d:arSpoke(6,24,15,1),back(q){for(let i=0;i<6;i++)gearAt(q,0,0,(i+.5)*TAU/6,1,z=>gearSpike(z,0,-12,3,10,0,GAMY,{metal:.8}))}},
+{d:roundPath(16),back(q){for(let i=0;i<11;i++)if(i!==5&&i!==6)gearAt(q,0,0,i*TAU/11,.78,z=>{z.translate(0,-15);gearPlume(z,i%2?'#aab5de':'#7f8abb','#56618f','#e6ecff')})}},
+{d:roundPath(15.500),back(q){for(const f of[1,-1])gearAt(q,f*9,-10,f*.5,.78,z=>gearAntler(z,GBARK,-f))},top(q){for(const a of[.5,1.570,2.640])gearLeaf(q,Math.cos(a)*13,Math.sin(a)*13,.9,a+Math.PI/2,'#b6d27a','#4f7030')}},
+{d:arSpoke(14,20,16.500,1),back(q){for(let i=0;i<5;i++)gearAt(q,0,0,Math.PI+(i-2)*.5,1,z=>gearSpike(z,0,-14,2.800,15,0,['#ffffff','#d3e8f8','#7fa6c8'],{metal:.7,lit:1}))}},
+{d:arSpoke(5,26,14,1),top(q){for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2;gwGem(q,Math.cos(a)*18,Math.sin(a)*18,1.800,'#ffffff')}}},
+{d:arPath([[0,-20],[9,-16],[18,-17],[17,-5],[21,5],[12,11],[8,21],[-2,16],[-13,19],[-15,8],[-22,0],[-15,-8],[-13,-19]]),top(q){for(const[x,y,a]of[[14,-14,.8],[-13,-15,-.8],[0,16,3.100]])gearLeaf(q,x,y,1,a,'#ffe68a','#8a6418')}},
+{d:arPath([[0,-26,1],[9,-15],[19,-9],[20,6],[12,17],[2,20],[10,24,1],[-6,24],[-19,14],[-22,-2],[-14,-16]]),top(q){arLit(q,roundPath(13),'#b58bff',1.300)}}];
+const BOWS=[null,
+{a:[14,-18],b:[6,-38],o:[3,3,2.600,2,1],i:[3,3,2.600,2,1],k:.55,in(q,K){gwLn(q,'M0 -14H20M0 -19H20M0 -32L14 -26',K.a[0],2.600)}},
+{a:[22,-12],b:[14,-36],o:[4,8,5,8,4],i:[4,3,5,2,3],x:1,k:.75,on:[[.5,.6]]},
+{a:[30,-4],b:[16,-46],o:[3,7,8,4,0],i:[3,2,1,1,0],k:.62},
+{a:[22,-10],b:[10,-30],o:[3,9,3,10,3,6,1],i:[3,3,3,2,2,2,1],x:1,lit:1,k:.62},
+{a:[18,-16],b:[8,-32],o:[4,5,4,3,3],i:[4,4,4,3,3],k:1,on:[[.5,.55]]},
+{a:[30,-20],b:[-8,-22],o:[3,5,6,4,2],i:[3,3,2,3,2],k:.72},
+{a:[24,-10],b:[18,-38],o:[4,8,9,7,3],i:[4,3,3,3,2],k:.5,on:[[.45,.62]]},
+{a:[16,-18],b:[10,-34],o:[2.500,7,2.500,8,2.500,7,1],i:[2.500,2,2,2,2,2,1],x:1,k:.7,on:[[.62,.45]]},
+{a:[24,-8],b:[16,-34],o:[4,9,6,9,2],i:[4,1,4,1,1],x:1,k:.9,on:[[.35,.5,.2]]},
+{a:[22,-16],b:[6,-34],o:[3,4,4,3,2],i:[3,3,3,2,2],k:.9,on:[[.3,.62,.5],[.5,.68,.4],[.7,.6,.3]]},
+{a:[18,-18],b:[4,-30],o:[4,4,3.500,3,2],i:[4,3,3,3,2],k:.85,on:[[.55,.55,-.3]]},
+{a:[22,-14],b:[12,-34],o:[5,6,6,5,3],i:[4,4,4,3,2],k:.72,on:[[.32,.5],[.6,.5]]},
+{a:[34,-10],b:[2,-30],o:[2,9,11,5,1],i:[2,1,0,1,1],k:.62,in(q){for(const[x,y,r]of[[20,-20,3.400],[15,-30,2.600]]){oval(q,x,y,r,r,'#fff3b0');oval(q,x,y,r*.5,r*.5,'#8f6aa8')}}},
+{a:[26,-22],b:[-6,-20],o:[4,3,5,3,3],i:[4,5,2,4,2],k:.85,on:[[.4,.55]]},
+{a:[32,-6],b:[20,-42],o:[2,8,10,7,0],i:[2,-1,-3,-1,0],lit:1,k:.55}];
+const FANGS=[null,
+{L:[[[[0,0],[4,-14],[8,-30],[16,-44]],[4,5,5.500,6,0],[3,4,4,3,0]]],top(q,K){for(const y of[-10,-15])gwLn(q,`M-2 ${y+2}L9 ${y-2}`,K.a[0],2.600)}},
+{x:1,L:[[[[0,0],[10,-14],[16,-34],[16,-52]],[4,8,5,9,5,0],[3,4,6,3,5,0]]],top(q,K){armOrn(q,2,K,13,-24,.4,.6)}},
+{L:[[[[2,2],[34,-10],[34,-50],[2,-66]],[2,6,8,5,0],[2,2,2,2,0]]],top(q){gwStar(q,10,-42,5,1.400,'#ffffff',4)}},
+{x:1,lit:1,L:[[[[0,0],[16,-12],[22,-36],[14,-60]],[4,10,4,11,4,7,0],[4,3,4,3,3,2,0]]]},
+{no:1,L:[[[[0,0],[6,-12],[12,-26],[14,-40]],[4,4,4,4,4],[4,4,4,4,4]]],top(q){gearAt(q,14,-44,.25,1.350,z=>gearToad(z))}},
+{L:[[[[0,0],[28,-14],[2,-36],[24,-60]],[4,6,6,5,0],[4,5,4,4,0]]]},
+{L:[[[[0,0],[16,-10],[24,-32],[16,-52]],[4,9,11,9,0],[3,5,6,5,0]]],top(q){for(const[x,y,k]of[[11,-16,5],[17,-29,5.500],[17,-42,4]])gwLn(q,arHex(x,y,k),'#3d471a',1.500)}},
+{x:1,L:[[[[0,0],[10,-16],[16,-38],[22,-66]],[2.500,3,7,2.500,7,2,0],[2.500,2.500,2,6,2,2,0]]],top(q){gearAt(q,6,-12,0,.95,z=>gearRose(z))}},
+{x:1,L:[[[[0,0],[10,-14],[16,-34],[14,-62]],[4,9,7,0],[4,5,6,0]],[[[2,0],[18,-4],[28,-16],[32,-32]],[3,5,3,0],[3,3,2,0]]]},
+{L:[[[[0,0],[18,-10],[26,-32],[18,-62]],[3,7,8,5,0],[3,3,3,2,0]]],top(q){for(const[x,y,a]of[[11,-9,1.150],[19,-20,.95],[22,-33,.7]])gearAt(q,x,y,a,.72,z=>gearPlume(z,'#aab5de','#6874a4','#eef2ff'))}},
+{L:[[[[0,0],[16,-10],[24,-34],[10,-58]],[4,5,5,4,0],[4,4,4,3,0]],[[[10,-14],[20,-16],[30,-22],[34,-34]],[3,3,2.500,0],[3,3,2,0]],[[[18,-32],[26,-36],[32,-42],[32,-52]],[2.500,2.500,2,0],[2.500,2,2,0]]]},
+{L:[-1,0,1].map(i=>[[[i*4,0],[14+i*7,-12],[24+i*9,-32-i*2],[12+i*11,-58+Math.abs(i)*8]],[3,4,3.500,0],[3,2.500,2,0]])},
+{L:[[[[0,0],[10,-16],[10,-36],[2,-60]],[3,7,6,0],[3,2,2,0]],[[[2,0],[24,-10],[34,-26],[36,-48]],[3,6,5,0],[3,2,2,0]]],top(q){gwStar(q,18,-44,8,3.200,'#ffe98a',5);gwStar(q,18,-44,4,1.600,'#ffffff',5)}},
+{L:[[[[0,0],[24,-8],[4,-34],[22,-58]],[3.500,4,4,3,0],[3.500,4,3,2,0]],[[[0,-2],[-4,-22],[30,-28],[10,-52]],[2.500,3,3,0],[2.500,3,2,0]]],top(q){gearLeaf(q,22,-42,1,1,'#ffe68a','#8a6418');gearLeaf(q,6,-30,.8,-.9,'#ffe68a','#8a6418')}},
+{lit:0,L:[[[[2,2],[38,-8],[34,-46],[8,-68]],[2,9,10,6,0],[2,-2,-3,-1,0]],[[[0,-4],[16,-14],[20,-32],[8,-46]],[2,3,3,0],[2,1,1,0]]],no:1}];
+const arPetals=(q,n,r,c,c2,k=1)=>{for(let i=0;i<n;i++)gearAt(q,0,0,i*TAU/n,k,z=>{gwFl(z,`M0 0C${-r*.5} ${-r*.4} ${-r*.4} ${-r} 0 ${-r*1.150}C${r*.4} ${-r} ${r*.5} ${-r*.4} 0 0Z`,i%2?c:c2)})};
+const STAVES=[null,
+{top(q,K){arRod(q,'M-2 18C-4 2 -8 -6 -2 -14C4 -21 15 -18 14 -9C13 -3 6 -3 6 -8',4,K.h);arRod(q,'M12 -10V-2',1.800,K.t);arS(q,'M6 -1H18L16 15H8Z',K.a);gwGem(q,12,7,4,K.g);arRod(q,'M6 -1H18M8 15H16',2.200,K.t)}},
+{top(q,K){arS(q,arPath([[-3,18,1],[-16,6,1],[-14,-12,1],[-2,-22,1],[13,-17,1],[18,0,1],[10,14,1],[1,18,1]]),K.m,{more:z=>{gwLn(z,'M-12 -4L0 -8L4 12M0 -8L8 -18',K.d[2],1.600);oval(z,-4,-18,12,5,'#7fae58')}});armOrn(q,2,K,0,-17,0,1.150);gwGem(q,2,0,4.500,K.g)}},
+{top(q){gearMoon(q,1,-5,22,-.9,GICE);gwStar(q,4,-8,9,2.500,'#ffffff',4,1.300);gwGem(q,4,-8,3,'#9fdcff')}},
+{top(q,K){arS(q,'M-6 18L-16 2L-20 -14L-10 -6L-8 -20L0 -8L9 -22L10 -6L21 -14L16 2L4 18Z',K.m,{metal:.5});gearAt(q,0,2,0,1.700,z=>arFlame(z));arLit(q,'M-13 2L-4 12M13 2L3 12','#ff8a2e',1.400)}},
+{top(q){gearAt(q,-11,8,-.5,.95,z=>gearToad(z,['#ffd59a','#e09a4c','#8f5524']));gearAt(q,13,10,.5,.8,z=>gearToad(z));gearAt(q,0,2,0,2.100,z=>gearToad(z))}},
+{top(q,K){arRod(q,'M-2 18C-16 8 -18 -14 -2 -20C12 -24 22 -10 14 0C8 8 -4 4 -2 -5C0 -11 8 -9 6 -4',4.600,K.m);gwGem(q,2,-5,3.500,'#ffffff');for(const[x,y,r]of[[20,-16,2.600],[-14,-20,2],[22,4,1.800]])gwGem(q,x,y,r,'#7fe0e0')}},
+{top(q){arS(q,'M-20 6C-20 -14 -10 -23 0 -23C10 -23 20 -14 20 6Q0 12 -20 6Z',GTURT,{metal:.3,more:z=>{for(const[x,y]of[[0,-8],[-15,-2],[15,-2],[-8,-21],[8,-21]])gwLn(z,arHex(x,y,8.500),'#3d471a',1.800)}});arS(q,'M-20 6Q0 12 20 6L16 11Q0 17 -16 11Z',['#f6ecb4','#cdbb6a','#7d6a30']);gwGem(q,0,-8,3.500,'#d8e07a')}},
+{top(q){arRod(q,'M-2 18C-20 10 -20 -16 0 -20C20 -22 24 4 8 10C-2 13 -8 2 0 -4',3.600,GBRIAR);for(const[x,y,a]of[[-16,0,-1.400],[-10,-16,-.6],[10,-19,.4],[19,-6,1.300]])gearSpike(q,x,y,2,9,a,GBRIAR);gearAt(q,2,-4,0,2.300,z=>gearRose(z));gearAt(q,-13,11,0,1,z=>gearRose(z))}},
+{top(q){for(const[x,h,a,w]of[[-10,20,-.55,4],[12,18,.55,4],[-5,28,-.2,5],[6,26,.22,5],[0,38,0,6]])gearSpike(q,x,16,w,h,a,GAMY,{metal:.9,lit:1});gwGem(q,0,-6,3,'#c7a6ff')}},
+{top(q){for(const[a,k]of[[-1.250,1.150],[1.250,1.150],[-.8,1.400],[.8,1.400],[-.35,1.300],[.35,1.300]])gearAt(q,0,8,a,k,z=>gearPlume(z,'#8692c2','#56618f','#e6ecff'));arS(q,roundPath(9,0,2),GNIGHT);for(const f of[1,-1]){oval(q,f*4,0,3.600,3.600,'#ffc768');oval(q,f*4,0,1.700,1.700,'#171b30')}gwFl(q,'M-1.800 3H1.800L0 7Z','#ffe9ac')}},
+{top(q){for(const f of[1,-1])gearAt(q,-f*3,12,-f*.28,1.150,z=>gearAntler(z,GBARK,f));gwGem(q,-1,-8,6,'#ffe09a');gearLeaf(q,-4,13,1.200,-1,'#b6d27a','#4f7030');gearLeaf(q,3,13,1.200,1,'#9cbd62','#4f7030')}},
+{top(q,K){arS(q,arPath([[0,-20],[10,-22,1],[13,-14],[22,-10,1],[18,-2],[20,8,1],[10,10],[2,18,1],[-6,11],[-17,11,1],[-16,1],[-21,-7,1],[-13,-12],[-11,-21,1]]),GSNOW);oval(q,0,2,7.500,6,'#5f8aae');for(const[x,y]of[[-9,-6],[-3,-10],[4,-10],[10,-6]]){oval(q,x,y,2.700,3.400,'#5f8aae');gearSpike(q,x,y-2,1.500,8,x*.03,['#ffffff','#d3e8f8','#7fa6c8'])}}},
+{top(q,K){gearAt(q,0,4,0,1.450,z=>ARMORN[13](z,K));arRod(q,'M-3 -18C-6 -24 -10 -25 -13 -24M3 -18C6 -24 10 -25 13 -24',1.700,['#fff8d0','#c9a24c','#7a5a20'])}},
+{top(q){arRod(q,'M-2 20C-10 8 6 2 0 -8M0 4C-10 0 -16 -4 -17 -14M0 0C10 -4 17 -4 19 -14M0 -8C-4 -14 -6 -18 -4 -24',4,GROOT);for(const[x,y,a,k]of[[-17,-12,-.6,1.400],[19,-12,.6,1.400],[-4,-20,-.1,1.700],[-9,-4,-1,1],[10,-5,1.100,1]])gearLeaf(q,x,y,k,a,'#ffe68a','#8a6418');gwGem(q,0,-3,4,'#ffdf8a')}},
+{top(q){arS(q,'M-2 18C-24 8 -26 -18 -6 -30C-14 -16 -10 0 2 4C14 2 20 -12 14 -26C30 -14 26 10 4 18Z',GDUSK,{metal:.7});gearRing(q,3,-10,8.500,'#a06bff');gwStar(q,3,-11,5,1.400,'#d8c0ff',4,1.400)}}];
+const LUTES=[null,
+{x:1,p:[[-20,0],[-20,13],[10,13],[14,4]],in(q,K){for(const y of[-9,9])gwLn(q,`M-22 ${y}H14`,K.d[1],1.300)},top(q,K){arRod(q,'M-20 13C-10 24 12 22 20 4',2.400,K.a)}},
+{x:1,p:[[-24,0],[-21,12],[-9,17],[2,13],[9,15],[18,4]],in(q,K){gwLn(q,'M-20 8L-10 4L-12 16M4 -14L8 -6L16 -4',K.d[2],1.400);oval(q,-16,-12,9,4,'#7fae58')},top(q,K){armOrn(q,2,K,-16,-12,-.4,.7)}},
+{p:[[-12,0,1],[-26,14,1],[-12,20],[6,15],[18,3]],top(q){gwStar(q,10,-6,4,1,'#ffffff',4);gwStar(q,10,6,3,1,'#ffffff',4);gwGem(q,-10,0,2.500,'#9fdcff')}},
+{x:1,p:[[-16,0],[-28,10],[-18,12],[-22,22],[-6,16],[2,21],[8,10],[18,6]],lit:'M-20 9L-10 12L-4 8M-20 -9L-10 -12L-4 -8M8 7L14 3'},
+{p:[[-16,0],[-18,8],[-12,20],[4,19],[9,7,1],[18,4]],in(q){for(const[x,y,r]of[[-9,12,4],[-10,-12,4],[4,13,3],[3,-14,3]])oval(q,x,y,r,r,'#fff4de')}},
+{p:[[-26,0,1],[-22,9],[-24,16,1],[-12,20],[0,15],[10,8],[18,3]],in(q,K){for(const y of[-20,-11,11,20])gwLn(q,`M16 0L-26 ${y}`,K.d[1]+'90',1.400)}},
+{p:[[-26,0],[-22,13],[-8,20],[6,15],[14,5],[18,4]],in(q){for(const[x,y]of[[-14,0],[-7,12],[-7,-12],[5,11],[5,-11],[-21,12],[-21,-12]])gwLn(q,arHex(x,y,7),'#3d471a',1.500)}},
+{x:1,p:[[-20,0],[-28,8],[-17,11],[-18,23],[-6,15],[3,20],[7,10],[17,8],[16,3]],top(q){gearAt(q,-14,8,0,1.100,z=>gearRose(z));gearAt(q,8,-8,0,.8,z=>gearRose(z));gearAt(q,-8,-12,0,.7,z=>gearRose(z))}},
+{x:1,p:[[-28,0],[-16,19],[4,15],[10,8],[18,4]],in(q){gwFl(q,'M-28 0L-16 -19L4 -15L0 0Z','#ffffff80');gwLn(q,'M-28 0H18M-16 -19L-8 0L-16 19M4 -15L-8 0L4 15','#ffffff',1.200)}},
+{p:[[-14,0,1],[-28,6,1],[-22,13],[-26,18,1],[-12,20],[4,14],[18,3]],in(q){for(const y of[-15,-8,8,15])gwLn(q,`M12 0L-26 ${y}`,'#e6ecffa0',1.200)},top(q){for(const f of[1,-1]){oval(q,-13,f*9,4,4,'#ffc768');oval(q,-13,f*9,2,2,'#171b30')}}},
+{p:[[-20,0],[-18,12],[-6,14],[4,10],[16,4]],back(q){for(const f of[1,-1])gearAt(q,-10,f*9,f>0?Math.PI-.5:.5,.72,z=>gearAntler(z,GBARK,f>0?1:-1))},in(q){gwLn(q,'M-20 -6Q0 -2 14 -6M-20 7Q0 3 14 6','#5e4020',1.200)}},
+{x:1,p:[[-25,0],[-20,8],[-24,14],[-14,15],[-10,21],[-3,15],[5,18],[7,9],[17,5]],in(q){for(const[x,y]of[[-16,-8],[-17,0],[-16,8]])oval(q,x,y,2.600,2.600,'#5f8aae')}},
+{p:[[-12,0,1],[-24,10],[-22,22],[-8,20],[0,9,1],[10,13],[17,4]],in(q){for(const f of[1,-1]){oval(q,-15,f*14,4,4,'#fff3b0');oval(q,-15,f*14,2,2,'#8f6aa8')}}},
+{p:[[-22,0],[-26,9],[-15,13],[-12,21],[-1,14],[8,13],[17,3]],in(q){for(const r of[9,14,20])gwLn(q,roundPath(r),'#5a3c18',1.300)},top(q){gearLeaf(q,-14,-16,1.200,-.5,'#ffe68a','#8a6418');gearLeaf(q,-14,15,1.100,Math.PI+.5,'#ffe68a','#8a6418')}},
+{p:[[-8,0,1],[-18,6],[-30,20,1],[-10,21],[8,14],[18,3]],lit:'M-18 -14C-8 -20 4 -14 12 -6M-18 14C-8 20 4 14 12 6'}];
+const arKnuck=(fn,X=[-14,-5,4,13])=>X.forEach((x,i)=>fn(x,i));
+const KNUCKLES=[null,
+{d:'M-17 -14H17V-3H-17Z',in(q,K){gwLn(q,'M-18 -11L18 -6M-18 -5L18 -12',K.a[0],2.200)},top(q,K){arRod(q,'M-15 -19H15',6,K.a);arKnuck(x=>gwLn(q,`M${x-2} -22L${x+2} -16`,K.a[0],1.400))}},
+{d:arPath([[-22,-8,1],[-24,-24,1],[-12,-33,1],[0,-28,1],[10,-34,1],[23,-24,1],[21,-7,1],[4,-3,1],[-10,-5,1]]),in(q,K){gwLn(q,'M-12 -32L-9 -18L-16 -6M10 -33L6 -18L12 -5',K.d[2],1.700);oval(q,-14,-28,10,4,'#7fae58')},top(q,K){armOrn(q,2,K,12,-28,.4,.7)}},
+{d:'M-18 -6C-28 -18 -24 -38 -6 -44C-14 -34 -10 -26 0 -26C10 -26 14 -34 8 -44C26 -38 28 -18 18 -6Q0 -1 -18 -6Z',top(q){gwStar(q,0,-15,7,2,'#ffffff',4);gwGem(q,0,-15,2.300,'#9fdcff')}},
+{d:'M-20 -4L-24 -20L-19 -22L-17 -38L-9 -24L-4 -42L2 -24L9 -40L13 -23L24 -32L21 -6Q0 1 -20 -4Z',lit:'M-16 -10L-8 -18L-2 -9L6 -18L12 -9L17 -16'},
+{d:'M-25 -11C-25 -28 -14 -38 0 -38C14 -38 25 -28 25 -11Q0 -3 -25 -11Z',in(q){for(const[x,y,r]of[[-13,-20,5],[3,-29,4.500],[14,-18,4.500],[0,-15,3]])oval(q,x,y,r,r*.85,'#fff4de')}},
+{d:arPath([[0,-2,1],[-14,-6],[-24,-18],[-20,-29,1],[-13,-34],[-7,-30,1],[0,-37],[7,-30,1],[13,-34],[20,-29,1],[24,-18],[14,-6]]),in(q,K){for(const x of[-24,-12,0,12,24])gwLn(q,`M0 0L${x} -40`,K.d[1]+'a0',1.600)},top(q){arKnuck(x=>gwGem(q,x+.5,-20,2,'#ffffff'))}},
+{d:arSym([[0,-37],[15,-33],[25,-19],[22,-5],[0,-2]]),in(q){for(const[x,y]of[[0,-19],[-16,-11],[16,-11],[-15,-28],[15,-28]]){gwFl(q,arHex(x,y,8),'#a9b052');gwLn(q,arHex(x,y,9.200),'#3d471a',1.700)}}},
+{d:'M-19 -5L-21 -19Q0 -27 21 -19L19 -5Q0 1 -19 -5Z',back(q){arKnuck((x,i)=>gearSpike(q,x,-18,3,20+(i%2)*4,x*.022,['#e8dede','#857680','#3d3140'],{metal:.6}))},top(q){gearAt(q,-2,-12,0,1.700,z=>gearRose(z));gearAt(q,13,-15,0,.85,z=>gearRose(z))}},
+{d:'M-20 -4L-23 -18L-10 -24L10 -24L23 -18L20 -4L0 2Z',back(q){arKnuck((x,i)=>gearSpike(q,x,-17,5,[19,28,25,17][i],x*.025,GAMY,{metal:.9,lit:1}))},in(q){gwLn(q,'M-23 -18L0 -10L23 -18M0 -10V2','#ffffff',1.400)}},
+{d:'M-20 -4C-24 -16 -20 -25 -10 -24L0 -19L10 -24C20 -25 24 -16 20 -4Q0 2 -20 -4Z',back(q){for(const[x,a]of[[-15,-.7],[-8,-.35],[0,0],[8,.35],[15,.7]])gearAt(q,x,-16,a,1.100,z=>gearPlume(z,'#8692c2','#56618f','#e6ecff'))},top(q){for(const f of[1,-1]){oval(q,f*8,-14,5.500,5.500,'#ffc768');oval(q,f*8,-14,2.600,2.600,'#171b30')}}},
+{d:'M-19 -4L-21 -20Q0 -27 21 -20L19 -4Q0 1 -19 -4Z',back(q){for(const f of[1,-1])gearAt(q,f*11,-17,f*.25,.92,z=>gearAntler(z,GBARK,-f))},in(q){gwLn(q,'M-20 -14Q0 -20 20 -14M-20 -8Q0 -13 20 -8','#5e4020',1.400)},top(q){gwGem(q,0,-13,3.500,'#ffe09a')}},
+{d:arPath([[-20,-3,1],[-25,-10,1],[-21,-14,1],[-24,-22,1],[-15,-23,1],[-9,-28,1],[-3,-23,1],[4,-28,1],[9,-23,1],[17,-27,1],[19,-19,1],[25,-15,1],[21,-9,1],[21,-3,1],[0,1]]),back(q){arKnuck(x=>gearSpike(q,x,-18,3.400,26,x*.012+.18,['#ffffff','#d3e8f8','#7fa6c8'],{metal:.8,lit:1}))}},
+{d:'M-3 -4C-10 1 -22 -2 -20 -10C-32 -14 -32 -34 -20 -36C-10 -34 -4 -26 0 -16C4 -26 10 -34 20 -36C32 -34 32 -14 20 -10C22 -2 10 1 3 -4Z',in(q){for(const f of[1,-1]){oval(q,f*19,-23,5,5,'#fff3b0');oval(q,f*19,-23,2.600,2.600,'#8f6aa8')}},top(q){gwStar(q,0,-14,10,4,'#ffe98a',5);gwStar(q,0,-14,5,2,'#ffffff',5)}},
+{d:arPath([[-20,-4],[-25,-16],[-19,-23],[-22,-35],[-11,-28],[-5,-25],[0,-39],[6,-26],[13,-27],[21,-37],[20,-22],[25,-14],[20,-4],[0,0]]),in(q){gwLn(q,'M-20 -6C-10 -16 -18 -22 -20 -32M-2 -2C4 -14 -4 -24 0 -36M18 -5C10 -16 20 -22 20 -34','#5a3c18',1.700)},top(q){for(const[x,y,a]of[[-20,-32,-.5],[0,-36,0],[20,-34,.5]])gearLeaf(q,x,y,1,a,'#ffe68a','#8a6418')}},
+{d:'M-20 -4C-34 -18 -26 -40 -10 -46C-18 -32 -12 -24 0 -24C12 -24 24 -28 30 -44C36 -24 30 -10 20 -4Q0 2 -20 -4Z',lit:'M-16 -12C-8 -18 8 -18 18 -14'}];
+const HEMS=[null,
+(q,K)=>{gwFl(q,'M-4 -2L-5 7L-2 5L-1 10L2 6L4 8L4 -2Z',K.a[1]);gwLn(q,'M-3 2H3','#f2e6b4',.9)},
+q=>{gearLeaf(q,-2,-2,1.150,-.35,'#8fbe60','#3f6a34');gearLeaf(q,2.500,-2,1,.4,'#bfe08a','#4f7a3a')},
+q=>gearSpike(q,0,-2,3.600,15,.08,GICE,{metal:.7,lit:1}),
+q=>{q.scale(.9,.95);arFlame(q,['#e8661c','#ffc46a'])},
+q=>{oval(q,0,2,6,7,'#d9614e');oval(q,0,4,2.200,2,'#fff4de')},
+q=>gearAt(q,0,-1,Math.PI,.6,z=>{z.translate(0,-7);gearScallop(z,GPEARL)}),
+q=>{gwFl(q,arHex(0,3,7),'#8a9440');gwLn(q,arHex(0,3,5.500),'#e6e8a0',1.100)},
+q=>{gearSpike(q,0,-2,2.200,14,0,GBRIAR);gwFl(q,'M0 4C-6 2 -6 -4 -1 -5L0 -3L1 -5C6 -4 6 2 0 4Z','#e65a86')},
+q=>{gearSpike(q,-2,-2,3,13,-.15,GAMY,{metal:.9,lit:1});gearSpike(q,3,-2,2.200,9,.25,GAMY,{metal:.9,lit:1})},
+q=>gearAt(q,0,-1,0,.95,z=>gearPlume(z,'#8692c2','#4f5a88','#e6ecff')),
+q=>{gwFl(q,'M-4 -3L-4.500 7L0 11L4.500 7L4 -3Z','#a5733f');gwLn(q,'M0 -2V9M0 3L-3 6M0 3L3 6','#f0d59c',1)},
+q=>gwFl(q,'M-7 -3L-6 7L-3.500 4L-2 11L.5 5L3 10L4 4L6.500 7L7 -3Z','#eef5fc'),
+q=>{gwFl(q,'M-6 -3C-9 6 -4 11 0 11C4 11 9 6 6 -3Z','#d79ac0');oval(q,0,4,3,3.400,'#fff3b0');oval(q,0,4,1.500,1.700,'#6d5a92')},
+(q,K)=>{arRod(q,'M0 -3C-4 2 4 5 0 11',2.400,GROOT);gearLeaf(q,1,4,.85,.7,'#ffe68a','#8a6418')},
+q=>{gwFl(q,'M-5 -3C-6 5 -2 7 -3 15C3 11 6 5 5 -3Z','#55308a');gwLn(q,'M-1 0C-2 5 1 7 -2 13','#b58bff',1)}];
+const HEMCUT={1:5,4:6,14:4,15:6};
+function hemLine(c,B){
+const n=64,k=mk(n,n),z=k.getContext('2d',{willReadFrequently:true});z.drawImage(c,0,0,n,n);let d;try{d=z.getImageData(0,0,n,n).data}catch{}freeArt(k);const L=[];if(!d)return L;
+for(let x=0;x<n;x++)for(let y=n-1;y>=0;y--)if(d[(y*n+x)*4+3]>150){L.push([B[0]+(x+.5)/n*B[2],B[1]+(y+.5)/n*B[3]]);break}return L}
+function hemBake(q,s,b,step,k){
+const K=armInk(s),L=hemLine(q.canvas,gearBox('cape',b)),P=[];let far=0;for(let i=1;i<L.length;i++){far+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);if(far<step)continue;far=0;const a=L[Math.max(0,i-3)],c=L[Math.min(L.length-1,i+3)];P.push([L[i][0],L[i][1],Math.atan2(c[1]-a[1],c[0]-a[0])])}
+if(HEMCUT[s]){q.save();q.globalCompositeOperation='destination-out';P.forEach(([x,y,a],i)=>gearAt(q,x+step*.5,y,a,1,z=>gwFl(z,`M-2.600 3L0 ${-HEMCUT[s]-i%3*2}L2.600 3Z`,'#000')));q.restore()}
+q.save();q.globalCompositeOperation='destination-over';for(const[x,y,a]of P)gearAt(q,x,y,a+Math.PI,k,z=>{z.globalCompositeOperation='source-over';HEMS[s](z,K)});q.restore()}
+function skirtBake(q,s,P){const K=armInk(s),y=P.cy+21*P.cs,w=10.500*P.cs;for(const[u,k]of[[-1,1],[1,1],[-.5,1.150],[.5,1.150],[0,1.300]])gearAt(q,P.cx+u*w,y+(1-Math.abs(u))*1.500,Math.PI-u*.32,k*P.cs,z=>HEMS[s](z,K));arRod(q,`M${P.cx-w-1} ${y-1}Q${P.cx} ${y+2} ${P.cx+w+1} ${y-1}`,3.400*P.cs,K.t);gwGem(q,P.cx,y+.6,2.200*P.cs,K.g)}
+const bootBake=(q,s,P)=>{const K=armInk(s);for(const[a,k]of[[-.95,.62],[-.45,.72]])gearAt(q,-P.bw*.75,P.by-1,a,k,z=>HEMS[s](z,K))};
+function armBake(q,r,s,c){const k=ARMSIZE[r][LK.f],K=armInk(s),g=GEARSETS[s-1].g;q.save();q.scale(k,k);q.lineCap=q.lineJoin='round';ARMDRAW[r](q,s,K);q.restore();gearGlow(q,K.g,[0,.3,.5,.85][g],[0,3,5,8][g])}
+;
 const uid='u'+Math.random().toString(36).slice(2,9);
 const body=(x,o)=>({x,y:ground(x),vx:0,vy:0,f:1,g:true,walk:0,coy:0,buf:0,dj:false,seed:Math.random()*9,hp:JOBS[o.r].hp,mh:0,sh:0,shT:0,cd:[0,0,0],down:0,hurtT:-99,...o});
 let me=body(TX-144+Math.random()*64,{u:uid,name:'',r:'hunter',c:1,in:false});
@@ -2006,7 +2232,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.23';
+const PATCH='12.24';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3278,7 +3504,7 @@ if(R.k==='nook'){nookDone();return}
 if(tally.got===R.d){soon(.6,askBless);return}tally.got=R.d;
 dareEnd();tally.rooms++;const n=R.clear===2?0:picksOf(R.k,R.d)+(R.altar?1:0)+hordePay();if(R.altar)gain('altar');if(R.k==='boss')bossFeats();growRoom();if(R.d<lastOf())me.picks+=n;if(calmRoom())me.deals=dealsFor();
 if(R.k!=='boss'&&(R.d<3||R.clear===2))toast(R.clear===2?'등불이 꺼졌습니다. 이 방의 축복은 없습니다':R.k==='rest'?'쉼터에 도착했습니다. 잠시 쉬어 가세요':R.k==='spring'?'샘이 무언가를 속삭입니다':R.k==='trade'?'상인이 짐을 풀었습니다':R.k==='dice'?'도깨비가 동전을 굴리고 있습니다':'길이 열렸습니다! 오른쪽에서 다음 방을 선택하세요');
-if(R.k!=='boss'){sfx(R.clear===2?'dim':'gate');if(R.clear!==2)[0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.6)))}for(const e of mineL()){const gr=e.gs?.rest;if(gr&&!e.down)heal(e,maxHp(e)*gr/100);if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*((lack('healer')?.35:.12)+lampHeal()))}
+if(R.k!=='boss'){sfx(R.clear===2?'dim':'gate');if(R.clear!==2)[0,2,3,5].forEach((i,k)=>soon(k*.1,()=>chime(i,.6)))}for(const e of mineL()){if(e.down){e.down=0;e.hp=maxHp(e)*.35;e.inv=now()+1}else heal(e,maxHp(e)*((lack('healer')?.35:.12)+lampHeal()))}
 if(R.k==='boss'){flash();const n=partOf(R.d),b=mobs.find(q=>MOBS[q.k].boss),x=b?b.x:W/2;title(R.d>=lastOf()?'숲이 깨어납니다':`${['첫','두','세','네','다섯','여섯','일곱','여덟'][n-1]} 번째 큰 등불을 되찾았습니다`,b?`${MOBS[b.k].n}: ${LORE[b.k].bye}`:'어둠이 한 겹 걷혔습니다',3300);fx.push({k:'dawn',x,y:ground(x),d:4.5,t0:now()})}
 soon(calmRoom()?.6:R.k==='boss'?3.6:1.1,()=>{$('toast').classList.remove('on');askBless()});stash()}
 const timeText=m=>`${m>=3600?`${m/3600|0}시간 `:''}${(m/60|0)%60}분 ${m%60|0}초`;
@@ -14640,7 +14866,7 @@ if(s.own&&!end)for(const q of foes()){if(s.seen.has(q.d)||Math.abs(q.x-s.x)>q.w+
 if(end){s.end?.(s);const j=gs.indexOf(s);if(j>=0)gs.splice(j,1)}}
 let poT={};
 const poReady=(k,s)=>{const t=now();if(t<(poT[k]||0))return false;poT[k]=t+s;return true};
-function poReset(){poT={hits:0,cloud:0,star:poT.star||0,starAt:0,shell:null,web:null}}
+function poReset(){poT={gRoot:poT.gRoot||0,hits:0,cloud:0,star:poT.star||0,starAt:0,shell:null,web:null}}
 function rootMarch(f){const Q=PO.oldroot,k=po('oldroot')>2?Q.more:Q.k,x0=me.x,y0=me.y,n=poN('oldroot',Q.n),hit=new Map(),w=me.woke.oldroot,ep=R.ep;gShow('root',x0,y0,f,k,w?1:0);
 for(let i=0;i<k;i++)soon(.1+i*.07,()=>{if(R.ep!==ep)return;const x=x0+f*(58+i*Q.gap);for(const q of foes()){if(Math.abs(q.x-x)>Q.w+q.w||!atFloor(q,x,floorAt(x,y0),130)||(hit.get(q.d)||0)>1)continue;hit.set(q.d,(hit.get(q.d)||0)+1);harm(q.d,n,POWERS.oldroot.c);if(w&&hit.get(q.d)<2&&'id'in q.d&&!gBig(q))bindMob(q.d,Q.bind,true)}})}
 function poUse(id){if(me.echo)return;
@@ -14952,16 +15178,16 @@ const podMax=e=>MOVES.pod.max+(bdOf(e,0,2)?3:0),podRipe=e=>MOVES.pod.ripe-(bdOf(
 const bdWin=()=>me.r==='guard'&&bd(0,2)&&now()-(bt.ripAt||-9)<BQ.guard.keep?BQ.guard.win*(bt.rip|0):0;
 const finMore=()=>me.r==='shade'&&bd(0,2)?BQ.shade.wax*Math.min(5,finChain(me)):0,finKeep=e=>MOVES.fin.keep+(e===me&&e.r==='shade'&&bd(0,2)?BQ.shade.keep:0);
 const growAct=(k,...a)=>{const v=BWORK[me.r]?.[k]?.(...a),z=BWORK2[me.r]?.[k]?.(...a);return v??z};
-function growHit(q,n,ult,extra){if(extra||PROP2[q.d.k])return;poHit(q,n,ult);growAct('hit',q,n,ult)}
-function growUse(e,id){if(!me.in||me.down)return;if(e!==me){if(id===1||id===2)if(me.r==='bard')BWORK.bard.pal(e);return}if(me.echo)return;if(id){if(id!==3)poUse(id)}growAct('use',id)}
-function growRoll(){poRoll();growAct('roll')}
-function growJust(q){poJust();growAct('just',q)}
+function growHit(q,n,ult,extra){if(extra||PROP2[q.d.k])return;poHit(q,n,ult);gfDo('hit',q,n,ult);growAct('hit',q,n,ult)}
+function growUse(e,id){if(!me.in||me.down)return;if(e!==me){if(id===1||id===2)if(me.r==='bard')BWORK.bard.pal(e);return}if(me.echo)return;if(id&&id!==3){poUse(id);gfDo('use',id)}growAct('use',id)}
+function growRoll(){poRoll();gfDo('roll');growAct('roll')}
+function growJust(q){poJust();gfDo('just');growAct('just',q)}
 const growTake=(e,n,q,drip)=>{if(e!==me)return n;n=poTake(e,n,q,drip);if(!(n>0))return n;for(const B of[BWORK,BWORK2])n=B[me.r]?.take?.(n,drip)??n;return n};
-function growHurt(e,n,drip){if(e!==me)return;poHurt(n,drip);growAct('hurt',n,drip)}
-const growLast=e=>e===me&&!!growAct('last');
+function growHurt(e,n,drip){if(e!==me)return;poHurt(n,drip);gfDo('hurt',n,drip);growAct('hurt',n,drip)}
+const growLast=e=>e===me&&!!(growAct('last')||gfDo('last'));
 function growMove(e,fell,wasG,dj){if(e!==me||me.down||miniPlay())return;if((e.dj|0)>dj)growAct('dj');if(e.g&&!wasG){poLand(fell);growAct('land')}}
-const growFall=q=>{poFall(q)};
-function growTick(t,dt){if(me.in&&Object.hasOwn(JOBS,me.r)&&kitKey!==kitSig())kitLoad();growTicks(t,dt);if(!me.in||miniPlay())return;poTick(t);growAct('tick',t,dt);if(!me.g&&me.r==='stone'&&(bt.leapt||0)&&t-bt.leapt>3)bt.chain=0}
+const growFall=q=>{poFall(q);gfDo('fall',q)};
+function growTick(t,dt){if(me.in&&Object.hasOwn(JOBS,me.r)&&kitKey!==kitSig())kitLoad();growTicks(t,dt);if(!me.in||miniPlay())return;poTick(t);gfDo('tick',t,dt);growAct('tick',t,dt);if(!me.g&&me.r==='stone'&&(bt.leapt||0)&&t-bt.leapt>3)bt.chain=0}
 ;
 const BQ2={
 guard:{ripe:6,most:2,lance:120,lanceS:1.4, disc:6,discs:2,back:.3, press:12,walk:4,run:20,wall:42},
@@ -15205,34 +15431,54 @@ body:{n:'갑옷',e:'최대 체력',s:v=>`최대 체력이 ${v} 증가합니다.`
 cape:{n:'망토',e:'받는 피해',s:v=>`받는 피해가 ${v}% 감소합니다.`,v:[1,2,4],t:'-%',i:'M8 4h8c1 6 3 11 4 15-5 2-11 2-16 0C5 15 7 10 8 4ZM12 4v16'},
 boot:{n:'신발',e:'이동 속도',s:v=>`이동 속도가 ${v}% 증가합니다.`,v:[1,2,4],t:'+%',i:'M8 4h6v9l5 3v4H7l1-7V4ZM8 8h6'}};
 const GEARMORE={
-boss:v=>`보스에게 주는 피해 ${v}% 증가`,mob:v=>`보스가 아닌 적에게 주는 피해 ${v}% 증가`,stun:v=>`기절한 적에게 주는 피해 ${v}% 증가`,
-full:v=>`내 체력이 80% 이상일 때 주는 피해 ${v}% 증가`,ultd:v=>`궁극기의 피해 ${v}% 증가`,low:v=>`내 체력이 40% 이하일 때 받는 피해 ${v}% 감소`,
-cool:v=>`스킬 쿨타임 ${v}% 감소`,mend:v=>`받는 회복량 ${v}% 증가`,rest:v=>`방을 클리어할 때마다 체력 ${v}% 회복`},
+mob:v=>`보스가 아닌 적에게 주는 피해 ${v}% 증가`,stun:v=>`기절한 적에게 주는 피해 ${v}% 증가`,
+ultd:v=>`궁극기의 피해 ${v}% 증가`, cool:v=>`스킬 쿨타임 ${v}% 감소`,mend:v=>`받는 회복량 ${v}% 증가`},
 GEARPLUS={arm:v=>`피해 ${v}% 증가`,head:v=>`궁극기 게이지 ${v}% 증가`,body:v=>`최대 체력 ${v} 증가`,cape:v=>`받는 피해 ${v}% 감소`,boot:v=>`이동 속도 ${v}% 증가`,...GEARMORE};
 const GEARGRADE=[null,{n:'흔한',c:'#b8cdbf'},{n:'귀한',c:'#8fd8ff'},{n:'전설',c:'#ffc46a'}];
 const GEARSETS=[
-{k:'road',n:'길손의',g:1,c:'#e2b982',say:'오래 걸은 사람의 손때가 묻었습니다',N:['무기','모자','옷','망토','장화'],two:{boot:2},four:{rest:5}},
-{k:'moss',n:'이끼돌',g:1,c:'#b9f29a',say:'숲이 천천히 덮어 준 돌입니다',N:['무기','투구','갑옷','망토','장화'],two:{body:8},four:{cape:3}},
-{k:'moon',n:'서리달',g:3,c:'#9fdcff',say:'언 호수에 비친 달빛으로 벼렸습니다',N:['무기','관','갑옷','망토','장화'],two:{ultd:8},four:{head:15}},
-{k:'coal',n:'엠버',g:3,c:'#ffa24a',say:'꺼진 줄 알았던 불이 안에서 타고 있습니다',N:['무기','왕관','갑옷','망토','장화'],two:{arm:3},four:{boss:12}},
-{k:'cap',n:'버섯골',g:1,c:'#ff9a86',say:'비 온 다음 날에만 자라는 갓입니다',N:['무기','모자','옷','망토','장화'],two:{mend:6},four:{rest:6}},
-{k:'wave',n:'물결',g:1,c:'#7fe0e0',say:'귀에 대면 먼 바다 소리가 들립니다',N:['무기','관','갑옷','망토','장화'],two:{head:4},four:{cool:4}},
-{k:'shell',n:'등껍질',g:1,c:'#c3cf6e',say:'늙은 거북이 벗어 두고 간 것입니다',N:['무기','투구','갑옷','망토','장화'],two:{cape:1},four:{low:10}},
-{k:'thorn',n:'가시꽃',g:2,c:'#ff8fb0',say:'꽃이 아니라 가시를 보라는 뜻입니다',N:['무기','화관','갑옷','망토','장화'],two:{mob:4},four:{stun:14}},
-{k:'gem',n:'수정',g:2,c:'#c7a6ff',say:'거미가 백 년 동안 지킨 굴에서 나왔습니다',N:['무기','투구','갑옷','망토','장화'],two:{cool:2},four:{ultd:12}},
-{k:'owl',n:'밤깃',g:2,c:'#a9b4e8',say:'날갯짓 소리가 나지 않습니다',N:['무기','두건','옷','망토','장화'],two:{boot:2},four:{full:9}},
-{k:'deer',n:'뿔사슴',g:2,c:'#f0cf8a',say:'봄마다 새로 돋는 뿔을 주워 만들었습니다',N:['무기','뿔관','갑옷','망토','장화'],two:{head:5},four:{boss:8}},
-{k:'bear',n:'서리곰',g:2,c:'#d9ecff',say:'눈 속에서 자도 춥지 않습니다',N:['무기','털모자','털옷','망토','털신'],two:{body:14},four:{low:14}},
-{k:'star',n:'별나방',g:3,c:'#ffe98a',say:'별을 먹은 날개의 가루가 아직 반짝입니다',N:['무기','관','갑옷','망토','장화'],two:{cool:3},four:{cool:8}},
-{k:'root',n:'천년뿌리',g:3,c:'#e6c27a',say:'놓아준 뒤에야 잎이 돋았습니다',N:['무기','왕관','갑옷','망토','장화'],two:{body:20},four:{mend:18}},
-{k:'dusk',n:'그믐',g:3,c:'#b58bff',say:'달이 없는 밤에도 그림자가 집니다',N:['무기','투구','갑옷','망토','장화'],two:{stun:8},four:{full:13}}];
+{k:'road',n:'길손의',g:1,c:'#e2b982',say:'오래 걸은 사람의 손때가 묻었습니다',N:['무기','모자','옷','망토','장화'],two:{boot:2}},
+{k:'moss',n:'이끼돌',g:1,c:'#b9f29a',say:'숲이 천천히 덮어 준 돌입니다',N:['무기','투구','갑옷','망토','장화'],two:{body:8}},
+{k:'moon',n:'서리달',g:3,c:'#9fdcff',say:'언 호수에 비친 달빛으로 벼렸습니다',N:['무기','관','갑옷','망토','장화'],two:{ultd:8}},
+{k:'coal',n:'엠버',g:3,c:'#ffa24a',say:'꺼진 줄 알았던 불이 안에서 타고 있습니다',N:['무기','왕관','갑옷','망토','장화'],two:{arm:3}},
+{k:'cap',n:'버섯골',g:1,c:'#ff9a86',say:'비 온 다음 날에만 자라는 갓입니다',N:['무기','모자','옷','망토','장화'],two:{mend:6}},
+{k:'wave',n:'물결',g:1,c:'#7fe0e0',say:'귀에 대면 먼 바다 소리가 들립니다',N:['무기','관','갑옷','망토','장화'],two:{head:4}},
+{k:'shell',n:'등껍질',g:1,c:'#c3cf6e',say:'늙은 거북이 벗어 두고 간 것입니다',N:['무기','투구','갑옷','망토','장화'],two:{cape:1}},
+{k:'thorn',n:'가시꽃',g:2,c:'#ff8fb0',say:'꽃이 아니라 가시를 보라는 뜻입니다',N:['무기','화관','갑옷','망토','장화'],two:{mob:4}},
+{k:'gem',n:'수정',g:2,c:'#c7a6ff',say:'거미가 백 년 동안 지킨 굴에서 나왔습니다',N:['무기','투구','갑옷','망토','장화'],two:{cool:2}},
+{k:'owl',n:'밤깃',g:2,c:'#a9b4e8',say:'날갯짓 소리가 나지 않습니다',N:['무기','두건','옷','망토','장화'],two:{boot:2}},
+{k:'deer',n:'뿔사슴',g:2,c:'#f0cf8a',say:'봄마다 새로 돋는 뿔을 주워 만들었습니다',N:['무기','뿔관','갑옷','망토','장화'],two:{head:5}},
+{k:'bear',n:'서리곰',g:2,c:'#d9ecff',say:'눈 속에서 자도 춥지 않습니다',N:['무기','털모자','털옷','망토','털신'],two:{body:14}},
+{k:'star',n:'별나방',g:3,c:'#ffe98a',say:'별을 먹은 날개의 가루가 아직 반짝입니다',N:['무기','관','갑옷','망토','장화'],two:{cool:3}},
+{k:'root',n:'천년뿌리',g:3,c:'#e6c27a',say:'놓아준 뒤에야 잎이 돋았습니다',N:['무기','왕관','갑옷','망토','장화'],two:{body:20}},
+{k:'dusk',n:'그믐',g:3,c:'#b58bff',say:'달이 없는 밤에도 그림자가 집니다',N:['무기','투구','갑옷','망토','장화'],two:{stun:8}}];
+const GEARJOB=['arm'],ARMJOBS=['guard','stone','clock','hunter','shade','herb','bard','sword','fist'],ARMNAMES={
+road:'둥근 방패,나무 망치,회중 시계추,사냥활,여행칼,등불 지팡이,낡은 류트,부러진 대검,붕대 장갑',
+moss:'돌판 방패,바위 망치,돌 시계추,덩굴활,돌칼,새싹 지팡이,바위 류트,선돌 대검,바위 주먹',
+moon:'초승달 방패,달 곡괭이,달무리 시계추,반달활,초승달 칼,달빛 지팡이,반달 류트,달빛 대검,초승달 너클',
+coal:'화산석 방패,잉걸 망치,불티 시계추,불꽃활,불길 칼,횃불 지팡이,잿불 류트,용암 대검,잉걸 주먹',
+cap:'갓 방패,갓 망치,갓 시계추,포자활,버섯칼,광대버섯 지팡이,버섯 류트,버섯 대검,갓 주먹',
+wave:'조개 방패,파도 망치,물거품 시계추,파도활,물살 칼,소용돌이 지팡이,가리비 류트,굽이 대검,조개 주먹',
+shell:'거북 방패,등딱지 망치,육각 시계추,등딱지 활,비늘칼,거북 지팡이,거북 류트,비늘 대검,거북 주먹',
+thorn:'장미 방패,가시 망치,들장미 시계추,장미활,가시칼,장미 지팡이,덤불 류트,찔레 대검,가시 너클',
+gem:'보석 방패,원석 망치,빛살 시계추,조각활,쌍날칼,수정탑 지팡이,보석 류트,유리 대검,원석 너클',
+owl:'부엉이 방패,날개 망치,깃 시계추,깃털활,깃털칼,부엉이 지팡이,날개 류트,깃날 대검,부엉이 주먹',
+deer:'새순 방패,그루터기 망치,뿔테 시계추,가지뿔 활,가지뿔 칼,쌍뿔 지팡이,사슴 류트,잎날 대검,뿔 주먹',
+bear:'발바닥 방패,앞발 망치,고드름 시계추,발톱활,발톱칼,발바닥 지팡이,털북숭이 류트,송곳니 대검,발톱 주먹',
+star:'날개 방패,나방 망치,별 시계추,더듬이 활,별빛 칼,나방 지팡이,날개 류트,별똥 대검,날개 주먹',
+root:'나이테 방패,옹이 망치,새순 시계추,뿌리활,새순칼,뿌리 지팡이,나이테 류트,고목 대검,뿌리 주먹',
+dusk:'외눈 방패,월식 도끼망치,월식 시계추,그늘활,낫칼,외눈 지팡이,그림자 류트,쌍날 대검,월식 너클'};
 const GSLOTS=Object.keys(GEARSLOT),GEAR={},GEARSHOW=[3,2,1].flatMap(g=>GEARSETS.filter(z=>z.g===g));
-GEARSETS.forEach((z,i)=>{z.own=z.g>1?1:0;GSLOTS.forEach((s,j)=>{GEAR[z.k+'_'+s]={set:i+1,slot:s,n:z.n+' '+z.N[j],own:z.own,g:z.g,c:z.c,v:GEARSLOT[s].v[z.g-1],say:z.say}})});
+GEARSETS.forEach((z,i)=>{z.own=z.g>1?1:0;GSLOTS.forEach((s,j)=>{
+const only=GEARJOB.includes(s),q={set:i+1,slot:s,n:z.n+' '+z.N[j],own:z.own,g:z.g,c:z.c,v:GEARSLOT[s].v[z.g-1],say:z.say};if(only)for(const r in JOBS)GEAR[`${z.k}_${s}_${r}`]={...q,r,n:s==='arm'?z.n+' '+ARMNAMES[z.k].split(',')[ARMJOBS.indexOf(r)]:q.n};
+GEAR[z.k+'_'+s]=only?{...q,old:1}:q})});
+const gearKey=(set,s,r=me.r)=>set+'_'+s+(GEARJOB.includes(s)?'_'+r:''),gearBook=(set,s,r=me.r)=>{const k=gearKey(set,s,r),o=set+'_'+s;return!gearGot(k)&&gearGot(o)?o:k},gearFits=(k,r=me.r)=>!GEAR[k].r||GEAR[k].r===r;
+const GEARBEST=Object.keys(GEAR).sort((a,b)=>GEAR[b].g-GEAR[a].g);
 const gearSay=(k,q=GEAR[k],z=GEARSLOT[q.slot])=>z.s(q.v),gearNum=(s,v)=>v?GEARSLOT[s].t.replace(/^(.)(%?)$/,`$1${v}$2`):'0';
 const gearPlus=o=>Object.entries(o).map(([k,v])=>GEARPLUS[k](v)).join(', ');
 const gearPieces=L=>{const o={};for(const k of Object.values(L)){const i=GEAR[k].set-1;o[i]=(o[i]||0)+1}return o};
-function gearSum(L){const o={},add=(k,v)=>{o[k]=(o[k]||0)+v};for(const[s,k]of Object.entries(L))add(s,GEAR[k].v);for(const[i,n]of Object.entries(gearPieces(L)))for(const[need,q]of[[2,GEARSETS[i].two],[4,GEARSETS[i].four]])if(n>=need)for(const k in q)add(k,q[k]);return o}
-function cleanGear(q){if(!isMap(q))return null;const o={};for(const r in JOBS)if(isMap(q[r])){o[r]={};for(const s of GSLOTS){const k=q[r][s];if(typeof k==='string'&&Object.hasOwn(GEAR,k)&&GEAR[k].slot===s)o[r][s]=k}}return Object.keys(o).length?o:null}
+const gearFull=L=>{const o=gearPieces(L);for(const i in o)if(o[i]>3)return GEARSETS[i].k;return''};
+function gearSum(L){const o={},add=(k,v)=>{o[k]=(o[k]||0)+v};for(const[s,k]of Object.entries(L))add(s,GEAR[k].v);for(const[i,n]of Object.entries(gearPieces(L)))if(n>1)for(const[k,v]of Object.entries(GEARSETS[i].two))add(k,v);return o}
+function cleanGear(q){if(!isMap(q))return null;const o={};for(const r in JOBS)if(isMap(q[r])){o[r]={};for(const s of GSLOTS){const k=q[r][s];if(typeof k==='string'&&Object.hasOwn(GEAR,k)&&GEAR[k].slot===s&&gearFits(k,r))o[r][s]=k}}return Object.keys(o).length?o:null}
 {const g=cleanGear(save.gear);if(g)save.gear=g;else delete save.gear}
 const gearOwn=k=>Math.max(0,(cnt('i_'+k)|0)-(cnt('gm_'+k)|0)),gearKept=k=>clamp((cnt('gh_'+k)|0)-(cnt('go_'+k)|0),0,gearOwn(k)),gearGot=k=>gearOwn(k)-gearKept(k),gearJobs=()=>Object.keys(JOBS);
 const gearSum1=f=>Object.keys(GEAR).reduce((a,k)=>a+f(k),0),gearCount=()=>gearSum1(gearGot),gearStored=()=>gearSum1(gearKept);
@@ -15241,24 +15487,24 @@ const gearMine=(r,k)=>{let n=gearGot(k);if(n>0)for(const j of gearJobs()){if(!ge
 let gearHeld=null;const gearHold=fn=>{if(gearHeld)return fn();gearHeld=gearWorn();try{return fn()}finally{gearHeld=null}};
 function gearWorn(){
 if(gearHeld)return gearHeld;const o={},left={};for(const r of gearJobs()){o[r]={};for(const s of GSLOTS){
-let k=save.gear?.[r]?.[s]||'';if(k&&!(GEAR[k].own?gearMine(r,k):(left[k]??=gearGot(k))>0))k='';
-if(!k)for(let i=0;i<GEARSHOW.length&&!k;i++){const z=GEARSHOW[i].k+'_'+s;if(GEAR[z].own&&gearMine(r,z))k=z}
+let k=save.gear?.[r]?.[s]||'';if(k&&!(gearFits(k,r)&&(GEAR[k].own?gearMine(r,k):(left[k]??=gearGot(k))>0)))k='';
+if(!k)for(let i=0;i<GEARSHOW.length&&!k;i++)for(const z of new Set([gearKey(GEARSHOW[i].k,s,r),GEARSHOW[i].k+'_'+s]))if(!k&&GEAR[z].own&&gearMine(r,z))k=z;
 if(k&&!GEAR[k].own)left[k]--;if(k)o[r][s]=k}}return o}
 const gearAny=()=>Object.keys(GEAR).some(k=>gearGot(k)>0);
 const gearOf=r=>gearAny()?gearWorn()[r]:{},gearCodeOf=L=>GSLOTS.map(s=>L[s]?GEAR[L[s]].set.toString(36):'0').join(''),gearCode=r=>{const w=gearCodeOf(gearOf(r));return w==='00000'?'':w};
 const gearPeek={at:-9,m:{}};function gearSeen(r){const t=now();if(!(t-gearPeek.at<.4&&t>=gearPeek.at)){gearPeek.at=t;gearPeek.m={}}return gearPeek.m[r]??=gearCode(r)}
 const gearFree=k=>{const n=gearGot(k);if(!n)return 0;if(GEAR[k].own)return Math.max(0,n-gearJobs().filter(r=>gearMine(r,k)).length);const W=gearWorn();return Math.max(0,n-gearJobs().filter(r=>W[r][GEAR[k].slot]===k).length)};
 const gearHolder=(k,r)=>{const W=gearWorn();return gearJobs().find(j=>j!==r&&W[j][GEAR[k].slot]===k)||''};
-me.gs={};me.wr='';
+me.gs={};me.wr='';me.gf='';
 const gearSig=()=>{const q=save.gear?.[me.r];return q?GSLOTS.map(s=>q[s]||'').join():''};
-function gearLoad(){const L=gearOf(me.r);me.gs=gearSum(L);me.wr=gearCodeOf(L);if(me.wr==='00000')me.wr=''}
+function gearLoad(){const L=gearOf(me.r);me.gs=gearSum(L);me.gf=gearFull(L);me.wr=gearCodeOf(L);if(me.wr==='00000')me.wr=''}
 const gearNo=c=>parseInt(c||'0',36)||0,gearRank=e=>[...(e.wr||'')].reduce((a,c)=>a+(GEARSETS[gearNo(c)-1]?.g||0),0)/(GSLOTS.length*3);
 const cleanWr=w=>typeof w==='string'&&/^[0-9a-z]{5}$/.test(w)&&w!=='00000'&&[...w].every(c=>gearNo(c)<=GEARSETS.length)?w:'';
-const gearAdd=(e,m,mob,ult,dizzy)=>{const q=e.gs;if(!q)return 0;return((mob?MOBS[m.k].boss?q.boss||0:q.mob||0:0)+(dizzy?q.stun||0:0)+(ult?q.ultd||0:0)+(q.full&&e.hp>=maxHp(e)*.8?q.full:0))/100},
-gearCut=e=>{const q=e.gs;return q?((q.cape||0)+(q.low&&e.hp<=maxHp(e)*.4?q.low:0))/100:0};
+const gearAdd=(e,m,mob,ult,dizzy)=>{const q=e.gs;if(!q)return 0;return((mob&&!MOBS[m.k].boss?q.mob||0:0)+(dizzy?q.stun||0:0)+(ult?q.ultd||0:0))/100+gfPow(e)},
+gearCut=e=>{const q=e.gs;return q?(q.cape||0)/100+gfCut(e):0};
 function gearDone(r){const p=me.hp/maxHp(me);kitLoad();if(r===me.r&&!me.down)me.hp=clamp(maxHp(me)*(camp()?1:p),1,maxHp(me));me.acted=1;keep()}
 function gearPut(k,r=me.r){
-const q=GEAR[k];if(!q)return'없는 장비입니다';const g=()=>((save.gear??={})[r]??={});
+const q=GEAR[k];if(!q)return'없는 장비입니다';if(!gearFits(k,r))return`${JOBS[q.r].n} 전용 ${GEARSLOT[q.slot].n}입니다`;const g=()=>((save.gear??={})[r]??={});
 if(q.own){if(!gearMine(r,k)){if(!gearFree(k))return gearGot(k)?'다른 캐릭터에게 귀속된 장비입니다':'아직 없는 장비입니다';save.n[`j_${r}_${k}`]=cnt(`gz_${r}_${k}`)+1}}
 else if(gearOf(r)[q.slot]!==k&&!gearFree(k)){const h=gearHolder(k,r);if(!h)return'아직 없는 장비입니다';delete save.gear[h][q.slot]}
 g()[q.slot]=k;gearDone(r);return''}
@@ -15268,7 +15514,7 @@ const q=GEAR[k];if(!q||!(n>0))return false;n=Math.floor(n);const over=clamp(gear
 save.n['i_'+k]=Math.max(cnt('i_'+k)|0,cnt('gm_'+k)|0)+n;if(over)save.n['gh_'+k]=Math.max(cnt('gh_'+k)|0,cnt('go_'+k)|0)+over;keep();growHud();return true}
 function gearUnstore(){
 let n=GEARBAG.max-gearCount(),any=0;if(n<1||!gearStored())return 0;
-for(const z of GEARSHOW)for(const s of GSLOTS){const k=z.k+'_'+s,h=gearKept(k),m=Math.min(h,n);if(m<1)continue;save.n['go_'+k]=(cnt('gh_'+k)|0)-h+m;n-=m;any+=m}
+for(const k of GEARBEST){const h=gearKept(k),m=Math.min(h,n);if(m<1)continue;save.n['go_'+k]=(cnt('gh_'+k)|0)-h+m;n-=m;any+=m}
 if(any){keep();growHud()}return any}
 const gearSpare=()=>gearHold(()=>{const o={},W=gearWorn();for(const k in GEAR){const q=GEAR[k],n=gearGot(k)?gearFree(k):0;if(n)o[k]=n;if(q.own&&gearGot(k))for(const r of gearJobs())if(W[r][q.slot]!==k&&gearMine(r,k))o[k+'@'+r]=1}return o});
 const gearFloor=L=>L.length?Math.min(...L.map(a=>GEAR[a.split('@')[0]].g)):1;
@@ -15277,6 +15523,48 @@ if(L.length!==GEARBAG.melt)return{why:`장비 ${GEARBAG.melt}개를 골라 주�
 const S=gearSpare(),c={};for(const a of L){c[a]=(c[a]||0)+1;if(c[a]>(S[a]||0))return{why:'이미 없거나 장착 중인 장비가 들어 있습니다'}}
 const k=gearRoll('',gearFloor(L));for(const a of L){const[i,r]=a.split('@');save.n['gm_'+i]=(cnt('gm_'+i)|0)+1;if(r)save.n[`gz_${r}_${i}`]=cnt(`j_${r}_${i}`)}
 gearGive(k);gearUnstore();return{k}}
+;
+const GF={
+road:{cd:3,n:26,r:34},moss:{cd:8,sh:14,s:5},cap:{cd:2,heal:5,r:240,hits:14},wave:{cd:4,n:22,r:190},shell:{cd:30,at:.4,cut:.4,s:5},
+thorn:{hits:6,gap:1.2,n:24,r:120},gem:{k:6,n:26,far:620},owl:{s:4,dmg:.2},deer:{cd:5,run:.5,n:36,stun:.5},bear:{k:.6,min:12,max:60,r:170,cd:2},
+moon:{cd:2.5,n:34,r:40},coal:{hits:8,gap:1.5,n:40,r:115},star:{cd:2,k:4,n:16,far:620,cool:.5},root:{cd:90,hp:.35,heal:15,r:300},dusk:{k:.3,max:45,gap:.25}};
+const GFX={
+road:{n:'길바람',d:`구른 뒤 첫 공격이 적중하면 바람을 날려 지나는 적에게 ${GF.road.n}의 피해를 줍니다. ${GF.road.cd}초마다 발동합니다.`,
+roll(){poT.gRoad=now()+4},hit(){const Q=GF.road;if((poT.gRoad||0)<now()||!poReady('gRoadCd',Q.cd))return;poT.gRoad=0;gShot(me.x+me.f*30,me.y-38,me.f*820,0,'wind',gN(Q.n),{r:Q.r,life:.6});sfx('dodge',.6)}},
+moss:{n:'이끼 옷',d:`피해를 받으면 피해를 ${GF.moss.sh}까지 막는 보호막을 얻습니다. ${GF.moss.cd}초마다 발동합니다.`,
+hurt(n,drip){const Q=GF.moss;if(!drip&&poReady('gMoss',Q.cd))soon(.05,()=>{if(!me.down){relShield(me,Q.sh,Q.s);ring(me.x,me.y-36,70,'#b9f29a',.4,5)}})}},
+cap:{n:'나누는 포자',d:`적을 처치하면 나와 주변 아군이 체력을 ${GF.cap.heal} 회복합니다. 보스에게는 공격이 ${GF.cap.hits}번 적중할 때마다 발동합니다. ${GF.cap.cd}초마다 발동합니다.`,
+heal(x,y){const Q=GF.cap;if(!poReady('gCap',Q.cd))return;gSoft('boom',x,y,70,GST.indexOf('bloom'));gCure(me.x,me.y,Q.heal,Q.r)},
+hit(q){if(gBig(q)&&(poT.gCapN=(poT.gCapN|0)+1)>=GF.cap.hits){poT.gCapN=0;GFX.cap.heal(q.x,gCy(q))}},fall(q){if(q.mine>0)GFX.cap.heal(q.x,q.y-30)}},
+wave:{n:'밀려오는 물결',d:`스킬을 쓰면 물결이 퍼져 주변 적에게 ${GF.wave.n}의 피해를 주고 느리게 합니다. ${GF.wave.cd}초마다 발동합니다.`,
+use(id){const Q=GF.wave;if(id===4||!poReady('gWave',Q.cd))return;gShow('tide',me.x,me.y,Q.r,0);for(const q of gIn(me.x,me.y-30,Q.r)){harm(q.d,gN(Q.n),GCOL.wind);gSlow(q)}}},
+shell:{n:'웅크리기',d:`체력이 ${GF.shell.at*100}% 이하로 떨어지면 ${GF.shell.s}초 동안 받는 피해가 ${GF.shell.cut*100}% 감소합니다. ${GF.shell.cd}초마다 발동합니다.`,
+hurt(n){const Q=GF.shell;if(me.hp-n>0&&me.hp-n<=maxHp(me)*Q.at&&poReady('gShellCd',Q.cd)){poT.gShell=now()+Q.s;gShow('shell',me.x,me.y,Q.s*10,0);pop(me.x,me.y-190,'웅크리기!','#c3cf6e',1)}}},
+thorn:{n:'가시 터지기',d:`공격이 ${GF.thorn.hits}번 적중할 때마다 그 자리에서 가시가 터져 주변 적에게 ${GF.thorn.n}의 피해를 줍니다.`,
+hit(q){gfCount('thorn',q,'bloom')}},
+gem:{n:'흩어지는 수정',d:`궁극기를 쓰면 수정 조각 ${GF.gem.k}개가 가까운 적에게 날아가 하나에 ${GF.gem.n}의 피해를 줍니다.`,
+use(id){if(id===4)soon(.3,()=>gfDarts('glass',GF.gem))}},
+owl:{n:'밤눈',d:`저스트 회피에 성공하면 ${GF.owl.s}초 동안 내 피해가 ${GF.owl.dmg*100}% 증가합니다.`,
+just(){poT.gOwl=now()+GF.owl.s;ring(me.x,me.y-36,110,'#a9b4e8',.5,6)}},
+deer:{n:'뿔 들이받기',d:`달리다가 공격이 적중하면 사슴의 혼이 앞으로 뛰어나가 적에게 ${GF.deer.n}의 피해를 주고 ${GF.deer.stun}초 기절시킵니다. ${GF.deer.cd}초마다 발동합니다.`,
+tick(t){if(Math.abs(me.vx)>60&&!me.down){if(t-(poT.gRunAt||0)>.3)poT.gRun=t;poT.gRunAt=t}},
+hit(){const Q=GF.deer,t=now();if(t-(poT.gRunAt||0)>.3||t-(poT.gRun||t)<Q.run||!poReady('gDeer',Q.cd))return;gShot(clamp(me.x-me.f*20,90,W-90),floorAt(me.x,me.y),me.f*860,0,'stag',gN(Q.n),{r:54,life:.42,on:q=>gStun(q.x,gCy(q),30,Q.stun)})}},
+bear:{n:'되갚는 발톱',d:`받은 피해의 ${GF.bear.k*100}%를 ${GF.bear.max}까지 모았다가, 다음 스킬을 쓸 때 얼음으로 터뜨려 주변 적에게 그만큼 피해를 줍니다.`,
+hurt(n){const Q=GF.bear;poT.gBear=Math.min(Q.max,(poT.gBear||0)+n*Q.k)},use(id){const Q=GF.bear,n=poT.gBear||0;if(id===4||n<Q.min||!poReady('gBearCd',Q.cd))return;poT.gBear=0;gShow('frost',me.x,me.y,Q.r,0);for(const q of gIn(me.x,me.y-30,Q.r))harm(q.d,gN(n),POWERS.bear.c);sfx('link1',.4)}},
+moon:{n:'떨어지는 초승달',d:`공중에서 공격이 적중하면 초승달이 날아가 지나는 적에게 ${GF.moon.n}의 피해를 줍니다. ${GF.moon.cd}초마다 발동합니다.`,
+hit(q){const Q=GF.moon;if(me.g||!poReady('gMoon',Q.cd))return;const x=me.x,y=me.y-44,d=Math.hypot(q.x-x,gCy(q)-y)||1;gShot(x,y,(q.x-x)/d*860,(gCy(q)-y)/d*860,'cres',gN(Q.n),{r:Q.r,life:.65})}},
+coal:{n:'불씨 폭발',d:`공격이 ${GF.coal.hits}번 적중할 때마다 그 자리가 불씨로 폭발해 주변 적에게 ${GF.coal.n}의 피해를 줍니다.`,
+hit(q){gfCount('coal',q,'fire')}},
+star:{n:'별나방 떼',d:`스킬을 쓰면 별나방 ${GF.star.k}마리가 적에게 날아가 하나에 ${GF.star.n}의 피해를 주고, 스킬 쿨타임이 ${GF.star.cool}초 감소합니다. ${GF.star.cd}초마다 발동합니다.`,
+use(id){const Q=GF.star;if(id===4||!poReady('gStar',Q.cd))return;soon(.12,()=>{for(const i of[1,2])if(me.cd[i]>now())me.cd[i]-=Q.cool;gfDarts('star',Q)})}},
+root:{n:'놓지 않는 뿌리',d:`쓰러질 피해를 받으면 쓰러지지 않고 체력 ${GF.root.hp*100}%로 버티며, 주변 아군이 체력을 ${GF.root.heal} 회복합니다. ${GF.root.cd}초마다 발동합니다.`,
+last(){const Q=GF.root;if(!poReady('gRoot',Q.cd))return false;me.hp=Math.max(1,Math.round(maxHp(me)*Q.hp));me.inv=now()+1.5;pop(me.x,me.y-196,'놓지 않는 뿌리!','#e6c27a',1);for(const f of[-1,1])gShow('root',me.x,me.y,f,2,1);gCure(me.x,me.y,Q.heal,Q.r);return true}},
+dusk:{n:'그림자 베기',d:`기절한 적을 공격하면 그림자가 한 번 더 베어 그 피해의 ${GF.dusk.k*100}%를 줍니다. 한 번에 ${GF.dusk.max}까지입니다.`,
+hit(q,n){const Q=GF.dusk,m=q.d;if(!((m.stun||0)>now())||!poReady('gDusk',Q.gap))return;soon(.09,()=>{if(m.dead)return;fx.push({k:'cut',x:m.x,y:(m.y??ground(m.x))-Math.min(q.h/2,60),a:Math.random()*3,d:.3,t0:now()});harm(m,Math.min(gN(Q.max),n*Q.k),'#b58bff')})}}};
+function gfCount(k,q,s){const Q=GF[k],t=now();poT.gHits=(poT.gHits|0)+1;if(poT.gHits<Q.hits||!poReady('gHitsCd',Q.gap))return;poT.gHits=0;const x=q.x,y=gCy(q);soon(.06,()=>gBoom(x,y,Q.r,gN(Q.n),s,{soft:1}))}
+function gfDarts(s,Q){const L=gNear(me.x,me.y-40,Q.far).filter(q=>!PROP2[q.d.k]);if(L.length)gDarts(me.x,me.y-70,s,gN(Q.n),Array.from({length:Q.k},(_,i)=>L[i%Math.min(L.length,3)]))}
+const gfDo=(w,...a)=>{const z=me.gf&&GFX[me.gf];return z&&z[w]?z[w](...a):undefined};
+const gfPow=e=>e===me&&me.gf==='owl'&&(poT.gOwl||0)>now()?GF.owl.dmg:0,gfCut=e=>e===me&&me.gf==='shell'&&(poT.gShell||0)>now()?GF.shell.cut:0;
 ;
 const LV={max:50,hp:1.2,dmg:.004,base:4,per:26,curve:.2,
 room:10,chief:30,elite:16,horde:18,calm:4,boss:240,win:400,day:150,again:.4,deep:.2,behind:.5,trial:.12,trialMax:2400,
@@ -15812,17 +16100,17 @@ const GEARDROP={boss:.25,raid:.70,grade:[30,50,20]};
 const GEARBAG={max:100,melt:5};
 const gearOdds=f=>{const o=[0,0,0];GEARDROP.grade.forEach((v,i)=>o[Math.max(i,f-1)]+=v);return o};
 const gearPct=v=>Math.round(v*100)+'%';
-const gearWhere=()=>[['모험과 오늘의 숲',`하드 단계의 보스를 처치할 때마다 ${gearPct(GEARDROP.boss)} 확률로 아무 부위나 하나 나옵니다.`],['영원의 숲',`천년뿌리를 처치할 때마다 ${gearPct(GEARDROP.raid)} 확률로 나오고, 원하는 부위를 고릅니다.`],['하드 단계','노말을 한 번 클리어하면 열리고, 문 앞에서 고릅니다.'],['용해',`필요 없는 장비 ${GEARBAG.melt}개를 녹이면 새 장비가 하나 나옵니다.`]];
-function gearRoll(slot,floor=1){
+const gearWhere=()=>[['모험과 오늘의 숲',`하드 단계의 보스를 처치할 때마다 ${gearPct(GEARDROP.boss)} 확률로 아무 부위나 하나 나옵니다.`],['영원의 숲',`천년뿌리를 처치할 때마다 ${gearPct(GEARDROP.raid)} 확률로 나오고, 원하는 부위를 고릅니다. 무기는 지금 캐릭터의 것이 나옵니다.`],['하드 단계','노말을 한 번 클리어하면 열리고, 문 앞에서 고릅니다.'],['용해',`필요 없는 장비 ${GEARBAG.melt}개를 녹이면 새 장비가 하나 나옵니다.`]];
+function gearRoll(slot,floor=1,r=''){
 const W=GEARDROP.grade;let x=Math.random()*W.reduce((a,v)=>a+v,0),g=0;while(g<2&&(x-=W[g])>=0)g++;g=Math.max(g,floor-1);
-const L=GEARSETS.filter(z=>z.g===g+1),pick=a=>a[Math.floor(Math.random()*a.length)];return pick(L).k+'_'+(slot||pick(GSLOTS))}
+const L=GEARSETS.filter(z=>z.g===g+1),pick=a=>a[Math.floor(Math.random()*a.length)];return gearKey(pick(L).k,slot||pick(GSLOTS),r||pick(gearJobs().filter(j=>!jobShut(j))))}
 const gearHard=()=>!camp()&&!inTrial()&&!inRaid()&&isHard();
 function gearBoss(){
 if(!gearHard())return;const n=R.t>=6&&R.d>=lastOf()?2:1;
 for(let i=0;i<n;i++)if(Math.random()<GEARDROP.boss){const k=gearRoll();gearGive(k);tally.gear=(tally.gear||0)+1;gearShow(k,1500+i*2600)}}
 const gpLeft=()=>Math.max(0,cnt('gp_got')-cnt('gp_use'));
 function gearRaid(){if(Math.random()<GEARDROP.raid){save.n.gp_got=cnt('gp_got')+1;gpSoon=now()+14.5}}
-function gearOpen(slot){if(!Object.hasOwn(GEARSLOT,slot)||!gpLeft())return'';save.n.gp_use=cnt('gp_use')+1;gpAsked=Math.min(gpAsked,gpLeft());const k=gearRoll(slot);gearGive(k);return k}
+function gearOpen(slot){if(!Object.hasOwn(GEARSLOT,slot)||!gpLeft())return'';save.n.gp_use=cnt('gp_use')+1;gpAsked=Math.min(gpAsked,gpLeft());const k=gearRoll(slot,1,me.r);gearGive(k);return k}
 let gpSoon=0,gpAsked=0;
 function gpTick(){
 if(!gpLeft()||gpAsked>=gpLeft()||!me.in||me.out||tale||!guBox.hidden||muffle)return;
@@ -15831,7 +16119,7 @@ if(NET.kind!=='test')setInterval(gpTick,600);
 let gearT=0;
 function gearShow(k,ms=0){setTimeout(()=>{
 if(!me.in||muffle)return;const q=GEAR[k],z=GEARGRADE[q.g],e=$('gearGot'),c=document.createElement('canvas'),b=document.createElement('b'),s=document.createElement('span');
-b.textContent=q.n;s.textContent=`${z.n} · ${GEARSLOT[q.slot].n} 획득${gearKept(k)?' · 가방이 가득 차 보관':''}`;e.style.setProperty('--h',z.c);e.replaceChildren(c,b,s);geIcon(c,q.slot,q.set,1);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+b.textContent=q.n;s.textContent=`${z.n} · ${q.r?JOBS[q.r].n+' ':''}${GEARSLOT[q.slot].n} 획득${gearKept(k)?' · 가방이 가득 차 보관':''}`;e.style.setProperty('--h',z.c);e.replaceChildren(c,b,s);geIcon(c,q.slot,q.set,q.r);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
 [0,2,4,...(q.g>1?[5]:[]),...(q.g>2?[7]:[])].forEach((v,i)=>setTimeout(()=>chime(v,.9),i*95));if(me.x!=null){ring(me.x,me.y-36,90+40*q.g,z.c,.7,6);burst(me.x,me.y-50,z.c,8*q.g)}
 clearTimeout(gearT);gearT=setTimeout(()=>e.classList.remove('on'),4600)},ms)}
 ;
@@ -15840,9 +16128,9 @@ const GELOCK='M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',GEALL='M4 4h6v6H
 function geOpen(){gearUnstore();geTry={};geSure=geGift='';gePick='';geMix=[];geAsk=0;if(geView==='gift'&&!gpLeft())geView='bag';if(gpLeft())gpAsked=Math.max(gpAsked,gpLeft())}
 let geSeen={};try{const q=JSON.parse(localStorage.dbs_bag||'{}');if(isMap(q))geSeen=q}catch{}
 const geNew=k=>gearGot(k)>(+geSeen[k]||0),geLook=k=>{if(!k||!geNew(k))return;geSeen[k]=gearGot(k);try{localStorage.dbs_bag=JSON.stringify(geSeen)}catch{}};
-const geDue=()=>{if(gpLeft())return true;if(!gearAny())return false;return gearHold(()=>{const L=gearOf(me.r);return Object.keys(GEAR).some(k=>!L[GEAR[k].slot]&&gearFree(k)>0)})};
+const geDue=()=>{if(gpLeft())return true;if(!gearAny())return false;return gearHold(()=>{const L=gearOf(me.r);return Object.keys(GEAR).some(k=>!L[GEAR[k].slot]&&gearFits(k)&&gearFree(k)>0)})};
 const geKey=()=>guTab==='gear'?[geView,geSlot,gePick,geSure,geBig,geSort,geGift,geMix.join(),geAsk,gpLeft(),gearTry,JSON.stringify(geTry),JSON.stringify(save.gear||0),Object.keys(GEAR).map(k=>gearGot(k)).join(),gearStored(),camp()?1:0].join('/'):'';
-const geHint=on=>gearTry&&camp()?'입어 보는 중입니다. 내 화면에서만 보이고, 대기 숲을 떠나면 원래 모습으로 돌아옵니다':geView==='gift'?'원하는 부위를 고르면 그 부위의 장비가 하나 나옵니다':!on?'싸우는 중에는 볼 수만 있습니다':geView==='melt'?'장착하지 않은 장비만 녹일 수 있습니다':geView==='book'?'아직 없는 장비도 눌러서 입은 모습을 볼 수 있습니다':'장비를 누르면 입은 모습과 달라지는 능력치를 볼 수 있습니다';
+const geHint=on=>gearTry&&camp()?'입어 보는 중입니다. 내 화면에서만 보이고, 대기 숲을 떠나면 원래 모습으로 돌아옵니다':geView==='gift'?'원하는 부위를 고르면 그 부위의 장비가 하나 나옵니다. 무기는 지금 캐릭터의 것입니다':!on?'싸우는 중에는 볼 수만 있습니다':geView==='melt'?'장착하지 않은 장비만 녹일 수 있습니다':geView==='book'?'아직 없는 장비도 눌러서 입은 모습을 볼 수 있습니다':'장비를 누르면 입은 모습과 달라지는 능력치를 볼 수 있습니다';
 const geWear=()=>gearCodeOf({...gearOf(me.r),...geTry}),geTrying=()=>Object.keys(geTry).length>0;
 const geArts=new Map(),GEPX=112;
 function geArt(r,slot,set){
@@ -15853,11 +16141,11 @@ function geTrim(c){
 const n=48,k=mk(n,n),q=k.getContext('2d',{willReadFrequently:true}),W=c.width,H=c.height;q.drawImage(c,0,0,n,n);let d;try{d=q.getImageData(0,0,n,n).data}catch{}freeArt(k);if(!d)return[0,0,W,H];
 let a=n,b=n,e=-1,f=-1;for(let i=3;i<d.length;i+=4)if(d[i]>70){const x=(i>>2)%n,y=(i>>2)/n|0;a=Math.min(a,x);e=Math.max(e,x);b=Math.min(b,y);f=Math.max(f,y)}
 if(e<0)return[0,0,W,H];a=Math.max(0,a-1);b=Math.max(0,b-1);e=Math.min(n,e+2);f=Math.min(n,f+2);return[a/n*W,b/n*H,(e-a)/n*W,(f-b)/n*H]}
-const geHas=(slot,set)=>geArts.has([me.r,me.c|0,slot,set].join('/'));
-function geIcon(cv,slot,set){const key=[me.r,me.c,slot,set].join();if(cv.dataset.k===key)return;cv.dataset.k=key;cv.width=cv.height=GEPX;cv.getContext('2d').drawImage(geArt(me.r,slot,set),0,0)}
+const geHas=(slot,set,r)=>geArts.has([r||me.r,me.c|0,slot,set].join('/'));
+function geIcon(cv,slot,set,r){r=r||me.r;const key=[r,me.c,slot,set].join();if(cv.dataset.k===key)return;cv.dataset.k=key;cv.width=cv.height=GEPX;cv.getContext('2d').drawImage(geArt(r,slot,set),0,0)}
 let geLate=[];
-function gePaint(){geLate=[];for(const c of guBox.querySelectorAll('canvas[data-s]'))if(geHas(c.dataset.s,+c.dataset.n))geIcon(c,c.dataset.s,+c.dataset.n);else geLate.push(c);geBake(10);geDoll(1);if(!geRolls&&(!calm||geLate.length)){geRolls=1;requestAnimationFrame(geRoll)}}
-function geBake(ms){const t=performance.now();while(geLate.length&&performance.now()-t<ms){const c=geLate.shift();if(c.isConnected!==false)geIcon(c,c.dataset.s,+c.dataset.n)}}
+function gePaint(){geLate=[];for(const c of guBox.querySelectorAll('canvas[data-s]'))if(geHas(c.dataset.s,+c.dataset.n,c.dataset.r))geIcon(c,c.dataset.s,+c.dataset.n,c.dataset.r);else geLate[c.parentNode?.className==='guHead'?'unshift':'push'](c);geBake(10);geDoll(1);if(!geRolls&&(!calm||geLate.length)){geRolls=1;requestAnimationFrame(geRoll)}}
+function geBake(ms){const t=performance.now();while(geLate.length&&performance.now()-t<ms){const c=geLate.shift();if(c.isConnected!==false)geIcon(c,c.dataset.s,+c.dataset.n,c.dataset.r)}}
 let geAt=0;
 function geDoll(force){
 const c=$('geDoll');if(!c)return;const T=performance.now();if(!force&&T-geAt<32)return;geAt=T;const k=Math.min(2,devicePixelRatio||1),w=Math.round((c.clientWidth||200)*k),h=Math.round((c.clientHeight||260)*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
@@ -15866,25 +16154,25 @@ q.fillStyle='#02101266';q.beginPath();q.ellipse(0,1,34,5.500,0,0,TAU);q.fill();
 hero(q,{r:me.r,c:me.c,hat:me.hat,wr:geWear(),gw:geBig?LOOKTOP:lookOf(me).n,vx:0,vy:0,f:1,g:true,seed:me.seed||1,walk:0},t)}
 let geRolls=0;function geRoll(){geRolls=!guBox.hidden&&guTab==='gear'&&(!calm||geLate.length)?1:0;if(geRolls){geBake(6);geDoll();requestAnimationFrame(geRoll)}}
 const GENOOK='M24 300V104C24 40 62 8 110 8S196 40 196 104V300Z',geNook=`<svg class="geNook" viewBox="0 -8 220 320" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="geG" cx=".5" cy=".36" r=".72"><stop offset="0" stop-color="#3a6a55"/><stop offset=".5" stop-color="#14403f"/><stop offset="1" stop-color="#061d20"/></radialGradient></defs><path class="b" d="M8 312C14 250 2 200 8 120C10 46 52 -6 110 -6S208 46 212 120C218 200 206 250 212 312Z"/><path class="g" d="${GENOOK}"/><path class="l" d="M15 300C18 220 8 180 16 112C20 52 58 1 110 1S200 52 204 112C212 180 202 220 205 300"/><path class="e" d="${GENOOK}"/><path class="f" d="M24 300H196V284Q110 268 24 284Z"/></svg>`;
-const geCv=(s,n)=>`<canvas data-s="${s}" data-n="${n}" aria-hidden="true"></canvas>`;
-function geState(k,L){const q=GEAR[k],got=gearGot(k),free=gearFree(k);if(L[q.slot]===k)return{s:'장착 중',on:1};if(!got)return{s:'',off:1};if(q.own&&gearMine(me.r,k))return{s:'내 귀속'};if(free)return{s:''};
+const geCv=(s,n,r)=>`<canvas data-s="${s}" data-n="${n}"${r?` data-r="${r}"`:''} aria-hidden="true"></canvas>`;
+function geState(k,L){const q=GEAR[k],got=gearGot(k),free=gearFree(k);if(L[q.slot]===k)return{s:'장착 중',on:1};if(!got)return{s:'',off:1};if(!gearFits(k))return{s:JOBS[q.r].n,off:1};if(q.own&&gearMine(me.r,k))return{s:'내 귀속'};if(free)return{s:''};
 const h=q.own?gearJobs().find(r=>gearMine(r,k)):gearHolder(k,me.r);return{s:h?JOBS[h].n:'',off:q.own?1:0,h}}
 function geCell(k,L,lock){const q=GEAR[k],got=gearGot(k),z=geState(k,L);
-return`<button type="button" class="geCell g${q.g}${z.on?' fit':''}${lock&&!got?' shut':''}${z.off&&got?' gone':''}" data-g="gepick:${k}" aria-pressed="${gePick===k}" aria-label="${q.n}, ${GEARGRADE[q.g].n}${got?z.s?', '+z.s:'':', 아직 없음'}">${geCv(q.slot,q.set)}${got>1?`<i>${got}</i>`:''}${got&&geNew(k)?'<u></u>':''}${z.s?`<span>${z.s}</span>`:''}</button>`}
+return`<button type="button" class="geCell g${q.g}${z.on?' fit':''}${lock&&!got?' shut':''}${z.off&&got?' gone':''}" data-g="gepick:${k}" aria-pressed="${gePick===k}" aria-label="${q.n}, ${GEARGRADE[q.g].n}${got?z.s?', '+z.s:'':', 아직 없음'}">${geCv(q.slot,q.set,q.r)}${got>1?`<i>${got}</i>`:''}${got&&geNew(k)?'<u></u>':''}${z.s?`<span>${z.s}</span>`:''}</button>`}
 const geChips=()=>{const chip=(s,n,i)=>`<button type="button" data-g="gecut:${s}" aria-pressed="${geSlot===s}" aria-label="${n}">${svg(i)}<b>${n}</b></button>`;return`<div class="geChips" role="group" aria-label="부위">${chip('','전체',GEALL)}${GSLOTS.map(s=>chip(s,GEARSLOT[s].n,GEARSLOT[s].i)).join('')}</div>`};
 function geBag(L){
-const all=Object.keys(GEAR).filter(k=>gearGot(k)>0),O=k=>GEAR[k],S=k=>GSLOTS.indexOf(O(k).slot),M=all.filter(k=>!geSlot||O(k).slot===geSlot).sort((a,b)=>geSort===1?O(a).set-O(b).set||S(a)-S(b):geSort===2?S(a)-S(b)||O(b).g-O(a).g||O(a).set-O(b).set:O(b).g-O(a).g||O(a).set-O(b).set||S(a)-S(b));
+const all=Object.keys(GEAR).filter(k=>gearGot(k)>0),O=k=>GEAR[k],S=k=>GSLOTS.indexOf(O(k).slot),M=all.filter(k=>!geSlot||O(k).slot===geSlot).sort((a,b)=>gearFits(b)-gearFits(a)||(geSort===1?O(a).set-O(b).set||S(a)-S(b):geSort===2?S(a)-S(b)||O(b).g-O(a).g||O(a).set-O(b).set:O(b).g-O(a).g||O(a).set-O(b).set||S(a)-S(b)));
 return`${geChips()}
     ${gearStored()?`<p class="geKeep">가방이 가득 차 장비 ${gearStored()}개를 보관하고 있습니다. 자리가 나면 들어옵니다.</p>`:''}<div class="geCells" data-y="bag">${M.map(k=>geCell(k,L)).join('')}${M.length?'':`<div class="geNone"><b>${geSlot&&all.length?`가진 ${GEARSLOT[geSlot].n} 장비가 없습니다`:'가방이 비어 있습니다'}</b>${geWhere()}</div>`}</div>`}
 const geWhere=()=>`<dl class="geWhere">${gearWhere().map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
-function geBook(L){return`<div class="geSets" data-y="book">${GEARSHOW.map(z=>{const n=GSLOTS.filter(s=>gearGot(z.k+'_'+s)).length,g=GEARGRADE[z.g];return`<section style="--h:${g.c}"><h4>${z.n.replace(/의$/,'')}<small>${g.n}</small><i>${n} / 5</i></h4><div>${GSLOTS.map(s=>geCell(z.k+'_'+s,L,1)).join('')}</div></section>`}).join('')}</div>`}
+function geBook(L){return`<div class="geSets" data-y="book">${GEARSHOW.map(z=>{const n=GSLOTS.filter(s=>gearGot(gearBook(z.k,s))).length,g=GEARGRADE[z.g];return`<section style="--h:${g.c}"><h4>${z.n.replace(/의$/,'')}<small>${g.n}</small><i>${n} / 5</i></h4><div>${GSLOTS.map(s=>geCell(gearBook(z.k,s),L,1)).join('')}</div></section>`}).join('')}</div>`}
 const geMixKey=a=>a.split('@')[0],geMixOk=()=>{const S=gearSpare(),c={};geMix=geMix.filter(a=>(c[a]=(c[a]||0)+1)<=(S[a]||0));return S};
 function geMelt(){
-const S=geMixOk(),q=a=>GEAR[geMixKey(a)],M=Object.keys(S).filter(a=>!geSlot||q(a).slot===geSlot).sort((a,b)=>q(a).g-q(b).g||q(a).set-q(b).set||GSLOTS.indexOf(q(a).slot)-GSLOTS.indexOf(q(b).slot));
-return`${geChips()}<div class="geCells" data-y="melt">${M.map(a=>{const z=q(a),r=a.split('@')[1],n=S[a]-geMix.filter(v=>v===a).length;return`<button type="button" class="geCell g${z.g}${n?'':' gone'}" data-g="gemix:${a}" aria-label="${z.n}, ${GEARGRADE[z.g].n}${r?', '+JOBS[r].n+' 귀속':''}, ${n}개">${geCv(z.slot,z.set)}${S[a]>1?`<i>${n}</i>`:''}${n?r?`<span>${JOBS[r].n}</span>`:'':'<span>담음</span>'}</button>`}).join('')}${M.length?'':'<div class="geNone"><b>녹일 수 있는 장비가 없습니다</b><p>장착한 장비는 녹일 수 없습니다.</p></div>'}</div>`}
+const S=geMixOk(),q=a=>GEAR[geMixKey(a)],M=Object.keys(S).filter(a=>!geSlot||q(a).slot===geSlot).sort((a,b)=>q(a).g-q(b).g||gearFits(geMixKey(a))-gearFits(geMixKey(b))||q(a).set-q(b).set||GSLOTS.indexOf(q(a).slot)-GSLOTS.indexOf(q(b).slot));
+return`${geChips()}<div class="geCells" data-y="melt">${M.map(a=>{const z=q(a),r=a.split('@')[1],n=S[a]-geMix.filter(v=>v===a).length;return`<button type="button" class="geCell g${z.g}${n?'':' gone'}" data-g="gemix:${a}" aria-label="${z.n}, ${GEARGRADE[z.g].n}${r?', '+JOBS[r].n+' 귀속':z.r?', '+JOBS[z.r].n+' 전용':''}, ${n}개">${geCv(z.slot,z.set,z.r)}${S[a]>1?`<i>${n}</i>`:''}${n?r||z.r?`<span>${JOBS[r||z.r].n}</span>`:'':'<span>담음</span>'}</button>`}).join('')}${M.length?'':'<div class="geNone"><b>녹일 수 있는 장비가 없습니다</b><p>장착한 장비는 녹일 수 없습니다.</p></div>'}</div>`}
 function gePot(on){
 const N=GEARBAG.melt,n=geMix.length,full=n===N,G=[1,2,3].map(g=>geMix.filter(a=>GEAR[geMixKey(a)].g===g).length),O=gearOdds(full?gearFloor(geMix):1),names=()=>[3,2].filter(v=>G[v-1]).map(v=>`${GEARGRADE[v].n} 장비 ${G[v-1]}개`).join(', ');
-const pot=`<div class="gePot">${Array.from({length:N},(_,i)=>{const a=geMix[i],q=a&&GEAR[geMixKey(a)];return q?`<button type="button" class="geCell g${q.g}" data-g="geunmix:${i}" aria-label="${q.n} 빼기"${geAsk?' disabled':''}>${geCv(q.slot,q.set)}</button>`:'<u></u>'}).join('')}</div>`;
+const pot=`<div class="gePot">${Array.from({length:N},(_,i)=>{const a=geMix[i],q=a&&GEAR[geMixKey(a)];return q?`<button type="button" class="geCell g${q.g}" data-g="geunmix:${i}" aria-label="${q.n} 빼기"${geAsk?' disabled':''}>${geCv(q.slot,q.set,q.r)}</button>`:'<u></u>'}).join('')}</div>`;
 if(geAsk&&full)return`<div id="guTold"><div data-y="told"><h3 class="geH">장비 ${N}개를 녹일까요?</h3>${pot}${G[1]||G[2]?`<p class="geWarn">${names()}가 들어 있습니다.</p>`:''}<p class="guMore">녹인 장비는 되돌릴 수 없습니다.</p><ul class="geList">${geMix.map(a=>{const q=GEAR[geMixKey(a)],r=a.split('@')[1];return`<li style="--h:${GEARGRADE[q.g].c}">${q.n}<small>${r?JOBS[r].n+' 귀속':GEARGRADE[q.g].n}</small></li>`}).join('')}</ul></div>
     <div class="guBtns two"><button type="button" class="main" data-g="gemelt"${on?'':' disabled'}>녹이기</button><button type="button" data-g="geno">취소</button></div></div>`;
 return`<div id="guTold"><div data-y="told"><h3 class="geH">용해</h3>${pot}<p class="guMore">${N}개를 녹이면 새 장비가 하나 나옵니다. 부위는 랜덤입니다.</p>
@@ -15903,19 +16191,24 @@ return`<div id="geRoom">${geNook}<canvas id="geDoll" role="img" aria-label="장�
 function geGiftBox(){return`<div id="geGift" data-y="gift"><h3>천년뿌리의 선물<small>${gpLeft()}개</small></h3><p>천년뿌리가 놓아준 장비입니다. 부위를 고르면 그 부위의 장비 ${GEARSETS.length}가지 가운데 하나가 나옵니다. 전설은 ${GEARDROP.grade[2]}%, 귀한 것은 ${GEARDROP.grade[1]}% 확률입니다.</p>
   <div class="geParts">${GSLOTS.map(s=>`<button type="button" data-g="gegift:${s}" aria-pressed="${geGift===s}">${svg(GEARSLOT[s].i)}<b>${GEARSLOT[s].n}</b><span>${GEARSLOT[s].e}</span></button>`).join('')}</div>
   <div class="guBtns"><button type="button" class="main" data-g="geopen"${geGift?'':' disabled'}>${geGift?`${GEARSLOT[geGift].n} 장비 받기`:'부위를 먼저 고르세요'}</button><button type="button" data-g="geview:bag">나중에 고르기</button></div></div>`}
-const geSayOwn=q=>q.own?`<p class="guMore"><b>캐릭터 귀속</b>처음 장착한 캐릭터의 것이 되고, 장착 해제할 수 없습니다. 같은 부위의 다른 장비로는 바꿀 수 있습니다.</p>`:`<p class="guMore"><b>계정 공용</b>언제든 장착 해제할 수 있고, 다른 캐릭터가 이어서 쓸 수 있습니다.</p>`;
+const geSayOwn=q=>(q.old?'<p class="guMore"><b>예전 무기</b>직업이 나뉘기 전에 얻은 무기라 어느 캐릭터나 장착할 수 있습니다.</p>':'')+(q.r&&!q.own?`<p class="guMore"><b>${JOBS[q.r].n} 전용</b>언제든 장착 해제할 수 있습니다.</p>`:q.own?`<p class="guMore"><b>캐릭터 귀속</b>처음 장착한 캐릭터의 것이 되고, 장착 해제할 수 없습니다. 같은 부위의 다른 장비로는 바꿀 수 있습니다.</p>`:`<p class="guMore"><b>계정 공용</b>언제든 장착 해제할 수 있고, 다른 캐릭터가 이어서 쓸 수 있습니다.</p>`);
 const geWalk=()=>!camp()?'':gearTry?`<button type="button" data-g="geoff">원래 모습으로</button>`:geTrying()?`<button type="button" data-g="gewalk">입고 걸어 보기</button>`:'';
-const geSetBox=(z,n)=>`<div class="geSet"><b>${z.n.replace(/의$/,'')} 세트<i>${n} / 5</i></b><p${n>1?' class="on"':''}><u>2개</u>${gearPlus(z.two)}</p><p${n>3?' class="on"':''}><u>4개</u>${gearPlus(z.four)}</p></div>`;
+const geSetBox=(z,n)=>`<div class="geSet"><b>${z.n.replace(/의$/,'')} 세트<i>${n} / 5</i></b><p${n>1?' class="on"':''}><u>2개</u>${gearPlus(z.two)}</p><p${n>3?' class="on"':''}><u>4개</u><span><b>${GFX[z.k].n}</b>${GFX[z.k].d}</span></p></div>`;
 function geIntro(on,L){
 const S=gearSum(L),P=gearPieces(L),sets=Object.keys(P).filter(i=>P[i]>1);
 return`<div id="guTold"><div data-y="told"><h3 class="geH">장비 효과</h3><dl id="geSum">${GSLOTS.map(s=>`<div${S[s]?' class="on"':''}><dt>${GEARSLOT[s].e}</dt><dd>${gearNum(s,S[s]||0)}</dd></div>`).join('')}</dl>
     ${Object.keys(GEARMORE).filter(k=>S[k]).map(k=>`<p class="geMore">${GEARMORE[k](S[k])}</p>`).join('')}${sets.map(i=>geSetBox(GEARSETS[i],P[i])).join('')}
-    ${gearAny()?sets.length?'':'<p class="guMore">같은 세트를 2개, 4개 장착하면 세트 능력치가 더해집니다.</p>':'<p class="guMore">장비를 얻으면 가방에 들어옵니다. 도감에서 모든 장비를 미리 입어 볼 수 있습니다.</p>'}</div>
+    ${gearAny()?sets.length?'':'<p class="guMore">같은 세트를 2개 장착하면 능력치가 더해지고, 4개 장착하면 싸울 때 발동하는 세트 효과를 얻습니다.</p>':'<p class="guMore">장비를 얻으면 가방에 들어옵니다. 도감에서 모든 장비를 미리 입어 볼 수 있습니다.</p>'}</div>
     <div class="guBtns">${geWalk()}</div></div>`}
+function geOther(on,k){const q=GEAR[k],z=GEARSLOT[q.slot],g=GEARGRADE[q.g],J=JOBS[q.r].n,free=gearFree(k);
+return`<div id="guTold" style="--h:${g.c}"><div data-y="told"><div class="guHead">${geCv(q.slot,q.set,q.r)}<h3>${q.n}</h3><small>${g.n} · ${J} ${z.n}${gearGot(k)>1?` · ${gearGot(k)}개`:''}</small></div>
+    <p class="geMain">${z.e} <b>${gearNum(q.slot,q.v)}</b></p><p class="guGet">${J} 전용 ${z.n}입니다. ${JOBS[me.r].n}${josa2(JOBS[me.r].n,'은','는')} 장착할 수 없습니다.</p>
+    <p class="guMore">${free?`필요 없으면 용해해서 새 장비로 바꿀 수 있습니다. ${J}${josa2(J,'을','를')} 키우고 있으면 남겨 두었다가 그 캐릭터로 장착하세요.`:`${J}${josa2(J,'이','가')} 장착하고 있거나 귀속된 장비입니다.`}</p><p class="geLore">${q.say}</p></div>
+    <div class="guBtns"><button type="button" class="main" data-g="gepot:${k}"${free?'':' disabled'}>용해에 담기</button></div></div>`}
 function geTold(on,k,L){
-const q=GEAR[k],z=GEARSLOT[q.slot],now0=L[q.slot],fit=now0===k,got=gearGot(k),mine=q.own&&gearMine(me.r,k),free=gearFree(k),h=!q.own&&!fit&&!free?gearHolder(k,me.r):'',can=got&&(mine||free>0||h),L2={...L,[q.slot]:k},A=gearSum(L),B=gearSum(L2),Z=GEARSETS[q.set-1],g=GEARGRADE[q.g];
-const diff=fit?'':Object.keys({...A,...B}).filter(s=>(A[s]||0)!==(B[s]||0)).map(s=>{const d=(B[s]||0)-(A[s]||0),u=s==='body'?'':'%',p=d>0!==(s==='cape');return`<li class="${d>0?'up':'dn'}">${GEARSLOT[s]?.e||GEMORE[s]}<b>${p?'+':'-'}${Math.abs(d)}${u}</b></li>`}).join('');
-return`<div id="guTold" style="--h:${g.c}"><div data-y="told"><div class="guHead">${geCv(q.slot,q.set)}<h3>${q.n}</h3><small>${g.n} · ${z.n} · ${q.own?'귀속':'공용'}${got>1?` · ${got}개`:''}</small></div>
+const q=GEAR[k],z=GEARSLOT[q.slot];if(!gearFits(k))return geOther(on,k);const now0=L[q.slot],fit=now0===k,got=gearGot(k),mine=q.own&&gearMine(me.r,k),free=gearFree(k),h=!q.own&&!fit&&!free?gearHolder(k,me.r):'',can=got&&(mine||free>0||h),L2={...L,[q.slot]:k},A=gearSum(L),B=gearSum(L2),Z=GEARSETS[q.set-1],g=GEARGRADE[q.g];
+const diff=fit?'':Object.keys({...A,...B}).filter(s=>(A[s]||0)!==(B[s]||0)).map(s=>{const d=(B[s]||0)-(A[s]||0),u=s==='body'?'':'%',p=d>0!==(s==='cape');return`<li class="${d>0?'up':'dn'}">${GEARSLOT[s]?.e||GEMORE[s]}<b>${p?'+':'-'}${Math.abs(d)}${u}</b></li>`}).join('')+[[gearFull(L),'dn','사라짐'],[gearFull(L2),'up','발동']].map(([f,c,t],i,a)=>f&&a[0][0]!==a[1][0]?`<li class="${c}">${GFX[f].n}<b>${t}</b></li>`:'').join('');
+return`<div id="guTold" style="--h:${g.c}"><div data-y="told"><div class="guHead">${geCv(q.slot,q.set,q.r)}<h3>${q.n}</h3><small>${g.n} · ${q.r?JOBS[q.r].n+' ':''}${z.n} · ${q.own?'귀속':q.r?'전용':'공용'}${got>1?` · ${got}개`:''}</small></div>
     <p class="geMain">${z.e} <b>${gearNum(q.slot,q.v)}</b></p>
     ${geSetBox(Z,gearPieces(L2)[q.set-1])}
     ${diff?`<div class="geDiff"><b>${now0?`${GEAR[now0].n}에서 바꾸면`:'장착하면'}</b><ul>${diff}</ul></div>`:''}
@@ -15924,7 +16217,7 @@ return`<div id="guTold" style="--h:${g.c}"><div data-y="told"><div class="guHead
     <div class="guBtns">${!got?'':fit?q.own?'<button type="button" disabled>장착 해제<i>귀속 장비</i></button>':`<button type="button" data-g="geout:${q.slot}"${on?'':' disabled'}>장착 해제</button>`
 :`<button type="button" class="main" data-g="geput:${k}"${on&&can?'':' disabled'}>${geSure===k?'한 번 더 누르면 귀속됩니다':'장착'}</button>`}
       ${geView==='book'?`<button type="button" data-g="geset:${Z.k}">한 벌 입어 보기</button>`:''}${geWalk()||(geTrying()?'<button type="button" data-g="geback">되돌리기</button>':'')}</div></div>`}
-const GEMORE={boss:'보스 피해',mob:'보스가 아닌 적 피해',stun:'기절한 적 피해',full:'체력 80% 이상일 때 피해',ultd:'궁극기 피해',low:'체력 40% 이하일 때 받는 피해 감소',cool:'스킬 쿨타임 감소',mend:'받는 회복량',rest:'방 클리어 시 체력 회복'};
+const GEMORE={mob:'보스가 아닌 적 피해',stun:'기절한 적 피해',ultd:'궁극기 피해',cool:'스킬 쿨타임 감소',mend:'받는 회복량'};
 function geDo(w,a,on){
 const mark=geSure;geSure='';
 if(w==='geview'){geView=a==='gift'&&!gpLeft()?'bag':a;gePick=geGift='';geTry={};geMix=[];geAsk=0;chime(1,.4);return guShow()}
@@ -15932,19 +16225,20 @@ if(w==='gecut'){geSlot=geSlot===a?'':a;chime(1,.4);return guShow()}
 if(w==='gesort'){geSort=(geSort+1)%3;chime(1,.4);return guShow()}
 if(w==='geslot'){const k=gearOf(me.r)[a];if(geView==='gift'){geGift=a;return guShow()}if(geView!=='bag')geView='bag';geMix=[];geAsk=0;geSlot=a;geTry={};gePick=k||'';chime(1,.4);return guShow()}
 if(w==='gebig'){geBig=geBig?0:1;return guShow()}
-if(w==='gepick'){const q=GEAR[a];geLook(a);if(gePick===a){gePick='';geTry={}}else{if(geView==='bag')geTry={};gePick=a;geTry[q.slot]=a;if(gearOf(me.r)[q.slot]===a)delete geTry[q.slot];chime(2,.5)}guKey='';return guShow()}
-if(w==='geset'){for(const s of GSLOTS)geTry[s]=a+'_'+s;[0,2,4].forEach((n,j)=>soon(j*.07,()=>chime(n,.6)));return guTell('한 벌을 입어 봅니다. 장착되지는 않습니다')}
+if(w==='gepick'){const q=GEAR[a];geLook(a);if(gePick===a){gePick='';geTry={}}else{if(geView==='bag')geTry={};gePick=a;if(gearFits(a))geTry[q.slot]=a;if(gearOf(me.r)[q.slot]===a)delete geTry[q.slot];chime(2,.5)}guKey='';return guShow()}
+if(w==='geset'){for(const s of GSLOTS)geTry[s]=gearKey(a,s);[0,2,4].forEach((n,j)=>soon(j*.07,()=>chime(n,.6)));return guTell('한 벌을 입어 봅니다. 장착되지는 않습니다')}
 if(w==='geback'){geTry={};gePick='';return guShow()}
 if(w==='gewalk'){if(!camp())return;gearTry=geWear();chime(3,.7);guShut();return toast('입어 보는 중입니다. 내 화면에서만 보입니다')}
 if(w==='geoff'){gearTry='';return guTell('원래 모습으로 돌아왔습니다')}
 if(w==='gegift'){geGift=a;chime(2,.5);return guShow()}
 if(w==='geopen'){const k=gearOpen(geGift);geGift='';if(!k){geView='bag';return guShow()}const q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`획득: ${q.n} · ${GEARGRADE[q.g].n}${gearKept(k)?'. 가방이 가득 차 보관했습니다':''}`)}
 if(w==='gemix'){if(geAsk)return;const S=geMixOk();geLook(geMixKey(a));if(geMix.length>=GEARBAG.melt)return guTell(`한 번에 ${GEARBAG.melt}개까지 녹입니다`);if(geMix.filter(v=>v===a).length<(S[a]||0)){geMix.push(a);chime(1+geMix.length,.5)}return guShow()}
+if(w==='gepot'){const S=gearSpare();geView='melt';gePick='';geTry={};geAsk=0;geMix=S[a]?[a]:[];chime(2,.5);return guShow()}
 if(w==='geunmix'){if(geAsk)return;geMix.splice(+a,1);chime(1,.4);return guShow()}
 if(w==='geempty'||w==='geno'){if(w==='geempty')geMix=[];geAsk=0;chime(0,.4);return guShow()}
 if(!on)return;
 if(w==='geask'){geMixOk();if(geMix.length===GEARBAG.melt){geAsk=1;chime(1,.5)}return guShow()}
-if(w==='gemelt'){if(!geAsk)return;const z=gearMelt(geMix);geMix=[];geAsk=0;if(z.why)return guTell(z.why);for(const q in geSeen)if(GEAR[q]&&+geSeen[q]>gearGot(q))geSeen[q]=gearGot(q); const k=z.k,q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`용해해서 얻음: ${q.n} · ${GEARGRADE[q.g].n}`)}
+if(w==='gemelt'){if(!geAsk)return;const z=gearMelt(geMix);geMix=[];geAsk=0;if(z.why)return guTell(z.why);for(const q in geSeen)if(GEAR[q]&&+geSeen[q]>gearGot(q))geSeen[q]=gearGot(q); const k=z.k,q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearFits(k)&&gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`용해해서 얻음: ${q.n} · ${GEARGRADE[q.g].n}`)}
 if(w==='geput'){const q=GEAR[a];if(q.own&&!gearMine(me.r,a)&&mark!==a){geSure=a;return guShow()}
 const why=gearPut(a);if(why)return guTell(why);geLook(a);delete geTry[q.slot];gearTry='';[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.9)));geFlash();return guTell(`${q.n} 장착${q.own?'. 이 캐릭터에게 귀속되었습니다':''}`)}
 if(w==='geout'){const k=gearOf(me.r)[a],why=gearOff(a);if(why)return guTell(why);gearTry='';chime(0,.5);return guTell(`${GEAR[k].n} 장착 해제`)}}
@@ -16104,7 +16398,7 @@ if(guWas&&!growOpen()||tale||me.down&&!camp())return guShut();if(!guWas&&growOpe
 const guTilesPo=()=>Object.keys(me.po).map(k=>{const q=POWERS[k],g=me.po[k];return{k:'gp'+k,n:q.n,d:q.d(g),i:q.i,c:q.c,t:`보스의 힘 · ${q.at} · ${me.woke[k]?'각성':g+'단계'}`,l:g,m:5,x:[g>2?q.p:'',me.woke[k]?q.w:''].filter(Boolean)}});
 const guTilesBd=()=>BUILDS[me.r].map((q,i)=>{const v=me.bd[i];const w=me.bw[i],z=bdLimb(me.r,i,w);return v?{k:'gb'+i,n:v>1?z[0]:q.n,d:(v>1?z[1]:q.say)+'.',i:q.i,c:q.c,t:`빌드 · ${v>1?q.n+' · ':''}${v}/3단계`,l:v,m:3,x:bdList(me.r,i,w).slice(0,v).map(([n,d])=>`${n}. ${d}`)}:null}).filter(Boolean);
 const growGains=()=>[['보스의 힘',guTilesPo(),poOwnAny()?'등불에 끼운 힘이 없습니다. 위의 성장에서 끼우세요.':'보스를 처음 이기면 얻습니다.'],['빌드',guTilesBd(),ptsAt(me.lv)?'빌드 점수가 남았습니다. 위의 성장에서 고르세요.':`레벨 ${LV.pts[0]}부터 고를 수 있습니다.`]],poOwnAny=()=>POWER_KEYS.some(poOwn);
-const growHelp=()=>[['레벨','직업마다 따로 오릅니다. 방, 보스, 오늘의 숲, 시련의 숲에서 경험치를 얻습니다. 최대 체력과 피해가 조금씩 늘고, 낮은 직업은 경험치를 50% 더 받습니다.'],['모닥불 레벨',`내 직업 레벨을 모두 더한 레벨입니다. 오를 때마다 가장 높은 직업보다 낮은 직업이 경험치를 ${HEARTH.xp*100}%씩, 최대 ${Math.round(HEARTH.xp*HEARTH.max*100)}%까지 더 받습니다. ${HEARTH.every}레벨마다 꾸미기를 하나 얻고, ${HEARTH.stage}레벨마다 대기 숲의 모닥불이 커집니다. 공격력과 체력은 달라지지 않습니다.`],['장비',`캐릭터마다 ${GSLOTS.map(s=>GEARSLOT[s].n).join(', ')}에 하나씩 장착하고, 장착한 모습이 캐릭터에 그대로 보입니다. 같은 세트를 2개, 4개 장착하면 세트 능력치가 더해집니다. 흔한 장비는 계정 공용이라 장착 해제해서 다른 캐릭터가 쓸 수 있습니다. 귀한 장비와 전설 장비는 처음 장착한 캐릭터에게 귀속되고, 장착 해제할 수 없습니다. 같은 장비를 또 얻으면 개수가 늘어 다른 캐릭터도 장착할 수 있습니다. ${gearWhere().map(v=>v.join(': ')).join(' ')}`],['보스의 힘','보스를 처음 이기면 얻습니다. 등불에 끼우면 언제나 나옵니다. 모든 직업이 함께 쓰고, 끼우는 칸은 직업마다 따로입니다.'],['등불',`레벨 ${LV.slots[1]}에 둘째 칸, 레벨 ${LV.slots[2]}에 셋째 칸이 열립니다.`],['강화','오늘의 숲에서 얻는 등불 기름으로 5단계까지 올립니다. 3단계에서 새 효과가 더해집니다.'],['각성','시련의 숲 최고 점수로 얻는 별빛으로 엽니다. 3단계부터 할 수 있습니다.'],['빌드','레벨이 오르면 빌드 점수를 얻습니다. 직업마다 갈래 셋이 있고, 갈래마다 2단계부터 두 가지 중 하나를 고릅니다. 언제든 다시 나눌 수 있습니다.']];
+const growHelp=()=>[['레벨','직업마다 따로 오릅니다. 방, 보스, 오늘의 숲, 시련의 숲에서 경험치를 얻습니다. 최대 체력과 피해가 조금씩 늘고, 낮은 직업은 경험치를 50% 더 받습니다.'],['모닥불 레벨',`내 직업 레벨을 모두 더한 레벨입니다. 오를 때마다 가장 높은 직업보다 낮은 직업이 경험치를 ${HEARTH.xp*100}%씩, 최대 ${Math.round(HEARTH.xp*HEARTH.max*100)}%까지 더 받습니다. ${HEARTH.every}레벨마다 꾸미기를 하나 얻고, ${HEARTH.stage}레벨마다 대기 숲의 모닥불이 커집니다. 공격력과 체력은 달라지지 않습니다.`],['장비',`캐릭터마다 ${GSLOTS.map(s=>GEARSLOT[s].n).join(', ')}에 하나씩 장착하고, 장착한 모습이 캐릭터에 그대로 보입니다. 무기는 직업마다 따로라 내 직업의 무기만 장착할 수 있습니다. 같은 세트를 2개 장착하면 능력치가 더해지고, 4개 장착하면 싸울 때 발동하는 세트 효과를 얻습니다. 흔한 장비는 계정 공용이라 장착 해제해서 다른 캐릭터가 쓸 수 있습니다. 귀한 장비와 전설 장비는 처음 장착한 캐릭터에게 귀속되고, 장착 해제할 수 없습니다. 같은 장비를 또 얻으면 개수가 늘어 다른 캐릭터도 장착할 수 있습니다. ${gearWhere().map(v=>v.join(': ')).join(' ')}`],['보스의 힘','보스를 처음 이기면 얻습니다. 등불에 끼우면 언제나 나옵니다. 모든 직업이 함께 쓰고, 끼우는 칸은 직업마다 따로입니다.'],['등불',`레벨 ${LV.slots[1]}에 둘째 칸, 레벨 ${LV.slots[2]}에 셋째 칸이 열립니다.`],['강화','오늘의 숲에서 얻는 등불 기름으로 5단계까지 올립니다. 3단계에서 새 효과가 더해집니다.'],['각성','시련의 숲 최고 점수로 얻는 별빛으로 엽니다. 3단계부터 할 수 있습니다.'],['빌드','레벨이 오르면 빌드 점수를 얻습니다. 직업마다 갈래 셋이 있고, 갈래마다 2단계부터 두 가지 중 하나를 고릅니다. 언제든 다시 나눌 수 있습니다.']];
 function growEndRows(star=0){const x=xpOf(me.r),b=lvAt(x),a=lvAt(Math.max(0,x-(tally.xp||0)));return[...(tally.xp?[['경험치','+'+guNum(tally.xp)]]:[]),['레벨',a<b?`${a} → ${b}`:b],...(f=>[['모닥불 레벨',f<fireLv()?`${f} → ${fireLv()}`:f]])(fireLv(me.r,Math.max(0,x-(tally.xp||0)))),...(tally.oil?[['등불 기름','+'+tally.oil]]:[]),...(star?[['별빛','+'+star]]:[]),...(tally.gear?[['얻은 장비',tally.gear+'개']]:[])]}
 TIPS.push(
 {k:'g_card',at:()=>bdDue()&&!$('bless').hidden,s:'빌드는 이 직업에 계속 남습니다. 성장 화면에서 언제든 다시 나눌 수 있습니다',ok:()=>!bdDue(),d:12},
