@@ -2002,7 +2002,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.12';
+const PATCH='12.13';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -15770,7 +15770,7 @@ function geMelt(){
 const S=geMixOk(),q=a=>GEAR[geMixKey(a)],M=Object.keys(S).filter(a=>!geSlot||q(a).slot===geSlot).sort((a,b)=>q(a).g-q(b).g||q(a).set-q(b).set||GSLOTS.indexOf(q(a).slot)-GSLOTS.indexOf(q(b).slot));
 return`${geChips()}<div class="geCells" data-y="melt">${M.map(a=>{const z=q(a),r=a.split('@')[1],n=S[a]-geMix.filter(v=>v===a).length;return`<button type="button" class="geCell g${z.g}${n?'':' gone'}" data-g="gemix:${a}" aria-label="${z.n}, ${GEARGRADE[z.g].n}${r?', '+JOBS[r].n+' 귀속':''}, ${n}개">${geCv(z.slot,z.set)}${S[a]>1?`<i>${n}</i>`:''}${n?r?`<span>${JOBS[r].n}</span>`:'':'<span>담음</span>'}</button>`}).join('')}${M.length?'':'<div class="geNone"><b>녹일 수 있는 장비가 없습니다</b><p>장착한 장비는 녹일 수 없습니다.</p></div>'}</div>`}
 function gePot(on){
-const N=GEARBAG.melt,n=geMix.length,full=n===N,G=[1,2,3].map(g=>geMix.filter(a=>GEAR[geMixKey(a)].g===g).length),O=gearOdds(gearFloor(geMix)),names=()=>[3,2].filter(v=>G[v-1]).map(v=>`${GEARGRADE[v].n} 장비 ${G[v-1]}개`).join(', ');
+const N=GEARBAG.melt,n=geMix.length,full=n===N,G=[1,2,3].map(g=>geMix.filter(a=>GEAR[geMixKey(a)].g===g).length),O=gearOdds(full?gearFloor(geMix):1),names=()=>[3,2].filter(v=>G[v-1]).map(v=>`${GEARGRADE[v].n} 장비 ${G[v-1]}개`).join(', ');
 const pot=`<div class="gePot">${Array.from({length:N},(_,i)=>{const a=geMix[i],q=a&&GEAR[geMixKey(a)];return q?`<button type="button" class="geCell g${q.g}" data-g="geunmix:${i}" aria-label="${q.n} 빼기"${geAsk?' disabled':''}>${geCv(q.slot,q.set)}</button>`:'<u></u>'}).join('')}</div>`;
 if(geAsk&&full)return`<div id="guTold"><div data-y="told"><h3 class="geH">장비 ${N}개를 녹일까요?</h3>${pot}${G[1]||G[2]?`<p class="geWarn">${names()}가 들어 있습니다.</p>`:''}<p class="guMore">녹인 장비는 되돌릴 수 없습니다.</p><ul class="geList">${geMix.map(a=>{const q=GEAR[geMixKey(a)],r=a.split('@')[1];return`<li style="--h:${GEARGRADE[q.g].c}">${q.n}<small>${r?JOBS[r].n+' 귀속':GEARGRADE[q.g].n}</small></li>`}).join('')}</ul></div>
     <div class="guBtns two"><button type="button" class="main" data-g="gemelt"${on?'':' disabled'}>녹이기</button><button type="button" data-g="geno">취소</button></div></div>`;
