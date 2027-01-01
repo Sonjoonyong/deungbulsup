@@ -1812,7 +1812,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.04';
+const PATCH='12.05';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10993,7 +10993,8 @@ const L=[];if(G.stun>n)L.push(['기절 '+(G.stun-n).toFixed(1),'#ffe2a0']);if(G.
 drawSecretTop(n,L,T,F);
 drawFrontWall(n,L,T);if(miniHere())mini.q.flood(n,L,T);drawBlow(n,L,T);drawGuides(n,L,F);
 drawFx(n,2);
-for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}if(p<0)continue;g.globalAlpha=p<.6?1:(1-p)/.4;g.font=`700 ${fz(q.big===-1?14:q.big?25:18)}px "Gowun Batang",serif`;g.lineWidth=3.5;g.strokeStyle='#04060ad0';word(q.s,q.x,q.y-34*(1-(1-p)**2),q.c,K);g.globalAlpha=1}
+const numTop=nums.length&&camp()?underTop():-1e9;
+for(let i=nums.length;i--;){const q=nums[i],p=(n-q.t0)/.95;if(p>=1){nums.splice(i,1);continue}if(p<0)continue;g.globalAlpha=p<.6?1:(1-p)/.4;const z=fz(q.big===-1?14:q.big?25:18);g.font=`700 ${z}px "Gowun Batang",serif`;g.lineWidth=3.5;g.strokeStyle='#04060ad0';let x=q.x;const low=numTop+z*.85;if(q.y-34<low){const d=Math.abs(me.x-G.x)<500?me.x-G.x:x-me.x,far=g.measureText(q.s).width/2+Math.max(fz(20),g.measureText(me.name||'').width*.4+fz(6));if(Math.abs(x-me.x)<far)x=me.x+(d<0?-far:far)}word(q.s,x,Math.max(low,q.y-34*(1-(1-p)**2)),q.c,K);g.globalAlpha=1}
 if(me.in)drawMeTop(n,L,T,F);drawHordeHud(n,K);
 labelChoice(vis,F);labelQuiz(vis,F);
 }
