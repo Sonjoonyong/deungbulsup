@@ -73,7 +73,7 @@
   const svg = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const SHARE = svg('M12 15V3M8 6.500L12 2.500L16 6.500M8 10H5V21H19V10H16'), PLUS = svg('M4 4H20V20H4ZM12 8V16M8 12H16'), DOTS = svg('M5 12H5.010M12 12H12.010M19 12H19.010'), DOTV = svg('M12 5V5.010M12 12V12.010M12 19V19.010');
   const icon = `<img src="${new URL('assets/icon-192.png', root).href}" alt="">`;
-  const addr = 'deungbulsup…', list = `<div class="pic"><i class="dim">책갈피 추가</i><i class="hit">${PLUS}홈 화면에 추가</i></div>`;
+  const addr = 'emberforest…', list = `<div class="pic"><i class="dim">책갈피 추가</i><i class="hit">${PLUS}홈 화면에 추가</i></div>`;
   const step = (pic, text) => { const li = make('li'); li.innerHTML = pic + `<p>${text}</p>`; li.firstElementChild.setAttribute('aria-hidden', 'true'); return li; };
   function steps(show) {
     const safari = ios && /Version\/(\d+)/.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|Whale|DuckDuckGo/.test(UA) ? +/Version\/(\d+)/.exec(UA)[1] : 0;

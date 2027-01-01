@@ -6,7 +6,7 @@
 <button type="button" id="take"><b>이전 주소의 기록</b><span id="theirs"></span></button><button type="button" id="keep"><b>새 주소의 기록</b><span id="mine"></span></button>
 <p>고르지 않은 기록은 게임 안 '나무의 선물 → 기록'의 '가져오기 취소'로 되돌릴 수 있어요.</p></div><script>(async () => {
   'use strict';
-  const old = new URL('https://sonjoonyong.github.io/deungbulsup/'), root = new URL('../', location.href);
+  const olds = 'https://deungbulsup.pages.dev/ https://sonjoonyong.github.io/deungbulsup/'.split(' ').map(u => new URL(u).origin + '/'), root = new URL('../', location.href);
   let pack = null;
   try { pack = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch {}
   try { history.replaceState(null, '', location.pathname); } catch {} // 기록이 주소창과 방문 기록에 남지 않게
@@ -21,7 +21,7 @@
   const played = b => !!(b.s.light || b.s.wins || b.s.best || b.s.deep || Object.keys(b.s.n || {}).length || Object.keys(b.s.feats || {}).length || b.r || b.k.length);
   if (!Object.keys(data).length) return go();
 
-  if (!document.referrer.startsWith(old.origin + '/')) {
+  if (!olds.some(o => document.referrer.startsWith(o))) {
     if (!played(bundle(data))) return go();
     let bytes = new TextEncoder().encode(JSON.stringify(bundle(data))), kind = 'a';
     if (window.CompressionStream) try { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); kind = 'b'; } catch {}
@@ -34,7 +34,8 @@
   let sig = 5381;
   for (const c of JSON.stringify(Object.entries(data).sort(([a], [b]) => a < b ? -1 : 1))) sig = (sig * 33 ^ c.codePointAt(0)) >>> 0;
   sig = String(sig);
-  if (store.getItem('dbs_moved') === sig) return go();
+  const seen = (store.getItem('dbs_moved') || '').split(' ').filter(Boolean), done = [...seen, sig].slice(-6).join(' ');
+  if (seen.includes(sig)) return go();
   const now = {};
   for (let i = 0; i < store.length; i++) { const k = store.key(i); if (k.startsWith('dbs_')) now[k] = store.getItem(k); }
   const theirs = bundle(data), mine = bundle(now);
@@ -47,12 +48,12 @@
         for (const [k, v] of Object.entries(data)) store.setItem(k, v);
         if (played(mine)) store.setItem('dbs_old', JSON.stringify(mine));
       }
-      store.setItem('dbs_moved', sig);
+      store.setItem('dbs_moved', done);
     } catch {}
     go();
   };
   if (!played(mine)) return put(false);
-  if (!played(theirs)) { try { store.setItem('dbs_moved', sig); } catch {} return go(); }
+  if (!played(theirs)) { try { store.setItem('dbs_moved', done); } catch {} return go(); }
   const say = b => `빛조각 ${b.s.light | 0}개 · 클리어 ${b.s.wins | 0}번${b.r || b.k.length ? ' · 진행 중인 모험 있음' : ''}`;
   document.getElementById('theirs').textContent = say(theirs);
   document.getElementById('mine').textContent = say(mine);
