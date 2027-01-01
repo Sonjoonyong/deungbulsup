@@ -2002,7 +2002,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.14';
+const PATCH='12.15';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3283,7 +3283,7 @@ $('crew').hidden=!crew.length;$('crew').replaceChildren(row(me.name,me.r,me.c,[t
 $('endB').textContent=[1,2,4].map(id=>formOf(me.r,id,me.vr[id])?.n).filter(Boolean).concat(pathNames(),Object.entries(me.bl).map(([k,l])=>BLESS[k].n+(l>1?` ${l}`:''))).join(' · ')||'획득한 축복 없음';if(lampLine())$('endB').textContent+=` / 큰 등불: ${lampLine()}`;
 relicEnd();
 clearBless();if(waking)$('end').hidden=false;else if(me.in)awardNight(end,d,()=>{$('end').hidden=!camp()})}
-const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v),NUMS=['lamps','deep','tier','light','best','wins','hat'],TOPN=['deep','reso','forestBest','forestStage'],GEARN=/^(i|gm)_/,GEARTOP=/^(j|gz|gh|go)_/;
+const isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v),NUMS=['lamps','deep','tier','light','best','wins','hat'],TOPN=['deep','reso','forestBest','forestStage'],GEARN=/^(i|gm|gp)_/,GEARTOP=/^(j|gz|gh|go)_/;
 const rawOf=k=>{try{return localStorage[k]||''}catch{return''}},readMap=k=>{try{const q=JSON.parse(rawOf(k)||'null');return isMap(q)?q:null}catch{return null}};
 function tidySave(q){
 const s={lamps:0,deep:0,tier:0,light:0,best:0,wins:0,up:{},n:{},job:{},feats:{},hat:0,...q};
@@ -15831,7 +15831,7 @@ if(w==='geunmix'){if(geAsk)return;geMix.splice(+a,1);chime(1,.4);return guShow()
 if(w==='geempty'||w==='geno'){if(w==='geempty')geMix=[];geAsk=0;chime(0,.4);return guShow()}
 if(!on)return;
 if(w==='geask'){geMixOk();if(geMix.length===GEARBAG.melt){geAsk=1;chime(1,.5)}return guShow()}
-if(w==='gemelt'){if(!geAsk)return;const z=gearMelt(geMix);geMix=[];geAsk=0;if(z.why)return guTell(z.why);const k=z.k,q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`용해해서 얻음: ${q.n} · ${GEARGRADE[q.g].n}`)}
+if(w==='gemelt'){if(!geAsk)return;const z=gearMelt(geMix);geMix=[];geAsk=0;if(z.why)return guTell(z.why);for(const q in geSeen)if(GEAR[q]&&+geSeen[q]>gearGot(q))geSeen[q]=gearGot(q); const k=z.k,q=GEAR[k];geView='bag';geSlot='';geTry={};gePick=k;if(gearOf(me.r)[q.slot]!==k)geTry[q.slot]=k;geLook(k);geFlash();gearShow(k);return guTell(`용해해서 얻음: ${q.n} · ${GEARGRADE[q.g].n}`)}
 if(w==='geput'){const q=GEAR[a];if(q.own&&!gearMine(me.r,a)&&mark!==a){geSure=a;return guShow()}
 const why=gearPut(a);if(why)return guTell(why);geLook(a);delete geTry[q.slot];gearTry='';[0,2,4,5].forEach((n,j)=>soon(j*.08,()=>chime(n,.9)));geFlash();return guTell(`${q.n} 장착${q.own?'. 이 캐릭터에게 귀속되었습니다':''}`)}
 if(w==='geout'){const k=gearOf(me.r)[a],why=gearOff(a);if(why)return guTell(why);gearTry='';chime(0,.5);return guTell(`${GEAR[k].n} 장착 해제`)}}
