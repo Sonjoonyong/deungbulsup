@@ -45,6 +45,9 @@
 @media(orientation:landscape) and (max-height:500px){#homeBox{align-items:stretch}#homeBox>div{width:min(860px,100%);border-top:0;padding-top:14px}#homeBox h2{font-size:19px}#homeBox ol{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}#homeBox li{display:block;font-size:14px}#homeBox .pic{margin-bottom:6px}#homeBox .copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;margin-top:10px;padding:8px 12px;font-size:14px}#homeBox .copy p{margin:0}#homeBox .copy button{margin:0;width:auto}#homeBox .row2{margin-top:10px}#homeBox button{min-height:44px}}
 #homeB{left:var(--el,12px);top:calc(var(--edge,12px) + var(--st,0px));font-size:14px;color:#ffe7a6}#opening #homeB{border:1px solid #fbe7c047;background:#0b151980}
 #opening #bringB{top:69%;left:50%;transform:translate(-50%,-50%);flex-direction:column;gap:3px;height:auto;max-width:calc(100vw - 32px);padding:9px 26px 10px;border-radius:6px;border:1px solid var(--gold,#ffe2a0);background:var(--pane,#062630e6);color:#f3dca6}#bringB b{font-size:17px;line-height:1.3}#bringB span{font-size:14px;line-height:1.3;color:var(--mist,#a9ecd9)}#opening:has(#cont:not([hidden])) #bringB{display:none}
+#opening #homeN{left:var(--el,12px);bottom:calc(var(--edge,12px) + var(--sb,0px)*.6 + 50px);flex-direction:column;align-items:flex-start;gap:3px;width:max-content;max-width:min(330px,calc(50% - 128px - var(--el,12px)));height:auto;padding:10px 40px 10px 14px;border-radius:6px;border:1px solid var(--gold,#ffe2a0);background:var(--pane,#062630e6);color:#fff3d6;text-align:left;white-space:normal;word-break:keep-all;text-wrap:balance;line-height:1.35}
+#homeN b{font-size:16px}#homeN span{font-size:14px;color:var(--mist,#a9ecd9)}#homeN i{font-style:normal;font-size:14px;color:#ffe3a3;text-decoration:underline;text-underline-offset:3px}#homeN em{display:block;position:absolute;top:0;right:0;width:40px;height:40px;font:22px/40px sans-serif;text-align:center;color:#d5e2dd}#opening #cover:has(#noSave:not([hidden])) #homeN{bottom:calc(var(--edge,12px) + 74px)}
+@media(max-height:500px){#opening #homeN{padding:7px 32px 7px 11px;gap:2px;line-height:1.3}#homeN b{font-size:14px}#homeN span,#homeN i{font-size:13px}#homeN em{width:34px;height:34px;line-height:34px}}
 @media(max-height:500px){#opening #bringB{top:64%;padding:5px 20px 6px}#opening #homeB{font-size:13px}}`;
   let box = null, back = null;
   const make = (tag, props = {}, ...kids) => { const e = Object.assign(D.createElement(tag), props); e.append(...kids); return e; };
@@ -166,7 +169,16 @@
 
   /* ----- 화면에 놓기 ----- */
   function refresh() {
-    if (game) { const b = $('homeB'); if (b) b.hidden = !can() || !!read('dbs_noapp'); return; }
+    if (game) {
+      const b = $('homeB'), n = $('homeN'); if (!b) return;
+      // 안내를 닫기 전에는 안내 하나만, 닫은 뒤에는 작은 단추만 둔다
+      const off = !!read('dbs_noapp'), closed = !!read('dbs_notip');
+      n.hidden = off || closed || !(can() || got && !app && !inside); b.hidden = off || !closed || !can();
+      const phone = ios || android, [why, how] = got ? [(phone ? '홈 화면' : '컴퓨터') + '에 설치한 엠버포레스트로 열면 더 쾌적합니다.', '확인']
+        : phone ? ['홈 화면에 추가해 웹앱으로 열면 더 넓고 쾌적합니다.', ask ? '웹앱 설치하기' : '추가하는 방법 보기'] : ['웹앱으로 설치하면 더 넓고 쾌적합니다.', '웹앱 설치하기'];
+      n.children[1].textContent = why; n.children[2].textContent = how;
+      return;
+    }
     const row = $('appRow'); if (!row) return;
     row.hidden = !(can() || inside);
     if (inside) { $('appText').textContent = `${inside} 안에서 열려 있어요. 전체 화면으로 하려면 먼저 브라우저로 열어 주세요.`; $('appButton').textContent = '브라우저로 열기'; }
@@ -177,6 +189,10 @@
   if (game) {
     if (!$('homeCss')) D.head.append(make('style', {id: 'homeCss', textContent: css}));
     $('cover').append(make('button', {id: 'homeB', type: 'button', textContent: '홈 화면에 설치', hidden: true, onclick: () => install()}));
+    // 웹 브라우저로 하고 있다는 안내. 창으로 막지 않고 타이틀의 왼쪽 아래 빈자리에 둔다. ×를 누르면 다시 나오지 않는다
+    const quit = () => { write('dbs_notip', '1'); refresh(); };
+    const close = make('em', {textContent: '×', onclick: e => { e.stopPropagation(); quit(); }}); close.setAttribute('role', 'button'); close.setAttribute('aria-label', '안내 닫기');
+    $('cover').append(make('button', {id: 'homeN', type: 'button', hidden: true, onclick: () => got ? quit() : install()}, make('b', {textContent: '웹 브라우저로 플레이 중입니다'}), make('span'), make('i'), close));
     if (app && ios && !played() && typeof readCarry === 'function') {
       const b = make('button', {id: 'bringB', type: 'button', onclick: () => paste()}); b.append(make('b', {textContent: '사파리 기록 가져오기'}), make('span', {textContent: '복사해 둔 기록을 붙여넣습니다'})); $('cover').append(b);
     }
