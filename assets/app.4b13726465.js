@@ -94,7 +94,8 @@
   if($('embers')&&window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const cv=$('embers'),g=cv.getContext('2d'),bits=Array.from({length:innerWidth>760?44:22},()=>({x:Math.random(),y:Math.random(),v:.025+Math.random()*.05,r:.8+Math.random()*1.7,p:Math.random()*6.3}));
     let on=false,last=0,w=0,h=0;
-    const size=()=>{const k=Math.min(2,devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*k;cv.height=h*k;g.setTransform(k,0,0,k,0,0)};
+    // 부드러운 불티만 CSS 픽셀당 한 점까지 그린다. 배경과 글자의 해상도는 그대로다.
+    const size=()=>{const k=Math.min(1,devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*k;cv.height=h*k;g.setTransform(k,0,0,k,0,0)};
     const paint=t=>{if(!on)return;requestAnimationFrame(paint);const dt=Math.min(.05,(t-last)/1000);last=t;g.clearRect(0,0,w,h);
       for(const b of bits){b.y-=b.v*dt;b.p+=dt;if(b.y<.04){b.y=.92;b.x=Math.random()}const a=Math.min(1,(b.y-.04)*4,(.92-b.y)*8)*(.55+.45*Math.sin(b.p*2.3)),x=b.x*w+Math.sin(b.p)*12,y=b.y*h;
         g.fillStyle='rgba(255,190,92,'+a*.16+')';g.beginPath();g.arc(x,y,b.r*4,0,7);g.fill();g.fillStyle='rgba(255,226,160,'+a+')';g.beginPath();g.arc(x,y,b.r,0,7);g.fill()}};
