@@ -2002,7 +2002,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.11';
+const PATCH='12.12';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -15773,10 +15773,10 @@ function gePot(on){
 const N=GEARBAG.melt,n=geMix.length,full=n===N,G=[1,2,3].map(g=>geMix.filter(a=>GEAR[geMixKey(a)].g===g).length),O=gearOdds(gearFloor(geMix)),names=()=>[3,2].filter(v=>G[v-1]).map(v=>`${GEARGRADE[v].n} 장비 ${G[v-1]}개`).join(', ');
 const pot=`<div class="gePot">${Array.from({length:N},(_,i)=>{const a=geMix[i],q=a&&GEAR[geMixKey(a)];return q?`<button type="button" class="geCell g${q.g}" data-g="geunmix:${i}" aria-label="${q.n} 빼기"${geAsk?' disabled':''}>${geCv(q.slot,q.set)}</button>`:'<u></u>'}).join('')}</div>`;
 if(geAsk&&full)return`<div id="guTold"><div data-y="told"><h3 class="geH">장비 ${N}개를 녹일까요?</h3>${pot}${G[1]||G[2]?`<p class="geWarn">${names()}가 들어 있습니다.</p>`:''}<p class="guMore">녹인 장비는 되돌릴 수 없습니다.</p><ul class="geList">${geMix.map(a=>{const q=GEAR[geMixKey(a)],r=a.split('@')[1];return`<li style="--h:${GEARGRADE[q.g].c}">${q.n}<small>${r?JOBS[r].n+' 귀속':GEARGRADE[q.g].n}</small></li>`}).join('')}</ul></div>
-    <div class="guBtns"><button type="button" class="main" data-g="gemelt"${on?'':' disabled'}>녹이기</button><button type="button" data-g="geno">취소</button></div></div>`;
-return`<div id="guTold"><div data-y="told"><h3 class="geH">용해</h3>${pot}<p class="guMore">장비 ${N}개를 녹이면 아무 부위의 새 장비가 하나 나옵니다.</p>
-    <dl class="geOdds">${[1,2,3].map(g=>`<div${O[g-1]?'':' class="no"'} style="--h:${GEARGRADE[g].c}"><dt>${GEARGRADE[g].n}</dt><dd>${O[g-1]}%</dd></div>`).join('')}</dl><p class="guMore">넣은 것 중 가장 낮은 등급보다 낮은 장비는 나오지 않습니다.</p></div>
-    <div class="guBtns"><button type="button" class="main" data-g="geask"${on&&full?'':' disabled'}>${full?'용해하기':`${n} / ${N}개 담음`}</button>${n?'<button type="button" data-g="geempty">비우기</button>':''}</div></div>`}
+    <div class="guBtns two"><button type="button" class="main" data-g="gemelt"${on?'':' disabled'}>녹이기</button><button type="button" data-g="geno">취소</button></div></div>`;
+return`<div id="guTold"><div data-y="told"><h3 class="geH">용해</h3>${pot}<p class="guMore">${N}개를 녹이면 새 장비가 하나 나옵니다. 부위는 랜덤입니다.</p>
+    <dl class="geOdds">${[1,2,3].map(g=>`<div${O[g-1]?'':' class="no"'} style="--h:${GEARGRADE[g].c}"><dt>${GEARGRADE[g].n}</dt><dd>${O[g-1]}%</dd></div>`).join('')}</dl><p class="guMore">넣은 것 중 가장 낮은 등급 이상만 나옵니다.</p></div>
+    <div class="guBtns two"><button type="button" class="main" data-g="geask"${on&&full?'':' disabled'}>${full?'용해하기':`${n} / ${N}개`}</button>${n?'<button type="button" data-g="geempty">비우기</button>':''}</div></div>`}
 const geTab=on=>gearHold(()=>geTabs(on));
 function geTabs(on){
 const L=gearOf(me.r),q0=gePick&&GEAR[gePick],own=gearCount();

@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.46af7fecaa.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.11 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.afc4b8ebe3.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.12 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1550,6 +1550,7 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 .geList{display:grid;gap:3px;margin:8px 0 0;padding:0;list-style:none}.geList li{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.4;color:#dbe8e0}.geList small{font-size:12.5px;color:var(--h)}
 .geKeep{padding:6px 10px;border-radius:8px;background:#3a2c14;box-shadow:inset 0 0 0 1px #ffd57e88;font-size:13.5px;line-height:1.4;color:#ffe9b4}
 .flat .gePot{gap:4px;margin:4px 0 0;padding:5px}.flat .geOdds.geOdds{margin-top:4px}.flat .geOdds div{padding:2px 0 3px}.flat #hud #grow .geOdds dt{font-size:12px}.flat #hud #grow .geOdds dd{font-size:14px}.flat #guTold .geWarn{margin-top:4px;padding:4px 7px;font-size:12.5px}.flat .geList{gap:0;margin-top:3px}.flat .geList li{font-size:12.5px}.flat .geList small{font-size:11.5px}.flat .geKeep{padding:3px 8px;font-size:12.5px}
+.flat #guMain.gear .guBtns.two>:first-child:not(:only-child){grid-column:auto}.flat #guMain.gear .guBtns.two button{padding:0 6px}
 .touch.flat #hud #party{width:auto;max-width:none;margin:0;padding:0;background:none;text-shadow:0 0 3px #000,0 0 5px #000,0 1px 2px #000}
 .touch.flat #hud:not(.inForest) #party:has(#net:empty){top:calc(9px + var(--st))}
 .touch.flat #hud:not(.inForest) #net:not(:empty){max-width:158px}
@@ -1999,8 +2000,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.11","t":"다섯 개를 하나로","p":["장비 창의 용해에서 필요 없는 장비 5개를 녹이면 새 장비가 하나 나와요. 어느 부위가 나올지는 정해져 있지 않아요.","흔한 장비는 30%, 귀한 장비는 50%, 전설 장비는 20% 확률로 나오고, 넣은 것 중 가장 낮은 등급보다 낮은 장비는 나오지 않아요. 장착하고 있는 장비는 녹일 수 없고, 귀속된 장비도 장착하지 않았다면 녹일 수 있어요.","녹인 장비는 되돌릴 수 없어요. 가방에는 장비가 100개까지 들어가요.","장착한 장비와 겹친 장비도 하나씩 세요. 가득 찼을 때 얻은 장비는 따로 보관했다가 자리가 나면 들어와요."]},{"v":"12.10","t":"개인정보처리방침을 고쳤어요","p":["로그인하면 얻은 장비와 캐릭터마다 장착한 장비도 계정에 저장돼요. 개인정보처리방침의 게임 기록 목록에 이것을 더했고, 숲의 깊이라고 적혀 있던 것은 노말과 하드로 고쳤어요.","바뀐 방침은 2027년 1월 8일부터 시행해요."]},{"v":"12.09","t":"대기 숲 화면을 고쳤어요","p":["휴대폰에서 모험의 문과 오늘의 숲 문 앞에 섰을 때 출발 버튼이 오른쪽 위 버튼에 가리던 것과, 노말과 하드 버튼이 전투 중에도 남아 있던 것을 고쳤어요. 가방과 도감의 장비 그림도 칸에 꽉 차게 키웠어요."]}]</script>
-<script src="../pack/game.46af7fecaa.js" onerror="again(this)"></script>
-<script src="../assets/settings.daa8a56567.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.1693bf4d7f.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.12","t":"다섯 개를 하나로","p":["장비 창의 용해에서 필요 없는 장비 5개를 녹이면 새 장비가 하나 나와요. 어느 부위가 나올지는 정해져 있지 않아요.","흔한 장비는 30%, 귀한 장비는 50%, 전설 장비는 20% 확률로 나오고, 넣은 것 중 가장 낮은 등급보다 낮은 장비는 나오지 않아요. 장착하고 있는 장비는 녹일 수 없고, 귀속된 장비도 장착하지 않았다면 녹일 수 있어요.","녹인 장비는 되돌릴 수 없어요. 가방에는 장비가 100개까지 들어가요.","장착한 장비와 겹친 장비도 하나씩 세요. 가득 찼을 때 얻은 장비는 따로 보관했다가 자리가 나면 들어와요."]},{"v":"12.10","t":"개인정보처리방침을 고쳤어요","p":["로그인하면 얻은 장비와 캐릭터마다 장착한 장비도 계정에 저장돼요. 개인정보처리방침의 게임 기록 목록에 이것을 더했고, 숲의 깊이라고 적혀 있던 것은 노말과 하드로 고쳤어요.","바뀐 방침은 2027년 1월 8일부터 시행해요."]},{"v":"12.09","t":"대기 숲 화면을 고쳤어요","p":["휴대폰에서 모험의 문과 오늘의 숲 문 앞에 섰을 때 출발 버튼이 오른쪽 위 버튼에 가리던 것과, 노말과 하드 버튼이 전투 중에도 남아 있던 것을 고쳤어요. 가방과 도감의 장비 그림도 칸에 꽉 차게 키웠어요."]}]</script>
+<script src="../pack/game.afc4b8ebe3.js" onerror="again(this)"></script>
+<script src="../assets/settings.29ac2b7115.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.1693bf4d7f.js" onerror="again(this)"></script>
 </body>
 </html>
