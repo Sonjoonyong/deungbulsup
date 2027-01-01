@@ -104,13 +104,15 @@
   const called=p=>p.guild?crew(p.guild)+' ['+p.name+'] 님':p.name;
   const temp=(node,p)=>{if(p.temp)node.append(el('i','임시 이름'));return node};
   const span=s=>(s>=3600?Math.floor(s/3600)+'시간 ':'')+Math.floor(s/60)%60+'분 '+pad(s%60)+'초';
+  // 서버에는 숫자로 온다: 0 노말, 6 하드. 1~5는 단계가 둘로 나뉘기 전(12.06까지)의 기록
+  const tier=n=>n>=6?'하드':n>=1?'이전 깊이 '+n:'노말';
   // 숲의 도전 상대: 게임 속 팀. 실제 기록이 아니고 순위 숫자에도 넣지 않는다. 이번 주에만 보이고, 같은 인원의 실제 팀이 MANY팀이 되면 숨긴다
   const MANY=10,far=(rooms,fight,name)=>({rival:true,name,rooms,win:rooms===64,deep:0,fight}),got=(score,name,how)=>({rival:true,name,score,how});
   const rivals={
     quest:[far(16,960,'버섯 바구니 소풍단'),far(32,1980,'가시덤불 길잡이들'),far(48,3120,'서리 발자국 원정대'),far(64,4500,'새벽 등불 순찰대')],
     day:[got(600,'도토리 줍는 아이들','12개 방 통과'),got(1000,'반딧불 배달부','20개 방 통과'),got(2300,'별똥별 달리기단','24개 방 완주 · 50분 00초'),got(2900,'보름달 순찰대','24개 방 완주 · 40분 00초')]
   };
-  // 모험은 멀리, 깊이, 짧은 전투 시간 차례. logic.mjs의 byFar, byScore와 같다
+  // 모험은 멀리, 단계(노말과 하드), 짧은 전투 시간 차례. logic.mjs의 byFar, byScore와 같다
   const order=(a,b)=>quest()?b.rooms-a.rooms||b.deep-a.deep||a.fight-b.fight:b.score-a.score;
   const reach=r=>r.win?'완주':Math.ceil(r.rooms/8)+'지역 · '+r.rooms+'개 방';
   function withRivals(real,room){
@@ -153,7 +155,7 @@
     try{
       const record=JSON.parse(localStorage.getItem('dbs_save'))?.day;
       if(mode==='day'&&record?.d===day&&activeDay===week&&Number.isFinite(record.s)){
-        p.textContent='이 기기의 오늘 최고 기록  ·  '+points(record.s)+'  /  '+Number(record.r)+'개 방  ·  깊이 '+Number(record.t);p.hidden=false;
+        p.textContent='이 기기의 오늘 최고 기록  ·  '+points(record.s)+'  /  '+Number(record.r)+'개 방  ·  '+tier(Number(record.t));p.hidden=false;
       }
     }catch{}
   }
@@ -186,7 +188,7 @@
       const entry=el(r.rival?'div':'details',''),title=el(r.rival?'div':'summary',''),who=el('span',r.rival?r.name:'');
       if(!r.rival)who.append(...r.players.map(p=>{const line=el('span',called(p));line.className='mate';return temp(line,p)}));
       const as=trial()?r.stage+'단계'+(roles[r.players[0].job]?' · '+roles[r.players[0].job]:''):'';
-      const more=trial()?as:quest()?'깊이 '+r.deep+' · 전투 '+span(r.fight):r.how;
+      const more=trial()?as:quest()?tier(r.deep)+' · 전투 '+span(r.fight):r.how;
       if(r.rival){entry.className='rival';title.className='line1';who.prepend(el('em','숲의 도전 상대'))}
       if(more)who.append(el('small',more));
       const mark=el('strong',quest()?reach(r):points(r.score));if(quest()&&r.win)mark.className='done';
@@ -194,7 +196,7 @@
       entry.append(title);
       if(trial())entry.append(el('p',stamp(r.day)+' 출발 · '+as));
       else if(!r.rival)entry.append(el('p',stamp(r.day)+(quest()?'에 끝남':'')+'  ·  '+r.players.map(p=>p.name+(p.job?' ('+roles[p.job]+')':'')).join(' · ')+' / '+r.rooms+'개 방 '+(r.win?'완주':'통과')+' · '+
-        (quest()?'전투 시간 '+span(r.fight)+' · 숲의 깊이 '+r.deep+' · 재시작 '+r.relit+'회'+(r.old?' · 이전 버전에서 한 부분은 플레이 시간으로 셈했어요':''):Math.floor(r.seconds/60)+'분 '+pad(r.seconds%60)+'초 · 깊이 '+r.deep+' · 재시작 '+r.relit+'회')));
+        (quest()?'전투 시간 '+span(r.fight)+' · '+tier(r.deep)+' · 재시작 '+r.relit+'회'+(r.old?' · 이전 버전에서 한 부분은 플레이 시간으로 셈했어요':''):Math.floor(r.seconds/60)+'분 '+pad(r.seconds%60)+'초 · '+tier(r.deep)+' · 재시작 '+r.relit+'회')));
       list.append(entry);
     }
     // 오늘의 숲은 출발한 날의 다음 날 새벽 2시까지, 모험은 끝난 뒤 하루 동안 올릴 수 있다

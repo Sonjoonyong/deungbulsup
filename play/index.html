@@ -35,8 +35,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.901bff30a1.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.06 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.a3c4ecc426.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.07 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1149,7 +1149,7 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud.ordeal #endD:not([hidden])~h3{grid-area:4/1}
 #hud.ordeal #endD:not([hidden])~#endB{grid-area:5/1}
 }
-#hud.inForest :is(#mapB,#trek,#tip,#errand),#hud:not(.inForest) :is(#forestTitle,#newsOpen,#forestRankB,#forestCall){display:none}
+#hud.inForest :is(#mapB,#trek,#tip,#errand),#hud:not(.inForest) :is(#forestTitle,#newsOpen,#forestRankB,#forestCall,#forestBag){display:none}
 #hud.inForest{--edge:18px;--row:calc(16px + var(--st));--side:262px}
 #hud.inForest #party{top:var(--row);left:var(--edge)}
 #hud.inForest #top0{left:var(--side);right:var(--side);transform:none;width:auto;top:var(--row);display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
@@ -1233,7 +1233,12 @@ body:not(.flat) #hud #sheet #mface{margin:18px auto}
 #hud.inForest:has(.panel:not([hidden])) #guildB{visibility:hidden}
 @container play (max-width:1120px){#hud.inForest #guildB:not([hidden]){top:calc(var(--row) + 70px);font-size:13px;min-height:32px}}
 .guildUp{display:block;margin-bottom:4px;color:#ffe0a0}
-#hud :is(#forestGrow,#growB,#guTabs button){position:relative}
+#stageB{display:flex;pointer-events:auto}#stageB[hidden]{display:none}
+#hud #stageB button{min-height:44px;margin:0;padding:0 17px;border:1px solid var(--line2);background:#06262bf2;color:#a9c4bb;font:700 16px/1 var(--serif);letter-spacing:.04em;text-shadow:none;touch-action:manipulation}
+#hud #stageB button:first-child{border-radius:6px 0 0 6px;border-right:0}#hud #stageB button:last-child{border-radius:0 6px 6px 0}
+#hud #stageB button[aria-pressed=true]{background:#1d5c56;color:#ffe9b4}#hud #stageB button:last-child[aria-pressed=true]{background:#7a2c22;border-color:#ff9a6a;color:#ffe2c4}#hud #stageB .lock{opacity:.7}
+.flat #hud #stageB button{padding:0 12px;font-size:14.5px}
+#hud :is(#forestGrow,#growB,#forestBag,#guTabs button){position:relative}
 .due::after{content:"";position:absolute;right:5px;top:6px;width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 7px 2px #ffc45aa6}
 #lvN{position:relative;margin:0 auto 0 9px;font-style:normal;color:#ffe3a3;letter-spacing:.02em}#lvN.due::after{right:-13px;top:50%;margin-top:-4px}
 #xpB{height:4px;margin-top:4px;background:#000b;box-shadow:0 0 0 1px #000;overflow:hidden}#xpF{display:block;height:100%;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,#c9973f,#ffe2a0);transition:transform .5s}
@@ -1455,47 +1460,84 @@ body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:36px;height:36px;transfo
 .flat #fiAll{gap:10px}.flat #hud #grow #fiAll h3{font-size:15px}.flat .fiL{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;margin-top:5px}.flat .fiL b{font-size:12.5px}.flat .fiL u,.flat #grow .fiL svg{width:32px;height:32px}.flat #grow .fiL svg{padding:7px}.flat #fiPit{height:116px;margin-bottom:8px}.flat #fiPit .campFire{width:80px;bottom:36px}
 .slim.flat #guMain.fire{grid-template-columns:178px minmax(0,1fr);gap:10px}
 .slim:not(.flat) #guMain.fire{grid-template:auto auto/minmax(0,1fr);overflow-y:auto}.slim:not(.flat) #fiMe{border:0;padding:0}
-#guMain.gear{grid-template:minmax(0,1fr)/326px minmax(0,1fr) 284px;gap:24px}
-#grow canvas{display:block}
+#guMain.gear{grid-template:minmax(0,1fr)/300px minmax(0,1fr) 276px;gap:22px}
+#grow canvas{display:block}#geSum,#grow .geWhere{display:block}
 #geRoom{position:relative;min-height:0}
 #grow .geNook{position:absolute;left:18%;top:0;width:64%;height:100%;overflow:visible}
 #grow .geNook path{vector-effect:non-scaling-stroke}#grow .geNook .b{fill:#5f3d26;stroke:#2a140a;stroke-width:2.500}#grow .geNook .l{fill:none;stroke:#c98548;stroke-width:1.500;opacity:.55}#grow .geNook .g{fill:url(#geG);stroke:none}#grow .geNook .e{fill:none;stroke:#d9995e;stroke-width:3}#grow .geNook .f{fill:#8a5a34;stroke:#2a140a;stroke-width:1.500}
 #geDoll{position:absolute;left:14%;top:9%;width:72%;height:86%;pointer-events:none}
-#hud #grow .geKnot{position:absolute;display:grid;justify-items:center;gap:3px;min-height:0;padding:0;border:0;background:none;box-shadow:none}
-.geKnot>span{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#12383a,#061d20 74%);box-shadow:inset 0 0 0 2px #8d6a43,inset 0 3px 9px #000b,0 2px 8px #0007;transition:transform .16s,box-shadow .16s}
-.geKnot canvas{width:54px;height:54px}.geKnot.none canvas{opacity:.3;filter:grayscale(1)}
+#hud #grow .geKnot{position:absolute;display:grid;justify-items:center;gap:3px;min-height:0;padding:0;border:0;background:none;box-shadow:none}#hud #grow .geKnot.geKnot:is(:hover,:focus-visible){background:none}
+.geKnot>span{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#12383a,#061d20 74%);box-shadow:inset 0 0 0 2px #8d6a43,inset 0 3px 9px #000b,0 2px 8px #0007;transition:transform .16s,box-shadow .16s}
+.geKnot canvas{width:52px;height:52px}.geKnot.none canvas{opacity:.3;filter:grayscale(1)}
 .geKnot b{padding:1px 8px 2px;border-radius:9px;background:#04191cc9;font:700 13.5px/1.25 var(--serif);color:#dbe8e0}
-.geKnot[style]>span{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--h) 42%,#08282b),#061d20 78%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--h) 60%,#c98548),0 0 16px color-mix(in srgb,var(--h) 30%,transparent)}
-#hud #grow .geKnot:is(:hover,:focus-visible)>span{transform:scale(1.06)}#hud #grow .geKnot[aria-pressed=true]>span{box-shadow:inset 0 0 0 2.500px var(--lamp,#ffd57e),0 0 18px #ffd57e66}#hud #grow .geKnot[aria-pressed=true] b{color:#ffe3a3}
+.geKnot[style]>span{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--h) 36%,#08282b),#061d20 78%);box-shadow:inset 0 0 0 2px var(--h),0 0 14px color-mix(in srgb,var(--h) 30%,transparent)}
+#hud #grow .geKnot:is(:hover,:focus-visible)>span{transform:scale(1.06)}#hud #grow .geKnot[aria-pressed=true]>span{box-shadow:inset 0 0 0 2.500px #fff3d6,0 0 18px #ffd57e66}#hud #grow .geKnot[aria-pressed=true] b{color:#ffe3a3}
 .ge_head{left:0;top:3%}.ge_body{left:0;top:35%}.ge_boot{left:0;top:67%}.ge_arm{right:0;top:12%}.ge_cape{right:0;top:46%}
 #hud #grow #geBig{position:absolute;right:0;bottom:6px;min-height:38px;padding:0 11px;border-radius:19px;background:#04191cd9;font-size:13px}
-#geAll{display:grid;align-content:start}
-#hud #grow #geAll h3{display:flex;align-items:baseline;gap:10px;border:0;padding:0;font:700 19px/1.25 var(--serif);color:#ffe3a3}#geAll h3 small{font:13.5px/1.2 "Forest Sans",sans-serif;color:#a9c4bb}
-#geTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0;margin-top:10px}
-#hud #grow .geTile{min-height:150px;padding-top:24px}
-.geHang{position:relative;display:grid;place-items:center;width:88px;height:88px;border-radius:14px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--h) 26%,#0a2729),#0a272900 72%);transition:transform .16s}
-.geHang canvas{width:84px;height:84px;filter:drop-shadow(0 3px 5px #0009)}.geTile.shut canvas{opacity:.62}
-#grow .geHang svg{position:absolute;right:2px;bottom:2px;width:24px;height:24px;padding:4px;border-radius:50%;background:#04191ce6;stroke:#a9c4bb}
-#hud #grow .geTile:is(:hover,:focus-visible) .geHang{transform:translateY(2px) scale(1.05)}
-#hud #grow .geTile[aria-pressed=true] .geHang{box-shadow:inset 0 0 0 2px #fff3d6,0 0 22px color-mix(in srgb,var(--h) 52%,transparent)}
-#grow .geTile>span:not(.geHang){color:#a9c4bb}#grow .geTile>span.on{color:var(--h)}
-#geSum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 0!important;padding-top:11px;border-top:1px solid #ffffff14}
-#geSum div{display:grid;justify-items:center;gap:2px;text-align:center}#hud #geSum dt{font-size:12.5px;line-height:1.2;color:#8fb0a7;word-break:keep-all}#hud #geSum dd{margin:0;font-size:16px;line-height:1.2;color:#9dbab1}#hud #geSum .on dd{color:#ffe3a3}
-#geSum i{display:block;font-style:normal;font-size:13px}#geSum .up{color:#b9f29a}#geSum .dn{color:#e8b48f}
-#grow .guHead canvas{grid-row:1/3;width:44px;height:44px;object-fit:contain}#guTold .geLore{margin-top:6px;font-size:14px;color:#9dbab1}
-#guMain.gear .guBtns{grid-template-columns:1fr 1fr}#guMain.gear .guBtns button:only-child{grid-column:1/-1}
-.flat #guMain.gear{grid-template-columns:236px minmax(0,1fr) 222px;gap:12px}
+#geAll{display:flex;flex-direction:column;min-width:0;min-height:0;gap:9px}
+#geBar{display:flex;justify-content:space-between;gap:8px}#geBar>div{display:flex}
+#hud #grow #geBar button{min-height:40px;padding:0 15px;font-size:15px}
+#hud #grow #geBar>div button{border-radius:0;color:#a9c4bb}#hud #grow #geBar>div button:first-child{border-radius:6px 0 0 6px;border-right:0}#hud #grow #geBar>div button:last-child{border-radius:0 6px 6px 0}
+#hud #grow #geBar>div [aria-pressed=true]{background:#1d4c49;color:#ffe3a3}#hud #grow #geBar button i{display:inline;margin:0 0 0 6px;font-size:13px}
+.geChips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#hud #grow .geChips button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:48px;padding:3px 0;border-color:#7fbfae2e;--h:#a9c4bb}
+.geChips svg{width:20px;height:20px}.geChips b{font-weight:400;font-size:12.5px;line-height:1.2;color:#a9c4bb}
+#hud #grow .geChips [aria-pressed=true]{border-color:var(--lamp,#ffd57e);background:#173f3f;--h:#ffd57e}.geChips [aria-pressed=true] b{color:#ffe3a3}
+#grow .geCells{scrollbar-width:none;width:calc(round(down,100% + var(--s) - var(--c),var(--s)) - var(--s) + var(--c))}
+.geCells{--c:72px;--s:80px;position:relative;flex:1;display:grid;grid-template-columns:repeat(auto-fill,var(--c));grid-auto-rows:var(--c);gap:8px;align-content:start;justify-content:start;padding:2px 0 8px;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect x='1' y='1' width='70' height='70' rx='9' fill='%23041b1e' stroke='%237fbfae' stroke-opacity='.22' stroke-width='1.500'/%3E%3C/svg%3E") 0 2px/var(--s) var(--s) local}
+#hud #grow .geCell{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:9px;overflow:hidden;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--h) 30%,#0b2f31),#06201f 80%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--h) 78%,#0a2729)}
+.geCell.g1{--h:#a9bfb3}.geCell.g2{--h:#6fc4f2}.geCell.g3{--h:#ffb648}
+.geCell canvas{width:84%;height:84%;margin-top:-5%;filter:drop-shadow(0 2px 3px #000a)}
+#hud #grow .geCell:is(:hover,:focus-visible) canvas{transform:scale(1.08)}
+#hud #grow .geCell.geCell:is(:hover,:focus-visible){background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--h) 40%,#0b2f31),#06201f 82%)}#hud #grow .geCell.geCell.shut:is(:hover,:focus-visible){background:#06262a}
+#hud #grow .geCell[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff6dc,0 0 16px color-mix(in srgb,var(--h) 70%,transparent)}
+#hud #grow .geCell>span{position:absolute;left:0;right:0;bottom:0;padding:1px 0 3px;background:#03151ad9;font-size:11.5px;line-height:1.15;color:#b9cfc6}#hud #grow .geCell.fit>span{background:var(--h);color:#14100a;font-weight:700}
+#hud #grow .geCell>i{position:absolute;right:3px;top:2px;min-width:17px;margin:0;padding:1px 4px;border-radius:8px;background:#03151ad9;font-size:12px;line-height:1.2;color:#fff3d6}
+.geCell>u{position:absolute;left:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#ff7a5c;box-shadow:0 0 0 2px #06201f}
+#hud #grow .geCell.shut{background:#041b1e;box-shadow:inset 0 0 0 1.500px #7fbfae38}.geCell.shut canvas{opacity:.42;filter:grayscale(.55)}#hud #grow .geCell.shut[aria-pressed=true]{box-shadow:inset 0 0 0 2.500px #fff6dc}.geCell.shut[aria-pressed=true] canvas{opacity:1;filter:none}
+.geCell.gone canvas{opacity:.45}
+.geCells:has(.geNone){grid-auto-rows:auto;align-content:safe center}.geNone{grid-column:1/-1;padding:16px 18px;border-radius:10px;background:#04191cf2;box-shadow:inset 0 0 0 1px #c9854866;word-break:keep-all}
+.geNone>b{font:700 17px/1.3 var(--serif);color:#ffe3a3}
+#hud #grow .geWhere{margin:8px 0 0}#hud #grow .geWhere dt{margin-top:7px;font-size:13.5px;color:#ffd57e}#hud #grow .geWhere dd{margin:1px 0 0;font-size:14px;line-height:1.45;color:#dbe8e0;text-align:left}
+#hud #grow #geGiftB{min-height:46px;border-color:#ffd57e;background:linear-gradient(90deg,#5a3c18,#2a4a3a);color:#ffe9b4;font-size:15px}#hud #grow #geGiftB i{display:inline;margin-left:8px;color:#f0dcae}
+.geSets{flex:1;display:grid;gap:12px;align-content:start;padding-right:4px}
+#hud #grow .geSets h4{display:flex;align-items:baseline;gap:8px;margin:0 0 5px;font:700 15.5px/1.2 var(--serif);color:#f0eedb}.geSets h4 small{font:12.5px/1 "Forest Sans",sans-serif;color:var(--h)}.geSets h4 i{margin-left:auto;font:13px/1 "Forest Sans",sans-serif;color:#a9c4bb}
+.geSets section>div{display:grid;grid-template-columns:repeat(5,minmax(0,72px));gap:8px}#hud #grow .geSets .geCell{height:auto;aspect-ratio:1}
+#grow .guHead canvas{grid-row:1/3;width:44px;height:44px;object-fit:contain}
+#hud #grow .geH{border:0;padding:0;font:700 18px/1.25 var(--serif);color:#ffe3a3}
+#guTold .geMain{font-size:16px}.geMain b{margin-left:5px;font-size:19px;color:#ffe3a3}
+.geSet{margin-top:10px;padding:8px 10px;border-radius:8px;background:#04191c99}.geSet>b{display:flex;justify-content:space-between;font:700 14px/1.3 var(--serif);color:#f0eedb}.geSet>b i{font:13px/1.4 "Forest Sans",sans-serif;color:#a9c4bb}
+#guTold .geSet p{display:grid;grid-template-columns:32px minmax(0,1fr);margin-top:4px;font-size:13.5px;line-height:1.4;color:#86a59b}.geSet u{text-decoration:none}#guTold .geSet p.on{color:#b9f29a}
+.geDiff{margin-top:10px}.geDiff>b{font-weight:400;font-size:13.5px;color:#a9c4bb}.geDiff ul{display:grid;gap:3px;margin:4px 0 0;padding:0;list-style:none}.geDiff li{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.35;color:#dbe8e0}.geDiff li b{font-weight:400;white-space:nowrap}.geDiff .up b{color:#b9f29a}.geDiff .dn b{color:#ff9c86}
+#guTold .geLore{font-size:13.5px;color:#86a59b}#guTold .geMore{margin-top:5px;font-size:14px;color:#ffe3a3}
+#hud #grow #geSum{margin:8px 0 0}#geSum div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff12}#hud #geSum dt{font-size:14.5px;color:#a9c4bb}#hud #geSum dd{margin:0;font-size:15.5px;color:#86a59b}#hud #geSum .on dd{color:#ffe3a3}
+#guMain.gear .guBtns{grid-template-columns:1fr 1fr}#guMain.gear .guBtns button:is(:only-child,:nth-child(2):last-child){grid-column:1/-1}
+#guMain.gear #geGift .guBtns button{grid-column:auto}
+#geGift{grid-column:2/-1;display:grid;align-content:safe center;gap:14px;min-width:0}
+#hud #grow #geGift h3{display:flex;align-items:baseline;gap:10px;border:0;padding:0;font:700 23px/1.25 var(--serif);color:#ffe3a3}#geGift h3 small{font:15px/1 "Forest Sans",sans-serif;color:#a9c4bb}
+#geGift p{font-size:15px;line-height:1.55;color:#dbe8e0;word-break:keep-all}
+.geParts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#hud #grow .geParts button{display:grid;justify-items:center;align-content:center;gap:5px;min-height:132px;padding:8px 2px;border-radius:12px;background:radial-gradient(circle at 50% 34%,#1d4c49,#06201f 78%);word-break:keep-all}.geParts svg{width:42px;height:42px}.geParts b{font:700 16px/1.2 var(--serif);color:#f0eedb}.geParts span{font-size:12.5px;color:#a9c4bb}
+#hud #grow .geParts button:is(:hover,:focus-visible):not(:disabled){background:radial-gradient(circle at 50% 34%,#24605c,#06201f 80%)}#hud #grow .geParts button[aria-pressed=true]:not(:disabled){border-color:#ffd57e;box-shadow:inset 0 0 0 1.500px #ffd57e,0 0 20px #ffd57e55}
+#gearGot{position:absolute;right:calc(14px + var(--sr,0px));top:31%;z-index:5;display:grid;grid-template-columns:58px auto;gap:1px 11px;align-items:center;padding:8px 18px 8px 9px;border-radius:12px;background:#04191cf0;box-shadow:inset 0 0 0 2px var(--h,#ffd57e),0 0 26px color-mix(in srgb,var(--h,#ffd57e) 45%,transparent);opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s;pointer-events:none}
+#gearGot.on{opacity:1;transform:none}#gearGot canvas{grid-row:1/3;width:58px;height:58px}#gearGot b{align-self:end;font:700 18px/1.2 var(--serif);color:#fff3d6}#gearGot span{align-self:start;font-size:13.5px;color:var(--h)}
+.flat #gearGot{top:26%;grid-template-columns:42px auto;padding:5px 13px 5px 6px}.flat #gearGot canvas{width:42px;height:42px}.flat #gearGot b{font-size:15.5px}.flat #gearGot span{font-size:12.5px}
+.flat #guMain.gear{grid-template-columns:210px minmax(0,1fr) 224px;gap:12px}
 .flat .geKnot>span{width:44px;height:44px}.flat .geKnot canvas{width:35px;height:35px}.flat .geKnot b{margin-top:-4px;padding:0 5px 1px;font-size:11.5px}.flat #hud #grow .geKnot{gap:0;min-width:48px}
 .flat .ge_head{top:0}.flat .ge_body{top:33%}.flat .ge_boot{top:66%}.flat .ge_arm{top:0}.flat .ge_cape{top:33%}
 .flat #hud #grow #geBig{bottom:0;min-height:36px;padding:0 7px;font-size:11.5px}
-.flat #hud #grow #geAll h3{font-size:15px}.flat #geAll h3 small{font-size:12.5px}
-.flat #geTiles{gap:2px 0;margin-top:3px}.flat #hud #grow .geTile{min-height:94px;padding:13px 1px 2px;gap:2px}.flat .geHang{width:54px;height:54px}.flat .geHang canvas{width:52px;height:52px}.flat #grow .geHang svg{width:18px;height:18px;padding:3px}
-.flat #geSum{gap:2px;margin-top:5px!important;padding-top:5px}.flat #hud #geSum dt{font-size:11px;letter-spacing:-.03em}.flat #hud #geSum dd{font-size:13.5px}.flat #geSum i{font-size:11.5px}
-.flat #grow .guHead canvas{width:30px;height:30px}.flat #guTold .geLore{margin-top:3px;font-size:12.5px}
+.flat #geAll{gap:5px}.flat #hud #grow #geBar button{min-height:36px;padding:0 12px;font-size:14px}.flat .geChips{gap:4px}.flat #hud #grow .geChips button{min-height:38px;padding:0}.flat .geChips svg{display:none}.flat .geChips b{font-size:13px}
+.flat .geCells{--c:60px;--s:66px;gap:6px}.flat #hud #grow .geCell>span{font-size:10.5px;padding-bottom:2px}
+.flat .geNone{padding:8px 12px}.flat .geNone>b{font-size:14.5px}.flat #hud #grow .geWhere{margin-top:2px}.flat #hud #grow .geWhere dt{margin-top:3px;font-size:12px}.flat #hud #grow .geWhere dd{font-size:12.5px;line-height:1.35}
+.flat #hud #grow #geGiftB{min-height:36px;font-size:13.5px}.flat .geSets{gap:7px}.flat #hud #grow .geSets h4{font-size:14px;margin-bottom:3px}.flat .geSets section>div{grid-template-columns:repeat(5,minmax(0,60px));gap:6px}
+.flat #grow .guHead canvas{width:34px;height:34px}.flat #guTold .geMain{margin-top:4px;font-size:14px}.flat .geMain b{font-size:16px}.flat .geSet{margin-top:5px;padding:5px 7px}.flat .geSet>b{font-size:13px}.flat #guTold .geSet p{margin-top:1px;font-size:12.5px;line-height:1.35}.flat .geDiff{margin-top:5px}.flat .geDiff>b,.flat .geDiff li{font-size:12.5px}.flat .geDiff ul{gap:1px;margin-top:2px}.flat #guTold .geLore{font-size:12.5px}
+.flat #hud #grow .geH{font-size:15px}.flat #hud #grow #geSum{margin-top:3px}.flat #geSum div{padding:2px 0}.flat #hud #geSum dt{font-size:13px}.flat #hud #geSum dd{font-size:13.5px}
 .flat #guMain.gear .guBtns{grid-template-columns:1fr 1fr}.flat #guMain.gear .guBtns>:first-child{grid-column:1/-1}
-@media(max-width:760px){.flat #guMain.gear{grid-template-columns:204px minmax(0,1fr) 196px;gap:9px}}
-.slim.flat #guMain.gear{grid-template-columns:186px minmax(0,1fr) 180px;gap:7px}.slim #hud #grow #guTabs button,.slim.flat #hud #grow #guTabs button{min-width:46px;padding:0 5px}
-.slim:not(.flat) #guMain.gear{grid-template:minmax(330px,auto) auto auto/minmax(0,1fr);gap:14px;overflow-y:auto}.slim:not(.flat) #geRoom{max-width:340px;width:100%;margin:0 auto}
+.flat #geGift{gap:8px}.flat #hud #grow #geGift h3{font-size:18px}.flat #geGift p{font-size:13.5px;line-height:1.45}.flat .geParts{gap:6px}.flat #hud #grow .geParts button{min-height:88px;gap:2px}.flat .geParts svg{width:30px;height:30px}.flat .geParts b{font-size:14px}.flat .geParts span{font-size:11.5px}
+@media(max-width:860px){.flat #guMain.gear{grid-template-columns:184px minmax(0,1fr) 200px;gap:9px}}
+.slim.flat #guMain.gear{grid-template-columns:140px minmax(0,1fr) 164px;gap:7px}.slim.flat #hud #grow #geBar button{padding:0 7px;font-size:13px}.slim #hud #grow #guTabs button,.slim.flat #hud #grow #guTabs button{min-width:46px;padding:0 5px}.slim.flat .geCells{--c:54px;--s:60px}
+.slim:not(.flat) #guMain.gear{grid-template:230px minmax(190px,1fr) minmax(150px,auto)/minmax(0,1fr);gap:12px;overflow-y:auto}.slim:not(.flat) #geRoom{max-width:300px;width:100%;margin:0 auto}.slim:not(.flat) .geKnot>span{width:48px;height:48px}.slim:not(.flat) .geKnot canvas{width:38px;height:38px}.slim:not(.flat) #geGift{grid-column:1;grid-row:2/-1}.slim:not(.flat) .geParts{grid-template-columns:repeat(3,minmax(0,1fr))}
 .touch.flat #hud #party{width:auto;max-width:none;margin:0;padding:0;background:none;text-shadow:0 0 3px #000,0 0 5px #000,0 1px 2px #000}
 .touch.flat #hud:not(.inForest) #party:has(#net:empty){top:calc(9px + var(--st))}
 .touch.flat #hud:not(.inForest) #net:not(:empty){max-width:158px}
@@ -1780,7 +1822,7 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 
 <div id="hud" hidden>
   <div id="party"><div id="net"></div><div id="allies"></div></div>
-  <div id="who"><button id="blessB" type="button" hidden></button><button type="button" id="newsOpen" aria-label="소식" aria-haspopup="dialog" hidden><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h5M8 12h8M8 16h8"/></svg><b>소식</b></button><button type="button" id="forestRankB" aria-label="랭킹"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4c0 9-10 9-10 0ZM7 6H3c0 5 2 7 6 7m8-7h4c0 5-2 7-6 7m-3 2v4m-5 2h10m-7-2h4"/></svg><b>랭킹</b></button><button type="button" id="forestCall" aria-label="친구"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-8 15-8 16 0m1-15v7m-3.5-3.5h7"/></svg><b>친구</b></button><button type="button" id="more" aria-label="메뉴" aria-expanded="false"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h10m6-2 2 2-2 2-2-2zM3 18h18"/></svg><b>메뉴</b></button></div>
+  <div id="who"><button id="blessB" type="button" hidden></button><button type="button" id="newsOpen" aria-label="소식" aria-haspopup="dialog" hidden><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 8h5M8 12h8M8 16h8"/></svg><b>소식</b></button><button type="button" id="forestBag" aria-label="장비" aria-haspopup="dialog"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9h12l2 12H4ZM8 9c0-8 8-8 8 0M4.800 14H19M10 12.500v3h4v-3"/></svg><b>장비</b></button><button type="button" id="forestRankB" aria-label="랭킹"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4c0 9-10 9-10 0ZM7 6H3c0 5 2 7 6 7m8-7h4c0 5-2 7-6 7m-3 2v4m-5 2h10m-7-2h4"/></svg><b>랭킹</b></button><button type="button" id="forestCall" aria-label="친구"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-8 15-8 16 0m1-15v7m-3.5-3.5h7"/></svg><b>친구</b></button><button type="button" id="more" aria-label="메뉴" aria-expanded="false"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h10m6-2 2 2-2 2-2-2zM3 18h18"/></svg><b>메뉴</b></button></div>
   <!-- 숲의 물건에 붙는 이름표. 자리는 js/spots.js가 물건을 따라 옮겨요 -->
   <div id="forestTools" role="group" aria-label="대기 숲" hidden>
     <button type="button" id="forestGrow" aria-label="성장"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21v-8C12 7 16 4 22 3c0 6-4 10-10 10ZM12 17C5 17 3 13 2 8c7 0 10 4 10 9ZM6 21h12"/></svg><b>성장</b></button>
@@ -1813,11 +1855,11 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
   <div id="top0"><div id="goal"></div><div id="boss" hidden><b id="bossN"></b><div><i id="bossF"></i></div><span id="bossH"></span></div></div>
   <div id="zone"></div>
   <div id="tip" role="status"></div>
-  <div id="toast" role="status"></div>
+  <div id="toast" role="status"></div><div id="gearGot" role="status"></div>
   <div id="trialCount" hidden role="status"></div>
   <div id="bless" hidden><h2 id="blessN"></h2><p id="blessL"></p><div id="cards"></div><button id="meltB" type="button" hidden>축복 녹이기</button></div>
   <div id="end" class="panel" hidden><div class="box"><div id="endActions"><button id="endGo" type="button">대기 숲으로</button><button id="forestAgain" type="button">다시 도전</button></div><h2 id="endT"></h2><p id="endS"></p><div id="endD" hidden></div><dl id="endL"></dl><div id="crew" hidden></div><div id="endF"></div><h3>이번 모험의 축복</h3><p id="endB"></p></div></div>
-  <div id="gift" class="panel" hidden><div class="box"><button id="giftX" type="button">닫기</button><h2>나무의 선물</h2><div id="tabs"><button type="button" data-k="gift">선물</button><button type="button" data-k="feat">도전</button><button type="button" data-k="hat">꾸미기</button><button type="button" data-k="tale">이야기</button><button type="button" data-k="log">기록</button></div><div id="p_gift"><p>숲에서 모은 빛조각으로 영구 강화를 얻습니다. 보유 빛조각 <b id="giftN"></b>개</p><div id="gifts"></div><p id="tierD" hidden></p><div id="tiers" hidden></div></div><div id="p_feat" hidden></div><div id="p_hat" hidden></div><div id="p_tale" hidden></div><div id="p_log" hidden></div></div></div>
+  <div id="gift" class="panel" hidden><div class="box"><button id="giftX" type="button">닫기</button><h2>나무의 선물</h2><div id="tabs"><button type="button" data-k="gift">선물</button><button type="button" data-k="feat">도전</button><button type="button" data-k="hat">꾸미기</button><button type="button" data-k="tale">이야기</button><button type="button" data-k="log">기록</button></div><div id="p_gift"><p>숲에서 모은 빛조각으로 영구 강화를 얻습니다. 보유 빛조각 <b id="giftN"></b>개</p><div id="gifts"></div></div><div id="p_feat" hidden></div><div id="p_hat" hidden></div><div id="p_tale" hidden></div><div id="p_log" hidden></div></div></div>
   <div id="grow" class="panel" role="dialog" aria-modal="true" aria-label="성장" hidden><div class="box">
     <div id="guTop"><div id="guWho"></div><div id="guTabs" role="tablist"><button type="button" role="tab" id="guTabL" data-g="tab:lamp">등불</button><button type="button" role="tab" id="guTabP" data-g="tab:path">빌드</button><button type="button" role="tab" id="guTabG" data-g="tab:gear">장비</button><button type="button" role="tab" id="guTabF" data-g="tab:fire">모닥불</button></div><div id="guKits" role="group" aria-label="구성"></div><button type="button" id="guX" data-g="close">닫기</button></div>
     <p id="guHint" role="status"></p><div id="guMain"></div>
@@ -1945,8 +1987,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.06","t":"직업마다 새 모습이 생겼어요","p":["성장 창에 장비 쪽이 생겼어요. 캐릭터마다 무기, 머리, 갑옷, 망토, 신발을 하나씩 장착할 수 있고, 장착한 장비는 내 캐릭터의 모습에 그대로 보여요.","함께 노는 친구의 화면에도 보여요. 장비를 얻는 곳은 아직 준비하고 있어요.","그동안 장비 창에서 네 벌을 미리 입어 보고, 그 모습으로 대기 숲을 걸어 볼 수 있어요. 계정 공용 장비는 빼서 다른 캐릭터가 이어 쓸 수 있고, 캐릭터 귀속 장비는 처음 장착한 캐릭터의 것이 되어 뺄 수 없어요."]},{"v":"12.05","t":"휴대폰의 대기 숲을 다듬었어요","p":["작은 휴대폰의 대기 숲에서 골렘에게 맞을 때 나오는 숫자가 위쪽 출발 안내와 겹치던 것을 고쳤어요. 이제 이름 옆에 떠요."]},{"v":"12.04","t":"레이드를 고쳤어요","p":["레이드에서 기억의 숲을 깬 바로 다음 순간에 보스의 목소리와 번쩍임이 두 번 나오던 것을 고쳤어요. 레이드를 처음 깨고 문으로 바로 나가면 칭호와 불빛 색 같은 첫 보상 안내가 안 보이던 것과, 친구가 모두 나간 뒤에도 출발을 기다리는 안내가 남던 것도 고쳤어요.","레이드 화면은 모습은 그대로 두고 조금 더 가볍게 그려요."]}]</script>
-<script src="../pack/game.901bff30a1.js" onerror="again(this)"></script>
-<script src="../assets/settings.f6c73dc9ea.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.e2ac5692d6.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.07","t":"하드 단계가 생겼어요","p":["모험과 오늘의 숲이 노말과 하드, 두 단계로 나뉘었어요. 문 앞에서 단계를 고르고 떠나요.","둘 중 하나를 노말로 한 번 끝까지 클리어하면 하드가 열려요. 하드는 노말보다 훨씬 어려워요.","적이 강하고 더 자주 공격하고, 마지막 방에는 보스가 둘 나와요. 전멸한 뒤 재시작할 수 있는 횟수도 정해져 있어요.","대신 빛조각과 경험치를 노말의 2.2배 받아요. 숲의 깊이는 없어졌고, 전에 깊이를 하나라도 열었다면 하드가 이미 열려 있어요.","장비는 열다섯 세트, 75가지가 되었어요. 같은 세트를 2개나 4개 장착하면 세트 능력치가 더해져요.","얻은 장비는 장비 창의 가방에 모이고, 도감에서는 아직 없는 장비도 미리 입어 볼 수 있어요. 하드에서 보스를 처치할 때마다 25% 확률로 장비가 나와요.","영원의 숲의 천년뿌리에게서는 70% 확률로 나오고, 원하는 부위를 고를 수 있어요. 나온 장비가 흔한 장비일 확률은 30%, 귀한 장비는 50%, 전설 장비는 20%예요.","흔한 장비는 모든 캐릭터가 돌려 쓸 수 있고, 귀한 장비와 전설 장비는 처음 장착한 캐릭터에게 귀속돼요."]},{"v":"12.06","t":"직업마다 새 모습이 생겼어요","p":["성장 창에 장비 쪽이 생겼어요. 캐릭터마다 무기, 머리, 갑옷, 망토, 신발을 하나씩 장착할 수 있고, 장착한 장비는 내 캐릭터의 모습에 그대로 보여요.","함께 노는 친구의 화면에도 보여요. 장비를 얻는 곳은 아직 준비하고 있어요.","그동안 장비 창에서 네 벌을 미리 입어 보고, 그 모습으로 대기 숲을 걸어 볼 수 있어요. 계정 공용 장비는 빼서 다른 캐릭터가 이어 쓸 수 있고, 캐릭터 귀속 장비는 처음 장착한 캐릭터의 것이 되어 뺄 수 없어요."]},{"v":"12.05","t":"휴대폰의 대기 숲을 다듬었어요","p":["작은 휴대폰의 대기 숲에서 골렘에게 맞을 때 나오는 숫자가 위쪽 출발 안내와 겹치던 것을 고쳤어요. 이제 이름 옆에 떠요."]}]</script>
+<script src="../pack/game.a3c4ecc426.js" onerror="again(this)"></script>
+<script src="../assets/settings.182eaef9dd.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b2482f1591.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.7905a9534a.js" onerror="again(this)"></script>
 </body>
 </html>

@@ -255,7 +255,7 @@
     if (choice.other) { showOther(); return; }
     const mine = allNow(), col = (t, z, run) => make('section', {}, make('h3', {textContent: t}), ...sumUp(z).slice(0, run ? 4 : 3).map(para)), a = save.light | 0, b = choice.srv.s.light | 0;
     sheet('ask', '어느 기록으로 이어 할까요?', make('div', {className: 'two'}, col('이 기기', mine, 1), col('계정', {...choice.srv, r: null})),
-      para(`합치면 양쪽의 해금, 깊이, 도전 과제가 모두 남고, 빛조각은 더하지 않고 많은 쪽인 ${Math.max(a, b)}개가 됩니다.`),
+      para(`합치면 양쪽의 해금, 하드 단계, 도전 과제가 모두 남고, 빛조각은 더하지 않고 많은 쪽인 ${Math.max(a, b)}개가 됩니다.`),
       make('p', {}, make('small', {textContent: "계정 기록만 쓰면 이 기기의 기록은 큰 나무의 '나무의 선물 → 기록'에서 되돌릴 수 있습니다."})), acts(button('합치기', chooseMix), button('계정 기록만 쓰기', chooseServer, 'no'), button('나중에', shut, 'no')));
   }
   function showOther() {
