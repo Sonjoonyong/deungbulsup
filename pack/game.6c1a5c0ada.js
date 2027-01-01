@@ -833,16 +833,20 @@ function growSet(r,n,c,w=''){
 const k=growKey(r,n,c,w);let s=GROWN.get(k);if(s){if(GROWN.size>12){GROWN.delete(k);GROWN.set(k,s)}return s}
 const keep=LK;LK=LOOKS[n];s={};const C=COLORS[c]||COLORS[0],F=LK.f===2&&GWFORM[r];
 try{for(const p in F||GWDRAW){
+const z=growSame(r+n+'/'+c,w,p);if(z){s[p]=z;continue}
 if(p==='up2'||p==='fo2'){const o=s[p==='up2'?'up':'fo'];s[p]=gwTile(o.x,o.y,o.w,o.h,q=>{q.drawImage(o.c,o.x,o.y,o.w,o.h);gwShade(q)});continue}
 const a=growPart(r,n,C,w,p,F);if(a)s[p]=a}
 if(gearSet(w,'pad')&&!s.pad)s.pad=growPart(r,n,C,w,'pad',null,1)}finally{LK=keep}
 GROWN.set(k,s);growTrim(GROWMAX);return s}
+function growSame(h,w,p){
+const q=p==='up2'?'up':p==='fo2'?'fo':p,g=gearSet(w,q);
+for(const[k,o]of GROWN)if(o[p]&&(k===h||k.startsWith(h+'/'))&&gearSet(k.slice(h.length+1),q)===g)return o[p];return null}
 function growPart(r,n,C,w,p,F,bare){
 const tile=(b,f)=>{const B=gearSet(w,p)?gearBox(p,b):b;return gwTile(...B,q=>gearBake(q,p,w,b,()=>f(q)))};
 if(bare)return tile(gearPadBox(),()=>{});if(F)return tile(F[p][0],q=>F[p][1](q,C,n));
 if(p==='tail'&&!GWTAILS[r]||p==='pad'&&(n<4||!GWJOB[r].pad)&&!(r==='herb'&&n>1))return null;
 const B=GWBOX[LK.f?1:0],b=B[p+'.'+r]||B[p];return b?tile(b,q=>GWDRAW[p](q,GWJOB[r],C,r)):null}
-function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;for(const p in s)freeArt(s[p].c);GROWN.delete(k)}}
+function growTrim(n){for(const[k,s]of GROWN){if(GROWN.size<=n)return;GROWN.delete(k);const L=[...GROWN.values()];for(const p in s)if(!L.some(o=>o[p]===s[p]))freeArt(s[p].c)}}
 const growT={t:-9,cold:true,at:-1};
 const growReady=(r,n,c,t,w='')=>{const q=growT;if(q.t!==t){q.cold=!(t-q.t<.25&&t>=q.t);q.t=t}return GROWN.has(growKey(r,n,c,w))||q.cold||q.at!==t&&(q.at=t,true)};
 let gwRed=0;
@@ -2002,7 +2006,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.15';
+const PATCH='12.16';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
