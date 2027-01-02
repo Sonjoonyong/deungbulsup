@@ -193,6 +193,7 @@
     return [...real,...some].sort((a,b)=>order(a,b)||!!a.rival-!!b.rival);
   }
   function tick(){
+    if(document.hidden)return;
     const d=today(),w=thisWeek();
     if(d!==day||w!==week){
       const wanted=Number(fromGame?.get('week'));
@@ -280,7 +281,9 @@
   }
   const kind=()=>mode==='day'?{}:{mode};
   function pickMode(b){mode=b.dataset.mode;choose(modes,b);if($('partyLabel'))$('partyLabel').parentElement.hidden=trial()||guild();all('[data-about]').forEach(e=>e.hidden=e.dataset.about!==mode)}
+  let lastRead=-Infinity;
   async function refresh(){
+    lastRead=Date.now();
     const id=++seq;
     activeDay=Number(input?.value)||week;
     $('week').textContent=guild()?'주가 바뀌어도 이어지는 누적 점수':period(activeDay)+'  ·  한국 시간';{const pick=input?.parentElement;if(pick)pick.hidden=guild()}
@@ -317,7 +320,7 @@
         };
         p.append(b);box.append(p);
       }
-    }catch{box.textContent='내 공개 기록을 조회하지 못했어요.';$('retry').hidden=false}
+    }catch{if(id!==seq)return;box.textContent='내 공개 기록을 조회하지 못했어요.';$('retry').hidden=false}
   }
   for(const b of modes){b.onclick=()=>{pickMode(b);refresh()};if(b.dataset.mode===mode)pickMode(b)}
   for(const tab of tabs)tab.onclick=()=>{choose(tabs,tab);size=Number(tab.dataset.n);refresh()};
@@ -325,6 +328,13 @@
   if(input)input.onchange=refresh;
   if(search)search.oninput=()=>{if(refreshed)show()};
   tick();setInterval(tick,1000);
-  window.addEventListener('pageshow',e=>{if(e.persisted){tick();refresh()}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();refresh()}});
+  // 돌아올 때 날짜 변경, visibilitychange, pageshow가 겹쳐도 같은 순위는 한 번만 받아요.
+  function resume(){
+    if(document.hidden)return;
+    tick();
+    const elapsed=Date.now()-lastRead;
+    if(elapsed<0||elapsed>=500)refresh();
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+  document.addEventListener('visibilitychange',resume);
 })();
