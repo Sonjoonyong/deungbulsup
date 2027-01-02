@@ -39,8 +39,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.532b7c85f5.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.26 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.0273f12091.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.27 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -369,7 +369,7 @@ body:not(.flat) #hud:has(#boss:not([hidden])) #tip{top:calc(148px + var(--st))}
 #skip,#replay,#testBuild,#hear{bottom:calc(var(--edge) + var(--sb)*.6)}
 #taleX{margin-right:var(--sr)}
 .turned #stage *{touch-action:none!important}
-body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#names,#tour){position:fixed;left:0;top:0;right:auto;bottom:auto;width:var(--tw);height:var(--th);transform-origin:0 0;transform:translateX(var(--th)) rotate(90deg)}
+body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#names,#tour,#pad){position:fixed;left:0;top:0;right:auto;bottom:auto;width:var(--tw);height:var(--th);transform-origin:0 0;transform:translateX(var(--th)) rotate(90deg)}
 body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#names),body.turned>:is(#opening,#start,#fresh,#account,#homeBox,#carry,#names) *{touch-action:none!important}
 body.turned>#lobSay{left:0;top:0;bottom:auto;max-width:calc(var(--tw) - 32px);transform-origin:0 0;transform:translateX(var(--th)) rotate(90deg) translate(calc(var(--tw)/2 - 50%),calc(var(--th) - 100% - 14px - var(--sb)))}
 @media(pointer:coarse) and (orientation:portrait){body:not(.turned) #signature{visibility:hidden}}
@@ -1605,9 +1605,26 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 #names.edit .end{display:flex;gap:8px;margin-top:12px}#names .end.two{display:flex;gap:8px}#names.edit #namesGo{width:auto;min-width:140px}
 #names .bad{color:#ffb9a0}#names .bad:empty{display:none}#names .note b{color:#ffe3a3}
 @media(max-height:500px){#names{place-items:start center;padding-top:calc(8px + var(--st,0px))}#names>div{padding:9px 16px 10px;width:min(700px,100%)}#names h2{margin:0;font-size:18px}#names p{margin:4px 0;font-size:13.5px;line-height:1.4}#names .row{margin-top:4px;gap:6px 10px}#names label span{margin-bottom:2px;font-size:13px}#names :is(input,button){height:44px;min-height:44px}#names.edit .end{margin-top:8px}}
-body.turned>#names{place-items:start}body.turned>#names>div{width:min(560px,62%)}body.turned>#names .row{grid-template-columns:1fr 1fr}body.turned>#names:not(.edit) .end{grid-column:1/-1}
 #nameB{display:block;width:100%;height:46px;padding:0 14px;overflow:hidden;border:1px solid #7fbfae66;border-radius:6px;background:#04191c80;color:#fff3d6;font:inherit;font-size:16px;text-align:left;text-overflow:ellipsis;white-space:nowrap}#nameB:is(:hover,:focus-visible){border-color:#ffd57e}
 @media(max-height:500px) and (min-width:500px){#nameB{height:40px;padding:0 10px;font-size:14.5px}}
+#pad{z-index:90;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;color:#fff3d6;-webkit-user-select:none;user-select:none}#pad[hidden]{display:none}body:not(.turned)>#pad{display:none}
+#pad *{touch-action:none!important}
+#pad .box{pointer-events:auto;width:100%;padding:6px calc(8px + var(--sr,0px)) calc(7px + var(--sb,0px)*.6) calc(8px + var(--sl,0px));border-top:1px solid #7fbfae66;background:#071c1ff7;box-shadow:0 -10px 30px #020b0c99}
+#pad .bar{display:flex;align-items:center;gap:10px;max-width:960px;height:40px;margin:0 auto 6px}
+#pad small{flex:none;max-width:30%;overflow:hidden;font-size:13.5px;color:#a9cfc2;text-overflow:ellipsis;white-space:nowrap}
+#pad .text{display:flex;flex:1;align-items:center;justify-content:flex-start;min-width:0;height:100%;padding:0 10px;overflow:hidden;border:1px solid #ffd57e99;border-radius:6px;background:#04191c;font-size:19px;white-space:nowrap}
+#pad .text span{flex:none;line-height:38px}#pad .text .mid{box-shadow:inset 0 -2px #ffd57e;line-height:28px}#pad .text .hint{color:#8fb0a6;font-size:15px}
+#pad .text .caret{width:2px;height:22px;margin:0 1px;background:#ffd57e;animation:padBlink 1.1s steps(2,jump-none) infinite}@keyframes padBlink{from{opacity:1}to{opacity:.15}}
+#pad em{flex:none;max-width:38%;font-size:13px;font-style:normal;color:#a9cfc2}#pad em.bad{color:#ffb9a0}
+#pad .body{display:flex;gap:12px;max-width:960px;margin:0 auto}
+#pad .keys{display:grid;flex:10;grid-template-columns:repeat(20,1fr);gap:5px 0;min-width:0}#pad .num{display:grid;flex:3;grid-template-columns:repeat(3,1fr);gap:5px 0;min-width:0}
+#pad button{position:relative;min-width:0;height:clamp(34px,calc(var(--th)*.108),46px);margin:0 2.5px;padding:0;border:0;border-radius:6px;background:#1f5250;box-shadow:0 2px 0 #031113;color:#fff3d6;font:inherit;font-size:20px;line-height:1;white-space:nowrap}
+#pad .keys button{grid-column:span 2}#pad .keys .in{grid-column:2/span 2}#pad .keys .wide{grid-column:span 3}#pad .keys .none{grid-column:span 3;visibility:hidden}#pad .keys .space{grid-column:span 9}#pad .keys .go{grid-column:span 5}
+#pad .keys :is(.wide,.space,.go){font-size:15px}#pad .keys [data-k=up],#pad .keys [data-k=back]{font-size:20px}#pad :is(.wide,.num button){background:#143a3b}
+#pad .space{color:#a9cfc2}#pad .go{background:#ffd57e;color:#2a120a;font-weight:700}#pad .lit{background:#fff3d6;color:#143a3b}#pad button.hit{background:#7fbfae;color:#06191b}
+#pad button::after{content:"";position:absolute;inset:-3px -2.5px}
+#pad .side{flex:none;height:36px;margin:0;padding:0 12px;background:none;border:1px solid #7fbfae66;box-shadow:none;font-size:14px}
+#pad.full .text{animation:padFull .25s}@keyframes padFull{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 :root{--soil:#061517;--cream:#fff3d6;--sand:#c3d6cf;--lamp:#ffd57e;--mint:#7fbfae;
 --pane:linear-gradient(170deg,#103a3c,#0a2729 46%,#071c1f);
 --frame:0 0 0 1px #3d7a72,inset 0 0 0 4px #06191b8c,inset 0 0 0 5px #7fbfae2b,0 22px 60px #020b0ccc}
@@ -2010,8 +2027,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.26","t":"레이드의 버그를 고쳤어요","p":["영원의 숲 레이드를 처음부터 끝까지 살펴보고 고쳤어요. 두 숲의 다리에서는 건너편 숲의 적이 눈앞에 보이고 나를 때리는데 나는 때릴 수 없었어요.","이제 같은 숲의 적만 보이고, 건너편의 동료는 흐리게 보여요. 천년뿌리를 이긴 순간에 쓰러져 있던 캐릭터가 일어나지 못하거나, 이겼는데 실패로 나오던 것도 고쳤어요.","다리의 문이 열린 뒤 모두 쓰러지면 나갈 수 없던 것, 껍질이 갈라져 공격할 때 친구가 영원의 숲으로 건너가 버리던 것, 인터넷이 느릴 때 친구의 보조가 깜빡이던 것도 고쳤어요. 보조는 건너편의 등불을 다 밝힌 다음에 길을 떠나요.","직업을 고르는 화면에서는 이름표가 앞사람에게 가려지지 않아요."]},{"v":"12.25","t":"새 직업 매듭지기가 나왔어요","p":["매듭지기는 빛의 실로 적과 동료를 잇는 힐러예요. 기본 공격으로 적에게 실을 묶고, 묶인 적을 때리면 실로 이어진 동료가 회복해요.","혼자 할 때는 내가 회복해요. 묶인 적끼리는 피해를 나눠 받아요.","실을 묶은 채 물러나면 실이 팽팽해져요. 그때 손을 뗐다가 공격을 누르면 묶인 적을 한꺼번에 잡아채요.","이음실을 쓰면 체력이 낮은 동료와 이어지고, 매듭 그물은 여러 적을 한 번에 묶어요. 궁극기 모두의 매듭이 이어지는 동안에는 아무도 쓰러지지 않아요.","모험이나 오늘의 숲 가운데 하나를 하드로 한 번 끝까지 클리어하면 열려요. 전에 클리어한 적이 있다면 바로 만날 수 있어요.","매듭지기의 무기도 세트마다 하나씩, 15가지가 새로 생겼어요."]},{"v":"12.24","t":"직업마다 무기가 달라졌어요","p":["무기가 직업 전용으로 바뀌고, 세트마다 생김새가 다른 무기 135가지가 생겼어요. 사냥꾼은 활, 새벽지기는 대검처럼 내 직업의 무기만 장착할 수 있어요.","다른 직업의 무기를 얻으면 용해해서 새 장비로 바꾸거나, 그 캐릭터로 장착하세요. 전에 얻은 무기는 사라지지 않고, 어느 캐릭터나 계속 장착할 수 있어요.","투구, 갑옷, 망토, 신발도 색만 다르지 않고 세트마다 윤곽이 달라요. 뿔이 돋고, 옷자락이 불꽃처럼 일렁이고, 망토 끝에 고드름이 달려요.","같은 세트를 4개 장착하면 싸울 때 발동하는 세트 효과를 얻어요. 엠버는 거듭 맞힌 자리에서 불씨가 폭발하고, 서리달은 공중에서 공격하면 초승달이 날아가고, 천년뿌리는 쓰러질 피해를 한 번 버텨요.","15세트의 효과가 모두 달라요. 장비를 얻는 곳과 확률은 그대로예요.","천년뿌리의 선물에서 무기를 고르면 지금 캐릭터의 무기가 나와요."]}]</script>
-<script src="../pack/game.532b7c85f5.js" onerror="again(this)"></script>
-<script src="../assets/settings.8c0d30b6ca.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.e1cd5bc57a.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.c7a17f7729.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.27","t":"휴대폰에서 글자도 가로로 쳐요","p":["휴대폰을 세로로 들고 이름이나 방 코드를 적으면 키보드만 세로로 떠서 글자를 옆으로 눕혀 쳐야 했어요. 이제 게임과 같은 방향으로 가로 키보드가 떠요.","한글, 영어, 숫자, 기호를 모두 칠 수 있고, 지금 쓰는 글자가 키보드 바로 위에 보여요. 초대 링크는 붙여넣기 버튼으로 넣을 수 있어요.","이름을 정하는 화면은 처음에 안내가 다 보이고, 이름 칸을 누르면 키보드가 떠요. 휴대폰을 가로로 들었을 때와 컴퓨터에서는 쓰던 키보드 그대로예요."]},{"v":"12.26","t":"레이드의 버그를 고쳤어요","p":["영원의 숲 레이드를 처음부터 끝까지 살펴보고 고쳤어요. 두 숲의 다리에서는 건너편 숲의 적이 눈앞에 보이고 나를 때리는데 나는 때릴 수 없었어요.","이제 같은 숲의 적만 보이고, 건너편의 동료는 흐리게 보여요. 천년뿌리를 이긴 순간에 쓰러져 있던 캐릭터가 일어나지 못하거나, 이겼는데 실패로 나오던 것도 고쳤어요.","다리의 문이 열린 뒤 모두 쓰러지면 나갈 수 없던 것, 껍질이 갈라져 공격할 때 친구가 영원의 숲으로 건너가 버리던 것, 인터넷이 느릴 때 친구의 보조가 깜빡이던 것도 고쳤어요. 보조는 건너편의 등불을 다 밝힌 다음에 길을 떠나요.","직업을 고르는 화면에서는 이름표가 앞사람에게 가려지지 않아요."]},{"v":"12.25","t":"새 직업 매듭지기가 나왔어요","p":["매듭지기는 빛의 실로 적과 동료를 잇는 힐러예요. 기본 공격으로 적에게 실을 묶고, 묶인 적을 때리면 실로 이어진 동료가 회복해요.","혼자 할 때는 내가 회복해요. 묶인 적끼리는 피해를 나눠 받아요.","실을 묶은 채 물러나면 실이 팽팽해져요. 그때 손을 뗐다가 공격을 누르면 묶인 적을 한꺼번에 잡아채요.","이음실을 쓰면 체력이 낮은 동료와 이어지고, 매듭 그물은 여러 적을 한 번에 묶어요. 궁극기 모두의 매듭이 이어지는 동안에는 아무도 쓰러지지 않아요.","모험이나 오늘의 숲 가운데 하나를 하드로 한 번 끝까지 클리어하면 열려요. 전에 클리어한 적이 있다면 바로 만날 수 있어요.","매듭지기의 무기도 세트마다 하나씩, 15가지가 새로 생겼어요."]}]</script>
+<script src="../pack/game.0273f12091.js" onerror="again(this)"></script>
+<script src="../assets/settings.521fe4c39d.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b00cf9006d.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.c7a17f7729.js" onerror="again(this)"></script>
 </body>
 </html>

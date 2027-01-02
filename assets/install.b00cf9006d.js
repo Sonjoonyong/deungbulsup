@@ -154,7 +154,7 @@
   }
   function bring() {
     const note = make('p'); note.setAttribute('role', 'status');
-    const i = make('input', {placeholder: '복사한 기록 붙여넣기', autocomplete: 'off'}); i.setAttribute('aria-label', '복사한 기록'); i.oninput = () => { if (i.value.length > 20) take(i.value, s => { note.textContent = s; }); };
+    const i = make('input', {placeholder: '복사한 기록 붙여넣기', autocomplete: 'off'}); i.dataset.paste = ''; i.setAttribute('aria-label', '복사한 기록'); i.oninput = () => { if (i.value.length > 20) take(i.value, s => { note.textContent = s; }); };
     sheet('사파리 기록 가져오기', "사파리에서 엠버포레스트를 열고 '홈 화면에 설치'와 '하던 기록 복사'를 차례로 누른 뒤 여기로 돌아오세요.", make('div', {className: 'row2'}, button('붙여넣기', () => paste(s => { note.textContent = s; }), 'main')), i, note);
   }
   async function paste(say) {
