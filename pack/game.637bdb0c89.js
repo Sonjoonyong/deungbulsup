@@ -2320,7 +2320,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.39';
+const PATCH='12.40';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -4580,6 +4580,16 @@ out[i0+i]+=(type==='lowpass'?l:type==='highpass'?hp:b*R1)*v*(i<up?i/up:e*=k)}
 return this}
 drive(k){const{d}=this;let m=1e-9;for(const y of d)m=Math.max(m,Math.abs(y));const u=k/m,v=1/Math.tanh(k);for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*u)*v;return this}
 lift(f,k){const{d,sr}=this,c=Math.exp(-TAU*f/sr);let a=0;for(let i=0;i<d.length;i++){a=a*c+d[i]*(1-c);d[i]-=a*k}return this}
+live(k=1){
+const{d,sr,r}=this,n=d.length,x=new Float32Array(n),lo=f=>1-Math.exp(-TAU*f/sr),ca=lo(35),cb=lo(6),ch=lo(8000),cl=lo(300),fall=Math.exp(-1/(sr*.012));let top=1e-9,a=0,b=0,ta=0,tb=0,e=0,l=0,h=0,g=1,tg=1;
+for(let i=0;i<n;i++){top=Math.max(top,Math.abs(d[i]));if(i%64===0)ta=r()*2-1;if(i%512===0)tb=r()*2-1;if(i%40===0)tg=r()**3*3;a+=(ta-a)*ca;b+=(tb-b)*cb;g+=(tg-g)*.08;
+const p=Math.max(0,i-(1+.15*a+.3*b)*sr*.001),j=p|0,y=d[j]+(d[Math.min(n-1,j+1)]-d[j])*(p-j);e=Math.max(Math.abs(y),e*fall);l+=(r()*2-1-l)*ch;h+=(l-h)*cl;x[i]=y*(1+.5*(g-.75))+(l-h)*e*.7*g}
+const near=[.0031,.0047,.0073,.0109,.0163,.0231].map(t=>Math.round(t*sr*(.9+.2*r()))),len=[.0208,.026,.0288,.0306].map(t=>Math.round(t*sr)),back=len.map(m=>new Float32Array(m)),keep=len.map(m=>.001**(m/sr/.22)),low=[0,0,0,0],blur=[.005,.0017].map(t=>new Float32Array(Math.round(t*sr))),end=Math.round(sr*.07);let lp=0,hum=0;
+for(let i=0;i<n;i++){let s=0,q=0;for(let j=0;j<6;j++)if(i>=near[j])s+=x[i-near[j]]*(j%2?-1:1)*(.8-.1*j);
+for(let j=0;j<4;j++){const m=i%len[j],v=back[j][m];low[j]+=(v-low[j])*.45;back[j][m]=s*.35+low[j]*keep[j];q+=v}
+for(const w of blur){const m=i%w.length,v=w[m],u=q+v*.6;w[m]=u;q=v-u*.6}
+lp+=(s-lp)*.5;hum+=(r()*2-1-hum)*.3;const o=n-i;d[i]=(x[i]+.55*k*(lp*.6+q*.8)+hum*top*.002)*(o<end?(o/end)**2:1)}
+return this}
 level(lv){const{d,sr}=this,w=Math.round(sr*.06),c=Math.exp(-TAU*130/sr);let lp=0,sum=0,top=0,peak=0;const e=new Float32Array(d.length);
 for(let i=0;i<d.length;i++){lp=lp*c+d[i]*(1-c);const y=d[i]-lp*.75;e[i]=y*y;sum+=e[i]-(i>=w?e[i-w]:0);if(sum>top)top=sum;peak=Math.max(peak,Math.abs(d[i]))}
 if(top>0){const g=Math.min(10**(lv/20)/Math.sqrt(top/w),.9/peak);for(let i=0;i<d.length;i++)d[i]*=g}
@@ -4597,7 +4607,7 @@ hit_fur:{len:.14,f(c,w,i){c.puff(0,520+i*70,.8,.1,.9,'bandpass',230,.004);c.tone
 hit_glass:{len:.2,f(c,w,i){c.tone(0,2350+i*310,.17,.5,'sine',.001,2300+i*310);c.tone(0,(2350+i*310)*1.47,.09,.25,'sine',.001);c.puff(0,4800,1.8,.03,.6);c.tone(0,240,.06,.4,'triangle',.002,130)}},
 hit_dark:{len:.22,f(c,w,i){c.tone(0,300+i*30,.19,.7,'sine',.004,690+i*50,{glide:.8});c.tone(.01,455+i*42,.15,.3,'sine',.004,1010);c.puff(0,700,2,.1,.3,'bandpass',1500,.01)}},
 big:{len:.32,lv:-17,pri:1,gap:.09,max:2,n:2,wet:.12,f(c,w,i){c.puff(0,1700,.7,.15,.6,'bandpass',230);c.tone(0,165+i*12,.24,.8,'triangle',.002,52);c.puff(0,5200,.8,.03,.4,'highpass');c.tone(.01,midi(81),.26,.09,'sine',.003)}},
-block:{len:.26,lv:-23,pri:0,gap:.09,max:2,f(c){c.tone(0,1250,.16,.3,'square',.002,1170);c.tone(0,1873,.22,.3,'sine',.002);c.tone(0,2790,.12,.16,'sine',.002);c.puff(0,3000,1,.03,.4)}},
+block:{len:.55,lv:-23,pri:0,gap:.09,max:2,n:3,f(c,w,i){const k=[1,1.07,.92][i];c.puff(0,2600*k,.8,.045,1.6,'bandpass',900,.0006);c.puff(0,6200,.9,.03,.7);c.tone(0,210*k,.08,.5,'triangle',.001,130*k);for(const[f,v,d]of[[642,.22,.34],[1013,.34,.5],[1021,.24,.46],[1487,.24,.36],[2170,.2,.3],[2950,.13,.22],[4120,.09,.14],[5630,.05,.09]])c.tone(0,f*k,d,v,'sine',.0008,f*k*.996);c.puff(.004,1500*k,1,.28,.3,'bandpass',1100,.004)}},
 hurt:{len:.4,lv:-14,pri:3,gap:.12,max:2,duck:.35,dl:.14,f(c){c.tone(0,740,.34,.5,'triangle',.002,310,{glide:.7});c.tone(0,1046,.26,.32,'triangle',.002,440,{glide:.7});c.tone(0,250,.3,.4,'sawtooth',.003,82);c.puff(0,900,.8,.09,.6);thud(c,0,.4,140,60,.22)}},
 soak:{len:.5,lv:-20,pri:2,gap:.15,max:2,wet:.25,f(c){c.tone(0,990,.4,.4,'sine',.003,930);c.tone(0,1485,.26,.22,'sine',.003,1400);c.tone(0,330,.16,.4,'triangle',.002,250);c.puff(0,2400,1.6,.08,.35)}},
 fallen:{len:1.2,lv:-16,pri:3,gap:.5,max:2,wet:.4,key:1,duck:.35,dl:.8,f(c){for(const[t,v]of[[0,1],[.42,.75]]){c.tone(t,midi(81),.2,.5*v,'triangle',.005);c.tone(t+.15,midi(74),.5,.55*v,'triangle',.008,midi(74)*.965);c.tone(t+.15,midi(62),.45,.25*v,'triangle',.01)}}},
@@ -4610,7 +4620,7 @@ again1:{len:.22,lv:-30,pri:0,gap:.2,max:1,key:1,f(c){c.tone(0,midi(81),.18,.5,'s
 again2:{len:.22,lv:-30,pri:0,gap:.2,max:1,key:1,f(c){c.tone(0,midi(86),.18,.5,'sine',.004);c.puff(0,3500,1.5,.04,.2)}},
 down:{len:1.3,lv:-15,pri:3,wet:.4,key:1,duck:.6,dl:1.2,f(c){bells(c,[69,67,62],.17,.75,.5,'triangle');thud(c,.36,.6,90,36,.7)}},
 pop:{len:.32,lv:-21,pri:1,gap:.08,max:3,n:2,wet:.15,f(c,w,i){c.tone(0,330+i*40,.2,.5,'sine',.004,790+i*60);c.puff(.02,2500,1,.2,.4,'bandpass',5600);c.tone(.09,1180+i*150,.16,.12,'sine',.004)}},
-boom:{len:.8,lv:-15,pri:1,gap:.09,max:2,wet:.15,duck:.25,f(c){thud(c,0,1,104,33,.7);c.puff(0,520,.6,.5,.7,'lowpass',90);c.puff(0,1900,.7,.09,.35)}},
+boom:{live:.4,len:1.15,lv:-15,pri:1,gap:.09,max:2,n:2,wet:.15,duck:.25,f(c,w,i){const k=[1,.88][i];thud(c,0,1,118*k,40*k,.55);c.puff(0,1400*k,.6,.3,1,'bandpass',300);c.drive(2.4);c.puff(0,4200,.7,.05,1.1,'bandpass',1800);c.puff(.004,2600*k,.6,1.1,1.5,'lowpass',260,.006);c.puff(.02,900*k,.7,.95,1.5,'bandpass',420,.03);for(let j=0;j<9;j++)c.puff(.1+j*.07+c.r()*.05,1100+c.r()*2600,2,.05,.55-.045*j,'bandpass',700);c.lift(110,.6)}},
 roar:{len:1.35,lv:-15,pri:2,gap:.6,max:1,wet:.35,duck:.45,dl:.8,f(c){c.tone(0,94,1.25,.5,'sawtooth',.09,56,{trem:.55,tr:23});c.tone(0,71,1.25,.4,'square',.12,46,{trem:.4,tr:19});c.tone(.02,188,1,.2,'sawtooth',.12,104,{trem:.6,tr:27});c.puff(0,420,1.5,1.2,1,'bandpass',170,.08);c.puff(.02,1300,2,.8,.3,'bandpass',620,.1)}},
 crumble:{len:1.5,lv:-14.5,pri:3,gap:1,max:1,wet:.35,duck:.45,dl:.7,f(c){thud(c,0,1,100,30,.9);for(let i=0;i<9;i++)c.puff(.04+i*.07,1900-i*170,1.2,.13,.55-.045*i,'bandpass',300);for(let i=0;i<5;i++)c.tone(.05+i*.09,1500-i*190,.4,.14,'triangle',.003,900-i*110)}},
 gate:{len:2,lv:-19,pri:2,wet:.6,key:1,f(c){bells(c,[62,69,74,76],.08,1.5,.4);bells(c,[50],0,1.6,.3)}},
@@ -4637,7 +4647,7 @@ w_ember:{len:.76,lv:-20,pri:2,f(c){for(let i=0,t=0;i<9;i++){c.tone(t,780+i*70,.0
 whoosh:{len:.42,lv:-20,gap:.12,wet:.1,f(c){c.puff(0,520,1.1,.4,.9,'bandpass',2100,.1);c.puff(.05,240,1,.34,.5,'lowpass',120,.06)}},
 thump:{len:.75,lv:-15,wet:.2,duck:.3,f(c){thud(c,0,1,98,34,.6);for(let i=0;i<4;i++)c.puff(.03+i*.05,1500-i*240,1.3,.09,.4-.06*i,'bandpass',420)}},
 creak:{len:1.7,lv:-19,wet:.15,f(c){for(let i=0;i<11;i++){const t=i*.14;c.puff(t,480+c.r()*700,2,.11,.8*(1-i/16),'bandpass',220);c.tone(t,96+c.r()*40,.12,.5*(1-i/16),'triangle',.003,58)}}},
-shards:{len:1.5,lv:-20,wet:.25,f(c){for(let i=0;i<12;i++){const t=i*.115;c.tone(t,900+c.r()*900,.14,.3*(1-i/18),'triangle',.002,600);c.puff(t,2600+c.r()*1500,2.5,.09,.5*(1-i/18),'bandpass',1200)}}},
+shards:{len:1.5,lv:-20,wet:.25,f(c){for(let i=0;i<12;i++){const t=i*.115,k=1-i/18;for(let j=0;j<4;j++){const u=t+(j?c.r()*.075:0),g=(j?.3+.4*c.r():1)*k,f=1500+c.r()*2300;c.puff(u,f*1.1,1.3,.018+.035*c.r(),1.3*g,'bandpass',f*.6,.0006);for(const[h,a]of[[1,.17],[1.62,.12],[2.41,.08]])c.tone(u,f*h,.05+.1*c.r(),a*g,'sine',.0008)}c.puff(t,1200,.9,.05,1.5*k,'bandpass',620,.001)}}},
 lob:{len:.34,lv:-22,f(c){for(let i=0;i<3;i++){c.tone(i*.05,260+i*70,.13,.5,'sine',.004,560+i*60);c.puff(i*.05,1000,1,.05,.3)}}},
 orb:{len:.36,lv:-23,wet:.15,f(c){c.tone(0,880,.32,.4,'sine',.006,420);c.tone(0,1320,.2,.18,'triangle',.004,700);c.puff(0,1800,1.3,.16,.3,'bandpass',900)}},
 spray:{len:.65,lv:-20,wet:.25,f(c){c.puff(0,1500,1,.6,.8,'bandpass',5200,.04);for(let i=0;i<7;i++)c.tone(i*.035,1100+i*130,.2,.12,'sine',.004,800+i*90)}},
@@ -4646,11 +4656,11 @@ beam:{len:.75,lv:-18,wet:.35,duck:.2,f(c){c.tone(0,1480,.6,.25,'triangle',.003,3
 sweep:{len:2.1,lv:-19,wet:.35,f(c){for(let i=0;i<11;i++){c.tone(i*.16,1180-i*46,.26,.3,'triangle',.003,420-i*15);c.puff(i*.16,4200,1.1,.13,.4,'bandpass',1200)}}},
 ash:{len:2.3,lv:-20,wet:.15,f(c){for(let i=0;i<13;i++){const t=.1+i*.14;c.puff(t,3000,1.4,.16,.35,'bandpass',700,.05);c.puff(t+.1,520,.8,.1,.55,'lowpass',140)}}},
 roll:{len:2.2,lv:-19,wet:.05,f(c){for(let i=0;i<20;i++)c.puff(i*.105,300+c.r()*160,.9,.13,.6+.4*c.r(),'lowpass',110,.02);c.tone(0,58,2.1,.5,'triangle',.1,52,{trem:.6,tr:9.5,hold:.6})}},
-hooves:{len:1.3,lv:-18,wet:.1,f(c){for(let i=0;i<10;i++){const t=i*.12+(i%2?.03:0);c.tone(t,120-(i%2)*18,.11,.8,'sine',.002,52);c.puff(t,900,1.2,.05,.5,'bandpass',420)}c.puff(0,420,1,1.2,.35,'bandpass',900,.2)}},
+hooves:{live:.4,len:1.3,lv:-18,wet:.1,f(c){const P=[0,.1,.25,.34];for(let i=0;i<10;i++){const t=(i>>2)*.46+P[i%4]+c.r()*.012,v=.75+.25*c.r()+(i%4===0?.15:0),k=.9+.22*c.r();c.puff(t,1500*k,1.1,.035,1.5*v,'bandpass',650);c.tone(t,430*k,.07,.55*v,'triangle',.001,300*k);c.tone(t,262*k,.1,.7*v,'sine',.001,190*k);c.tone(t,118*k,.09,.35*v,'sine',.002,66);c.puff(t+.02,900*k,.9,.07,.6*v,'bandpass',420,.008)}c.puff(0,420,1,1.2,.12,'bandpass',900,.2)}},
 leap:{len:.5,lv:-20,f(c){c.tone(0,110,.42,.6,'triangle',.01,300);c.puff(0,420,1,.45,.7,'bandpass',1700,.05)}},
 nova:{len:1.7,lv:-14,pri:3,wet:.5,duck:.6,dl:.9,f(c){thud(c,0,1.1,84,28,1.2);c.puff(0,3600,.7,1.3,.7,'lowpass',120);c.tone(0,146,1.4,.3,'sawtooth',.01,55,{trem:.4,tr:11})}},
 call:{len:1,lv:-18,wet:.45,f(c){brass(c,0,196,.85,.4,.09,262);brass(c,0,98,.9,.3,.08,131);c.puff(0,700,2,.7,.3,'bandpass',1200,.15)}},
-bite:{len:.3,lv:-20,f(c){for(const t of[0,.12]){c.puff(t,2600,1.6,.07,.7,'bandpass',900);c.tone(t,210,.09,.5,'sawtooth',.003,110)}}},
+bite:{live:.3,len:.34,sr:32000,lv:-20,n:2,f(c,w,i){for(const[t,v]of[[0,1],[.13,.85]]){c.puff(t,1500,.8,.07,2*v,'bandpass',800,.001);c.tone(t,230-18*i,.09,.5*v,'triangle',.002,96);for(let j=0;j<11;j++){const u=t+.002+.085*(j+c.r())/11;c.puff(u,1900+c.r()*3600,1.4,.012+.014*c.r(),(1.5-.09*j)*(.5+.6*c.r())*v,'bandpass',1500,.0006)}c.puff(t+.01,5200,.8,.07,.45*v,'highpass')}}},
 cleave:{len:.4,lv:-19,wet:.1,f(c){c.puff(0,3200,1.4,.2,.8,'bandpass',800);c.tone(.02,1450,.32,.16,'sine',.003,1380);thud(c,.03,.5,130,55,.26)}},
 crack:{len:.4,lv:-18,pri:2,gap:.25,max:2,wet:.15,f(c){for(const[t,v]of[[0,1],[.05,.6],[.12,.4]]){c.puff(t,2900-t*9000,2,.05,.8*v,'bandpass',1100);c.tone(t,410-t*900,.1,.5*v,'triangle',.002,190)}}},
 ember_go:{len:.5,lv:-23,pri:1,gap:1.2,max:1,wet:.3,key:1,f(c){bells(c,[74,81],.08,.32,.4,'triangle')}},
@@ -4681,7 +4691,7 @@ pray:{len:.6,sr:24000,lv:-22,pri:1,gap:.2,max:3,wet:.45,key:1,f(c){c.tone(0,midi
 altar:{len:1.8,sr:24000,lv:-16,pri:2,gap:1,max:1,wet:.45,duck:.3,dl:.7,f(c){c.puff(0,2600,1.8,.06,.7,'bandpass',900);c.puff(.09,2100,1.8,.08,.6,'bandpass',600);thud(c,.1,.8,110,40,.5);brass(c,.15,147,1.4,.3,.12,139);brass(c,.15,208,1.3,.2,.16,196);c.puff(.1,500,1.2,1.3,.4,'bandpass',2400,.5)}},
 boing:{len:.36,sr:24000,lv:-22,pri:1,gap:.1,max:2,f(c){c.tone(0,170,.33,.7,'triangle',.003,560,{glide:.6,vib:.05,rate:19});c.tone(0,340,.16,.25,'sine',.003,900);c.puff(0,700,1,.06,.35)}},
 dew:{len:.7,sr:24000,lv:-21,pri:1,gap:.1,max:2,wet:.4,key:1,f(c){c.tone(0,midi(62),.1,.5,'sine',.002,midi(74));c.tone(.08,midi(74),.09,.4,'sine',.002,midi(86));bells(c,[81,86],.09,.45,.28,'sine',.15)}},
-coin:{len:.7,sr:24000,lv:-21,pri:2,gap:.2,max:1,wet:.15,f(c){for(const[t,f]of[[0,2489],[.09,3322],[.13,2793],[.24,3729]]){c.tone(t,f,.3,.35,'sine',.001);c.tone(t,f*1.48,.12,.16,'sine',.001);c.puff(t,5000,2,.012,.25)}}},
+coin:{len:.7,sr:32000,lv:-21,pri:2,gap:.2,max:1,wet:.15,f(c){let t=0;for(let i=0;i<7;i++){const f=[2420,3010,2660,3380,2840,3150,2530][i]*(.98+.04*c.r()),v=[1,.8,.9,.6,.55,.4,.3][i];for(const[h,a,d]of[[1,.3,.3],[1.006,.22,.26],[1.53,.22,.2],[2.29,.3,.16],[2.98,.26,.12],[3.87,.18,.08]])c.tone(t,f*h,d*(.8+.4*c.r()),a*v,'sine',.0007);c.puff(t,7600,1,.022,2*v,'bandpass',5200,.0005);c.puff(t+.004,9500,1.2,.05,.7*v,'highpass');t+=.115*.82**i+.03*c.r()}}},
 sip:{len:1.2,sr:24000,lv:-20,pri:2,gap:.2,max:1,wet:.55,f(c){for(let i=0;i<5;i++)c.tone(i*.1,420+i*130,.13,.4-.03*i,'sine',.006,700+i*190);c.puff(0,1400,1.4,.6,.2,'bandpass',3400,.15);c.tone(.5,1568,.65,.2,'sine',.01)}},
 lit:{len:1.3,sr:24000,lv:-18,pri:2,gap:.3,max:2,wet:.4,key:1,f(c){c.puff(0,900,.9,.3,.6,'bandpass',3000,.02);c.tone(0,130,.2,.4,'sine',.004,70);bells(c,[62,69,74,81],.06,.95,.32,'sine',.08)}},
 leave:{len:.4,sr:24000,lv:-24,pri:1,gap:.2,max:1,wet:.25,key:1,f(c){c.tone(0,midi(74),.36,.5,'triangle',.003);c.tone(0,midi(62),.24,.3,'sine',.004)}},
@@ -4937,7 +4947,8 @@ for(const r in FORM_SOUND)FORM_SOUND[r].forEach((P,a)=>P.forEach(([len,key,f],b)
 const FIVE={maj:[0,2,4,7,9,12],min:[0,3,5,7,10,12]};
 SFX.chime={id:'chime',len:1.3,lv:-24,pri:1,gap:.04,max:4,wet:.5,f(c){c.tone(0,midi(72),1.25,.6,'sine',.01);c.tone(0,midi(72)*2.01,.9,.18,'sine',.008);c.tone(0,midi(72)*5.2,.08,.05,'sine',.002)}};
 const lenOf=(S,w)=>S.len??w+.3;
-const bake=(S,w=0,i=0)=>sr=>{const c=new Clay(sr,lenOf(S,w),7+(S.cue?0:i)*13+S.id.length*31+S.id.charCodeAt(0));S.f(c,w,i);return c.level(S.lv)};
+const CLEAN=new Set(['tap','nope','cards','hopcue','lampnote']),liveOf=S=>S.live??(/^ult_(guard|stone|hunter|shade|sword|fist|knot)$/.test(S.id)?.35:S.key||S.cue||S.move||CLEAN.has(S.id)?0:S.id.startsWith('w_')?.5:1);
+const bake=(S,w=0,i=0)=>sr=>{const on=liveOf(S),c=new Clay(sr,lenOf(S,w)+(on?.1:0),7+(S.cue?0:i)*13+S.id.length*31+S.id.charCodeAt(0));S.f(c,w,i);if(on)c.live(on);return c.level(S.lv)};
 const AIR={camp:{bed:[420,2,.7],bits:[['cricket',5],['crackle',2.5],['owlet',19]]},z1:{bed:[560,3,1],bits:[['cricket',3.5],['leaf',5],['owlet',14]]},z2:{bed:[300,1,1],bits:[['drip',2.2],['flutter',7],['bubble',6]]},z3:{bed:[210,2,1.25],bits:[['crackle',.9],['groan',12]]},
 z4:{bed:[340,5,1.05],bits:[['lap',2.6],['croak',6],['loon',17]]},z5:{bed:[640,2,.8],bits:[['twig',3.4],['caw',13],['gust',9]]},z6:{bed:[170,1,1.1],bits:[['drip',2.6],['ting',3.8],['pebble',8]]},
 z7:{bed:[880,2,.85],bits:[['icecrack',5],['icebell',7],['gust',8]]},z8:{bed:[480,2,1],bits:[['cricket',6],['starfar',7],['leaf',6]]}};
