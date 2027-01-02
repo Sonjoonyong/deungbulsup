@@ -2320,7 +2320,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.43';
+const PATCH='12.44';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -18176,11 +18176,12 @@ else toast('모두 모였습니다. 잠시 뒤 함께 출발합니다')
 }
 function describe(){
 const i=me.gate??-1;
-if(i<0)return first()?'화살표를 따라 모험의 문으로 가세요':cnt('run')<3?'대기 숲 · 원하는 문 앞으로 가세요':'';
+if(i<0)return first()?'화살표를 따라 모험의 문으로 가세요':cnt('run')<3&&!lowTouch()?'대기 숲 · 원하는 문 앞으로 가세요':'';
 const others=people();
 if(others.length>=LOBR.max)return '여섯 명까지 함께할 수 있습니다 · 한 명이 돌아가면 출발합니다';
 if(i===2){
 const need=forestTrial.missing();
+if(lowTouch()&&!others.length)return need.length?need.join(' · ')+' 클리어 필요':'내 최고 '+cnt('forestBest').toLocaleString('ko-KR')+'점 · 이번 주 1위 '+weekBest;
 return (others.length?'혼자만 들어갈 수 있습니다':need.length?'시련의 숲 · '+need.join(' · ')+' 클리어 필요':'시련의 숲 · 혼자서 끝없이 버티기')+
 ' · 내 최고 '+cnt('forestBest').toLocaleString('ko-KR')+'점 · 이번 주 1위 '+weekBest
 }
@@ -18190,7 +18191,7 @@ return '영원의 숲 · '+(raid.ready?wait.length?'기다리는 중 '+wait.map(
 }
 const m=i===1?MODES.day:MODES.new;
 const late=others.filter(o=>o.ep!==R.ep||!o.ld||o.pk||o.down||gate(o)!==i||performance.now()-o.at>=3000);
-return m.n+' · '+m.s+stageWho()+(late.length?' · 기다리는 중 '+late.map(o=>o.name).join(', '):R.hold?' · '+Math.max(1,Math.ceil(R.want-R.hold))+'초 뒤 출발':' · '+m.d)
+return m.n+' · '+m.s+stageWho()+(late.length?' · 기다리는 중 '+late.map(o=>o.name).join(', '):R.hold?' · '+Math.max(1,Math.ceil(R.want-R.hold))+'초 뒤 출발':lowTouch()?'':' · '+m.d)
 }
 const stageB=document.createElement('div');stageB.id='stageB';stageB.hidden=true;stageB.setAttribute('role','group');stageB.setAttribute('aria-label','단계');$('goal').after(stageB);
 const stagePal=()=>people().find(o=>(o.tr|0)>0);
@@ -18234,7 +18235,7 @@ const small=fz(13),size=fz(18);
 for(const q of R.gates){
 if(!inView(q.x))continue;
 const trial=q.k==='trial',need=trial?forestTrial.missing():[],here=R.gates[me.gate]===q;
-const lines=!here&&(quizLow()||Math.abs(me.x-q.x)>190)?[]:need.length?need.map(s=>s+' 클리어'):q.k==='raid'?[raidShut(me.r)?'메인 레벨 '+SQUAD.lv.main+'부터':'여섯이 함께 · 레이드']:trial?['1인 · 끝없는 도전','변이 '+shiftOrder().map(k=>SHIFTS[k].s||SHIFTS[k].n).join(' → ')]:[];
+const lines=!here&&(quizLow()||Math.abs(me.x-q.x)>190)||here&&need.length&&lowTouch()?[]:need.length?need.map(s=>s+' 클리어'):q.k==='raid'?[raidShut(me.r)?'메인 레벨 '+SQUAD.lv.main+'부터':'여섯이 함께 · 레이드']:trial?['1인 · 끝없는 도전','변이 '+shiftOrder().map(k=>SHIFTS[k].s||SHIFTS[k].n).join(' → ')]:[];
 let y=Math.max(underTop()+size,ground(q.x)-(q.k==='raid'?372:207)),x=q.x;
 g.font=F(18);let width=g.measureText(names[q.k]).width;
 g.font=F(13);for(const s of lines)width=Math.max(width,g.measureText(s).width);
@@ -18590,7 +18591,7 @@ const SPOTS=[
 {id:'giftB',x:PODX,up:178,hit:(x,h)=>Math.hypot(x-PODX,h-PODY)<46||h>330&&h<840&&Math.abs(x-TX)<440||h>236&&h<=330&&Math.abs(x-TX)<88},
 {id:'forestResume',x:TX,up:249,hit:()=>false}];
 let spotSeen=lobGet('l','dbs_spots');if(!Array.isArray(spotSeen))spotSeen=[];
-let spotM=null,spotOn=null,spotL=0,spotT=-9;
+let spotM=null,spotOn=null,spotL=0,spotT=-9,spotDock=false;
 const giftPod=art2(90,200,45,150,q=>{const L='#17100e';
 ink(q,'M0 -148C5 -120 -4 -90 0 -50',null,L,5);ink(q,'M0 -148C5 -120 -4 -90 0 -50',null,'#7a6a42',2.6);
 for(const[y,s]of[[-122,1],[-98,-1],[-74,1]])ink(q,`M0 ${y}Q${s*9} ${y-12} ${s*21} ${y-7}Q${s*14} ${y+6} 0 ${y}Z`,'#5fb98a',L,1.6);
@@ -18603,11 +18604,12 @@ for(const s of[-1,1])ink(q,`M0 -51Q${s*12} -68 ${s*30} -58Q${s*22} -43 0 -46Z`,'
 g.save();g.translate(PODX,y-148);g.rotate(t);g.translate(0,148);shine(g,'#ffcf7a',0,0,84,spotOn==='giftB'?1:.55);put2(giftPod);g.restore();lights.push([PODX,y,150,'#ffe0a0',1],[PODX,y,90,'#ffcf7a',.8])}}
 {const f=drawHearth;drawHearth=(n,lights)=>{f(n,lights);if(spotOn==='forestGrow')shine(g,'#ffd98a',CAMPX.fire,ground(CAMPX.fire)-40,150,.5)}}
 function spotPut(n){
-const m=g.getTransform(),tight=lowTouch();spotM=m;if(n>spotT){spotT=n+1;spotL=$('hud').offsetLeft}
+const m=g.getTransform(),tight=lowTouch();spotM=m;if(n>spotT){spotT=n+1;spotL=$('hud').offsetLeft;spotDock=touch&&document.body.classList.contains('flat')}
 for(const q of SPOTS){const e=q.el??=$(q.id);if(e.hidden)continue;
-const X=Math.round((m.a*q.x+m.e)/dpr),Y=Math.round((m.d*(ground(q.x)-q.up)+m.f)/dpr),off=X<-40||X>vw*sc+40,k=off?'':X+','+Y;
+if(spotDock&&q.id==='forestResume'){if(q.k!=='dock'){q.k='dock';e.style.visibility=e.style.transform='';e.classList.remove('small');q.small=false}continue}
+const X=Math.round((m.a*q.x+m.e)/dpr),Y=Math.max(spotDock?hudBox()[2]+18:-1e9,Math.round((m.d*(ground(q.x)-q.up)+m.f)/dpr)),off=X<-40||X>vw*sc+40||spotDock&&q.id==='forestGrow'&&fireNear(), k=off?'':X+','+Y;
 if(q.k!==k){q.k=k;e.style.visibility=off?'hidden':'';if(!off)e.style.transform=`translate(${X-spotL}px,${Y}px) translate(-50%,-50%)`}
-const small=spotSeen.includes(q.id)&&Math.abs(me.x-q.x)>(tight?110:150)&&spotOn!==q.id;if(q.small!==small)e.classList.toggle('small',q.small=small)}}
+const small=(spotDock||spotSeen.includes(q.id))&&Math.abs(me.x-q.x)>(spotDock&&q.id==='giftB'?70:tight?110:150)&&spotOn!==q.id;if(q.small!==small)e.classList.toggle('small',q.small=small)}}
 {const f=labelHome;labelHome=(n,F)=>{f(n,F);if(me.in)spotPut(n)}}
 function spotAt(e){
 if(!spotM||!camp()||!me.in||waitingForest.busy()||tale)return null;const x=(turned?e.clientY:e.clientX)*dpr,y=(turned?innerWidth-e.clientX:e.clientY)*dpr,X=(x-spotM.e)/spotM.a,Y=(y-spotM.f)/spotM.d;
@@ -18632,7 +18634,9 @@ const cupSvg=r=>{if(!(r>0&&r<=10))return'';const n=r<4?['금','은','동'][r-1]+
 return`<svg class="cup" viewBox="-18 -18 36 36" role="img" aria-label="${n}">`+(r<4?`<path d="${CUPEAR}" fill="none" stroke="${c}" stroke-width="5"/><path d="${CUPEAR}" fill="none" stroke="${a}" stroke-width="2.600"/><path d="${CUPBODY}" fill="${a}" stroke="${c}" stroke-width="2"/><path d="M-5.500 -10V-5C-5.500 -1 -4 1 -2.500 2.500" fill="none" stroke="${b}" stroke-width="2.200"/>`
 :`<path d="${RIBBON}" fill="#e2604f" stroke="${c}" stroke-width="1.600"/><circle cy="6" r="9.500" fill="${a}" stroke="${c}" stroke-width="2"/><path transform="translate(0 2.800)" d="${CUPSTAR}" fill="${b}"/>`)+'</svg>'};
 const guildB=document.createElement('button');guildB.type='button';guildB.id='guildB';guildB.hidden=true;$('who').after(guildB);
-function guildChip(){const z=window.forestGuild?.mine,on=!!guildName()&&!!window.forestGuild?.rows.length;guildB.hidden=!on;if(!on)return;
+function guildChip(){const z=window.forestGuild?.mine,on=!!guildName()&&!!window.forestGuild?.rows.length;guildB.hidden=!on;
+const b=$('forestRankB'),n=on&&z?.rank?z.rank+'위':'';if((b.dataset.n||'')!==n){if(n)b.dataset.n=n;else delete b.dataset.n;b.setAttribute('aria-label',n?'랭킹, 우리 모험단 '+n:'랭킹')}
+if(!on)return;
 const s=cupSvg(z?.rank)+`<span></span><b>${z?`${z.score.toLocaleString('ko-KR')}점 · ${z.rank}위`:'첫 기록을 남겨 보세요'}</b>`;if(guildB.dataset.k===s+guildName())return;guildB.dataset.k=s+guildName();guildB.innerHTML=s;guildB.querySelector('span').textContent=`${guildName()} 모험단`}
 guildB.onclick=()=>waitingForest.guilds();
 ;

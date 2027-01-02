@@ -39,8 +39,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.b4496546d8.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.43 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.2760aceb1f.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.44 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1775,6 +1775,23 @@ body:not(.touch):not(.flat) #hud #acts #a5 canvas{width:48px;height:48px;transfo
 body:not(.touch) #hud #verC{left:auto;right:calc(10px + var(--sr,0px))} 
 body:not(.touch):not(.flat) #hud #boss{left:524px}
 body:not(.touch):not(.flat) #hud:has(#a5:not([hidden])) #boss{left:592px}
+.touch.flat #hud #forestTools #forestResume{left:calc(var(--edge,8px) + 138px);top:calc(var(--row) + 9px);height:32px;border-radius:16px}
+.touch.flat #hud #guildB{display:none!important}
+.touch.flat #hud.inForest #forestRankB[data-n]::after{content:attr(data-n);position:absolute;right:-5px;top:-3px;padding:2px 5px;border-radius:9px;background:#4a3210;box-shadow:inset 0 0 0 1px var(--lamp);font:11px/1.1 "Forest Sans",sans-serif;color:#ffe9b4;white-space:nowrap}
+.touch.flat #hud.inForest #top0{min-height:0}
+@container play (max-width:740px){
+.touch.flat #hud.inForest #top0{top:calc(var(--row) + 56px)}
+.touch.flat #hud.inForest #top0:has(#stageB:not([hidden])) #goal{flex:0 1 auto} 
+}
+.touch #hud #acts button:not(#a4):not(.ready):not(.hold),.touch #hud #pJ:not(.hold){background:#06191b3d;box-shadow:inset 0 0 0 1.5px #b9e6d880}
+.touch #hud #acts #a0:not(.hold){background:#3a1f1040;box-shadow:inset 0 0 0 1.5px #ffcf9499}
+.touch #hud #acts svg:not(.uLamp){filter:drop-shadow(0 0 1.5px #04191c) drop-shadow(0 1px 1px #000a)}
+.touch #hud #acts button span,.touch #hud #pJ{text-shadow:0 0 2px #04191c,0 0 4px #04191c,0 1px 2px #000}
+.touch #hud #acts .cool:not(#a4)::after{background:conic-gradient(#020e108c calc(var(--cd,0)*1turn),#020e1026 0)}
+.touch #hud #ring,.touch.flat #hud #ring{background:#07191b1f;box-shadow:inset 0 0 0 1.5px #c2dcca4d}
+.touch #hud #knob,.touch.flat #hud #knob{background:#fff0c53d;box-shadow:inset 0 0 0 1.5px #ffedbe80;opacity:1}
+.touch .uLamp .uGlass{fill:#174f5040;stroke-opacity:.75}.touch .uLamp .uEdge{stroke-opacity:.3}.touch .uLamp .uCap{fill-opacity:.5;stroke-opacity:.4}.touch .uLamp .uFire{opacity:.62}
+.touch #hud #acts #a4.ready .uCap{fill-opacity:.85}.touch #hud #acts #a4.ready .uFire{opacity:.9}
 #card{width:min(1080px,100%)}
 #top{display:grid;grid-template-columns:minmax(150px,1fr) auto;gap:0 22px}#top:has(#roomBox:not([hidden])){grid-template-columns:minmax(120px,1fr) auto minmax(150px,1fr)}
 #setup{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:18px;margin-top:14px;--tall:clamp(330px,calc(100vh - 306px),500px)}
@@ -2084,8 +2101,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.43","t":"같은 계정은 랭킹에서도 한 사람이에요","p":["같은 계정으로 PC와 휴대폰에서 번갈아 해도 이주의 랭킹에 한 사람으로 올라가요. 기기마다 따로 보이던 기록은 가장 좋은 것 하나로 모이고, 모험단 점수도 이어져요.","한 브라우저에서 다른 계정으로 로그인해도 두 사람의 점수가 섞이지 않아요."]},{"v":"12.42","t":"알림 뒤에도 바로 움직여요","p":["휴대폰에서 알림을 누르거나 내린 뒤 이동 패드가 굳어 움직이지 못하던 문제를 고쳤어요. 돌아와서 화면을 다시 누르면 바로 움직여요."]},{"v":"12.41","t":"숲마다 다른 발판을 모았어요","p":["홈페이지 아래 제작 노트에서 여덟 지역의 발판을 한눈에 볼 수 있어요. 안개 호수에 연잎을 띄운 이야기도 담았어요."]}]</script>
-<script src="../pack/game.b4496546d8.js" onerror="again(this)"></script>
-<script src="../assets/settings.a762b89a38.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b00cf9006d.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.e7fe801994.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.44","t":"휴대폰 화면이 시원해졌어요","p":["휴대폰에서 이동 패드와 공격, 점프, 스킬 버튼이 훨씬 투명해져서 뒤의 숲과 적이 잘 보여요. 대기 숲에서 서로 겹치던 글자도 정리했어요.","이어하기는 왼쪽 위로 옮겼고, 모험단 등수는 랭킹 버튼에 작게 붙어요. 성장과 나무의 선물은 가까이 가면 이름이 나와요."]},{"v":"12.43","t":"같은 계정은 랭킹에서도 한 사람이에요","p":["같은 계정으로 PC와 휴대폰에서 번갈아 해도 이주의 랭킹에 한 사람으로 올라가요. 기기마다 따로 보이던 기록은 가장 좋은 것 하나로 모이고, 모험단 점수도 이어져요.","한 브라우저에서 다른 계정으로 로그인해도 두 사람의 점수가 섞이지 않아요."]},{"v":"12.42","t":"알림 뒤에도 바로 움직여요","p":["휴대폰에서 알림을 누르거나 내린 뒤 이동 패드가 굳어 움직이지 못하던 문제를 고쳤어요. 돌아와서 화면을 다시 누르면 바로 움직여요."]}]</script>
+<script src="../pack/game.2760aceb1f.js" onerror="again(this)"></script>
+<script src="../assets/settings.bf7dd2c870.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b00cf9006d.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.e7fe801994.js" onerror="again(this)"></script>
 </body>
 </html>
