@@ -2333,7 +2333,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.32';
+const PATCH='12.33';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -10262,11 +10262,15 @@ surgeCells(Q,165,130,900,(i,X,s)=>{const w=(t*.23+hsh(i,8))%1,o=w<.72?Math.min(1
 lights.push([Q.X(-10),Q.y-60,180,'#8a68d0',.5])}
 function gloomFront(Q){const{t,f}=Q;vines(Q,58,170,11,['#3a2478','#120828','#05020f'],'#a98ae0',21,2,1e9);murkRow(Q,46,130,84,-8,1,7);
 for(let i=0;i<8;i++){const u=(t*(.25+.1*hsh(i))+hsh(i,1))%1,s=130-u*100;surgeSmoke('murk',u*.6,Q.X(s),Q.G(s)-16-14*hsh(i,3),54+22*hsh(i,2),Math.sin(u*Math.PI),f*u*1.6+i)}
+const H=s=>(13+21*sm(0,70,s)*(.55+.45*Math.sin(s*.055+t*2.2)))*sm(0,13,s)**.5*(1-sm(110,260,s))+1,edge=()=>{g.beginPath();g.moveTo(Q.X(0),Q.G(0)+4);for(let s=0;s<=260;s+=s<20?2:7)g.lineTo(Q.X(s),Q.G(s)+3-H(s))},see=.35+.65*seeMe(Q.X(40),Q.G(40)-20,70);
+edge();for(let s=260;s>=0;s-=20)g.lineTo(Q.X(s),Q.G(s)+5);g.fillStyle='#0a0418';g.globalAlpha=.9*see;g.fill();
+const rim=g.createLinearGradient(Q.X(0),0,Q.X(190),0);rim.addColorStop(0,'#dcc6ff');rim.addColorStop(.3,'#a67ff0');rim.addColorStop(1,'rgba(120,80,210,0)');g.strokeStyle=rim;g.lineJoin=g.lineCap='round';edge();for(const[w,o]of[[11,.16],[6,.3],[2.4,.95]]){g.lineWidth=w;g.globalAlpha=o*see;g.stroke()}g.globalAlpha=1;
+shine(g,'#a67ff0',Q.X(6),Q.G(0)-10,64,.5);
 for(let i=0;i<Math.round(18*Q.few);i++){const u=(t*(.25+.25*hsh(i,3))+hsh(i,4))%1,s=-150*(1-u)**1.4*(.5+hsh(i,5))+30,h=30+250*hsh(i,6)*(1-u*.5)+Math.sin(t*2+i)*8;shine(g,i%3?'#b99cff':'#ffe9b0',Q.X(s),Q.y-h,(3+6*hsh(i,7))*(1-u*.5),.85*Math.sin(u*Math.PI))}}
 const SURGES={fire:[fireBack,fireFront],water:[waterBack,waterFront],snow:[snowBack,snowFront],gloom:[gloomBack,gloomFront]};
 function surgeBack(n,lights){const Q=surgeAt(n,cam.x-vw/2);if(!Q)return;g.save();SURGES[Q.k][0](Q,lights);g.restore();g.globalAlpha=1}
 function drawFrontWall(n,L,T){const Q=surgeAt(n,L);if(!Q)return;g.save();surgeTop=true;try{SURGES[Q.k][1](Q)}finally{surgeTop=false}g.globalAlpha=1;
-const y=Q.G(0);shine(g,DNG,Q.x,y-16,96,.5);dgPut(dg('dgmark',.9),Q.x,y+2,92,22,1);g.restore();
+g.restore();
 if(me.in&&!me.down&&inDark(me)){g.save();g.globalAlpha=.2+.08*Math.sin(n*9);g.fillStyle=turnInfo().c;g.fillRect(L-20,T-20,vw+40,vh+40);g.restore()}}
 const surgeArts=()=>({fire:surgeChar,water:[],snow:[...surgeDrift,slChunk,slTree],gloom:[]})[surgeKind()];
 ;
