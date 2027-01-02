@@ -153,7 +153,7 @@
   }
   if(!$('board'))return;
   const api=window.forestRank;
-  const roles={hunter:'사냥꾼',guard:'수호자',herb:'약초꾼',stone:'바위지기',shade:'달그림자',bard:'노래꾼',sword:'새벽지기',fist:'싸움꾼',clock:'태엽지기'};
+  const roles={hunter:'사냥꾼',guard:'수호자',herb:'약초꾼',stone:'바위지기',shade:'달그림자',bard:'노래꾼',sword:'새벽지기',fist:'싸움꾼',clock:'태엽지기',knot:'매듭지기'};
   const input=$('dateFilter'),search=$('search'),tabs=all('[data-n]'),modes=all('[data-mode]');
   const pad=x=>String(x).padStart(2,'0'), ms=86400000, kst=32400000, today=()=>Math.floor((Date.now()+kst)/ms);
   // logic.mjs의 weekOf와 같다: 한국 시간 토요일 18:00에 여는 주를 그 토요일의 날짜 번호로 부른다
