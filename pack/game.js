@@ -2320,7 +2320,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.44';
+const PATCH='12.45';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3765,7 +3765,7 @@ if(el.textContent!==s)el.textContent=s;if($('bits').textContent!==bit)$('bits').
 $('hud').classList.toggle('pick',quizSeen()||choiceSeen());$('hud').classList.toggle('talk',!!chat.id);$('hud').classList.toggle('choose',boxOn());
 $('hud').classList.toggle('doors',!camp()&&!!R.clear&&R.gates.some(q=>Math.abs(q.x-me.x)<460));
 const B=a.filter(q=>(MOBS[q.k].boss||q.chief)&&(q.side|0)===(me.side|0)),b=B.reduce((u,q)=>!u||Math.abs(q.x-me.x)<Math.abs(u.x-me.x)?q:u,null),lamp=lampRoom()&&!R.clear;$('boss').hidden=!b&&!lamp;
-if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?b.chief?`중간 보스 ${traitOf(b).n} ${MOBS[b.k].n}`:bossName(b):R.k==='walk'?'길 잃은 불씨':'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b);gritHud(b?.chief?null:b)}}
+if(b||lamp){const p=b?mobHp(b)/b.max:R.lamp/(R.lampMax||1),n=b?b.chief?`중간 보스 ${traitOf(b).n} ${MOBS[b.k].n}`:bossName(b):R.k==='walk'?'길 잃은 불씨':'지킬 등불';$('bossN').textContent=n;$('bossF').style.transform=`scaleX(${clamp(p,0,1)})`;$('boss').classList.toggle('lamp',!b);gritHud(b?.chief?null:b);if(inTrial())trialShift.bars(b,B)}}
 ;
 const GIFT={
 life:{n:'깊은 뿌리',m:5,c:30,d:l=>`최대 체력이 ${8*l} 증가합니다.`},
@@ -17458,6 +17458,12 @@ if(!MOBS[q.k].boss||!has('crack')&&!q.twin)return k;if(q.chain)q.chain=q.chain.f
 const L=MOBS[q.k].acts.filter(z=>!PINNED.has(z)&&z!=='dusk'),M=L.filter(z=>z!==q.last);return(M.length?M:L)[Math.random()*(M.length||L.length)|0]
 }
 const turn=q=>!q.twin||!mobs.some(z=>z!==q&&!z.dead&&z.twin&&z.act&&now()-z.act.t0<1.1);
+let two=null;
+function bars(b,L){
+const o=b?.twin&&L.find(q=>q!==b&&q.twin),box=$('boss');box.classList.toggle('two',!!o);if(!o)return;
+if(!two){const n=document.createElement('b'),w=document.createElement('div'),i=document.createElement('i');n.id='bossN2';w.id='bossW2';w.append(i);box.append(n,w);two={n,i}}
+two.n.textContent=bossName(o);two.i.style.transform=`scaleX(${clamp(mobHp(o)/o.max,0,1)})`;box.classList.toggle('flip',o.twin<b.twin)
+}
 const hole=art2(208,66,104,12,q=>{
 const edge='M-100 -3L-86 2 -70 -3 -48 3 -22 -2 4 3 30 -3 52 2 74 -3 90 2 100 -3L92 14 82 22 70 38 46 44 20 50 -8 47 -34 51 -58 42 -76 34 -84 20 -94 12Z',G=q.createLinearGradient(0,-4,0,52);
 G.addColorStop(0,'#2a0d08');G.addColorStop(.4,'#a8401a');G.addColorStop(1,'#ffc066');q.fillStyle=G;q.fill(new Path2D(edge));q.lineWidth=2.4;q.strokeStyle='#0a0507';q.stroke(new Path2D(edge));
@@ -17489,7 +17495,7 @@ forestTrial.draw()
 }
 const p=pits();if(p)for(const x of p.L)if(Math.abs(x-cam.x)<vw/2+130)rift(x,p,n)
 }
-return{start,to,next,has,pits,tick,glad,fair,turn,floor,over,get on(){return on},get order(){return order},get rad(){return rad}}
+return{start,to,next,has,pits,tick,glad,fair,turn,bars,floor,over,get on(){return on},get order(){return order},get rad(){return rad}}
 })();
 {const f=drawTerrain;drawTerrain=(n,vis,lights)=>{f(n,vis,lights);if(inTrial())trialShift.floor(n,vis,lights)}}
 {const f=drawTells;drawTells=n=>{if(inTrial())trialShift.over(n);f(n)}}
@@ -17538,8 +17544,8 @@ const max=Math.round(q.baseHp*(1+.06*(stage-1)));
 if(q.mine)q.mine=Math.round(q.mine*max/q.max);
 q.max=max;q.pow=q.basePow*(1+.08*(stage-1))
 }
-function warn(k,late=0){
-const boss=!!MOBS[k].boss,delay=(boss?2.5:1.2)+late;
+function warn(k){
+const boss=!!MOBS[k].boss,delay=boss?2.5:1.2;
 const left=Math.max(120,cam.x-vw/2+64),right=Math.min(W-120,cam.x+vw/2-64);
 let x,room=-1;
 for(let i=0;i<12;i++){
@@ -17550,8 +17556,25 @@ if(space>room){room=space;x=pos}
 }
 if(x===undefined)return false;
 pending.push({k,x,boss,delay,at:now()+delay});
-if(boss){sound('wave');if(!twin||queue.length>1)toast(twin?queue.map(z=>MOBS[z].n).join(', ')+' 등장':MOBS[k].n+' 등장')}
+if(boss){sound('wave');toast(MOBS[k].n+' 등장')}
 return true
+}
+function warnTwins(L){
+const at=now()+2.5;
+L.forEach((k,i)=>pending.push({k,x:me.x+(i?300:-300),boss:true,pair:true,delay:2.5,at}));
+settle();sound('wave');toast(L.map(k=>MOBS[k].n).join(', ')+' 등장')
+}
+function settle(){
+const left=Math.max(120,cam.x-vw/2+64),right=Math.min(W-120,cam.x+vw/2-64),two=pending.filter(p=>p.pair);
+two.forEach((p,i)=>{
+if(p.at-now()<.6)return;
+let best=Infinity,x=p.x;
+for(let pos=left;pos<=right;pos+=10){
+const near=Math.max(0,210-Math.abs(pos-me.x)),tight=i?Math.max(0,200-Math.abs(pos-two[0].x)):0,cost=Math.abs(pos-p.x)+near*50+tight*20;
+if(cost<best){best=cost;x=pos}
+}
+p.x=x
+})
 }
 function step(){
 const t=now(),level=1+Math.floor(elapsed()/30000);
@@ -17567,24 +17590,28 @@ if(sent<Math.floor(stage/5)&&sent===won&&t>=calm0){
 twin=trialShift.has('twin');queue.push(...(twin?TWINS[sent%TWINS.length]:[bosses[sent%bosses.length]]));sent++
 }
 if(queue.length){
-if(live.length+pending.length>=cap){
+const need=twin?queue.length:1;
+for(let over=live.length+pending.length+need-cap;over-->0;){
 const spare=pending.findLastIndex(p=>!p.boss);
 if(spare>=0)pending.splice(spare,1);
 else{
-const q=live.filter(z=>!MOBS[z.k].boss).reduce((a,b)=>!a||Math.abs(a.x-me.x)<Math.abs(b.x-me.x)?b:a,null);
+const q=live.filter(z=>!z.dead&&!MOBS[z.k].boss).reduce((a,b)=>!a||Math.abs(a.x-me.x)<Math.abs(b.x-me.x)?b:a,null);
 if(q){q.dead=t;q.gone=true;q.act=null}
 }
 }
-if(warn(queue[0],twin&&queue.length<2?1.5:0))queue.shift()
+if(twin)warnTwins(queue.splice(0));
+else if(warn(queue[0]))queue.shift()
 }
+settle();
 for(let i=pending.length;i--;){
 const p=pending[i];if(t<p.at)continue;
 pending.splice(i,1);
-if(!visible(p.x)||Math.abs(p.x-me.x)<(p.boss?145:92)){
+if(!p.pair&&(!visible(p.x)||Math.abs(p.x-me.x)<(p.boss?145:92))){
 if(p.boss)queue.push(p.k);
 continue
 }
-const q=spawn(p.k,p.x);q.awake=true
+const q=spawn(p.k,p.x);q.awake=true;
+if(p.pair){const o=alive().find(z=>z!==q&&z.twin);if(o){o.twin=o.x<q.x?1:2;q.twin=3-o.twin}}
 }
 if(t<next)return;
 const n=cap-alive().length-pending.length;
