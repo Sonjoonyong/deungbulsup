@@ -139,19 +139,21 @@
 
   /* ----- 기록을 통째로 바꾸기: 다른 창과 섞이지 않게 이름표를 바꾸고 새로 연다 ----- */
   const RAW = ['dbs_save', 'dbs_me', 'dbs_tip', 'dbs_run', 'dbs_park'];
+  const RANK = ['dbs_rank_key_v1', 'dbs_rank_retry_v1', 'dbs_rank_named']; // 랭킹 참가 키도 계정마다 따로. 함께 쓰면 한 브라우저에서 번갈아 로그인한 두 사람의 점수가 섞인다
   function reopen(say) { put(SAY, say, 'sessionStorage'); location.reload(); }
   function swap(row, S, shelf) { // 이 기기의 것은 다른 계정의 기록이다. 그 계정 몫으로 따로 두고 이 계정의 것을 연다
     if (me.in) { state = 'wait'; return; } // 노는 중에는 바꾸지 않는다
     const had = lived(save) || runsNow().length > 0, mine = shelf[uid], old = JSON.stringify(allNow());
     delete shelf[uid];
-    if (S && S.uid !== uid && had) shelf[S.uid] = {at: Date.now(), done: !S.pend && !!S.base && S.gen === genNow() && same(bodyNow().s, S.base.s) && !runsNow().length, fit: S.gen === genNow(), raw: Object.fromEntries(RAW.map(k => [k, get(k)])), sync: S};
+    if (S && S.uid !== uid && had) shelf[S.uid] = {at: Date.now(), done: !S.pend && !!S.base && S.gen === genNow() && same(bodyNow().s, S.base.s) && !runsNow().length, fit: S.gen === genNow(), raw: Object.fromEntries([...RAW, ...RANK].map(k => [k, get(k)])), sync: S};
     const ids = Object.keys(shelf).sort((a, b) => !!shelf[a].done - !!shelf[b].done || shelf[b].at - shelf[a].at);
     for (const k of ids.slice(6)) if (shelf[k].done) delete shelf[k]; // 서버에 모두 올라간 것만 치운다
     if (!put('dbs_shelf', JSON.stringify(shelf))) { state = 'store'; return; }
     if (had) put('dbs_old', old);
     frozen = true; newGen();
-    for (const k of RAW) del(k);
-    if (mine) { for (const k of RAW) if (typeof mine.raw?.[k] === 'string') put(k, mine.raw[k]); writeSync({...mine.sync, uid, gen: mine.fit ? genNow() : '-'}); }
+    const keys = S && S.uid !== uid && had ? [...RAW, ...RANK] : RAW;
+    for (const k of keys) del(k);
+    if (mine) { for (const k of [...RAW, ...RANK]) if (typeof mine.raw?.[k] === 'string') put(k, mine.raw[k]); writeSync({...mine.sync, uid, gen: mine.fit ? genNow() : '-'}); }
     else if (row) { const srv = clean(row.body); put('dbs_save', JSON.stringify(srv.s)); if (srv.m.name) put('dbs_me', JSON.stringify(srv.m)); put('dbs_tip', JSON.stringify(srv.p)); writeSync(fresh(+row.rev, srv)); }
     else writeSync(fresh());
     reopen(had ? '이 계정의 기록을 열었습니다. 이 기기에 있던 다른 계정의 기록은 따로 보관했고, 그 계정으로 로그인하면 돌아옵니다' : '');
