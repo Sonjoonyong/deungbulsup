@@ -39,8 +39,8 @@ addEventListener('load',()=>{try{again.on||sessionStorage.removeItem('dbs_again'
   try { history.replaceState(null, '', location.pathname + room); } catch (e) {}
 })();
 </script>
-<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.655824731b.js" as="script">
-<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.30 -->
+<link rel="manifest" href="../app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="엠버포레스트"><link rel="icon" href="../assets/lantern.webp"><link rel="preload" href="../pack/game.4073e6bfd8.js" as="script">
+<!-- 묶은 파일이에요. 원본은 pack/index.src.html. js/ver.js?v=12.31 -->
 <title>엠버포레스트</title>
 <meta name="claude:search" content="빛나는 숲을 친구와 함께 돌아다니는 2D 멀티플레이 게임 시제품. 탱커, 딜러, 힐러 여섯 직업 중 하나를 골라 공격과 스킬로 수련용 골렘을 상대한다. 청록빛 안개와 겹겹의 나무가 깔린 옆으로 걷는 화면이며 휴대폰에서는 가로로 한다. 협동 액션 RPG, 로그라이크, 플랫폼 게임이라고도 부른다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1842,6 +1842,61 @@ body:not(.touch):not(.flat) #hud:has(#a5:not([hidden])) #boss{left:592px}
 #kitSay{min-height:0;margin-top:6px}#kitSay h3{font-size:15.500px}#kitSay small{font-size:12.500px}#kitSay p{margin-top:2px;font-size:13.500px;line-height:1.450}
 #detail #info{margin-top:7px;padding-top:7px;gap:3px 10px;font-size:13px;line-height:1.380}
 }
+.trail{position:absolute;inset:0;transform-origin:0 0;transition:transform .1s linear}
+#hud #fillT{background:#cf9650}
+#hud #boss div:not(#grit){position:relative;overflow:hidden}
+#hud #boss:not(.lamp) div:not(#grit) #bossT,#hud #boss #bossT{background:#ffe2a8}
+#hud #boss #bossF{position:relative}
+#me.low #bar{animation:lowPulse 1.1s ease-in-out infinite}
+@keyframes lowPulse{50%{box-shadow:0 0 0 1px #081012,0 0 0 2px #ff9477,0 0 14px #ff6a4d}}
+body:not(.touch):not(.flat) #bossP{position:absolute;right:0;top:2px;font:700 15px/1.5 "Forest Sans",sans-serif;font-variant-numeric:tabular-nums;color:#f0e6cf;text-shadow:0 0 5px #000,0 1px 3px #000}
+.flat #bossP{display:none}
+@keyframes readyPing{0%{filter:brightness(2.1)}100%{filter:none}}
+#acts .ping{animation:readyPing .45s ease-out}
+#allies canvas{display:none}
+body:not(.touch):not(.flat) #hud #allies:not(.squad){gap:7px}
+body:not(.touch):not(.flat) #hud #allies:not(.squad) div{grid-template:auto auto/38px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;width:250px}
+body:not(.touch):not(.flat) #hud #allies:not(.squad) canvas{display:block;grid-area:1/1/3/2;width:38px;height:38px;border-radius:50%;background:#0d2a2f;box-shadow:0 0 0 1px #000,0 0 0 2px #cbe2cd59}
+body:not(.touch):not(.flat) #hud #allies:not(.squad) span{grid-area:1/2;align-self:end;font-size:14.5px}
+body:not(.touch):not(.flat) #hud #allies:not(.squad) b{grid-area:1/3;align-self:end}
+body:not(.touch):not(.flat) #hud #allies:not(.squad) i{grid-area:2/2/3/4;align-self:start;height:8px}
+body:not(.touch):not(.flat) #hud #allies .full canvas{box-shadow:0 0 0 1px #000,0 0 0 2px #ffd569,0 0 10px #ffb84d99}
+body:not(.touch):not(.flat) #hud #allies .hurt canvas{box-shadow:0 0 0 1px #000,0 0 0 2px #ff9477}
+body:not(.touch):not(.flat) #hud #allies .down canvas{filter:grayscale(1) brightness(.6);box-shadow:0 0 0 1px #000,0 0 0 2px #e0614d}
+#hud #allies .down b{color:#ff9d84}#hud #allies .full b{color:var(--gold)}
+.vol{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.8em;gap:12px;align-items:center;min-height:50px;padding:0 6px;border-bottom:1px solid #ffffff12;font-size:15px;color:#f1fbf5;user-select:none;-webkit-user-select:none}
+.vol i{position:relative;height:40px;cursor:pointer;touch-action:none}
+.vol i::before,.vol i::after{content:"";position:absolute;left:0;right:0;top:17px;height:6px;border-radius:3px}
+.vol i::before{background:linear-gradient(90deg,#93ddc1 calc(var(--v)*100%),#ffffff24 0)}
+.vol i::after{left:calc(var(--v)*100% - 9px);right:auto;top:11px;width:18px;height:18px;border-radius:50%;background:#fff3d5;box-shadow:0 1px 4px #000a}
+.vol em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#abf4db;white-space:nowrap}
+.vol:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:5px}
+.flat .vol{min-height:44px}
+body.hudL:not(.touch):not(.flat) :is(#party,#me,#acts){zoom:1.2}
+body.hudS:not(.touch):not(.flat) :is(#party,#me,#acts){zoom:.84}
+#held{position:absolute;left:50%;top:calc(6px + var(--st));transform:translateX(-50%);z-index:60;padding:3px 16px;border-radius:14px;background:#0a2225f2;border:1px solid #d6ac68;color:#ffe4ab;font-size:14px;line-height:1.4;pointer-events:none}
+#held[hidden]{display:none}
+#skTip{position:absolute;left:128px;bottom:178px;width:300px;z-index:20;padding:12px 16px;border-radius:8px;background:#071c20f5;border:1px solid #d6ac6880;color:#dcebe3;font-size:14.5px;line-height:1.5;pointer-events:none;box-shadow:0 6px 20px #0009}
+#skTip[hidden]{display:none}
+#skTip b{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:#fff1d1}#skTip kbd{padding:1px 8px;border:1px solid #d6ac6880;border-radius:4px;font:13px/1.5 "Forest Sans",sans-serif}
+#skTip small{font-size:13px;color:#a9cfc2}#skTip p{margin:5px 0 0}
+body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #toast{top:14px}
+body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])):has(#toast.on) :is(#goal,#errand,#bits){opacity:0;transition-delay:0s}
+body:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{left:524px;right:60px;transform:none;width:auto;max-width:none}
+#hud #cards button.bet{--h:#8fcfbe}
+@media(prefers-reduced-motion:reduce){#me.low #bar{animation:none}}
+.flat #held{top:calc(17px + var(--st));padding:1px 12px;font-size:13px}
+.slim #held{top:auto;bottom:calc(3px + var(--sb)*.5)}
+body.hudL:not(.touch):not(.flat) #forestJob{zoom:1.2}
+body.hudS:not(.touch):not(.flat) #forestJob{zoom:.84}
+body.hudL:not(.touch):not(.flat) #hud #boss{left:624px}
+body.hudL:not(.touch):not(.flat) #hud:has(#a5:not([hidden])) #boss{left:706px}
+body.hudL:not(.touch):not(.flat) #hud:has(#bless:not([hidden])) #tip{left:624px}
+body.hudL:not(.touch):not(.flat) #skTip{left:154px;bottom:212px}
+body:not(.flat) #crew div{grid-template-columns:minmax(0,1fr) 4em 6.2em 4.4em 5.4em}
+.flat:not(.slim) #crew div{grid-template-columns:minmax(0,1fr) 3.9em 5.6em 4em 5.4em;gap:3px;padding:5px 8px;font-size:13px}
+body:not(.flat) #crew .top{font-weight:700}#crew .top::before{content:none}
+.flat:not(.slim) #end #endD:not([hidden])~#crew:not([hidden])~#endF{grid-area:7/1/auto/-1}
 </style>
 <!-- 두 번 누르거나 두 손가락으로 벌려도 화면이 커지지 않게. 이미 커져 있으면(zoomed) 오므려서 되돌릴 수 있게 둬요 -->
 <style>html,:where(body *){touch-action:pan-x pan-y}#stage,#stage canvas{touch-action:none}html.zoomed,html.zoomed *{touch-action:pan-x pan-y pinch-zoom!important}</style>
@@ -1911,13 +1966,13 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
   <div id="joy" aria-label="밀어서 이동"></div><div id="ring"><div id="knob"></div></div>
   <button id="pJ" type="button">점프</button>
   <div id="me"><div id="line"><b id="jobn"></b><i id="lvN"></i><span id="pas"></span></div><div id="bar"><div id="fill"></div><div id="guard"></div><span id="hpn"></span></div><div id="xpB"><i id="xpF"></i></div></div>
-  <div id="acts"><button id="a0" type="button"></button><button id="a1" type="button"></button><button id="a2" type="button"></button><button id="a3" type="button" aria-label="구르기" title="구르기: 짧게 미끄러지며 0.28초 동안 무적이 됩니다. 공격이 닿는 순간 구르면 저스트 회피! 궁극기 게이지가 차고 그 적이 약해집니다"><kbd>Shift</kbd><svg viewBox="0 0 24 24"><path d="M3 15a8 8 0 1 1 9 5M3 15l-1.500-4M3 15l4-1.500M14 20h7M17 16h4"/></svg><span>구르기</span><em></em></button><button id="a4" type="button"></button></div>
+  <div id="acts"><button id="a0" type="button"></button><button id="a1" type="button"></button><button id="a2" type="button"></button><button id="a3" type="button" aria-label="구르기"><kbd>Shift</kbd><svg viewBox="0 0 24 24"><path d="M3 15a8 8 0 1 1 9 5M3 15l-1.500-4M3 15l4-1.500M14 20h7M17 16h4"/></svg><span>구르기</span><em></em></button><button id="a4" type="button"></button></div>
   <div id="menu" hidden><div id="sheet" role="dialog" aria-label="메뉴">
     <div id="mtop"><div id="mtabs" role="tablist" aria-label="메뉴"><button type="button" role="tab" data-k="me" id="tab_me" aria-controls="m_me"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 4-5 8-8 10-3-2-8-6-8-10V6zM12 7l3 5-3 4-3-4z"/></svg>내 정보</button><button type="button" role="tab" data-k="pals" id="tab_pals" aria-controls="m_pals"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM1 20c1-8 13-8 14 0m0-16a4 4 0 0 1 0 8m2 2q5 1 5 6"/></svg>친구</button><button type="button" role="tab" data-k="help" id="tab_help" aria-controls="m_help"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 4v14q6 0 10 2 4-2 10-2V4c-4 0-7 0-10 2Zm0 0v14M5 9l4 1m-4 3 4 1"/></svg>도움말</button><button type="button" role="tab" data-k="set" id="tab_set" aria-controls="m_set"><svg class="sigil" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h4m4 0h10M7 6l2-2 2 2-2 2zm7 6 2-2 2 2-2 2zm-7 6 2-2 2 2-2 2z"/></svg>설정</button></div><span id="mside"><button type="button" id="menuJoin">방 코드 입력</button><button id="growB" type="button">성장</button><button id="shut" type="button">닫기</button></span></div>
     <section id="m_me" role="tabpanel" aria-labelledby="tab_me"><div id="mwho"><canvas id="mface" aria-hidden="true"></canvas><h3 id="myjob"></h3><p id="myrole"></p></div><div id="gain"></div><div id="mnote" role="status"></div></section>
     <section id="m_pals" role="tabpanel" aria-labelledby="tab_pals" hidden><div id="palTop"><p id="palNet"></p><claude-people></claude-people><claude-share></claude-share><button id="inv" type="button" hidden>친구 초대</button></div><div id="pals"></div></section>
     <section id="m_help" role="tabpanel" aria-labelledby="tab_help" hidden><div id="helpNav"></div><dl id="how"></dl></section>
-    <section id="m_set" role="tabpanel" aria-labelledby="tab_set" hidden><div><h3>소리와 화면</h3><div id="mbtn"><button id="nameSet" type="button">이름</button><button id="mute" type="button">소리</button><button id="song" type="button">음악</button><button id="full" type="button" hidden>전체 화면</button><button id="bigB" type="button" hidden>버튼 크기</button><button id="buzzB" type="button" hidden>진동</button><button id="ecoB" type="button">절전</button></div><p id="verL"></p></div>
+    <section id="m_set" role="tabpanel" aria-labelledby="tab_set" hidden><div><h3>소리와 화면</h3><div id="mbtn"><button id="nameSet" type="button">이름</button><button id="mute" type="button">소리</button><div id="volS" class="vol"></div><div id="volM" class="vol"></div><button id="song" type="button" hidden>음악</button><button id="full" type="button" hidden>전체 화면</button><button id="bigB" type="button" hidden>버튼 크기</button><button id="buzzB" type="button" hidden>진동</button><button id="shakeB" type="button">화면 흔들림</button><button id="numsB" type="button">피해 숫자</button><button id="hudB" type="button" hidden>화면 표시 크기</button><button id="ecoB" type="button">절전</button></div><p id="verL"></p></div>
       <div><h3>모험</h3><div id="mrun"><button type="button" id="forestTitle">타이틀로</button><button type="button" id="trialExit" hidden>시련 그만두기</button><button id="swap" type="button">직업·방 바꾸기</button><button id="anewB" type="button" hidden>다 함께 처음부터</button><button id="stopB" type="button" hidden>오늘은 여기까지</button><button id="quit" type="button" hidden>저장하고 나가기</button></div><p id="autoSave" hidden>자동으로 저장됩니다. 전투 중에 나가면 그 방의 처음부터 이어집니다.</p></div><div id="keysBox" hidden></div></section>
   </div></div>
 </div>
@@ -2028,8 +2083,8 @@ document.addEventListener('touchend',e=>{const q=e.changedTouches[0],T=Date.now(
 </section></div>
 <p id="lobSay" role="status" hidden></p>
 
-<script>window.forestNews=[{"v":"12.30","t":"뒤쪽 보스를 다시 어렵게 맞췄어요","p":["부활이 빨라지면서 쉬워진 초롱아귀, 가시 기사, 수정 거미, 서리 곰을 다시 맞췄어요. 셋 이상이 함께 싸우면 공격이 조금 더 아프고 더 자주 와요.","혼자나 둘이 할 때는 그대로예요. 부활 규칙과 보스의 체력도 그대로예요."]},{"v":"12.29","t":"깨져 보이던 글자를 고쳤어요","p":["홈페이지 제목에서 매듭지기의 '듭'처럼 몇 글자만 다른 글꼴로 나오던 것을 고쳤어요. 이제 모든 글자가 같은 글꼴로 나와요.","게임에서도 가로 키보드의 자음과 모음, 장비 이름의 몇 글자가 같은 글꼴로 나와요."]},{"v":"12.28","t":"부활 시간이 이제 멈추지 않아요","p":["여럿이 깊은 숲에 가면 부활 시간이 아주 느리게 줄어서 멈춘 것처럼 보였어요. 이제 어느 방에서든 15초가 지나면 부활해요.","아군이 곁에 오면 더 빨라요. 저절로 부활하는 것은 한 방에서 두 번까지, 보스 방에서는 한 번까지예요.","그다음부터는 아군이 곁에 와야 부활해요. 화면에 무엇을 기다리는지 나오고, 아군에게는 도움이 필요하다고 보여요.","혼자 할 때는 횟수를 세지 않아요. 전에는 몇몇 보스 방에서 세 번 쓰러지면 아무도 살릴 수 없었어요.","이제는 몇 번을 쓰러져도 아군이 살릴 수 있어요."]}]</script>
-<script src="../pack/game.655824731b.js" onerror="again(this)"></script>
-<script src="../assets/settings.7525b49788.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b00cf9006d.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.c7a17f7729.js" onerror="again(this)"></script>
+<script>window.forestNews=[{"v":"12.31","t":"화면이 보기 편해지고 설정이 늘었어요","p":["혼자 싸울 때 메뉴나 지도를 열면 게임이 멈춰요. 잠깐 다른 창을 보고 와도 그대로 기다려요.","친구와 함께할 때는 전처럼 멈추지 않아요. 맞으면 깎인 만큼 체력 막대에 잠깐 남아서 얼마나 아픈 공격이었는지 보여요.","보스도 같아요. PC에서는 친구 목록에 얼굴이 나오고, 보스의 남은 체력이 숫자로 보이고, 스킬에 마우스를 올리면 설명이 나와요.","설정에서 효과음과 음악의 크기를 따로 정하고, 화면 흔들림을 줄이거나 끄고, 피해 숫자를 숨길 수 있어요. PC는 체력과 스킬의 표시 크기도 골라요.","PC에서 I를 누르면 장비, G를 누르면 성장이 바로 열려요. 결과 화면에서 숫자가 잘리던 것과 휴대폰에서 글자가 겹치던 것도 고쳤어요."]},{"v":"12.30","t":"뒤쪽 보스를 다시 어렵게 맞췄어요","p":["부활이 빨라지면서 쉬워진 초롱아귀, 가시 기사, 수정 거미, 서리 곰을 다시 맞췄어요. 셋 이상이 함께 싸우면 공격이 조금 더 아프고 더 자주 와요.","혼자나 둘이 할 때는 그대로예요. 부활 규칙과 보스의 체력도 그대로예요."]},{"v":"12.29","t":"깨져 보이던 글자를 고쳤어요","p":["홈페이지 제목에서 매듭지기의 '듭'처럼 몇 글자만 다른 글꼴로 나오던 것을 고쳤어요. 이제 모든 글자가 같은 글꼴로 나와요.","게임에서도 가로 키보드의 자음과 모음, 장비 이름의 몇 글자가 같은 글꼴로 나와요."]}]</script>
+<script src="../pack/game.4073e6bfd8.js" onerror="again(this)"></script>
+<script src="../assets/settings.c157db91fb.js" onerror="again(this)"></script><script src="../assets/rank-client.17c8533f01.js" onerror="again(this)"></script><script src="../assets/play.40b07dd2d5.js" onerror="again(this)"></script><script src="../assets/install.b00cf9006d.js" onerror="again(this)"></script><script src="../assets/trips.4193197a72.js" onerror="again(this)"></script><script src="../assets/friends.1b7bdefd22.js" onerror="again(this)"></script><script src="../assets/account.c7a17f7729.js" onerror="again(this)"></script>
 </body>
 </html>
