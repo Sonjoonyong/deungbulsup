@@ -2320,7 +2320,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.41';
+const PATCH='12.42';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -12159,17 +12159,21 @@ else if(e.code==='Space'){e.preventDefault();if(e.target.tagName==='BUTTON')e.ta
 else if(e.code==='Enter'&&!e.repeat&&e.target.tagName!=='BUTTON'){if(goNow())e.preventDefault()}
 else if(/^Digit[1-6]$/.test(e.code)&&!e.repeat)if(!$('bless').hidden){if(!justShut())takeBless(+e.code[5]-1)}else if(numSwaps())numSwap(+e.code[5])});
 addEventListener('keyup',e=>{const q=KEYAT[e.code],k=MAPK[q];if(k)K[k]=0;if(SK[q])skillOff(SK[q])});
-const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0;chDrop()};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
+let joyDrop=()=>{};const letGo=()=>{K.l=K.r=K.j=K.d=K.a=K.s=0;chDrop();joyDrop();for(const b of document.querySelectorAll('#hud .hold'))b.classList.remove('hold')};addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
 const press=(id,dn,up=()=>{})=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('hold');dn()});for(const w of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(w,()=>{b.classList.remove('hold');up()});b.addEventListener('contextmenu',e=>e.preventDefault())};
 for(const[id,k]of[['pJ','j'],['a0','a']])press(id,()=>{if(k==='j')hop();K[k]=1},()=>{K[k]=0});
-{const joy=$('joy'),rg=$('ring').style,kn=$('knob').style;let id=null,o={x:0,y:0};
+{const joy=$('joy'),rg=$('ring').style,kn=$('knob').style;let id=null,o={x:0,y:0},first=null,heard=0;const F=new Map(),STILL=300;
 const at=e=>{const x=$('hud').offsetLeft;return turned?{x:e.clientY-x,y:innerWidth-e.clientX}:{x:e.clientX-x,y:e.clientY}},high=()=>turned?innerWidth:innerHeight;
-const rest=()=>{id=null;K.l=K.r=K.s=0;rg.left='88px';rg.top='calc(100% - 82px)';rg.opacity=.75;kn.transform=''};rest();
+const rest=()=>{id=null;K.l=K.r=K.s=0;rg.left='88px';rg.top='calc(100% - 82px)';rg.opacity=.75;kn.transform=''};rest();joyDrop=rest;
 const FAR_THUMB=60;
-const move=e=>{if(e.pointerId!==id)return;const p=at(e),m0=Math.hypot(p.x-o.x,p.y-o.y);if(m0>FAR_THUMB){const u=1-FAR_THUMB/m0;o.x+=(p.x-o.x)*u;o.y=Math.min(high()-40,o.y+(p.y-o.y)*u);rg.left=o.x+'px';rg.top=o.y+'px'}
+const grab=e=>{id=e.pointerId;o=F.get(id);rg.left=o.x+'px';rg.top=o.y+'px';rg.opacity=1};
+const move=e=>{const q=e.pointerId,t=performance.now();if(!F.has(q))return;if(q!==id){if(id!==null&&q!==first&&t-heard<STILL)return;grab(e)}heard=t;const p=at(e),m0=Math.hypot(p.x-o.x,p.y-o.y);if(m0>FAR_THUMB){const u=1-FAR_THUMB/m0;o.x+=(p.x-o.x)*u;o.y=Math.min(high()-40,o.y+(p.y-o.y)*u);rg.left=o.x+'px';rg.top=o.y+'px'}
 const dx=p.x-o.x,dy=p.y-o.y,m=Math.hypot(dx,dy),k=m>44?44/m:1;kn.transform=`translate(${dx*k}px,${dy*k}px)`;const steep=dy>20&&dy>Math.abs(dx)*2;K.l=dx<-12&&!steep?1:0;K.r=dx>12&&!steep?1:0;K.s=dy>20&&dy>Math.abs(dx)*.6?1:0};
-joy.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{joy.setPointerCapture(id)}catch{}const p=at(e);o={x:Math.max(66,p.x),y:Math.min(high()-66,p.y)};rg.left=o.x+'px';rg.top=o.y+'px';rg.opacity=1;move(e)});
-joy.addEventListener('pointermove',move);for(const w of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(w,e=>{if(e.pointerId===id)rest()});joy.addEventListener('contextmenu',e=>e.preventDefault())}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();const q=e.pointerId,p=at(e);try{joy.setPointerCapture(q)}catch{}F.set(q,{x:Math.max(66,p.x),y:Math.min(high()-66,p.y)});if(id===null)first=q;move(e)});
+const lift=q=>{F.delete(q);if(q===first)first=null;if(q===id)rest()};
+joy.addEventListener('pointermove',move);for(const w of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(w,e=>lift(e.pointerId));
+for(const w of['touchstart','touchend','touchcancel'])document.addEventListener(w,e=>{if(F.size&&e.touches&&![...e.touches].some(z=>joy.contains(z.target)))for(const q of[...F.keys()])lift(q)},{passive:true,capture:true});
+joy.addEventListener('contextmenu',e=>e.preventDefault())}
 let buzzOn=true;try{buzzOn=localStorage.dbs_buzz!=='0'}catch{}
 const canBuzz=touch&&typeof navigator.vibrate==='function',buzz=p=>{if(canBuzz&&buzzOn&&!muffle)try{navigator.vibrate(p)}catch{}};
 let sting={at:0,down:false};function buzzTick(){const n=now(),d=!!me.down;if(d&&!sting.down)buzz([40,50,90]);else if(!d&&me.hurtT>n-.1&&n-sting.at>.4){sting.at=n;buzz(18)}sting.down=d}
