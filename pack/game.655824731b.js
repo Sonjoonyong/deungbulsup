@@ -2333,7 +2333,7 @@ let lastKeys=0;
 function share(t){if(!me.in&&!me.out)return;const kb=keysOf(),now2=me.acted||kb!==lastKeys;if(!now2&&t-lastPut<.032)return;
 const m=core(),go=now2||m.x!==lastM?.x||m.y!==lastM.y,s=go?'':JSON.stringify(m);if(!go&&s===lastStr&&t-lastPut<.5)return;lastKeys=kb;if(me.acted)lastRelay=Math.min(lastRelay,t-.05);me.acted=0;if(now2)NET.hurry=1;lastPut=t;lastStr=s;lastM=coreNow=m;NET.put();coreNow=null}
 ;
-const PATCH='12.29';
+const PATCH='12.30';
 const VER=12,roomOf=v=>'deungbulsup'+v,GHOST='uver';
 const OLDS=[];for(let v=VER-1;v>1&&OLDS.length<6;v--)if(v<4||v>6)OLDS.push(v);
 const ghost=()=>({u:GHOST,name:'새로고침해 주세요',r:'bard',c:1,x:TX+130,y:ground(TX+130),f:-1,g:1,k:0,ld:0});
@@ -3980,7 +3980,9 @@ const HARDK={hp:1.6,pow:1.4,more:.3,pair:.6},hardK=()=>Math.min(1,R.t/TIERS);
 const STACK={own:3,all:4.5,guard:.25,cool:.45,ult:2.5,feast:.06};
 const CALM={s:28,hit:.6},calmK=()=>R.k==='boss'&&partOf(R.d)>2?lerp(CALM.hit,1,clamp((now()-R.at)/CALM.s,0,1)):1;
 const WARY={hit:[1.4,.7,.45,.45,.45,.4,.2,.15],rest:.3,boss:.22,gold:.15,from:.4};
-const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>inRaid()?1:easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*(partOf(R.d)>2&&STING[q?.k]||1)*(q?1+WARY.hit[clamp(partOf(R.d),1,8)-1]*waryMe():1);
+const easeK=w=>EASE[w][camp()?0:clamp(partOf(R.d),1,8)-1],mild=q=>inRaid()?1:easeK('hit')*calmK()*(R.n===2&&partOf(R.d)>3?1.15:1)*(q?.chief?easeK('blow'):1)*firm(q,0)*(partOf(R.d)>2&&STING[q?.k]||1)*(q?1+WARY.hit[clamp(partOf(R.d),1,8)-1]*waryMe():1);
+const FIRM={angler:[1.12,.92],knight:[1.12,.92],spider:[1.12,.92],bear:[1.12,.92]},FIRMN=[0,0,1,1,1,1];
+const firm=(q,i)=>q&&FIRM[q.k]&&R.k==='boss'&&partOf(R.d)>2?1+(FIRM[q.k][i]-1)*FIRMN[clamp(R.n,1,6)-1]:1;
 function brace(q){const B=MOBS[q.k]?.boss;if(!B&&!q.chief||partOf(R.d)<BRACE.from||dayOf(R.seed))return 1;const t=now();q.foughtAt??=t;if(q.stun>t)return 1;
 const p=mobHp(q)/q.max,n=B?p<=1/3?2:p<=2/3?1:0:p<=.5?1:0;if(!n||t-q.foughtAt>=n*(finale(q)?BRACE.last:B?BRACE.boss:BRACE.chief))return 1;
 if(!(t-(q.braceSay||-9)<2.5)){q.braceSay=t;pop(q.x,q.y-Math.min(q.h,150)-30,'버티기','#c3dcd6',1);ring(q.x,q.y-q.h*.5,q.w+70,'#c3dcd6',.5,8)}return BRACE.k}
@@ -4082,7 +4084,7 @@ if(t>q.next&&(!inTrial()||forestTrial.may(q))&&!swarmBusy(q)&&dist<(q.chief?Math
 let L=inTrial()&&q.k==='moth'?m.acts.filter(k=>k!=='dusk'):[...m.acts];const p=mobHp(q)/q.max;if(q.extra&&(p<.85||q.extra2))L.push(q.extra);if(q.extra2)L.push(q.extra2);if(!inTrial()&&m.boss&&p<(q.k==='oldroot'?.6:.55)&&alive().length<4)L.push('call');lastPicks(q,L);
 if(p>.66)L=L.filter(k=>k!=='nova'&&k!=='rain'&&k!=='eclipse');if(m.boss&&dist>300)L=L.filter(k=>k!=='slam');
 L=L.filter(k=>L.length<2||k!==q.last);let k=nextAct(q,L);if(q.sig){q.chain=[q.sig];q.sig=''}const tail=q.chain?.shift();if(tail)k=tail;else if(m.boss&&p<.2&&!q.fin){q.fin=1;q.chain=inTrial()&&q.k==='moth'?['seed','stare']:[...COMBO[q.k]];k=inTrial()&&q.k==='moth'?'plunge':m.acts.at(-1)}if(inTrial())k=trialShift.fair(q,k);q.last=k;
-const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1-WARY.boss*waryAll():eager()*(1-WARY.rest*waryAll()))*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx+(HOPPER.has(q.k)?(q.id%5-2)*13:0)),Math.round(ty),q.an);return}
+const rush=m.boss?(p<.33?.62:p<.66?.8:1):q.el?(isT(q,1)?.45:.75):1;q.next=t+ACT[k].d+(q.chief&&m.gap[1]<1?1.1:0)+lerp(...m.gap,Math.random())*(m.boss?1-WARY.boss*waryAll():eager()*(1-WARY.rest*waryAll()))*(1-rough('gap'))*rush*(finale(q)?LASTB[q.k].rest:1)*firm(q,1)*(B2[q.k]?.rest||1)*(B2[q.k]?.tough?lone2(1.7):1)*(R.t?.8:1)*(1-.08*more())*(m.boss&&alive().filter(z=>MOBS[z.k].boss).length>1?1.5:1);if(!q.chain?.length&&m.boss&&p<.5&&!tail&&COMBO[q.k][0]===k)q.chain=[COMBO[q.k][1]];if(q.chain?.length)q.next=t+ACT[k].d+.4;else if(tail)q.next+=q.fin===1?(q.fin=2,2.6):1.3;q.an++;me.acted=1;mobDo(q,k,Math.round(tx+(HOPPER.has(q.k)?(q.id%5-2)*13:0)),Math.round(ty),q.an);return}
 if(taught(q)&&!swarm()&&t>q.next&&t>(q.next2||0)){const[k,a,b]=MORE[q.k];if(dist>=a&&dist<=b&&!lamp&&Math.abs(ty-q.y)<260){q.next2=t+7+Math.random()*4;q.next=t+ACT[k].d+m.gap[0];q.an++;me.acted=1;mobDo(q,k,Math.round(tx),Math.round(ty),q.an);return}}
 const lured=q.taunt?.[1]>t&&z.u===q.taunt[0],want=lamp?40:lured?46+q.w*.6:m.boss?m.far+(q.id%3)*14:spotOf(q,m),go=dist>want+18?Math.sign(dx):dist<want-40&&m.far>100&&!lured?-Math.sign(dx):0;
 if(ROOTED.has(q.k)&&!lamp&&comer(q)){if(D>m.see+30){if(!q.lone)q.lone=t;else if(t-q.lone>ADV.alone){q.lone=0;q.moveAt=0;resprout(q,t,z.x-q.x,D);return}}else q.lone=0}
